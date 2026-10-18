@@ -85,8 +85,8 @@ class TListClass final : public game::ControlClass {
   void SetPosition(base::Point position) override;
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
 
   // The scroll bar follows the list box into a list and out of it.
   void OnAdded(game::GadgetList& list) override {
@@ -294,11 +294,11 @@ void TListClass<T>::Remove_Item(T text) {
 
 template <class T>
 bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
-                           int event_x, int event_y) {
+                           base::Point event_position) {
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     key = engine::window::KN_NONE;
     flags &= (~InputFlags::kLeftRelease);
-    game::ControlClass::Action(flags, key, event_x, event_y);
+    game::ControlClass::Action(flags, key, event_position);
     return true;
   }
   /*
@@ -326,7 +326,7 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
     SelectedIndex =
         std::min<int>(SelectedIndex, static_cast<int>(std::ssize(List)) - 1);
   }
-  return game::ControlClass::Action(flags, key, event_x, event_y);
+  return game::ControlClass::Action(flags, key, event_position);
 }
 
 template <class T>

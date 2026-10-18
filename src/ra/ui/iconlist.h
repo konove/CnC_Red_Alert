@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "absl/base/attributes.h"
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "ra/ui/list.h"
 
@@ -234,8 +235,8 @@ class IconListClass : public ListClass {
   }
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
   void Draw_Entry(PixelView& view, int index, int x, int y, int width,
                   bool selected) override;
 

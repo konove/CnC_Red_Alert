@@ -58,6 +58,7 @@
 
 #include "base/array.h"
 #include "base/bit.h"
+#include "base/point.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
@@ -456,7 +457,7 @@ int PowerClass::Power_Height(int value) const {
  *=============================================================================================*/
 bool PowerClass::PowerButtonClass::Action(InputFlags flags,
                                           engine::window::KeyNumber& key,
-                                          int event_x, int event_y) {
+                                          base::Point event_position) {
   if (!TheMap().IsSidebarActive) {
     return false;
   }
@@ -471,7 +472,7 @@ bool PowerClass::PowerButtonClass::Action(InputFlags flags,
   } else {
     TheMap().Help_Text(TXT_POWER_OUTPUT, -1, -1, kCcGreen);
   }
-  game::Gadget::Action(flags, key, event_x, event_y);
+  game::Gadget::Action(flags, key, event_position);
   return true;
 }
 

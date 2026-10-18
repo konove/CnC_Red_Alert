@@ -2504,21 +2504,24 @@ void DisplayClass::Refresh_Band() {
  *=============================================================================================*/
 bool DisplayClass::TacticalClass::Action(InputFlags flags,
                                          engine::window::KeyNumber& key,
-                                         int event_x, int event_y) {
+                                         base::Point event_position) {
   ObjectClass* object = nullptr;
   ActionType action =
       ACTION_NONE;  // Action possible with currently selected object.
 
-  const bool edge = event_y == 0 || event_x == 0 ||
-                    event_x == TheScreen().visible_view().width() - 1 ||
-                    event_y == TheScreen().visible_view().height() - 1;
-  const Coordinate coord = TheMap().Pixel_To_Coord(event_x, event_y);
+  const bool edge =
+      event_position.y() == 0 || event_position.x() == 0 ||
+      event_position.x() == TheScreen().visible_view().width() - 1 ||
+      event_position.y() == TheScreen().visible_view().height() - 1;
+  const Coordinate coord =
+      TheMap().Pixel_To_Coord(event_position.x(), event_position.y());
   const Cell cell = Cell::Containing(coord);
   if (coord) {
     const bool shadow =
         !TheMap().at(cell).IsMapped && !TheDebugState().unshroud();
-    event_x -= TheMap().TacPixelX;
-    event_y -= TheMap().TacPixelY;
+    // The map's mouse handlers take the position within the tactical view.
+    const base::Point tactical{event_position.x() - TheMap().TacPixelX,
+                               event_position.y() - TheMap().TacPixelY};
 
     /*
     ** Cause any displayed cursor to move along with the mouse cursor.
@@ -2687,7 +2690,8 @@ bool DisplayClass::TacticalClass::Action(InputFlags flags,
     *is *	intercepted and possible rubber-band mode is flagged.
     */
     if (base::Any(flags & InputFlags::kLeftRelease)) {
-      TheMap().Mouse_Left_Release(cell, event_x, event_y, object, action);
+      TheMap().Mouse_Left_Release(cell, tactical.x(), tactical.y(), object,
+                                  action);
     }
 
     /*
@@ -2698,7 +2702,7 @@ bool DisplayClass::TacticalClass::Action(InputFlags flags,
     */
     if (!edge && base::Any(flags & InputFlags::kLeftPress)) {
       TheMap().Mouse_Left_Up(cell, shadow, object, action);
-      TheMap().Mouse_Left_Press(event_x, event_y);
+      TheMap().Mouse_Left_Press(tactical.x(), tactical.y());
     }
 
     /*
@@ -2707,11 +2711,11 @@ bool DisplayClass::TacticalClass::Action(InputFlags flags,
     **	and flag the map to redraw it.
     */
     if (base::Any(flags & InputFlags::kLeftHeld)) {
-      TheMap().Mouse_Left_Held(event_x, event_y);
+      TheMap().Mouse_Left_Held(tactical.x(), tactical.y());
     }
   }
 
-  return game::Gadget::Action(InputFlags::kNone, key, event_x, event_y);
+  return game::Gadget::Action(InputFlags::kNone, key, event_position);
 }
 
 /***********************************************************************************************

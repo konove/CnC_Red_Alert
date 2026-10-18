@@ -26,6 +26,7 @@
 #include "ra/wol/woledit.h"
 
 #include "base/flags.h"
+#include "base/point.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -68,7 +69,7 @@ void WOLEditClass::Draw_Text(PixelView& view, const char* text) {
 // trying to have as minimal an affect as possible on 	the current game code.
 // -ajw
 bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                          int event_x, int event_y) {
+                          base::Point event_position) {
   //	(Mostly duplicated from base class ::Action)
   /*	For some painful reason, IsReadOnly is private in the base class, so I
      can't do the following. For this reason, don't make a WOLEditClass edit box
@@ -146,7 +147,7 @@ bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   // This reimplements EditClass::Action with WOL-specific key handling rather
   // than extending it, and finishes the same way EditClass does.
   // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-  return game::ControlClass::Action(flags, key, event_x, event_y);
+  return game::ControlClass::Action(flags, key, event_position);
 }
 
 }  // namespace ra

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "base/installed.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/display.h"
@@ -54,13 +55,13 @@ class Probe : public ControlClass {
   std::function<void()> on_action;
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override {
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override {
     ++actions;
     if (on_action) {
       on_action();
     }
-    return takes_input && ControlClass::Action(flags, key, event_x, event_y);
+    return takes_input && ControlClass::Action(flags, key, event_position);
   }
   void OnAdded(GadgetList& /*list*/) override { ++added; }
   void OnRemoved(GadgetList& /*list*/) override { ++removed; }

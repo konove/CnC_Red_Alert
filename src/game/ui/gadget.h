@@ -182,13 +182,13 @@ class Gadget {
   void UpdateMouseCapture(InputFlags flags);
 
   // Acts on the input `flags` and `key` describe, the main way a gadget does
-  // its job. `event_x` and `event_y` are where it happened: a click's position
-  // for a press or release, the mouse's for anything else. A gadget that acts
-  // on a key replaces `key` with its ButtonKey(). Returns whether it acted,
-  // which ends the list's sweep. The base flags a redraw and handles the mouse
-  // capture when `flags` holds anything.
+  // its job. `event_position` is where it happened, in screen pixels: a
+  // click's position for a press or release, the mouse's for anything else. A
+  // gadget that acts on a key replaces `key` with its ButtonKey(). Returns
+  // whether it acted, which ends the list's sweep. The base flags a redraw and
+  // handles the mouse capture when `flags` holds anything.
   virtual bool Action(InputFlags flags, engine::window::KeyNumber& key,
-                      int event_x, int event_y);
+                      base::Point event_position);
 
   // Called by a GadgetList after it added this gadget or took it out. A gadget
   // made of several (a list box and its scroll bar) adds and removes its
@@ -212,8 +212,8 @@ class Gadget {
     // Starts as the event's key; a gadget that acts replaces it.
     engine::window::KeyNumber key = engine::window::KeyNumber::KN_NONE;
     InputFlags flags = InputFlags::kNone;
-    int x = 0;
-    int y = 0;
+    // Where the event happened, as Action() gets it.
+    base::Point position;
   };
 
   // Draws this gadget if it has to be (always when `forced`) and, unless it is

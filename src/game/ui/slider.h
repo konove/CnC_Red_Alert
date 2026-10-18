@@ -42,6 +42,7 @@
 
 #include <algorithm>
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -144,7 +145,7 @@ class SliderClass final : public GaugeClass<Skin> {
   int ThumbStart = 0;  // x or y position for the thumb
 
   bool Action(Gadget::InputFlags flags, engine::window::KeyNumber& key,
-              int event_x, int event_y) override {
+              base::Point event_position) override {
     // Handle the mouse click in a special way. If the click was not on the
     // thumb, then jump the thumb position one "step" in the appropriate
     // direction. Otherwise, let normal processing take place -- the slider
@@ -166,21 +167,21 @@ class SliderClass final : public GaugeClass<Skin> {
       // button.
       if (mouse < edge + ThumbStart) {
         Bump(true);
-        Base::Action(Gadget::InputFlags::kNone, key, event_x, event_y);
+        Base::Action(Gadget::InputFlags::kNone, key, event_position);
         key = engine::window::KN_NONE;
         return true;
       }
       if (mouse > edge + ThumbStart + ThumbSize) {
         Bump(false);
-        Base::Action(Gadget::InputFlags::kNone, key, event_x, event_y);
+        Base::Action(Gadget::InputFlags::kNone, key, event_position);
         key = engine::window::KN_NONE;
         return true;
       }
-      Base::Action(flags, key, event_x, event_y);
+      Base::Action(flags, key, event_position);
       key = engine::window::KN_NONE;
       return true;
     }
-    return Base::Action(flags, key, event_x, event_y);
+    return Base::Action(flags, key, event_position);
   }
 
   void Draw_Thumb(PixelView& view) override {

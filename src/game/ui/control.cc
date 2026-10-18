@@ -46,6 +46,7 @@
 #include "game/ui/control.h"
 
 #include "base/flags.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -105,7 +106,7 @@ ControlClass::ControlClass(int id, int x, int y, int w, int h, InputFlags flags,
  * HISTORY: * 01/15/1995 JLB : Created. *
  *=============================================================================================*/
 bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                          int event_x, int event_y) {
+                          base::Point event_position) {
   /*
   **	Only if the flags indicate that a recognized action has occurred, do the
   **	normal processing of this gadget and set return value to the gadget ID.
@@ -126,7 +127,7 @@ bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     Peer->OnPeerAction(flags, key, *this);
   }
 
-  return Gadget::Action(flags, key, event_x, event_y);
+  return Gadget::Action(flags, key, event_position);
 }
 
 /***********************************************************************************************

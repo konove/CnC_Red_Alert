@@ -40,6 +40,7 @@
 #ifndef CNC_RED_ALERT_GAME_UI_GAUGE_H_
 #define CNC_RED_ALERT_GAME_UI_GAUGE_H_
 
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -166,8 +167,8 @@ class GaugeClass : public ControlClass {
     }
   }
 
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override {
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override {
     // If there's no thumb on this gauge, it's a display-only device.
     if (!HasThumb) {
       return false;
@@ -213,7 +214,7 @@ class GaugeClass : public ControlClass {
       if (!Set_Value(Pixel_To_Value(IsHorizontal
                                         ? TheMouse().x() - ClickDiff
                                         : TheMouse().y() - ClickDiff))) {
-        ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
+        ControlClass::Action(InputFlags::kNone, key, event_position);
         key = engine::window::KN_NONE;
         return true;
       }
@@ -224,7 +225,7 @@ class GaugeClass : public ControlClass {
       // be more closely controlled.
       flags &= ~InputFlags::kLeftHeld;
     }
-    return ControlClass::Action(flags, key, event_x, event_y);
+    return ControlClass::Action(flags, key, event_position);
   }
 
   virtual int Pixel_To_Value(int pixel) {

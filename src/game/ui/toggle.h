@@ -40,6 +40,7 @@
 #ifndef CNC_RED_ALERT_GAME_UI_TOGGLE_H_
 #define CNC_RED_ALERT_GAME_UI_TOGGLE_H_
 
+#include "base/point.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 
@@ -81,8 +82,8 @@ class ToggleClass : public ControlClass {
   bool IsToggleType : 1 {false};
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
 };
 
 }  // namespace game

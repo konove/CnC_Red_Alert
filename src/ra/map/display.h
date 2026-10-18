@@ -27,6 +27,7 @@
 
 #include "base/enum_array.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/file/ini_file.h"
 #include "engine/gfx/fading_table.h"
@@ -311,8 +312,8 @@ class DisplayClass : public MapClass {
                        true) {}
 
    protected:
-    bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-                int event_y) override;
+    bool Action(InputFlags flags, engine::window::KeyNumber& key,
+                base::Point event_position) override;
   };
   friend class TacticalClass;
 

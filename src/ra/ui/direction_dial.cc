@@ -28,6 +28,7 @@
 
 #include "base/array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -79,8 +80,8 @@ DirectionDial::DirectionDial(const int id, const int x, const int y,
 }
 
 bool DirectionDial::Action(const InputFlags flags,
-                           engine::window::KeyNumber& key, int event_x,
-                           int event_y) {
+                           engine::window::KeyNumber& key,
+                           base::Point event_position) {
   // We might end up clearing the event bits. Make sure that the sticky
   // process is properly updated anyway: it is what makes this dial hold the
   // mouse from the press to the release.
@@ -99,13 +100,13 @@ bool DirectionDial::Action(const InputFlags flags,
     if (facing_ != old_facing) {
       // Report the change: ControlClass::Action notifies the peer, replaces
       // `key` with the button ID for the owner and asks for a redraw.
-      game::ControlClass::Action(flags, key, event_x, event_y);
+      game::ControlClass::Action(flags, key, event_position);
     } else {
       // The dial has not moved; kill the event so the owner sees nothing.
       // ControlClass::Action leaves `key` alone when given no flags, so it
       // has to be cleared here.
       key = engine::window::KN_NONE;
-      game::ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
+      game::ControlClass::Action(InputFlags::kNone, key, event_position);
     }
     return true;
   }
@@ -113,7 +114,7 @@ bool DirectionDial::Action(const InputFlags flags,
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     key = engine::window::KN_NONE;
   }
-  return game::ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
+  return game::ControlClass::Action(InputFlags::kNone, key, event_position);
 }
 
 bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {

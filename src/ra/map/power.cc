@@ -55,6 +55,7 @@
 
 #include "base/array.h"
 #include "base/fixed.h"  // IWYU pragma: keep (Fixed < int via operator<=>)
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/palette_index.h"
@@ -448,7 +449,7 @@ int PowerClass::Power_Height(int value) {
  *=============================================================================================*/
 bool PowerClass::PowerButtonClass::Action(InputFlags flags,
                                           engine::window::KeyNumber& key,
-                                          int event_x, int event_y) {
+                                          base::Point event_position) {
   if (!TheMap().IsSidebarActive) {
     return false;
   }
@@ -463,7 +464,7 @@ bool PowerClass::PowerButtonClass::Action(InputFlags flags,
   } else {
     TheMap().Help_Text(TXT_POWER_OUTPUT, -1, -1, Get_Color_Scheme()->Color);
   }
-  game::Gadget::Action(flags, key, event_x, event_y);
+  game::Gadget::Action(flags, key, event_position);
   return true;
 }
 

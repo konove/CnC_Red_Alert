@@ -63,6 +63,7 @@
 
 #include "base/array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -166,7 +167,7 @@ Dial8Class::Dial8Class(int id, int x, int y, int w, int h, game::Direction dir)
  *   02/06/1995 BR : Created.                                              *
  *=========================================================================*/
 bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
-                        int event_x, int event_y) {
+                        base::Point event_position) {
   static int is_sel = 0;
 
   /*
@@ -205,14 +206,14 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
     */
     if (Facing != OldFacing) {
       OldFacing = Facing;
-      game::ControlClass::Action(flags, key, event_x, event_y);
+      game::ControlClass::Action(flags, key, event_position);
       return true;
     }
     /*
      **	Dial hasn't moved; kill the event & return
      */
     key = engine::window::KN_NONE;
-    game::ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
+    game::ControlClass::Action(InputFlags::kNone, key, event_position);
     return true;
   }
   /*
@@ -223,7 +224,7 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
     key = engine::window::KN_NONE;
     is_sel = 0;
   }
-  return game::ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
+  return game::ControlClass::Action(InputFlags::kNone, key, event_position);
 }
 
 /***************************************************************************

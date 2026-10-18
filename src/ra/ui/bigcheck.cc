@@ -21,6 +21,7 @@
 
 #include "ra/ui/bigcheck.h"
 
+#include "base/point.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
@@ -84,7 +85,7 @@ bool BigCheckBoxClass::DrawIfNeeded(PixelView& view, bool forced) {
 
 //***********************************************************************************************
 bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                              int event_x, int event_y) {
+                              base::Point event_position) {
   /*	if( base::Any(flags & InputFlags::kLeftPress) )
           {
                   if (IsOn) {
@@ -94,7 +95,7 @@ bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                   }
           }
   */
-  return game::ToggleClass::Action(flags, key, event_x, event_y);
+  return game::ToggleClass::Action(flags, key, event_position);
 }
 
 }  // namespace ra

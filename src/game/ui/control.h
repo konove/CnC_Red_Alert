@@ -40,6 +40,7 @@
 #ifndef CNC_RED_ALERT_GAME_UI_CONTROL_H_
 #define CNC_RED_ALERT_GAME_UI_CONTROL_H_
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
@@ -92,8 +93,8 @@ class ControlClass : public Gadget {
   [[nodiscard]] int id() const override;
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
 
   /*
   **	This points to the peer button to inform when something happens to this

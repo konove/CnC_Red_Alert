@@ -104,7 +104,7 @@ void Gadget::UpdateMouseCapture(const InputFlags flags) {
 }
 
 bool Gadget::Action(const InputFlags flags, engine::window::KeyNumber& /*key*/,
-                    int /*event_x*/, int /*event_y*/) {
+                    base::Point /*event_position*/) {
   // TryAction() also calls this with no events for the gadget holding
   // the mouse; that is not an action, and the sweep goes on.
   if (base::Any(flags)) {
@@ -155,8 +155,9 @@ bool Gadget::TryAction(PendingInput& input) {
   // anything while this gadget holds the mouse, even a drag outside it. Other
   // mouse events must fall inside the region.
   if (holds_mouse_ || base::Any(flags & InputFlags::kKeyboard) ||
-      (base::Any(flags) && region_.Contains(input.x, input.y))) {
-    return Action(flags, input.key, input.x, input.y);
+      (base::Any(flags) &&
+       region_.Contains(input.position.x(), input.position.y()))) {
+    return Action(flags, input.key, input.position);
   }
   return false;
 }

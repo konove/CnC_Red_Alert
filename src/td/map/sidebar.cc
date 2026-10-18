@@ -2057,8 +2057,8 @@ void SidebarClass::StripClass::SelectClass::Set_Owner(StripClass& strip,
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 bool SidebarClass::StripClass::SelectClass::Action(
-    InputFlags flags, engine::window::KeyNumber& key, int event_x,
-    int event_y) {
+    InputFlags flags, engine::window::KeyNumber& key,
+    base::Point event_position) {
   const int index = Strip->TopIndex + Index;
   const RTTIType otype = base::At(Strip->Buildables, index).BuildableType;
   const int oid = base::At(Strip->Buildables, index).BuildableID;
@@ -2258,7 +2258,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
         */
         if (fnumber == -1 && genfactory != -1) {
           Speak(VOX_NO_FACTORY);
-          game::ControlClass::Action(flags, key, event_x, event_y);
+          game::ControlClass::Action(flags, key, event_position);
           return true;
         }
 
@@ -2344,7 +2344,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
     }
   }
 
-  game::ControlClass::Action(flags, key, event_x, event_y);
+  game::ControlClass::Action(flags, key, event_position);
   return true;
 }
 
@@ -2368,7 +2368,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
  *=============================================================================================*/
 bool SidebarClass::SBGadgetClass::Action(InputFlags /*flags*/,
                                          engine::window::KeyNumber& /*key*/,
-                                         int /*event_x*/, int /*event_y*/) {
+                                         base::Point /*event_position*/) {
   TheMap().Help_Text(TXT_NONE);
   TheMap().Override_Mouse_Shape(MOUSE_NORMAL, false);
   return true;

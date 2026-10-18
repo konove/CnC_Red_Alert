@@ -496,7 +496,7 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
 
 //***********************************************************************************************
 bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                           int event_x, int event_y) {
+                           base::Point event_position) {
   //	Overriding of function is for the sake of MultiSelecting only.
   if ((iSelectType == 2) && (!base::Any(flags & InputFlags::kLeftRelease)) &&
       (!base::Any(flags & InputFlags::kKeyboard))) {
@@ -510,7 +510,7 @@ bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
   }
 
-  return ListClass::Action(flags, key, event_x, event_y);
+  return ListClass::Action(flags, key, event_position);
 }
 
 //***********************************************************************************************

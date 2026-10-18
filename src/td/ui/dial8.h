@@ -41,6 +41,7 @@
 #ifndef CNC_RED_ALERT_TD_UI_DIAL8_H_
 #define CNC_RED_ALERT_TD_UI_DIAL8_H_
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -70,8 +71,8 @@ class Dial8Class : public game::ControlClass {
   /*
   ** Overloaded event processing routine
   */
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
 
  private:
   int FaceX;             // x-coord of center of face

@@ -1397,7 +1397,7 @@ void RadarClass::AI(engine::window::InputEvent& event, int x, int y) {
  *=============================================================================================*/
 bool RadarClass::TacticalClass::Action(InputFlags flags,
                                        engine::window::KeyNumber& key,
-                                       int event_x, int event_y) {
+                                       base::Point event_position) {
   ObjectClass* object = nullptr;  // what object is in the cell
   ActionType action =
       ACTION_NONE;  // Action possible with currently selected object.
@@ -1421,15 +1421,19 @@ bool RadarClass::TacticalClass::Action(InputFlags flags,
   ** Disable processing if the player names are up
   */
   if (TheMap().Is_Player_Names()) {
-    game::Gadget::Action(InputFlags::kNone, key, event_x, event_y);
+    game::Gadget::Action(InputFlags::kNone, key, event_position);
     return true;
   }
 
-  const int result = TheMap().Click_In_Radar(event_x, event_y, false);
+  // Click_In_Radar() writes back only when told to change them.
+  int radar_x = event_position.x();
+  int radar_y = event_position.y();
+  const int result = TheMap().Click_In_Radar(radar_x, radar_y, false);
 
   if (result == 1) {
     Cell cell = TheMap().RadarClass::Click_Cell_Calc(
-        event_x, event_y);  // cell num click happened over
+        event_position.x(),
+        event_position.y());  // cell num click happened over
     if (cell != Cell::None() && TheMap().In_Radar(cell)) {
       const bool shadow =
           !TheMap().at(cell).IsVisible &&
@@ -1532,7 +1536,8 @@ bool RadarClass::TacticalClass::Action(InputFlags flags,
         TheMap().Set_Default_Mouse(MOUSE_RADAR_CURSOR, !TheMap().IsZoomed);
 
         if (base::Any(flags & InputFlags::kLeftPress)) {
-          cell = TheMap().RadarClass::Click_Cell_Calc(event_x, event_y);
+          cell = TheMap().RadarClass::Click_Cell_Calc(event_position.x(),
+                                                      event_position.y());
           if (cell != Cell::None()) {
             int cell_x = cell.x();
             int cell_y = cell.y();
@@ -1561,7 +1566,7 @@ bool RadarClass::TacticalClass::Action(InputFlags flags,
   if (result == -1) {
     TheMap().Override_Mouse_Shape(MOUSE_NORMAL, true);
   }
-  game::Gadget::Action(InputFlags::kNone, key, event_x, event_y);
+  game::Gadget::Action(InputFlags::kNone, key, event_position);
   return true;
 }
 

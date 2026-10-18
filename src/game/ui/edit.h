@@ -31,6 +31,7 @@
 #include "absl/base/attributes.h"
 #include "base/array.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -166,8 +167,8 @@ class EditClass : public ControlClass {
   // Processes mouse and keyboard events. Sets focus on left-click; inserts
   // characters on keypress. Returns the gadget ID on RETURN, clears focus
   // on ESC.
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override {
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override {
     using engine::window::KN_BACKSPACE;
     using engine::window::KN_ESC;
     using engine::window::KN_NONE;
@@ -207,7 +208,7 @@ class EditClass : public ControlClass {
       }
     }
 
-    return ControlClass::Action(flags, key, event_x, event_y);
+    return ControlClass::Action(flags, key, event_position);
   }
 
   // Draws the gadget background. Called with the mouse hidden.

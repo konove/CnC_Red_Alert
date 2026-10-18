@@ -24,6 +24,7 @@
 
 #include <string>
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/toggle.h"
 #include "ra/core/defines.h"
@@ -61,8 +62,8 @@ class BigCheckBoxClass : public game::ToggleClass {
   }
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override;
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override;
   FontType TextFont;
   TextPrintType TextFlags;
   std::string szCaption;

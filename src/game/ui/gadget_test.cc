@@ -43,10 +43,10 @@ class Probe : public Gadget {
   int draws = 0;
 
  protected:
-  bool Action(const InputFlags flags, KeyNumber& key, const int event_x,
-              const int event_y) override {
+  bool Action(const InputFlags flags, KeyNumber& key,
+              const base::Point event_position) override {
     ++actions;
-    return Gadget::Action(flags, key, event_x, event_y);
+    return Gadget::Action(flags, key, event_position);
   }
 };
 

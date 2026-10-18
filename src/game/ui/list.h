@@ -397,15 +397,15 @@ class ListClass : public ControlClass {
   }
 
  protected:
-  bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-              int event_y) override {
+  bool Action(InputFlags flags, engine::window::KeyNumber& key,
+              base::Point event_position) override {
     using engine::window::KN_DOWN;
     using engine::window::KN_NONE;
     using engine::window::KN_UP;
     if (base::Any(flags & InputFlags::kLeftRelease)) {
       key = KN_NONE;
       flags &= ~InputFlags::kLeftRelease;
-      ControlClass::Action(flags, key, event_x, event_y);
+      ControlClass::Action(flags, key, event_position);
       return true;
     }
 
@@ -431,7 +431,7 @@ class ListClass : public ControlClass {
         SelectedIndex = 0;
       }
     }
-    return ControlClass::Action(flags, key, event_x, event_y);
+    return ControlClass::Action(flags, key, event_position);
   }
 
   virtual void Draw_Entry(PixelView& view, int index, int x, int y, int width,

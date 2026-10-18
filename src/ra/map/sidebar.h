@@ -45,6 +45,7 @@
 #include <span>
 
 #include "base/enum_array.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/fading_table.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -128,8 +129,8 @@ class SidebarClass : public PowerClass {
       int Index{0};
 
      protected:
-      bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-                  int event_y) override;
+      bool Action(InputFlags flags, engine::window::KeyNumber& key,
+                  base::Point event_position) override;
     };
 
    public:
@@ -330,8 +331,8 @@ class SidebarClass : public PowerClass {
               InputFlags::kLeftUp) {}
 
    protected:
-    bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-                int event_y) override;
+    bool Action(InputFlags flags, engine::window::KeyNumber& key,
+                base::Point event_position) override;
   };
 
   /*

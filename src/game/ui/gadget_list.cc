@@ -10,6 +10,7 @@
 #include "base/algorithm.h"
 #include "base/array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "base/types.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
@@ -186,11 +187,9 @@ Gadget::PendingInput GadgetList::ReadInput() {
   // A click is placed where the mouse was when it happened, not where it is
   // by the time this runs.
   if (event.IsClick()) {
-    input.x = event.x;
-    input.y = event.y;
+    input.position = base::Point{event.x, event.y};
   } else {
-    input.x = TheMouse().x();
-    input.y = TheMouse().y();
+    input.position = base::Point{TheMouse().x(), TheMouse().y()};
   }
 
   // Translate the event into the k... bits each gadget filters by its

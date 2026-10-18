@@ -69,6 +69,7 @@
 
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "engine/window/keyboard.h"
 #include "td/core/defines.h"
 #include "td/ui/list.h"
@@ -143,7 +144,7 @@ bool CheckListClass::Is_Checked(int index) const {
  *   02/16/1995 BR : Created.                                              *
  *=========================================================================*/
 bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                            int event_x, int event_y) {
+                            base::Point event_position) {
   /*
   ** If this is a read-only list, it's a display-only device
   */
@@ -154,7 +155,7 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   /*
   **	Invoke parents Action first, so it can set the SelectedIndex if needed.
   */
-  const bool rc = ListClass::Action(flags, key, event_x, event_y);
+  const bool rc = ListClass::Action(flags, key, event_position);
 
   /*
   **	Now, if this event was a left-press, toggle the checked state of the

@@ -45,6 +45,7 @@
 #include <cstdint>
 #include <span>
 
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -98,8 +99,8 @@ class PowerClass : public RadarClass {
                        true) {}
 
    protected:
-    bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,
-                int event_y) override;
+    bool Action(InputFlags flags, engine::window::KeyNumber& key,
+                base::Point event_position) override;
     friend class PowerClass;
   };
 
