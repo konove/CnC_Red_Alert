@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "absl/base/attributes.h"
+#include "absl/functional/any_invocable.h"
 #include "base/types.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -79,12 +80,12 @@ class GadgetList {
   // list's: a button pressed when a dialog opened over it must not hold the
   // mouse when its list gets the input back.
   engine::window::InputEvent Input(PixelView& view);
-  // Sets the function Input() hands every key it reads, before any
-  // gadget sees it (the games save a screenshot on K this way). Null, the
-  // default, does nothing.
-  static void SetKeyHook(void (*hook)(engine::window::KeyNumber key)) {
-    key_hook_ = hook;
-  }
+  // What Input() hands every key it reads, before any gadget sees it.
+  using KeyHook = absl::AnyInvocable<void(engine::window::KeyNumber key)>;
+  // Sets the hook every list's Input() calls (the games save a screenshot on
+  // K this way), replacing the one set before. An empty hook, the default,
+  // does nothing.
+  static void SetKeyHook(KeyHook hook);
 
   // Draws every gadget on `view`; with `forced` false only those flagged to
   // be redrawn.
@@ -141,8 +142,8 @@ class GadgetList {
   static engine::window::InputEvent FinishInput(
       const Gadget::PendingInput& input);
 
-  // See SetKeyHook(); nullptr when none is set.
-  static void (*key_hook_)(engine::window::KeyNumber key);
+  // The hook SetKeyHook() set; empty when none is.
+  static KeyHook& key_hook();
 
   // The list Input() ran on last; nullptr when the next call is to draw
   // everything.

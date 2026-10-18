@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "absl/base/no_destructor.h"
 #include "absl/log/check.h"
 #include "base/algorithm.h"
 #include "base/array.h"
@@ -18,8 +19,6 @@
 #include "game/ui/input.h"
 
 namespace game {
-
-void (*GadgetList::key_hook_)(engine::window::KeyNumber key) = nullptr;
 
 GadgetList::~GadgetList() {
   Clear();
@@ -93,6 +92,8 @@ engine::window::InputEvent GadgetList::Input(PixelView& view) {
   }
   return FinishInput(input);
 }
+
+void GadgetList::SetKeyHook(KeyHook hook) { key_hook() = std::move(hook); }
 
 void GadgetList::DrawAll(PixelView& view, bool forced) {
   for (base::ssize i = 0; i < std::ssize(gadgets_); ++i) {
@@ -178,8 +179,8 @@ Gadget::PendingInput GadgetList::ReadInput() {
   const engine::window::InputEvent& event = input.event;
   input.key = event.key;
 
-  if (key_hook_ != nullptr) {
-    key_hook_(input.key);
+  if (KeyHook& hook = key_hook()) {
+    hook(input.key);
   }
 
   // A click is placed where the mouse was when it happened, not where it is
@@ -267,6 +268,12 @@ engine::window::InputEvent GadgetList::FinishInput(
     event.button = engine::window::MouseButton::kNone;
   }
   return event;
+}
+
+GadgetList::KeyHook& GadgetList::key_hook() {
+  // Never destroyed: a list may still read it while the statics go away.
+  static absl::NoDestructor<KeyHook> hook;
+  return *hook;
 }
 
 }  // namespace game

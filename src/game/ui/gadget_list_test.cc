@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <vector>
 
 #include "base/installed.h"
 #include "base/rect.h"
@@ -395,6 +396,20 @@ TEST_F(GadgetListTest, AGadgetListeningForKeysKeepsThemWithoutTheFocus) {
   keys.ClearFocus();
   TypeA();
   EXPECT_EQ(list_.Input(view_).key, engine::window::ButtonKey(5));
+}
+
+TEST_F(GadgetListTest, TheKeyHookSeesEveryKeyBeforeTheGadgets) {
+  ControlClass keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
+  list_.Add(keys);
+  std::vector<engine::window::KeyNumber> seen;
+  GadgetList::SetKeyHook(
+      [&seen](engine::window::KeyNumber key) { seen.push_back(key); });
+  TypeA();
+  EXPECT_EQ(list_.Input(view_).key, engine::window::ButtonKey(5));
+  list_.Input(view_);
+  GadgetList::SetKeyHook(nullptr);
+  list_.Input(view_);
+  EXPECT_THAT(seen, ElementsAre(engine::window::KN_A, engine::window::KN_NONE));
 }
 
 TEST_F(GadgetListTest, FlagToRedrawMakesTheNextInputDrawEverything) {
