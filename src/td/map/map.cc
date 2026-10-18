@@ -71,6 +71,7 @@
 #include "base/buffer.h"
 #include "base/numeric.h"
 #include "base/pooled.h"
+#include "base/rect.h"
 #include "engine/file/file_access.h"
 #include "engine/file/game_file.h"
 #include "engine/gfx/tile.h"
@@ -706,10 +707,8 @@ bool MapClass::In_Radar(Cell cell) const {
   if (cell.index() < 0 || cell.index() >= MAP_CELL_TOTAL) {
     return false;
   }
-  return static_cast<unsigned>(cell.x() - MapCellX) <
-             static_cast<unsigned>(MapCellWidth) &&
-         static_cast<unsigned>(cell.y() - MapCellY) <
-             static_cast<unsigned>(MapCellHeight);
+  return base::Rect{MapCellX, MapCellY, MapCellWidth, MapCellHeight}.Contains(
+      cell.x(), cell.y());
 }
 
 /***********************************************************************************************

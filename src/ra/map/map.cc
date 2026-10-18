@@ -82,6 +82,7 @@
 #include "base/fixed.h"
 #include "base/numeric.h"
 #include "base/pooled.h"
+#include "base/rect.h"
 #include "engine/codec/block_codec.h"
 #include "engine/codec/lcw_sink.h"
 #include "engine/codec/lcw_source.h"
@@ -832,29 +833,11 @@ bool MapClass::In_Radar(Cell cell) const {
   **	If the cell value is WAY out of range, then it obviously can't be part
   *of the game *	playfield.
   */
-  if (static_cast<unsigned>(cell.index()) > MAP_CELL_TOTAL) {
+  if (cell.index() < 0 || cell.index() >= MAP_CELL_TOTAL) {
     return false;
   }
-
-  /*
-  **	If the cell is off the left or right edge of the playfield, then return
-  *the "not in *	radar" flag.
-  */
-  if (static_cast<unsigned>(cell.x() - MapCellX) >=
-      static_cast<unsigned>(MapCellWidth)) {
-    return false;
-  }
-
-  /*
-  **	If the cell is off the top or bottom edge of the playfield, then return
-  *the "not in *	radar" flag.
-  */
-  if (static_cast<unsigned>(cell.y() - MapCellY) >=
-      static_cast<unsigned>(MapCellHeight)) {
-    return false;
-  }
-
-  return true;
+  return base::Rect{MapCellX, MapCellY, MapCellWidth, MapCellHeight}.Contains(
+      cell.x(), cell.y());
 }
 
 /***********************************************************************************************

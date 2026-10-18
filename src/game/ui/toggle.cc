@@ -43,6 +43,7 @@
 #include "game/ui/toggle.h"
 
 #include "base/flags.h"
+#include "base/rect.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -140,10 +141,7 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   *forced call *	must never actually function like a real call, but
   *rather only performs any necessary *	graphic updating.
   */
-  const bool overbutton = static_cast<unsigned>(TheMouse().x() - x()) <
-                              static_cast<unsigned>(width()) &&
-                          static_cast<unsigned>(TheMouse().y() - y()) <
-                              static_cast<unsigned>(height());
+  const bool overbutton = region().Contains(TheMouse().x(), TheMouse().y());
   if (!base::Any(flags)) {
     if (overbutton) {
       if (!IsPressed) {
