@@ -165,7 +165,7 @@ template <class T>
 TListClass<T>::TListClass(int id, int x, int y, int w, int h, FontType font,
                           TextPrintType flags, std::span<const std::byte> up,
                           std::span<const std::byte> down)
-    : game::ControlClass(static_cast<unsigned>(id), x, y, w, h,
+    : game::ControlClass(id, x, y, w, h,
                          InputFlags::kLeftPress | InputFlags::kLeftRelease |
                              InputFlags::kKeyboard,
                          false),

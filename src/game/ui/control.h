@@ -65,7 +65,7 @@ namespace game {
  *=========================================================================*/
 class ControlClass : public Gadget {
  public:
-  ControlClass(unsigned id, int x, int y, int w, int h,
+  ControlClass(int id, int x, int y, int w, int h,
                InputFlags flags = InputFlags::kLeftPress |
                                   InputFlags::kRightPress,
                bool sticky = false) noexcept;
@@ -87,9 +87,9 @@ class ControlClass : public Gadget {
   **	This is the ID number for this control gadget. This number is used to
   *generate *	a special pseudo-key when the gadget detects valid input.
   */
-  unsigned ID;
+  int ID;
 
-  [[nodiscard]] unsigned id() const override;
+  [[nodiscard]] int id() const override;
 
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key, int event_x,

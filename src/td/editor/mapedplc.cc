@@ -1753,8 +1753,7 @@ void MapEditClass::Set_House_Buttons(HousesType house,
     **	Compute the desired button ID; get a pointer to the button
     */
     const int id = static_cast<int>(h) + base_id;
-    auto* btn = dynamic_cast<TextButtonClass*>(
-        buttons.Extract(static_cast<unsigned>(id)));
+    auto* btn = dynamic_cast<TextButtonClass*>(buttons.Extract(id));
     if (btn) {
       /*
       **	If this house value is the desired one, turn the button on;

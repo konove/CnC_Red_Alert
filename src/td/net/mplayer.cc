@@ -336,7 +336,7 @@ GameType Select_MPlayer_Game() {
       case KN_RETURN:
         // Read the id off the button itself. The array skips the IPX button
         // when IPX is unavailable, so ids and indices are not interchangeable.
-        selection = static_cast<int>(base::At(buttons, curbutton)->ID);
+        selection = base::At(buttons, curbutton)->ID;
         pressed = true;
         break;
 

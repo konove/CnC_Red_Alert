@@ -57,7 +57,7 @@ namespace game {
 template <WidgetSkin Skin>
 class GaugeClass : public ControlClass {
  public:
-  GaugeClass(unsigned id, int x, int y, int w, int h)
+  GaugeClass(int id, int x, int y, int w, int h)
       : ControlClass(id, x, y, w, h,
                      InputFlags::kLeftHeld | InputFlags::kLeftPress |
                          InputFlags::kLeftRelease,
@@ -275,7 +275,7 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
   using Base = GaugeClass<Skin>;
 
  public:
-  TriColorGaugeClass(unsigned id, int x, int y, int w, int h)
+  TriColorGaugeClass(int id, int x, int y, int w, int h)
       : Base(id, x, y, w, h) {}
 
   bool Draw(PixelView& view, bool forced) override {

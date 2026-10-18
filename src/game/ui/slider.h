@@ -64,7 +64,7 @@ class SliderClass final : public GaugeClass<Skin> {
   using Base = GaugeClass<Skin>;
 
  public:
-  SliderClass(unsigned id, int x, int y, int w, int h, SliderStyle style)
+  SliderClass(int id, int x, int y, int w, int h, SliderStyle style)
       : Base(id, x, y, w, h), style_(style) {
     Set_Thumb_Size(1);
     Recalc_Thumb();

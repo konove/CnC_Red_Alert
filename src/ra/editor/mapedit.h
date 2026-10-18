@@ -171,7 +171,6 @@ inline constexpr int kPopupHealthgauge = 512;  // health of object
 inline constexpr int kPopupFacingdial = 513;   // object's facing
 inline constexpr int kPopupBasepercent = 514;  // Base's percent-built slider
 inline constexpr int kMapArea = 515;           // map as a click-able thingy
-inline constexpr unsigned kButtonFlag = 0x8000;
 
 class MapEditClass : public MouseClass {
   /*

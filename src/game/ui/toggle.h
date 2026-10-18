@@ -54,7 +54,7 @@ namespace game {
 */
 class ToggleClass : public ControlClass {
  public:
-  ToggleClass(unsigned id, int x, int y, int w, int h) noexcept;
+  ToggleClass(int id, int x, int y, int w, int h) noexcept;
   void Turn_On();
   void Turn_Off();
 

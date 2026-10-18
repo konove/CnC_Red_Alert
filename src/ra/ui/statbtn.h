@@ -53,7 +53,7 @@ namespace ra {
 class StaticButtonClass final : public game::Gadget {
  public:
   StaticButtonClass();
-  StaticButtonClass(unsigned id, const char* text, FontType font,
+  StaticButtonClass(int id, const char* text, FontType font,
                     TextPrintType style, int x, int y, int w = -1, int h = -1);
   bool Draw(PixelView& view, bool forced = false) override;
   void Set_Text(const char* text);

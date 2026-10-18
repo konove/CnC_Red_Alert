@@ -100,7 +100,7 @@ class GadgetList {
 
   // Returns the first gadget whose id() is `id`, or nullptr when there is
   // none, when it is no ControlClass or when `id` is 0, which is no ID.
-  [[nodiscard]] ControlClass* Extract(unsigned id) const;
+  [[nodiscard]] ControlClass* Extract(int id) const;
 
   // Returns the gadget that has the focus or holds the mouse, or nullptr when
   // none does.

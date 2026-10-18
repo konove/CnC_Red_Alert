@@ -112,7 +112,7 @@ bool GadgetList::IsToRedraw() const {
       gadgets_, [](const Gadget* gadget) { return gadget->IsToRedraw(); });
 }
 
-ControlClass* GadgetList::Extract(unsigned id) const {
+ControlClass* GadgetList::Extract(int id) const {
   if (id == 0) {
     return nullptr;
   }

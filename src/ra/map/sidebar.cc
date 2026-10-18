@@ -1115,7 +1115,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   ID = id;
 
   base::At(UpButton, ID).set_sticky(true);
-  base::At(UpButton, ID).ID = static_cast<unsigned>(kButtonUp + id);
+  base::At(UpButton, ID).ID = kButtonUp + id;
   // Up and down sit a pixel higher in the new sidebar than the offsets say.
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + (kUpXOffset * 2), Y + (kUpYOffset * 2) - 1});
@@ -1123,7 +1123,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID).Set_Shape(MixArchive::RetrieveData("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
-  base::At(DownButton, ID).ID = static_cast<unsigned>(kButtonDown + id);
+  base::At(DownButton, ID).ID = kButtonDown + id;
   base::At(DownButton, ID)
       .SetPosition(
           base::Point{X + (kDownXOffset * 2), Y + (kDownYOffset * 2) - 1});
@@ -1362,15 +1362,15 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   **	If this is scroll button for this side strip, then scroll the strip as
   **	indicated.
   */
-  if (input == engine::window::ButtonKey(static_cast<int>(
-                   base::At(UpButton, ID).ID))) {  // && !IsScrolling
+  if (input == engine::window::ButtonKey(
+                   base::At(UpButton, ID).ID)) {  // && !IsScrolling
     base::At(UpButton, ID).IsPressed = false;
     if (!Scroll(true)) {
       PlaySoundEffect(VOC_SCOLD);
     }
   }
-  if (input == engine::window::ButtonKey(static_cast<int>(
-                   base::At(DownButton, ID).ID))) {  // && !IsScrolling
+  if (input == engine::window::ButtonKey(
+                   base::At(DownButton, ID).ID)) {  // && !IsScrolling
     base::At(DownButton, ID).IsPressed = false;
     if (!Scroll(false)) {
       PlaySoundEffect(VOC_SCOLD);

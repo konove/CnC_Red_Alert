@@ -261,7 +261,7 @@ void TDropListClass<T>::OnPeerAction(InputFlags flags,
   if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();
-      key = engine::window::ButtonKey(static_cast<int>(ID));
+      key = engine::window::ButtonKey(ID);
     } else {
       Expand();
     }
@@ -271,7 +271,7 @@ void TDropListClass<T>::OnPeerAction(InputFlags flags,
     base::SafeCopy(String.first(base::ToSize(MaxLength)),
                    List.Current_Item()->Description());
     FlagToRedraw();
-    key = engine::window::ButtonKey(static_cast<int>(ID));
+    key = engine::window::ButtonKey(ID);
   }
 }
 

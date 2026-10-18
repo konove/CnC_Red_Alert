@@ -71,7 +71,7 @@ namespace game {
  *                                                                                             *
  * HISTORY: * 01/15/1995 JLB : Created. *
  *=============================================================================================*/
-ToggleClass::ToggleClass(unsigned id, int x, int y, int w, int h) noexcept
+ToggleClass::ToggleClass(int id, int x, int y, int w, int h) noexcept
     : ControlClass(id, x, y, w, h,
                    InputFlags::kLeftPress | InputFlags::kLeftRelease, true) {}
 

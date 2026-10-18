@@ -59,7 +59,7 @@ class TextButtonClass final : public ToggleClass {
         String(nullptr),
         TextFont(Skin::kButtonDefaultFont),
         PrintFlags(Skin::kButtonDefaultFlags) {}
-  TextButtonClass(unsigned id, const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND,
+  TextButtonClass(int id, const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND,
                   Skin::Font font, Skin::PrintFlags style, int x, int y,
                   int w = -1, int h = -1)
       : ToggleClass(id, x, y, w, h),
@@ -68,8 +68,8 @@ class TextButtonClass final : public ToggleClass {
         PrintFlags(style) {
     Size_To_Text(w, h);
   }
-  TextButtonClass(unsigned id, int text, Skin::Font font,
-                  Skin::PrintFlags style, int x, int y, int w = -1, int h = -1)
+  TextButtonClass(int id, int text, Skin::Font font, Skin::PrintFlags style,
+                  int x, int y, int w = -1, int h = -1)
       : ToggleClass(id, x, y, w, h),
         String(nullptr),
         TextFont(font),

@@ -77,7 +77,7 @@
 namespace td {
 
 Dial8Class::Dial8Class(int id, int x, int y, int w, int h, game::Direction dir)
-    : game::ControlClass(static_cast<unsigned>(id), x, y, w, h,
+    : game::ControlClass(id, x, y, w, h,
                          InputFlags::kLeftPress | InputFlags::kLeftHeld |
                              InputFlags::kLeftRelease,
                          true),

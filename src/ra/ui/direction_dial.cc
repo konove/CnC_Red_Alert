@@ -55,7 +55,7 @@ constexpr int kCompassTenths[8][2] = {{0, -10}, {7, -7}, {10, 0},  {7, 7},
 DirectionDial::DirectionDial(const int id, const int x, const int y,
                              const int width, const int height,
                              const game::Direction initial_direction)
-    : game::ControlClass(static_cast<unsigned>(id), x, y, width, height,
+    : game::ControlClass(id, x, y, width, height,
                          InputFlags::kLeftPress | InputFlags::kLeftHeld |
                              InputFlags::kLeftRelease,
                          true),

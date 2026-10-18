@@ -147,7 +147,7 @@ void RunSpecialOptionsDialog() {
   for (int index = 0; index < std::ssize(kOptions); ++index) {
     CheckBoxClass& check_box =
         *check_boxes.emplace_back(std::make_unique<CheckBoxClass>(
-            static_cast<unsigned>(kFirstCheckBoxId + index), kCheckBoxX,
+            kFirstCheckBoxId + index, kCheckBoxX,
             kFirstCheckBoxY + (index * kCheckBoxSpacing)));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {

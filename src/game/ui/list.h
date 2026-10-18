@@ -73,7 +73,7 @@ class ListClass : public ControlClass {
   ListClass(int id, int x, int y, int w, int h, Skin::Font font,
             Skin::PrintFlags flags, std::span<const std::byte> up,
             std::span<const std::byte> down)
-      : ControlClass(static_cast<unsigned>(id), x, y, w, h,
+      : ControlClass(id, x, y, w, h,
                      InputFlags::kLeftPress | InputFlags::kLeftRelease |
                          InputFlags::kKeyboard,
                      false),

@@ -36,9 +36,9 @@ namespace ra {
 //***********************************************************************************************
 class BigCheckBoxClass : public game::ToggleClass {
  public:
-  BigCheckBoxClass(unsigned id, int x, int y, int w, int h,
-                   const char* szCaptionIn, FontType font,
-                   TextPrintType text_flags, bool bInitiallyChecked = false)
+  BigCheckBoxClass(int id, int x, int y, int w, int h, const char* szCaptionIn,
+                   FontType font, TextPrintType text_flags,
+                   bool bInitiallyChecked = false)
       : game::ToggleClass(id, x, y, w, h),
         TextFont(font),
         TextFlags(text_flags),

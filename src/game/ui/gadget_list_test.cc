@@ -28,7 +28,7 @@ using testing::IsEmpty;
 // anywhere on its 10x10 square at `x`, 0 unless told to let it pass.
 class Probe : public ControlClass {
  public:
-  explicit Probe(unsigned id = 0, int x = 0)
+  explicit Probe(int id = 0, int x = 0)
       : ControlClass(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
 
   bool Draw(PixelView& view, bool forced) override {

@@ -198,7 +198,7 @@ bool LoadOptionsClass::Process() {
   **	Other Variables
   */
   int btn_txt = 0;                     // text on the 'OK' button
-  unsigned btn_id = 0;                 // ID of 'OK' button
+  int btn_id = 0;                      // ID of 'OK' button
   int caption = 0;                     // dialog caption
   int game_idx = 0;                    // index of game to save/load/etc
   int game_num = 0;                    // file number of game to load/save/etc

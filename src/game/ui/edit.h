@@ -84,8 +84,7 @@ class EditClass : public ControlClass {
   EditClass(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
             int max_len, Skin::Font font, Skin::PrintFlags flags, int x, int y,
             int w = -1, int h = -1, EditStyle style = kAlphanumeric)
-      : ControlClass(static_cast<unsigned>(id), x, y, w, h,
-                     InputFlags::kLeftPress),
+      : ControlClass(id, x, y, w, h, InputFlags::kLeftPress),
         TextFont(font),
         TextFlags(Skin::Edit_Flags(flags)),
         EditFlags(style),

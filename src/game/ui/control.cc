@@ -80,8 +80,8 @@ namespace game {
  *                                                                                             *
  * HISTORY: * 01/15/1995 JLB : Created. *
  *=============================================================================================*/
-ControlClass::ControlClass(unsigned id, int x, int y, int w, int h,
-                           InputFlags flags, bool sticky) noexcept
+ControlClass::ControlClass(int id, int x, int y, int w, int h, InputFlags flags,
+                           bool sticky) noexcept
     : Gadget(base::Rect{x, y, w, h}, flags, sticky), ID(id) {}
 
 /***********************************************************************************************
@@ -112,7 +112,7 @@ bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   */
   if (base::Any(flags)) {
     if (ID) {
-      key = engine::window::ButtonKey(static_cast<int>(ID));
+      key = engine::window::ButtonKey(ID);
     } else {
       key = engine::window::KN_NONE;
     }
@@ -166,7 +166,7 @@ void ControlClass::Make_Peer(Gadget& gadget) { Peer = &gadget; }
  *                                                                                             *
  * HISTORY: * 01/16/1995 JLB : Created. *
  *=============================================================================================*/
-unsigned ControlClass::id() const { return ID; }
+int ControlClass::id() const { return ID; }
 
 /***********************************************************************************************
  * ControlClass::Draw -- Draw logic for the control class object. *

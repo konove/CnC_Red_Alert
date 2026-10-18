@@ -54,7 +54,7 @@ namespace game {
 template <WidgetSkin Skin>
 class CheckBoxClass : public ToggleClass {
  public:
-  CheckBoxClass(unsigned id, int x, int y) : ToggleClass(id, x, y, 7, 7) {}
+  CheckBoxClass(int id, int x, int y) : ToggleClass(id, x, y, 7, 7) {}
 
   bool Draw(PixelView& view, bool forced = false) override {
     if (!ToggleClass::Draw(view, forced)) {

@@ -77,7 +77,7 @@ struct CheckBoxTestSkin {
 
 namespace {
 
-constexpr unsigned kId = 7;
+constexpr int kId = 7;
 
 // Exposes Action(), which Gadget::Input() calls.
 class TestCheckBox : public CheckBoxClass<CheckBoxTestSkin> {
@@ -114,7 +114,7 @@ TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {
   key = engine::window::KN_NONE;
   box_.Action(Gadget::InputFlags::kLeftRelease, key, 12, 12);
   EXPECT_TRUE(box_.IsOn);
-  EXPECT_EQ(key, engine::window::ButtonKey(static_cast<int>(kId)));
+  EXPECT_EQ(key, engine::window::ButtonKey(kId));
 }
 
 // A release that did not end a press on the box (the press began elsewhere)
@@ -124,7 +124,7 @@ TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
   engine::window::KeyNumber key = engine::window::KN_NONE;
   box_.Action(Gadget::InputFlags::kLeftRelease, key, 12, 12);
   EXPECT_FALSE(box_.IsOn);
-  EXPECT_NE(key, engine::window::ButtonKey(static_cast<int>(kId)));
+  EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
 TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {

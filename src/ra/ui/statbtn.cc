@@ -86,7 +86,7 @@ namespace ra {
  *                                                                                             *
  * HISTORY:  01/15/1995 JLB : Created. *
  *=============================================================================================*/
-StaticButtonClass::StaticButtonClass(unsigned /*unused*/, const char* text,
+StaticButtonClass::StaticButtonClass(int /*unused*/, const char* text,
                                      FontType font, TextPrintType style, int x,
                                      int y, int w, int h)
     : game::Gadget(base::Rect{x, y, w, h}, InputFlags::kNone),

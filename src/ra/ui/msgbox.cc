@@ -390,8 +390,8 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         */
         if (selection == BUTTON_1 || selection == BUTTON_2 ||
             selection == BUTTON_3) {
-          auto* button = dynamic_cast<TextButtonClass*>(
-              buttonlist.Extract(static_cast<unsigned>(selection)));
+          auto* button =
+              dynamic_cast<TextButtonClass*>(buttonlist.Extract(selection));
           if (button != nullptr) {
             button->Turn_On();
             //						toggle->IsOn = true;

@@ -117,7 +117,7 @@ class Gadget {
   void Enable();
   // Returns the ID GadgetList::Input() reports for this gadget; 0 for a gadget
   // without one (only a ControlClass has one).
-  [[nodiscard]] virtual unsigned id() const { return 0; }
+  [[nodiscard]] virtual int id() const { return 0; }
   // Has Draw() draw the gadget the next time its list's Input() runs.
   virtual void FlagToRedraw();
   // Called by a ControlClass this gadget is the peer of, after it was
