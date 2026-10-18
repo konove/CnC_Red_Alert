@@ -214,9 +214,10 @@ class Gadget {
     int y = 0;
   };
 
-  // Draws this gadget if it has to be (always when `forced`) and offers it
-  // `input`, as a step of GadgetList::Input(). Returns whether it acted, which
-  // ends the sweep.
+  // Draws this gadget if it has to be (always when `forced`) and, unless it is
+  // disabled, offers it `input` and draws what that changed: this gadget, and
+  // the one the focus moved to. A step of GadgetList::Input(). Returns whether
+  // it acted, which ends the sweep.
   bool Offer(PixelView& view, bool forced, PendingInput& input);
 
   // Gives up the focus and the hold on the mouse without telling the gadget,

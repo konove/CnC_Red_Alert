@@ -117,14 +117,25 @@ bool Gadget::Action(const InputFlags flags, engine::window::KeyNumber& /*key*/,
 
 bool Gadget::Offer(PixelView& view, const bool forced, PendingInput& input) {
   Draw(view, forced);
-
-  // A gadget that acted has used up the event, so the sweep stops there.
-  if (!disabled_ && ActionIfConcerned(input)) {
-    // Action() flags a gadget whose look it changed; show the change now.
-    Draw(view, false);
-    return true;
+  if (disabled_) {
+    return false;
   }
-  return false;
+
+  const bool had_focus = has_focus_;
+  const bool acted = ActionIfConcerned(input);
+  // Action() flags a gadget whose look it changed, whether it acted or not (a
+  // held button the mouse slid off shows itself raised); show the change now.
+  // Losing the focus flags nothing, but takes the cursor away.
+  Draw(view, had_focus && !has_focus_);
+  // The focus may have moved on to another gadget, which shows it now. Action()
+  // may also have taken this gadget out of its list (a drop list collapsing).
+  if (list_ != nullptr) {
+    if (Gadget* const focused = list_->FocusedGadget();
+        focused != nullptr && focused != this) {
+      focused->Draw(view, false);
+    }
+  }
+  return acted;
 }
 
 void Gadget::DropFocusAndMouse() {

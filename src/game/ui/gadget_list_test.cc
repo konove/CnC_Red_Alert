@@ -490,6 +490,29 @@ TEST_F(GadgetListTest, ADestroyedListIsForgotten) {
   EXPECT_EQ(a_.draws, 2);
 }
 
+TEST_F(GadgetListTest, AGadgetThatLosesTheFocusInItsActionIsDrawnAtOnce) {
+  list_.Add(a_);
+  list_.Input(view_);
+  a_.SetFocus();
+  a_.on_action = [this] { a_.ClearFocus(); };
+  a_.takes_input = false;
+  const int draws = a_.draws;
+  TypeA();
+  list_.Input(view_);
+  EXPECT_EQ(a_.draws, draws + 1);
+}
+
+TEST_F(GadgetListTest, AGadgetFlaggedByAClickItLetsPassIsDrawnAtOnce) {
+  list_.Add(a_);
+  list_.Input(view_);
+  a_.on_action = [this] { a_.FlagToRedraw(); };
+  a_.takes_input = false;
+  const int draws = a_.draws;
+  Press(5);
+  list_.Input(view_);
+  EXPECT_EQ(a_.draws, draws + 1);
+}
+
 TEST_F(GadgetListTest, AGadgetMayRemoveItselfWhileItIsOfferedInput) {
   a_.on_action = [this] { list_.Remove(a_); };
   a_.takes_input = false;

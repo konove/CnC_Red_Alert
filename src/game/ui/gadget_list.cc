@@ -235,11 +235,7 @@ bool GadgetList::OfferToStuckOrFocused(PixelView& view,
   // While a gadget holds the mouse it gets every event and no other gadget
   // is drawn or offered anything.
   if (Gadget* const captor = MouseHolder()) {
-    captor->Draw(view, false);
-    // A release lets go of the mouse; the gadget is still redrawn so it can
-    // show itself raised.
-    captor->ActionIfConcerned(input);
-    captor->Draw(view, false);
+    captor->Offer(view, false, input);
     return true;
   }
 
@@ -248,12 +244,7 @@ bool GadgetList::OfferToStuckOrFocused(PixelView& view,
   if (Gadget* const focused = FocusedGadget();
       focused != nullptr &&
       base::Any(input.flags & Gadget::InputFlags::kKeyboard)) {
-    focused->Draw(view, false);
-    focused->ActionIfConcerned(input);
-    // The focus may have moved on to another gadget, which shows it now.
-    if (Gadget* const now_focused = FocusedGadget()) {
-      now_focused->Draw(view, false);
-    }
+    focused->Offer(view, false, input);
     return true;
   }
   return false;
