@@ -148,6 +148,53 @@ TEST_F(DropListClassTest, LeavingAGadgetListDropsATypedListsKeyboardFocus) {
   EXPECT_FALSE(typed.IsDropped);
 }
 
+TEST_F(DropListClassTest, LosingTheFocusClosesTheDroppedList) {
+  game::GadgetList gadgets;
+  gadgets.Add(drop_);
+  drop_.SetFocus();
+  drop_.Expand();
+  drop_.ClearFocus();
+  EXPECT_FALSE(drop_.IsDropped);
+}
+
+// Enabling or disabling clears the focus the list does not have.
+TEST_F(DropListClassTest, EnablingOrDisablingWithoutTheFocusKeepsTheListOpen) {
+  game::GadgetList gadgets;
+  gadgets.Add(drop_);
+  drop_.Expand();
+  drop_.Disable();
+  EXPECT_TRUE(drop_.IsDropped);
+  drop_.Enable();
+  EXPECT_TRUE(drop_.IsDropped);
+}
+
+TEST_F(DropListClassTest, ATypedListStaysOpenUnlessItLosesTheFocus) {
+  char text[16] = {};
+  TDropListClass<Item*> typed{
+      2,  text, sizeof(text), FontType::k6Point, TPF_NONE, 0, 0, 100, 40,
+      {}, {}};
+  game::GadgetList gadgets;
+  gadgets.Add(typed);
+  typed.Expand();
+  typed.Disable();
+  EXPECT_TRUE(typed.IsDropped);
+
+  typed.Enable();
+  typed.SetFocus();
+  typed.ClearFocus();
+  EXPECT_FALSE(typed.IsDropped);
+}
+
+// Clicking the field of a list that has the focus already keeps it open.
+TEST_F(DropListClassTest, FocusingTheFocusedListAgainKeepsItOpen) {
+  game::GadgetList gadgets;
+  gadgets.Add(drop_);
+  drop_.SetFocus();
+  drop_.Expand();
+  drop_.SetFocus();
+  EXPECT_TRUE(drop_.IsDropped);
+}
+
 }  // namespace
 
 }  // namespace ra

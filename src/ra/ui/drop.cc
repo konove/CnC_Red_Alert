@@ -95,7 +95,11 @@ void DropListClass::Set_Selected_Index(int index) {
 }
 
 void DropListClass::ClearFocus() {
-  Collapse();
+  // Only losing the focus closes the list: Enable() and Disable() clear the
+  // focus of a list that may not have it.
+  if (HasFocus()) {
+    Collapse();
+  }
   EditClass::ClearFocus();
 }
 

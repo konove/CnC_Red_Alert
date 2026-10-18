@@ -247,7 +247,10 @@ void TDropListClass<T>::Set_Selected_Index(int index) {
 
 template <class T>
 void TDropListClass<T>::ClearFocus() {
-  Collapse();
+  // As DropListClass::ClearFocus().
+  if (HasFocus()) {
+    Collapse();
+  }
   EditClass::ClearFocus();
 }
 
