@@ -172,6 +172,24 @@ TEST_F(GadgetListTest, RemoveDropsTheHoldOnTheMouse) {
   EXPECT_FALSE(a_.HoldsMouse());
 }
 
+TEST_F(GadgetListTest, DisablingAHeldGadgetLetsGoOfTheMouse) {
+  a_.set_sticky(true);
+  list_.Add(a_);
+  list_.Add(b_);
+  Press(5);
+  list_.Input(view_);
+  ASSERT_TRUE(a_.HoldsMouse());
+
+  a_.Disable();
+  EXPECT_FALSE(a_.HoldsMouse());
+  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 5, 5));
+  list_.Input(view_);
+  EXPECT_EQ(a_.actions, 1);
+  Press(25);
+  list_.Input(view_);
+  EXPECT_EQ(b_.actions, 1);
+}
+
 TEST_F(GadgetListTest, RemoveIgnoresAGadgetOfAnotherList) {
   GadgetList other;
   other.Add(a_);

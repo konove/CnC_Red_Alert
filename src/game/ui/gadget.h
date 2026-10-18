@@ -110,7 +110,9 @@ class Gadget {
 
   // Disable() makes the gadget ignore input; it is still drawn, so a gadget
   // that should vanish draws nothing while disabled or leaves its list.
-  // Enable() undoes it. Both flag a redraw and drop the keyboard focus.
+  // Enable() undoes it. Both flag a redraw and drop the keyboard focus;
+  // Disable() also lets go of the mouse, so a held button the dialog disables
+  // is not triggered by the release.
   void Disable();
   void Enable();
   // Returns the ID GadgetList::Input() reports for this gadget; 0 for a gadget
