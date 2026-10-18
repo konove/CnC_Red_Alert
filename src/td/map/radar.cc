@@ -978,13 +978,11 @@ int RadarClass::Click_In_Radar(int& ptr_x, int& ptr_y, bool change) const {
 
   x -= RadX + RadOffX;
   y -= RadY + RadOffY;
-  if (static_cast<unsigned>(x) < static_cast<unsigned>(RadIWidth) &&
-      static_cast<unsigned>(y) < static_cast<unsigned>(RadIHeight)) {
+  if (base::Rect{0, 0, RadIWidth, RadIHeight}.Contains(x, y)) {
     x -= BaseX;
     y -= BaseY;
 
-    if (static_cast<unsigned>(x) < static_cast<unsigned>(RadarWidth) &&
-        static_cast<unsigned>(y) < static_cast<unsigned>(RadarHeight)) {
+    if (base::Rect{0, 0, RadarWidth, RadarHeight}.Contains(x, y)) {
       x = RadarX + (x / ZoomFactor);
       y = RadarY + (y / ZoomFactor);
       if (change) {
@@ -1793,14 +1791,11 @@ void RadarClass::Set_Tactical_Position(Coordinate coord) {
  * HISTORY: * 05/03/1995 JLB : Created. *
  *=============================================================================================*/
 bool RadarClass::Cell_On_Radar(Cell cell) const {
-  if (static_cast<unsigned>(cell.index()) > MAP_CELL_TOTAL) {
+  if (cell.index() < 0 || cell.index() >= MAP_CELL_TOTAL) {
     return false;
   }
-
-  const int x = cell.x() - RadarX;
-  const int y = cell.y() - RadarY;
-  return static_cast<unsigned>(x) < static_cast<unsigned>(RadarCellWidth) &&
-         static_cast<unsigned>(y) < static_cast<unsigned>(RadarCellHeight);
+  return base::Rect{RadarX, RadarY, RadarCellWidth, RadarCellHeight}.Contains(
+      cell.x(), cell.y());
 
   //	if (!IsZoomed) {
   //		return(true);

@@ -3791,15 +3791,11 @@ bool DisplayClass::In_View(Cell cell) const {
   const Coordinate coord = cell.Center().Whole();
   const Coordinate tcoord = TacticalCoord.Whole();
 
-  if (static_cast<unsigned>(coord.x() - tcoord.x()) >
-      static_cast<unsigned>(TacLeptonWidth + game::kCellWidthLeptons - 1)) {
-    return false;
-  }
-  if (static_cast<unsigned>(coord.y() - tcoord.y()) >
-      static_cast<unsigned>(TacLeptonHeight + game::kCellHeightLeptons - 1)) {
-    return false;
-  }
-  return true;
+  // A cell centred up to a cell past the right or bottom edge still shows.
+  return base::Rect{tcoord.x(), tcoord.y(),
+                    TacLeptonWidth + game::kCellWidthLeptons,
+                    TacLeptonHeight + game::kCellHeightLeptons}
+      .Contains(coord.x(), coord.y());
 }
 
 /***********************************************************************************************

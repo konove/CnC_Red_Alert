@@ -1062,8 +1062,7 @@ Cell DisplayClass::Click_Cell_Calc(int x, int y) {
   y -= TacPixelY;
   y = Pixel_To_Lepton(y);
 
-  if (static_cast<unsigned>(x) < static_cast<unsigned>(TacLeptonWidth) &&
-      static_cast<unsigned>(y) < static_cast<unsigned>(TacLeptonHeight)) {
+  if (base::Rect{0, 0, TacLeptonWidth, TacLeptonHeight}.Contains(x, y)) {
     const Coordinate tcoord = Coordinate::FromLeptons(
         Pixel_To_Lepton(Lepton_To_Pixel(TacticalCoord.x())),
         Pixel_To_Lepton(Lepton_To_Pixel(TacticalCoord.y())));
@@ -2078,8 +2077,7 @@ Coordinate DisplayClass::Pixel_To_Coord(int x, int y) const {
   **	If pixel coordinate is over the tactical map, then translate it into a
   *coordinate *	value. If not, then just return with NULL.
   */
-  if (static_cast<unsigned>(x) < static_cast<unsigned>(TacLeptonWidth) &&
-      static_cast<unsigned>(y) < static_cast<unsigned>(TacLeptonHeight)) {
+  if (base::Rect{0, 0, TacLeptonWidth, TacLeptonHeight}.Contains(x, y)) {
     return TacticalCoord + Coordinate::FromLeptons(x, y);
   }
   return {};
@@ -3499,15 +3497,10 @@ bool DisplayClass::In_View(Cell cell) const {
   const Coordinate coord = cell.Center().Whole();
   const Coordinate tcoord = TacticalCoord.Whole();
 
-  if (static_cast<unsigned>(coord.x() - tcoord.x()) >
-      static_cast<unsigned>(TacLeptonWidth + 255)) {
-    return false;
-  }
-  if (static_cast<unsigned>(coord.y() - tcoord.y()) >
-      static_cast<unsigned>(TacLeptonHeight + 255)) {
-    return false;
-  }
-  return true;
+  // A cell centred up to a cell past the right or bottom edge still shows.
+  return base::Rect{tcoord.x(), tcoord.y(), TacLeptonWidth + 256,
+                    TacLeptonHeight + 256}
+      .Contains(coord.x(), coord.y());
 
 #ifdef OBSOLETE
   int fudgex = TacticalCoord.sub_x() ? -1 : 0;
