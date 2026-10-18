@@ -349,6 +349,11 @@ class KeyBuffer {
   // events until one arrives.
   InputEvent Read();
 
+  // Removes and returns the event at the head of the buffer, or returns an
+  // empty event when nothing is pending. Pumps no events: a caller that has
+  // just called Peek() takes the event without pumping again.
+  InputEvent TryRead();
+
   // Appends `event` to the buffer. Returns false, dropping it, if the buffer
   // is full.
   bool Put(const InputEvent& event);

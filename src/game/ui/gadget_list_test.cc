@@ -7,6 +7,9 @@
 #include "base/installed.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/window/display.h"
+#include "engine/window/display_observer.h"
+#include "engine/window/headless_display.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
@@ -545,6 +548,29 @@ TEST_F(GadgetListTest, AGadgetMayClearTheListWhileItIsOfferedInput) {
   list_.Input(view_);
   EXPECT_TRUE(list_.empty());
   EXPECT_EQ(b_.actions, 0);
+}
+
+// Counts the times a display pumps its events.
+class PumpCounter final : public engine::window::DisplayObserver {
+ public:
+  void OnFrameEnd() override {}
+  void OnPump() override { ++pumps; }
+
+  int pumps = 0;
+};
+
+TEST_F(GadgetListTest, InputPumpsTheDisplayOncePerEvent) {
+  engine::window::HeadlessDisplay display;
+  const base::Installed<engine::window::Display>::Scope display_scope(display);
+  PumpCounter counter;
+  display.set_observer(&counter);
+  list_.Add(a_);
+  Press(5);
+  list_.Input(view_);
+  display.set_observer(nullptr);
+
+  EXPECT_EQ(a_.actions, 1);
+  EXPECT_EQ(counter.pumps, 1);
 }
 
 TEST_F(GadgetListTest, InputOfAnEmptyListStillReadsTheEvent) {

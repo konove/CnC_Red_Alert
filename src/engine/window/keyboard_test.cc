@@ -90,6 +90,25 @@ TEST_F(KeyBufferTest, PeekReportsKeysInTheOrderTheyWerePut) {
   EXPECT_EQ(keys.Read().key, KN_2);
 }
 
+TEST_F(KeyBufferTest, TryReadTakesThePendingEventsInOrder) {
+  ASSERT_TRUE(keys.Put({.key = KN_1}));
+  ASSERT_TRUE(keys.Put({.key = KN_2}));
+
+  EXPECT_EQ(keys.TryRead().key, KN_1);
+  EXPECT_EQ(keys.TryRead().key, KN_2);
+  EXPECT_FALSE(keys.Peek());
+}
+
+TEST_F(KeyBufferTest, TryReadOfAnEmptyBufferReturnsAnEmptyEvent) {
+  keys.HandleEvent(MakeKey(SDL_SCANCODE_A));
+  keys.HandleEvent(MakeText("A"));
+  const InputEvent event = keys.TryRead();
+
+  EXPECT_FALSE(keys.TryRead());
+  // Nothing was read, so the last event read is still the A.
+  EXPECT_EQ(keys.TypedCharacter(event.key), 'A');
+}
+
 TEST_F(KeyBufferTest, ClearDiscardsThePendingKey) {
   ASSERT_TRUE(keys.Put({.key = KN_SPACE}));
   ASSERT_EQ(keys.Peek().key, KN_SPACE);

@@ -158,6 +158,13 @@ InputEvent KeyBuffer::Read() {
   // Peek() pumps SDL events, so the wait ends as soon as an event arrives.
   while (!Peek()) {
   }
+  return TryRead();
+}
+
+InputEvent KeyBuffer::TryRead() {
+  if (head_ == tail_) {
+    return {};
+  }
   last_read_ = base::At(events_, head_);
   head_ = (head_ + 1) % kBufferSize;
   return last_read_;

@@ -172,10 +172,10 @@ Gadget::PendingInput GadgetList::ReadInput() {
 
   // The keyboard queue holds the mouse clicks as well as the keys. With
   // nothing queued the event stays empty and only the held/up state below is
-  // reported.
-  if (TheKeyboard().Peek()) {
-    input.event = TheKeyboard().Read();
-  }
+  // reported. Peek() pumps the display's events into the queue, once; Read()
+  // would pump again.
+  TheKeyboard().Peek();
+  input.event = TheKeyboard().TryRead();
   const engine::window::InputEvent& event = input.event;
   input.key = event.key;
 
