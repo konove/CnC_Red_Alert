@@ -62,10 +62,10 @@ void Gadget::Enable() {
 void Gadget::FlagToRedraw() { to_redraw_ = true; }
 
 void Gadget::SetFocus() {
-  // The gadget that loses the focus may be this one, which then runs its own
-  // ClearFocus() first. Out of a list there is no other to look for.
-  Gadget* const holder = list_ != nullptr ? list_->FocusedGadget() : this;
-  if (holder != nullptr && holder->has_focus_) {
+  // Not this gadget's own ClearFocus(): an override reacts to losing the focus
+  // (a drop list collapses). Out of a list there is no other to look for.
+  Gadget* const holder = list_ != nullptr ? list_->FocusedGadget() : nullptr;
+  if (holder != nullptr && holder != this) {
     holder->FlagToRedraw();
     holder->ClearFocus();
   }

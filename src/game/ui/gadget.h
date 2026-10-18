@@ -128,7 +128,8 @@ class Gadget {
                             ControlClass& /*peer*/) {}
   // Routes every keyboard event its list reads to this gadget, taking the
   // focus from the gadget of the list that had it (which is redrawn). A gadget
-  // in no list keeps the focus until it is added to one.
+  // that has the focus already keeps it, without a ClearFocus(). A gadget in no
+  // list keeps the focus until it is added to one.
   virtual void SetFocus();
   // Gives up the keyboard focus if this gadget has it; otherwise does nothing.
   // A derived class overrides it to react to losing the focus.

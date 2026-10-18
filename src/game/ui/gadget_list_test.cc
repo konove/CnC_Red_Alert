@@ -36,8 +36,14 @@ class Probe : public ControlClass {
     return true;
   }
 
+  void ClearFocus() override {
+    ++focus_clears;
+    ControlClass::ClearFocus();
+  }
+
   int actions = 0;
   int draws = 0;
+  int focus_clears = 0;
   int added = 0;
   int removed = 0;
   bool takes_input = true;
@@ -383,6 +389,30 @@ TEST_F(GadgetListTest, EachListHasAFocusOfItsOwn) {
   b_.SetFocus();
   EXPECT_TRUE(a_.HasFocus());
   EXPECT_TRUE(b_.HasFocus());
+}
+
+TEST_F(GadgetListTest, FocusingTheFocusedGadgetAgainKeepsTheFocus) {
+  Probe loose;
+  loose.SetFocus();
+  loose.SetFocus();
+  EXPECT_TRUE(loose.HasFocus());
+  EXPECT_EQ(loose.focus_clears, 0);
+
+  list_.Add(a_);
+  a_.SetFocus();
+  a_.SetFocus();
+  EXPECT_TRUE(a_.HasFocus());
+  EXPECT_EQ(a_.focus_clears, 0);
+}
+
+TEST_F(GadgetListTest, FocusingAnotherGadgetClearsTheFocusOfTheOneThatHadIt) {
+  list_.Add(a_);
+  list_.Add(b_);
+  a_.SetFocus();
+  b_.SetFocus();
+  EXPECT_EQ(a_.focus_clears, 1);
+  EXPECT_FALSE(a_.HasFocus());
+  EXPECT_TRUE(a_.IsToRedraw());
 }
 
 TEST_F(GadgetListTest, AFocusedGadgetAddedTakesTheFocusFromTheOneThatHadIt) {
