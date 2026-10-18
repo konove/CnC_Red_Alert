@@ -37,7 +37,7 @@
  *objects.                         * ControlClass::ControlClass -- Constructor
  *for control class objects.                      * ControlClass::ControlClass
  *-- Copy constructor for control gadget.                        *
- *   ControlClass::Draw -- Draw logic for the control class object. *
+ *   ControlClass::DrawIfNeeded -- Draw logic for the control class object. *
  *   ControlClass::id -- Gets the ID number for this gadget. *
  *   ControlClass::Make_Peer -- Assigns a peer gadget to this gadget. *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -169,7 +169,7 @@ void ControlClass::Make_Peer(Gadget& gadget) { Peer = &gadget; }
 int ControlClass::id() const { return ID; }
 
 /***********************************************************************************************
- * ControlClass::Draw -- Draw logic for the control class object. *
+ * ControlClass::DrawIfNeeded -- Draw logic for the control class object. *
  *                                                                                             *
  *    This is called when the control object might need to be redrawn or when
  *redrawing is     * necessary. Since at this level of the class hierarchy, no
@@ -192,11 +192,11 @@ int ControlClass::id() const { return ID; }
  *                                                                                             *
  * HISTORY: * 01/16/1995 JLB : Created. *
  *=============================================================================================*/
-bool ControlClass::Draw(PixelView& view, bool forced) {
+bool ControlClass::DrawIfNeeded(PixelView& view, bool forced) {
   if (Peer) {
-    Peer->Draw(view);
+    Peer->DrawIfNeeded(view);
   }
-  return Gadget::Draw(view, forced);
+  return Gadget::DrawIfNeeded(view, forced);
 }
 
 }  // namespace game

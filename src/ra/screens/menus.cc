@@ -842,7 +842,7 @@ int Main_Menu(int32_t /*unused*/) {
 
       case KN_RETURN:
         base::At(buttons, curbutton)->IsPressed = true;
-        base::At(buttons, curbutton)->Draw(view, true);
+        base::At(buttons, curbutton)->DrawIfNeeded(view, true);
         retval = curbutton;
         process = false;
         break;

@@ -1140,7 +1140,7 @@ GameType Select_Serial_Dialog() {
       curbutton = selection - kButtonDial;
       base::At(buttons, curbutton)->Turn_On();
       base::At(buttons, curbutton)->IsPressed = true;
-      base::At(buttons, curbutton)->Draw(view, true);
+      base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
         case kButtonDial:
@@ -3217,7 +3217,7 @@ int Com_Scenario_Dialog(bool skirmish) {
           absl::SNPrintF(staticcountbuff, sizeof(staticcountbuff), "%d",
                          TheSession().Options.UnitCount);
           staticcount.Set_Text(staticcountbuff);
-          staticcount.Draw(view);
+          staticcount.DrawIfNeeded(view);
           //				Fancy_Text_Print("%d ", d_count_x +
           // d_count_w + 3 * 2, d_count_y, scheme, BLACK, kTpfText,
           // Session.Options.UnitCount);
@@ -3229,14 +3229,14 @@ int Com_Scenario_Dialog(bool skirmish) {
             absl::SNPrintF(staticlevelbuff, sizeof(staticlevelbuff), "**");
           }
           staticlevel.Set_Text(staticlevelbuff);
-          staticlevel.Draw(view);
+          staticlevel.DrawIfNeeded(view);
           //				Fancy_Text_Print(txt, d_level_x +
           // d_level_w + 3 * 2, d_level_y, scheme, BLACK, kTpfText);
 
           absl::SNPrintF(staticcreditsbuff, sizeof(staticcreditsbuff), "%d",
                          TheSession().Options.Credits);
           staticcredits.Set_Text(staticcreditsbuff);
-          staticcredits.Draw(view);
+          staticcredits.DrawIfNeeded(view);
           //				Fancy_Text_Print("%d", d_credits_x +
           // d_credits_w + 2 * 2, d_credits_y, scheme, BLACK, kTpfText,
           // Session.Options.Credits);
@@ -3244,7 +3244,7 @@ int Com_Scenario_Dialog(bool skirmish) {
           absl::SNPrintF(staticaibuff, sizeof(staticaibuff), "%d",
                          TheSession().Options.AIPlayers);
           staticai.Set_Text(staticaibuff);
-          staticai.Draw(view);
+          staticai.DrawIfNeeded(view);
           //				Fancy_Text_Print("%d", d_aiplayers_x +
           // d_aiplayers_w + 2*2, d_aiplayers_y, scheme, BLACK,
           // kTpfText, Session.Options.AIPlayers);
@@ -5038,7 +5038,7 @@ int Com_Show_Scenario_Dialog() {
             absl::SNPrintF(staticcountbuff, sizeof(staticcountbuff), "%d",
                            TheSession().Options.UnitCount);
             staticcount.Set_Text(staticcountbuff);
-            staticcount.Draw(view);
+            staticcount.DrawIfNeeded(view);
             if (TheWorld().build_level() <= MPLAYER_BUILD_LEVEL_MAX) {
               absl::SNPrintF(staticlevelbuff, sizeof(staticlevelbuff), "%d ",
                              TheWorld().build_level());
@@ -5046,17 +5046,17 @@ int Com_Show_Scenario_Dialog() {
               absl::SNPrintF(staticlevelbuff, sizeof(staticlevelbuff), "**");
             }
             staticlevel.Set_Text(staticlevelbuff);
-            staticlevel.Draw(view);
+            staticlevel.DrawIfNeeded(view);
 
             absl::SNPrintF(staticcreditsbuff, sizeof(staticcreditsbuff), "%d",
                            TheSession().Options.Credits);
             staticcredits.Set_Text(staticcreditsbuff);
-            staticcredits.Draw(view);
+            staticcredits.DrawIfNeeded(view);
 
             absl::SNPrintF(staticaibuff, sizeof(staticaibuff), "%d",
                            TheSession().Options.AIPlayers);
             staticai.Set_Text(staticaibuff);
-            staticai.Draw(view);
+            staticai.DrawIfNeeded(view);
           }
         }
       }
@@ -6264,7 +6264,7 @@ static int Phone_Dialog() {
         Dialog & Field labels
         ...............................................................*/
         Draw_Caption(view, TXT_PHONE_LIST, d_dialog_x, d_dialog_y, d_dialog_w);
-        phonelist.Draw(view, true);
+        phonelist.DrawIfNeeded(view, true);
       }
       /*
       .......................... Redraw buttons ..........................
@@ -6437,7 +6437,7 @@ static int Phone_Dialog() {
       ------------------------------------------------------------------*/
       case KN_RETURN:
         dialbtn.IsPressed = true;
-        dialbtn.Draw(view, true);
+        dialbtn.DrawIfNeeded(view, true);
         [[fallthrough]];
 
       case engine::window::ButtonKey(kButtonDial):

@@ -428,7 +428,7 @@ void GameOptionsClass::Process() {
 
       case KN_RETURN:
         base::At(buttonsel, curbutton - 1)->IsPressed = true;
-        base::At(buttonsel, curbutton - 1)->Draw(view, true);
+        base::At(buttonsel, curbutton - 1)->DrawIfNeeded(view, true);
         selection = curbutton;
         pressed = true;
         game::TheKeyboard().Clear();

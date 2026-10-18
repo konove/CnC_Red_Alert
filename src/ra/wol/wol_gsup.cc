@@ -1221,7 +1221,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.UnitCount);
         pStaticUnit->Set_Text(txt);
-        pStaticUnit->Draw(view);
+        pStaticUnit->DrawIfNeeded(view);
 
         if (TheWorld().build_level() <= MPLAYER_BUILD_LEVEL_MAX) {
           absl::SNPrintF(txt, sizeof(txt), "%d", TheWorld().build_level());
@@ -1229,15 +1229,15 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
           absl::SNPrintF(txt, sizeof(txt), "**");
         }
         pStaticLevel->Set_Text(txt);
-        pStaticLevel->Draw(view);
+        pStaticLevel->DrawIfNeeded(view);
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.Credits);
         pStaticCredits->Set_Text(txt);
-        pStaticCredits->Draw(view);
+        pStaticCredits->DrawIfNeeded(view);
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.AIPlayers);
         pStaticAIPlayers->Set_Text(txt);
-        pStaticAIPlayers->Draw(view);
+        pStaticAIPlayers->DrawIfNeeded(view);
       }
 
       game::TheMouse().Show();

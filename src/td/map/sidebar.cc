@@ -742,9 +742,9 @@ void SidebarClass::Draw_It(PixelView& view, bool complete) {
   if (IsSidebarActive) {
     base::At(Column, 0).Draw_It(view, complete);
     base::At(Column, 1).Draw_It(view, complete);
-    Repair.Draw(view, true);
-    Upgrade.Draw(view, true);
-    Zoom.Draw(view, true);
+    Repair.DrawIfNeeded(view, true);
+    Upgrade.DrawIfNeeded(view, true);
+    Zoom.DrawIfNeeded(view, true);
   }
 
   IsSidebarToRedraw = false;
@@ -1582,8 +1582,8 @@ void SidebarClass::StripClass::Draw_It(PixelView& view, bool complete) {
     /*
     **	Redraw the scroll buttons.
     */
-    base::At(UpButton, ID).Draw(view, true);
-    base::At(DownButton, ID).Draw(view, true);
+    base::At(UpButton, ID).DrawIfNeeded(view, true);
+    base::At(DownButton, ID).DrawIfNeeded(view, true);
 
     /*
     **	Loop through all the buildable objects that are visible in the strip and

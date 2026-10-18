@@ -36,7 +36,7 @@
  * Functions:                                                              *
  *   Dial8Class::Action -- action routine for Dial8Class                   *
  *   Dial8Class::Dial8Class -- constructor for the facing dial             *
- *   Dial8Class::Draw -- render routine for Dial8Class                  *
+ *   Dial8Class::DrawIfNeeded -- render routine for Dial8Class  *
  *   Dial8Class::Get_Direction -- retrieves direction (0-255) of dial      *
  *   Dial8Class::Set_Direction -- sets current direction (0-255) of dial   *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -227,7 +227,7 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
 }
 
 /***************************************************************************
- * Dial8Class::Draw -- custom render routine for Dial8Class             *
+ * Dial8Class::DrawIfNeeded -- custom render routine for Dial8Class  *
  *                                                                         *
  * INPUT:                                                                  *
  *      forced      true = draw regardless of the current redraw flag state*
@@ -241,11 +241,11 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
  * HISTORY:                                                                *
  *   02/06/1995 BR : Created.                                              *
  *=========================================================================*/
-bool Dial8Class::Draw(PixelView& view, bool forced) {
+bool Dial8Class::DrawIfNeeded(PixelView& view, bool forced) {
   /*
   **	Redraw if parent indicates a redraw is needed
   */
-  if (game::ControlClass::Draw(view, forced)) {
+  if (game::ControlClass::DrawIfNeeded(view, forced)) {
     /*
     **	Hide the mouse.
     */

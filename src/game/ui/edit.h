@@ -127,8 +127,8 @@ class EditClass : public ControlClass {
     ControlClass::SetFocus();
   }
 
-  bool Draw(PixelView& view, bool forced) override {
-    if (ControlClass::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced) override {
+    if (ControlClass::DrawIfNeeded(view, forced)) {
       Draw_Background(view);
       Draw_Text(view, String.data());
       return true;

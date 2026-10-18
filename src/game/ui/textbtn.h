@@ -78,8 +78,8 @@ class TextButtonClass final : public ToggleClass {
     Size_To_Text(w, h);
   }
 
-  bool Draw(PixelView& view, bool forced = false) override {
-    if (ControlClass::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
+    if (ControlClass::DrawIfNeeded(view, forced)) {
       Draw_Background(view);
       Draw_Text(view, String);
       return true;

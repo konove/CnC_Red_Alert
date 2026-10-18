@@ -97,7 +97,7 @@ void GadgetList::SetKeyHook(KeyHook hook) { key_hook() = std::move(hook); }
 
 void GadgetList::DrawAll(PixelView& view, bool forced) {
   for (base::ssize i = 0; i < std::ssize(gadgets_); ++i) {
-    base::At(gadgets_, i)->Draw(view, forced);
+    base::At(gadgets_, i)->DrawIfNeeded(view, forced);
   }
 }
 

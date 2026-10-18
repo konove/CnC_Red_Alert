@@ -70,8 +70,8 @@ class GaugeClass : public ControlClass {
     // Set_Thumb_Size, which does the recalc.
   }
 
-  bool Draw(PixelView& view, bool forced = false) override {
-    if (!ControlClass::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
+    if (!ControlClass::DrawIfNeeded(view, forced)) {
       return false;
     }
     Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
@@ -278,11 +278,11 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
   TriColorGaugeClass(int id, int x, int y, int w, int h)
       : Base(id, x, y, w, h) {}
 
-  bool Draw(PixelView& view, bool forced) override {
+  bool DrawIfNeeded(PixelView& view, bool forced) override {
     // The tri-colour body below replaces GaugeClass's single-colour one, so
     // this takes only the repaint-flag and peer handling from ControlClass.
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (!ControlClass::Draw(view, forced)) {
+    if (!ControlClass::DrawIfNeeded(view, forced)) {
       return false;
     }
     const int x = this->x();

@@ -189,7 +189,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       }
 
       if (display >= REDRAW_PROGRESS) {
-        progress_meter.Draw(view, true);
+        progress_meter.DrawIfNeeded(view, true);
       }
 
       display = REDRAW_NONE;

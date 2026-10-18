@@ -34,12 +34,12 @@
  *                                                                                             *
  *---------------------------------------------------------------------------------------------*
  * Functions: * StaticButtonClass::Draw_Background -- Draws the background to
- *the text button.            * StaticButtonClass::Draw -- Draws the text
- *buttons as indicated.                        * StaticButtonClass::Draw_Text --
- *This draws the text for the text button.                  *
- *   StaticButtonClass::Set_Text -- Assigns a new text string to this button. *
- *   StaticButtonClass::StaticButtonClass -- Normal constructor for a text
- *button.             *
+ *the text button.            * StaticButtonClass::DrawIfNeeded -- Draws the
+ * text buttons as indicated.                        *
+ * StaticButtonClass::Draw_Text -- This draws the text for the text button.
+ *             * StaticButtonClass::Set_Text -- Assigns a new text string to
+ * this button. * StaticButtonClass::StaticButtonClass -- Normal constructor for
+ * a text button.             *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  *- - - - - - - */
 
@@ -124,7 +124,7 @@ StaticButtonClass::StaticButtonClass()
     : game::Gadget(base::Rect{}, InputFlags::kNone), PrintFlags(TPF_NONE) {}
 
 /***********************************************************************************************
- * StaticButtonClass::Draw -- Draws the text buttons as indicated. *
+ * StaticButtonClass::DrawIfNeeded -- Draws the text buttons as indicated. *
  *                                                                                             *
  *    This routine will draw the text button. *
  *                                                                                             *
@@ -137,8 +137,8 @@ StaticButtonClass::StaticButtonClass()
  *                                                                                             *
  * HISTORY: * 01/03/1995 MML : Created. * 01/16/1995 JLB : Modified *
  *=============================================================================================*/
-bool StaticButtonClass::Draw(PixelView& view, bool forced) {
-  if (game::Gadget::Draw(view, forced)) {
+bool StaticButtonClass::DrawIfNeeded(PixelView& view, bool forced) {
+  if (game::Gadget::DrawIfNeeded(view, forced)) {
     /*
     **	Draw the background and overlaying text. These are virtual function
     **	calls so that they may be overridden.

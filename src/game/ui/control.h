@@ -81,7 +81,7 @@ class ControlClass : public Gadget {
   /*
   **	Render support function.
   */
-  bool Draw(PixelView& view, bool forced = false) override;
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
   /*
   **	This is the ID number for this control gadget. This number is used to

@@ -2236,22 +2236,22 @@ int MapEditClass::Load_Scenario() {
         absl::SNPrintF(statictechbuff, sizeof(statictechbuff), "%2d",
                        techlevel.Get_Value());
         techstatic.Set_Text(statictechbuff);
-        techstatic.Draw(view);
+        techstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticcreditbuff, sizeof(staticcreditbuff), "$%-7d",
                        creditbtn.Get_Value() * 100);
         creditstatic.Set_Text(staticcreditbuff);
-        creditstatic.Draw(view);
+        creditstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticmaxunitbuff, sizeof(staticmaxunitbuff), "%4d",
                        maxunit.Get_Value());
         maxunitstatic.Set_Text(staticmaxunitbuff);
-        maxunitstatic.Draw(view);
+        maxunitstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticsmartiesbuff, sizeof(staticsmartiesbuff), "%2d",
                        smarties.Get_Value());
         smartiesstatic.Set_Text(staticsmartiesbuff);
-        smartiesstatic.Draw(view);
+        smartiesstatic.DrawIfNeeded(view);
 
         game::TheMouse().Show();
       }

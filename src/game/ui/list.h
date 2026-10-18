@@ -188,13 +188,13 @@ class ListClass : public ControlClass {
     return List.at(base::ToSize(SelectedIndex)).c_str();
   }
 
-  bool Draw(PixelView& view, bool forced) override {
-    // ControlClass::Draw redraws the peer gadget. A list's peer is the
+  bool DrawIfNeeded(PixelView& view, bool forced) override {
+    // ControlClass::DrawIfNeeded redraws the peer gadget. A list's peer is the
     // drop list that owns it, so going through ControlClass would have the
     // list ask its owner to redraw in the middle of its own draw. Events
     // still reach the peer through ControlClass::Action.
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (!Gadget::Draw(view, forced)) {
+    if (!Gadget::DrawIfNeeded(view, forced)) {
       return false;
     }
     Skin::Draw_List_Box(view, x(), y(), width(), height());

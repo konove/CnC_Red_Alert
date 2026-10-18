@@ -60,7 +60,7 @@ class TListClass final : public game::ControlClass {
   [[nodiscard]] int Count() const { return static_cast<int>(std::ssize(List)); }
   [[nodiscard]] int Current_Index() const;
   [[nodiscard]] T Current_Item() const;
-  bool Draw(PixelView& view, bool forced) override;
+  bool DrawIfNeeded(PixelView& view, bool forced) override;
   int Step_Selected_Index(int step);
   void FlagToRedraw() override;
   [[nodiscard]] T Get_Item(int index) const { return base::At(List, index); }
@@ -330,11 +330,11 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
 }
 
 template <class T>
-bool TListClass<T>::Draw(PixelView& view, bool forced) {
-  // As in ListClass::Draw: skipping ControlClass avoids asking the peer
+bool TListClass<T>::DrawIfNeeded(PixelView& view, bool forced) {
+  // As in ListClass::DrawIfNeeded: skipping ControlClass avoids asking the peer
   // drop list to redraw from inside the list's own draw.
   // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-  if (game::Gadget::Draw(view, forced)) {
+  if (game::Gadget::DrawIfNeeded(view, forced)) {
     Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_BOX, true);
 
     /*

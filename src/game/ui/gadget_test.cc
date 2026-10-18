@@ -29,8 +29,8 @@ class Probe : public Gadget {
   explicit Probe(const bool sticky = false)
       : Gadget(base::Rect{20, 20, 10, 10}, InputFlags::kLeftPress, sticky) {}
 
-  bool Draw(PixelView& view, const bool forced) override {
-    if (!Gadget::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, const bool forced) override {
+    if (!Gadget::DrawIfNeeded(view, forced)) {
       return false;
     }
     ++draws;

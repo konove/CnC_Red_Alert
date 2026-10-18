@@ -58,7 +58,7 @@ class ControlClass;
 class GadgetList;
 
 // A rectangle of the screen that reacts to input. Derived classes override
-// Action() to do their job and Draw() to draw themselves; a GadgetList
+// Action() to do their job and DrawIfNeeded() to draw themselves; a GadgetList
 // calls both from its Input().
 //
 // Keyboard focus and the mouse capture ("sticky" processing) belong to the
@@ -118,7 +118,7 @@ class Gadget {
   // Returns the ID GadgetList::Input() reports for this gadget; 0 for a gadget
   // without one (only a ControlClass has one).
   [[nodiscard]] virtual int id() const { return 0; }
-  // Has Draw() draw the gadget the next time its list's Input() runs.
+  // Has DrawIfNeeded() draw the gadget the next time its list's Input() runs.
   virtual void FlagToRedraw();
   // Called by a ControlClass this gadget is the peer of, after it was
   // actioned with `flags` and `key`; the peer may replace `key`. Does nothing
@@ -144,7 +144,7 @@ class Gadget {
   // Returns whether the gadget is to be drawn now, which it is when `forced`
   // or flagged, and clears the flag. Draws nothing itself: an override calls
   // it and draws when it returns true.
-  virtual bool Draw(PixelView& view, bool forced = false);
+  virtual bool DrawIfNeeded(PixelView& view, bool forced = false);
 
   // The gadget's region, in screen pixels. The setters resize, and
   // set_region() moves, only this gadget; SetPosition() is the way to move it
@@ -237,13 +237,13 @@ class Gadget {
   // otherwise only for mouse events inside its region. Action() may replace
   // `input.key`. Returns what Action() returned, or false when it was not
   // called.
-  bool ActionIfConcerned(PendingInput& input);
+  bool TryAction(PendingInput& input);
 
   // See region().
   base::Rect region_;
 
-  // Set when the gadget's look has changed and Draw() has to draw it; the
-  // base Action() sets it whenever it acts.
+  // Set when the gadget's look has changed and DrawIfNeeded() has to draw it;
+  // the base Action() sets it whenever it acts.
   bool to_redraw_ : 1 = false;
 
   // See set_sticky().

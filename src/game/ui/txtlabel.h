@@ -68,8 +68,8 @@ class TextLabelClass : public Gadget {
         Color(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
-  bool Draw(PixelView& view, bool forced = false) override {
-    if (!Gadget::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
+    if (!Gadget::DrawIfNeeded(view, forced)) {
       return false;
     }
     if (PixWidth == -1) {

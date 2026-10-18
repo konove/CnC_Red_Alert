@@ -39,8 +39,8 @@ namespace ra {
 using engine::gfx::ShapeFlags;
 
 //***********************************************************************************************
-bool BigCheckBoxClass::Draw(PixelView& view, bool forced) {
-  if (game::ToggleClass::Draw(view, forced)) {
+bool BigCheckBoxClass::DrawIfNeeded(PixelView& view, bool forced) {
+  if (game::ToggleClass::DrawIfNeeded(view, forced)) {
     game::TheMouse().Hide();
 
     if (!IsOn) {

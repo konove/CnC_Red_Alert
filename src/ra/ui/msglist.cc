@@ -1113,7 +1113,7 @@ void MessageListClass::Draw(PixelView& view) {
     if (TheScreen().IsVisible(&view)) {
       game::TheMouse().Hide();
     }
-    EditLabel->Draw(view, true);
+    EditLabel->DrawIfNeeded(view, true);
 
     if (CursorChar && EditCurPos - EditInitPos < MaxChars - 1 &&
         EditLabel->HasFocus()) {

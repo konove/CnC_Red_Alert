@@ -1966,7 +1966,7 @@ static int Net_Join_Dialog() {
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.UnitCount);
         staticcount.Set_Text(txt);
-        staticcount.Draw(view);
+        staticcount.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_count_x +
         // d_count_w + 2 *2, d_count_y, scheme, BLACK, kTpfText);
 
@@ -1977,14 +1977,14 @@ static int Net_Join_Dialog() {
           absl::SNPrintF(txt, sizeof(txt), "**");
         }
         staticlevel.Set_Text(txt);
-        staticlevel.Draw(view);
+        staticlevel.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_level_x +
         // d_level_w + 2 *2, d_level_y, scheme, BLACK, kTpfText);
 
         right_label.Print(TXT_CREDITS_COLON, {d_credits_x - 4, d_credits_y});
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.Credits);
         staticcredits.Set_Text(txt);
-        staticcredits.Draw(view);
+        staticcredits.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_credits_x +
         // d_credits_w + 2 *2, d_credits_y, scheme, BLACK, kTpfText);
 
@@ -1992,7 +1992,7 @@ static int Net_Join_Dialog() {
                           {d_aiplayers_x - 4, d_aiplayers_y});
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.AIPlayers);
         staticaiplayers.Set_Text(txt);
-        staticaiplayers.Draw(view);
+        staticaiplayers.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_aiplayers_x +
         // d_aiplayers_w + 2 *2, d_aiplayers_y, scheme, BLACK,
         // kTpfText);
@@ -4609,7 +4609,7 @@ static int Net_New_Dialog() {
       if (display >= REDRAW_PARMS) {
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.UnitCount);
         staticunit.Set_Text(txt);
-        staticunit.Draw(view);
+        staticunit.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_count_x +
         // d_count_w + 2*2, d_count_y, scheme, BLACK, kTpfText);
 
@@ -4619,19 +4619,19 @@ static int Net_New_Dialog() {
           absl::SNPrintF(txt, sizeof(txt), "**");
         }
         staticlevel.Set_Text(txt);
-        staticlevel.Draw(view);
+        staticlevel.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_level_x +
         // d_level_w + 2*2, d_level_y, scheme, BLACK, kTpfText);
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.Credits);
         staticcredits.Set_Text(txt);
-        staticcredits.Draw(view);
+        staticcredits.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_credits_x +
         // d_credits_w + 2*2, d_credits_y, scheme, BLACK, kTpfText);
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().Options.AIPlayers);
         staticaiplayers.Set_Text(txt);
-        staticaiplayers.Draw(view);
+        staticaiplayers.DrawIfNeeded(view);
         //				Fancy_Text_Print(txt, d_aiplayers_x +
         // d_aiplayers_w + 2*2, d_aiplayers_y, scheme, BLACK,
         // kTpfText);

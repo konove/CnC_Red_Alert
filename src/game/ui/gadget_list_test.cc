@@ -31,8 +31,8 @@ class Probe : public ControlClass {
   explicit Probe(int id = 0, int x = 0)
       : ControlClass(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
 
-  bool Draw(PixelView& view, bool forced) override {
-    if (!ControlClass::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced) override {
+    if (!ControlClass::DrawIfNeeded(view, forced)) {
       return false;
     }
     ++draws;

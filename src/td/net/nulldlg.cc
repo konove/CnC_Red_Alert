@@ -1214,7 +1214,7 @@ GameType Select_Serial_Dialog() {
       curbutton = selection - kButtonDial;
       base::At(buttons, curbutton)->Turn_On();
       base::At(buttons, curbutton)->IsPressed = true;
-      base::At(buttons, curbutton)->Draw(view, true);
+      base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
         case kButtonDial:
@@ -6131,7 +6131,7 @@ static int Phone_Dialog() {
       ------------------------------------------------------------------*/
       case KN_RETURN:
         dialbtn.IsPressed = true;
-        dialbtn.Draw(view, true);
+        dialbtn.DrawIfNeeded(view, true);
         [[fallthrough]];
 
       case engine::window::ButtonKey(kButtonDial):

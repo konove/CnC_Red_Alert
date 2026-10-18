@@ -369,7 +369,7 @@ GameType Select_MPlayer_Game() {
       DCHECK(base::At(buttons, curbutton) != nullptr);
       base::At(buttons, curbutton)->Turn_On();
       base::At(buttons, curbutton)->IsPressed = true;
-      base::At(buttons, curbutton)->Draw(view, true);
+      base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
         case kButtonModemserial:

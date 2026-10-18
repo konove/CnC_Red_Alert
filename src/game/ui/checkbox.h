@@ -56,8 +56,8 @@ class CheckBoxClass : public ToggleClass {
  public:
   CheckBoxClass(int id, int x, int y) : ToggleClass(id, x, y, 7, 7) {}
 
-  bool Draw(PixelView& view, bool forced = false) override {
-    if (!ToggleClass::Draw(view, forced)) {
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
+    if (!ToggleClass::DrawIfNeeded(view, forced)) {
       return false;
     }
     TheMouse().Hide();

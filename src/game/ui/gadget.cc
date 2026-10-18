@@ -79,7 +79,7 @@ void Gadget::SetPosition(const base::Point position) {
       base::Rect{position.x(), position.y(), region_.width(), region_.height()};
 }
 
-bool Gadget::Draw(PixelView& /*view*/, const bool forced) {
+bool Gadget::DrawIfNeeded(PixelView& /*view*/, const bool forced) {
   if (forced || to_redraw_) {
     to_redraw_ = false;
     return true;
@@ -105,7 +105,7 @@ void Gadget::UpdateMouseCapture(const InputFlags flags) {
 
 bool Gadget::Action(const InputFlags flags, engine::window::KeyNumber& /*key*/,
                     int /*event_x*/, int /*event_y*/) {
-  // ActionIfConcerned() also calls this with no events for the gadget holding
+  // TryAction() also calls this with no events for the gadget holding
   // the mouse; that is not an action, and the sweep goes on.
   if (base::Any(flags)) {
     to_redraw_ = true;
@@ -116,23 +116,23 @@ bool Gadget::Action(const InputFlags flags, engine::window::KeyNumber& /*key*/,
 }
 
 bool Gadget::Offer(PixelView& view, const bool forced, PendingInput& input) {
-  Draw(view, forced);
+  DrawIfNeeded(view, forced);
   if (disabled_) {
     return false;
   }
 
   const bool had_focus = has_focus_;
-  const bool acted = ActionIfConcerned(input);
+  const bool acted = TryAction(input);
   // Action() flags a gadget whose look it changed, whether it acted or not (a
   // held button the mouse slid off shows itself raised); show the change now.
   // Losing the focus flags nothing, but takes the cursor away.
-  Draw(view, had_focus && !has_focus_);
+  DrawIfNeeded(view, had_focus && !has_focus_);
   // The focus may have moved on to another gadget, which shows it now. Action()
   // may also have taken this gadget out of its list (a drop list collapsing).
   if (list_ != nullptr) {
     if (Gadget* const focused = list_->FocusedGadget();
         focused != nullptr && focused != this) {
-      focused->Draw(view, false);
+      focused->DrawIfNeeded(view, false);
     }
   }
   return acted;
@@ -143,7 +143,7 @@ void Gadget::DropFocusAndMouse() {
   holds_mouse_ = false;
 }
 
-bool Gadget::ActionIfConcerned(PendingInput& input) {
+bool Gadget::TryAction(PendingInput& input) {
   // Keep only the events this gadget listens for; none left means a mouse
   // event is not for it. The sweep offers `input` to the next gadget too, so
   // its flags stay as they are.

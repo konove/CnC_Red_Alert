@@ -359,7 +359,7 @@ GameType Select_MPlayer_Game() {
       base::At(buttons, curbutton)->Turn_On();
       //			buttons[curbutton]->Flag_To_Redraw();
       base::At(buttons, curbutton)->IsPressed = true;
-      base::At(buttons, curbutton)->Draw(view, true);
+      base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
         case kButtonModemserial:

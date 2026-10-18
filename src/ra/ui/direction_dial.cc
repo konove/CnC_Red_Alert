@@ -116,9 +116,9 @@ bool DirectionDial::Action(const InputFlags flags,
   return game::ControlClass::Action(InputFlags::kNone, key, event_x, event_y);
 }
 
-bool DirectionDial::Draw(PixelView& view, const bool forced) {
+bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {
   // Redraw only if the parent says a redraw is needed.
-  if (!game::ControlClass::Draw(view, forced)) {
+  if (!game::ControlClass::DrawIfNeeded(view, forced)) {
     return false;
   }
   const RemapControlType* scheme = Get_Color_Scheme();

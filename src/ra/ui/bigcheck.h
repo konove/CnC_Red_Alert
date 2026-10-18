@@ -49,7 +49,7 @@ class BigCheckBoxClass : public game::ToggleClass {
     IsToggleType = true;
   }
 
-  bool Draw(PixelView& view, bool forced = false) override;
+  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
   bool Toggle() {
     if (IsOn) {
