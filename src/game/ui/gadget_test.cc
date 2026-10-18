@@ -185,5 +185,21 @@ TEST_F(GadgetTest, AStickyGadgetListensForTheLeftPressAndRelease) {
   EXPECT_FALSE(bare.HoldsMouse());
 }
 
+TEST_F(GadgetTest, AGadgetMadeStickyListensForTheLeftPressAndRelease) {
+  // The sidebar's static buttons are made sticky after they are constructed.
+  class Bare : public Gadget {
+   public:
+    Bare() : Gadget(base::Rect{20, 20, 10, 10}, InputFlags::kNone) {}
+  } bare;
+  bare.set_sticky(true);
+  list_.Add(bare);
+  PressAt(25, 25);
+  EXPECT_TRUE(bare.HoldsMouse());
+
+  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 25, 25));
+  list_.Input(view_);
+  EXPECT_FALSE(bare.HoldsMouse());
+}
+
 }  // namespace
 }  // namespace game

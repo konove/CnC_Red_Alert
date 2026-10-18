@@ -162,8 +162,10 @@ class Gadget {
   // A sticky gadget captures the mouse: pressed over it, it alone gets the
   // input until the left button is released, as a Windows button does. The
   // sidebar's buttons are static and are made sticky after they are
-  // constructed.
-  void set_sticky(const bool sticky) { sticky_ = sticky; }
+  // constructed. Making a gadget sticky also makes it listen for left presses
+  // and releases, as the constructor does; making it not sticky leaves the
+  // events it listens for alone.
+  void set_sticky(bool sticky);
 
   // Returns whether this sticky gadget holds the mouse: it was pressed and the
   // left button is not released yet.
