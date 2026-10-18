@@ -49,11 +49,11 @@ void GadgetList::AddAfter(Gadget& gadget, const Gadget& predecessor) {
 }
 
 void GadgetList::Remove(Gadget& gadget) {
-  if (gadget.list_ != this) {
+  if (gadget.list() != this) {
     return;
   }
   gadget.ClearFocus();
-  gadget.holds_mouse_ = false;
+  gadget.ReleaseMouse();
   Detach(gadget);
 }
 
@@ -62,7 +62,7 @@ void GadgetList::Clear() {
   // and may add to the list again.
   const std::vector<Gadget*> removed = std::exchange(gadgets_, {});
   for (Gadget* gadget : removed) {
-    gadget->list_ = nullptr;
+    gadget->set_list(nullptr);
   }
   for (Gadget* gadget : removed) {
     gadget->OnRemoved(*this);
@@ -122,8 +122,20 @@ ControlClass* GadgetList::Extract(unsigned id) const {
                                  : dynamic_cast<ControlClass*>(*found);
 }
 
+Gadget* GadgetList::FocusedGadget() const {
+  const auto found = std::ranges::find_if(
+      gadgets_, [](const Gadget* gadget) { return gadget->HasFocus(); });
+  return found == gadgets_.end() ? nullptr : *found;
+}
+
+Gadget* GadgetList::MouseHolder() const {
+  const auto found = std::ranges::find_if(
+      gadgets_, [](const Gadget* gadget) { return gadget->HoldsMouse(); });
+  return found == gadgets_.end() ? nullptr : *found;
+}
+
 void GadgetList::Detach(Gadget& gadget) {
-  GadgetList* const list = gadget.list_;
+  GadgetList* const list = gadget.list();
   if (list == nullptr) {
     return;
   }
@@ -133,32 +145,20 @@ void GadgetList::Detach(Gadget& gadget) {
 
 void GadgetList::Erase(Gadget& gadget) {
   std::erase(gadgets_, &gadget);
-  gadget.list_ = nullptr;
+  gadget.set_list(nullptr);
 }
 
 void GadgetList::InsertAt(base::ssize index, Gadget& gadget) {
   // Before the insertion, so that the search finds only the others.
-  if (gadget.has_focus_) {
+  if (gadget.HasFocus()) {
     if (Gadget* const holder = FocusedGadget()) {
       holder->FlagToRedraw();
       holder->ClearFocus();
     }
   }
   gadgets_.insert(gadgets_.begin() + index, &gadget);
-  gadget.list_ = this;
+  gadget.set_list(this);
   gadget.OnAdded(*this);
-}
-
-Gadget* GadgetList::FocusedGadget() const {
-  const auto found = std::ranges::find_if(
-      gadgets_, [](const Gadget* gadget) { return gadget->has_focus_; });
-  return found == gadgets_.end() ? nullptr : *found;
-}
-
-Gadget* GadgetList::MouseHolder() const {
-  const auto found = std::ranges::find_if(
-      gadgets_, [](const Gadget* gadget) { return gadget->holds_mouse_; });
-  return found == gadgets_.end() ? nullptr : *found;
 }
 
 void GadgetList::DropFocusAndMouse() {
@@ -230,6 +230,8 @@ Gadget::PendingInput GadgetList::ReadInput() {
   return input;
 }
 
+// Not const: the gadgets it offers the event to change state.
+// NOLINTNEXTLINE(readability-make-member-function-const)
 bool GadgetList::OfferToStuckOrFocused(PixelView& view,
                                        Gadget::PendingInput& input) {
   // While a gadget holds the mouse it gets every event and no other gadget

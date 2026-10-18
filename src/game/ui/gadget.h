@@ -201,7 +201,9 @@ class Gadget {
   [[nodiscard]] bool disabled() const { return disabled_; }
 
  private:
-  // GadgetList::Input() runs the steps below over its gadgets.
+  // The list calls only the functions below, never touching the data: its
+  // Input() runs the steps, and adding and removing the gadget keep its back
+  // pointer.
   friend class GadgetList;
 
   // One GadgetList::Input() call's event on its way through the gadgets.
@@ -223,6 +225,12 @@ class Gadget {
   // Gives up the focus and the hold on the mouse without telling the gadget,
   // as when another list takes its turn.
   void DropFocusAndMouse();
+
+  // Gives up the hold on the mouse, if it has it.
+  void ReleaseMouse() { holds_mouse_ = false; }
+
+  // Records the list the gadget is now in; nullptr when it left it.
+  void set_list(GadgetList* list) { list_ = list; }
 
   // Calls Action() with the events of `input` this gadget listens for, when
   // they concern it: always for the gadget holding the mouse and for a key,

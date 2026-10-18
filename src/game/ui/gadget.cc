@@ -50,7 +50,7 @@ void Gadget::Disable() {
   ClearFocus();
   // A held gadget would otherwise get every event, the release that triggers
   // it among them, while the sweep skips it.
-  holds_mouse_ = false;
+  ReleaseMouse();
 }
 
 void Gadget::Enable() {

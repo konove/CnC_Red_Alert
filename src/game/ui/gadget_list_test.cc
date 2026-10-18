@@ -255,6 +255,21 @@ TEST_F(GadgetListTest, ExtractFindsAGadgetByItsId) {
   EXPECT_EQ(list_.Extract(0), nullptr);
 }
 
+TEST_F(GadgetListTest, FocusedGadgetAndMouseHolderNameTheirGadgets) {
+  a_.set_sticky(true);
+  list_.Add(a_);
+  list_.Add(b_);
+  list_.Input(view_);
+  EXPECT_EQ(list_.FocusedGadget(), nullptr);
+  EXPECT_EQ(list_.MouseHolder(), nullptr);
+
+  b_.SetFocus();
+  Press(5);
+  list_.Input(view_);
+  EXPECT_EQ(list_.FocusedGadget(), &b_);
+  EXPECT_EQ(list_.MouseHolder(), &a_);
+}
+
 TEST_F(GadgetListTest, IsToRedrawTellsWhetherAGadgetIsFlagged) {
   list_.Add(a_);
   list_.Add(b_);

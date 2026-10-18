@@ -102,6 +102,11 @@ class GadgetList {
   // none, when it is no ControlClass or when `id` is 0, which is no ID.
   [[nodiscard]] ControlClass* Extract(unsigned id) const;
 
+  // Returns the gadget that has the focus or holds the mouse, or nullptr when
+  // none does.
+  [[nodiscard]] Gadget* FocusedGadget() const;
+  [[nodiscard]] Gadget* MouseHolder() const;
+
   [[nodiscard]] bool empty() const { return gadgets_.empty(); }
   [[nodiscard]] std::span<Gadget* const> gadgets() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -109,8 +114,9 @@ class GadgetList {
   }
 
  private:
-  // Gadget's destructor takes the gadget out without the hooks.
-  friend class Gadget;
+  // Takes the gadget out with Erase(), without the hooks it can no longer
+  // call.
+  friend Gadget::~Gadget();
 
   // Takes `gadget` out of the list it is in, if any, and tells it so. Keeps
   // its focus.
@@ -122,11 +128,6 @@ class GadgetList {
   // Puts `gadget`, which is in no list, at `index` and tells it so. A gadget
   // that has the focus takes it from the one in this list that had it.
   void InsertAt(base::ssize index, Gadget& gadget);
-
-  // Returns the gadget that has the focus or holds the mouse, or nullptr when
-  // none does.
-  [[nodiscard]] Gadget* FocusedGadget() const;
-  [[nodiscard]] Gadget* MouseHolder() const;
 
   // Takes the focus and the hold on the mouse from every gadget, without
   // telling them.
