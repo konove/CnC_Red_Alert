@@ -213,7 +213,7 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
      **	Dial hasn't moved; kill the event & return
      */
     key = engine::window::KN_NONE;
-    game::Control::Action(InputFlags::kNone, key, event_position);
+    NotifyPeer(InputFlags::kNone, key);
     return true;
   }
   /*
@@ -224,7 +224,8 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
     key = engine::window::KN_NONE;
     is_sel = 0;
   }
-  return game::Control::Action(InputFlags::kNone, key, event_position);
+  NotifyPeer(InputFlags::kNone, key);
+  return false;
 }
 
 /***************************************************************************

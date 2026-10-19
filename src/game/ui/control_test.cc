@@ -25,12 +25,14 @@ using testing::ElementsAre;
 
 constexpr int kId = 7;
 
-// A control that lets the tests call Action() the way a derived control does.
+// A control that lets the tests call Action() and NotifyPeer() the way a
+// derived control does.
 class TestControl : public Control {
  public:
   explicit TestControl(const int id) : Control(id, 20, 20, 10, 10) {}
 
   using Control::Action;
+  using Control::NotifyPeer;
 };
 
 // A peer that records what its control tells it and how often it is drawn,
@@ -120,6 +122,28 @@ TEST_F(ControlTest, ThePeerIsToldOfACallWithoutEventsToo) {
   EXPECT_THAT(peer.calls,
               ElementsAre(Peer::Call{Gadget::InputFlags::kNone,
                                      engine::window::KN_A, &control}));
+}
+
+TEST_F(ControlTest, NotifyPeerTellsThePeerAndLeavesTheControlAlone) {
+  TestControl control(kId);
+  Peer peer;
+  peer.replacement = engine::window::KN_B;
+  control.SetPeer(peer);
+  KeyNumber key = engine::window::KN_A;
+  control.NotifyPeer(Gadget::InputFlags::kNone, key);
+  EXPECT_THAT(peer.calls,
+              ElementsAre(Peer::Call{Gadget::InputFlags::kNone,
+                                     engine::window::KN_A, &control}));
+  EXPECT_EQ(key, engine::window::KN_B);
+  EXPECT_FALSE(control.IsToRedraw());
+}
+
+TEST_F(ControlTest, NotifyPeerWithoutAPeerDoesNothing) {
+  TestControl control(kId);
+  KeyNumber key = engine::window::KN_A;
+  control.NotifyPeer(Gadget::InputFlags::kLeftPress, key);
+  EXPECT_EQ(key, engine::window::KN_A);
+  EXPECT_FALSE(control.IsToRedraw());
 }
 
 TEST_F(ControlTest, ThePeerMayReplaceTheKey) {

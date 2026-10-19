@@ -103,10 +103,8 @@ bool DirectionDial::Action(const InputFlags flags,
       game::Control::Action(flags, key, event_position);
     } else {
       // The dial has not moved; kill the event so the owner sees nothing.
-      // Control::Action leaves `key` alone when given no flags, so it
-      // has to be cleared here.
       key = engine::window::KN_NONE;
-      game::Control::Action(InputFlags::kNone, key, event_position);
+      NotifyPeer(InputFlags::kNone, key);
     }
     return true;
   }
@@ -114,7 +112,8 @@ bool DirectionDial::Action(const InputFlags flags,
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     key = engine::window::KN_NONE;
   }
-  return game::Control::Action(InputFlags::kNone, key, event_position);
+  NotifyPeer(InputFlags::kNone, key);
+  return false;
 }
 
 bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {

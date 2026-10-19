@@ -48,18 +48,24 @@ int Control::id() const { return id_; }
 
 bool Control::Action(const InputFlags flags, engine::window::KeyNumber& key,
                      const base::Point event_position) {
-  // A call with no events is a derived control passing on a change of its
-  // own; the key the list is carrying is not this gadget's to replace.
+  // With no events nothing happened to this gadget (the list offers the
+  // mouse holder every turn); the key the list is carrying is not its to
+  // replace.
   if (base::Any(flags)) {
     key = id_ != 0 ? engine::window::ButtonKey(id_) : engine::window::KN_NONE;
   }
 
   // Told after `key` is set, so the peer can replace it.
+  NotifyPeer(flags, key);
+
+  return Gadget::Action(flags, key, event_position);
+}
+
+void Control::NotifyPeer(const InputFlags flags,
+                         engine::window::KeyNumber& key) {
   if (peer_) {
     peer_->OnPeerAction(flags, key, *this);
   }
-
-  return Gadget::Action(flags, key, event_position);
 }
 
 }  // namespace game

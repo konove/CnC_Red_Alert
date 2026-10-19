@@ -71,12 +71,15 @@ class Control : public Gadget {
 
  protected:
   // Sets `key` to ButtonKey(id()) (KN_NONE for ID 0) when `flags` holds an
-  // event; a call with no events, which a derived control makes to tell its
-  // peer of a change it made itself (a slider dragged), leaves `key` alone.
-  // Then tells the peer, which may replace `key`, and returns what
-  // Gadget::Action() does.
+  // event, and leaves it alone otherwise. Then calls NotifyPeer() and returns
+  // what Gadget::Action() does.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+
+  // Tells the peer, if there is one, of an action with `flags` through its
+  // OnPeerAction(), which may replace `key`. A derived control calls it with
+  // no events to pass on a change it made itself (a slider dragged).
+  void NotifyPeer(InputFlags flags, engine::window::KeyNumber& key);
 
  private:
   // See id().

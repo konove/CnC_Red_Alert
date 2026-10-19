@@ -208,13 +208,12 @@ class GaugeClass : public Control {
         }
       }
 
-      // If no change occurred in the gauge, just call Control's Action
-      // routine, but turn off the flags so it won't fill in 'key' with the
-      // button ID. Thus, no button ID will be returned by Input.
+      // If no change occurred in the gauge, only tell the peer; no button ID
+      // is returned by Input.
       if (!Set_Value(Pixel_To_Value(IsHorizontal
                                         ? TheMouse().x() - ClickDiff
                                         : TheMouse().y() - ClickDiff))) {
-        Control::Action(InputFlags::kNone, key, event_position);
+        NotifyPeer(InputFlags::kNone, key);
         key = engine::window::KN_NONE;
         return true;
       }
