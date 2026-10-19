@@ -27,7 +27,7 @@
 
 namespace game {
 
-Button::Button(int id, const base::Rect& region) noexcept
+Button::Button(const int id, const base::Rect& region) noexcept
     : Control(id, region, InputFlags::kLeftPress | InputFlags::kLeftRelease,
               true) {}
 
@@ -42,7 +42,7 @@ void Button::TurnOff() {
 }
 
 bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
-                    base::Point event_position) {
+                    const base::Point event_position) {
   // Where a release happened, not where the mouse has got to since; with no
   // event it is where the mouse is.
   const bool over_button = region().Contains(event_position);
