@@ -27,9 +27,9 @@
 
 namespace game {
 
-ControlClass::ControlClass(int id, int x, int y, int w, int h, InputFlags flags,
-                           bool sticky) noexcept
-    : Gadget(base::Rect{x, y, w, h}, flags, sticky), ID(id) {}
+ControlClass::ControlClass(int id, int x, int y, int width, int height,
+                           InputFlags flags, bool sticky) noexcept
+    : Gadget(base::Rect{x, y, width, height}, flags, sticky), ID(id) {}
 
 bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                           base::Point event_position) {
@@ -44,14 +44,14 @@ bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   }
 
   // Told after `key` is set, so the peer can replace it.
-  if (Peer) {
-    Peer->OnPeerAction(flags, key, *this);
+  if (peer_) {
+    peer_->OnPeerAction(flags, key, *this);
   }
 
   return Gadget::Action(flags, key, event_position);
 }
 
-void ControlClass::Make_Peer(Gadget& gadget) { Peer = &gadget; }
+void ControlClass::SetPeer(Gadget& peer) { peer_ = &peer; }
 
 int ControlClass::id() const { return ID; }
 
@@ -59,8 +59,8 @@ bool ControlClass::DrawIfNeeded(PixelView& view, bool forced) {
   // While a sticky control holds the mouse its list draws no other gadget, so
   // a list box scrolled by its slider would not show the scroll until the
   // button is released.
-  if (Peer) {
-    Peer->DrawIfNeeded(view);
+  if (peer_) {
+    peer_->DrawIfNeeded(view);
   }
   return Gadget::DrawIfNeeded(view, forced);
 }

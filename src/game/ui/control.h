@@ -44,12 +44,12 @@ namespace game {
 //   }
 class ControlClass : public Gadget {
  public:
-  // A control reported as ButtonKey(`id`) (see ID), over the `w` by `h` pixel
-  // region whose top left corner is at `x`,`y` on the screen, acting on the
-  // events in `flags`. A `sticky` one captures the mouse while the left button
-  // is held after a press over it, as a Windows button does (see
-  // Gadget::set_sticky()).
-  ControlClass(int id, int x, int y, int w, int h,
+  // A control reported as ButtonKey(`id`) (see ID), over the `width` by
+  // `height` pixel region whose top left corner is at `x`,`y` on the screen,
+  // acting on the events in `flags`. A `sticky` one captures the mouse while
+  // the left button is held after a press over it, as a Windows button does
+  // (see Gadget::set_sticky()).
+  ControlClass(int id, int x, int y, int width, int height,
                InputFlags flags = InputFlags::kLeftPress |
                                   InputFlags::kRightPress,
                bool sticky = false) noexcept;
@@ -60,12 +60,12 @@ class ControlClass : public Gadget {
   ControlClass(ControlClass&&) = delete;
   ControlClass& operator=(ControlClass&&) = delete;
 
-  // Has `gadget` told of every Action() call to this one, through its
+  // Has `peer` told of every Action() call to this one, through its
   // OnPeerAction(), and drawn whenever this one is offered a draw, which is how
   // a list box follows its scroll bar while the bar holds the mouse and the
-  // list gets no input of its own. Replaces any earlier peer; `gadget` must
+  // list gets no input of its own. Replaces any earlier peer; `peer` must
   // outlive this control or be replaced first.
-  virtual void Make_Peer(Gadget& gadget);
+  virtual void SetPeer(Gadget& peer);
 
   // Draws the peer if it is flagged, then answers as Gadget::DrawIfNeeded()
   // does. Two controls that are each other's peers would recurse here.
@@ -87,8 +87,8 @@ class ControlClass : public Gadget {
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
 
-  // The gadget Make_Peer() named; nullptr when there is none.
-  Gadget* Peer{nullptr};
+  // The gadget SetPeer() named; nullptr when there is none.
+  Gadget* peer_{nullptr};
 };
 
 }  // namespace game

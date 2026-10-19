@@ -70,8 +70,8 @@ DropListClass::DropListClass(int id, std::span<char> text, int max_len,
       List(0, x, y + engine::gfx::KeyframeHeight(down),
            w + engine::gfx::KeyframeWidth(down), h, font, flags, up, down) {
   set_height(FontMaxHeight(TextFontStyle(font, flags)) + 1);
-  List.Make_Peer(*this);
-  DropButton.Make_Peer(*this);
+  List.SetPeer(*this);
+  DropButton.SetPeer(*this);
 }
 
 int DropListClass::Add_Item(const char* text) {

@@ -147,9 +147,9 @@ class ListClass : public ControlClass {
     // Tell the newly created gadgets that they should inform this list box
     // whenever they get touched. In this way, the list box will
     // automatically be updated under control of the slider buttons.
-    UpGadget.Make_Peer(*this);
-    DownGadget.Make_Peer(*this);
-    ScrollGadget.Make_Peer(*this);
+    UpGadget.SetPeer(*this);
+    DownGadget.SetPeer(*this);
+    ScrollGadget.SetPeer(*this);
 
     // Add these gadgets to the same gadget list that the list box is part of.
     if (this->list() != nullptr) {

@@ -213,8 +213,8 @@ TDropListClass<T>::TDropListClass(int id, std::span<char> text, int max_len,
       DropButton(0, down, x + w, y),
       List(0, x, y + engine::gfx::KeyframeHeight(down),
            w + engine::gfx::KeyframeWidth(down), h, font, flags, up, down) {
-  List.Make_Peer(*this);
-  DropButton.Make_Peer(*this);
+  List.SetPeer(*this);
+  DropButton.SetPeer(*this);
 }
 
 template <class T>
