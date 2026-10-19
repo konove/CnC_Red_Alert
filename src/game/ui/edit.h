@@ -128,15 +128,6 @@ class EditClass : public Control {
     Control::SetFocus();
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced) override {
-    if (Control::DrawIfNeeded(view, forced)) {
-      Draw_Background(view);
-      Draw_Text(view, String.data());
-      return true;
-    }
-    return false;
-  }
-
   // Changes the text buffer and maximum length. Does not copy; |text| must
   // outlive this gadget.
   virtual void Set_Text(std::span<char> text, int max_len) {
@@ -154,6 +145,11 @@ class EditClass : public Control {
   [[nodiscard]] int Get_Max_Length() const { return MaxLength; }
 
  protected:
+  void Draw(PixelView& view) override {
+    Draw_Background(view);
+    Draw_Text(view, String.data());
+  }
+
   Skin::Font TextFont;         // The font the text renders in.
   Skin::PrintFlags TextFlags;  // Text rendering style (alignment, colour).
   EditStyle EditFlags{};       // Allowed character types for input filtering.

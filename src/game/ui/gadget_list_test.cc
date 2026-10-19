@@ -32,14 +32,6 @@ class Probe : public Control {
   explicit Probe(int id = 0, int x = 0)
       : Control(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
 
-  bool DrawIfNeeded(PixelView& view, bool forced) override {
-    if (!Control::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    ++draws;
-    return true;
-  }
-
   void ClearFocus() override {
     ++focus_clears;
     Control::ClearFocus();
@@ -55,6 +47,7 @@ class Probe : public Control {
   std::function<void()> on_action;
 
  protected:
+  void Draw(PixelView& /*view*/) override { ++draws; }
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     ++actions;

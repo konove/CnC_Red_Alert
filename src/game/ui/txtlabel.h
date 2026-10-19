@@ -68,19 +68,6 @@ class TextLabelClass : public Gadget {
         Color(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!Gadget::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    if (PixWidth == -1) {
-      Skin::Print_Label(view, Text, x(), y(), Color, TextFont, Style);
-    } else {
-      Skin::Print_Clipped(view, Text, x(), y(), Color, TextFont, Style,
-                          PixWidth);
-    }
-    return true;
-  }
-
   // Sets the displayed text of the label.
   virtual void Set_Text(char* txt) { Text = txt; }
 
@@ -98,6 +85,16 @@ class TextLabelClass : public Gadget {
   char* Text;
   Skin::TextColor Color;
   int PixWidth{-1};  // -1: not clipped
+
+ protected:
+  void Draw(PixelView& view) override {
+    if (PixWidth == -1) {
+      Skin::Print_Label(view, Text, x(), y(), Color, TextFont, Style);
+    } else {
+      Skin::Print_Clipped(view, Text, x(), y(), Color, TextFont, Style,
+                          PixWidth);
+    }
+  }
 
  private:
   Skin::LabelData label_data_;

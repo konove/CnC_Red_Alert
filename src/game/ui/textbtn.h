@@ -78,15 +78,6 @@ class TextButtonClass final : public ToggleClass {
     Size_To_Text(w, h);
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (Control::DrawIfNeeded(view, forced)) {
-      Draw_Background(view);
-      Draw_Text(view, String);
-      return true;
-    }
-    return false;
-  }
-
   // Shows `text`, resizing the button to it when `resize`.
   void Set_Text(const char* text, bool resize = false) {
     String = text;
@@ -108,6 +99,11 @@ class TextButtonClass final : public ToggleClass {
   }
 
  protected:
+  void Draw(PixelView& view) override {
+    Draw_Background(view);
+    Draw_Text(view, String);
+  }
+
   void Draw_Background(PixelView& view) {
     Skin::Draw_Button_Box(view, x(), y(), width(), height(), TextFont,
                           PrintFlags, disabled(), IsPressed);

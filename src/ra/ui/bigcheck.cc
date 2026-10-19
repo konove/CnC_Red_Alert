@@ -40,47 +40,43 @@ namespace ra {
 using engine::gfx::ShapeFlags;
 
 //***********************************************************************************************
-bool BigCheckBoxClass::DrawIfNeeded(PixelView& view, bool forced) {
-  if (game::ToggleClass::DrawIfNeeded(view, forced)) {
-    game::TheMouse().Hide();
+void BigCheckBoxClass::Draw(PixelView& view) {
+  game::TheMouse().Hide();
 
-    if (!IsOn) {
-      if (!disabled()) {
-        CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 0, x(),
-                      y(), WINDOW_MAIN, ShapeFlags::kNone);
-      } else {
-        CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 2, x(),
-                      y(), WINDOW_MAIN, ShapeFlags::kNone);
-      }
+  if (!IsOn) {
+    if (!disabled()) {
+      CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 0, x(), y(),
+                    WINDOW_MAIN, ShapeFlags::kNone);
     } else {
-      if (!disabled()) {
-        CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 1, x(),
-                      y(), WINDOW_MAIN, ShapeFlags::kNone);
-      } else {
-        CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 3, x(),
-                      y(), WINDOW_MAIN, ShapeFlags::kNone);
-      }
+      CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 2, x(), y(),
+                    WINDOW_MAIN, ShapeFlags::kNone);
     }
-
-    const TextPrintType flags = TextFlags;
-
-    //		if( !IsDisabled )
-    RemapControlType* pScheme = Get_Color_Scheme();
-    //		else
-    //		{
-    //			pScheme = &GreyScheme;
-    //			flags = flags | TPF_MEDIUM_COLOR;
-    //		}
-
-    TextPrinter(view, {pScheme, game::kTransparentBlack, TextFont, flags})
-        .PrintClipped(szCaption.c_str(),
-                      {x() + BIGCHECK_OFFSETX, y() + BIGCHECK_OFFSETY}, width(),
-                      {});
-
-    game::TheMouse().Show();
-    return true;
+  } else {
+    if (!disabled()) {
+      CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 1, x(), y(),
+                    WINDOW_MAIN, ShapeFlags::kNone);
+    } else {
+      CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 3, x(), y(),
+                    WINDOW_MAIN, ShapeFlags::kNone);
+    }
   }
-  return false;
+
+  const TextPrintType flags = TextFlags;
+
+  //		if( !IsDisabled )
+  RemapControlType* pScheme = Get_Color_Scheme();
+  //		else
+  //		{
+  //			pScheme = &GreyScheme;
+  //			flags = flags | TPF_MEDIUM_COLOR;
+  //		}
+
+  TextPrinter(view, {pScheme, game::kTransparentBlack, TextFont, flags})
+      .PrintClipped(szCaption.c_str(),
+                    {x() + BIGCHECK_OFFSETX, y() + BIGCHECK_OFFSETY}, width(),
+                    {});
+
+  game::TheMouse().Show();
 }
 
 //***********************************************************************************************

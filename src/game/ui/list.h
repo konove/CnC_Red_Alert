@@ -188,25 +188,6 @@ class ListClass : public Control {
     return List.at(base::ToSize(SelectedIndex)).c_str();
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced) override {
-    if (!Control::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    Skin::Draw_List_Box(view, x(), y(), width(), height());
-
-    if (Count() > 0) {
-      for (int index = 0; index < LineCount; index++) {
-        const int line = CurrentTopIndex + index;
-        if (Count() > line) {
-          // Prints the text and handles right edge clipping and tabs.
-          Draw_Entry(view, line, x() + 1, y() + (LineHeight * index) + 1,
-                     width() - 2, line == SelectedIndex);
-        }
-      }
-    }
-    return true;
-  }
-
   // The item's text, or nullptr when the list is empty. An out-of-range
   // index is clamped to the nearest item.
   [[nodiscard]] virtual const char* Get_Item(int index) const
@@ -392,6 +373,21 @@ class ListClass : public Control {
   }
 
  protected:
+  void Draw(PixelView& view) override {
+    Skin::Draw_List_Box(view, x(), y(), width(), height());
+
+    if (Count() > 0) {
+      for (int index = 0; index < LineCount; index++) {
+        const int line = CurrentTopIndex + index;
+        if (Count() > line) {
+          // Prints the text and handles right edge clipping and tabs.
+          Draw_Entry(view, line, x() + 1, y() + (LineHeight * index) + 1,
+                     width() - 2, line == SelectedIndex);
+        }
+      }
+    }
+  }
+
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     using engine::window::KN_DOWN;

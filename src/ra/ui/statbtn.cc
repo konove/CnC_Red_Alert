@@ -34,7 +34,7 @@
  *                                                                                             *
  *---------------------------------------------------------------------------------------------*
  * Functions: * StaticButtonClass::Draw_Background -- Draws the background to
- *the text button.            * StaticButtonClass::DrawIfNeeded -- Draws the
+ *the text button.            * StaticButtonClass::Draw -- Draws the
  * text buttons as indicated.                        *
  * StaticButtonClass::Draw_Text -- This draws the text for the text button.
  *             * StaticButtonClass::Set_Text -- Assigns a new text string to
@@ -124,34 +124,6 @@ StaticButtonClass::StaticButtonClass()
     : game::Gadget(base::Rect{}, InputFlags::kNone), PrintFlags(TPF_NONE) {}
 
 /***********************************************************************************************
- * StaticButtonClass::DrawIfNeeded -- Draws the text buttons as indicated. *
- *                                                                                             *
- *    This routine will draw the text button. *
- *                                                                                             *
- * INPUT:   forced   -- If the button is to be redrawn regardless of the state
- *of the redraw   * flag, then this parameter will be true. *
- *                                                                                             *
- * OUTPUT:  bool; Was the button redrawn? *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/03/1995 MML : Created. * 01/16/1995 JLB : Modified *
- *=============================================================================================*/
-bool StaticButtonClass::DrawIfNeeded(PixelView& view, bool forced) {
-  if (game::Gadget::DrawIfNeeded(view, forced)) {
-    /*
-    **	Draw the background and overlaying text. These are virtual function
-    **	calls so that they may be overridden.
-    */
-    Draw_Background(view);
-    Draw_Text(view, String.c_str());
-
-    return true;
-  }
-  return false;
-}
-
-/***********************************************************************************************
  * StaticButtonClass::Set_Text -- Assigns a new text string to this button. *
  *                                                                                             *
  *    Use this routine to assign a new text string to this button. By using this
@@ -171,6 +143,28 @@ void StaticButtonClass::Set_Text(const char* text) {
   String = text != nullptr ? text : "";
 
   FlagToRedraw();
+}
+
+/***********************************************************************************************
+ * StaticButtonClass::Draw -- Draws the text buttons as indicated. *
+ *                                                                                             *
+ *    This routine will draw the text button. *
+ *                                                                                             *
+ * INPUT:   view     -- Where to draw it. *
+ *                                                                                             *
+ * OUTPUT:  none *
+ *                                                                                             *
+ * WARNINGS:   none *
+ *                                                                                             *
+ * HISTORY: * 01/03/1995 MML : Created. * 01/16/1995 JLB : Modified *
+ *=============================================================================================*/
+void StaticButtonClass::Draw(PixelView& view) {
+  /*
+  **	Draw the background and overlaying text. These are virtual function
+  **	calls so that they may be overridden.
+  */
+  Draw_Background(view);
+  Draw_Text(view, String.c_str());
 }
 
 /***********************************************************************************************

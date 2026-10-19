@@ -60,7 +60,6 @@ class TListClass final : public game::Control {
   [[nodiscard]] int Count() const { return static_cast<int>(std::ssize(List)); }
   [[nodiscard]] int Current_Index() const;
   [[nodiscard]] T Current_Item() const;
-  bool DrawIfNeeded(PixelView& view, bool forced) override;
   int Step_Selected_Index(int step);
   void FlagToRedraw() override;
   [[nodiscard]] T Get_Item(int index) const { return base::At(List, index); }
@@ -87,6 +86,7 @@ class TListClass final : public game::Control {
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+  void Draw(PixelView& view) override;
 
   // The scroll bar follows the list box into a list and out of it.
   void OnAdded(game::GadgetList& list) override {
@@ -330,37 +330,32 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
 }
 
 template <class T>
-bool TListClass<T>::DrawIfNeeded(PixelView& view, bool forced) {
-  if (game::Control::DrawIfNeeded(view, forced)) {
-    Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_BOX, true);
+void TListClass<T>::Draw(PixelView& view) {
+  Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_BOX, true);
 
-    /*
-    **	Draw List.
-    */
-    if (std::ssize(List)) {
-      for (int index = 0; index < LineCount; index++) {
-        const int line = CurrentTopIndex + index;
+  /*
+  **	Draw List.
+  */
+  if (std::ssize(List)) {
+    for (int index = 0; index < LineCount; index++) {
+      const int line = CurrentTopIndex + index;
 
-        if (std::ssize(List) > line) {
-          /*
-          **	Prints the text and handles right edge clipping and tabs.
-          */
-          base::At(List, line)
-              ->Draw_It(view, line, x() + 1, y() + (LineHeight * index) + 1,
-                        width() - 2, LineHeight, (line == SelectedIndex),
-                        TextFont, TextFlags);
-          //					List[index].Draw_It(line, X+1,
-          // Y+(LineHeight*index)+1, Width-2, LineHeight, (line ==
-          // SelectedIndex), TextFlags);
-          // Draw_Entry(line, X+1, Y+(LineHeight*index)+1, Width-2, (line ==
-          // SelectedIndex));
-        }
+      if (std::ssize(List) > line) {
+        /*
+        **	Prints the text and handles right edge clipping and tabs.
+        */
+        base::At(List, line)
+            ->Draw_It(view, line, x() + 1, y() + (LineHeight * index) + 1,
+                      width() - 2, LineHeight, (line == SelectedIndex),
+                      TextFont, TextFlags);
+        //					List[index].Draw_It(line, X+1,
+        // Y+(LineHeight*index)+1, Width-2, LineHeight, (line ==
+        // SelectedIndex), TextFlags);
+        // Draw_Entry(line, X+1, Y+(LineHeight*index)+1, Width-2, (line ==
+        // SelectedIndex));
       }
     }
-
-    return true;
   }
-  return false;
 }
 
 template <class T>

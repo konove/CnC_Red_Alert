@@ -71,37 +71,6 @@ class GaugeClass : public Control {
     // Set_Thumb_Size, which does the recalc.
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!Control::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
-
-    // Colourize the inside of the gauge if indicated.
-    if (IsColorized) {
-      const int middle = Value_To_Pixel(CurValue);
-      const engine::gfx::PaletteIndex color = Skin::Gauge_Fill_Color();
-      if (IsHorizontal) {
-        if (middle >= x() + 1) {
-          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1, middle,
-                                                y() + height() - 2),
-                        color);
-        }
-      } else {
-        if (middle >= y() + 1) {
-          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1,
-                                                x() + width() - 2, middle),
-                        color);
-        }
-      }
-    }
-
-    if (HasThumb) {
-      Draw_Thumb(view);
-    }
-    return true;
-  }
-
   virtual bool Set_Maximum(int value) {
     if (value != MaxValue) {
       MaxValue = value;
@@ -133,6 +102,33 @@ class GaugeClass : public Control {
   bool IsColorized : 1 {true};
 
  protected:
+  void Draw(PixelView& view) override {
+    Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
+
+    // Colourize the inside of the gauge if indicated.
+    if (IsColorized) {
+      const int middle = Value_To_Pixel(CurValue);
+      const engine::gfx::PaletteIndex color = Skin::Gauge_Fill_Color();
+      if (IsHorizontal) {
+        if (middle >= x() + 1) {
+          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1, middle,
+                                                y() + height() - 2),
+                        color);
+        }
+      } else {
+        if (middle >= y() + 1) {
+          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1,
+                                                x() + width() - 2, middle),
+                        color);
+        }
+      }
+    }
+
+    if (HasThumb) {
+      Draw_Thumb(view);
+    }
+  }
+
   /*
   **	If a thumb is desired, set to true.
   */
@@ -278,13 +274,26 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
   TriColorGaugeClass(int id, int x, int y, int w, int h)
       : Base(id, x, y, w, h) {}
 
-  bool DrawIfNeeded(PixelView& view, bool forced) override {
-    // The tri-colour body below replaces GaugeClass's single-colour one, so
-    // this takes only the repaint-flag and peer handling from Control.
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (!Control::DrawIfNeeded(view, forced)) {
-      return false;
+  virtual bool Set_Red_Limit(int value) {
+    if (value >= 0 && value < this->MaxValue) {
+      RedLimit = value;
+      this->FlagToRedraw();
+      return true;
     }
+    return false;
+  }
+
+  virtual bool Set_Yellow_Limit(int value) {
+    if (value >= 0 && value < this->MaxValue) {
+      YellowLimit = value;
+      this->FlagToRedraw();
+      return true;
+    }
+    return false;
+  }
+
+ protected:
+  void Draw(PixelView& view) override {
     const int x = this->x();
     const int y = this->y();
     const int width = this->width();
@@ -345,28 +354,8 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
     if (this->HasThumb) {
       this->Draw_Thumb(view);
     }
-    return true;
   }
 
-  virtual bool Set_Red_Limit(int value) {
-    if (value >= 0 && value < this->MaxValue) {
-      RedLimit = value;
-      this->FlagToRedraw();
-      return true;
-    }
-    return false;
-  }
-
-  virtual bool Set_Yellow_Limit(int value) {
-    if (value >= 0 && value < this->MaxValue) {
-      YellowLimit = value;
-      this->FlagToRedraw();
-      return true;
-    }
-    return false;
-  }
-
- protected:
   int RedLimit{0};     // maximum value for red
   int YellowLimit{0};  // maximum value for yellow
 };

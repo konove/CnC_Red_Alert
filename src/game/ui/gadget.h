@@ -58,8 +58,8 @@ class Control;
 class GadgetList;
 
 // A rectangle of the screen that reacts to input. Derived classes override
-// Action() to do their job and DrawIfNeeded() to draw themselves; a GadgetList
-// calls both from its Input().
+// Action() to do their job and Draw() to draw themselves; a GadgetList calls
+// both from its Input(), Draw() through DrawIfNeeded().
 //
 // Keyboard focus and the mouse capture ("sticky" processing) belong to the
 // gadget: its list keeps at most one of its gadgets holding each, and drops
@@ -120,6 +120,9 @@ class Gadget {
   [[nodiscard]] virtual int id() const { return 0; }
   // Has DrawIfNeeded() draw the gadget the next time its list's Input() runs.
   virtual void FlagToRedraw();
+  // Drops a redraw FlagToRedraw() asked for, so that DrawIfNeeded() draws the
+  // gadget only when forced.
+  void CancelRedraw() { to_redraw_ = false; }
   // Called by a Control this gadget is the peer of, after it was
   // actioned with `flags` and `key`; the peer may replace `key`. Does nothing
   // here.
@@ -141,10 +144,9 @@ class Gadget {
   // Moves the gadget's top left corner to `position`, in screen pixels.
   virtual void SetPosition(base::Point position);
 
-  // Returns whether the gadget is to be drawn now, which it is when `forced`
-  // or flagged, and clears the flag. Draws nothing itself: an override calls
-  // it and draws when it returns true.
-  virtual bool DrawIfNeeded(PixelView& view, bool forced = false);
+  // Draws the gadget with Draw() when `forced` or flagged, and clears the
+  // flag. Returns whether it drew.
+  bool DrawIfNeeded(PixelView& view, bool forced = false);
 
   // The gadget's region, in screen pixels. The setters resize, and
   // set_region() moves, only this gadget; SetPosition() is the way to move it
@@ -189,6 +191,9 @@ class Gadget {
   // handles the mouse capture when `flags` holds anything.
   virtual bool Action(InputFlags flags, engine::window::KeyNumber& key,
                       base::Point event_position);
+
+  // Draws the gadget on `view`, for DrawIfNeeded(). Draws nothing here.
+  virtual void Draw(PixelView& /*view*/) {}
 
   // Called by a GadgetList after it added this gadget or took it out. A gadget
   // made of several (a list box and its scroll bar) adds and removes its

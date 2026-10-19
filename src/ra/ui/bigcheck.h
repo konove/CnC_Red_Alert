@@ -50,8 +50,6 @@ class BigCheckBoxClass : public game::ToggleClass {
     IsToggleType = true;
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
-
   bool Toggle() {
     if (IsOn) {
       Turn_Off();
@@ -62,6 +60,7 @@ class BigCheckBoxClass : public game::ToggleClass {
   }
 
  protected:
+  void Draw(PixelView& view) override;
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
   FontType TextFont;

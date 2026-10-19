@@ -116,11 +116,7 @@ bool DirectionDial::Action(const InputFlags flags,
   return false;
 }
 
-bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {
-  // Redraw only if the parent says a redraw is needed.
-  if (!game::Control::DrawIfNeeded(view, forced)) {
-    return false;
-  }
+void DirectionDial::Draw(PixelView& view) {
   const RemapControlType* scheme = Get_Color_Scheme();
 
   // Hide the mouse while drawing on the visible page, so the software cursor
@@ -145,7 +141,6 @@ bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {
   if (on_screen) {
     game::TheMouse().Show();
   }
-  return true;
 }
 
 game::Direction DirectionDial::direction() const { return direction_; }

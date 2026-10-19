@@ -51,10 +51,6 @@ class DirectionDial : public game::Control {
   // not report a change to the owner.
   void set_direction(game::Direction direction);
 
-  // Draws the dial and its hand if a redraw is pending or `forced` is true.
-  // Returns true if it drew.
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
-
  protected:
   // Turns the dial to follow the mouse while the left button is held after a
   // press on it. Reports a change in facing to the owner through `key`;
@@ -62,6 +58,8 @@ class DirectionDial : public game::Control {
   // `flags` are the gadget event bits (InputFlags::kLeftPress, ...).
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+  // Draws the dial and its hand.
+  void Draw(PixelView& view) override;
 
  private:
   int center_x_;                   // x of the dial's centre, in window pixels

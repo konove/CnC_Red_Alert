@@ -290,22 +290,20 @@ const char* SimpleEditDlgClass::Show() {
 
     if (TheGameState().disable_msgbox()) {
       TheGameState().disable_msgbox() = false;
+      // Disable() flags each gadget to be redrawn, which is not wanted here.
       EditBox.Disable();
-      //	These do not actually draw. I am actually clearing the "draw"
-      // flag! 	Problem is Disable sets them to redraw, and I don't want to, and
-      // there is no FlagToRedraw(false).
-      EditBox.Gadget::DrawIfNeeded(view, true);
+      EditBox.CancelRedraw();
       if (!szPrompt2.empty()) {
         EditBox2.Disable();
-        EditBox2.Gadget::DrawIfNeeded(view, true);
+        EditBox2.CancelRedraw();
       }
       OkBtn.Disable();
-      OkBtn.Gadget::DrawIfNeeded(view, true);
+      OkBtn.CancelRedraw();
       CancelBtn.Disable();
-      CancelBtn.Gadget::DrawIfNeeded(view, true);
+      CancelBtn.CancelRedraw();
       if (szMiddleButton) {
         MiddleBtn.Disable();
-        MiddleBtn.Gadget::DrawIfNeeded(view, true);
+        MiddleBtn.CancelRedraw();
       }
     }
 

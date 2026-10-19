@@ -113,23 +113,20 @@ class SliderClass final : public GaugeClass<Skin> {
     return Set_Value(up ? this->CurValue - 1 : this->CurValue + 1);
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced) override {
-    // A sunken bar draws a thumb instead of a gauge body; the gauge style
-    // still goes through GaugeClass below.
-    const bool sunken = style_ == SliderStyle::kSunkenBar;
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (sunken && Control::DrawIfNeeded(view, forced)) {
-      Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
-                           this->height(), false);
-      Draw_Thumb(view);
-      return true;
-    }
-    return Base::DrawIfNeeded(view, forced);
-  }
-
   int Thumb_Pixels() override { return ThumbSize; }
 
  protected:
+  void Draw(PixelView& view) override {
+    // A sunken bar draws a thumb instead of a gauge body.
+    if (style_ != SliderStyle::kSunkenBar) {
+      Base::Draw(view);
+      return;
+    }
+    Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
+                         this->height(), false);
+    Draw_Thumb(view);
+  }
+
   /*
   **	This is the logical size of the thumb. This value is used when drawing
   **	the thumb imagery. It is also the amount that is bumped when the

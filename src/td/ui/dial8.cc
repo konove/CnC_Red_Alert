@@ -36,7 +36,7 @@
  * Functions:                                                              *
  *   Dial8Class::Action -- action routine for Dial8Class                   *
  *   Dial8Class::Dial8Class -- constructor for the facing dial             *
- *   Dial8Class::DrawIfNeeded -- render routine for Dial8Class  *
+ *   Dial8Class::Draw -- render routine for Dial8Class          *
  *   Dial8Class::Get_Direction -- retrieves direction (0-255) of dial      *
  *   Dial8Class::Set_Direction -- sets current direction (0-255) of dial   *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -229,13 +229,13 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
 }
 
 /***************************************************************************
- * Dial8Class::DrawIfNeeded -- custom render routine for Dial8Class  *
+ * Dial8Class::Draw -- custom render routine for Dial8Class          *
  *                                                                         *
  * INPUT:                                                                  *
- *      forced      true = draw regardless of the current redraw flag state*
+ *      view        where to draw it                                       *
  *                                                                         *
  * OUTPUT:                                                                 *
- *      true = gadget was redrawn, false = wasn't                          *
+ *      none                                                               *
  *                                                                         *
  * WARNINGS:                                                               *
  *      none.                                                              *
@@ -243,51 +243,42 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
  * HISTORY:                                                                *
  *   02/06/1995 BR : Created.                                              *
  *=========================================================================*/
-bool Dial8Class::DrawIfNeeded(PixelView& view, bool forced) {
+void Dial8Class::Draw(PixelView& view) {
   /*
-  **	Redraw if parent indicates a redraw is needed
+  **	Hide the mouse.
   */
-  if (game::Control::DrawIfNeeded(view, forced)) {
-    /*
-    **	Hide the mouse.
-    */
 
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Hide();
-    }
-
-    /*
-    **	Draw background & decorations.
-    */
-    Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_GREEN_DOWN, true);
-    for (const auto& i : FacePoint) {
-      Draw_Box(view, base::At(i, 0) - 1, base::At(i, 1) - 1, 3, 3,
-               BOXSTYLE_GREEN_RAISED, false);
-    }
-
-    /*
-    **	Draw the hand & its shadow.
-    */
-    view.DrawLine(FaceX + 1, FaceY + 1,
-                  base::At(base::At(FaceLine, static_cast<int>(Facing)), 0) + 1,
-                  base::At(base::At(FaceLine, static_cast<int>(Facing)), 1) + 1,
-                  kCcGreenShadow);
-    view.DrawLine(FaceX, FaceY,
-                  base::At(base::At(FaceLine, static_cast<int>(Facing)), 0),
-                  base::At(base::At(FaceLine, static_cast<int>(Facing)), 1),
-                  kCcGreenHighlight);
-
-    /*
-    **	Restore the mouse.
-    */
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Show();
-    }
-
-    return true;
+  if (TheScreen().IsVisible(&view)) {
+    game::TheMouse().Hide();
   }
 
-  return false;
+  /*
+  **	Draw background & decorations.
+  */
+  Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_GREEN_DOWN, true);
+  for (const auto& i : FacePoint) {
+    Draw_Box(view, base::At(i, 0) - 1, base::At(i, 1) - 1, 3, 3,
+             BOXSTYLE_GREEN_RAISED, false);
+  }
+
+  /*
+  **	Draw the hand & its shadow.
+  */
+  view.DrawLine(FaceX + 1, FaceY + 1,
+                base::At(base::At(FaceLine, static_cast<int>(Facing)), 0) + 1,
+                base::At(base::At(FaceLine, static_cast<int>(Facing)), 1) + 1,
+                kCcGreenShadow);
+  view.DrawLine(FaceX, FaceY,
+                base::At(base::At(FaceLine, static_cast<int>(Facing)), 0),
+                base::At(base::At(FaceLine, static_cast<int>(Facing)), 1),
+                kCcGreenHighlight);
+
+  /*
+  **	Restore the mouse.
+  */
+  if (TheScreen().IsVisible(&view)) {
+    game::TheMouse().Show();
+  }
 }
 
 /***************************************************************************

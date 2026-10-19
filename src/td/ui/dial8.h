@@ -62,10 +62,6 @@ class Dial8Class : public game::Control {
   [[nodiscard]] game::Direction Get_Direction() const;
   void Set_Direction(game::Direction dir);
 
-  /*
-  ** Overloaded draw routine
-  */
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
  protected:
   /*
@@ -73,6 +69,8 @@ class Dial8Class : public game::Control {
   */
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+  // Draws the dial and its hand.
+  void Draw(PixelView& view) override;
 
  private:
   int FaceX;             // x-coord of center of face

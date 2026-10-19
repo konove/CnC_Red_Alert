@@ -57,17 +57,13 @@ class CheckBoxClass : public ToggleClass {
  public:
   CheckBoxClass(int id, int x, int y) : ToggleClass(id, x, y, 7, 7) {}
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!ToggleClass::DrawIfNeeded(view, forced)) {
-      return false;
-    }
+ protected:
+  void Draw(PixelView& view) override {
     TheMouse().Hide();
     Skin::Draw_Check_Box(view, x(), y(), width(), height(), IsOn);
     TheMouse().Show();
-    return true;
   }
 
- protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     // Only a release that ends a press on the box toggles it: that is the

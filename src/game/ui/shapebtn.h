@@ -67,22 +67,6 @@ class ShapeButtonClass final : public ToggleClass {
     Set_Shape(shapes);
   }
 
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!Control::DrawIfNeeded(view, forced) || ShapeData.empty()) {
-      return false;
-    }
-    int shapenum = 0;
-    if (disabled()) {
-      shapenum = kDisabledShape;
-    } else if (!ReflectButtonState) {
-      shapenum = IsPressed ? kDownShape : kUpShape;
-    } else {
-      shapenum = IsOn;
-    }
-    Skin::Draw_Shape(view, ShapeData, shapenum, x(), y());
-    return true;
-  }
-
   // Takes the button's size from the shape file's frames.
   void Set_Shape(std::span<const std::byte> data) {
     ShapeData = data;
@@ -102,6 +86,21 @@ class ShapeButtonClass final : public ToggleClass {
   bool ReflectButtonState : 1 = false;
 
  protected:
+  void Draw(PixelView& view) override {
+    if (ShapeData.empty()) {
+      return;
+    }
+    int shapenum = 0;
+    if (disabled()) {
+      shapenum = kDisabledShape;
+    } else if (!ReflectButtonState) {
+      shapenum = IsPressed ? kDownShape : kUpShape;
+    } else {
+      shapenum = IsOn;
+    }
+    Skin::Draw_Shape(view, ShapeData, shapenum, x(), y());
+  }
+
   /*
   **	This points to the shape data file. This file contains the appropriate
   **	shapes for this button in the offsets specified above.

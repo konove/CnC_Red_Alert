@@ -79,15 +79,16 @@ void Gadget::SetPosition(const base::Point position) {
       base::Rect{position.x(), position.y(), region_.width(), region_.height()};
 }
 
-bool Gadget::DrawIfNeeded(PixelView& /*view*/, const bool forced) {
-  if (forced || to_redraw_) {
-    to_redraw_ = false;
-    if (list_ != nullptr) {
-      list_->drew_in_input_ = true;
-    }
-    return true;
+bool Gadget::DrawIfNeeded(PixelView& view, const bool forced) {
+  if (!forced && !to_redraw_) {
+    return false;
   }
-  return false;
+  to_redraw_ = false;
+  if (list_ != nullptr) {
+    list_->drew_in_input_ = true;
+  }
+  Draw(view);
+  return true;
 }
 
 void Gadget::set_sticky(const bool sticky) {

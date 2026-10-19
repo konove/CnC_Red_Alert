@@ -29,20 +29,13 @@ class Probe : public Gadget {
   explicit Probe(const bool sticky = false)
       : Gadget(base::Rect{20, 20, 10, 10}, InputFlags::kLeftPress, sticky) {}
 
-  bool DrawIfNeeded(PixelView& view, const bool forced) override {
-    if (!Gadget::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    ++draws;
-    return true;
-  }
-
   [[nodiscard]] bool IsDisabled() const { return disabled(); }
 
   int actions = 0;
   int draws = 0;
 
  protected:
+  void Draw(PixelView& /*view*/) override { ++draws; }
   bool Action(const InputFlags flags, KeyNumber& key,
               const base::Point event_position) override {
     ++actions;
@@ -146,6 +139,27 @@ TEST_F(GadgetTest, EachSizeSetterChangesOneSideOfTheRegion) {
   EXPECT_EQ(probe_.region(), (base::Rect{20, 20, 3, 10}));
   probe_.set_height(4);
   EXPECT_EQ(probe_.region(), (base::Rect{20, 20, 3, 4}));
+}
+
+TEST_F(GadgetTest, DrawIfNeededDrawsOnlyWhenForcedOrFlagged) {
+  EXPECT_FALSE(probe_.DrawIfNeeded(view_));
+  EXPECT_EQ(probe_.draws, 0);
+  EXPECT_TRUE(probe_.DrawIfNeeded(view_, true));
+  EXPECT_EQ(probe_.draws, 1);
+  probe_.FlagToRedraw();
+  EXPECT_TRUE(probe_.DrawIfNeeded(view_));
+  EXPECT_EQ(probe_.draws, 2);
+  EXPECT_FALSE(probe_.IsToRedraw());
+  EXPECT_FALSE(probe_.DrawIfNeeded(view_));
+  EXPECT_EQ(probe_.draws, 2);
+}
+
+TEST_F(GadgetTest, CancelRedrawDropsTheFlag) {
+  probe_.FlagToRedraw();
+  probe_.CancelRedraw();
+  EXPECT_FALSE(probe_.IsToRedraw());
+  EXPECT_FALSE(probe_.DrawIfNeeded(view_));
+  EXPECT_EQ(probe_.draws, 0);
 }
 
 TEST_F(GadgetTest, TheBasePeerHookLeavesTheKeyAlone) {
