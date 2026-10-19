@@ -73,11 +73,11 @@ class Button : public Control {
   // raised when the mouse leaves; a call with no events in `flags` (the list
   // offers the gadget holding the mouse one each turn) does only that. A left
   // press shows it pressed, captures the mouse, erases `key` and returns true,
-  // so no gadget beneath sees the press. A left release raises it and, if it
-  // is over the button and ends a press that still showed, flips IsOn for a
-  // toggle type and reports ButtonKey(id()) through Control::Action();
-  // otherwise the release is dropped. Returns what Control::Action() does with
-  // what is left.
+  // so no gadget beneath sees the press; the peer hears of none of it. A left
+  // release raises it and, if it is over the button and ends a press that
+  // still showed, flips IsOn for a toggle type and reports ButtonKey(id())
+  // through Control::Action(); otherwise the release is dropped. Returns what
+  // Control::Action() does with what is left.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
 };

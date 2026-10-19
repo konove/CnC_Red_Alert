@@ -49,22 +49,13 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
 
   // No events: the list's turn for the gadget holding the mouse, which must
   // not act like a click but only follow the mouse on and off the button.
-  if (!base::Any(flags)) {
-    if (over_button) {
-      if (!IsPressed) {
-        IsPressed = true;
-        FlagToRedraw();
-      }
-    } else {
-      if (IsPressed) {
-        IsPressed = false;
-        FlagToRedraw();
-      }
-    }
+  if (!base::Any(flags) && IsPressed != over_button) {
+    IsPressed = over_button;
+    FlagToRedraw();
   }
 
-  // Capture or release the mouse now: the press is taken out of `flags`
-  // below, so Control::Action() never sees it.
+  // Capture or release the mouse here: Control::Action() never sees a press,
+  // and sees no release that is dropped.
   UpdateMouseCapture(flags);
 
   // A press shows the button down and ends the sweep with the key erased, so
@@ -72,8 +63,6 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   if (base::Any(flags & InputFlags::kLeftPress)) {
     IsPressed = true;
     FlagToRedraw();
-    flags &= ~InputFlags::kLeftPress;
-    Control::Action(flags, key, event_position);
     key = engine::window::KN_NONE;
     return true;
   }
@@ -87,7 +76,7 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsPressed && over_button) {
       if (IsToggleType) {
-        IsOn = !static_cast<bool>(IsOn);
+        IsOn = !IsOn;
       }
     } else {
       flags &= ~InputFlags::kLeftRelease;
