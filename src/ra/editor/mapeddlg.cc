@@ -2429,17 +2429,17 @@ int MapEditClass::Load_Scenario() {
     TheScenario().ActionMovie = VQType(action.Current_Index() - 1);
     TheScenario().WinMovie = VQType(win.Current_Index() - 1);
     TheScenario().LoseMovie = VQType(lose.Current_Index() - 1);
-    TheScenario().IsToInherit = inherit.IsOn;
-    TheScenario().IsToCarryOver = record.IsOn;
-    TheScenario().IsTanyaEvac = tanya.IsOn;
-    TheScenario().IsEndOfGame = endofgame.IsOn;
-    TheScenario().IsInheritTimer = timercarry.IsOn;
-    TheScenario().IsNoSpyPlane = nospyplane.IsOn;
-    TheScenario().IsSkipScore = skipscore.IsOn;
-    TheScenario().IsNoMapSel = nomapsel.IsOn;
-    TheScenario().IsOneTimeOnly = onetime.IsOn;
-    TheScenario().IsTruckCrate = truckcrate.IsOn;
-    TheScenario().IsMoneyTiberium = moneytib.IsOn;
+    TheScenario().IsToInherit = inherit.is_on();
+    TheScenario().IsToCarryOver = record.is_on();
+    TheScenario().IsTanyaEvac = tanya.is_on();
+    TheScenario().IsEndOfGame = endofgame.is_on();
+    TheScenario().IsInheritTimer = timercarry.is_on();
+    TheScenario().IsNoSpyPlane = nospyplane.is_on();
+    TheScenario().IsSkipScore = skipscore.is_on();
+    TheScenario().IsNoMapSel = nomapsel.is_on();
+    TheScenario().IsOneTimeOnly = onetime.is_on();
+    TheScenario().IsTruckCrate = truckcrate.is_on();
+    TheScenario().IsMoneyTiberium = moneytib.is_on();
     TheScenario().TransitTheme = ThemeType(themebtn.Current_Index() - 1);
 
     /*

@@ -309,7 +309,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
                             CancelBtn.TurnOff();
                             toggle =
        (Button*)commands.Extract(kButtonConnect); if (toggle !=
-       NULL) { toggle->TurnOn(); toggle->IsPressed = true;
+       NULL) { toggle->TurnOn(); toggle->set_pressed(true);
                             }
 
                             HideMouse();
@@ -409,8 +409,9 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
         const HRESULT hRes = pWO->AttemptLogin(szNameBuffer, szPassBuffer,
                                                PassEdit.bClearOnNextSetFocus);
         if (hRes == S_OK) {
-          if (SaveCheckBox.IsOn && !bSaveNick(pWO, szNameBuffer, szPassBuffer,
-                                              PassEdit.bClearOnNextSetFocus)) {
+          if (SaveCheckBox.is_on() &&
+              !bSaveNick(pWO, szNameBuffer, szPassBuffer,
+                         PassEdit.bClearOnNextSetFocus)) {
             //	Nick/pass save failed.
             WWMessageBox().Process(TXT_WOL_CANTSAVENICK);
           }

@@ -123,7 +123,7 @@ void RunSpecialOptionsDialog() {
     switch (static_cast<int>(gadgets.Input(view).key)) {
       case engine::window::ButtonKey(kOkButtonId):
         process = false;
-        edited_flags.speed_build = speed_build_box.IsOn;
+        edited_flags.speed_build = speed_build_box.is_on();
         // Queued as an event rather than assigned, so that every machine
         // changes its flags on the same frame.
         TheNetwork().out_list().Add(EventClass(edited_flags));

@@ -49,7 +49,7 @@
 
 namespace game {
 
-// A 7x7 check box: a toggle-type Button, so each click flips IsOn before the
+// A 7x7 check box: a toggle-type Button, so each click flips is_on() before the
 // box's ID comes back.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
@@ -57,13 +57,13 @@ class CheckBoxClass : public Button {
  public:
   CheckBoxClass(int id, base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {
-    IsToggleType = true;
+    set_toggles(true);
   }
 
  protected:
   void Draw(PixelView& view) override {
     TheMouse().Hide();
-    Skin::Draw_Check_Box(view, x(), y(), width(), height(), IsOn);
+    Skin::Draw_Check_Box(view, x(), y(), width(), height(), is_on());
     TheMouse().Show();
   }
 };

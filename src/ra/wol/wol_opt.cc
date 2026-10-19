@@ -228,12 +228,12 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
       case engine::window::ButtonKey(kCheckPage):
       case engine::window::ButtonKey(kCheckLanguage):
       case engine::window::ButtonKey(kCheckAllgames):
-        pWO->SetOptions(FindCheck.IsOn, PageCheck.IsOn, LanguageCheck.IsOn,
-                        !GamescopeCheck.IsOn);
+        pWO->SetOptions(FindCheck.is_on(), PageCheck.is_on(),
+                        LanguageCheck.is_on(), !GamescopeCheck.is_on());
         break;
 
       case engine::window::ButtonKey(kCheckRankam):
-        pWO->bShowRankRA = !RankAMCheck.IsOn;
+        pWO->bShowRankRA = !RankAMCheck.is_on();
         pWO->bMyRecordUpdated = true;
         pWO->bShowRankUpdated = true;
         break;

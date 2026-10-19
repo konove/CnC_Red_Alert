@@ -198,7 +198,7 @@ void RunSpecialOptionsDialog() {
         process = false;
         for (int index = 0; index < std::ssize(kOptions); ++index) {
           kOptions.at(base::ToSize(index))
-              .set(edited_flags, check_boxes.at(base::ToSize(index))->IsOn);
+              .set(edited_flags, check_boxes.at(base::ToSize(index))->is_on());
         }
         // Queued as an event rather than assigned, so that every machine
         // changes its flags on the same frame.

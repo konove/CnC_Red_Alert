@@ -696,11 +696,11 @@ bool TeamType::Edit() {
                                     ? "----"
                                     : name_edit.Get_Text());
 
-        is_roundabout_ = roundabout_check.IsOn;
-        is_suicide_ = suicide_check.IsOn;
-        is_autocreate_ = autocreate_check.IsOn;
-        is_prebuilt_ = prebuilt_check.IsOn;
-        is_reinforceable_ = reinforce_check.IsOn;
+        is_roundabout_ = roundabout_check.is_on();
+        is_suicide_ = suicide_check.is_on();
+        is_autocreate_ = autocreate_check.is_on();
+        is_prebuilt_ = prebuilt_check.is_on();
+        is_reinforceable_ = reinforce_check.is_on();
 
         recruit_priority_ =
             base::ParseIntegerOr<int>(priority_edit.Get_Text(), 0);

@@ -375,17 +375,17 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
             dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_1));
         if (toggle != nullptr) {
           toggle->TurnOff();
-          toggle->IsPressed = false;
+          toggle->set_pressed(false);
         }
         toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_2));
         if (toggle != nullptr) {
           toggle->TurnOff();
-          toggle->IsPressed = false;
+          toggle->set_pressed(false);
         }
         toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_3));
         if (toggle != nullptr) {
           toggle->TurnOff();
-          toggle->IsPressed = false;
+          toggle->set_pressed(false);
         }
 
         /*
@@ -398,7 +398,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           if (button != nullptr) {
             button->TurnOn();
             //						toggle->IsOn = true;
-            button->IsPressed = true;
+            button->set_pressed(true);
           }
         }
         game::TheMouse().Hide();

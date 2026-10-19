@@ -99,9 +99,9 @@ class ShapeButtonClass final : public Button {
     if (disabled()) {
       shapenum = kDisabledShape;
     } else if (!ReflectButtonState) {
-      shapenum = IsPressed ? kDownShape : kUpShape;
+      shapenum = is_pressed() ? kDownShape : kUpShape;
     } else {
-      shapenum = IsOn;
+      shapenum = is_on();
     }
     Skin::Draw_Shape(view, ShapeData, shapenum, x(), y());
   }

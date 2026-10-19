@@ -32,12 +32,12 @@ Button::Button(int id, const base::Rect& region) noexcept
               true) {}
 
 void Button::TurnOn() {
-  IsOn = true;
+  is_on_ = true;
   FlagToRedraw();
 }
 
 void Button::TurnOff() {
-  IsOn = false;
+  is_on_ = false;
   FlagToRedraw();
 }
 
@@ -49,8 +49,8 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
 
   // No events: the list's turn for the gadget holding the mouse, which must
   // not act like a click but only follow the mouse on and off the button.
-  if (!base::Any(flags) && IsPressed != over_button) {
-    IsPressed = over_button;
+  if (!base::Any(flags) && is_pressed_ != over_button) {
+    is_pressed_ = over_button;
     FlagToRedraw();
   }
 
@@ -61,7 +61,7 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   // A press shows the button down and ends the sweep with the key erased, so
   // no gadget beneath it takes the same click; the ID waits for the release.
   if (base::Any(flags & InputFlags::kLeftPress)) {
-    IsPressed = true;
+    is_pressed_ = true;
     FlagToRedraw();
     key = engine::window::KN_NONE;
     return true;
@@ -70,19 +70,19 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   // A release counts only if it ends a press still showing and happens over
   // the button; one that does not (the press began elsewhere, or the mouse was
   // dragged off) is dropped, so Control::Action() reports no ID for it.
-  // IsPressed alone is not enough: it is only as fresh as the last turn with no
-  // events, and a release queued right after a drag off the button comes
+  // is_pressed_ alone is not enough: it is only as fresh as the last turn with
+  // no events, and a release queued right after a drag off the button comes
   // before any.
   if (base::Any(flags & InputFlags::kLeftRelease)) {
-    if (IsPressed && over_button) {
-      if (IsToggleType) {
-        IsOn = !IsOn;
+    if (is_pressed_ && over_button) {
+      if (toggles_) {
+        is_on_ = !is_on_;
       }
     } else {
       flags &= ~InputFlags::kLeftRelease;
     }
-    if (IsPressed) {
-      IsPressed = false;
+    if (is_pressed_) {
+      is_pressed_ = false;
       FlagToRedraw();
     }
   }

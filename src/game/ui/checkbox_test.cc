@@ -115,7 +115,7 @@ TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {
   box_.Action(Gadget::InputFlags::kLeftPress, key, base::Point{12, 12});
   key = engine::window::KN_NONE;
   box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{12, 12});
-  EXPECT_TRUE(box_.IsOn);
+  EXPECT_TRUE(box_.is_on());
   EXPECT_EQ(key, engine::window::ButtonKey(kId));
 }
 
@@ -125,7 +125,7 @@ TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {
 TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
   engine::window::KeyNumber key = engine::window::KN_NONE;
   box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{12, 12});
-  EXPECT_FALSE(box_.IsOn);
+  EXPECT_FALSE(box_.is_on());
   EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
@@ -136,7 +136,7 @@ TEST_F(CheckBoxTest, ReleaseOffTheBoxLeavesItAlone) {
   box_.Action(Gadget::InputFlags::kLeftPress, key, base::Point{12, 12});
   key = engine::window::KN_NONE;
   box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{40, 40});
-  EXPECT_FALSE(box_.IsOn);
+  EXPECT_FALSE(box_.is_on());
   EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 

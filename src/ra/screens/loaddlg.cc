@@ -360,7 +360,7 @@ bool LoadOptionsClass::Process() {
           if (toggle != nullptr) {
             toggle->TurnOn();
             //						toggle->IsOn = true;
-            toggle->IsPressed = true;
+            toggle->set_pressed(true);
           }
           break;
 
@@ -370,8 +370,8 @@ bool LoadOptionsClass::Process() {
           cancelbtn.TurnOff();
           toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonLoad));
           if (toggle != nullptr) {
-            toggle->IsOn = true;
-            toggle->IsPressed = true;
+            toggle->TurnOn();
+            toggle->set_pressed(true);
           }
           break;
 
@@ -381,8 +381,8 @@ bool LoadOptionsClass::Process() {
           cancelbtn.TurnOff();
           toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonDelete));
           if (toggle != nullptr) {
-            toggle->IsOn = true;
-            toggle->IsPressed = true;
+            toggle->TurnOn();
+            toggle->set_pressed(true);
           }
           break;
         case LoadStyleType::NONE:
@@ -509,7 +509,7 @@ bool LoadOptionsClass::Process() {
               //							toggle->IsOn
               //= false;
               toggle->TurnOff();
-              toggle->IsPressed = false;
+              toggle->set_pressed(false);
               toggle->FlagToRedraw();
             }
           }

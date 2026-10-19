@@ -51,25 +51,25 @@ class ToggleTest : public testing::Test {
 // The release is judged where it happened: by the time the list reads it, the
 // mouse may have moved on.
 TEST_F(ToggleTest, ReleaseOverTheButtonFlipsItWhereverTheMouseIsNow) {
-  button_.IsToggleType = true;
+  button_.set_toggles(true);
   MoveMouse(kOver);
   Act(InputFlags::kLeftPress, kOver);
   MoveMouse(kOff);
   EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
-  EXPECT_TRUE(button_.IsOn);
+  EXPECT_TRUE(button_.is_on());
 }
 
 // Dragged off the button and released before the list had a turn without
 // events to see the drag, the button still shows pressed; the release is
 // still not a click.
 TEST_F(ToggleTest, ReleaseOffTheButtonIsNoClick) {
-  button_.IsToggleType = true;
+  button_.set_toggles(true);
   MoveMouse(kOver);
   Act(InputFlags::kLeftPress, kOver);
   MoveMouse(kOff);
   EXPECT_NE(Act(InputFlags::kLeftRelease, kOff), ButtonKey(kId));
-  EXPECT_FALSE(button_.IsOn);
-  EXPECT_FALSE(button_.IsPressed);
+  EXPECT_FALSE(button_.is_on());
+  EXPECT_FALSE(button_.is_pressed());
   EXPECT_FALSE(button_.HoldsMouse());
 }
 

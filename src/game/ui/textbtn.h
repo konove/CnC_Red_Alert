@@ -110,13 +110,13 @@ class TextButtonClass final : public Button {
 
   void Draw_Background(PixelView& view) {
     Skin::Draw_Button_Box(view, x(), y(), width(), height(), TextFont,
-                          PrintFlags, disabled(), IsPressed);
+                          PrintFlags, disabled(), is_pressed());
   }
   void Draw_Text(PixelView& view, const char* text) {
     if (String) {
       Skin::Print_Button_Text(view, text, x() + (width() / 2) - 1, y() + 1,
-                              TextFont, PrintFlags, disabled(), IsPressed,
-                              IsOn);
+                              TextFont, PrintFlags, disabled(), is_pressed(),
+                              is_on());
     }
   }
 

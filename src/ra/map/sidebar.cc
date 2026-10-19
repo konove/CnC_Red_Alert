@@ -342,21 +342,21 @@ void SidebarClass::Init_IO() {
   if (!TheDebugState().map_editor_active()) {
     Repair.set_sticky(true);
     Repair.SetPosition(base::Point{0x1f2, 0x96});
-    Repair.IsPressed = false;
-    Repair.IsToggleType = true;
+    Repair.set_pressed(false);
+    Repair.set_toggles(true);
     Repair.ReflectButtonState = true;
     Repair.Set_Shape(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
-    Upgrade.IsPressed = false;
-    Upgrade.IsToggleType = true;
+    Upgrade.set_pressed(false);
+    Upgrade.set_toggles(true);
     Upgrade.ReflectButtonState = true;
     Upgrade.Set_Shape(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);
     Zoom.SetPosition(base::Point{0x24c, 0x96});
-    Zoom.IsPressed = false;
+    Zoom.set_pressed(false);
     Zoom.Set_Shape(MixArchive::RetrieveData("MAP.SHP"));
 
     if ((IsRadarActive && Is_Zoomable()) || TheSession().Type != GAME_NORMAL) {
@@ -862,11 +862,11 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
     }
   }
 
-  if (!IsRepairMode && Repair.IsOn) {
+  if (!IsRepairMode && Repair.is_on()) {
     Repair.TurnOff();
   }
 
-  if (!IsSellMode && Upgrade.IsOn) {
+  if (!IsSellMode && Upgrade.is_on()) {
     Upgrade.TurnOff();
   }
 
@@ -1363,14 +1363,14 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   */
   if (input == engine::window::ButtonKey(
                    base::At(UpButton, ID).id())) {  // && !IsScrolling
-    base::At(UpButton, ID).IsPressed = false;
+    base::At(UpButton, ID).set_pressed(false);
     if (!Scroll(true)) {
       PlaySoundEffect(VOC_SCOLD);
     }
   }
   if (input == engine::window::ButtonKey(
                    base::At(DownButton, ID).id())) {  // && !IsScrolling
-    base::At(DownButton, ID).IsPressed = false;
+    base::At(DownButton, ID).set_pressed(false);
     if (!Scroll(false)) {
       PlaySoundEffect(VOC_SCOLD);
     }

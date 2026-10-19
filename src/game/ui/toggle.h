@@ -34,39 +34,41 @@ namespace game {
 // captures the mouse until the button is released, showing it pressed while
 // the mouse stays over it and raised while it is dragged off; the release
 // reports the button's ID only if it happens over the button and ends a press
-// that is still showing. Draws nothing itself: derived buttons draw IsPressed
-// and IsOn their own way.
+// that is still showing. Draws nothing itself: derived buttons draw
+// is_pressed() and is_on() their own way.
 //
 // Example:
 //   TextButtonClass shuffle(kShuffle, TXT_OFF, font, flags, position);
-//   shuffle.IsToggleType = true;  // Each click flips IsOn.
+//   shuffle.set_toggles(true);  // Each click flips is_on().
 //   buttons.Add(shuffle);
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kShuffle)) {
-//     options.Set_Shuffle(shuffle.IsOn);
+//     options.Set_Shuffle(shuffle.is_on());
 //   }
 class Button : public Control {
  public:
   // A sticky button reported as ButtonKey(`id`), over `region` of the screen,
   // in pixels, listening for left presses and releases. It starts raised and
-  // off, and does not toggle until IsToggleType is set.
+  // off, and does not toggle until set_toggles(true).
   Button(int id, const base::Rect& region) noexcept;
 
-  // Set IsOn, and flag the button to be redrawn.
+  // Set is_on(), and flag the button to be redrawn.
   void TurnOn();
   void TurnOff();
 
   // Whether the button shows pressed down: the left button went down over it,
-  // is still held, and the mouse is over it.
-  bool IsPressed : 1 {false};
+  // is still held, and the mouse is over it. A dialog that triggers a button
+  // from the keyboard sets it to show the button pushed.
+  [[nodiscard]] bool is_pressed() const { return is_pressed_; }
+  void set_pressed(const bool pressed) { is_pressed_ = pressed; }
 
   // The on/off state, which some buttons draw differently (a check box's
   // check, the sidebar's repair and sell modes). A button that has no on/off
   // state ignores it.
-  bool IsOn : 1 {false};
+  [[nodiscard]] bool is_on() const { return is_on_; }
 
-  // Whether a click flips IsOn. When false, clicks leave IsOn alone and only
+  // Has a click flip is_on(). Without it, clicks leave is_on() alone and only
   // TurnOn() and TurnOff() change it.
-  bool IsToggleType : 1 {false};
+  void set_toggles(const bool toggles) { toggles_ = toggles; }
 
  protected:
   // Shows the button pressed while the mouse holds it over the button and
@@ -75,11 +77,21 @@ class Button : public Control {
   // press shows it pressed, captures the mouse, erases `key` and returns true,
   // so no gadget beneath sees the press; the peer hears of none of it. A left
   // release raises it and, if it is over the button and ends a press that
-  // still showed, flips IsOn for a toggle type and reports ButtonKey(id())
+  // still showed, flips is_on() if it toggles and reports ButtonKey(id())
   // through Control::Action(); otherwise the release is dropped. Returns what
   // Control::Action() does with what is left.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+
+ private:
+  // See is_pressed().
+  bool is_pressed_ : 1 {false};
+
+  // See is_on().
+  bool is_on_ : 1 {false};
+
+  // See set_toggles().
+  bool toggles_ : 1 {false};
 };
 
 }  // namespace game

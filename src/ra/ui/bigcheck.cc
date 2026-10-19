@@ -43,7 +43,7 @@ using engine::gfx::ShapeFlags;
 void BigCheckBoxClass::Draw(PixelView& view) {
   game::TheMouse().Hide();
 
-  if (!IsOn) {
+  if (!is_on()) {
     if (!disabled()) {
       CC_Draw_Shape(view, MixArchive::RetrieveData("bigcheck.shp"), 0, x(), y(),
                     WINDOW_MAIN, ShapeFlags::kNone);
@@ -84,7 +84,7 @@ bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                               base::Point event_position) {
   /*	if( base::Any(flags & InputFlags::kLeftPress) )
           {
-                  if (IsOn) {
+                  if (is_on()) {
                           TurnOff();
                   } else {
                           TurnOn();

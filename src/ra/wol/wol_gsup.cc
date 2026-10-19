@@ -1451,7 +1451,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
         break;
 
       case engine::window::ButtonKey(kButtonAftermathunits):
-        bAftermathUnits = pCheckAftermathUnits->IsOn;
+        bAftermathUnits = pCheckAftermathUnits->is_on();
         break;
 
       case engine::window::ButtonKey(kButtonSendedit):

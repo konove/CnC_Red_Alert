@@ -295,7 +295,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
         break;
 
       case engine::window::ButtonKey(kCheckTournament):
-        cgiReturn.bTournament = TournamentCheck.IsOn;
+        cgiReturn.bTournament = TournamentCheck.is_on();
         if (cgiReturn.bTournament) {
           PlayerCountGauge.Set_Value(0);
           //					PlayerCountGauge.Disable();
@@ -310,11 +310,11 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
         break;
 
       case engine::window::ButtonKey(kCheckPrivacy):
-        cgiReturn.bPrivate = PrivacyCheck.IsOn;
+        cgiReturn.bPrivate = PrivacyCheck.is_on();
         break;
 
       case engine::window::ButtonKey(kCheckRa):
-        if (RA_Check.IsOn) {
+        if (RA_Check.is_on()) {
           //	Box was checked.
           CS_Check.TurnOff();
           AM_Check.TurnOff();
@@ -325,7 +325,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
         }
         break;
       case engine::window::ButtonKey(kCheckCs):
-        if (CS_Check.IsOn) {
+        if (CS_Check.is_on()) {
           //	Box was checked.
           RA_Check.TurnOff();
           AM_Check.TurnOff();
@@ -336,7 +336,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
         }
         break;
       case engine::window::ButtonKey(kCheckAm):
-        if (AM_Check.IsOn) {
+        if (AM_Check.is_on()) {
           //	Box was checked.
           RA_Check.TurnOff();
           CS_Check.TurnOff();

@@ -48,11 +48,11 @@ class BigCheckBoxClass : public game::Button {
     if (bInitiallyChecked) {
       TurnOn();
     }
-    IsToggleType = true;
+    set_toggles(true);
   }
 
   bool Toggle() {
-    if (IsOn) {
+    if (is_on()) {
       TurnOff();
       return false;
     }
