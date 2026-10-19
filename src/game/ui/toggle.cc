@@ -62,9 +62,7 @@ namespace game {
  *                                                                                             *
  * INPUT:   id    -- ID number for this button. *
  *                                                                                             *
- *          x,y   -- Pixel coordinate of upper left corner of this button. *
- *                                                                                             *
- *          w,h   -- Width and height of the button. *
+ *          region -- The button's region of the screen, in pixels. *
  *                                                                                             *
  * OUTPUT:  none *
  *                                                                                             *
@@ -72,8 +70,8 @@ namespace game {
  *                                                                                             *
  * HISTORY: * 01/15/1995 JLB : Created. *
  *=============================================================================================*/
-ToggleClass::ToggleClass(int id, int x, int y, int w, int h) noexcept
-    : Control(id, x, y, w, h, InputFlags::kLeftPress | InputFlags::kLeftRelease,
+ToggleClass::ToggleClass(int id, const base::Rect& region) noexcept
+    : Control(id, region, InputFlags::kLeftPress | InputFlags::kLeftRelease,
               true) {}
 
 /***********************************************************************************************

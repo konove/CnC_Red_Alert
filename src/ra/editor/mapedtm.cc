@@ -263,19 +263,20 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
   */
   game::GadgetList commands;  // the button list
 
-  TListClass<TeamType*> teamlist(kTeamList, kListX, kListY, kListW, kListH,
-                                 FontType::kEditor, TPF_NOSHADOW,
-                                 MixArchive::RetrieveData("EBTN-UP.SHP"),
-                                 MixArchive::RetrieveData("EBTN-DN.SHP"));
+  TListClass<TeamType*> teamlist(
+      kTeamList, base::Rect{kListX, kListY, kListW, kListH}, FontType::kEditor,
+      TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+      MixArchive::RetrieveData("EBTN-DN.SHP"));
 
   TextButtonClass editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
-                          kEditX, kEditY, kEditW);
-  TextButtonClass newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags, kNewX,
-                         kNewY, kNewW);
+                          base::Point{kEditX, kEditY}, kEditW);
+  TextButtonClass newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
+                         base::Point{kNewX, kNewY}, kNewW);
   TextButtonClass deletebtn(kButtonDelete, "Delete", kEButtonFont,
-                            kEButtonFlags, kDeleteX, kDeleteY, kDeleteW);
-  TextButtonClass okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags, kOkX,
-                        kOkY, kOkW);
+                            kEButtonFlags, base::Point{kDeleteX, kDeleteY},
+                            kDeleteW);
+  TextButtonClass okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+                        base::Point{kOkX, kOkY}, kOkW);
 
   /*
   **	Initialize
@@ -556,10 +557,11 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
   */
 
   TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::kEditor,
-                        TPF_CENTER | TPF_NOSHADOW, kOkX, kOkY, kOkW, kOkH);
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, FontType::kEditor,
-                            TPF_CENTER | TPF_NOSHADOW, kCancelX, kCancelY,
-                            kCancelW, kCancelH);
+                        TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY},
+                        kOkW, kOkH);
+  TextButtonClass cancelbtn(
+      kButtonCancel, TXT_CANCEL, FontType::kEditor, TPF_CENTER | TPF_NOSHADOW,
+      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   /*
   **	Fill in the ObjectTypeClass array with all available object type ptrs,

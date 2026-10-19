@@ -41,6 +41,7 @@
 #define CNC_RED_ALERT_GAME_UI_TOGGLE_H_
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 
@@ -55,7 +56,7 @@ namespace game {
 */
 class ToggleClass : public Control {
  public:
-  ToggleClass(int id, int x, int y, int w, int h) noexcept;
+  ToggleClass(int id, const base::Rect& region) noexcept;
   void Turn_On();
   void Turn_Off();
 

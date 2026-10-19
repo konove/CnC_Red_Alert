@@ -163,7 +163,7 @@ TEST_F(GadgetTest, CancelRedrawDropsTheFlag) {
 }
 
 TEST_F(GadgetTest, TheBasePeerHookLeavesTheKeyAlone) {
-  Control peer(7, 0, 0, 1, 1);
+  Control peer(7, base::Rect{0, 0, 1, 1});
   KeyNumber key = engine::window::ButtonKey(7);
   probe_.OnPeerAction(Gadget::InputFlags::kLeftPress, key, peer);
   EXPECT_EQ(key, engine::window::ButtonKey(7));

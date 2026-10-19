@@ -48,6 +48,7 @@
 #include <span>
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/window/keyboard.h"
 #include "td/core/defines.h"
 #include "td/ui/list.h"
@@ -62,7 +63,7 @@ class CheckListClass : public ListClass {
   /*---------------------------------------------------------------------
   Constructor/Destructor
   ---------------------------------------------------------------------*/
-  CheckListClass(int id, int x, int y, int w, int h, FontType font,
+  CheckListClass(int id, const base::Rect& region, FontType font,
                  TextPrintType flags, std::span<const std::byte> up,
                  std::span<const std::byte> down);
   ~CheckListClass() override = default;

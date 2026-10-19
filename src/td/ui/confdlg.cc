@@ -45,6 +45,7 @@
 
 #include "base/array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
@@ -112,14 +113,17 @@ bool ConfirmationClass::Process(const char* string) {
   const int bwidth =
       std::max<int>(StringPixelWidth(font, Text_String(TXT_YES)) + 8, 30);
 
-  TextButtonClass yesbtn(kButtonYes, TXT_YES, FontType::k6PointGradient,
-                         TPF_USE_GRAD_PAL | TPF_NOSHADOW, x + (10 * factor),
-                         y + height - (bheight + (5 * factor)), bwidth);
+  TextButtonClass yesbtn(
+      kButtonYes, TXT_YES, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{x + (10 * factor), y + height - (bheight + (5 * factor))},
+      bwidth);
 
   TextButtonClass nobtn(kButtonNo, TXT_NO, FontType::k6PointGradient,
                         TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        x + width - (bwidth + (10 * factor)),
-                        y + height - (bheight + (5 * factor)), bwidth);
+                        base::Point{x + width - (bwidth + (10 * factor)),
+                                    y + height - (bheight + (5 * factor))},
+                        bwidth);
 
   game::GadgetList gadgets;
   gadgets.Add(yesbtn);
@@ -142,8 +146,9 @@ bool ConfirmationClass::Process(const char* string) {
   **	This causes a right click anywhere or a left click outside the dialog
   *region *	to be equivalent to clicking on the return to options dialog.
   */
-  game::Control background(kButtonNo, 0, 0, TheScreen().visible_view().width(),
-                           TheScreen().visible_view().height(),
+  game::Control background(kButtonNo,
+                           base::Rect{0, 0, TheScreen().visible_view().width(),
+                                      TheScreen().visible_view().height()},
                            game::Gadget::InputFlags::kLeftPress |
                                game::Gadget::InputFlags::kRightPress);
   gadgets.Add(background);

@@ -58,6 +58,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/point.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/disk_file.h"
@@ -446,13 +447,13 @@ bool Do_The_Internet_Menu_Thang() {
   */
   // // button list
 
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL,
-                            FontType::k6PointGradient,
-                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                            // #if (GERMAN | FRENCH)
-                            //		d_cancel_x, d_cancel_y);
-                            // #else
-                            d_cancel_x, d_cancel_y, d_cancel_w, d_cancel_h);
+  TextButtonClass cancelbtn(
+      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
   game::GadgetList buttons;

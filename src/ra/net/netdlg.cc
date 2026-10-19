@@ -1560,59 +1560,69 @@ static int Net_Join_Dialog() {
   game::GadgetList commands;  // button list
 
   EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
-                     kTextFlags, d_name_x, d_name_y, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
+                     d_name_h, EditClass::kAlphanumeric);
 
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
-                         d_gdi_x, d_gdi_y, d_gdi_w);
+                         base::Point{d_gdi_x, d_gdi_y}, d_gdi_w);
   TextButtonClass nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
-                         d_nod_x, d_nod_y, d_nod_w);
+                         base::Point{d_nod_x, d_nod_y}, d_nod_w);
 #else
   DropListClass housebtn(kButtonHouse, housetext, sizeof(housetext), kTextFont,
-                         kTextFlags, d_house_x, d_house_y, d_house_w, d_house_h,
+                         kTextFlags,
+                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
 
-  ListClass gamelist(kButtonGamelist, d_gamelist_x, d_gamelist_y, d_gamelist_w,
-                     d_gamelist_h, kTextFont, kTextFlags,
-                     MixArchive::RetrieveData("BTN-UP.SHP"),
-                     MixArchive::RetrieveData("BTN-DN.SHP"));
-  ColorListClass playerlist(kButtonPlayerlist, d_playerlist_x, d_playerlist_y,
-                            d_playerlist_w, d_playerlist_h, kTextFont,
-                            kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
-                            MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButtonClass joinbtn(kButtonJoin, TXT_JOIN, kButtonFont, kButtonFlags,
-                          d_join_x, d_join_y, d_join_w);
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w);
-  TextButtonClass newbtn(kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
-                         d_new_x, d_new_y, d_new_w);
-  GaugeClass countgauge(kButtonCount, d_count_x, d_count_y, d_count_w,
-                        d_count_h);
-  GaugeClass levelgauge(kButtonLevel, d_level_x, d_level_y, d_level_w,
-                        d_level_h);
-  GaugeClass creditsgauge(kButtonCredits, d_credits_x, d_credits_y, d_credits_w,
-                          d_credits_h);
-  GaugeClass aiplayersgauge(kButtonAiPlayers, d_aiplayers_x, d_aiplayers_y,
-                            d_aiplayers_w, d_aiplayers_h);
-  CheckListClass optionlist(kButtonOptions, d_options_x, d_options_y,
-                            d_options_w, d_options_h, kTextFont, kTextFlags,
+  ListClass gamelist(
+      kButtonGamelist,
+      base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
+  ColorListClass playerlist(kButtonPlayerlist,
+                            base::Rect{d_playerlist_x, d_playerlist_y,
+                                       d_playerlist_w, d_playerlist_h},
+                            kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
+  TextButtonClass joinbtn(kButtonJoin, TXT_JOIN, kButtonFont, kButtonFlags,
+                          base::Point{d_join_x, d_join_y}, d_join_w);
+  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w);
+  TextButtonClass newbtn(kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
+                         base::Point{d_new_x, d_new_y}, d_new_w);
+  GaugeClass countgauge(kButtonCount,
+                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  GaugeClass levelgauge(kButtonLevel,
+                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                     d_credits_w, d_credits_h});
+  GaugeClass aiplayersgauge(
+      kButtonAiPlayers,
+      base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
+  CheckListClass optionlist(
+      kButtonOptions,
+      base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
+      kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
   StaticButtonClass descrip(0, "", kTextFont, TPF_CENTER | kTextFlags,
-                            d_dialog_x + 32, d_name_y, d_dialog_w - 64,
-                            d_txt6_h + 1);
-  StaticButtonClass staticcount(0, "     ", kTextFont, kTextFlags,
-                                d_count_x + d_count_w + 4, d_count_y);
-  StaticButtonClass staticlevel(0, "     ", kTextFont, kTextFlags,
-                                d_level_x + d_level_w + 4, d_level_y);
-  StaticButtonClass staticcredits(0, "          ", kTextFont, kTextFlags,
-                                  d_credits_x + d_credits_w + 4, d_credits_y);
-  StaticButtonClass staticaiplayers(0, "     ", kTextFont, kTextFlags,
-                                    d_aiplayers_x + d_aiplayers_w + 4,
-                                    d_aiplayers_y);
+                            base::Point{d_dialog_x + 32, d_name_y},
+                            d_dialog_w - 64, d_txt6_h + 1);
+  StaticButtonClass staticcount(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_count_x + d_count_w + 4, d_count_y});
+  StaticButtonClass staticlevel(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_level_x + d_level_w + 4, d_level_y});
+  StaticButtonClass staticcredits(
+      0, "          ", kTextFont, kTextFlags,
+      base::Point{d_credits_x + d_credits_w + 4, d_credits_y});
+  StaticButtonClass staticaiplayers(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_aiplayers_x + d_aiplayers_w + 4, d_aiplayers_y});
 
   //------------------------------------------------------------------------
   //	Init the button states
@@ -4289,45 +4299,54 @@ static int Net_New_Dialog() {
   // Buttons
   //------------------------------------------------------------------------
 
-  ColorListClass playerlist(kButtonPlayerlist, d_playerlist_x, d_playerlist_y,
-                            d_playerlist_w, d_playerlist_h, kTextFont,
-                            kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+  ColorListClass playerlist(kButtonPlayerlist,
+                            base::Rect{d_playerlist_x, d_playerlist_y,
+                                       d_playerlist_w, d_playerlist_h},
+                            kTextFont, kTextFlags,
+                            MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListClass scenariolist(kButtonScenariolist, d_scenariolist_x,
-                         d_scenariolist_y, d_scenariolist_w, d_scenariolist_h,
+  ListClass scenariolist(kButtonScenariolist,
+                         base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                    d_scenariolist_w, d_scenariolist_h},
                          kTextFont, kTextFlags,
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass rejectbtn(kButtonReject, TXT_REJECT, kButtonFont,
-                            kButtonFlags, d_reject_x, d_reject_y);
-  GaugeClass countgauge(kButtonCount, d_count_x, d_count_y, d_count_w,
-                        d_count_h);
-  GaugeClass levelgauge(kButtonLevel, d_level_x, d_level_y, d_level_w,
-                        d_level_h);
-  GaugeClass creditsgauge(kButtonCredits, d_credits_x, d_credits_y, d_credits_w,
-                          d_credits_h);
-  GaugeClass aiplayersgauge(kButtonAiplayers, d_aiplayers_x, d_aiplayers_y,
-                            d_aiplayers_w, d_aiplayers_h);
-  CheckListClass optionlist(kButtonOptions, d_options_x, d_options_y,
-                            d_options_w, d_options_h, kTextFont, kTextFlags,
-                            MixArchive::RetrieveData("BTN-UP.SHP"),
-                            MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags, d_ok_x,
-                        d_ok_y, 120);
+                            kButtonFlags, base::Point{d_reject_x, d_reject_y});
+  GaugeClass countgauge(kButtonCount,
+                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  GaugeClass levelgauge(kButtonLevel,
+                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                     d_credits_w, d_credits_h});
+  GaugeClass aiplayersgauge(
+      kButtonAiplayers,
+      base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
+  CheckListClass optionlist(
+      kButtonOptions,
+      base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
+      kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
+  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{d_ok_x, d_ok_y}, 120);
   TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
-                          kButtonFlags, d_load_x, d_load_y, 120);
+                          kButtonFlags, base::Point{d_load_x, d_load_y}, 120);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, 120);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            120);
 
-  StaticButtonClass staticunit(0, "    ", kTextFont, kTextFlags,
-                               d_count_x + d_count_w + 4, d_count_y);
-  StaticButtonClass staticlevel(0, "    ", kTextFont, kTextFlags,
-                                d_level_x + d_level_w + 4, d_level_y);
-  StaticButtonClass staticcredits(0, "         ", kTextFont, kTextFlags,
-                                  d_credits_x + d_credits_w + 4, d_credits_y);
-  StaticButtonClass staticaiplayers(0, "   ", kTextFont, kTextFlags,
-                                    d_aiplayers_x + d_aiplayers_w + 4,
-                                    d_aiplayers_y);
+  StaticButtonClass staticunit(
+      0, "    ", kTextFont, kTextFlags,
+      base::Point{d_count_x + d_count_w + 4, d_count_y});
+  StaticButtonClass staticlevel(
+      0, "    ", kTextFont, kTextFlags,
+      base::Point{d_level_x + d_level_w + 4, d_level_y});
+  StaticButtonClass staticcredits(
+      0, "         ", kTextFont, kTextFlags,
+      base::Point{d_credits_x + d_credits_w + 4, d_credits_y});
+  StaticButtonClass staticaiplayers(
+      0, "   ", kTextFont, kTextFlags,
+      base::Point{d_aiplayers_x + d_aiplayers_w + 4, d_aiplayers_y});
 
   //------------------------------------------------------------------------
   //	Build the button list

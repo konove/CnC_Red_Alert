@@ -61,6 +61,7 @@
 
 #include "base/array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/file/mix_archive.h"
@@ -255,47 +256,48 @@ int MapEditClass::Placement_Dialog() {
   **	Buttons
   */
 
-  ListClass housebtn(kButtonHouse, kGdiX, kGdiY, 60, 8 * 16, FontType::kEditor,
-                     TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+  ListClass housebtn(kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
+                     FontType::kEditor, TPF_NOSHADOW,
+                     MixArchive::RetrieveData("EBTN-UP.SHP"),
                      MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType each_house : magic_enum::enum_values<HousesType>()) {
     housebtn.Add_Item(HouseTypeClass::As_Reference(each_house).IniName);
   }
 
   TextButtonClass nextbtn(kButtonNext, TXT_RIGHT, kEButtonFont, kEButtonFlags,
-                          kRightX, kRightY, kRightW, kRightH);
+                          base::Point{kRightX, kRightY}, kRightW, kRightH);
   TextButtonClass prevbtn(kButtonPrev, TXT_LEFT, kEButtonFont, kEButtonFlags,
-                          kLeftX, kLeftY, kLeftW, kLeftH);
-  TextButtonClass okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags, kOkX,
-                        kOkY, kOkW, kOkH);
+                          base::Point{kLeftX, kLeftY}, kLeftW, kLeftH);
+  TextButtonClass okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+                        base::Point{kOkX, kOkY}, kOkW, kOkH);
   TextButtonClass cancelbtn(kButtonCancel, "Cancel", kEButtonFont,
-                            kEButtonFlags, kCancelX, kCancelY, kCancelW,
-                            kCancelH);
-  TextButtonClass templatebtn(kButtonTemplate, "Template", kEButtonFont,
-                              kEButtonFlags, kTemplateX, kTemplateY, kTemplateW,
-                              kTemplateH);
+                            kEButtonFlags, base::Point{kCancelX, kCancelY},
+                            kCancelW, kCancelH);
+  TextButtonClass templatebtn(
+      kButtonTemplate, "Template", kEButtonFont, kEButtonFlags,
+      base::Point{kTemplateX, kTemplateY}, kTemplateW, kTemplateH);
   TextButtonClass overlaybtn(kButtonOverlay, "Overlay", kEButtonFont,
-                             kEButtonFlags, kOverlayX, kOverlayY, kOverlayW,
-                             kOverlayH);
+                             kEButtonFlags, base::Point{kOverlayX, kOverlayY},
+                             kOverlayW, kOverlayH);
   TextButtonClass smudgebtn(kButtonSmudge, "Smudge", kEButtonFont,
-                            kEButtonFlags, kSmudgeX, kSmudgeY, kSmudgeW,
-                            kSmudgeH);
+                            kEButtonFlags, base::Point{kSmudgeX, kSmudgeY},
+                            kSmudgeW, kSmudgeH);
   TextButtonClass terrainbtn(kButtonTerrain, "Terrain", kEButtonFont,
-                             kEButtonFlags, kTerrainX, kTerrainY, kTerrainW,
-                             kTerrainH);
+                             kEButtonFlags, base::Point{kTerrainX, kTerrainY},
+                             kTerrainW, kTerrainH);
   TextButtonClass unitbtn(kButtonUnit, "Unit", kEButtonFont, kEButtonFlags,
-                          kUnitX, kUnitY, kUnitW, kUnitH);
-  TextButtonClass infantrybtn(kButtonInfantry, "Infantry", kEButtonFont,
-                              kEButtonFlags, kInfantryX, kInfantryY, kInfantryW,
-                              kInfantryH);
-  TextButtonClass aircraftbtn(kButtonAircraft, "Ships", kEButtonFont,
-                              kEButtonFlags, kAircraftX, kAircraftY, kAircraftW,
-                              kAircraftH);
-  TextButtonClass buildingbtn(kButtonBuilding, "Building", kEButtonFont,
-                              kEButtonFlags, kBuildingX, kBuildingY, kBuildingW,
-                              kBuildingH);
+                          base::Point{kUnitX, kUnitY}, kUnitW, kUnitH);
+  TextButtonClass infantrybtn(
+      kButtonInfantry, "Infantry", kEButtonFont, kEButtonFlags,
+      base::Point{kInfantryX, kInfantryY}, kInfantryW, kInfantryH);
+  TextButtonClass aircraftbtn(
+      kButtonAircraft, "Ships", kEButtonFont, kEButtonFlags,
+      base::Point{kAircraftX, kAircraftY}, kAircraftW, kAircraftH);
+  TextButtonClass buildingbtn(
+      kButtonBuilding, "Building", kEButtonFont, kEButtonFlags,
+      base::Point{kBuildingX, kBuildingY}, kBuildingW, kBuildingH);
   TextButtonClass airbtn(kButtonAir, "Aircraft", kEButtonFont, kEButtonFlags,
-                         kAirX, kAirY, kAirW, kAirH);
+                         base::Point{kAirX, kAirY}, kAirW, kAirH);
 
   /*
   **	Initialize addable objects list; we must do this every time in case one

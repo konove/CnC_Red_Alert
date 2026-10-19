@@ -60,6 +60,7 @@
 #include "base/bit.h"
 #include "base/enum_array.h"
 #include "base/flags.h"
+#include "base/point.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "base/strings/number_parse.h"
@@ -626,36 +627,39 @@ int MapEditClass::Load_Scenario() {
     */
     game::GadgetList commands;  // the button list
     EditClass editbtn(kButtonScenario, scen_buf, 5, FontType::kEditor,
-                      TPF_NOSHADOW, kDScenX, kDScenY, kDScenW, kDScenH,
-                      EditClass::kAlphanumeric);
+                      TPF_NOSHADOW, base::Point{kDScenX, kDScenY}, kDScenW,
+                      kDScenH, EditClass::kAlphanumeric);
 
     TextButtonClass varabtn(kButtonVarA, "A", kEButtonFont, kEButtonFlags,
-                            kDVaraX, kDVaraY, kDVaraW, kDVaraH);
+                            base::Point{kDVaraX, kDVaraY}, kDVaraW, kDVaraH);
     TextButtonClass varbbtn(kButtonVarB, "B", kEButtonFont, kEButtonFlags,
-                            kDVarbX, kDVarbY, kDVarbW, kDVarbH);
+                            base::Point{kDVarbX, kDVarbY}, kDVarbW, kDVarbH);
     TextButtonClass varcbtn(kButtonVarC, "C", kEButtonFont, kEButtonFlags,
-                            kDVarcX, kDVarcY, kDVarcW, kDVarcH);
+                            base::Point{kDVarcX, kDVarcY}, kDVarcW, kDVarcH);
     TextButtonClass vardbtn(kButtonVarD, "D", kEButtonFont, kEButtonFlags,
-                            kDVardX, kDVardY, kDVardW, kDVardH);
+                            base::Point{kDVardX, kDVardY}, kDVardW, kDVardH);
     TextButtonClass gdibtn(kButtonGdi, "North (Spain)", kEButtonFont,
-                           kEButtonFlags, kDGdiX, kDGdiY, kDGdiW, kDGdiH);
+                           kEButtonFlags, base::Point{kDGdiX, kDGdiY}, kDGdiW,
+                           kDGdiH);
     TextButtonClass nodbtn(kButtonNod, "South (Greece)", kEButtonFont,
-                           kEButtonFlags, kDNodX, kDNodY, kDNodW, kDNodH);
-    TextButtonClass neubtn(
-        kButtonNeutral, HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
-        kEButtonFont, kEButtonFlags, kDNeuX, kDNeuY, kDNeuW, kDNeuH);
-    TextButtonClass playermbtn(kButtonMplayer, "Multiplayer", kEButtonFont,
-                               kEButtonFlags, kDMplayerX, kDMplayerY,
-                               kDMplayerW, kDMplayerH);
+                           kEButtonFlags, base::Point{kDNodX, kDNodY}, kDNodW,
+                           kDNodH);
+    TextButtonClass neubtn(kButtonNeutral,
+                           HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
+                           kEButtonFont, kEButtonFlags,
+                           base::Point{kDNeuX, kDNeuY}, kDNeuW, kDNeuH);
+    TextButtonClass playermbtn(
+        kButtonMplayer, "Multiplayer", kEButtonFont, kEButtonFlags,
+        base::Point{kDMplayerX, kDMplayerY}, kDMplayerW, kDMplayerH);
     TextButtonClass eastbtn(kButtonEast, "East", kEButtonFont, kEButtonFlags,
-                            kDEastX, kDEastY, kDEastW, kDEastH);
+                            base::Point{kDEastX, kDEastY}, kDEastW, kDEastH);
     TextButtonClass westbtn(kButtonWest, "West", kEButtonFont, kEButtonFlags,
-                            kDWestX, kDWestY, kDWestW, kDWestH);
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags, kDOkX,
-                          kDOkY, kDOkW, kDOkH);
+                            base::Point{kDWestX, kDWestY}, kDWestW, kDWestH);
+    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
     TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, kDCancelX, kDCancelY, kDCancelW,
-                              kDCancelH);
+                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                              kDCancelW, kDCancelH);
 
     /*
     **	Initialize
@@ -1103,12 +1107,12 @@ int MapEditClass::Load_Scenario() {
     */
     game::GadgetList commands;
 
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags, kDOkX,
-                          kDOkY, kDOkW, kDOkH);
+    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
     TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, kDCancelX, kDCancelY, kDCancelW,
-                              kDCancelH);
+                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                              kDCancelW, kDCancelH);
 
     PixelView& view = TheScreen().visible_view();
 
@@ -1726,11 +1730,11 @@ int MapEditClass::Load_Scenario() {
     **	Theater choice drop down list.
     */
     char theatertext[45] = "";
-    DropListClass theaterbtn(kListTheater, theatertext, sizeof(theatertext) - 1,
-                             FontType::kEditor, TPF_NOSHADOW, kDDialogX + 30,
-                             kDDialogY + 30, 65, 8 * 5,
-                             MixArchive::RetrieveData("EBTN-UP.SHP"),
-                             MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass theaterbtn(
+        kListTheater, theatertext, sizeof(theatertext) - 1, FontType::kEditor,
+        TPF_NOSHADOW, base::Rect{kDDialogX + 30, kDDialogY + 30, 65, 8 * 5},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const TheaterType t : magic_enum::enum_values<TheaterType>()) {
       theaterbtn.Add_Item(Theaters.at(t).Name);
     }
@@ -1738,18 +1742,20 @@ int MapEditClass::Load_Scenario() {
 
     char description[kDescripMax] = "";
     base::SafeCopy(description, TheScenario().Description);
-    EditClass desc(kButtonDescription, description, sizeof(description),
-                   FontType::kEditor, TPF_NOSHADOW,
-                   theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y(),
-                   160);
+    EditClass desc(
+        kButtonDescription, description, sizeof(description), FontType::kEditor,
+        TPF_NOSHADOW,
+        base::Point{theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y()},
+        160);
 
     /*
     **	Button that tells if this scenario should inherit buildings from the
     *previous.
     */
-    CheckBoxClass inherit(kButtonInherit,
-                          theaterbtn.x() + theaterbtn.width() + 15 + 250,
-                          theaterbtn.y());
+    CheckBoxClass inherit(
+        kButtonInherit,
+        base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
+                    theaterbtn.y()});
     if (TheScenario().IsToInherit) {
       inherit.Turn_On();
     } else {
@@ -1759,7 +1765,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Records scenario disposition into holding slot.
     */
-    CheckBoxClass record(kButtonRecord, inherit.x(), inherit.y() + 8);
+    CheckBoxClass record(kButtonRecord,
+                         base::Point{inherit.x(), inherit.y() + 8});
     if (TheScenario().IsToCarryOver) {
       record.Turn_On();
     } else {
@@ -1769,7 +1776,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Should Tanya/civilian be automatically evacuated?
     */
-    CheckBoxClass tanya(kButtonEvac, record.x(), record.y() + 8);
+    CheckBoxClass tanya(kButtonEvac, base::Point{record.x(), record.y() + 8});
     if (TheScenario().IsTanyaEvac) {
       tanya.Turn_On();
     } else {
@@ -1779,7 +1786,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	End of game with with scenario?
     */
-    CheckBoxClass endofgame(kButtonEndofgame, tanya.x(), tanya.y() + 8);
+    CheckBoxClass endofgame(kButtonEndofgame,
+                            base::Point{tanya.x(), tanya.y() + 8});
     if (TheScenario().IsEndOfGame) {
       endofgame.Turn_On();
     } else {
@@ -1789,7 +1797,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Timer inherit logic.
     */
-    CheckBoxClass timercarry(kButtonTimer, endofgame.x(), endofgame.y() + 8);
+    CheckBoxClass timercarry(kButtonTimer,
+                             base::Point{endofgame.x(), endofgame.y() + 8});
     if (TheScenario().IsInheritTimer) {
       timercarry.Turn_On();
     } else {
@@ -1799,8 +1808,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Disable spy plane option?
     */
-    CheckBoxClass nospyplane(kButtonNospyplane, timercarry.x(),
-                             timercarry.y() + 8);
+    CheckBoxClass nospyplane(kButtonNospyplane,
+                             base::Point{timercarry.x(), timercarry.y() + 8});
     if (TheScenario().IsNoSpyPlane) {
       nospyplane.Turn_On();
     } else {
@@ -1810,8 +1819,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Skip the score screen?
     */
-    CheckBoxClass skipscore(kButtonSkipscore, nospyplane.x(),
-                            nospyplane.y() + 8);
+    CheckBoxClass skipscore(kButtonSkipscore,
+                            base::Point{nospyplane.x(), nospyplane.y() + 8});
     if (TheScenario().IsSkipScore) {
       skipscore.Turn_On();
     } else {
@@ -1822,7 +1831,8 @@ int MapEditClass::Load_Scenario() {
     **	Skip the map selection screen for next mission. Presume goes to
     **	variation "B"?
     */
-    CheckBoxClass nomapsel(kButtonNomapsel, skipscore.x(), skipscore.y() + 8);
+    CheckBoxClass nomapsel(kButtonNomapsel,
+                           base::Point{skipscore.x(), skipscore.y() + 8});
     if (TheScenario().IsNoMapSel) {
       nomapsel.Turn_On();
     } else {
@@ -1832,7 +1842,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Return to main menu after mission completes?
     */
-    CheckBoxClass onetime(kButtonOnetime, nomapsel.x(), nomapsel.y() + 8);
+    CheckBoxClass onetime(kButtonOnetime,
+                          base::Point{nomapsel.x(), nomapsel.y() + 8});
     if (TheScenario().IsOneTimeOnly) {
       onetime.Turn_On();
     } else {
@@ -1842,7 +1853,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Trucks carry a wood crate?
     */
-    CheckBoxClass truckcrate(kButtonTruckcrate, onetime.x(), onetime.y() + 8);
+    CheckBoxClass truckcrate(kButtonTruckcrate,
+                             base::Point{onetime.x(), onetime.y() + 8});
     if (TheScenario().IsTruckCrate) {
       truckcrate.Turn_On();
     } else {
@@ -1852,7 +1864,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Transfer credits into tiberium storage at scenario start?
     */
-    CheckBoxClass moneytib(kButtonMoneytib, truckcrate.x(), truckcrate.y() + 8);
+    CheckBoxClass moneytib(kButtonMoneytib,
+                           base::Point{truckcrate.x(), truckcrate.y() + 8});
     if (TheScenario().IsMoneyTiberium) {
       moneytib.Turn_On();
     } else {
@@ -1863,11 +1876,13 @@ int MapEditClass::Load_Scenario() {
     **	Intro movie name.
     */
     char introtext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass intro(kButtonIntro, introtext, sizeof(introtext),
-                        FontType::kEditor, TPF_NOSHADOW, theaterbtn.x(),
-                        theaterbtn.y() + theaterbtn.height() + 24, 50, 7 * 10,
-                        MixArchive::RetrieveData("EBTN-UP.SHP"),
-                        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass intro(
+        kButtonIntro, introtext, sizeof(introtext), FontType::kEditor,
+        TPF_NOSHADOW,
+        base::Rect{theaterbtn.x(), theaterbtn.y() + theaterbtn.height() + 24,
+                   50, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     intro.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       intro.Add_Item(VQName.at(v));
@@ -1878,11 +1893,12 @@ int MapEditClass::Load_Scenario() {
     **	Briefing movie name.
     */
     char brieftext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass briefing(kButtonBriefing, brieftext, sizeof(brieftext),
-                           FontType::kEditor, TPF_NOSHADOW,
-                           intro.x() + intro.width() + 10, intro.y(), 50,
-                           7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
-                           MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass briefing(
+        kButtonBriefing, brieftext, sizeof(brieftext), FontType::kEditor,
+        TPF_NOSHADOW,
+        base::Rect{intro.x() + intro.width() + 10, intro.y(), 50, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     briefing.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       briefing.Add_Item(VQName.at(v));
@@ -1892,8 +1908,9 @@ int MapEditClass::Load_Scenario() {
     char actiontext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass action(kButtonAction, actiontext, sizeof(actiontext),
                          FontType::kEditor, TPF_NOSHADOW,
-                         briefing.x() + briefing.width() + 10, briefing.y(), 50,
-                         7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
+                         base::Rect{briefing.x() + briefing.width() + 10,
+                                    briefing.y(), 50, 7 * 10},
+                         MixArchive::RetrieveData("EBTN-UP.SHP"),
                          MixArchive::RetrieveData("EBTN-DN.SHP"));
     action.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
@@ -1902,11 +1919,11 @@ int MapEditClass::Load_Scenario() {
     action.Set_Selected_Index(static_cast<int>(TheScenario().ActionMovie) + 1);
 
     char wintext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass win(kButtonWin, wintext, sizeof(wintext), FontType::kEditor,
-                      TPF_NOSHADOW, action.x() + action.width() + 10,
-                      action.y(), 50, 7 * 10,
-                      MixArchive::RetrieveData("EBTN-UP.SHP"),
-                      MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass win(
+        kButtonWin, wintext, sizeof(wintext), FontType::kEditor, TPF_NOSHADOW,
+        base::Rect{action.x() + action.width() + 10, action.y(), 50, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     win.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       win.Add_Item(VQName.at(v));
@@ -1914,11 +1931,12 @@ int MapEditClass::Load_Scenario() {
     win.Set_Selected_Index(static_cast<int>(TheScenario().WinMovie) + 1);
 
     char losetext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass lose(kButtonLose, losetext, sizeof(losetext),
-                       FontType::kEditor, TPF_NOSHADOW,
-                       win.x() + win.width() + 10, win.y(), 50, 7 * 10,
-                       MixArchive::RetrieveData("EBTN-UP.SHP"),
-                       MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass lose(
+        kButtonLose, losetext, sizeof(losetext), FontType::kEditor,
+        TPF_NOSHADOW,
+        base::Rect{win.x() + win.width() + 10, win.y(), 50, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     lose.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       lose.Add_Item(VQName.at(v));
@@ -1928,8 +1946,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	House choice list.
     */
-    ListClass housebtn(kButtonHouse, kDDialogX + 30, kDDialogY + 105, 55,
-                       7 * 10, FontType::kEditor, TPF_NOSHADOW,
+    ListClass housebtn(kButtonHouse,
+                       base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
+                       FontType::kEditor, TPF_NOSHADOW,
                        MixArchive::RetrieveData("EBTN-UP.SHP"),
                        MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
@@ -1941,11 +1960,11 @@ int MapEditClass::Load_Scenario() {
     **	Base house choice drop down list.
     */
     char basetext[35];
-    DropListClass basebtn(kButtonBase, basetext, sizeof(basetext),
-                          FontType::kEditor, TPF_NOSHADOW, kDDialogX + 30,
-                          kDDialogY + 80, 65, 7 * 10,
-                          MixArchive::RetrieveData("EBTN-UP.SHP"),
-                          MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass basebtn(
+        kButtonBase, basetext, sizeof(basetext), FontType::kEditor,
+        TPF_NOSHADOW, base::Rect{kDDialogX + 30, kDDialogY + 80, 65, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       basebtn.Add_Item(HouseTypeClass::As_Reference(h).IniName);
     }
@@ -1957,11 +1976,12 @@ int MapEditClass::Load_Scenario() {
     **	Opening scenario theme.
     */
     char themetext[65];
-    DropListClass themebtn(kButtonTheme, themetext, sizeof(themetext),
-                           FontType::kEditor, TPF_NOSHADOW,
-                           basebtn.x() + basebtn.width() + 30, basebtn.y(), 85,
-                           7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
-                           MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass themebtn(
+        kButtonTheme, themetext, sizeof(themetext), FontType::kEditor,
+        TPF_NOSHADOW,
+        base::Rect{basebtn.x() + basebtn.width() + 30, basebtn.y(), 85, 7 * 10},
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     themebtn.Add_Item("<none>");
     for (const ThemeType th : magic_enum::enum_values<ThemeType>()) {
       themebtn.Add_Item(ThemeClass::Full_Name(th));
@@ -1976,46 +1996,53 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Build level (technology).
     */
-    SliderClass techlevel(kButtonTech, housebtn.x() + housebtn.width() + 15,
-                          housebtn.y(), 100, 8, game::SliderStyle::kGauge);
+    SliderClass techlevel(
+        kButtonTech,
+        base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8},
+        game::SliderStyle::kGauge);
     techlevel.Set_Maximum(16);
 
     char statictechbuff[15];
-    StaticButtonClass techstatic(0, "999", FontType::kEditor, TPF_NOSHADOW,
-                                 techlevel.x() + techlevel.width() - 20,
-                                 techlevel.y() - 7);
+    StaticButtonClass techstatic(
+        0, "999", FontType::kEditor, TPF_NOSHADOW,
+        base::Point{techlevel.x() + techlevel.width() - 20, techlevel.y() - 7});
 
     /*
     **	Starting credits.
     */
-    SliderClass creditbtn(kButtonCredits, housebtn.x() + housebtn.width() + 15,
-                          techlevel.y() + 20, 100, 8,
+    SliderClass creditbtn(kButtonCredits,
+                          base::Rect{housebtn.x() + housebtn.width() + 15,
+                                     techlevel.y() + 20, 100, 8},
                           game::SliderStyle::kGauge);
     creditbtn.Set_Maximum(201);
 
     char staticcreditbuff[15];
     StaticButtonClass creditstatic(
         0, "999999999", FontType::kEditor, TPF_NOSHADOW,
-        creditbtn.x() + creditbtn.width() - 50, creditbtn.y() - 7);
+        base::Point{creditbtn.x() + creditbtn.width() - 50, creditbtn.y() - 7});
 
     /*
     **	Maximum unit/infantry slider.
     */
-    SliderClass maxunit(kButtonMaxunit, housebtn.x() + housebtn.width() + 15,
-                        creditbtn.y() + 20, 100, 8, game::SliderStyle::kGauge);
+    SliderClass maxunit(kButtonMaxunit,
+                        base::Rect{housebtn.x() + housebtn.width() + 15,
+                                   creditbtn.y() + 20, 100, 8},
+                        game::SliderStyle::kGauge);
     maxunit.Set_Maximum(501);
 
     char staticmaxunitbuff[15];
     StaticButtonClass maxunitstatic(
         0, "999999", FontType::kEditor, TPF_NOSHADOW,
-        maxunit.x() + maxunit.width() - 30, maxunit.y() - 7);
+        base::Point{maxunit.x() + maxunit.width() - 30, maxunit.y() - 7});
 
     /*
     **	Source of ground delivery reinforcements.
     */
-    ListClass sourcebtn(kButtonSource, housebtn.x() + housebtn.width() + 15,
-                        maxunit.y() + 20, 100, 7 * 4, FontType::kEditor,
-                        TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+    ListClass sourcebtn(kButtonSource,
+                        base::Rect{housebtn.x() + housebtn.width() + 15,
+                                   maxunit.y() + 20, 100, 7 * 4},
+                        FontType::kEditor, TPF_NOSHADOW,
+                        MixArchive::RetrieveData("EBTN-UP.SHP"),
                         MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const SourceType source : magic_enum::enum_values<SourceType>()) {
       if (source > SOURCE_WEST) {
@@ -2027,22 +2054,26 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Smartness lider.
     */
-    SliderClass smarties(kButtonSmarties, sourcebtn.x(),
-                         sourcebtn.y() + sourcebtn.height() + 15, 35, 8,
-                         game::SliderStyle::kGauge);
+    SliderClass smarties(
+        kButtonSmarties,
+        base::Rect{sourcebtn.x(), sourcebtn.y() + sourcebtn.height() + 15, 35,
+                   8},
+        game::SliderStyle::kGauge);
     smarties.Set_Maximum(TheRules().MaxIQ + 1);
 
     char staticsmartiesbuff[15];
-    StaticButtonClass smartiesstatic(0, "9999", FontType::kEditor, TPF_NOSHADOW,
-                                     smarties.x() + smarties.width() - 20,
-                                     smarties.y() - 7);
+    StaticButtonClass smartiesstatic(
+        0, "9999", FontType::kEditor, TPF_NOSHADOW,
+        base::Point{smarties.x() + smarties.width() - 20, smarties.y() - 7});
 
     /*
     **	List box of who is allied with whom.
     */
-    CheckListClass allies(kButtonAllies, techlevel.x() + techlevel.width() + 5,
-                          housebtn.y(), 65, 7 * 10, FontType::kEditor,
-                          TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+    CheckListClass allies(kButtonAllies,
+                          base::Rect{techlevel.x() + techlevel.width() + 5,
+                                     housebtn.y(), 65, 7 * 10},
+                          FontType::kEditor, TPF_NOSHADOW,
+                          MixArchive::RetrieveData("EBTN-UP.SHP"),
                           MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       allies.Add_Item(HouseTypeClass::As_Reference(h).IniName);
@@ -2055,11 +2086,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	List box of who the player can control.
     */
-    CheckListClass control(kButtonControl, allies.x() + allies.width() + 10,
-                           housebtn.y(), 65, 7 * 10, FontType::kEditor,
-                           TPF_NOSHADOW,
-                           MixArchive::RetrieveData("EBTN-UP.SHP"),
-                           MixArchive::RetrieveData("EBTN-DN.SHP"));
+    CheckListClass control(
+        kButtonControl,
+        base::Rect{allies.x() + allies.width() + 10, housebtn.y(), 65, 7 * 10},
+        FontType::kEditor, TPF_NOSHADOW,
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       control.Add_Item(HouseTypeClass::As_Reference(h).IniName);
       if (HouseClass::As_Pointer(h)->IsPlayerControl) {
@@ -2071,11 +2103,11 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Create the ubiquitous "ok" and "cancel" buttons.
     */
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags, kDOkX,
-                          kDOkY, kDOkW, kDOkH);
+    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
     TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, kDCancelX, kDCancelY, kDCancelW,
-                              kDCancelH);
+                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                              kDCancelW, kDCancelH);
 
     /*
     **	Create the list
@@ -2676,19 +2708,20 @@ int MapEditClass::Load_Scenario() {
     game::GadgetList commands;  // the button list
 
     TListClass<TriggerType*> triggerlist(
-        kTriggerList, kDListX, kDListY, kDListW, kDListH, FontType::kEditor,
-        TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+        kTriggerList, base::Rect{kDListX, kDListY, kDListW, kDListH},
+        FontType::kEditor, TPF_NOSHADOW,
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
 
     TextButtonClass editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
-                            kDEditX, kDEditY, kDEditW, kDEditH);
+                            base::Point{kDEditX, kDEditY}, kDEditW, kDEditH);
     TextButtonClass newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
-                           kDNewX, kDNewY, kDNewW, kDNewH);
+                           base::Point{kDNewX, kDNewY}, kDNewW, kDNewH);
     TextButtonClass deletebtn(kButtonDelete, "Delete", kEButtonFont,
-                              kEButtonFlags, kDDeleteX, kDDeleteY, kDDeleteW,
-                              kDDeleteH);
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags, kDOkX,
-                          kDOkY, kDOkW, kDOkH);
+                              kEButtonFlags, base::Point{kDDeleteX, kDDeleteY},
+                              kDDeleteW, kDDeleteH);
+    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
     PixelView& view = TheScreen().visible_view();
 

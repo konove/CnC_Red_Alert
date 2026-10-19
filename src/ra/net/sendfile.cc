@@ -54,6 +54,8 @@
 
 #include "base/array.h"
 #include "base/buffer.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/disk_file.h"
 #include "engine/file/file_access.h"
@@ -304,11 +306,12 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so those builds
       // let it size itself to the text.
-      d_cancel_x, d_cancel_y, config::kIsEnglish ? d_cancel_w : -1,
+      base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(kButtonProgress, d_progress_x, d_progress_y,
-                            d_progress_w, d_progress_h);
+  GaugeClass progress_meter(
+      kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,
@@ -571,11 +574,12 @@ bool Send_Remote_File(const char* file_name, int gametype) {
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so those builds
       // let it size itself to the text.
-      d_cancel_x, d_cancel_y, config::kIsEnglish ? d_cancel_w : -1,
+      base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(kButtonProgress, d_progress_x, d_progress_y,
-                            d_progress_w, d_progress_h);
+  GaugeClass progress_meter(
+      kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,

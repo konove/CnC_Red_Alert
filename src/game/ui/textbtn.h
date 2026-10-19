@@ -41,6 +41,8 @@
 #define CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
 
 #include "absl/base/attributes.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/control.h"
 #include "game/ui/toggle.h"
@@ -55,22 +57,24 @@ template <WidgetSkin Skin>
 class TextButtonClass final : public ToggleClass {
  public:
   TextButtonClass()
-      : ToggleClass(0, 0, 0, 0, 0),
+      : ToggleClass(0, base::Rect{}),
         String(nullptr),
         TextFont(Skin::kButtonDefaultFont),
         PrintFlags(Skin::kButtonDefaultFlags) {}
+  // A button with its top left corner at `position`, `w` by `h` pixels; -1 for
+  // either fits it to the text.
   TextButtonClass(int id, const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND,
-                  Skin::Font font, Skin::PrintFlags style, int x, int y,
+                  Skin::Font font, Skin::PrintFlags style, base::Point position,
                   int w = -1, int h = -1)
-      : ToggleClass(id, x, y, w, h),
+      : ToggleClass(id, base::Rect{position.x(), position.y(), w, h}),
         String(text),
         TextFont(font),
         PrintFlags(style) {
     Size_To_Text(w, h);
   }
   TextButtonClass(int id, int text, Skin::Font font, Skin::PrintFlags style,
-                  int x, int y, int w = -1, int h = -1)
-      : ToggleClass(id, x, y, w, h),
+                  base::Point position, int w = -1, int h = -1)
+      : ToggleClass(id, base::Rect{position.x(), position.y(), w, h}),
         String(nullptr),
         TextFont(font),
         PrintFlags(style) {

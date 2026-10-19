@@ -31,6 +31,8 @@
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/enum_array.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
@@ -134,17 +136,20 @@ bool TeamType::Edit() {
   // Team name edit field.
   char name_text[10];
   EditClass name_edit(kButtonName, name_text, sizeof(name_text),
-                      FontType::kEditor, TPF_NOSHADOW, kNameX, kNameY,
-                      kEditWidth, 9, EditClass::kAlphanumeric);
+                      FontType::kEditor, TPF_NOSHADOW,
+                      base::Point{kNameX, kNameY}, kEditWidth, 9,
+                      EditClass::kAlphanumeric);
   base::SafeCopy(name_text, IniName);
   commands.Add(name_edit);
 
   // House ownership of this team.
   char house_text[25] = "";
-  DropListClass house_drop(kButtonHouse, house_text, sizeof(house_text),
-                           FontType::kEditor, TPF_NOSHADOW,
-                           name_edit.x() + name_edit.width() + kFieldSpacingX,
-                           name_edit.y(), 55, 8 * 5, up_shape, down_shape);
+  DropListClass house_drop(
+      kButtonHouse, house_text, sizeof(house_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Rect{name_edit.x() + name_edit.width() + kFieldSpacingX,
+                 name_edit.y(), 55, 8 * 5},
+      up_shape, down_shape);
   for (const HousesType house : magic_enum::enum_values<HousesType>()) {
     house_drop.Add_Item(HouseTypeClass::As_Reference(house).IniName);
   }
@@ -157,26 +162,32 @@ bool TeamType::Edit() {
   char priority_text[4];
   EditClass priority_edit(
       kButtonRecruit, priority_text, sizeof(priority_text), FontType::kEditor,
-      TPF_NOSHADOW, house_drop.x() + house_drop.width() + 5 + kFieldSpacingX,
-      house_drop.y(), kEditWidth, 9, EditClass::kNumeric);
+      TPF_NOSHADOW,
+      base::Point{house_drop.x() + house_drop.width() + 5 + kFieldSpacingX,
+                  house_drop.y()},
+      kEditWidth, 9, EditClass::kNumeric);
   absl::SNPrintF(priority_text, sizeof(priority_text), "%d", recruit_priority_);
   commands.AddAfter(priority_edit, name_edit);
 
   // Maximum allowed for this team type.
   char max_text[4];
-  EditClass max_edit(kButtonMaxnum, max_text, sizeof(max_text),
-                     FontType::kEditor, TPF_NOSHADOW,
-                     priority_edit.x() + priority_edit.width() + kFieldSpacingX,
-                     priority_edit.y(), kEditWidth, 9, EditClass::kNumeric);
+  EditClass max_edit(
+      kButtonMaxnum, max_text, sizeof(max_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Point{priority_edit.x() + priority_edit.width() + kFieldSpacingX,
+                  priority_edit.y()},
+      kEditWidth, 9, EditClass::kNumeric);
   absl::SNPrintF(max_text, sizeof(max_text), "%d", max_teams_);
   commands.AddAfter(max_edit, name_edit);
 
   // Initial number for this team type.
   char initial_text[4];
-  EditClass initial_edit(kButtonInitnum, initial_text, sizeof(initial_text),
-                         FontType::kEditor, TPF_NOSHADOW,
-                         max_edit.x() + max_edit.width() + kFieldSpacingX,
-                         max_edit.y(), kEditWidth, 9, EditClass::kNumeric);
+  EditClass initial_edit(
+      kButtonInitnum, initial_text, sizeof(initial_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Point{max_edit.x() + max_edit.width() + kFieldSpacingX,
+                  max_edit.y()},
+      kEditWidth, 9, EditClass::kNumeric);
   absl::SNPrintF(initial_text, sizeof(initial_text), "%d", initial_count_);
   commands.AddAfter(initial_edit, name_edit);
 
@@ -185,24 +196,27 @@ bool TeamType::Edit() {
   char origin_text[4];
   EditClass origin_edit(
       kButtonOrigin, origin_text, sizeof(origin_text), FontType::kEditor,
-      TPF_NOSHADOW, initial_edit.x() + initial_edit.width() + kFieldSpacingX,
-      initial_edit.y(), 20, 9, EditClass::kAlpha);
+      TPF_NOSHADOW,
+      base::Point{initial_edit.x() + initial_edit.width() + kFieldSpacingX,
+                  initial_edit.y()},
+      20, 9, EditClass::kAlpha);
   base::SafeCopy(origin_text, origin_ != -1 ? WaypointLetters(origin_) : "");
   commands.AddAfter(origin_edit, name_edit);
 
   // Button that opens the members dialog.
-  TextButtonClass members_button(kButtonMembers, "Members", kEButtonFont,
-                                 kEButtonFlags, name_edit.x(),
-                                 name_edit.y() + 12, 50);
+  TextButtonClass members_button(
+      kButtonMembers, "Members", kEButtonFont, kEButtonFlags,
+      base::Point{name_edit.x(), name_edit.y() + 12}, 50);
   commands.AddAfter(members_button, name_edit);
 
   // Trigger to assign to each member of this team (when object joins team).
   // Entry 0 is "<NONE>", so a trigger type's entry is its heap position + 1.
   char trigger_text[25] = "";
-  DropListClass trigger_drop(kButtonTrigger, trigger_text, sizeof(trigger_text),
-                             FontType::kEditor, TPF_NOSHADOW,
-                             kDialogX + kDialogW - 95, members_button.y(), 60,
-                             8 * 5, up_shape, down_shape);
+  DropListClass trigger_drop(
+      kButtonTrigger, trigger_text, sizeof(trigger_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Rect{kDialogX + kDialogW - 95, members_button.y(), 60, 8 * 5},
+      up_shape, down_shape);
   trigger_drop.Add_Item("<NONE>");
   for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
        index++) {
@@ -225,31 +239,35 @@ bool TeamType::Edit() {
   };
 
   // Roundabout travel logic attribute for this team.
-  CheckBoxClass roundabout_check(kButtonRoundabout, kCheckX, kCheckY);
+  CheckBoxClass roundabout_check(kButtonRoundabout,
+                                 base::Point{kCheckX, kCheckY});
   set_check(roundabout_check, is_roundabout_);
   commands.AddAfter(roundabout_check, name_edit);
 
   // Suicide travel to target attribute.
-  CheckBoxClass suicide_check(kButtonSuicide, kCheckX,
-                              roundabout_check.y() + kCheckSpacingY);
+  CheckBoxClass suicide_check(
+      kButtonSuicide,
+      base::Point{kCheckX, roundabout_check.y() + kCheckSpacingY});
   set_check(suicide_check, is_suicide_);
   commands.AddAfter(suicide_check, name_edit);
 
   // Autocreate attribute for this team.
-  CheckBoxClass autocreate_check(kButtonAuto, kCheckX,
-                                 suicide_check.y() + kCheckSpacingY);
+  CheckBoxClass autocreate_check(
+      kButtonAuto, base::Point{kCheckX, suicide_check.y() + kCheckSpacingY});
   set_check(autocreate_check, is_autocreate_);
   commands.AddAfter(autocreate_check, name_edit);
 
   // Prebuild team members attribute for this team.
-  CheckBoxClass prebuilt_check(kButtonPrebuilt, kCheckX,
-                               autocreate_check.y() + kCheckSpacingY);
+  CheckBoxClass prebuilt_check(
+      kButtonPrebuilt,
+      base::Point{kCheckX, autocreate_check.y() + kCheckSpacingY});
   set_check(prebuilt_check, is_prebuilt_);
   commands.AddAfter(prebuilt_check, name_edit);
 
   // Reinforce this team in progress attribute.
-  CheckBoxClass reinforce_check(kButtonReinforce, kCheckX,
-                                prebuilt_check.y() + kCheckSpacingY);
+  CheckBoxClass reinforce_check(
+      kButtonReinforce,
+      base::Point{kCheckX, prebuilt_check.y() + kCheckSpacingY});
   set_check(reinforce_check, is_reinforceable_);
   commands.AddAfter(reinforce_check, name_edit);
 
@@ -259,7 +277,8 @@ bool TeamType::Edit() {
   char mission_text[45];
   DropListClass mission_drop(
       kButtonMission1, mission_text, sizeof(mission_text), FontType::kEditor,
-      TPF_NOSHADOW, reinforce_check.x(), reinforce_check.y() + 15, 170, 8 * 8,
+      TPF_NOSHADOW,
+      base::Rect{reinforce_check.x(), reinforce_check.y() + 15, 170, 8 * 8},
       up_shape, down_shape);
   for (const TeamMissionType mission :
        magic_enum::enum_values<TeamMissionType>()) {
@@ -273,16 +292,20 @@ bool TeamType::Edit() {
   // field for a number or waypoint, or a list of quarries, formations or unit
   // missions.
   char argument_text[6] = {};
-  EditClass argument_edit(kButtonArg, argument_text, sizeof(argument_text),
-                          FontType::kEditor, TPF_NOSHADOW,
-                          mission_drop.x() + mission_drop.width() + 15,
-                          mission_drop.y(), 60, -1, EditClass::kAlphanumeric);
+  EditClass argument_edit(
+      kButtonArg, argument_text, sizeof(argument_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Point{mission_drop.x() + mission_drop.width() + 15,
+                  mission_drop.y()},
+      60, -1, EditClass::kAlphanumeric);
 
   char quarry_text[55];
-  DropListClass quarry_drop(kButtonQuarry, quarry_text, sizeof(quarry_text),
-                            FontType::kEditor, TPF_NOSHADOW,
-                            mission_drop.x() + mission_drop.width() + 15,
-                            mission_drop.y(), 100, 5 * 8, up_shape, down_shape);
+  DropListClass quarry_drop(
+      kButtonQuarry, quarry_text, sizeof(quarry_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
+                 100, 5 * 8},
+      up_shape, down_shape);
   for (const QuarryType q : magic_enum::enum_values<QuarryType>()) {
     quarry_drop.Add_Item(QuarryName.at(q));
   }
@@ -293,8 +316,9 @@ bool TeamType::Edit() {
   DropListClass formation_drop(
       kButtonFormation, formation_text, sizeof(formation_text),
       FontType::kEditor, TPF_NOSHADOW,
-      mission_drop.x() + mission_drop.width() + 15, mission_drop.y(), 100,
-      5 * 8, up_shape, down_shape);
+      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
+                 100, 5 * 8},
+      up_shape, down_shape);
   for (const FormationType f : magic_enum::enum_values<FormationType>()) {
     formation_drop.Add_Item(FormationName.at(f));
   }
@@ -305,8 +329,9 @@ bool TeamType::Edit() {
   DropListClass unit_mission_drop(
       kButtonMission, unit_mission_text, sizeof(unit_mission_text),
       FontType::kEditor, TPF_NOSHADOW,
-      mission_drop.x() + mission_drop.width() + 15, mission_drop.y(), 100,
-      5 * 8, up_shape, down_shape);
+      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
+                 100, 5 * 8},
+      up_shape, down_shape);
   for (const MissionType m : magic_enum::enum_values<MissionType>()) {
     unit_mission_drop.Add_Item(MissionClass::Mission_Name(m));
   }
@@ -317,7 +342,8 @@ bool TeamType::Edit() {
   // the ones the dialog adds.
   std::vector<std::unique_ptr<TeamMission>> missions;
   TListClass<TeamMission*> script_list(
-      kButtonMission2, mission_drop.x() + 60, mission_drop.y() + 22, 240, 8 * 7,
+      kButtonMission2,
+      base::Rect{mission_drop.x() + 60, mission_drop.y() + 22, 240, 8 * 7},
       FontType::kEditor, TPF_NOSHADOW, up_shape, down_shape);
   for (int index = 0; index < mission_count_; index++) {
     script_list.Add_Item(missions
@@ -329,30 +355,30 @@ bool TeamType::Edit() {
 
   // Mission editing command buttons.
   TextButtonClass append_button(
-      kButtonAdd, "Append", kEButtonFont, kEButtonFlags, kNameX,
-      mission_drop.y() + mission_drop.height() + 1, 50);
+      kButtonAdd, "Append", kEButtonFont, kEButtonFlags,
+      base::Point{kNameX, mission_drop.y() + mission_drop.height() + 1}, 50);
   commands.AddAfter(append_button, name_edit);
 
-  TextButtonClass insert_button(kButtonInsert, "Insert", kEButtonFont,
-                                kEButtonFlags, append_button.x(),
-                                append_button.y() + 10, 50);
+  TextButtonClass insert_button(
+      kButtonInsert, "Insert", kEButtonFont, kEButtonFlags,
+      base::Point{append_button.x(), append_button.y() + 10}, 50);
   commands.AddAfter(insert_button, name_edit);
 
-  TextButtonClass delete_button(kButtonDelete, "Delete", kEButtonFont,
-                                kEButtonFlags, insert_button.x(),
-                                insert_button.y() + 10, 50);
+  TextButtonClass delete_button(
+      kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
+      base::Point{insert_button.x(), insert_button.y() + 10}, 50);
   commands.AddAfter(delete_button, name_edit);
 
-  TextButtonClass replace_button(kButtonReplace, "Replace", kEButtonFont,
-                                 kEButtonFlags, delete_button.x(),
-                                 delete_button.y() + 10, 50);
+  TextButtonClass replace_button(
+      kButtonReplace, "Replace", kEButtonFont, kEButtonFlags,
+      base::Point{delete_button.x(), delete_button.y() + 10}, 50);
   commands.AddAfter(replace_button, name_edit);
 
   TextButtonClass ok_button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                            kOkX, kOkY, kOkW, kOkH);
+                            base::Point{kOkX, kOkY}, kOkW, kOkH);
   TextButtonClass cancel_button(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                                kEButtonFlags, kCancelX, kCancelY, kCancelW,
-                                kCancelH);
+                                kEButtonFlags, base::Point{kCancelX, kCancelY},
+                                kCancelW, kCancelH);
 
   // Returns the work mission: the mission selected in mission_drop with the
   // argument its control holds.

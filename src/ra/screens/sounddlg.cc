@@ -47,6 +47,7 @@
 #include "base/fixed.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -80,8 +81,8 @@ namespace ra {
 // text.
 class MusicListClass : public ListClass {
  public:
-  MusicListClass(int id, int x, int y, int w, int h)
-      : ListClass(id, x, y, w, h, FontType::k6PointGradient, TPF_NOSHADOW,
+  MusicListClass(int id, const base::Rect& region)
+      : ListClass(id, region, FontType::k6PointGradient, TPF_NOSHADOW,
                   MixArchive::RetrieveData("BTN-UP.SHP"),
                   MixArchive::RetrieveData("BTN-DN.SHP")) {}
   ~MusicListClass() override = default;
@@ -177,56 +178,61 @@ void SoundControlsClass::Process() {
   /*
   **	List box that holds the score text strings.
   */
-  MusicListClass listbox(0, option_x + listbox_x, option_y + listbox_y,
-                         listbox_w, listbox_h);
+  MusicListClass listbox(
+      0, base::Rect{option_x + listbox_x, option_y + listbox_y, listbox_w,
+                    listbox_h});
 
   /*
   **	Return to options menu button.
   */
-  TextButtonClass returnto(kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
-                           option_x + button_x, option_y + button_y,
-                           button_width);
+  TextButtonClass returnto(
+      kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
+      base::Point{option_x + button_x, option_y + button_y}, button_width);
   //	TextButtonClass returnto(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
 
   /*
   **	Stop playing button.
   */
   ShapeButtonClass stopbtn(kButtonStop, MixArchive::RetrieveData("BTN-ST.SHP"),
-                           option_x + stop_x, option_y + stop_y);
+                           base::Point{option_x + stop_x, option_y + stop_y});
 
   /*
   **	Start playing button.
   */
   ShapeButtonClass playbtn(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
-                           option_x + play_x, option_y + play_y);
+                           base::Point{option_x + play_x, option_y + play_y});
 
   /*
   **	Shuffle control.
   */
-  TextButtonClass shufflebtn(kButtonShuffle, TXT_OFF, kButtonFont, kButtonFlags,
-                             option_x + shuffle_x, option_y + shuffle_y,
-                             onoff_width);
+  TextButtonClass shufflebtn(
+      kButtonShuffle, TXT_OFF, kButtonFont, kButtonFlags,
+      base::Point{option_x + shuffle_x, option_y + shuffle_y}, onoff_width);
   //	TextButtonClass shufflebtn(kButtonShuffle, TXT_OFF, kTpfButton,
   // option_x+shuffle_x, option_y+shuffle_y, kOnoffWidth);
 
   /*
   **	Repeat control.
   */
-  TextButtonClass repeatbtn(kButtonRepeat, TXT_OFF, kButtonFont, kButtonFlags,
-                            option_x + repeat_x, option_y + repeat_y,
-                            onoff_width);
+  TextButtonClass repeatbtn(
+      kButtonRepeat, TXT_OFF, kButtonFont, kButtonFlags,
+      base::Point{option_x + repeat_x, option_y + repeat_y}, onoff_width);
 
   /*
   **	Music volume slider.
   */
-  SliderClass music(kSliderMusic, option_x + mslider_x, option_y + mslider_y,
-                    mslider_w, mslider_height, game::SliderStyle::kSunkenBar);
+  SliderClass music(kSliderMusic,
+                    base::Rect{option_x + mslider_x, option_y + mslider_y,
+                               mslider_w, mslider_height},
+                    game::SliderStyle::kSunkenBar);
 
   /*
   **	Sound volume slider.
   */
-  SliderClass sound(kSliderSound, option_x + fxslider_x, option_y + fxslider_y,
-                    fxslider_w, fxslider_height, game::SliderStyle::kSunkenBar);
+  SliderClass sound(kSliderSound,
+                    base::Rect{option_x + fxslider_x, option_y + fxslider_y,
+                               fxslider_w, fxslider_height},
+                    game::SliderStyle::kSunkenBar);
 
   /*
   **	Causes left mouse clicks inside the dialog area, but not on any
@@ -239,8 +245,9 @@ void SoundControlsClass::Process() {
   **	Causes right clicks anywhere or left clicks outside of the dialog
   **	box area to be the same a clicking the return to game options button.
   */
-  game::Control ctrl(kButtonOptions, 0, 0, TheScreen().visible_view().width(),
-                     TheScreen().visible_view().height(),
+  game::Control ctrl(kButtonOptions,
+                     base::Rect{0, 0, TheScreen().visible_view().width(),
+                                TheScreen().visible_view().height()},
                      game::Gadget::InputFlags::kRightPress |
                          game::Gadget::InputFlags::kLeftPress);
 

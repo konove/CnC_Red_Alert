@@ -52,6 +52,7 @@
 #include "base/algorithm.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -70,20 +71,22 @@ namespace game {
 template <WidgetSkin Skin>
 class ListClass : public Control {
  public:
-  ListClass(int id, int x, int y, int w, int h, Skin::Font font,
+  ListClass(int id, const base::Rect& region, Skin::Font font,
             Skin::PrintFlags flags, std::span<const std::byte> up,
             std::span<const std::byte> down)
-      : Control(id, x, y, w, h,
+      : Control(id, region,
                 InputFlags::kLeftPress | InputFlags::kLeftRelease |
                     InputFlags::kKeyboard,
                 false),
         TextFont(font),
         TextFlags(flags),
         LineHeight(Skin::Text_Height(font, flags) - 1),
-        LineCount((h - 1) / LineHeight),
-        UpGadget(0, up, x + w, y),
-        DownGadget(0, down, x + w, y + h),
-        ScrollGadget(0, x + w, y, 0, h, game::SliderStyle::kSunkenBar) {
+        LineCount((region.height() - 1) / LineHeight),
+        UpGadget(0, up, base::Point{region.right(), region.y()}),
+        DownGadget(0, down, base::Point{region.right(), region.bottom()}),
+        ScrollGadget(0,
+                     base::Rect{region.right(), region.y(), 0, region.height()},
+                     game::SliderStyle::kSunkenBar) {
     // Set preliminary values for the slider related gadgets. They don't
     // automatically appear at this time, but there are some values that can
     // be pre-filled in.
@@ -93,7 +96,7 @@ class ListClass : public Control {
                                        DownGadget.y() - DownGadget.height()});
     ScrollGadget.SetPosition(base::Point{
         ScrollGadget.x() - std::max(UpGadget.width(), DownGadget.width()),
-        y + UpGadget.height()});
+        region.y() + UpGadget.height()});
     ScrollGadget.set_height(ScrollGadget.height() -
                             (UpGadget.height() + DownGadget.height()));
     ScrollGadget.set_width(std::max(UpGadget.width(), DownGadget.width()));

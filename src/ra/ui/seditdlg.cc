@@ -26,6 +26,8 @@
 
 #include <algorithm>
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
@@ -171,22 +173,25 @@ const char* SimpleEditDlgClass::Show() {
   game::GadgetList commands;  // the button list
 
   TextButtonClass OkBtn(kButtonOk, szOkButton, kButtonFont, kButtonFlags,
-                        d_ok_x, d_ok_y, d_ok_w);
+                        base::Point{d_ok_x, d_ok_y}, d_ok_w);
   TextButtonClass CancelBtn(kButtonCancel, szCancelButton, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w);
   TextButtonClass MiddleBtn(kButtonMiddle, szMiddleButton, kButtonFont,
-                            kButtonFlags, d_mid_x, d_mid_y, d_mid_w);
+                            kButtonFlags, base::Point{d_mid_x, d_mid_y},
+                            d_mid_w);
 
   WOLEditClass EditBox(
       kButtonEdit, szEdit,
       std::min(static_cast<int>(sizeof(szEdit)), iEditCharsAccept),
-      FontType::k6PointGradient, TPF_NOSHADOW, d_edit_x, d_edit_y, d_edit_w, -1,
-      EditClass::kAlphanumeric);
+      FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Rect{d_edit_x, d_edit_y, d_edit_w, -1}, EditClass::kAlphanumeric);
   WOLEditClass EditBox2(
       kButtonEdit2, szEdit2,
       std::min(static_cast<int>(sizeof(szEdit2)), iEditCharsAccept2),
-      FontType::k6PointGradient, TPF_NOSHADOW, d_edit2_x, d_edit2_y, d_edit2_w,
-      -1, EditClass::kAlphanumeric);
+      FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Rect{d_edit2_x, d_edit2_y, d_edit2_w, -1},
+      EditClass::kAlphanumeric);
 
   /*
   **	Initialize.

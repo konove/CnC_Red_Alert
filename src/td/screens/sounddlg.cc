@@ -49,6 +49,7 @@
 #include "absl/strings/str_format.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
@@ -78,8 +79,8 @@ namespace td {
 // text.
 class MusicListClass : public ListClass {
  public:
-  MusicListClass(int id, int x, int y, int w, int h)
-      : ListClass(id, x, y, w, h, FontType::k6PointGradient, TPF_NOSHADOW,
+  MusicListClass(int id, const base::Rect& region)
+      : ListClass(id, region, FontType::k6PointGradient, TPF_NOSHADOW,
                   Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP")) {}
   ~MusicListClass() override = default;
   MusicListClass(const MusicListClass&) = delete;
@@ -183,8 +184,9 @@ void SoundControlsClass::Process() {
   /*
   **	List box that holds the score text strings.
   */
-  MusicListClass listbox(0, Option_X + Listbox_X, Option_Y + Listbox_Y,
-                         Listbox_W, Listbox_H);
+  MusicListClass listbox(
+      0, base::Rect{Option_X + Listbox_X, Option_Y + Listbox_Y, Listbox_W,
+                    Listbox_H});
 
   /*
   **	Return to options menu button.
@@ -192,9 +194,10 @@ void SoundControlsClass::Process() {
   TextButtonClass returnto(
       kButtonOptions, TXT_OPTIONS_MENU, FontType::k6PointGradient, TPF_NOSHADOW,
 #ifdef FRENCH
-      Option_X + Button_X - 8 * 2, Option_Y + Button_Y, Button_Width + 11 * 2);
+      base::Point{Option_X + Button_X - 8 * 2, Option_Y + Button_Y},
+      Button_Width + 11 * 2);
 #else
-      Option_X + Button_X, Option_Y + Button_Y, Button_Width);
+      base::Point{Option_X + Button_X, Option_Y + Button_Y}, Button_Width);
 #endif
 
   /*
@@ -207,7 +210,7 @@ void SoundControlsClass::Process() {
     base::SafeCopy(filename, "BTN-STH.SHP");
   }
   ShapeButtonClass stopbtn(kButtonStop, MixArchive::RetrieveData(filename),
-                           Option_X + Stop_X, Option_Y + Stop_Y);
+                           base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
 
   /*
   **	Start playing button.
@@ -219,33 +222,37 @@ void SoundControlsClass::Process() {
   }
 
   ShapeButtonClass playbtn(kButtonPlay, MixArchive::RetrieveData(filename),
-                           Option_X + Play_X, Option_Y + Play_Y);
+                           base::Point{Option_X + Play_X, Option_Y + Play_Y});
 
   /*
   **	Shuffle control.
   */
-  TextButtonClass shufflebtn(kButtonShuffle, TXT_OFF, FontType::k6PointGradient,
-                             TPF_NOSHADOW, Option_X + Shuffle_X,
-                             Option_Y + Shuffle_Y, OnOff_Width);
+  TextButtonClass shufflebtn(
+      kButtonShuffle, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{Option_X + Shuffle_X, Option_Y + Shuffle_Y}, OnOff_Width);
 
   /*
   **	Repeat control.
   */
-  TextButtonClass repeatbtn(kButtonRepeat, TXT_OFF, FontType::k6PointGradient,
-                            TPF_NOSHADOW, Option_X + Repeat_X,
-                            Option_Y + Repeat_Y, OnOff_Width);
+  TextButtonClass repeatbtn(
+      kButtonRepeat, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{Option_X + Repeat_X, Option_Y + Repeat_Y}, OnOff_Width);
 
   /*
   **	Music volume slider.
   */
-  SliderClass music(kSliderMusic, Option_X + MSlider_X, Option_Y + MSlider_Y,
-                    MSlider_W, MSlider_Height, game::SliderStyle::kGauge);
+  SliderClass music(kSliderMusic,
+                    base::Rect{Option_X + MSlider_X, Option_Y + MSlider_Y,
+                               MSlider_W, MSlider_Height},
+                    game::SliderStyle::kGauge);
 
   /*
   **	Sound volume slider.
   */
-  SliderClass sound(kSliderSound, Option_X + FXSlider_X, Option_Y + FXSlider_Y,
-                    FXSlider_W, FXSlider_Height, game::SliderStyle::kGauge);
+  SliderClass sound(kSliderSound,
+                    base::Rect{Option_X + FXSlider_X, Option_Y + FXSlider_Y,
+                               FXSlider_W, FXSlider_Height},
+                    game::SliderStyle::kGauge);
 
   /*
   **	Causes left mouse clicks inside the dialog area, but not on any
@@ -258,8 +265,9 @@ void SoundControlsClass::Process() {
   **	Causes right clicks anywhere or left clicks outside of the dialog
   **	box area to be the same a clicking the return to game options button.
   */
-  game::Control ctrl(kButtonOptions, 0, 0, TheScreen().visible_view().width(),
-                     TheScreen().visible_view().height(),
+  game::Control ctrl(kButtonOptions,
+                     base::Rect{0, 0, TheScreen().visible_view().width(),
+                                TheScreen().visible_view().height()},
                      game::Gadget::InputFlags::kRightPress |
                          game::Gadget::InputFlags::kLeftPress);
 

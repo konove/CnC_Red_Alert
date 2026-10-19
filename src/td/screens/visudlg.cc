@@ -115,12 +115,12 @@ void VisualControlsClass::Process() {
   **	Create Buttons.  Button coords are in pixels, but are window-relative.
   */
   TextButtonClass optionsbtn(kButtonOptions, TXT_GAME_CONTROLS,
-                             FontType::k6PointGradient, TPF_NOSHADOW, 0,
-                             button_y);
+                             FontType::k6PointGradient, TPF_NOSHADOW,
+                             base::Point{0, button_y});
 
   TextButtonClass resetbtn(kButtonReset, TXT_RESET_MENU,
-                           FontType::k6PointGradient, TPF_NOSHADOW, 0,
-                           button_y);
+                           FontType::k6PointGradient, TPF_NOSHADOW,
+                           base::Point{0, button_y});
 
   /*
   **	Centers options button.
@@ -136,9 +136,10 @@ void VisualControlsClass::Process() {
   /*
   **	Brightness (value) control.
   */
-  SliderClass brightness(kButtonBrightness, slider_x,
-                         slider_y + (slider_y_spacing * 0), slider_width,
-                         slider_height, game::SliderStyle::kGauge);
+  SliderClass brightness(kButtonBrightness,
+                         base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
+                                    slider_width, slider_height},
+                         game::SliderStyle::kGauge);
   brightness.Set_Thumb_Size(40);
   brightness.Set_Value(TheOptions().Get_Brightness());
   gadgets.Add(brightness);
@@ -146,8 +147,10 @@ void VisualControlsClass::Process() {
   /*
   **	Color (saturation) control.
   */
-  SliderClass color(kButtonColor, slider_x, slider_y + (slider_y_spacing * 1),
-                    slider_width, slider_height, game::SliderStyle::kGauge);
+  SliderClass color(kButtonColor,
+                    base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
+                               slider_width, slider_height},
+                    game::SliderStyle::kGauge);
   color.Set_Thumb_Size(40);
   color.Set_Value(TheOptions().Get_Color());
   gadgets.Add(color);
@@ -155,9 +158,10 @@ void VisualControlsClass::Process() {
   /*
   **	Contrast control.
   */
-  SliderClass contrast(kButtonContrast, slider_x,
-                       slider_y + (slider_y_spacing * 2), slider_width,
-                       slider_height, game::SliderStyle::kGauge);
+  SliderClass contrast(kButtonContrast,
+                       base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
+                                  slider_width, slider_height},
+                       game::SliderStyle::kGauge);
   contrast.Set_Thumb_Size(40);
   contrast.Set_Value(TheOptions().Get_Contrast());
   gadgets.Add(contrast);
@@ -165,8 +169,10 @@ void VisualControlsClass::Process() {
   /*
   **	Tint (hue) control.
   */
-  SliderClass tint(kButtonTint, slider_x, slider_y + (slider_y_spacing * 3),
-                   slider_width, slider_height, game::SliderStyle::kGauge);
+  SliderClass tint(kButtonTint,
+                   base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
+                              slider_width, slider_height},
+                   game::SliderStyle::kGauge);
   tint.Set_Thumb_Size(40);
   tint.Set_Value(TheOptions().Get_Tint());
   gadgets.Add(tint);
@@ -184,9 +190,9 @@ void VisualControlsClass::Process() {
   **	This causes a right click anywhere or a left click outside the dialog
   *region *	to be equivalent to clicking on the return to options dialog.
   */
-  game::Control background(kButtonOptions, 0, 0,
-                           TheScreen().visible_view().width(),
-                           TheScreen().visible_view().height(),
+  game::Control background(kButtonOptions,
+                           base::Rect{0, 0, TheScreen().visible_view().width(),
+                                      TheScreen().visible_view().height()},
                            game::Gadget::InputFlags::kLeftPress |
                                game::Gadget::InputFlags::kRightPress);
   gadgets.Add(background);

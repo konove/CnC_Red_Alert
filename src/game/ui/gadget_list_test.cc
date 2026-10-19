@@ -30,7 +30,7 @@ using testing::IsEmpty;
 class Probe : public Control {
  public:
   explicit Probe(int id = 0, int x = 0)
-      : Control(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
+      : Control(id, base::Rect{x, 0, 10, 10}, InputFlags::kLeftPress) {}
 
   void ClearFocus() override {
     ++focus_clears;
@@ -449,7 +449,7 @@ TEST_F(GadgetListTest, AGadgetFocusedOutsideTheClearedListMayBeDestroyed) {
 }
 
 TEST_F(GadgetListTest, AGadgetListeningForKeysKeepsThemWithoutTheFocus) {
-  Control keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
+  Control keys(5, base::Rect{0, 0, 10, 10}, Gadget::InputFlags::kKeyboard);
   list_.Add(keys);
   list_.Input(view_);
   keys.SetFocus();
@@ -459,7 +459,7 @@ TEST_F(GadgetListTest, AGadgetListeningForKeysKeepsThemWithoutTheFocus) {
 }
 
 TEST_F(GadgetListTest, TheKeyHookSeesEveryKeyBeforeTheGadgets) {
-  Control keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
+  Control keys(5, base::Rect{0, 0, 10, 10}, Gadget::InputFlags::kKeyboard);
   list_.Add(keys);
   std::vector<engine::window::KeyNumber> seen;
   GadgetList::SetKeyHook(

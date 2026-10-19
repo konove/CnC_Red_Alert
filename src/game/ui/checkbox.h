@@ -41,6 +41,7 @@
 #define CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/input.h"
@@ -55,7 +56,8 @@ namespace game {
 template <WidgetSkin Skin>
 class CheckBoxClass : public ToggleClass {
  public:
-  CheckBoxClass(int id, int x, int y) : ToggleClass(id, x, y, 7, 7) {}
+  CheckBoxClass(int id, base::Point position)
+      : ToggleClass(id, base::Rect{position.x(), position.y(), 7, 7}) {}
 
  protected:
   void Draw(PixelView& view) override {

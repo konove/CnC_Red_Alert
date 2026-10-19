@@ -76,6 +76,7 @@
 #include "base/cardinal.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/file/ini_file.h"
@@ -190,7 +191,7 @@ void MapEditClass::One_Time() {
   // MapArea = new Control(kMapArea,0,8,312,192,
   // Gadget::InputFlags::kLeftPress | Gadget::InputFlags::kLeftRelease, false);
   MapArea = std::make_unique<game::Control>(
-      kMapArea, 0, 16, 624, 384,
+      kMapArea, base::Rect{0, 16, 624, 384},
       game::Gadget::InputFlags::kLeftPress |
           game::Gadget::InputFlags::kLeftRelease,
       false);
@@ -200,47 +201,49 @@ void MapEditClass::One_Time() {
   ........................................................................*/
   GDIButton = std::make_unique<TextButtonClass>(
       kPopupGdi, "GDI", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupGdiX, kPopupGdiY,
-      kPopupGdiW, kPopupGdiH);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupGdiX, kPopupGdiY}, kPopupGdiW, kPopupGdiH);
 
   NODButton = std::make_unique<TextButtonClass>(
       kPopupNod, "NOD", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupNodX, kPopupNodY,
-      kPopupNodW, kPopupNodH);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupNodX, kPopupNodY}, kPopupNodW, kPopupNodH);
 
   NeutralButton = std::make_unique<TextButtonClass>(
       kPopupNeutral, "Neutral", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupNeutralX,
-      kPopupNeutralY, kPopupNeutralW, kPopupNeutralH);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupNeutralX, kPopupNeutralY}, kPopupNeutralW,
+      kPopupNeutralH);
 
   Multi1Button = std::make_unique<TextButtonClass>(
       kPopupMulti1, "M1", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupMulti1X,
-      kPopupMulti1Y, kPopupMulti1W, kPopupMulti1H);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupMulti1X, kPopupMulti1Y}, kPopupMulti1W, kPopupMulti1H);
 
   Multi2Button = std::make_unique<TextButtonClass>(
       kPopupMulti2, "M2", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupMulti2X,
-      kPopupMulti2Y, kPopupMulti2W, kPopupMulti2H);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupMulti2X, kPopupMulti2Y}, kPopupMulti2W, kPopupMulti2H);
 
   Multi3Button = std::make_unique<TextButtonClass>(
       kPopupMulti3, "M3", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupMulti3X,
-      kPopupMulti3Y, kPopupMulti3W, kPopupMulti3H);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupMulti3X, kPopupMulti3Y}, kPopupMulti3W, kPopupMulti3H);
 
   Multi4Button = std::make_unique<TextButtonClass>(
       kPopupMulti4, "M4", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kPopupMulti4X,
-      kPopupMulti4Y, kPopupMulti4W, kPopupMulti4H);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kPopupMulti4X, kPopupMulti4Y}, kPopupMulti4W, kPopupMulti4H);
 
   /*........................................................................
   The mission list box
   ........................................................................*/
   MissionList = std::make_unique<ListClass>(
-      kPopupMissionlist, kPopupMissionX, kPopupMissionY, kPopupMissionW,
-      kPopupMissionH, FontType::k6PointGradient,
-      TPF_USE_GRAD_PAL | TPF_NOSHADOW, Hires_Retrieve("BTN-UP.SHP"),
-      Hires_Retrieve("BTN-DN.SHP"));
+      kPopupMissionlist,
+      base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
+                 kPopupMissionH},
+      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
   for (const auto mission : MapEditMissions) {
     MissionList->Add_Item(MissionClass::Mission_Name(mission));
@@ -250,8 +253,8 @@ void MapEditClass::One_Time() {
   The health bar
   ........................................................................*/
   HealthGauge = std::make_unique<TriColorGaugeClass>(
-      kPopupHealthgauge, kPopupHealthX, kPopupHealthY, kPopupHealthW,
-      kPopupHealthH);
+      kPopupHealthgauge,
+      base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->Use_Thumb(true);
   HealthGauge->Set_Maximum(0x100);
   HealthGauge->Set_Red_Limit(0x3f - 1);
@@ -269,15 +272,18 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The facing dial
   ........................................................................*/
-  FacingDial = std::make_unique<Dial8Class>(kPopupFacingdial, kPopupFaceboxX,
-                                            kPopupFaceboxY, kPopupFaceboxW,
-                                            kPopupFaceboxH, game::Direction(0));
+  FacingDial =
+      std::make_unique<Dial8Class>(kPopupFacingdial,
+                                   base::Rect{kPopupFaceboxX, kPopupFaceboxY,
+                                              kPopupFaceboxW, kPopupFaceboxH},
+                                   game::Direction(0));
 
   /*........................................................................
   The base percent-built slider & its label
   ........................................................................*/
   BaseGauge = std::make_unique<GaugeClass>(
-      kPopupBasepercent, kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH);
+      kPopupBasepercent,
+      base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
   // TextLabelClass keeps the pointer in its non-const Text member, so the
   // caption needs storage that outlives this call and is not a literal.
   static char base_caption[] = "Base:";

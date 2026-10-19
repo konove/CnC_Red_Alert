@@ -70,6 +70,7 @@
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "base/strings/tokenizer.h"
@@ -612,10 +613,11 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      x + ((width -
-            (StringPixelWidth(font, Text_String(TXT_CANCEL)) + (8 * factor))) /
-           2),
-      y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor));
+      base::Point{
+          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                         (8 * factor))) /
+               2),
+          y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
 
   // Timer_Test(__LINE__, __FILE__);
 
@@ -845,10 +847,11 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      x + ((width -
-            (StringPixelWidth(font, Text_String(TXT_CANCEL)) + (8 * factor))) /
-           2),
-      y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor));
+      base::Point{
+          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                         (8 * factor))) /
+               2),
+          y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
 
   // Load_Picture("TITLE.CPS", HidPage, HidPage, Palette, BM_DEFAULT);
 

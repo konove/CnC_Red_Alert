@@ -23,6 +23,7 @@
 #define CNC_RED_ALERT_GAME_UI_CONTROL_H_
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 
@@ -35,7 +36,7 @@ namespace game {
 // the dialog when clicked outside its frame).
 //
 // Example:
-//   Control background(kButtonCancel, 0, 0, width, height,
+//   Control background(kButtonCancel, base::Rect{0, 0, width, height},
 //                      Gadget::InputFlags::kLeftPress);
 //   buttons.Add(background);
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kButtonCancel)) {
@@ -43,12 +44,11 @@ namespace game {
 //   }
 class Control : public Gadget {
  public:
-  // A control reported as ButtonKey(`id`) (see id()), over the `width` by
-  // `height` pixel region whose top left corner is at `x`,`y` on the screen,
-  // acting on the events in `flags`. A `sticky` one captures the mouse while
-  // the left button is held after a press over it, as a Windows button does
-  // (see Gadget::set_sticky()).
-  Control(int id, int x, int y, int width, int height,
+  // A control reported as ButtonKey(`id`) (see id()), over `region` of the
+  // screen, in pixels, acting on the events in `flags`. A `sticky` one
+  // captures the mouse while the left button is held after a press over it, as
+  // a Windows button does (see Gadget::set_sticky()).
+  Control(int id, const base::Rect& region,
           InputFlags flags = InputFlags::kLeftPress | InputFlags::kRightPress,
           bool sticky = false) noexcept;
 

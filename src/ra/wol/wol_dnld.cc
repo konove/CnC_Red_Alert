@@ -22,6 +22,8 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/format.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
@@ -109,25 +111,30 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so those builds
       // let it size itself to the text.
-      d_cancel_x, d_cancel_y, config::kIsEnglish ? d_cancel_w : -1,
+      base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(kButtonProgress, d_progress_x, d_progress_y,
-                            d_progress_w, d_progress_h);
+  GaugeClass progress_meter(
+      kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
   progress_meter.Use_Thumb(false);
 
-  StaticButtonClass StatTitle(0, szTitle, kTextFont, TPF_CENTER | kTextFlags,
-                              d_dialog_x + d_margin, d_dialog_y + 28,
-                              d_dialog_w - (2 * d_margin), d_txt6_h);
-  StaticButtonClass StatStatus(0, "", kTextFont, TPF_CENTER | kTextFlags,
-                               d_dialog_x + d_margin, d_dialog_y + 49,
-                               d_dialog_w - (2 * d_margin), d_txt6_h);
-  StaticButtonClass StatBytes(0, "", kTextFont, TPF_CENTER | kTextFlags,
-                              d_dialog_x + d_margin, d_dialog_y + 71,
-                              d_dialog_w - (2 * d_margin), d_txt6_h);
-  StaticButtonClass StatTime(0, "", kTextFont, TPF_CENTER | kTextFlags,
-                             d_dialog_x + d_margin, d_dialog_y + 117,
-                             d_dialog_w - (2 * d_margin), d_txt6_h);
+  StaticButtonClass StatTitle(
+      0, szTitle, kTextFont, TPF_CENTER | kTextFlags,
+      base::Point{d_dialog_x + d_margin, d_dialog_y + 28},
+      d_dialog_w - (2 * d_margin), d_txt6_h);
+  StaticButtonClass StatStatus(
+      0, "", kTextFont, TPF_CENTER | kTextFlags,
+      base::Point{d_dialog_x + d_margin, d_dialog_y + 49},
+      d_dialog_w - (2 * d_margin), d_txt6_h);
+  StaticButtonClass StatBytes(
+      0, "", kTextFont, TPF_CENTER | kTextFlags,
+      base::Point{d_dialog_x + d_margin, d_dialog_y + 71},
+      d_dialog_w - (2 * d_margin), d_txt6_h);
+  StaticButtonClass StatTime(
+      0, "", kTextFont, TPF_CENTER | kTextFlags,
+      base::Point{d_dialog_x + d_margin, d_dialog_y + 117},
+      d_dialog_w - (2 * d_margin), d_txt6_h);
 
   enum class RedrawType {
     REDRAW_NONE = 0,

@@ -40,6 +40,7 @@
 
 #include "absl/base/attributes.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "ra/ui/list.h"
 
@@ -126,7 +127,7 @@ inline int ItemExtraDataAsInt(const void* data) {
 // count by dropping the oldest line. Without it each Add_Item is one line.
 class IconListClass : public ListClass {
  public:
-  IconListClass(int id, int x, int y, int w, int h, FontType font,
+  IconListClass(int id, const base::Rect& region, FontType font,
                 TextPrintType flags, std::span<const std::byte> up,
                 std::span<const std::byte> down, bool wrap_text = false,
                 int iSelectionType = 1, int iMaxItemsSaved = 0);

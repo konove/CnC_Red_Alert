@@ -1373,16 +1373,19 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   **	Initialize the button structures. All are initialized, even though one
   *(or none) may *	actually be added to the button list.
   */
-  TextButtonClass button1(kButton1, b1txt, kButtonFont, kButtonFlags,
-                          x + (numbuttons == 1 ? (width - bwidth) / 2 : 10),
-                          y + height - (bheight + 5), bwidth);
+  TextButtonClass button1(
+      kButton1, b1txt, kButtonFont, kButtonFlags,
+      base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10),
+                  y + height - (bheight + 5)},
+      bwidth);
 
-  TextButtonClass button2(kButton2, b2txt, kButtonFont, kButtonFlags,
-                          x + width - (bwidth + 10), y + height - (bheight + 5),
-                          bwidth);
+  TextButtonClass button2(
+      kButton2, b2txt, kButtonFont, kButtonFlags,
+      base::Point{x + width - (bwidth + 10), y + height - (bheight + 5)},
+      bwidth);
 
-  TextButtonClass button3(kButton3, b3txt, kButtonFont, kButtonFlags, 0,
-                          y + height - (bheight + 5));
+  TextButtonClass button3(kButton3, b3txt, kButtonFont, kButtonFlags,
+                          base::Point{0, y + height - (bheight + 5)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

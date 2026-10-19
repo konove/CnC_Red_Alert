@@ -43,6 +43,7 @@
 #include <algorithm>
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -65,8 +66,8 @@ class SliderClass final : public GaugeClass<Skin> {
   using Base = GaugeClass<Skin>;
 
  public:
-  SliderClass(int id, int x, int y, int w, int h, SliderStyle style)
-      : Base(id, x, y, w, h), style_(style) {
+  SliderClass(int id, const base::Rect& region, SliderStyle style)
+      : Base(id, region), style_(style) {
     Set_Thumb_Size(1);
     Recalc_Thumb();
 

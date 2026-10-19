@@ -68,6 +68,7 @@
 #include <utility>
 
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
@@ -500,8 +501,10 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
 
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-      x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) / 2),
-      y + height - (FontLineHeight(font) + 4) - 20);
+      base::Point{
+          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+               2),
+          y + height - (FontLineHeight(font) + 4) - 20});
 
   /*------------------------------------------------------------------------
   Create the list
@@ -686,8 +689,10 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-      x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) / 2),
-      y + height - (FontLineHeight(font) + 4) - 20);
+      base::Point{
+          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+               2),
+          y + height - (FontLineHeight(font) + 4) - 20});
 
   /*------------------------------------------------------------------------
   Initialize

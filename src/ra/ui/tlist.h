@@ -16,6 +16,7 @@
 #include "base/algorithm.h"
 #include "base/array.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "base/types.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -37,7 +38,7 @@ namespace ra {
 template <class T>
 class TListClass final : public game::Control {
  public:
-  TListClass(int id, int x, int y, int w, int h, FontType font,
+  TListClass(int id, const base::Rect& region, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
              std::span<const std::byte> down);
   TListClass(const TListClass<T>&) = delete;
@@ -162,20 +163,22 @@ class TListClass final : public game::Control {
 };
 
 template <class T>
-TListClass<T>::TListClass(int id, int x, int y, int w, int h, FontType font,
+TListClass<T>::TListClass(int id, const base::Rect& region, FontType font,
                           TextPrintType flags, std::span<const std::byte> up,
                           std::span<const std::byte> down)
-    : game::Control(id, x, y, w, h,
+    : game::Control(id, region,
                     InputFlags::kLeftPress | InputFlags::kLeftRelease |
                         InputFlags::kKeyboard,
                     false),
       TextFont(font),
       TextFlags(flags),
       LineHeight(FontLineHeight(TextFontStyle(font, flags)) - 1),
-      LineCount((h - 1) / LineHeight),
-      UpGadget(0, up, x + w, y),
-      DownGadget(0, down, x + w, y + h),
-      ScrollGadget(0, x + w, y, 0, h, game::SliderStyle::kSunkenBar) {
+      LineCount((region.height() - 1) / LineHeight),
+      UpGadget(0, up, base::Point{region.right(), region.y()}),
+      DownGadget(0, down, base::Point{region.right(), region.bottom()}),
+      ScrollGadget(0,
+                   base::Rect{region.right(), region.y(), 0, region.height()},
+                   game::SliderStyle::kSunkenBar) {
   /*
   **	Set preliminary values for the slider related gadgets. They don't
   *automatically *	appear at this time, but there are some values that can
@@ -187,7 +190,7 @@ TListClass<T>::TListClass(int id, int x, int y, int w, int h, FontType font,
                                      DownGadget.y() - DownGadget.height()});
   ScrollGadget.SetPosition(base::Point{
       ScrollGadget.x() - std::max(UpGadget.width(), DownGadget.width()),
-      y + UpGadget.height()});
+      region.y() + UpGadget.height()});
   ScrollGadget.set_height(ScrollGadget.height() -
                           (UpGadget.height() + DownGadget.height()));
   ScrollGadget.set_width(std::max(UpGadget.width(), DownGadget.width()));

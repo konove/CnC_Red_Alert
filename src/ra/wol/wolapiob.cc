@@ -30,6 +30,7 @@
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/buffer.h"
+#include "base/point.h"
 #include "base/strings/number_parse.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/palette_color.h"
@@ -387,62 +388,62 @@ void WolapiObject::PrepareButtonsAndIcons() {
   int xWolButton = iWolButtons_x;
   const int xTTip = 10;  //	Offset for tooltip.
   const int yTTip = -5;  //	Offset for tooltip.
-  pShpBtnDiscon = std::make_unique<ShapeButtonClass>(100, pShpDiscon,
-                                                     xWolButton, iWolButtons_y);
+  pShpBtnDiscon = std::make_unique<ShapeButtonClass>(
+      100, pShpDiscon, base::Point{xWolButton, iWolButtons_y});
   pTTipDiscon =
       std::make_unique<ToolTipClass>(pShpBtnDiscon.get(), TXT_WOL_TTIP_DISCON,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnLeave = std::make_unique<ShapeButtonClass>(101, pShpLeave, xWolButton,
-                                                    iWolButtons_y);
+  pShpBtnLeave = std::make_unique<ShapeButtonClass>(
+      101, pShpLeave, base::Point{xWolButton, iWolButtons_y});
   pTTipLeave =
       std::make_unique<ToolTipClass>(pShpBtnLeave.get(), TXT_WOL_TTIP_LEAVE,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
   pShpBtnRefresh = std::make_unique<ShapeButtonClass>(
-      102, pShpRefresh, xWolButton, iWolButtons_y);
+      102, pShpRefresh, base::Point{xWolButton, iWolButtons_y});
   pTTipRefresh =
       std::make_unique<ToolTipClass>(pShpBtnRefresh.get(), TXT_WOL_TTIP_REFRESH,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
   pShpBtnSquelch = std::make_unique<ShapeButtonClass>(
-      103, pShpSquelch, xWolButton, iWolButtons_y);
+      103, pShpSquelch, base::Point{xWolButton, iWolButtons_y});
   pTTipSquelch =
       std::make_unique<ToolTipClass>(pShpBtnSquelch.get(), TXT_WOL_TTIP_SQUELCH,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnBan = std::make_unique<ShapeButtonClass>(104, pShpBan, xWolButton,
-                                                  iWolButtons_y);
+  pShpBtnBan = std::make_unique<ShapeButtonClass>(
+      104, pShpBan, base::Point{xWolButton, iWolButtons_y});
   pTTipBan =
       std::make_unique<ToolTipClass>(pShpBtnBan.get(), TXT_WOL_TTIP_BAN,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnKick = std::make_unique<ShapeButtonClass>(105, pShpKick, xWolButton,
-                                                   iWolButtons_y);
+  pShpBtnKick = std::make_unique<ShapeButtonClass>(
+      105, pShpKick, base::Point{xWolButton, iWolButtons_y});
   pTTipKick =
       std::make_unique<ToolTipClass>(pShpBtnKick.get(), TXT_WOL_TTIP_KICK,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
   pShpBtnFindpage = std::make_unique<ShapeButtonClass>(
-      106, pShpFindpage, xWolButton, iWolButtons_y);
+      106, pShpFindpage, base::Point{xWolButton, iWolButtons_y});
   pTTipFindpage = std::make_unique<ToolTipClass>(
       pShpBtnFindpage.get(), TXT_WOL_TTIP_FINDPAGE, xWolButton + xTTip,
       iWolButtons_y + yTTip);
   xWolButton = 452;
   pShpBtnOptions = std::make_unique<ShapeButtonClass>(
-      107, pShpOptions, xWolButton, iWolButtons_y);
+      107, pShpOptions, base::Point{xWolButton, iWolButtons_y});
   pTTipOptions = std::make_unique<ToolTipClass>(
       pShpBtnOptions.get(), TXT_WOL_TTIP_OPTIONS, xWolButton + xTTip,
       iWolButtons_y + yTTip, true);
   xWolButton += iWolButtons_dx;
-  pShpBtnLadder = std::make_unique<ShapeButtonClass>(108, pShpLadder,
-                                                     xWolButton, iWolButtons_y);
+  pShpBtnLadder = std::make_unique<ShapeButtonClass>(
+      108, pShpLadder, base::Point{xWolButton, iWolButtons_y});
   pTTipLadder = std::make_unique<ToolTipClass>(
       pShpBtnLadder.get(), TXT_WOL_TTIP_LADDER, xWolButton + xTTip,
       iWolButtons_y + yTTip, true);
   xWolButton += iWolButtons_dx;
-  pShpBtnHelp = std::make_unique<ShapeButtonClass>(109, pShpHelp, xWolButton,
-                                                   iWolButtons_y);
+  pShpBtnHelp = std::make_unique<ShapeButtonClass>(
+      109, pShpHelp, base::Point{xWolButton, iWolButtons_y});
   pTTipHelp = std::make_unique<ToolTipClass>(
       pShpBtnHelp.get(), TXT_WOL_TTIP_HELP, xWolButton + xTTip,
       iWolButtons_y + yTTip, true);

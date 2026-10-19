@@ -179,22 +179,25 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   *(or none) may *	actually be added to the button list.
   */
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
-  TextButtonClass button1(BUTTON_1, b1txt, kButtonFont, kButtonFlags,
-                          x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
-                          y + height - (bheight + 30), bwidth);
+  TextButtonClass button1(
+      BUTTON_1, b1txt, kButtonFont, kButtonFlags,
+      base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
+                  y + height - (bheight + 30)},
+      bwidth);
 
   /*
   **	Center button.
   */
-  TextButtonClass button2(BUTTON_2, b2txt, kButtonFont, kButtonFlags,
-                          x + width - (bwidth + 40),
-                          y + height - (bheight + 30), bwidth);
+  TextButtonClass button2(
+      BUTTON_2, b2txt, kButtonFont, kButtonFlags,
+      base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
+      bwidth);
 
   /*
   **	Right button.
   */
-  TextButtonClass button3(BUTTON_3, b3txt, kButtonFont, kButtonFlags, 0,
-                          y + height - (bheight + 30));
+  TextButtonClass button3(BUTTON_3, b3txt, kButtonFont, kButtonFlags,
+                          base::Point{0, y + height - (bheight + 30)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

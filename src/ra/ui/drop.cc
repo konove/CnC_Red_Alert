@@ -47,6 +47,7 @@
 #include "base/flags.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/keyframe.h"
@@ -60,15 +61,22 @@
 namespace ra {
 
 DropListClass::DropListClass(int id, std::span<char> text, int max_len,
-                             FontType font, TextPrintType flags, int x, int y,
-                             int w, int h, std::span<const std::byte> up,
+                             FontType font, TextPrintType flags,
+                             const base::Rect& region,
+                             std::span<const std::byte> up,
                              std::span<const std::byte> down)
-    : EditClass(id, text, max_len, font, flags, x, y, w, 18, kAlphanumeric),
+    : EditClass(id, text, max_len, font, flags,
+                base::Point{region.x(), region.y()}, region.width(), 18,
+                kAlphanumeric),
 
-      ListHeight(h),
-      DropButton(0, down, x + w, y),
-      List(0, x, y + engine::gfx::KeyframeHeight(down),
-           w + engine::gfx::KeyframeWidth(down), h, font, flags, up, down) {
+      ListHeight(region.height()),
+      DropButton(0, down, base::Point{region.right(), region.y()}),
+      List(
+          0,
+          base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),
+                     region.width() + engine::gfx::KeyframeWidth(down),
+                     region.height()},
+          font, flags, up, down) {
   set_height(FontMaxHeight(TextFontStyle(font, flags)) + 1);
   List.SetPeer(*this);
   DropButton.SetPeer(*this);

@@ -47,6 +47,7 @@
 
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -70,7 +71,7 @@ namespace ra {
  *          text  -- Pointer to the text string to display on top of the button.
  **
  *                                                                                             *
- *          x,y   -- Pixel coordinate of button's upper left corner. *
+ *          position -- Pixel coordinate of button's upper left corner. *
  *                                                                                             *
  *          w,h   -- Dimensions of the button. If these are not filled in (or
  *with -1), then   * the dimensions are adapted to fit the text assigned to the
@@ -87,9 +88,10 @@ namespace ra {
  * HISTORY:  01/15/1995 JLB : Created. *
  *=============================================================================================*/
 StaticButtonClass::StaticButtonClass(int /*unused*/, const char* text,
-                                     FontType font, TextPrintType style, int x,
-                                     int y, int w, int h)
-    : game::Gadget(base::Rect{x, y, w, h}, InputFlags::kNone),
+                                     FontType font, TextPrintType style,
+                                     base::Point position, int w, int h)
+    : game::Gadget(base::Rect{position.x(), position.y(), w, h},
+                   InputFlags::kNone),
       TextFont(font),
       PrintFlags(style) {
   /*

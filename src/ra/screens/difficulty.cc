@@ -24,6 +24,8 @@
 #include <string>
 
 #include "base/numeric.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -116,14 +118,15 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
                        prompt, kPromptWrapWidth, text_width, text_height);
 
   TextButtonClass ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
-                            kButtonX, kButtonY, kButtonWidth);
+                            base::Point{kButtonX, kButtonY}, kButtonWidth);
 
   // Every level when the rules ask for fine difficulty, otherwise the coarse
   // stops; either way the slider starts in the middle, on normal.
   const int stops =
       TheRules().IsFineDifficulty ? kDifficultyLevels : kCoarseDifficultyStops;
-  SliderClass slider(kSliderId, kSliderX, kSliderY, kSliderWidth, kSliderHeight,
-                     game::SliderStyle::kSunkenBar);
+  SliderClass slider(
+      kSliderId, base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight},
+      game::SliderStyle::kSunkenBar);
   slider.Set_Maximum(stops);
   slider.Set_Value(stops / 2);
   game::GadgetList gadgets;

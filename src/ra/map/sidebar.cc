@@ -107,6 +107,7 @@
 #include "base/flags.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/fading_table.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -1861,8 +1862,8 @@ bool SidebarClass::StripClass::Recalc() {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 SidebarClass::StripClass::SelectClass::SelectClass() noexcept
-    : game::Control(kButtonSelect, 0, 0, (kObjectWidth - 1) * 2,
-                    kObjectHeight * 2,
+    : game::Control(kButtonSelect,
+                    base::Rect{0, 0, (kObjectWidth - 1) * 2, kObjectHeight * 2},
                     InputFlags::kLeftPress | InputFlags::kRightPress |
                         InputFlags::kLeftUp) {}
 

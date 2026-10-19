@@ -33,7 +33,8 @@ class InstalledAssetsTest : public testing::Test {
 class TdListClassTest : public InstalledAssetsTest {
  protected:
   // No scroll arrow shapes: the tests never draw.
-  ListClass list_{0, 0, 0, 100, 60, FontType::k6Point, TPF_NONE, {}, {}};
+  ListClass list_{0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE, {},
+                  {}};
 };
 
 // The scroll bar is three gadgets of its own, which go where the list box goes.
@@ -178,7 +179,8 @@ TEST_F(TdListClassTest, ClearRemovesEverything) {
 class TdCheckListClassTest : public InstalledAssetsTest {};
 
 TEST_F(TdCheckListClassTest, CheckItemWritesTheGlyphIntoTheOwnedText) {
-  CheckListClass list(0, 0, 0, 100, 60, FontType::k6Point, TPF_NONE, {}, {});
+  CheckListClass list(0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE,
+                      {}, {});
   const std::string source = " trigger";
   list.Add_Item(source.c_str());
 

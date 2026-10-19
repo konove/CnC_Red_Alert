@@ -48,6 +48,7 @@
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/gfx/keyframe.h"
 #include "engine/window/keyboard.h"
@@ -63,8 +64,10 @@ namespace ra {
 
 class DropListClass : public EditClass {
  public:
+  // An edit field across the top of `region` with the drop button at its
+  // right; the list drops down below it, as high as `region`.
   DropListClass(int id, std::span<char> text, int max_len, FontType font,
-                TextPrintType flags, int x, int y, int w, int h,
+                TextPrintType flags, const base::Rect& region,
                 std::span<const std::byte> up, std::span<const std::byte> down);
   ~DropListClass() override = default;
   DropListClass(DropListClass&&) = delete;
@@ -130,8 +133,9 @@ class DropListClass : public EditClass {
 template <class T>
 class TDropListClass : public EditClass {
  public:
+  // Laid out as DropListClass is.
   TDropListClass(int id, std::span<char> text, int max_len, FontType font,
-                 TextPrintType flags, int x, int y, int w, int h,
+                 TextPrintType flags, const base::Rect& region,
                  std::span<const std::byte> up,
                  std::span<const std::byte> down);
   TDropListClass(const TDropListClass<T>&) = delete;
@@ -203,16 +207,22 @@ class TDropListClass : public EditClass {
 
 template <class T>
 TDropListClass<T>::TDropListClass(int id, std::span<char> text, int max_len,
-                                  FontType font, TextPrintType flags, int x,
-                                  int y, int w, int h,
+                                  FontType font, TextPrintType flags,
+                                  const base::Rect& region,
                                   std::span<const std::byte> up,
                                   std::span<const std::byte> down)
-    : EditClass(id, text, max_len, font, flags, x, y, w, 9, kAlphanumeric),
+    : EditClass(id, text, max_len, font, flags,
+                base::Point{region.x(), region.y()}, region.width(), 9,
+                kAlphanumeric),
 
-      ListHeight(h),
-      DropButton(0, down, x + w, y),
-      List(0, x, y + engine::gfx::KeyframeHeight(down),
-           w + engine::gfx::KeyframeWidth(down), h, font, flags, up, down) {
+      ListHeight(region.height()),
+      DropButton(0, down, base::Point{region.right(), region.y()}),
+      List(
+          0,
+          base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),
+                     region.width() + engine::gfx::KeyframeWidth(down),
+                     region.height()},
+          font, flags, up, down) {
   List.SetPeer(*this);
   DropButton.SetPeer(*this);
 }

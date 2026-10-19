@@ -83,7 +83,7 @@ constexpr int kId = 7;
 // Exposes Action(), which Gadget::Input() calls.
 class TestCheckBox : public CheckBoxClass<CheckBoxTestSkin> {
  public:
-  TestCheckBox() : CheckBoxClass<CheckBoxTestSkin>(kId, 10, 10) {}
+  TestCheckBox() : CheckBoxClass<CheckBoxTestSkin>(kId, base::Point{10, 10}) {}
   using CheckBoxClass<CheckBoxTestSkin>::Action;
 };
 
@@ -131,7 +131,7 @@ TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
 TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";
   const EditClass<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
-                                          /*flags=*/3, 0, 0);
+                                          /*flags=*/3, base::Point{0, 0});
   EXPECT_EQ(FontRecordingSkin::last_font, 7);
   EXPECT_EQ(FontRecordingSkin::last_flags, 2);
 }

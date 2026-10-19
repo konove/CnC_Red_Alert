@@ -78,7 +78,9 @@
 #include "base/fixed.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/pooled.h"
+#include "base/rect.h"
 #include "engine/file/ini_file.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -195,7 +197,7 @@ void MapEditClass::One_Time() {
   **	The map: a single large "button"
   */
   MapArea = std::make_unique<game::Control>(
-      kMapArea, 0, 8, 640 - 8, 400 - 8,
+      kMapArea, base::Rect{0, 8, 640 - 8, 400 - 8},
       game::Gadget::InputFlags::kLeftPress |
           game::Gadget::InputFlags::kLeftRelease,
       false);
@@ -204,7 +206,8 @@ void MapEditClass::One_Time() {
   **	House buttons
   */
   HouseList = std::make_unique<ListClass>(
-      kPopupHouselist, kPopupHouseX, kPopupHouseY, kPopupHouseW, kPopupHouseH,
+      kPopupHouselist,
+      base::Rect{kPopupHouseX, kPopupHouseY, kPopupHouseW, kPopupHouseH},
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType house : magic_enum::enum_values<HousesType>()) {
@@ -215,9 +218,10 @@ void MapEditClass::One_Time() {
   **	The mission list box
   */
   MissionList = std::make_unique<ListClass>(
-      kPopupMissionlist, kPopupMissionX, kPopupMissionY, kPopupMissionW,
-      kPopupMissionH, FontType::kEditor, TPF_NOSHADOW,
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      kPopupMissionlist,
+      base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
+                 kPopupMissionH},
+      FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
   for (const auto mission : MapEditMissions) {
@@ -228,8 +232,8 @@ void MapEditClass::One_Time() {
   **	The health bar
   */
   HealthGauge = std::make_unique<TriColorGaugeClass>(
-      kPopupHealthgauge, kPopupHealthX, kPopupHealthY, kPopupHealthW,
-      kPopupHealthH);
+      kPopupHealthgauge,
+      base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->Use_Thumb(true);
   HealthGauge->Set_Maximum(0x100);
   HealthGauge->Set_Red_Limit(0x3f - 1);
@@ -247,25 +251,28 @@ void MapEditClass::One_Time() {
   /*
   **	Building attribute buttons.
   */
-  Sellable = std::make_unique<TextButtonClass>(kPopupSellable, TXT_SELLABLE,
-                                               kEButtonFont, kEButtonFlags,
-                                               320 - 65, 200 - 25, 60);
+  Sellable = std::make_unique<TextButtonClass>(
+      kPopupSellable, TXT_SELLABLE, kEButtonFont, kEButtonFlags,
+      base::Point{320 - 65, 200 - 25}, 60);
   Rebuildable = std::make_unique<TextButtonClass>(
-      kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags, 320 - 65,
-      200 - 15, 60);
+      kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags,
+      base::Point{320 - 65, 200 - 15}, 60);
 
   /*
   **	The facing dial
   */
   FacingDial = std::make_unique<DirectionDial>(
-      kPopupFacingdial, kPopupFaceboxX, kPopupFaceboxY, kPopupFaceboxW,
-      kPopupFaceboxH, game::Direction(0));
+      kPopupFacingdial,
+      base::Rect{kPopupFaceboxX, kPopupFaceboxY, kPopupFaceboxW,
+                 kPopupFaceboxH},
+      game::Direction(0));
 
   /*
   **	The base percent-built slider & its label
   */
   BaseGauge = std::make_unique<GaugeClass>(
-      kPopupBasepercent, kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH);
+      kPopupBasepercent,
+      base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
   // TextLabelClass keeps the pointer in its non-const Text member, so the
   // caption needs storage that outlives this call and is not a literal.
   static char base_caption[] = "Base:";
@@ -1975,11 +1982,13 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   game::GadgetList commands;  // the button list
 
   TextButtonClass button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                         kButtonX, kButtonY, kButtonW);
+                         base::Point{kButtonX, kButtonY}, kButtonW);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                            kEButtonFlags, kCancelX, kCancelY, kCancelW);
+                            kEButtonFlags, base::Point{kCancelX, kCancelY},
+                            kCancelW);
   EditClass editbtn(kButtonEdit, wayptname, 3, FontType::kEditor, TPF_NOSHADOW,
-                    kEditX, kEditY, kEditW, -1, EditClass::kAlphanumeric);
+                    base::Point{kEditX, kEditY}, kEditW, -1,
+                    EditClass::kAlphanumeric);
 
   /*
   **	Initialize.

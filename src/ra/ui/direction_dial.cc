@@ -29,6 +29,7 @@
 #include "base/array.h"
 #include "base/flags.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -53,15 +54,14 @@ constexpr int kCompassTenths[8][2] = {{0, -10}, {7, -7}, {10, 0},  {7, 7},
 
 }  // namespace
 
-DirectionDial::DirectionDial(const int id, const int x, const int y,
-                             const int width, const int height,
+DirectionDial::DirectionDial(const int id, const base::Rect& region,
                              const game::Direction initial_direction)
-    : game::Control(id, x, y, width, height,
+    : game::Control(id, region,
                     InputFlags::kLeftPress | InputFlags::kLeftHeld |
                         InputFlags::kLeftRelease,
                     true),
-      center_x_(x + (width / 2)),
-      center_y_(y + (height / 2)),
+      center_x_(region.x() + (region.width() / 2)),
+      center_y_(region.y() + (region.height() / 2)),
       direction_(initial_direction),
       facing_(game::NearestFacing(direction_)) {
   // The decorations sit at 8/10 of the radius and the hand reaches 6/10 of
@@ -71,11 +71,11 @@ DirectionDial::DirectionDial(const int id, const int x, const int y,
   for (int facing = 0; facing < std::ssize(kCompassTenths); ++facing) {
     const auto& offset = base::At(kCompassTenths, facing);
     auto& point = base::At(decoration_points_, facing);
-    point[0] = center_x_ + (width * offset[0] * 8 / 2 / 100);
-    point[1] = center_y_ + (height * offset[1] * 8 / 2 / 100);
+    point[0] = center_x_ + (region.width() * offset[0] * 8 / 2 / 100);
+    point[1] = center_y_ + (region.height() * offset[1] * 8 / 2 / 100);
     auto& tip = base::At(hand_tips_, facing);
-    tip[0] = center_x_ + (width * offset[0] * 6 / 2 / 100);
-    tip[1] = center_y_ + (height * offset[1] * 6 / 2 / 100);
+    tip[0] = center_x_ + (region.width() * offset[0] * 6 / 2 / 100);
+    tip[1] = center_y_ + (region.height() * offset[1] * 6 / 2 / 100);
   }
 }
 

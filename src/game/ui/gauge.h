@@ -58,12 +58,12 @@ namespace game {
 template <WidgetSkin Skin>
 class GaugeClass : public Control {
  public:
-  GaugeClass(int id, int x, int y, int w, int h)
-      : Control(id, x, y, w, h,
+  GaugeClass(int id, const base::Rect& region)
+      : Control(id, region,
                 InputFlags::kLeftHeld | InputFlags::kLeftPress |
                     InputFlags::kLeftRelease,
                 true),
-        IsHorizontal(w > h) {
+        IsHorizontal(region.width() > region.height()) {
     // Set the range directly. Set_Maximum and Set_Value are virtual --
     // SliderClass overrides both to recalculate the thumb -- so a constructor
     // cannot reach the override, and they would compare against
@@ -271,8 +271,7 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
   using Base = GaugeClass<Skin>;
 
  public:
-  TriColorGaugeClass(int id, int x, int y, int w, int h)
-      : Base(id, x, y, w, h) {}
+  TriColorGaugeClass(int id, const base::Rect& region) : Base(id, region) {}
 
   virtual bool Set_Red_Limit(int value) {
     if (value >= 0 && value < this->MaxValue) {

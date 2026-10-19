@@ -18,6 +18,7 @@
 
 #include "ra/screens/special_options.h"
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -71,16 +72,18 @@ void RunSpecialOptionsDialog() {
   SpecialFlags edited_flags = TheSpecialFlags();
 
   TextButtonClass ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
-                            kOkButtonX, kButtonY);
+                            base::Point{kOkButtonX, kButtonY});
   TextButtonClass cancel_button(kCancelButtonId, TXT_CANCEL, kButtonFont,
-                                kButtonFlags, kCancelButtonX, kButtonY);
+                                kButtonFlags,
+                                base::Point{kCancelButtonX, kButtonY});
   game::GadgetList gadgets;
   gadgets.Add(ok_button);
   gadgets.AddAfter(cancel_button, ok_button);
 
   // Speed build is the one flag the dialog offers. The box toggles itself
   // when clicked, so the flag is only read back from it on OK.
-  CheckBoxClass speed_build_box(kSpeedBuildBoxId, kCheckBoxX, kCheckBoxY);
+  CheckBoxClass speed_build_box(kSpeedBuildBoxId,
+                                base::Point{kCheckBoxX, kCheckBoxY});
   gadgets.AddAfter(speed_build_box, ok_button);
   if (edited_flags.speed_build) {
     speed_build_box.Turn_On();

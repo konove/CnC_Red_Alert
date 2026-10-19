@@ -51,6 +51,7 @@
 #include "base/array.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/game_file.h"
@@ -282,10 +283,10 @@ struct EObjectClass {
 // number, side and description) kept alongside the line's text.
 class EListClass : public ListClass {
  public:
-  EListClass(int id, int x, int y, int w, int h, FontType font,
+  EListClass(int id, const base::Rect& region, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
              std::span<const std::byte> down)
-      : ListClass(id, x, y, w, h, font, flags, up, down) {}
+      : ListClass(id, region, font, flags, up, down) {}
   // Appends a copy of `obj`, returning its index.
   int Add_Object(const EObjectClass& obj) {
     Objects.push_back(obj);
@@ -373,14 +374,16 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 {
   game::GadgetList buttons;
 
-  TextButtonClass ok(200, TXT_OK, kButtonFont, kButtonFlags, kOptionX + 40,
-                     kOptionY + kOptionHeight - 50);
-  TextButtonClass cancel(201, TXT_CANCEL, kButtonFont, kButtonFlags,
-                         kOptionX + kOptionWidth - 85,
-                         kOptionY + kOptionHeight - 50);
+  TextButtonClass ok(200, TXT_OK, kButtonFont, kButtonFlags,
+                     base::Point{kOptionX + 40, kOptionY + kOptionHeight - 50});
+  TextButtonClass cancel(
+      201, TXT_CANCEL, kButtonFont, kButtonFlags,
+      base::Point{kOptionX + kOptionWidth - 85, kOptionY + kOptionHeight - 50});
 
-  EListClass list(202, kOptionX + 35, kOptionY + 30, kOptionWidth - 70,
-                  kOptionHeight - 85, kButtonFont, kButtonFlags,
+  EListClass list(202,
+                  base::Rect{kOptionX + 35, kOptionY + 30, kOptionWidth - 70,
+                             kOptionHeight - 85},
+                  kButtonFont, kButtonFlags,
                   MixArchive::RetrieveData("BTN-UP.SHP"),
                   MixArchive::RetrieveData("BTN-DN.SHP"));
   buttons.Add(ok);

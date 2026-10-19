@@ -25,6 +25,7 @@
 #include <string>
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/toggle.h"
 #include "ra/core/defines.h"
@@ -37,10 +38,10 @@ namespace ra {
 //***********************************************************************************************
 class BigCheckBoxClass : public game::ToggleClass {
  public:
-  BigCheckBoxClass(int id, int x, int y, int w, int h, const char* szCaptionIn,
+  BigCheckBoxClass(int id, const base::Rect& region, const char* szCaptionIn,
                    FontType font, TextPrintType text_flags,
                    bool bInitiallyChecked = false)
-      : game::ToggleClass(id, x, y, w, h),
+      : game::ToggleClass(id, region),
         TextFont(font),
         TextFlags(text_flags),
         szCaption(szCaptionIn) {

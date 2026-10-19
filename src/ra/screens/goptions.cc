@@ -199,7 +199,7 @@ void GameOptionsClass::Process() {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButtonClass>(
                         kButtonDraw, TXT_WOL_RETRACT_DRAW, kButtonFont,
-                        kButtonFlags, 0, y))
+                        kButtonFlags, base::Point{0, y}))
                     .get();
           } else {
             continue;  //	Game will end now anyway.
@@ -209,13 +209,13 @@ void GameOptionsClass::Process() {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButtonClass>(
                         kButtonDraw, TXT_WOL_PROPOSE_DRAW, kButtonFont,
-                        kButtonFlags, 0, y))
+                        kButtonFlags, base::Point{0, y}))
                     .get();
           } else {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButtonClass>(
                         kButtonDraw, TXT_WOL_ACCEPT_DRAW, kButtonFont,
-                        kButtonFlags, 0, y))
+                        kButtonFlags, base::Point{0, y}))
                     .get();
           }
         }
@@ -226,7 +226,7 @@ void GameOptionsClass::Process() {
       g = owned_buttons
               .emplace_back(std::make_unique<TextButtonClass>(
                   static_cast<unsigned>(base::At(_constants, index).ID), text,
-                  kButtonFont, kButtonFlags, 0, y))
+                  kButtonFont, kButtonFlags, base::Point{0, y}))
               .get();
     }
 
@@ -280,8 +280,9 @@ void GameOptionsClass::Process() {
   *region *	to be equivalent to clicking on the return to game button.
   */
   const auto outside_click = std::make_unique<game::Control>(
-      kButtonResume, 0, 0, TheScreen().visible_view().width(),
-      TheScreen().visible_view().height(),
+      kButtonResume,
+      base::Rect{0, 0, TheScreen().visible_view().width(),
+                 TheScreen().visible_view().height()},
       game::Gadget::InputFlags::kLeftPress |
           game::Gadget::InputFlags::kRightPress);
   buttons.Add(*outside_click);

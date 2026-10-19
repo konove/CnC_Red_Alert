@@ -5,6 +5,7 @@
 
 #include <span>
 
+#include "base/rect.h"
 #include "ra/ui/edit.h"
 #include "ra/wol/woledit.h"
 
@@ -26,9 +27,8 @@ namespace ra {
 class PassEditClass : public WOLEditClass {
  public:
   PassEditClass(int id, std::span<char> text, int max_len, FontType font,
-                TextPrintType flags, int x, int y, int w, int h,
-                EditStyle style)
-      : WOLEditClass(id, text, max_len, font, flags, x, y, w, h, style) {}
+                TextPrintType flags, const base::Rect& region, EditStyle style)
+      : WOLEditClass(id, text, max_len, font, flags, region, style) {}
 
   // True while the buffer holds a saved password rather than a typed one.
   // Cleared by the first SetFocus(), which also empties the buffer.

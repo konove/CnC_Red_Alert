@@ -29,6 +29,7 @@
 #include <span>
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "ra/ui/edit.h"
 
 namespace ra {
@@ -40,8 +41,10 @@ namespace ra {
 class WOLEditClass : public EditClass {
  public:
   WOLEditClass(int id, std::span<char> text, int max_len, FontType font,
-               TextPrintType flags, int x, int y, int w, int h, EditStyle style)
-      : EditClass(id, text, max_len, font, flags, x, y, w, h, style) {}
+               TextPrintType flags, const base::Rect& region, EditStyle style)
+      : EditClass(id, text, max_len, font, flags,
+                  base::Point{region.x(), region.y()}, region.width(),
+                  region.height(), style) {}
 
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,

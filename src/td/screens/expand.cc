@@ -50,6 +50,7 @@
 #include "base/array.h"
 #include "base/flags.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/game_file.h"
@@ -113,10 +114,10 @@ bool Expansion_Present() { return GameFileExists("EXPAND.DAT"); }
 // alongside its text.
 class EListClass : public ListClass {
  public:
-  EListClass(int id, int x, int y, int w, int h, FontType font,
+  EListClass(int id, const base::Rect& region, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
              std::span<const std::byte> down)
-      : ListClass(id, x, y, w, h, font, flags, up, down) {}
+      : ListClass(id, region, font, flags, up, down) {}
   // Appends a line for `scenario`, returning its index.
   int Add_Scenario(int scenario, const std::string& text) {
     Scenarios.push_back(scenario);
@@ -189,15 +190,17 @@ bool Expansion_Dialog() {
   }
 
   TextButtonClass ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                     option_x + (25 * factor),
-                     option_y + option_height - (15 * factor));
+                     base::Point{option_x + (25 * factor),
+                                 option_y + option_height - (15 * factor)});
   TextButtonClass cancel(201, TXT_CANCEL, FontType::k6PointGradient,
-                         TPF_NOSHADOW, option_x + option_width - (50 * factor),
-                         option_y + option_height - (15 * factor));
-  EListClass list(202, option_x + (10 * factor), option_y + (20 * factor),
-                  option_width - (20 * factor), option_height - (40 * factor),
-                  FontType::k6PointGradient, TPF_NOSHADOW, up_button,
-                  down_button);
+                         TPF_NOSHADOW,
+                         base::Point{option_x + option_width - (50 * factor),
+                                     option_y + option_height - (15 * factor)});
+  EListClass list(
+      202,
+      base::Rect{option_x + (10 * factor), option_y + (20 * factor),
+                 option_width - (20 * factor), option_height - (40 * factor)},
+      FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
   buttons.Add(ok);
   buttons.AddAfter(cancel, ok);
@@ -323,15 +326,17 @@ bool Bonus_Dialog() {
   }
 
   TextButtonClass ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                     option_x + (25 * factor),
-                     option_y + option_height - (15 * factor));
+                     base::Point{option_x + (25 * factor),
+                                 option_y + option_height - (15 * factor)});
   TextButtonClass cancel(201, TXT_CANCEL, FontType::k6PointGradient,
-                         TPF_NOSHADOW, option_x + option_width - (50 * factor),
-                         option_y + option_height - (15 * factor));
-  EListClass list(202, option_x + (10 * factor), option_y + (20 * factor),
-                  option_width - (20 * factor), option_height - (40 * factor),
-                  FontType::k6PointGradient, TPF_NOSHADOW, up_button,
-                  down_button);
+                         TPF_NOSHADOW,
+                         base::Point{option_x + option_width - (50 * factor),
+                                     option_y + option_height - (15 * factor)});
+  EListClass list(
+      202,
+      base::Rect{option_x + (10 * factor), option_y + (20 * factor),
+                 option_width - (20 * factor), option_height - (40 * factor)},
+      FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
   buttons.Add(ok);
   buttons.AddAfter(cancel, ok);

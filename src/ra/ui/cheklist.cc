@@ -69,11 +69,11 @@
 
 namespace ra {
 
-CheckListClass::CheckListClass(int id, int x, int y, int w, int h,
-                               FontType font, TextPrintType flags,
+CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
+                               TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListClass(id, x, y, w, h, font, flags, up, down) {}
+    : ListClass(id, region, font, flags, up, down) {}
 
 int CheckListClass::Add_Item(const char* text) {
   const int index = ListClass::Add_Item(text);

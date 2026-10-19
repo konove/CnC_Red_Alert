@@ -36,9 +36,14 @@ class DropListClassTest : public testing::Test {
   base::Installed<Palettes>::Scope palettes_scope_{palettes_};
   char text_[16] = {};
   // No arrow shapes: the tests never draw.
-  DropListClass drop_{
-      1,  text_, sizeof(text_), FontType::k6Point, TPF_NONE, 0, 0, 100, 40,
-      {}, {}};
+  DropListClass drop_{1,
+                      text_,
+                      sizeof(text_),
+                      FontType::k6Point,
+                      TPF_NONE,
+                      base::Rect{0, 0, 100, 40},
+                      {},
+                      {}};
   game::Gadget button_{base::Rect{0, 0, 10, 10},
                        game::Gadget::InputFlags::kNone};
 };
@@ -87,9 +92,14 @@ TEST_F(DropListClassTest, ExpandingOutsideAGadgetListDoesNothing) {
 
 TEST_F(DropListClassTest, ExpandingATypedListOutsideAGadgetListDoesNothing) {
   char text[16] = {};
-  TDropListClass<Item*> typed{
-      2,  text, sizeof(text), FontType::k6Point, TPF_NONE, 0, 0, 100, 40,
-      {}, {}};
+  TDropListClass<Item*> typed{2,
+                              text,
+                              sizeof(text),
+                              FontType::k6Point,
+                              TPF_NONE,
+                              base::Rect{0, 0, 100, 40},
+                              {},
+                              {}};
   typed.Expand();
   EXPECT_FALSE(typed.IsDropped);
   EXPECT_EQ(typed.List.list(), nullptr);
@@ -134,9 +144,14 @@ TEST_F(DropListClassTest, LeavingAGadgetListDropsTheKeyboardFocus) {
 
 TEST_F(DropListClassTest, LeavingAGadgetListDropsATypedListsKeyboardFocus) {
   char text[16] = {};
-  TDropListClass<Item*> typed{
-      2,  text, sizeof(text), FontType::k6Point, TPF_NONE, 0, 0, 100, 40,
-      {}, {}};
+  TDropListClass<Item*> typed{2,
+                              text,
+                              sizeof(text),
+                              FontType::k6Point,
+                              TPF_NONE,
+                              base::Rect{0, 0, 100, 40},
+                              {},
+                              {}};
   game::GadgetList gadgets;
   gadgets.Add(typed);
   typed.SetFocus();
@@ -170,9 +185,14 @@ TEST_F(DropListClassTest, EnablingOrDisablingWithoutTheFocusKeepsTheListOpen) {
 
 TEST_F(DropListClassTest, ATypedListStaysOpenUnlessItLosesTheFocus) {
   char text[16] = {};
-  TDropListClass<Item*> typed{
-      2,  text, sizeof(text), FontType::k6Point, TPF_NONE, 0, 0, 100, 40,
-      {}, {}};
+  TDropListClass<Item*> typed{2,
+                              text,
+                              sizeof(text),
+                              FontType::k6Point,
+                              TPF_NONE,
+                              base::Rect{0, 0, 100, 40},
+                              {},
+                              {}};
   game::GadgetList gadgets;
   gadgets.Add(typed);
   typed.Expand();

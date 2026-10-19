@@ -193,17 +193,20 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   TextButtonClass button1(
       BUTTON_1, b1txt, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
-      y + height - (bheight + (5 * factor)), bwidth);
+      base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
+                  y + height - (bheight + (5 * factor))},
+      bwidth);
 
   TextButtonClass button2(BUTTON_2, b2txt, FontType::k6PointGradient,
                           TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          x + width - (bwidth + (10 * factor)),
-                          y + height - (bheight + (5 * factor)), bwidth);
+                          base::Point{x + width - (bwidth + (10 * factor)),
+                                      y + height - (bheight + (5 * factor))},
+                          bwidth);
 
-  TextButtonClass button3(BUTTON_3, b3txt, FontType::k6PointGradient,
-                          TPF_USE_GRAD_PAL | TPF_NOSHADOW, 0,
-                          y + height - (bheight + (5 * factor)));
+  TextButtonClass button3(
+      BUTTON_3, b3txt, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

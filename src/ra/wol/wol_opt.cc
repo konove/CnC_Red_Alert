@@ -19,6 +19,8 @@
 //	Wol_Opt.cpp - WW online options dialog.
 //	ajw 09/1/98
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/sleep.h"
 #include "engine/window/hardware_cursor.h"
@@ -99,27 +101,32 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButtonClass OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags, d_ok_x,
-                        d_ok_y, d_ok_w);
+  TextButtonClass OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{d_ok_x, d_ok_y}, d_ok_w);
 
-  BigCheckBoxClass FindCheck(kCheckFind, d_list_x, d_list_y, d_list_w, d_list_h,
+  BigCheckBoxClass FindCheck(kCheckFind,
+                             base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},
                              TXT_WOL_OPTFIND, FontType::k6PointGradient,
                              TPF_NOSHADOW, pWO->bFindEnabled);
-  BigCheckBoxClass PageCheck(kCheckPage, d_list_x, d_list_y + d_list_h + 2,
-                             d_list_w, d_list_h, TXT_WOL_OPTPAGE,
-                             FontType::k6PointGradient, TPF_NOSHADOW,
-                             pWO->bPageEnabled);
+  BigCheckBoxClass PageCheck(
+      kCheckPage,
+      base::Rect{d_list_x, d_list_y + d_list_h + 2, d_list_w, d_list_h},
+      TXT_WOL_OPTPAGE, FontType::k6PointGradient, TPF_NOSHADOW,
+      pWO->bPageEnabled);
   BigCheckBoxClass LanguageCheck(
-      kCheckLanguage, d_list_x, d_list_y + (2 * (d_list_h + 2)), d_list_w,
-      d_list_h, TXT_WOL_OPTLANGUAGE, FontType::k6PointGradient, TPF_NOSHADOW,
+      kCheckLanguage,
+      base::Rect{d_list_x, d_list_y + (2 * (d_list_h + 2)), d_list_w, d_list_h},
+      TXT_WOL_OPTLANGUAGE, FontType::k6PointGradient, TPF_NOSHADOW,
       pWO->bLangFilter);
   BigCheckBoxClass GamescopeCheck(
-      kCheckAllgames, d_list_x, d_list_y + (3 * (d_list_h + 2)), d_list_w,
-      d_list_h, TXT_WOL_OPTGAMESCOPE, FontType::k6PointGradient, TPF_NOSHADOW,
+      kCheckAllgames,
+      base::Rect{d_list_x, d_list_y + (3 * (d_list_h + 2)), d_list_w, d_list_h},
+      TXT_WOL_OPTGAMESCOPE, FontType::k6PointGradient, TPF_NOSHADOW,
       !pWO->bAllGamesShown);
   BigCheckBoxClass RankAMCheck(
-      kCheckRankam, d_list_x, d_list_y + (4 * (d_list_h + 2)), d_list_w,
-      d_list_h, TXT_WOL_OPTRANKAM, FontType::k6PointGradient, TPF_NOSHADOW,
+      kCheckRankam,
+      base::Rect{d_list_x, d_list_y + (4 * (d_list_h + 2)), d_list_w, d_list_h},
+      TXT_WOL_OPTRANKAM, FontType::k6PointGradient, TPF_NOSHADOW,
       !pWO->bShowRankRA);
 
   /*

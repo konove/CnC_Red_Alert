@@ -32,6 +32,7 @@
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -78,14 +79,17 @@ class EditClass : public Control {
       .uppercase = false,
   };
 
-  // Constructs an edit gadget. |text| is a caller-owned buffer that will be
-  // modified in place. |max_len| is the buffer size including the null
-  // terminator. |w| and |h| default to -1, meaning auto-sized from the text.
-  // Throws std::invalid_argument if the buffer is empty.
+  // Constructs an edit gadget with its top left corner at |position|. |text|
+  // is a caller-owned buffer that will be modified in place. |max_len| is the
+  // buffer size including the null terminator. |w| and |h| default to -1,
+  // meaning auto-sized from the text. Throws std::invalid_argument if the
+  // buffer is empty.
   EditClass(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
-            int max_len, Skin::Font font, Skin::PrintFlags flags, int x, int y,
-            int w = -1, int h = -1, EditStyle style = kAlphanumeric)
-      : Control(id, x, y, w, h, InputFlags::kLeftPress),
+            int max_len, Skin::Font font, Skin::PrintFlags flags,
+            base::Point position, int w = -1, int h = -1,
+            EditStyle style = kAlphanumeric)
+      : Control(id, base::Rect{position.x(), position.y(), w, h},
+                InputFlags::kLeftPress),
         TextFont(font),
         TextFlags(Skin::Edit_Flags(flags)),
         EditFlags(style),

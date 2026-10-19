@@ -196,7 +196,7 @@ void GameOptionsClass::Process() {
         text_buttons
             .emplace_back(std::make_unique<TextButtonClass>(
                 static_cast<unsigned>(base::At(_constants, index).ID), text,
-                FontType::k6PointGradient, TPF_NOSHADOW, 0, y))
+                FontType::k6PointGradient, TPF_NOSHADOW, base::Point{0, y}))
             .get();
 
     maxwidth = std::max(g->width(), maxwidth);
@@ -245,8 +245,9 @@ void GameOptionsClass::Process() {
   *region *	to be equivalent to clicking on the return to game button.
   */
   buttons.Add(*gadgets.emplace_back(std::make_unique<game::Control>(
-      kButtonResume, 0, 0, TheScreen().visible_view().width(),
-      TheScreen().visible_view().height(),
+      kButtonResume,
+      base::Rect{0, 0, TheScreen().visible_view().width(),
+                 TheScreen().visible_view().height()},
       game::Gadget::InputFlags::kLeftPress |
           game::Gadget::InputFlags::kRightPress)));
 

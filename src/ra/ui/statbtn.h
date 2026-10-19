@@ -44,6 +44,7 @@
 #include <string>
 #include <vector>
 
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/gadget.h"
 #include "ra/core/defines.h"
@@ -53,8 +54,11 @@ namespace ra {
 class StaticButtonClass final : public game::Gadget {
  public:
   StaticButtonClass();
+  // A button with its top left corner at `position`, `w` by `h` pixels; -1 for
+  // either fits it to the text.
   StaticButtonClass(int id, const char* text, FontType font,
-                    TextPrintType style, int x, int y, int w = -1, int h = -1);
+                    TextPrintType style, base::Point position, int w = -1,
+                    int h = -1);
   void Set_Text(const char* text);
 
  protected:

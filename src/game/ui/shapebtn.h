@@ -43,6 +43,8 @@
 #include <cstddef>
 #include <span>
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/keyframe.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/toggle.h"
@@ -58,12 +60,15 @@ namespace game {
 template <WidgetSkin Skin>
 class ShapeButtonClass final : public ToggleClass {
  public:
-  ShapeButtonClass() noexcept : ToggleClass(0, 0, 0, 0, 0) {}
+  ShapeButtonClass() noexcept : ToggleClass(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), Set_Shape()).
-  explicit ShapeButtonClass(int id) noexcept : ToggleClass(id, 0, 0, 0, 0) {}
-  ShapeButtonClass(int id, std::span<const std::byte> shapes, int x, int y)
-      : ToggleClass(id, x, y, 0, 0) {
+  explicit ShapeButtonClass(int id) noexcept : ToggleClass(id, base::Rect{}) {}
+  // A button with its top left corner at `position`, as big as the frames of
+  // `shapes`.
+  ShapeButtonClass(int id, std::span<const std::byte> shapes,
+                   base::Point position)
+      : ToggleClass(id, base::Rect{position.x(), position.y(), 0, 0}) {
     Set_Shape(shapes);
   }
 

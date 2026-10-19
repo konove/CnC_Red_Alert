@@ -34,8 +34,8 @@ class TListClassTest : public testing::Test {
   base::Installed<Assets>::Scope assets_scope_{assets_};
   Palettes palettes_;
   base::Installed<Palettes>::Scope palettes_scope_{palettes_};
-  TListClass<Item*> list_{1,        0,  0, 100, 40, FontType::k6Point,
-                          TPF_NONE, {}, {}};
+  TListClass<Item*> list_{
+      1, base::Rect{0, 0, 100, 40}, FontType::k6Point, TPF_NONE, {}, {}};
   Item a_{1};
   Item b_{2};
   Item c_{3};

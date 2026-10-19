@@ -42,6 +42,7 @@
 
 #include "base/array.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
@@ -183,23 +184,27 @@ void GameControlsClass::Process() {
   **	Buttons
   */
 
-  SliderClass gspeed_btn(kButtonSpeed, d_speed_x, d_speed_y, d_speed_w,
-                         d_speed_h, game::SliderStyle::kSunkenBar);
-  SliderClass scrate_btn(kButtonScrollrate, d_scroll_x, d_scroll_y, d_scroll_w,
-                         d_scroll_h, game::SliderStyle::kSunkenBar);
+  SliderClass gspeed_btn(kButtonSpeed,
+                         base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h},
+                         game::SliderStyle::kSunkenBar);
+  SliderClass scrate_btn(
+      kButtonScrollrate,
+      base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h},
+      game::SliderStyle::kSunkenBar);
   TextButtonClass visual_btn(kButtonVisual, TXT_VISUAL_CONTROLS, kButtonFont,
-                             kButtonFlags, d_visual_x, d_visual_y, d_visual_w,
-                             d_visual_h);
+                             kButtonFlags, base::Point{d_visual_x, d_visual_y},
+                             d_visual_w, d_visual_h);
   TextButtonClass sound_btn(kButtonSound, TXT_SOUND_CONTROLS, kButtonFont,
-                            kButtonFlags, d_sound_x, d_sound_y, d_sound_w,
-                            d_sound_h);
+                            kButtonFlags, base::Point{d_sound_x, d_sound_y},
+                            d_sound_w, d_sound_h);
   TextButtonClass okbtn(kButtonOk, TXT_OPTIONS_MENU, kButtonFont, kButtonFlags,
-                        d_ok_x, d_ok_y);
+                        base::Point{d_ok_x, d_ok_y});
   okbtn.SetPosition(base::Point{
       (TheScreen().visible_view().width() - okbtn.width()) / 2, okbtn.y()});
 
   TextButtonClass wol_btn(kButtonWolapi, TXT_WOL_OPTTITLE, kButtonFont,
-                          kButtonFlags, d_wol_x, d_wol_y, d_wol_w, d_wol_h);
+                          kButtonFlags, base::Point{d_wol_x, d_wol_y}, d_wol_w,
+                          d_wol_h);
 
   /*
   **	Various Inits.

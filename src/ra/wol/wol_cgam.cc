@@ -22,6 +22,8 @@
 #include <cstring>
 #include <string_view>
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/format.h"
 #include "base/strings/safe_string.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -132,17 +134,18 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButtonClass OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags, d_ok_x,
-                        d_ok_y, d_ok_w);
+  TextButtonClass OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{d_ok_x, d_ok_y}, d_ok_w);
   TextButtonClass CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w);
 
-  StaticButtonClass PlayerCountStatic(0, "               ", kTextFont,
-                                      kTextFlags, d_gaugeplayers_x,
-                                      d_gaugeplayers_y - 16);
-  GaugeClass PlayerCountGauge(kGaugePlayercount, d_gaugeplayers_x,
-                              d_gaugeplayers_y, d_gaugeplayers_w,
-                              d_gaugeplayers_h);
+  StaticButtonClass PlayerCountStatic(
+      0, "               ", kTextFont, kTextFlags,
+      base::Point{d_gaugeplayers_x, d_gaugeplayers_y - 16});
+  GaugeClass PlayerCountGauge(kGaugePlayercount,
+                              base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
+                                         d_gaugeplayers_w, d_gaugeplayers_h});
 
   if (pWO->bEgg8Player) {
     PlayerCountGauge.Set_Maximum(6);
@@ -151,28 +154,31 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   }
   PlayerCountGauge.Set_Value(cgiReturn.iPlayerMax - 2);
 
-  BigCheckBoxClass TournamentCheck(
-      kCheckTournament, d_checktourn_x, d_checktourn_y, d_checktourn_w,
-      d_checktourn_h, TXT_WOL_CG_TOURNAMENT, FontType::k6PointGradient,
-      TPF_NOSHADOW, cgiReturn.bTournament);
+  BigCheckBoxClass TournamentCheck(kCheckTournament,
+                                   base::Rect{d_checktourn_x, d_checktourn_y,
+                                              d_checktourn_w, d_checktourn_h},
+                                   TXT_WOL_CG_TOURNAMENT,
+                                   FontType::k6PointGradient, TPF_NOSHADOW,
+                                   cgiReturn.bTournament);
 
-  BigCheckBoxClass PrivacyCheck(kCheckPrivacy, d_checkpriv_x, d_checkpriv_y,
-                                d_checkpriv_w, d_checkpriv_h,
-                                TXT_WOL_CG_PRIVACY, FontType::k6PointGradient,
-                                TPF_NOSHADOW, cgiReturn.bPrivate);
+  BigCheckBoxClass PrivacyCheck(
+      kCheckPrivacy,
+      base::Rect{d_checkpriv_x, d_checkpriv_y, d_checkpriv_w, d_checkpriv_h},
+      TXT_WOL_CG_PRIVACY, FontType::k6PointGradient, TPF_NOSHADOW,
+      cgiReturn.bPrivate);
 
-  BigCheckBoxClass RA_Check(kCheckRa, d_checkra_x, d_checkra_y, d_checkra_w,
-                            d_checkra_h, TXT_WOL_CG_RAGAME,
-                            FontType::k6PointGradient, TPF_NOSHADOW,
-                            cgiReturn.GameKind == CREATEGAMEINFO::RAGAME);
-  BigCheckBoxClass CS_Check(kCheckCs, d_checkcs_x, d_checkcs_y, d_checkcs_w,
-                            d_checkcs_h, TXT_WOL_CG_CSGAME,
-                            FontType::k6PointGradient, TPF_NOSHADOW,
-                            cgiReturn.GameKind == CREATEGAMEINFO::CSGAME);
-  BigCheckBoxClass AM_Check(kCheckAm, d_checkam_x, d_checkam_y, d_checkam_w,
-                            d_checkam_h, TXT_WOL_CG_AMGAME,
-                            FontType::k6PointGradient, TPF_NOSHADOW,
-                            cgiReturn.GameKind == CREATEGAMEINFO::AMGAME);
+  BigCheckBoxClass RA_Check(
+      kCheckRa, base::Rect{d_checkra_x, d_checkra_y, d_checkra_w, d_checkra_h},
+      TXT_WOL_CG_RAGAME, FontType::k6PointGradient, TPF_NOSHADOW,
+      cgiReturn.GameKind == CREATEGAMEINFO::RAGAME);
+  BigCheckBoxClass CS_Check(
+      kCheckCs, base::Rect{d_checkcs_x, d_checkcs_y, d_checkcs_w, d_checkcs_h},
+      TXT_WOL_CG_CSGAME, FontType::k6PointGradient, TPF_NOSHADOW,
+      cgiReturn.GameKind == CREATEGAMEINFO::CSGAME);
+  BigCheckBoxClass AM_Check(
+      kCheckAm, base::Rect{d_checkam_x, d_checkam_y, d_checkam_w, d_checkam_h},
+      TXT_WOL_CG_AMGAME, FontType::k6PointGradient, TPF_NOSHADOW,
+      cgiReturn.GameKind == CREATEGAMEINFO::AMGAME);
 
   if (!Is_Counterstrike_Installed()) {
     CS_Check.Disable();

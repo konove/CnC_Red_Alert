@@ -48,8 +48,7 @@
  *                                                                         *
  * INPUT:                                                                  *
  *      id               button ID                                         *
- *      x,y            upper-left corner, in pixels                        *
- *      w,h            width, height, in pixels                            *
+ *      region         the list's region, in pixels                        *
  *      list            ptr to array of char strings to list               *
  *    flags          flags for mouse, style of listbox                     *
  *      up,down         pointers to shapes for up/down buttons             *
@@ -81,11 +80,11 @@
 
 namespace td {
 
-ColorListClass::ColorListClass(int id, int x, int y, int w, int h,
-                               FontType font, TextPrintType flags,
+ColorListClass::ColorListClass(int id, const base::Rect& region, FontType font,
+                               TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListClass(id, x, y, w, h, font, flags, up, down) {}
+    : ListClass(id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * ColorListClass::~ColorListClass -- Class destructor                     *

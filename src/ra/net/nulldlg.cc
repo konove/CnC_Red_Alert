@@ -351,8 +351,10 @@ int Test_Null_Modem() {
 
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-      x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) / 2),
-      y + height - (FontLineHeight(font) + 4) - 20);
+      base::Point{
+          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+               2),
+          y + height - (FontLineHeight(font) + 4) - 20});
 
   process = true;
 
@@ -661,8 +663,10 @@ static int Reconnect_Null_Modem() {
 
   TextButtonClass cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-      x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) / 2),
-      y + height - (FontLineHeight(font) + 4) - 20);
+      base::Point{
+          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+               2),
+          y + height - (FontLineHeight(font) + 4) - 20});
 
   process = true;
 
@@ -981,19 +985,20 @@ GameType Select_Serial_Dialog() {
   */
 
   TextButtonClass dialbtn(kButtonDial, TXT_DIAL_MODEM, kButtonFont,
-                          kButtonFlags, d_dial_x, d_dial_y, d_dial_w, d_dial_h);
+                          kButtonFlags, base::Point{d_dial_x, d_dial_y},
+                          d_dial_w, d_dial_h);
   TextButtonClass answerbtn(kButtonAnswer, TXT_ANSWER_MODEM, kButtonFont,
-                            kButtonFlags, d_answer_x, d_answer_y, d_answer_w,
-                            d_answer_h);
-  TextButtonClass nullmodembtn(kButtonNullmodem, TXT_NULL_MODEM, kButtonFont,
-                               kButtonFlags, d_nullmodem_x, d_nullmodem_y,
-                               d_nullmodem_w, d_nullmodem_h);
-  TextButtonClass settingsbtn(kButtonSettings, TXT_SETTINGS, kButtonFont,
-                              kButtonFlags, d_settings_x, d_settings_y,
-                              d_settings_w, d_settings_h);
+                            kButtonFlags, base::Point{d_answer_x, d_answer_y},
+                            d_answer_w, d_answer_h);
+  TextButtonClass nullmodembtn(
+      kButtonNullmodem, TXT_NULL_MODEM, kButtonFont, kButtonFlags,
+      base::Point{d_nullmodem_x, d_nullmodem_y}, d_nullmodem_w, d_nullmodem_h);
+  TextButtonClass settingsbtn(
+      kButtonSettings, TXT_SETTINGS, kButtonFont, kButtonFlags,
+      base::Point{d_settings_x, d_settings_y}, d_settings_w, d_settings_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -1407,28 +1412,30 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   */
   TextButtonClass compressionbutton(
       kButtonCompression, compress_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, d_compression_x,
-      d_compression_y, d_compression_w, d_compression_h);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_compression_x, d_compression_y}, d_compression_w,
+      d_compression_h);
 
   TextButtonClass errorcorrectionbutton(
       kButtonErrorCorrection, correction_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, d_errorcorrection_x,
-      d_errorcorrection_y, d_errorcorrection_w, d_errorcorrection_h);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_errorcorrection_x, d_errorcorrection_y},
+      d_errorcorrection_w, d_errorcorrection_h);
 
   TextButtonClass hardwareflowcontrolbutton(
       kButtonHardwareFlowControl, flowcontrol_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, d_hardwareflowcontrol_x,
-      d_hardwareflowcontrol_y, d_hardwareflowcontrol_w,
-      d_hardwareflowcontrol_h);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_hardwareflowcontrol_x, d_hardwareflowcontrol_y},
+      d_hardwareflowcontrol_w, d_hardwareflowcontrol_h);
 
   TextButtonClass defaultbutton(
       kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, d_default_x, d_default_y,
-      d_default_w, d_default_h);
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
 
   TextButtonClass okbutton(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, d_ok_x,
-                           d_ok_y, d_ok_w, d_ok_h);
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
   /*
   ** Misc. variables.
@@ -1777,54 +1784,62 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   */
 
   EditClass port_edt(kButtonPort, portbuf, PORTBUF_MAX, kTextFont, kTextFlags,
-                     d_port_x, d_port_y, d_port_w, d_port_h,
+                     base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
                      EditClass::kAlphanumeric);
 
-  ListClass portlist(kButtonPortlist, d_portlist_x, d_portlist_y, d_portlist_w,
-                     d_portlist_h, kTextFont, kTextFlags,
-                     MixArchive::RetrieveData("BTN-UP.SHP"),
-                     MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListClass portlist(
+      kButtonPortlist,
+      base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
 
   EditClass baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX, kTextFont, kTextFlags,
-                     d_baud_x, d_baud_y, d_baud_w, d_baud_h,
+                     base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
                      EditClass::kNumeric);
-  ListClass baudlist(kButtonBaudlist, d_baudlist_x, d_baudlist_y, d_baudlist_w,
-                     d_baudlist_h, kTextFont, kTextFlags,
-                     MixArchive::RetrieveData("BTN-UP.SHP"),
-                     MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListClass baudlist(
+      kButtonBaudlist,
+      base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
   EditClass initstr_edt(kButtonInitstr, initstrbuf, INITSTRBUF_MAX, kTextFont,
-                        kTextFlags, d_initstr_x, d_initstr_y, d_initstr_w,
-                        d_initstr_h, EditClass::kAlphanumeric);
-  ListClass initstrlist(kButtonInitstrlist, d_initstrlist_x, d_initstrlist_y,
-                        d_initstrlist_w, d_initstrlist_h, kTextFont, kTextFlags,
+                        kTextFlags, base::Point{d_initstr_x, d_initstr_y},
+                        d_initstr_w, d_initstr_h, EditClass::kAlphanumeric);
+  ListClass initstrlist(kButtonInitstrlist,
+                        base::Rect{d_initstrlist_x, d_initstrlist_y,
+                                   d_initstrlist_w, d_initstrlist_h},
+                        kTextFont, kTextFlags,
                         MixArchive::RetrieveData("BTN-UP.SHP"),
                         MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass addbtn(kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
-                         d_add_x, d_add_y, d_add_w, d_add_h);
+                         base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
   TextButtonClass deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                            kButtonFlags, d_delete_x, d_delete_y, d_delete_w,
-                            d_delete_h);
+                            kButtonFlags, base::Point{d_delete_x, d_delete_y},
+                            d_delete_w, d_delete_h);
   EditClass cwaitstr_edt(kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
-                         kTextFont, kTextFlags, d_cwaitstr_x, d_cwaitstr_y,
-                         d_cwaitstr_w, d_cwaitstr_h, EditClass::kAlphanumeric);
-  ListClass cwaitstrlist(kButtonCwaitstrlist, d_cwaitstrlist_x,
-                         d_cwaitstrlist_y, d_cwaitstrlist_w, d_cwaitstrlist_h,
+                         kTextFont, kTextFlags,
+                         base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
+                         d_cwaitstr_h, EditClass::kAlphanumeric);
+  ListClass cwaitstrlist(kButtonCwaitstrlist,
+                         base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
+                                    d_cwaitstrlist_w, d_cwaitstrlist_h},
                          kTextFont, kTextFlags,
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass tonebtn(kButtonTone, TXT_TONE_BUTTON, kButtonFont,
-                          kButtonFlags, d_tone_x, d_tone_y, d_tone_w, d_tone_h);
+                          kButtonFlags, base::Point{d_tone_x, d_tone_y},
+                          d_tone_w, d_tone_h);
   TextButtonClass pulsebtn(kButtonPulse, TXT_PULSE_BUTTON, kButtonFont,
-                           kButtonFlags, d_pulse_x, d_pulse_y, d_pulse_w,
-                           d_pulse_h);
+                           kButtonFlags, base::Point{d_pulse_x, d_pulse_y},
+                           d_pulse_w, d_pulse_h);
   TextButtonClass savebtn(kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
-                          kButtonFlags, d_save_x, d_save_y, d_save_w, d_save_h);
+                          kButtonFlags, base::Point{d_save_x, d_save_y},
+                          d_save_w, d_save_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
-  TextButtonClass advancedbutton(kButtonAdvanced, TXT_ADVANCED, kButtonFont,
-                                 kButtonFlags, d_advanced_x, d_advanced_y,
-                                 d_advanced_w, d_advanced_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
+  TextButtonClass advancedbutton(
+      kButtonAdvanced, TXT_ADVANCED, kButtonFont, kButtonFlags,
+      base::Point{d_advanced_x, d_advanced_y}, d_advanced_w, d_advanced_h);
   /*
   ** Various Inits
   */
@@ -2779,74 +2794,86 @@ int Com_Scenario_Dialog(bool skirmish) {
   game::GadgetList commands;  // button list
 
   EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
-                     kTextFlags, d_name_x, d_name_y, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
+                     d_name_h, EditClass::kAlphanumeric);
 
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
-                         d_gdi_x, d_gdi_y, d_gdi_w, d_gdi_h);
+                         base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
   TextButtonClass nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
-                         d_nod_x, d_nod_y, d_nod_w, d_nod_h);
+                         base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 #else
   char housetext[25] = "";
   DropListClass housebtn(kButtonHouse, housetext, sizeof(housetext), kTextFont,
-                         kTextFlags, d_house_x, d_house_y, d_house_w, d_house_h,
+                         kTextFlags,
+                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
-  ColorListClass playerlist(kButtonPlayerlist, d_playerlist_x, d_playerlist_y,
-                            d_playerlist_w, d_playerlist_h, kTextFont,
-                            kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+  ColorListClass playerlist(kButtonPlayerlist,
+                            base::Rect{d_playerlist_x, d_playerlist_y,
+                                       d_playerlist_w, d_playerlist_h},
+                            kTextFont, kTextFlags,
+                            MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListClass scenariolist(kButtonScenariolist, d_scenariolist_x,
-                         d_scenariolist_y, d_scenariolist_w, d_scenariolist_h,
+  ListClass scenariolist(kButtonScenariolist,
+                         base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                    d_scenariolist_w, d_scenariolist_h},
                          kTextFont, kTextFlags,
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
-  GaugeClass countgauge(kButtonCount, d_count_x, d_count_y, d_count_w,
-                        d_count_h);
+  GaugeClass countgauge(kButtonCount,
+                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
   char staticcountbuff[35];
-  StaticButtonClass staticcount(0, "     ", kTextFont, kTextFlags,
-                                d_count_x + d_count_w + 6, d_count_y);
+  StaticButtonClass staticcount(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  GaugeClass levelgauge(kButtonLevel, d_level_x, d_level_y, d_level_w,
-                        d_level_h);
+  GaugeClass levelgauge(kButtonLevel,
+                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   char staticlevelbuff[35];
-  StaticButtonClass staticlevel(0, "     ", kTextFont, kTextFlags,
-                                d_level_x + d_level_w + 6, d_level_y);
+  StaticButtonClass staticlevel(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  GaugeClass creditsgauge(kButtonCredits, d_credits_x, d_credits_y, d_credits_w,
-                          d_credits_h);
+  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                     d_credits_w, d_credits_h});
 
   char staticcreditsbuff[35];
-  StaticButtonClass staticcredits(0, "         ", kTextFont, kTextFlags,
-                                  d_credits_x + d_credits_w + 6, d_credits_y);
+  StaticButtonClass staticcredits(
+      0, "         ", kTextFont, kTextFlags,
+      base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
-  GaugeClass aiplayersgauge(kButtonAiplayers, d_aiplayers_x, d_aiplayers_y,
-                            d_aiplayers_w, d_aiplayers_h);
+  GaugeClass aiplayersgauge(
+      kButtonAiplayers,
+      base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
 
   char staticaibuff[35];
-  StaticButtonClass staticai(0, "     ", kTextFont, kTextFlags,
-                             d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y);
+  StaticButtonClass staticai(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y});
 
-  CheckListClass optionlist(kButtonOptions, d_options_x, d_options_y,
-                            d_options_w, d_options_h, kTextFont, kTextFlags,
-                            MixArchive::RetrieveData("BTN-UP.SHP"),
-                            MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags, d_ok_x,
-                        d_ok_y, d_ok_w, d_ok_h);
+  CheckListClass optionlist(
+      kButtonOptions,
+      base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
+      kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
+  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
   TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
-                          kButtonFlags, d_load_x, d_load_y, d_load_w, d_load_h);
+                          kButtonFlags, base::Point{d_load_x, d_load_y},
+                          d_load_w, d_load_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
 
   SliderClass difficulty(
-      kButtonDifficulty, d_name_x,
-      optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
-      d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16,
+      kButtonDifficulty,
+      base::Rect{d_name_x,
+                 optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
+                 d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16},
       game::SliderStyle::kSunkenBar);
   if (TheRules().IsFineDifficulty) {
     difficulty.Set_Maximum(5);
@@ -4689,59 +4716,70 @@ int Com_Show_Scenario_Dialog() {
   game::GadgetList commands;  // button list
 
   EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
-                     kTextFlags, d_name_x, d_name_y, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
+                     d_name_h, EditClass::kAlphanumeric);
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
-                         d_gdi_x, d_gdi_y, d_gdi_w, d_gdi_h);
+                         base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
   TextButtonClass nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
-                         d_nod_x, d_nod_y, d_nod_w, d_nod_h);
+                         base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 #else   // OLDWAY
   char housetext[25] = "";
   DropListClass housebtn(kButtonHouse, housetext, sizeof(housetext), kTextFont,
-                         kTextFlags, d_house_x, d_house_y, d_house_w, d_house_h,
+                         kTextFlags,
+                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif  // OLDWAY
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w);
-  ListClass gamelist(kButtonGamelist, d_gamelist_x, d_gamelist_y, d_gamelist_w,
-                     d_gamelist_h, kTextFont, kTextFlags,
-                     MixArchive::RetrieveData("BTN-UP.SHP"),
-                     MixArchive::RetrieveData("BTN-DN.SHP"));
-  ColorListClass playerlist(kButtonPlayerlist, d_playerlist_x, d_playerlist_y,
-                            d_playerlist_w, d_playerlist_h, kTextFont,
-                            kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
-                            MixArchive::RetrieveData("BTN-DN.SHP"));
-
-  GaugeClass countgauge(kButtonCount, d_count_x, d_count_y, d_count_w,
-                        d_count_h);
-  char staticcountbuff[35];
-  StaticButtonClass staticcount(0, "     ", kTextFont, kTextFlags,
-                                d_count_x + d_count_w + 6, d_count_y);
-
-  GaugeClass levelgauge(kButtonLevel, d_level_x, d_level_y, d_level_w,
-                        d_level_h);
-  char staticlevelbuff[35];
-  StaticButtonClass staticlevel(0, "     ", kTextFont, kTextFlags,
-                                d_level_x + d_level_w + 6, d_level_y);
-
-  GaugeClass creditsgauge(kButtonCredits, d_credits_x, d_credits_y, d_credits_w,
-                          d_credits_h);
-  char staticcreditsbuff[35];
-  StaticButtonClass staticcredits(0, "         ", kTextFont, kTextFlags,
-                                  d_credits_x + d_credits_w + 6, d_credits_y);
-
-  GaugeClass aiplayersgauge(kButtonAiPlayers, d_aiplayers_x, d_aiplayers_y,
-                            d_aiplayers_w, d_aiplayers_h);
-  char staticaibuff[35];
-  StaticButtonClass staticai(0, "     ", kTextFont, kTextFlags,
-                             d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y);
-
-  CheckListClass optionlist(kButtonOptions, d_options_x, d_options_y,
-                            d_options_w, d_options_h, kTextFont, kTextFlags,
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w);
+  ListClass gamelist(
+      kButtonGamelist,
+      base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
+  ColorListClass playerlist(kButtonPlayerlist,
+                            base::Rect{d_playerlist_x, d_playerlist_y,
+                                       d_playerlist_w, d_playerlist_h},
+                            kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
+
+  GaugeClass countgauge(kButtonCount,
+                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  char staticcountbuff[35];
+  StaticButtonClass staticcount(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_count_x + d_count_w + 6, d_count_y});
+
+  GaugeClass levelgauge(kButtonLevel,
+                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  char staticlevelbuff[35];
+  StaticButtonClass staticlevel(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_level_x + d_level_w + 6, d_level_y});
+
+  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                     d_credits_w, d_credits_h});
+  char staticcreditsbuff[35];
+  StaticButtonClass staticcredits(
+      0, "         ", kTextFont, kTextFlags,
+      base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
+
+  GaugeClass aiplayersgauge(
+      kButtonAiPlayers,
+      base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
+  char staticaibuff[35];
+  StaticButtonClass staticai(
+      0, "     ", kTextFont, kTextFlags,
+      base::Point{d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y});
+
+  CheckListClass optionlist(
+      kButtonOptions,
+      base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
+      kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
 
   /*
   ------------------------- Build the button list --------------------------
@@ -6191,25 +6229,27 @@ static int Phone_Dialog() {
   Buttons
   ........................................................................*/
 
-  ListClass phonelist(kButtonPhonelist, d_phonelist_x, d_phonelist_y,
-                      d_phonelist_w, d_phonelist_h, kTextFont, kTextFlags,
-                      MixArchive::RetrieveData("BTN-UP.SHP"),
-                      MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListClass phonelist(
+      kButtonPhonelist,
+      base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass addbtn(kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
-                         d_add_x, d_add_y, d_add_w, d_add_h);
+                         base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
   TextButtonClass editbtn(kButtonEdit, TXT_EDIT, kButtonFont, kButtonFlags,
-                          d_edit_x, d_edit_y, d_edit_w, d_edit_h);
+                          base::Point{d_edit_x, d_edit_y}, d_edit_w, d_edit_h);
   TextButtonClass deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                            kButtonFlags, d_delete_x, d_delete_y, d_delete_w,
-                            d_delete_h);
+                            kButtonFlags, base::Point{d_delete_x, d_delete_y},
+                            d_delete_w, d_delete_h);
   TextButtonClass dialbtn(kButtonDial, TXT_DIAL, kButtonFont, kButtonFlags,
-                          d_dial_x, d_dial_y, d_dial_w, d_dial_h);
+                          base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
   EditClass numedit(kButtonNumedit, phone_num, PhoneEntryClass::PHONE_MAX_NUM,
-                    kTextFont, kTextFlags, d_numedit_x, d_numedit_y,
-                    d_numedit_w, d_numedit_h, EditClass::kAlphanumeric);
+                    kTextFont, kTextFlags,
+                    base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
+                    d_numedit_h, EditClass::kAlphanumeric);
 
   /*
   ------------------------- Build the button list --------------------------
@@ -6722,22 +6762,23 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   ........................................................................*/
 
   EditClass nameedit(kButtonName, namebuf, PhoneEntryClass::PHONE_MAX_NAME,
-                     kTextFont, kTextFlags, d_name_x, d_name_y, d_name_w,
-                     d_name_h, EditClass::kAlphanumeric);
+                     kTextFont, kTextFlags, base::Point{d_name_x, d_name_y},
+                     d_name_w, d_name_h, EditClass::kAlphanumeric);
   EditClass numedit(kButtonNumber, numbuf, PhoneEntryClass::PHONE_MAX_NUM,
-                    kTextFont, kTextFlags, d_number_x, d_number_y, d_number_w,
-                    d_number_h, EditClass::kAlphanumeric);
-  TextButtonClass defaultbtn(kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont,
-                             kButtonFlags, d_default_x, d_default_y,
-                             d_default_w, d_default_h);
+                    kTextFont, kTextFlags, base::Point{d_number_x, d_number_y},
+                    d_number_w, d_number_h, EditClass::kAlphanumeric);
+  TextButtonClass defaultbtn(
+      kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont, kButtonFlags,
+      base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
   TextButtonClass custombtn(kButtonCustom, TXT_CUSTOM_SETTINGS, kButtonFont,
-                            kButtonFlags, d_custom_x, d_custom_y, d_custom_w,
-                            d_custom_h);
+                            kButtonFlags, base::Point{d_custom_x, d_custom_y},
+                            d_custom_w, d_custom_h);
   TextButtonClass savebtn(kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
-                          kButtonFlags, d_save_x, d_save_y, d_save_w, d_save_h);
+                          kButtonFlags, base::Point{d_save_x, d_save_y},
+                          d_save_w, d_save_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
 
   /*
   ------------------------- Build the button list --------------------------

@@ -7,6 +7,7 @@
 
 #include "base/installed.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
@@ -29,7 +30,8 @@ constexpr int kId = 7;
 // derived control does.
 class TestControl : public Control {
  public:
-  explicit TestControl(const int id) : Control(id, 20, 20, 10, 10) {}
+  explicit TestControl(const int id)
+      : Control(id, base::Rect{20, 20, 10, 10}) {}
 
   using Control::Action;
   using Control::NotifyPeer;

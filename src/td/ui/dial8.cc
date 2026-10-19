@@ -46,7 +46,7 @@
  *                                                                         *
  * INPUT:                                                                  *
  *      id            button ID                                            *
- *      x,y,w,h      dimensions in window-relative pixels                  *
+ *      region       dimensions in window-relative pixels                  *
  *      dir         numerical initial facing value (0-255); this is the    *
  *                  value returned by WWLIB Desired_Facing8()              *
  *                                                                         *
@@ -64,6 +64,7 @@
 #include "base/array.h"
 #include "base/flags.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -77,13 +78,13 @@
 
 namespace td {
 
-Dial8Class::Dial8Class(int id, int x, int y, int w, int h, game::Direction dir)
-    : game::Control(id, x, y, w, h,
+Dial8Class::Dial8Class(int id, const base::Rect& region, game::Direction dir)
+    : game::Control(id, region,
                     InputFlags::kLeftPress | InputFlags::kLeftHeld |
                         InputFlags::kLeftRelease,
                     true),
-      FaceX(x + (w / 2)),
-      FaceY(y + (h / 2)),
+      FaceX(region.x() + (region.width() / 2)),
+      FaceY(region.y() + (region.height() / 2)),
       Direction(dir),
       Facing(game::NearestFacing(Direction)),
       OldFacing(Facing) {
@@ -101,6 +102,8 @@ Dial8Class::Dial8Class(int id, int x, int y, int w, int h, game::Direction dir)
   **	and the line extend to 6/10 of the radius. Use Width/2 for x-radius,
   **	Height/2 for y-radius.
   */
+  const int w = region.width();
+  const int h = region.height();
   base::At(base::At(FacePoint, 0), 0) = FaceX;
   base::At(base::At(FacePoint, 0), 1) = FaceY - (h * 8 / 2 / 10);
 

@@ -124,11 +124,11 @@ static int Format_Window_String_New(const FontStyle& font, const char* string,
                                     std::span<char> output, int iExtraChars);
 
 //***********************************************************************************************
-IconListClass::IconListClass(int id, int x, int y, int w, int h, FontType font,
+IconListClass::IconListClass(int id, const base::Rect& region, FontType font,
                              TextPrintType flags, std::span<const std::byte> up,
                              std::span<const std::byte> down, bool wrap_text,
                              int iSelectionType, int iMaxItemsSaved)
-    : ListClass(id, x, y, w, h, font, flags, up, down), bWrapText(wrap_text) {
+    : ListClass(id, region, font, flags, up, down), bWrapText(wrap_text) {
   //	Icons are the caller's: the list never owns what's on the other end of
   //	the pointer.
 

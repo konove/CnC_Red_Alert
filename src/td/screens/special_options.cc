@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "base/numeric.h"
+#include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -133,10 +134,10 @@ void RunSpecialOptionsDialog() {
   SpecialFlags edited_flags = TheSpecialFlags();
 
   TextButtonClass ok_button(kOkButtonId, TXT_OK, FontType::k6PointGradient,
-                            TPF_NOSHADOW, kOkButtonX, kButtonY);
+                            TPF_NOSHADOW, base::Point{kOkButtonX, kButtonY});
   TextButtonClass cancel_button(kCancelButtonId, TXT_CANCEL,
                                 FontType::k6PointGradient, TPF_NOSHADOW,
-                                kCancelButtonX, kButtonY);
+                                base::Point{kCancelButtonX, kButtonY});
   game::GadgetList gadgets;
   gadgets.Add(ok_button);
   gadgets.AddAfter(cancel_button, ok_button);
@@ -147,8 +148,9 @@ void RunSpecialOptionsDialog() {
   for (int index = 0; index < std::ssize(kOptions); ++index) {
     CheckBoxClass& check_box =
         *check_boxes.emplace_back(std::make_unique<CheckBoxClass>(
-            kFirstCheckBoxId + index, kCheckBoxX,
-            kFirstCheckBoxY + (index * kCheckBoxSpacing)));
+            kFirstCheckBoxId + index,
+            base::Point{kCheckBoxX,
+                        kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {
       check_box.Turn_On();

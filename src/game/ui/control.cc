@@ -26,10 +26,9 @@
 
 namespace game {
 
-Control::Control(const int id, const int x, const int y, const int width,
-                 const int height, const InputFlags flags,
+Control::Control(const int id, const base::Rect& region, const InputFlags flags,
                  const bool sticky) noexcept
-    : Gadget(base::Rect{x, y, width, height}, flags, sticky), id_(id) {}
+    : Gadget(region, flags, sticky), id_(id) {}
 
 void Control::SetPeer(Gadget& peer) { peer_ = &peer; }
 

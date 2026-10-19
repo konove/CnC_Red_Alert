@@ -60,6 +60,8 @@
 #include "absl/strings/str_format.h"
 #include "base/buffer.h"
 #include "base/numeric.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/disk_file.h"
@@ -234,19 +236,22 @@ bool LoadOptionsClass::Process() {
       break;
   }
 
-  TextButtonClass button(btn_id, btn_txt, kButtonFont, kButtonFlags, d_button_x,
-                         d_button_y, d_button_w);
+  TextButtonClass button(btn_id, btn_txt, kButtonFont, kButtonFlags,
+                         base::Point{d_button_x, d_button_y}, d_button_w);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w);
 
-  ListClass listbtn(kButtonList, d_list_x, d_list_y, d_list_w, list_ht,
+  ListClass listbtn(kButtonList,
+                    base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
                     FontType::k6PointGradient, TPF_NOSHADOW,
                     MixArchive::RetrieveData("BTN-UP.SHP"),
                     MixArchive::RetrieveData("BTN-DN.SHP"));
 
   EditClass editbtn(kButtonEdit, game_descr, sizeof(game_descr) - 4,
-                    FontType::k6PointGradient, TPF_NOSHADOW, d_edit_x, d_edit_y,
-                    d_edit_w, -1, EditClass::kAlphanumeric);
+                    FontType::k6PointGradient, TPF_NOSHADOW,
+                    base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
+                    EditClass::kAlphanumeric);
 
   /*
   **	Initialize.

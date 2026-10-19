@@ -52,6 +52,7 @@
 #include "base/array.h"
 #include "base/bit.h"
 #include "base/numeric.h"
+#include "base/point.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -659,7 +660,7 @@ int Main_Menu(int timeout) {
   TextButtonClass expandbtn(kButtonExpand, TXT_NEW_MISSIONS,
                             FontType::k6PointGradient,
                             TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                            kStartX, starty, kStartW, kStartH);
+                            base::Point{kStartX, starty}, kStartW, kStartH);
   if (expansions) {
     starty += ystep;
   }
@@ -667,39 +668,39 @@ int Main_Menu(int timeout) {
   TextButtonClass startbtn(kButtonStart, TXT_START_NEW_GAME,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kStartX, starty, kStartW, kStartH);
+                           base::Point{kStartX, starty}, kStartW, kStartH);
   starty += ystep;
 
 #ifdef BONUS_MISSIONS
   TextButtonClass bonusbtn(kButtonBonus, TXT_BONUS_MISSIONS,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kBonusX, starty, kBonusW, kBonusH);
+                           base::Point{kBonusX, starty}, kBonusW, kBonusH);
   starty += ystep;
 #endif  // BONUS_MISSIONS
 
-  TextButtonClass internetbutton(kButtonInternet, TXT_INTERNET,
-                                 FontType::k6PointGradient,
-                                 TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                                 kInternetX, starty, kInternetW, kInternetH);
+  TextButtonClass internetbutton(
+      kButtonInternet, TXT_INTERNET, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kInternetX, starty}, kInternetW, kInternetH);
   starty += ystep;
 
   TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_MISSION,
                           FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kLoadX,
-                          starty, kLoadW, kLoadH);
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kLoadX, starty}, kLoadW, kLoadH);
   starty += ystep;
 #else
 
   TextButtonClass startbtn(kButtonStart, TXT_START_NEW_GAME,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kStartX, kStartY, kStartW, kStartH);
+                           base::Point{kStartX, kStartY}, kStartW, kStartH);
 
   TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_MISSION,
                           FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, kLoadX,
-                          kLoadY, kLoadW, kLoadH);
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kLoadX, kLoadY}, kLoadW, kLoadH);
 
 #endif
 
@@ -707,14 +708,14 @@ int Main_Menu(int timeout) {
   TextButtonClass multibtn(kButtonMulti, TXT_ORDER_INFO,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kMultiX, kMultiY, kMultiW, kMultiH);
+                           base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
 #else
 
 #ifdef NEWMENU
   TextButtonClass multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kMultiX, starty, kMultiW, kMultiH);
+                           base::Point{kMultiX, starty}, kMultiW, kMultiH);
   starty += ystep;
 
   // TextButtonClass internetbutton(BUTTON_INTERNET, TXT_INTERNET,
@@ -725,7 +726,7 @@ int Main_Menu(int timeout) {
   TextButtonClass multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kMultiX, kMultiY, kMultiW, kMultiH);
+                           base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
 #endif
 #endif
 
@@ -737,16 +738,16 @@ int Main_Menu(int timeout) {
 #endif  // DEMO
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kIntroX, starty, kIntroW, kIntroH);
+                           base::Point{kIntroX, starty}, kIntroW, kIntroH);
   starty += ystep;
 
   TextButtonClass exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
                           // D_EXIT_X, starty);
-                          kExitX, starty, kExitW, kExitH);
+                          base::Point{kExitX, starty}, kExitW, kExitH);
 #else
-                          kExitX, starty, kExitW, kExitH);
+                          base::Point{kExitX, starty}, kExitW, kExitH);
 #endif
 
 #else
@@ -758,15 +759,15 @@ int Main_Menu(int timeout) {
 #endif  // DEMO
                            FontType::k6PointGradient,
                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           kIntroX, kIntroY, kIntroW, kIntroH);
+                           base::Point{kIntroX, kIntroY}, kIntroW, kIntroH);
 
   TextButtonClass exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
                           // D_EXIT_X, D_EXIT_Y);
-                          kExitX, kExitY, kExitW, kExitH);
+                          base::Point{kExitX, kExitY}, kExitW, kExitH);
 #else
-                          kExitX, kExitY, kExitW, kExitH);
+                          base::Point{kExitX, kExitY}, kExitW, kExitH);
 #endif
 #endif
 

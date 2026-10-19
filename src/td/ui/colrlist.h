@@ -46,6 +46,7 @@
 #include <span>
 #include <vector>
 
+#include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/standard_colors.h"
@@ -71,7 +72,7 @@ class ColorListClass : public ListClass {
   };
   using enum SelectStyleType;
 
-  ColorListClass(int id, int x, int y, int w, int h, FontType font,
+  ColorListClass(int id, const base::Rect& region, FontType font,
                  TextPrintType flags, std::span<const std::byte> up,
                  std::span<const std::byte> down);
   ~ColorListClass() override;

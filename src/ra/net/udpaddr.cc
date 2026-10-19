@@ -21,6 +21,8 @@
 
 #include "absl/log/log.h"
 #include "absl/strings/str_format.h"
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/file/game_file.h"
 #include "engine/file/ini_file.h"
 #include "engine/file/mix_archive.h"
@@ -111,17 +113,18 @@ bool Get_Broadcast_Addresses() {
                        title, view.height(), width, height);
 
   game::GadgetList commands;  // button list
-  ColorListClass ip_address_list(kButtonIplist, d_ip_address_list_x,
-                                 d_ip_address_list_y, d_ip_address_list_w,
-                                 d_ip_address_list_h, kTextFont, kTextFlags,
-                                 MixArchive::RetrieveData("BTN-UP.SHP"),
-                                 MixArchive::RetrieveData("BTN-DN.SHP"));
+  ColorListClass ip_address_list(
+      kButtonIplist,
+      base::Rect{d_ip_address_list_x, d_ip_address_list_y, d_ip_address_list_w,
+                 d_ip_address_list_h},
+      kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
+      MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags, d_ok_x,
-                        d_ok_y, d_ok_w, d_ok_h);
+  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, d_cancel_x, d_cancel_y, d_cancel_w,
-                            d_cancel_h);
+                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                            d_cancel_w, d_cancel_h);
 
   ip_address_list.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 

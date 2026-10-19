@@ -42,6 +42,7 @@
 #define CNC_RED_ALERT_TD_UI_DIAL8_H_
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
@@ -54,7 +55,7 @@ class Dial8Class : public game::Control {
   /*
   ** Constructor/Destructor
   */
-  Dial8Class(int id, int x, int y, int w, int h, game::Direction dir);
+  Dial8Class(int id, const base::Rect& region, game::Direction dir);
 
   /*
   ** Get/Set the direction the dial is currently pointing

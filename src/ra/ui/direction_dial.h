@@ -24,6 +24,7 @@
 #define CNC_RED_ALERT_RA_UI_DIRECTION_DIAL_H_
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/direction.h"
@@ -39,9 +40,9 @@ namespace ra {
 // The map editor uses it to set a unit's or building's facing.
 class DirectionDial : public game::Control {
  public:
-  // Creates the dial with button ID `id` in the window-relative rectangle
-  // `x`, `y`, `width`, `height` (pixels), pointing in `initial_direction`.
-  DirectionDial(int id, int x, int y, int width, int height,
+  // Creates the dial with button ID `id` in the window-relative `region`
+  // (pixels), pointing in `initial_direction`.
+  DirectionDial(int id, const base::Rect& region,
                 game::Direction initial_direction);
 
   // Returns the direction the dial points in, 0-255. After the player turns
