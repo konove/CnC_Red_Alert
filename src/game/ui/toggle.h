@@ -16,26 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TOGGLE.H 1     3/03/97 10:26a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TOGGLE.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// ToggleClass, the button logic the text, shape and check-box buttons share:
+// pressed and raised, on and off, and a click that counts only when the left
+// button is released over the button.
 
 #ifndef CNC_RED_ALERT_GAME_UI_TOGGLE_H_
 #define CNC_RED_ALERT_GAME_UI_TOGGLE_H_
@@ -47,42 +30,52 @@
 
 namespace game {
 
-/*
-**	This class handles gadgets that behave like the Windows buttons. That
-*is, once the mouse *	button is clicked over them, they capture the focus
-*until the mouse button is released. *	They have a different imagery for the
-*pressed and released states. They only recognize *	a valid selection when
-*the mouse button is release while over the button.
-*/
+// A button that behaves like a Windows push button. A left press over it
+// captures the mouse until the button is released, showing it pressed while
+// the mouse stays over it and raised while it is dragged off; the release
+// reports the button's ID only if it ends a press that is still showing. Draws
+// nothing itself: derived buttons draw IsPressed and IsOn their own way.
+//
+// Example:
+//   TextButtonClass shuffle(kShuffle, TXT_OFF, font, flags, position);
+//   shuffle.IsToggleType = true;  // Each click flips IsOn.
+//   buttons.Add(shuffle);
+//   if (buttons.Input(view).key == engine::window::ButtonKey(kShuffle)) {
+//     options.Set_Shuffle(shuffle.IsOn);
+//   }
 class ToggleClass : public Control {
  public:
+  // A sticky button reported as ButtonKey(`id`), over `region` of the screen,
+  // in pixels, listening for left presses and releases. It starts raised and
+  // off, and does not toggle until IsToggleType is set.
   ToggleClass(int id, const base::Rect& region) noexcept;
+
+  // Set IsOn, and flag the button to be redrawn.
   void Turn_On();
   void Turn_Off();
 
-  /*
-  **	Is this button in a pressed down state? This occurs when the mouse is
-  *clicked on the *	button and the mouse is still being held down.
-  */
+  // Whether the button shows pressed down: the left button went down over it,
+  // is still held, and the mouse is over it.
   bool IsPressed : 1 {false};
 
-  /*
-  **	This is the button on/off state. Sometimes a button that is "on" has a
-  *different *	imagery than one that is "off". If the on/off state is not
-  *necessary, then just *	ignore this flag.
-  */
+  // The on/off state, which some buttons draw differently (a check box's
+  // check, the sidebar's repair and sell modes). A button that has no on/off
+  // state ignores it.
   bool IsOn : 1 {false};
 
-  /*
-  **	If this button can be turned "on" or "off", then this flag should be set
-  *to *	true. Sometimes a button needs to display its on/off state. In the
-  *render routine, *	examine the IsOn flag and display accordingly. If this
-  *flag is false, then the *	IsOn flag will not be changed, regardless of
-  *button clicking.
-  */
+  // Whether a click flips IsOn. When false, clicks leave IsOn alone and only
+  // Turn_On() and Turn_Off() change it.
   bool IsToggleType : 1 {false};
 
  protected:
+  // Shows the button pressed while the mouse holds it over the button and
+  // raised when the mouse leaves; a call with no events in `flags` (the list
+  // offers the gadget holding the mouse one each turn) does only that. A left
+  // press shows it pressed, captures the mouse, erases `key` and returns true,
+  // so no gadget beneath sees the press. A left release raises it and, if it
+  // ends a press that still showed, flips IsOn for a toggle type and reports
+  // ButtonKey(id()) through Control::Action(); otherwise the release is
+  // dropped. Returns what Control::Action() does with what is left.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
 };

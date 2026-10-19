@@ -16,30 +16,6 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TOGGLE.CPP 1     3/03/97 10:26a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TOGGLE.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : February 2, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * ToggleClass::ToggleClass -- Normal constructor for toggle button
- *gadgets.                 * ToggleClass::Turn_Off -- Turns the toggle button to
- *the "OFF" state.                      * ToggleClass::Turn_On -- Turns the
- *toggle button to the "ON" state.                        *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
-
 #include "game/ui/toggle.h"
 
 #include "base/flags.h"
@@ -53,94 +29,28 @@
 
 namespace game {
 
-/***********************************************************************************************
- * ToggleClass::ToggleClass -- Normal constructor for toggle button gadgets. *
- *                                                                                             *
- *    This is the normal constructor for toggle buttons. A toggle button is one
- *that most      * closely resembles the Windows style. It has an up and down
- *state as well as an on        * and off state. *
- *                                                                                             *
- * INPUT:   id    -- ID number for this button. *
- *                                                                                             *
- *          region -- The button's region of the screen, in pixels. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/15/1995 JLB : Created. *
- *=============================================================================================*/
 ToggleClass::ToggleClass(int id, const base::Rect& region) noexcept
     : Control(id, region, InputFlags::kLeftPress | InputFlags::kLeftRelease,
               true) {}
 
-/***********************************************************************************************
- * ToggleClass::Turn_On -- Turns the toggle button to the "ON" state. *
- *                                                                                             *
- *    This routine will turn the button on. The button will also be flagged to
- *be redrawn      * at the next opportunity. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/15/1995 JLB : Created. *
- *=============================================================================================*/
 void ToggleClass::Turn_On() {
   IsOn = true;
   FlagToRedraw();
 }
 
-/***********************************************************************************************
- * ToggleClass::Turn_Off -- Turns the toggle button to the "OFF" state. *
- *                                                                                             *
- *    This routine will turn the toggle button "off". It will also be flagged to
- *be redrawn    * at the next opportunity. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/15/1995 JLB : Created. *
- *=============================================================================================*/
 void ToggleClass::Turn_Off() {
   IsOn = false;
   FlagToRedraw();
 }
 
-/***********************************************************************************************
- * ToggleClass::Action -- Handles mouse clicks on a text button. *
- *                                                                                             *
- *    This routine will process any mouse or keyboard event that is associated
- *with this       * button object. It detects and flags the text button so that
- *it will properly be drawn    * in a pressed or raised state. It also handles
- *any toggle state for the button.           *
- *                                                                                             *
- * INPUT:   flags -- The event flags that triggered this button. *
- *                                                                                             *
- *          key   -- The key that triggered this event: KN_NONE for a mouse
- *                   click, or a regular key if this text button has a hotkey. *
- *                                                                                             *
- * OUTPUT:  Returns whatever the lower level processing for buttons decides.
- *This is usually   * true. *
- *                                                                                             *
- * WARNINGS:   The button is flagged to be redrawn by this routine. *
- *                                                                                             *
- * HISTORY: * 01/14/1995 JLB : Created. * 02/02/1995 JLB : Left press doesn't
- *get passed to other buttons now                       *
- *=============================================================================================*/
 bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                          base::Point event_position) {
-  /*
-  **	If there are no action flag bits set, then this must be a forced call. A
-  *forced call *	must never actually function like a real call, but
-  *rather only performs any necessary *	graphic updating.
-  */
+  // TODO: bug - the mouse's position now, not the event's: a release is
+  // judged by where the mouse has got to since, not where it happened.
   const bool overbutton = region().Contains(TheMouse().x(), TheMouse().y());
+
+  // No events: the list's turn for the gadget holding the mouse, which must
+  // not act like a click but only follow the mouse on and off the button.
   if (!base::Any(flags)) {
     if (overbutton) {
       if (!IsPressed) {
@@ -155,26 +65,26 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
   }
 
-  /*
-  **	Handle the sticky state for this gadget. It must be processed here
-  **	because the event flags might be cleared before the action function
-  **	is called.
-  */
+  // Capture or release the mouse now: the press is taken out of `flags`
+  // below, so Control::Action() never sees it.
   UpdateMouseCapture(flags);
 
-  /*
-  **	Flag the button to show the pressed down imagery if this mouse button
-  **	was pressed over this gadget.
-  */
+  // A press shows the button down and ends the sweep with the key erased, so
+  // no gadget beneath it takes the same click; the ID waits for the release.
   if (base::Any(flags & InputFlags::kLeftPress)) {
     IsPressed = true;
     FlagToRedraw();
     flags &= ~InputFlags::kLeftPress;
     Control::Action(flags, key, event_position);
-    key = engine::window::KN_NONE;  // erase the event
-    return true;                    // stop processing other buttons now
+    key = engine::window::KN_NONE;
+    return true;
   }
 
+  // A release counts only if it ends a press still showing; one that does not
+  // (the press began elsewhere, or the mouse was dragged off) is dropped, so
+  // Control::Action() reports no ID for it.
+  // TODO: bug - IsPressed is only as fresh as the last turn with no events, so
+  // a release queued right after a drag off the button still counts.
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsPressed) {
       if (IsToggleType && overbutton) {
@@ -187,10 +97,8 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
   }
 
-  /*
-  **	Do normal button processing. This ends up causing the button's ID number
-  *to *	be returned from the controlling Input() function.
-  */
+  // Control::Action() turns what is left of `flags` into the button's ID,
+  // which GadgetList::Input() returns.
   return Control::Action(flags, key, event_position);
 }
 
