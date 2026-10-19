@@ -59,5 +59,19 @@ TEST_F(ToggleTest, ReleaseOverTheButtonFlipsItWhereverTheMouseIsNow) {
   EXPECT_TRUE(button_.IsOn);
 }
 
+// Dragged off the button and released before the list had a turn without
+// events to see the drag, the button still shows pressed; the release is
+// still not a click.
+TEST_F(ToggleTest, ReleaseOffTheButtonIsNoClick) {
+  button_.IsToggleType = true;
+  MoveMouse(kOver);
+  Act(InputFlags::kLeftPress, kOver);
+  MoveMouse(kOff);
+  EXPECT_NE(Act(InputFlags::kLeftRelease, kOff), ButtonKey(kId));
+  EXPECT_FALSE(button_.IsOn);
+  EXPECT_FALSE(button_.IsPressed);
+  EXPECT_FALSE(button_.HoldsMouse());
+}
+
 }  // namespace
 }  // namespace game

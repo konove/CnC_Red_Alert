@@ -128,6 +128,17 @@ TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
   EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
+// Released off the box, the click is no click: ToggleClass reports no ID for
+// it, so the box must stay as it was.
+TEST_F(CheckBoxTest, ReleaseOffTheBoxLeavesItAlone) {
+  engine::window::KeyNumber key = engine::window::KN_NONE;
+  box_.Action(Gadget::InputFlags::kLeftPress, key, base::Point{12, 12});
+  key = engine::window::KN_NONE;
+  box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{40, 40});
+  EXPECT_FALSE(box_.IsOn);
+  EXPECT_NE(key, engine::window::ButtonKey(kId));
+}
+
 TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";
   const EditClass<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,

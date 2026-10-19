@@ -78,20 +78,23 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     return true;
   }
 
-  // A release counts only if it ends a press still showing; one that does not
-  // (the press began elsewhere, or the mouse was dragged off) is dropped, so
-  // Control::Action() reports no ID for it.
-  // TODO: bug - IsPressed is only as fresh as the last turn with no events, so
-  // a release queued right after a drag off the button still counts.
+  // A release counts only if it ends a press still showing and happens over
+  // the button; one that does not (the press began elsewhere, or the mouse was
+  // dragged off) is dropped, so Control::Action() reports no ID for it.
+  // IsPressed alone is not enough: it is only as fresh as the last turn with no
+  // events, and a release queued right after a drag off the button comes
+  // before any.
   if (base::Any(flags & InputFlags::kLeftRelease)) {
-    if (IsPressed) {
-      if (IsToggleType && overbutton) {
+    if (IsPressed && overbutton) {
+      if (IsToggleType) {
         IsOn = !static_cast<bool>(IsOn);
       }
-      IsPressed = false;
-      FlagToRedraw();
     } else {
       flags &= ~InputFlags::kLeftRelease;
+    }
+    if (IsPressed) {
+      IsPressed = false;
+      FlagToRedraw();
     }
   }
 

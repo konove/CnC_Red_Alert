@@ -68,10 +68,11 @@ class CheckBoxClass : public ToggleClass {
 
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
-    // Only a release that ends a press on the box toggles it: that is the
-    // release ToggleClass reports as the box's ID, so whoever reads IsOn when
-    // the ID comes back sees the state drawn.
-    if (base::Any(flags & InputFlags::kLeftRelease) && IsPressed) {
+    // Only a release over the box that ends a press on it toggles it: that is
+    // the release ToggleClass reports as the box's ID, so whoever reads IsOn
+    // when the ID comes back sees the state drawn.
+    if (base::Any(flags & InputFlags::kLeftRelease) && IsPressed &&
+        region().Contains(event_position)) {
       if (IsOn) {
         Turn_Off();
       } else {

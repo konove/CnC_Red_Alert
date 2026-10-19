@@ -33,8 +33,9 @@ namespace game {
 // A button that behaves like a Windows push button. A left press over it
 // captures the mouse until the button is released, showing it pressed while
 // the mouse stays over it and raised while it is dragged off; the release
-// reports the button's ID only if it ends a press that is still showing. Draws
-// nothing itself: derived buttons draw IsPressed and IsOn their own way.
+// reports the button's ID only if it happens over the button and ends a press
+// that is still showing. Draws nothing itself: derived buttons draw IsPressed
+// and IsOn their own way.
 //
 // Example:
 //   TextButtonClass shuffle(kShuffle, TXT_OFF, font, flags, position);
@@ -73,9 +74,10 @@ class ToggleClass : public Control {
   // offers the gadget holding the mouse one each turn) does only that. A left
   // press shows it pressed, captures the mouse, erases `key` and returns true,
   // so no gadget beneath sees the press. A left release raises it and, if it
-  // ends a press that still showed, flips IsOn for a toggle type and reports
-  // ButtonKey(id()) through Control::Action(); otherwise the release is
-  // dropped. Returns what Control::Action() does with what is left.
+  // is over the button and ends a press that still showed, flips IsOn for a
+  // toggle type and reports ButtonKey(id()) through Control::Action();
+  // otherwise the release is dropped. Returns what Control::Action() does with
+  // what is left.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
 };
