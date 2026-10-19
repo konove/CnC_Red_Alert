@@ -64,7 +64,7 @@ class Control : public Gadget {
   // a list box follows its scroll bar while the bar holds the mouse and the
   // list gets no input of its own. Replaces any earlier peer; `peer` must
   // outlive this control or be replaced first.
-  virtual void SetPeer(Gadget& peer);
+  void SetPeer(Gadget& peer);
 
   // Draws the peer if it is flagged, then answers as Gadget::DrawIfNeeded()
   // does. Two controls that are each other's peers would recurse here.
