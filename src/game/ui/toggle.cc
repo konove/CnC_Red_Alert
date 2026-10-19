@@ -21,11 +21,9 @@
 #include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
-#include "game/ui/input.h"
 
 namespace game {
 
@@ -45,9 +43,9 @@ void ToggleClass::Turn_Off() {
 
 bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                          base::Point event_position) {
-  // TODO: bug - the mouse's position now, not the event's: a release is
-  // judged by where the mouse has got to since, not where it happened.
-  const bool overbutton = region().Contains(TheMouse().x(), TheMouse().y());
+  // Where a release happened, not where the mouse has got to since; with no
+  // event it is where the mouse is.
+  const bool overbutton = region().Contains(event_position);
 
   // No events: the list's turn for the gadget holding the mouse, which must
   // not act like a click but only follow the mouse on and off the button.

@@ -31,5 +31,6 @@ include(Testing)
 add_gtest(
         NAME game_ui_test
         SOURCES checkbox_test.cc control_test.cc gadget_list_test.cc gadget_test.cc
+                toggle_test.cc
         LIBS game_ui
 )
