@@ -336,7 +336,7 @@ void SidebarClass::Init_IO() {
   */
   if (!TheDebugState().map_editor_active()) {
     Repair.set_sticky(true);
-    Repair.ID = kButtonRepair;
+    Repair.set_id(kButtonRepair);
     Repair.SetPosition(base::Point{0x1f2, 0x96});
     Repair.IsPressed = false;
     Repair.IsToggleType = true;
@@ -344,7 +344,7 @@ void SidebarClass::Init_IO() {
     Repair.Set_Shape(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
-    Upgrade.ID = kButtonUpgrade;
+    Upgrade.set_id(kButtonUpgrade);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
     Upgrade.IsPressed = false;
     Upgrade.IsToggleType = true;
@@ -352,7 +352,7 @@ void SidebarClass::Init_IO() {
     Upgrade.Set_Shape(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);
-    Zoom.ID = kButtonZoom;
+    Zoom.set_id(kButtonZoom);
     Zoom.SetPosition(base::Point{0x24c, 0x96});
     Zoom.IsPressed = false;
     Zoom.Set_Shape(MixArchive::RetrieveData("MAP.SHP"));
@@ -1115,7 +1115,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   ID = id;
 
   base::At(UpButton, ID).set_sticky(true);
-  base::At(UpButton, ID).ID = kButtonUp + id;
+  base::At(UpButton, ID).set_id(kButtonUp + id);
   // Up and down sit a pixel higher in the new sidebar than the offsets say.
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + (kUpXOffset * 2), Y + (kUpYOffset * 2) - 1});
@@ -1123,7 +1123,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID).Set_Shape(MixArchive::RetrieveData("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
-  base::At(DownButton, ID).ID = kButtonDown + id;
+  base::At(DownButton, ID).set_id(kButtonDown + id);
   base::At(DownButton, ID)
       .SetPosition(
           base::Point{X + (kDownXOffset * 2), Y + (kDownYOffset * 2) - 1});
@@ -1132,7 +1132,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);
-    g.ID = kButtonSelect;
+    g.set_id(kButtonSelect);
     g.set_region(base::Rect{X, Y + (kObjectHeight * index * 2),
                             kObjectWidth * 2, kObjectHeight * 2});
     g.Set_Owner(*this, index);
@@ -1363,14 +1363,14 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   **	indicated.
   */
   if (input == engine::window::ButtonKey(
-                   base::At(UpButton, ID).ID)) {  // && !IsScrolling
+                   base::At(UpButton, ID).id())) {  // && !IsScrolling
     base::At(UpButton, ID).IsPressed = false;
     if (!Scroll(true)) {
       PlaySoundEffect(VOC_SCOLD);
     }
   }
   if (input == engine::window::ButtonKey(
-                   base::At(DownButton, ID).ID)) {  // && !IsScrolling
+                   base::At(DownButton, ID).id())) {  // && !IsScrolling
     base::At(DownButton, ID).IsPressed = false;
     if (!Scroll(false)) {
       PlaySoundEffect(VOC_SCOLD);

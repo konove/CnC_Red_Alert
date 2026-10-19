@@ -109,7 +109,7 @@ void DropListClass::OnPeerAction(InputFlags flags,
   if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();
-      key = engine::window::ButtonKey(ID);
+      key = engine::window::ButtonKey(id());
     } else {
       Expand();
     }
@@ -119,7 +119,7 @@ void DropListClass::OnPeerAction(InputFlags flags,
     base::SafeCopy(std::span(String).first(base::ToSize(MaxLength)),
                    List.Current_Item());
     FlagToRedraw();
-    key = engine::window::ButtonKey(ID);
+    key = engine::window::ButtonKey(id());
   }
 }
 

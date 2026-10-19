@@ -44,7 +44,7 @@ namespace game {
 //   }
 class Control : public Gadget {
  public:
-  // A control reported as ButtonKey(`id`) (see ID), over the `width` by
+  // A control reported as ButtonKey(`id`) (see id()), over the `width` by
   // `height` pixel region whose top left corner is at `x`,`y` on the screen,
   // acting on the events in `flags`. A `sticky` one captures the mouse while
   // the left button is held after a press over it, as a Windows button does
@@ -64,21 +64,24 @@ class Control : public Gadget {
   // does. Two controls that are each other's peers would recurse here.
   bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
-  // The number Input() reports as ButtonKey(ID) when this gadget acts. 0 means
-  // none: the gadget still takes the event, but Input() reports KN_NONE.
-  int ID;
-
-  // Returns ID; GadgetList::Extract() finds a control by it.
+  // The number Input() reports as ButtonKey(id()) when this gadget acts. 0
+  // means none: the gadget still takes the event, but Input() reports KN_NONE.
+  // GadgetList::Extract() finds a control by it.
   [[nodiscard]] int id() const override;
+  void set_id(int id) { id_ = id; }
 
  protected:
-  // Sets `key` to ButtonKey(ID) (KN_NONE for ID 0) when `flags` holds an
+  // Sets `key` to ButtonKey(id()) (KN_NONE for ID 0) when `flags` holds an
   // event; a call with no events, which a derived control makes to tell its
   // peer of a change it made itself (a slider dragged), leaves `key` alone.
   // Then tells the peer, which may replace `key`, and returns what
   // Gadget::Action() does.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
+
+ private:
+  // See id().
+  int id_;
 
   // The gadget SetPeer() named; nullptr when there is none.
   Gadget* peer_{nullptr};

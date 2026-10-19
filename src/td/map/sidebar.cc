@@ -336,7 +336,7 @@ void SidebarClass::Init_IO() {
     Zoom.set_width(maxwidth);
 
     Repair.set_sticky(true);
-    Repair.ID = kButtonRepair;
+    Repair.set_id(kButtonRepair);
     Repair.SetPosition(base::Point{484, 160});
     Repair.IsPressed = false;
     Repair.IsToggleType = true;
@@ -353,7 +353,7 @@ void SidebarClass::Init_IO() {
 #endif
 
     Upgrade.set_sticky(true);
-    Upgrade.ID = kButtonUpgrade;
+    Upgrade.set_id(kButtonUpgrade);
     Upgrade.SetPosition(base::Point{480 + 57, 160});
     Upgrade.IsPressed = false;
     Upgrade.IsToggleType = true;
@@ -370,7 +370,7 @@ void SidebarClass::Init_IO() {
 #endif
 
     Zoom.set_sticky(true);
-    Zoom.ID = kButtonZoom;
+    Zoom.set_id(kButtonZoom);
     Zoom.SetPosition(base::Point{480 + 110, 160});
     Zoom.IsPressed = false;
 
@@ -1144,7 +1144,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   ID = id;
 
   base::At(UpButton, ID).set_sticky(true);
-  base::At(UpButton, ID).ID = kButtonUp + id;
+  base::At(UpButton, ID).set_id(kButtonUp + id);
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + ButtonSpacingOffset + 1,
                                Y + (kMaxVisible * ObjectHeight) - 1});
@@ -1152,7 +1152,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID).Set_Shape(Hires_Retrieve("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
-  base::At(DownButton, ID).ID = kButtonDown + id;
+  base::At(DownButton, ID).set_id(kButtonDown + id);
   base::At(DownButton, ID)
       .SetPosition(base::Point{base::At(UpButton, ID).x() +
                                    base::At(UpButton, ID).width() +
@@ -1163,7 +1163,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);
-    g.ID = kButtonSelect;
+    g.set_id(kButtonSelect);
     g.set_region(
         base::Rect{X, Y + (ObjectHeight * index), ObjectWidth, ObjectHeight});
     g.Set_Owner(*this, index);
@@ -1402,12 +1402,12 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   **	indicated.
   */
   if (input == engine::window::ButtonKey(
-                   base::At(UpButton, ID).ID)) {  // && !IsScrolling
+                   base::At(UpButton, ID).id())) {  // && !IsScrolling
     base::At(UpButton, ID).IsPressed = false;
     Scroll(true);
   }
   if (input == engine::window::ButtonKey(
-                   base::At(DownButton, ID).ID)) {  // && !IsScrolling
+                   base::At(DownButton, ID).id())) {  // && !IsScrolling
     base::At(DownButton, ID).IsPressed = false;
     Scroll(false);
   }
