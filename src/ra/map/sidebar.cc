@@ -1863,9 +1863,9 @@ bool SidebarClass::StripClass::Recalc() {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 SidebarClass::StripClass::SelectClass::SelectClass() noexcept
-    : game::ControlClass(0, 0, 0, (kObjectWidth - 1) * 2, kObjectHeight * 2,
-                         InputFlags::kLeftPress | InputFlags::kRightPress |
-                             InputFlags::kLeftUp) {}
+    : game::Control(0, 0, 0, (kObjectWidth - 1) * 2, kObjectHeight * 2,
+                    InputFlags::kLeftPress | InputFlags::kRightPress |
+                        InputFlags::kLeftUp) {}
 
 /***********************************************************************************************
  * SidebarClass::StripClass::SelectClass:: -- Assigns special values to a
@@ -2043,7 +2043,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
         */
         if (fnumber == -1 && factory != nullptr) {
           Speak(VOX_NO_FACTORY);
-          game::ControlClass::Action(flags, key, event_position);
+          game::Control::Action(flags, key, event_position);
           return true;
         }
 
@@ -2138,7 +2138,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
     }
   }
 
-  game::ControlClass::Action(flags, key, event_position);
+  game::Control::Action(flags, key, event_position);
   return true;
 }
 

@@ -168,7 +168,7 @@ class IconListClass : public ListClass {
   //		virtual void FlagToRedraw();
 
   //		virtual void OnPeerAction(InputFlags flags, KeyNumber & key,
-  // ControlClass & whom);
+  // Control & whom);
   void Remove_Item(const char* text) override;
   void Remove_Item(int /*index*/ /*unused*/) override;
   //		virtual int  Remove_Scroll_Bar();

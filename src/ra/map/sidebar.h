@@ -119,7 +119,7 @@ class SidebarClass : public PowerClass {
   **	actions.
   */
   class StripClass {
-    class SelectClass : public game::ControlClass {
+    class SelectClass : public game::Control {
      public:
       SelectClass() noexcept;
 

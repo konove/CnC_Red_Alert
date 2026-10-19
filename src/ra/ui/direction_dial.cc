@@ -56,10 +56,10 @@ constexpr int kCompassTenths[8][2] = {{0, -10}, {7, -7}, {10, 0},  {7, 7},
 DirectionDial::DirectionDial(const int id, const int x, const int y,
                              const int width, const int height,
                              const game::Direction initial_direction)
-    : game::ControlClass(id, x, y, width, height,
-                         InputFlags::kLeftPress | InputFlags::kLeftHeld |
-                             InputFlags::kLeftRelease,
-                         true),
+    : game::Control(id, x, y, width, height,
+                    InputFlags::kLeftPress | InputFlags::kLeftHeld |
+                        InputFlags::kLeftRelease,
+                    true),
       center_x_(x + (width / 2)),
       center_y_(y + (height / 2)),
       direction_(initial_direction),
@@ -98,15 +98,15 @@ bool DirectionDial::Action(const InputFlags flags,
     facing_ = game::NearestFacing(direction_);
 
     if (facing_ != old_facing) {
-      // Report the change: ControlClass::Action notifies the peer, replaces
+      // Report the change: Control::Action notifies the peer, replaces
       // `key` with the button ID for the owner and asks for a redraw.
-      game::ControlClass::Action(flags, key, event_position);
+      game::Control::Action(flags, key, event_position);
     } else {
       // The dial has not moved; kill the event so the owner sees nothing.
-      // ControlClass::Action leaves `key` alone when given no flags, so it
+      // Control::Action leaves `key` alone when given no flags, so it
       // has to be cleared here.
       key = engine::window::KN_NONE;
-      game::ControlClass::Action(InputFlags::kNone, key, event_position);
+      game::Control::Action(InputFlags::kNone, key, event_position);
     }
     return true;
   }
@@ -114,12 +114,12 @@ bool DirectionDial::Action(const InputFlags flags,
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     key = engine::window::KN_NONE;
   }
-  return game::ControlClass::Action(InputFlags::kNone, key, event_position);
+  return game::Control::Action(InputFlags::kNone, key, event_position);
 }
 
 bool DirectionDial::DrawIfNeeded(PixelView& view, const bool forced) {
   // Redraw only if the parent says a redraw is needed.
-  if (!game::ControlClass::DrawIfNeeded(view, forced)) {
+  if (!game::Control::DrawIfNeeded(view, forced)) {
     return false;
   }
   const RemapControlType* scheme = Get_Color_Scheme();

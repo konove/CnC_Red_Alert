@@ -239,11 +239,10 @@ void SoundControlsClass::Process() {
   **	Causes right clicks anywhere or left clicks outside of the dialog
   **	box area to be the same a clicking the return to game options button.
   */
-  game::ControlClass ctrl(kButtonOptions, 0, 0,
-                          TheScreen().visible_view().width(),
-                          TheScreen().visible_view().height(),
-                          game::Gadget::InputFlags::kRightPress |
-                              game::Gadget::InputFlags::kLeftPress);
+  game::Control ctrl(kButtonOptions, 0, 0, TheScreen().visible_view().width(),
+                     TheScreen().visible_view().height(),
+                     game::Gadget::InputFlags::kRightPress |
+                         game::Gadget::InputFlags::kLeftPress);
 
   /*
   **	The repeat and shuffle buttons are of the toggle type. They toggle

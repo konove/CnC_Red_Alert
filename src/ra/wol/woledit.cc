@@ -147,7 +147,7 @@ bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   // This reimplements EditClass::Action with WOL-specific key handling rather
   // than extending it, and finishes the same way EditClass does.
   // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-  return game::ControlClass::Action(flags, key, event_position);
+  return game::Control::Action(flags, key, event_position);
 }
 
 }  // namespace ra

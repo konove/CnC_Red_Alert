@@ -142,11 +142,10 @@ bool ConfirmationClass::Process(const char* string) {
   **	This causes a right click anywhere or a left click outside the dialog
   *region *	to be equivalent to clicking on the return to options dialog.
   */
-  game::ControlClass background(kButtonNo, 0, 0,
-                                TheScreen().visible_view().width(),
-                                TheScreen().visible_view().height(),
-                                game::Gadget::InputFlags::kLeftPress |
-                                    game::Gadget::InputFlags::kRightPress);
+  game::Control background(kButtonNo, 0, 0, TheScreen().visible_view().width(),
+                           TheScreen().visible_view().height(),
+                           game::Gadget::InputFlags::kLeftPress |
+                               game::Gadget::InputFlags::kRightPress);
   gadgets.Add(background);
 
   /*

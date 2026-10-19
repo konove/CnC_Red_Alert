@@ -37,7 +37,7 @@ namespace ra {
 // facings. When it moves, the dial reports its button ID as the key, like any
 // other control; the owner then reads the new direction with direction().
 // The map editor uses it to set a unit's or building's facing.
-class DirectionDial : public game::ControlClass {
+class DirectionDial : public game::Control {
  public:
   // Creates the dial with button ID `id` in the window-relative rectangle
   // `x`, `y`, `width`, `height` (pixels), pointing in `initial_direction`.

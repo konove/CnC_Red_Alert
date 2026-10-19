@@ -27,12 +27,12 @@
 
 namespace game {
 
-ControlClass::ControlClass(int id, int x, int y, int width, int height,
-                           InputFlags flags, bool sticky) noexcept
+Control::Control(int id, int x, int y, int width, int height, InputFlags flags,
+                 bool sticky) noexcept
     : Gadget(base::Rect{x, y, width, height}, flags, sticky), ID(id) {}
 
-bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                          base::Point event_position) {
+bool Control::Action(InputFlags flags, engine::window::KeyNumber& key,
+                     base::Point event_position) {
   // A call with no events is a derived control passing on a change of its
   // own; the key the list is carrying is not this gadget's to replace.
   if (base::Any(flags)) {
@@ -51,11 +51,11 @@ bool ControlClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   return Gadget::Action(flags, key, event_position);
 }
 
-void ControlClass::SetPeer(Gadget& peer) { peer_ = &peer; }
+void Control::SetPeer(Gadget& peer) { peer_ = &peer; }
 
-int ControlClass::id() const { return ID; }
+int Control::id() const { return ID; }
 
-bool ControlClass::DrawIfNeeded(PixelView& view, bool forced) {
+bool Control::DrawIfNeeded(PixelView& view, bool forced) {
   // While a sticky control holds the mouse its list draws no other gadget, so
   // a list box scrolled by its slider would not show the scroll until the
   // button is released.

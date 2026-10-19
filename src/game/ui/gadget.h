@@ -24,7 +24,7 @@
 //
 //   Gadget         a screen region; dispatches input to Action()
 //     TextLabelClass    a line of text
-//     ControlClass      adds an ID that Input() returns like a keystroke, and
+//     Control           adds an ID that Input() returns like a keystroke, and
 //                       a peer it tells when it is actioned (a list box
 //                       watches its slider this way)
 //       GaugeClass      a value control without a thumb, like a volume slider
@@ -54,7 +54,7 @@
 
 namespace game {
 
-class ControlClass;
+class Control;
 class GadgetList;
 
 // A rectangle of the screen that reacts to input. Derived classes override
@@ -67,7 +67,7 @@ class GadgetList;
 //
 // Example:
 //   GadgetList buttons;
-//   buttons.Add(ok_button);  // A ControlClass with the ID kOk.
+//   buttons.Add(ok_button);  // A Control with the ID kOk.
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kOk)) ...
 class Gadget {
  public:
@@ -116,16 +116,16 @@ class Gadget {
   void Disable();
   void Enable();
   // Returns the ID GadgetList::Input() reports for this gadget; 0 for a gadget
-  // without one (only a ControlClass has one).
+  // without one (only a Control has one).
   [[nodiscard]] virtual int id() const { return 0; }
   // Has DrawIfNeeded() draw the gadget the next time its list's Input() runs.
   virtual void FlagToRedraw();
-  // Called by a ControlClass this gadget is the peer of, after it was
+  // Called by a Control this gadget is the peer of, after it was
   // actioned with `flags` and `key`; the peer may replace `key`. Does nothing
   // here.
   virtual void OnPeerAction(InputFlags /*flags*/,
                             engine::window::KeyNumber& /*key*/,
-                            ControlClass& /*peer*/) {}
+                            Control& /*peer*/) {}
   // Routes every keyboard event its list reads to this gadget, taking the
   // focus from the gadget of the list that had it (which is redrawn). A gadget
   // that has the focus already keeps it, without a ClearFocus(). A gadget in no

@@ -1999,9 +1999,9 @@ bool SidebarClass::StripClass::Recalc() {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 SidebarClass::StripClass::SelectClass::SelectClass() noexcept
-    : game::ControlClass(0, 0, 0, 0, 0,
-                         InputFlags::kLeftPress | InputFlags::kRightPress |
-                             InputFlags::kLeftUp) {
+    : game::Control(0, 0, 0, 0, 0,
+                    InputFlags::kLeftPress | InputFlags::kRightPress |
+                        InputFlags::kLeftUp) {
   const int scale =
       static_cast<int>(base::Bit<uint32_t>(Get_Resolution_Factor()));
 
@@ -2258,7 +2258,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
         */
         if (fnumber == -1 && genfactory != -1) {
           Speak(VOX_NO_FACTORY);
-          game::ControlClass::Action(flags, key, event_position);
+          game::Control::Action(flags, key, event_position);
           return true;
         }
 
@@ -2344,7 +2344,7 @@ bool SidebarClass::StripClass::SelectClass::Action(
     }
   }
 
-  game::ControlClass::Action(flags, key, event_position);
+  game::Control::Action(flags, key, event_position);
   return true;
 }
 

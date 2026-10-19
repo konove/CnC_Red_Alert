@@ -56,13 +56,13 @@ namespace game {
 // up to the value and optionally with a thumb the player drags.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class GaugeClass : public ControlClass {
+class GaugeClass : public Control {
  public:
   GaugeClass(int id, int x, int y, int w, int h)
-      : ControlClass(id, x, y, w, h,
-                     InputFlags::kLeftHeld | InputFlags::kLeftPress |
-                         InputFlags::kLeftRelease,
-                     true),
+      : Control(id, x, y, w, h,
+                InputFlags::kLeftHeld | InputFlags::kLeftPress |
+                    InputFlags::kLeftRelease,
+                true),
         IsHorizontal(w > h) {
     // Set the range directly. Set_Maximum and Set_Value are virtual --
     // SliderClass overrides both to recalculate the thumb -- so a constructor
@@ -72,7 +72,7 @@ class GaugeClass : public ControlClass {
   }
 
   bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!ControlClass::DrawIfNeeded(view, forced)) {
+    if (!Control::DrawIfNeeded(view, forced)) {
       return false;
     }
     Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
@@ -214,7 +214,7 @@ class GaugeClass : public ControlClass {
       if (!Set_Value(Pixel_To_Value(IsHorizontal
                                         ? TheMouse().x() - ClickDiff
                                         : TheMouse().y() - ClickDiff))) {
-        ControlClass::Action(InputFlags::kNone, key, event_position);
+        Control::Action(InputFlags::kNone, key, event_position);
         key = engine::window::KN_NONE;
         return true;
       }
@@ -225,7 +225,7 @@ class GaugeClass : public ControlClass {
       // be more closely controlled.
       flags &= ~InputFlags::kLeftHeld;
     }
-    return ControlClass::Action(flags, key, event_position);
+    return Control::Action(flags, key, event_position);
   }
 
   virtual int Pixel_To_Value(int pixel) {
@@ -281,9 +281,9 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
 
   bool DrawIfNeeded(PixelView& view, bool forced) override {
     // The tri-colour body below replaces GaugeClass's single-colour one, so
-    // this takes only the repaint-flag and peer handling from ControlClass.
+    // this takes only the repaint-flag and peer handling from Control.
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (!ControlClass::DrawIfNeeded(view, forced)) {
+    if (!Control::DrawIfNeeded(view, forced)) {
       return false;
     }
     const int x = this->x();

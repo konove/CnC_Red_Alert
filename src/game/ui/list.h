@@ -68,15 +68,15 @@ namespace game {
 // slider that appear when there are more lines than fit.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class ListClass : public ControlClass {
+class ListClass : public Control {
  public:
   ListClass(int id, int x, int y, int w, int h, Skin::Font font,
             Skin::PrintFlags flags, std::span<const std::byte> up,
             std::span<const std::byte> down)
-      : ControlClass(id, x, y, w, h,
-                     InputFlags::kLeftPress | InputFlags::kLeftRelease |
-                         InputFlags::kKeyboard,
-                     false),
+      : Control(id, x, y, w, h,
+                InputFlags::kLeftPress | InputFlags::kLeftRelease |
+                    InputFlags::kKeyboard,
+                false),
         TextFont(font),
         TextFlags(flags),
         LineHeight(Skin::Text_Height(font, flags) - 1),
@@ -189,10 +189,10 @@ class ListClass : public ControlClass {
   }
 
   bool DrawIfNeeded(PixelView& view, bool forced) override {
-    // ControlClass::DrawIfNeeded redraws the peer gadget. A list's peer is the
-    // drop list that owns it, so going through ControlClass would have the
+    // Control::DrawIfNeeded redraws the peer gadget. A list's peer is the
+    // drop list that owns it, so going through Control would have the
     // list ask its owner to redraw in the middle of its own draw. Events
-    // still reach the peer through ControlClass::Action.
+    // still reach the peer through Control::Action.
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
     if (!Gadget::DrawIfNeeded(view, forced)) {
       return false;
@@ -236,11 +236,11 @@ class ListClass : public ControlClass {
       DownGadget.FlagToRedraw();
       ScrollGadget.FlagToRedraw();
     }
-    ControlClass::FlagToRedraw();
+    Control::FlagToRedraw();
   }
 
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*unused*/,
-                    ControlClass& whom) override {
+                    Control& whom) override {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
       if (&whom == &UpGadget) {
         Step(true);
@@ -382,7 +382,7 @@ class ListClass : public ControlClass {
   }
 
   void SetPosition(const base::Point position) override {
-    ControlClass::SetPosition(position);
+    Control::SetPosition(position);
     UpGadget.SetPosition(
         base::Point{position.x() + width() - UpGadget.width(), position.y()});
     DownGadget.SetPosition(
@@ -405,7 +405,7 @@ class ListClass : public ControlClass {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
       key = KN_NONE;
       flags &= ~InputFlags::kLeftRelease;
-      ControlClass::Action(flags, key, event_position);
+      Control::Action(flags, key, event_position);
       return true;
     }
 
@@ -431,7 +431,7 @@ class ListClass : public ControlClass {
         SelectedIndex = 0;
       }
     }
-    return ControlClass::Action(flags, key, event_position);
+    return Control::Action(flags, key, event_position);
   }
 
   virtual void Draw_Entry(PixelView& view, int index, int x, int y, int width,

@@ -27,13 +27,13 @@ using testing::IsEmpty;
 
 // A gadget that counts what the list does with it. It takes a left press
 // anywhere on its 10x10 square at `x`, 0 unless told to let it pass.
-class Probe : public ControlClass {
+class Probe : public Control {
  public:
   explicit Probe(int id = 0, int x = 0)
-      : ControlClass(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
+      : Control(id, x, 0, 10, 10, InputFlags::kLeftPress) {}
 
   bool DrawIfNeeded(PixelView& view, bool forced) override {
-    if (!ControlClass::DrawIfNeeded(view, forced)) {
+    if (!Control::DrawIfNeeded(view, forced)) {
       return false;
     }
     ++draws;
@@ -42,7 +42,7 @@ class Probe : public ControlClass {
 
   void ClearFocus() override {
     ++focus_clears;
-    ControlClass::ClearFocus();
+    Control::ClearFocus();
   }
 
   int actions = 0;
@@ -61,7 +61,7 @@ class Probe : public ControlClass {
     if (on_action) {
       on_action();
     }
-    return takes_input && ControlClass::Action(flags, key, event_position);
+    return takes_input && Control::Action(flags, key, event_position);
   }
   void OnAdded(GadgetList& /*list*/) override { ++added; }
   void OnRemoved(GadgetList& /*list*/) override { ++removed; }
@@ -456,7 +456,7 @@ TEST_F(GadgetListTest, AGadgetFocusedOutsideTheClearedListMayBeDestroyed) {
 }
 
 TEST_F(GadgetListTest, AGadgetListeningForKeysKeepsThemWithoutTheFocus) {
-  ControlClass keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
+  Control keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
   list_.Add(keys);
   list_.Input(view_);
   keys.SetFocus();
@@ -466,7 +466,7 @@ TEST_F(GadgetListTest, AGadgetListeningForKeysKeepsThemWithoutTheFocus) {
 }
 
 TEST_F(GadgetListTest, TheKeyHookSeesEveryKeyBeforeTheGadgets) {
-  ControlClass keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
+  Control keys(5, 0, 0, 10, 10, Gadget::InputFlags::kKeyboard);
   list_.Add(keys);
   std::vector<engine::window::KeyNumber> seen;
   GadgetList::SetKeyHook(

@@ -55,7 +55,7 @@ struct EditStyle {
 // provides a char array that EditClass modifies in place.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class EditClass : public ControlClass {
+class EditClass : public Control {
  public:
   using EditStyle = game::EditStyle;
 
@@ -85,7 +85,7 @@ class EditClass : public ControlClass {
   EditClass(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
             int max_len, Skin::Font font, Skin::PrintFlags flags, int x, int y,
             int w = -1, int h = -1, EditStyle style = kAlphanumeric)
-      : ControlClass(id, x, y, w, h, InputFlags::kLeftPress),
+      : Control(id, x, y, w, h, InputFlags::kLeftPress),
         TextFont(font),
         TextFlags(Skin::Edit_Flags(flags)),
         EditFlags(style),
@@ -125,11 +125,11 @@ class EditClass : public ControlClass {
     if (!String.empty()) {
       Length = static_cast<int>(std::string_view(String.data()).size());
     }
-    ControlClass::SetFocus();
+    Control::SetFocus();
   }
 
   bool DrawIfNeeded(PixelView& view, bool forced) override {
-    if (ControlClass::DrawIfNeeded(view, forced)) {
+    if (Control::DrawIfNeeded(view, forced)) {
       Draw_Background(view);
       Draw_Text(view, String.data());
       return true;
@@ -208,7 +208,7 @@ class EditClass : public ControlClass {
       }
     }
 
-    return ControlClass::Action(flags, key, event_position);
+    return Control::Action(flags, key, event_position);
   }
 
   // Draws the gadget background. Called with the mouse hidden.

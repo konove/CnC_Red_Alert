@@ -78,10 +78,10 @@
 namespace td {
 
 Dial8Class::Dial8Class(int id, int x, int y, int w, int h, game::Direction dir)
-    : game::ControlClass(id, x, y, w, h,
-                         InputFlags::kLeftPress | InputFlags::kLeftHeld |
-                             InputFlags::kLeftRelease,
-                         true),
+    : game::Control(id, x, y, w, h,
+                    InputFlags::kLeftPress | InputFlags::kLeftHeld |
+                        InputFlags::kLeftRelease,
+                    true),
       FaceX(x + (w / 2)),
       FaceY(y + (h / 2)),
       Direction(dir),
@@ -184,7 +184,7 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
   **	If left mouse is clicked or held, and the dial has changed its
   *direction, *	invoke the parent Action routine: *	Gadget::Action
   *handles Sticky processing, & sets IsToRepaint if any *	  flag bits are
-  *set. *	ControlClass::Action handles OnPeerAction notification, and
+  *set. *	Control::Action handles OnPeerAction notification, and
   *substitues *	  'key' with the button ID if any flags are set, or 0 if no
   *flags are set
   */
@@ -206,14 +206,14 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
     */
     if (Facing != OldFacing) {
       OldFacing = Facing;
-      game::ControlClass::Action(flags, key, event_position);
+      game::Control::Action(flags, key, event_position);
       return true;
     }
     /*
      **	Dial hasn't moved; kill the event & return
      */
     key = engine::window::KN_NONE;
-    game::ControlClass::Action(InputFlags::kNone, key, event_position);
+    game::Control::Action(InputFlags::kNone, key, event_position);
     return true;
   }
   /*
@@ -224,7 +224,7 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
     key = engine::window::KN_NONE;
     is_sel = 0;
   }
-  return game::ControlClass::Action(InputFlags::kNone, key, event_position);
+  return game::Control::Action(InputFlags::kNone, key, event_position);
 }
 
 /***************************************************************************
@@ -246,7 +246,7 @@ bool Dial8Class::DrawIfNeeded(PixelView& view, bool forced) {
   /*
   **	Redraw if parent indicates a redraw is needed
   */
-  if (game::ControlClass::DrawIfNeeded(view, forced)) {
+  if (game::Control::DrawIfNeeded(view, forced)) {
     /*
     **	Hide the mouse.
     */

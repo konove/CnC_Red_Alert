@@ -113,14 +113,13 @@ bool GadgetList::IsToRedraw() const {
       gadgets_, [](const Gadget* gadget) { return gadget->IsToRedraw(); });
 }
 
-ControlClass* GadgetList::Extract(int id) const {
+Control* GadgetList::Extract(int id) const {
   if (id == 0) {
     return nullptr;
   }
   const auto found = std::ranges::find_if(
       gadgets_, [id](const Gadget* gadget) { return gadget->id() == id; });
-  return found == gadgets_.end() ? nullptr
-                                 : dynamic_cast<ControlClass*>(*found);
+  return found == gadgets_.end() ? nullptr : dynamic_cast<Control*>(*found);
 }
 
 Gadget* GadgetList::FocusedGadget() const {

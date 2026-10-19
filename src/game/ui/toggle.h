@@ -53,7 +53,7 @@ namespace game {
 *pressed and released states. They only recognize *	a valid selection when
 *the mouse button is release while over the button.
 */
-class ToggleClass : public ControlClass {
+class ToggleClass : public Control {
  public:
   ToggleClass(int id, int x, int y, int w, int h) noexcept;
   void Turn_On();

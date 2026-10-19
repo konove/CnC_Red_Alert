@@ -15,7 +15,7 @@
 
 namespace game {
 
-class ControlClass;
+class Control;
 
 // The gadgets of one dialog, in the order they are offered input and drawn.
 // The list does not own them: a gadget is usually a local next to the list, and
@@ -99,8 +99,8 @@ class GadgetList {
   [[nodiscard]] bool IsToRedraw() const;
 
   // Returns the first gadget whose id() is `id`, or nullptr when there is
-  // none, when it is no ControlClass or when `id` is 0, which is no ID.
-  [[nodiscard]] ControlClass* Extract(int id) const;
+  // none, when it is no Control or when `id` is 0, which is no ID.
+  [[nodiscard]] Control* Extract(int id) const;
 
   // Returns the gadget that has the focus or holds the mouse, or nullptr when
   // none does.

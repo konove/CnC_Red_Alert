@@ -244,7 +244,7 @@ void GameOptionsClass::Process() {
   **	This cause a right click anywhere or a left click outside the dialog
   *region *	to be equivalent to clicking on the return to game button.
   */
-  buttons.Add(*gadgets.emplace_back(std::make_unique<game::ControlClass>(
+  buttons.Add(*gadgets.emplace_back(std::make_unique<game::Control>(
       kButtonResume, 0, 0, TheScreen().visible_view().width(),
       TheScreen().visible_view().height(),
       game::Gadget::InputFlags::kLeftPress |

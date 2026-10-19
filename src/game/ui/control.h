@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// ControlClass, the gadget that GadgetList::Input() reports as a key: when it
+// Control, the gadget that GadgetList::Input() reports as a key: when it
 // acts, Input() returns its ID wrapped in engine::window::ButtonKey().
 
 #ifndef CNC_RED_ALERT_GAME_UI_CONTROL_H_
@@ -36,29 +36,28 @@ namespace game {
 // the dialog when clicked outside its frame).
 //
 // Example:
-//   ControlClass background(kButtonCancel, 0, 0, width, height,
-//                           Gadget::InputFlags::kLeftPress);
+//   Control background(kButtonCancel, 0, 0, width, height,
+//                      Gadget::InputFlags::kLeftPress);
 //   buttons.Add(background);
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kButtonCancel)) {
 //     ...
 //   }
-class ControlClass : public Gadget {
+class Control : public Gadget {
  public:
   // A control reported as ButtonKey(`id`) (see ID), over the `width` by
   // `height` pixel region whose top left corner is at `x`,`y` on the screen,
   // acting on the events in `flags`. A `sticky` one captures the mouse while
   // the left button is held after a press over it, as a Windows button does
   // (see Gadget::set_sticky()).
-  ControlClass(int id, int x, int y, int width, int height,
-               InputFlags flags = InputFlags::kLeftPress |
-                                  InputFlags::kRightPress,
-               bool sticky = false) noexcept;
+  Control(int id, int x, int y, int width, int height,
+          InputFlags flags = InputFlags::kLeftPress | InputFlags::kRightPress,
+          bool sticky = false) noexcept;
 
-  ~ControlClass() override = default;
-  ControlClass(const ControlClass&) = delete;
-  ControlClass& operator=(const ControlClass&) = delete;
-  ControlClass(ControlClass&&) = delete;
-  ControlClass& operator=(ControlClass&&) = delete;
+  ~Control() override = default;
+  Control(const Control&) = delete;
+  Control& operator=(const Control&) = delete;
+  Control(Control&&) = delete;
+  Control& operator=(Control&&) = delete;
 
   // Has `peer` told of every Action() call to this one, through its
   // OnPeerAction(), and drawn whenever this one is offered a draw, which is how

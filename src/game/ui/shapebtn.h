@@ -65,7 +65,7 @@ class ShapeButtonClass final : public ToggleClass {
   }
 
   bool DrawIfNeeded(PixelView& view, bool forced = false) override {
-    if (!ControlClass::DrawIfNeeded(view, forced) || ShapeData.empty()) {
+    if (!Control::DrawIfNeeded(view, forced) || ShapeData.empty()) {
       return false;
     }
     int shapenum = 0;

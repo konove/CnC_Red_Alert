@@ -187,9 +187,9 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The map: a single large "button"
   ........................................................................*/
-  // MapArea = new ControlClass(kMapArea,0,8,312,192,
+  // MapArea = new Control(kMapArea,0,8,312,192,
   // Gadget::InputFlags::kLeftPress | Gadget::InputFlags::kLeftRelease, false);
-  MapArea = std::make_unique<game::ControlClass>(
+  MapArea = std::make_unique<game::Control>(
       kMapArea, 0, 16, 624, 384,
       game::Gadget::InputFlags::kLeftPress |
           game::Gadget::InputFlags::kLeftRelease,

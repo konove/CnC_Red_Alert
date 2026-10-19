@@ -77,7 +77,7 @@ class DropListClass : public EditClass {
   virtual void Set_Selected_Index(const char* text);
   void OnPeerAction(InputFlags flags,
                     engine::window::KeyNumber& /*key*/ /*unused*/,
-                    game::ControlClass& whom) override;
+                    game::Control& whom) override;
   void ClearFocus() override;
   [[nodiscard]] virtual int Count() const { return List.Count(); }
   [[nodiscard]] virtual const char* Get_Item(int index) const
@@ -156,7 +156,7 @@ class TDropListClass : public EditClass {
   virtual void Set_Selected_Index(int index);
   virtual void Set_Selected_Index(T text);
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*key*/,
-                    game::ControlClass& whom) override;
+                    game::Control& whom) override;
   void ClearFocus() override;
   [[nodiscard]] virtual int Count() const { return List.Count(); }
   [[nodiscard]] virtual T Get_Item(int index) const {
@@ -257,7 +257,7 @@ void TDropListClass<T>::ClearFocus() {
 template <class T>
 void TDropListClass<T>::OnPeerAction(InputFlags flags,
                                      engine::window::KeyNumber& key,
-                                     game::ControlClass& whom) {
+                                     game::Control& whom) {
   if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();

@@ -35,7 +35,7 @@
 namespace ra {
 
 template <class T>
-class TListClass final : public game::ControlClass {
+class TListClass final : public game::Control {
  public:
   TListClass(int id, int x, int y, int w, int h, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
@@ -73,7 +73,7 @@ class TListClass final : public game::ControlClass {
   }
 
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& key,
-                    game::ControlClass& whom) override;
+                    game::Control& whom) override;
   void Remove_Item(T /*text*/);
   void Remove_Index(int /*index*/);
   bool Remove_Scroll_Bar();
@@ -165,10 +165,10 @@ template <class T>
 TListClass<T>::TListClass(int id, int x, int y, int w, int h, FontType font,
                           TextPrintType flags, std::span<const std::byte> up,
                           std::span<const std::byte> down)
-    : game::ControlClass(id, x, y, w, h,
-                         InputFlags::kLeftPress | InputFlags::kLeftRelease |
-                             InputFlags::kKeyboard,
-                         false),
+    : game::Control(id, x, y, w, h,
+                    InputFlags::kLeftPress | InputFlags::kLeftRelease |
+                        InputFlags::kKeyboard,
+                    false),
       TextFont(font),
       TextFlags(flags),
       LineHeight(FontLineHeight(TextFontStyle(font, flags)) - 1),
@@ -195,7 +195,7 @@ TListClass<T>::TListClass(int id, int x, int y, int w, int h, FontType font,
 
 template <class T>
 void TListClass<T>::SetPosition(const base::Point position) {
-  game::ControlClass::SetPosition(position);
+  game::Control::SetPosition(position);
   UpGadget.SetPosition(
       base::Point{position.x() + width() - UpGadget.width(), position.y()});
   DownGadget.SetPosition(
@@ -298,7 +298,7 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     key = engine::window::KN_NONE;
     flags &= (~InputFlags::kLeftRelease);
-    game::ControlClass::Action(flags, key, event_position);
+    game::Control::Action(flags, key, event_position);
     return true;
   }
   /*
@@ -326,12 +326,12 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
     SelectedIndex =
         std::min<int>(SelectedIndex, static_cast<int>(std::ssize(List)) - 1);
   }
-  return game::ControlClass::Action(flags, key, event_position);
+  return game::Control::Action(flags, key, event_position);
 }
 
 template <class T>
 bool TListClass<T>::DrawIfNeeded(PixelView& view, bool forced) {
-  // As in ListClass::DrawIfNeeded: skipping ControlClass avoids asking the peer
+  // As in ListClass::DrawIfNeeded: skipping Control avoids asking the peer
   // drop list to redraw from inside the list's own draw.
   // NOLINTNEXTLINE(bugprone-parent-virtual-call)
   if (game::Gadget::DrawIfNeeded(view, forced)) {
@@ -399,7 +399,7 @@ int TListClass<T>::Current_Index() const {
 template <class T>
 void TListClass<T>::OnPeerAction(InputFlags flags,
                                  engine::window::KeyNumber& /*unused*/,
-                                 game::ControlClass& whom) {
+                                 game::Control& whom) {
   if (base::Any(flags & InputFlags::kLeftRelease)) {
     if (&whom == &UpGadget) {
       Step(true);
@@ -534,7 +534,7 @@ void TListClass<T>::FlagToRedraw() {
     DownGadget.FlagToRedraw();
     ScrollGadget.FlagToRedraw();
   }
-  game::ControlClass::FlagToRedraw();
+  game::Control::FlagToRedraw();
 }
 
 template <class T>

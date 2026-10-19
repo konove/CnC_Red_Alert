@@ -149,7 +149,7 @@ TEST_F(GadgetTest, EachSizeSetterChangesOneSideOfTheRegion) {
 }
 
 TEST_F(GadgetTest, TheBasePeerHookLeavesTheKeyAlone) {
-  ControlClass peer(7, 0, 0, 1, 1);
+  Control peer(7, 0, 0, 1, 1);
   KeyNumber key = engine::window::ButtonKey(7);
   probe_.OnPeerAction(Gadget::InputFlags::kLeftPress, key, peer);
   EXPECT_EQ(key, engine::window::ButtonKey(7));

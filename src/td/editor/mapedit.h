@@ -367,7 +367,7 @@ class MapEditClass : public MouseClass {
   std::unique_ptr<ListClass> MissionList;
   std::unique_ptr<TriColorGaugeClass> HealthGauge;
   std::unique_ptr<Dial8Class> FacingDial;
-  std::unique_ptr<game::ControlClass> MapArea;
+  std::unique_ptr<game::Control> MapArea;
   std::unique_ptr<TextLabelClass> HealthText;
   static char HealthBuf[20];
   std::unique_ptr<GaugeClass> BaseGauge;

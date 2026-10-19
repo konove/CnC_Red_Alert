@@ -105,7 +105,7 @@ void DropListClass::ClearFocus() {
 
 void DropListClass::OnPeerAction(InputFlags flags,
                                  engine::window::KeyNumber& key,
-                                 game::ControlClass& whom) {
+                                 game::Control& whom) {
   if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();

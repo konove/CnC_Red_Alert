@@ -118,7 +118,7 @@ class SliderClass final : public GaugeClass<Skin> {
     // still goes through GaugeClass below.
     const bool sunken = style_ == SliderStyle::kSunkenBar;
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (sunken && ControlClass::DrawIfNeeded(view, forced)) {
+    if (sunken && Control::DrawIfNeeded(view, forced)) {
       Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
                            this->height(), false);
       Draw_Thumb(view);

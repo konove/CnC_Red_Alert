@@ -49,7 +49,7 @@
 
 namespace td {
 
-class Dial8Class : public game::ControlClass {
+class Dial8Class : public game::Control {
  public:
   /*
   ** Constructor/Destructor

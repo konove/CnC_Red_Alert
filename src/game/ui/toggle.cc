@@ -73,8 +73,8 @@ namespace game {
  * HISTORY: * 01/15/1995 JLB : Created. *
  *=============================================================================================*/
 ToggleClass::ToggleClass(int id, int x, int y, int w, int h) noexcept
-    : ControlClass(id, x, y, w, h,
-                   InputFlags::kLeftPress | InputFlags::kLeftRelease, true) {}
+    : Control(id, x, y, w, h, InputFlags::kLeftPress | InputFlags::kLeftRelease,
+              true) {}
 
 /***********************************************************************************************
  * ToggleClass::Turn_On -- Turns the toggle button to the "ON" state. *
@@ -172,7 +172,7 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     IsPressed = true;
     FlagToRedraw();
     flags &= ~InputFlags::kLeftPress;
-    ControlClass::Action(flags, key, event_position);
+    Control::Action(flags, key, event_position);
     key = engine::window::KN_NONE;  // erase the event
     return true;                    // stop processing other buttons now
   }
@@ -193,7 +193,7 @@ bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   **	Do normal button processing. This ends up causing the button's ID number
   *to *	be returned from the controlling Input() function.
   */
-  return ControlClass::Action(flags, key, event_position);
+  return Control::Action(flags, key, event_position);
 }
 
 }  // namespace game
