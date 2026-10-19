@@ -16,26 +16,8 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/CONTROL.H 1     3/03/97 10:24a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : CONTROL.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// ControlClass, the gadget that GadgetList::Input() reports as a key: when it
+// acts, Input() returns its ID wrapped in engine::window::ButtonKey().
 
 #ifndef CNC_RED_ALERT_GAME_UI_CONTROL_H_
 #define CNC_RED_ALERT_GAME_UI_CONTROL_H_
@@ -47,25 +29,26 @@
 
 namespace game {
 
-/***************************************************************************
- * ControlClass -- Region tracking class
- **
- *                                                                         *
- * INPUT:      int x -- x position of gadget
- ** int y -- y position of gadget
- ** int w -- width of gadget
- ** int h -- height of gadget
- ** UWORD flags -- see enumeration choices
- **
- *                                                                         *
- * OUTPUT:     0 = new scenario created, -1 = not
- ** WARNINGS:	This class is Abstract (cannot make an instance of it)      *
- *                                                                         *
- * HISTORY:                                                                *
- *   01/03/1995 MML : Created.                                             *
- *=========================================================================*/
+// A gadget with an ID that reports its actions to the dialog loop as a
+// pseudo-key, and an optional peer gadget it tells about them. Every button,
+// slider, list and edit field derives from it; on its own it serves as an
+// invisible region that catches clicks (a dialog's background, which closes
+// the dialog when clicked outside its frame).
+//
+// Example:
+//   ControlClass background(kButtonCancel, 0, 0, width, height,
+//                           Gadget::InputFlags::kLeftPress);
+//   buttons.Add(background);
+//   if (buttons.Input(view).key == engine::window::ButtonKey(kButtonCancel)) {
+//     ...
+//   }
 class ControlClass : public Gadget {
  public:
+  // A control reported as ButtonKey(`id`) (see ID), over the `w` by `h` pixel
+  // region whose top left corner is at `x`,`y` on the screen, acting on the
+  // events in `flags`. A `sticky` one captures the mouse while the left button
+  // is held after a press over it, as a Windows button does (see
+  // Gadget::set_sticky()).
   ControlClass(int id, int x, int y, int w, int h,
                InputFlags flags = InputFlags::kLeftPress |
                                   InputFlags::kRightPress,
@@ -77,29 +60,34 @@ class ControlClass : public Gadget {
   ControlClass(ControlClass&&) = delete;
   ControlClass& operator=(ControlClass&&) = delete;
 
+  // Has `gadget` told of every Action() call to this one, through its
+  // OnPeerAction(), and drawn whenever this one is offered a draw, which is how
+  // a list box follows its scroll bar while the bar holds the mouse and the
+  // list gets no input of its own. Replaces any earlier peer; `gadget` must
+  // outlive this control or be replaced first.
   virtual void Make_Peer(Gadget& gadget);
 
-  /*
-  **	Render support function.
-  */
+  // Draws the peer if it is flagged, then answers as Gadget::DrawIfNeeded()
+  // does. Two controls that are each other's peers would recurse here.
   bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
-  /*
-  **	This is the ID number for this control gadget. This number is used to
-  *generate *	a special pseudo-key when the gadget detects valid input.
-  */
+  // The number Input() reports as ButtonKey(ID) when this gadget acts. 0 means
+  // none: the gadget still takes the event, but Input() reports KN_NONE.
   int ID;
 
+  // Returns ID; GadgetList::Extract() finds a control by it.
   [[nodiscard]] int id() const override;
 
  protected:
+  // Sets `key` to ButtonKey(ID) (KN_NONE for ID 0) when `flags` holds an
+  // event; a call with no events, which a derived control makes to tell its
+  // peer of a change it made itself (a slider dragged), leaves `key` alone.
+  // Then tells the peer, which may replace `key`, and returns what
+  // Gadget::Action() does.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
 
-  /*
-  **	This points to the peer button to inform when something happens to this
-  **	gadget.
-  */
+  // The gadget Make_Peer() named; nullptr when there is none.
   Gadget* Peer{nullptr};
 };
 
