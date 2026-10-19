@@ -43,6 +43,13 @@ class ToggleTest : public testing::Test {
     return key;
   }
 
+  // Presses the button and lets it redraw, so that a test sees only the
+  // redraws asked for after the press.
+  void Press() {
+    Act(InputFlags::kLeftPress, kOver);
+    button_.CancelRedraw();
+  }
+
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};
   TestButton button_;
@@ -71,6 +78,118 @@ TEST_F(ToggleTest, ReleaseOffTheButtonIsNoClick) {
   EXPECT_FALSE(button_.is_on());
   EXPECT_FALSE(button_.is_pressed());
   EXPECT_FALSE(button_.HoldsMouse());
+}
+
+TEST_F(ToggleTest, TurnOnAndTurnOffSetTheStateAndRedraw) {
+  button_.TurnOn();
+  EXPECT_TRUE(button_.is_on());
+  EXPECT_TRUE(button_.IsToRedraw());
+  button_.CancelRedraw();
+  button_.TurnOff();
+  EXPECT_FALSE(button_.is_on());
+  EXPECT_TRUE(button_.IsToRedraw());
+}
+
+TEST_F(ToggleTest, SetPressedShowsTheButtonPushed) {
+  button_.set_pressed(true);
+  EXPECT_TRUE(button_.is_pressed());
+  button_.set_pressed(false);
+  EXPECT_FALSE(button_.is_pressed());
+}
+
+// A press shows the button down and ends the sweep, taking the key the list
+// carried so that no gadget beneath it sees the click; the ID waits for the
+// release.
+TEST_F(ToggleTest, PressShowsTheButtonDownAndSwallowsTheKey) {
+  KeyNumber key = engine::window::KN_RETURN;
+  EXPECT_TRUE(button_.Action(InputFlags::kLeftPress, key, kOver));
+  EXPECT_EQ(key, engine::window::KN_NONE);
+  EXPECT_TRUE(button_.is_pressed());
+  EXPECT_TRUE(button_.HoldsMouse());
+  EXPECT_TRUE(button_.IsToRedraw());
+}
+
+// While the mouse holds the button, the turns without events follow it off
+// the button and back, redrawing only when the look changes.
+TEST_F(ToggleTest, HeldButtonFollowsTheMouseOffAndBack) {
+  Press();
+  KeyNumber key = engine::window::KN_RETURN;
+
+  EXPECT_FALSE(button_.Action(InputFlags::kNone, key, kOver));
+  EXPECT_TRUE(button_.is_pressed());
+  EXPECT_FALSE(button_.IsToRedraw());
+
+  EXPECT_FALSE(button_.Action(InputFlags::kNone, key, kOff));
+  EXPECT_FALSE(button_.is_pressed());
+  EXPECT_TRUE(button_.IsToRedraw());
+  button_.CancelRedraw();
+
+  EXPECT_FALSE(button_.Action(InputFlags::kNone, key, kOff));
+  EXPECT_FALSE(button_.IsToRedraw());
+
+  EXPECT_FALSE(button_.Action(InputFlags::kNone, key, kOver));
+  EXPECT_TRUE(button_.is_pressed());
+  EXPECT_TRUE(button_.IsToRedraw());
+
+  // A turn without events is no action: the key the list carries is left.
+  EXPECT_EQ(key, engine::window::KN_RETURN);
+}
+
+TEST_F(ToggleTest, ReleaseAfterDraggingOffAndBackIsAClick) {
+  Press();
+  Act(InputFlags::kNone, kOff);
+  Act(InputFlags::kNone, kOver);
+  EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
+  EXPECT_FALSE(button_.is_pressed());
+  EXPECT_FALSE(button_.HoldsMouse());
+}
+
+// Dragged off, the button shows raised; the release there is dropped, and
+// lets go of the mouse.
+TEST_F(ToggleTest, ReleaseAfterDraggingOffIsNoClick) {
+  button_.set_toggles(true);
+  Press();
+  Act(InputFlags::kNone, kOff);
+  KeyNumber key = engine::window::KN_NONE;
+  EXPECT_FALSE(button_.Action(InputFlags::kLeftRelease, key, kOff));
+  EXPECT_NE(key, ButtonKey(kId));
+  EXPECT_FALSE(button_.is_on());
+  EXPECT_FALSE(button_.HoldsMouse());
+}
+
+// A release over the button whose press began elsewhere (the mouse was
+// pressed outside and slid on) is not a click either.
+TEST_F(ToggleTest, ReleaseWithoutAPressIsNoClick) {
+  button_.set_toggles(true);
+  KeyNumber key = engine::window::KN_NONE;
+  EXPECT_FALSE(button_.Action(InputFlags::kLeftRelease, key, kOver));
+  EXPECT_NE(key, ButtonKey(kId));
+  EXPECT_FALSE(button_.is_on());
+  EXPECT_FALSE(button_.IsToRedraw());
+}
+
+TEST_F(ToggleTest, ClickOnAButtonThatDoesNotToggleLeavesItsState) {
+  Press();
+  EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
+  EXPECT_FALSE(button_.is_on());
+}
+
+TEST_F(ToggleTest, EachClickOnAToggleFlipsIt) {
+  button_.set_toggles(true);
+  Press();
+  Act(InputFlags::kLeftRelease, kOver);
+  EXPECT_TRUE(button_.is_on());
+  Press();
+  Act(InputFlags::kLeftRelease, kOver);
+  EXPECT_FALSE(button_.is_on());
+}
+
+// Any other event (a key, for a button holding the focus) is reported as the
+// button's ID without touching its look.
+TEST_F(ToggleTest, KeyIsReportedAsTheButtonsId) {
+  EXPECT_EQ(Act(InputFlags::kKeyboard, kOff), ButtonKey(kId));
+  EXPECT_FALSE(button_.is_pressed());
+  EXPECT_FALSE(button_.is_on());
 }
 
 }  // namespace
