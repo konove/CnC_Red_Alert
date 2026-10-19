@@ -218,13 +218,13 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
       buttonlist.Add(button3);
       buttons[2] = &button2;
       realval[2] = BUTTON_2;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
     } else {
       if (numbuttons == 2) {
         buttonlist.Add(button2);
         buttons[1] = &button2;
         realval[1] = BUTTON_2;
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
       }
     }
   }
@@ -327,7 +327,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
 
         case KN_LEFT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton--;
@@ -335,14 +335,14 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
               curbutton = numbuttons - 1;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton++;
@@ -350,7 +350,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
               curbutton = 0;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;
@@ -374,17 +374,17 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         auto* toggle =
             dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_1));
         if (toggle != nullptr) {
-          toggle->Turn_Off();
+          toggle->TurnOff();
           toggle->IsPressed = false;
         }
         toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_2));
         if (toggle != nullptr) {
-          toggle->Turn_Off();
+          toggle->TurnOff();
           toggle->IsPressed = false;
         }
         toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_3));
         if (toggle != nullptr) {
-          toggle->Turn_Off();
+          toggle->TurnOff();
           toggle->IsPressed = false;
         }
 
@@ -396,7 +396,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           auto* button =
               dynamic_cast<TextButtonClass*>(buttonlist.Extract(selection));
           if (button != nullptr) {
-            button->Turn_On();
+            button->TurnOn();
             //						toggle->IsOn = true;
             button->IsPressed = true;
           }

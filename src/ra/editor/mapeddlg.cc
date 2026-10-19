@@ -682,25 +682,25 @@ int MapEditClass::Load_Scenario() {
     }
     editbtn.Set_Text(scen_buf, 5);
 
-    varabtn.Turn_Off();
-    varbbtn.Turn_Off();
-    varcbtn.Turn_Off();
-    vardbtn.Turn_Off();
+    varabtn.TurnOff();
+    varbbtn.TurnOff();
+    varcbtn.TurnOff();
+    vardbtn.TurnOff();
     switch (varp) {
       case SCEN_VAR_A:
-        varabtn.Turn_On();
+        varabtn.TurnOn();
         break;
 
       case SCEN_VAR_B:
-        varbbtn.Turn_On();
+        varbbtn.TurnOn();
         break;
 
       case SCEN_VAR_C:
-        varcbtn.Turn_On();
+        varcbtn.TurnOn();
         break;
 
       case SCEN_VAR_D:
-        vardbtn.Turn_On();
+        vardbtn.TurnOn();
         break;
       case ScenarioVarType::SCEN_VAR_NONE:
       case ScenarioVarType::SCEN_VAR_LOSE:
@@ -728,25 +728,25 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Init the button states
     */
-    gdibtn.Turn_Off();
-    nodbtn.Turn_Off();
-    neubtn.Turn_Off();
-    playermbtn.Turn_Off();
+    gdibtn.TurnOff();
+    nodbtn.TurnOff();
+    neubtn.TurnOff();
+    playermbtn.TurnOff();
     if (playerp == SCEN_PLAYER_MPLAYER) {
-      playermbtn.Turn_On();
+      playermbtn.TurnOn();
     } else {
       if (ThePlayer()) {
         switch (ThePlayer()->Class->House) {
           case HOUSE_SPAIN:
-            gdibtn.Turn_On();
+            gdibtn.TurnOn();
             break;
 
           case HOUSE_GREECE:
-            nodbtn.Turn_On();
+            nodbtn.TurnOn();
             break;
 
           case HOUSE_USSR:
-            neubtn.Turn_On();
+            neubtn.TurnOn();
             break;
           case HousesType::HOUSE_NONE:
           case HousesType::HOUSE_ENGLAND:
@@ -772,15 +772,15 @@ int MapEditClass::Load_Scenario() {
       } else {
         switch (base::At(TheScenario().ScenarioName, 2)) {
           case 'G':
-            gdibtn.Turn_On();
+            gdibtn.TurnOn();
             break;
 
           case 'U':
-            nodbtn.Turn_On();
+            nodbtn.TurnOn();
             break;
 
           case 'M':
-            playermbtn.Turn_On();
+            playermbtn.TurnOn();
             break;
           default:
             break;
@@ -788,12 +788,12 @@ int MapEditClass::Load_Scenario() {
       }
     }
 
-    eastbtn.Turn_Off();
-    westbtn.Turn_Off();
+    eastbtn.TurnOff();
+    westbtn.TurnOff();
     if (dirp == game::SCEN_DIR_EAST) {
-      eastbtn.Turn_On();
+      eastbtn.TurnOn();
     } else {
-      westbtn.Turn_On();
+      westbtn.TurnOn();
     }
 
     /*
@@ -839,29 +839,29 @@ int MapEditClass::Load_Scenario() {
         case engine::window::ButtonKey(kButtonVarB):
         case engine::window::ButtonKey(kButtonVarC):
         case engine::window::ButtonKey(kButtonVarD):
-          varabtn.Turn_Off();
-          varbbtn.Turn_Off();
-          varcbtn.Turn_Off();
-          vardbtn.Turn_Off();
+          varabtn.TurnOff();
+          varbbtn.TurnOff();
+          varcbtn.TurnOff();
+          vardbtn.TurnOff();
           switch (static_cast<int>(input)) {
             case engine::window::ButtonKey(kButtonVarA):
               varp = SCEN_VAR_A;
-              varabtn.Turn_On();
+              varabtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonVarB):
               varp = SCEN_VAR_B;
-              varbbtn.Turn_On();
+              varbbtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonVarC):
               varp = SCEN_VAR_C;
-              varcbtn.Turn_On();
+              varcbtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonVarD):
               varp = SCEN_VAR_D;
-              vardbtn.Turn_On();
+              vardbtn.TurnOn();
               break;
             default:
               break;
@@ -873,17 +873,17 @@ int MapEditClass::Load_Scenario() {
         */
         case engine::window::ButtonKey(kButtonEast):
         case engine::window::ButtonKey(kButtonWest):
-          westbtn.Turn_Off();
-          eastbtn.Turn_Off();
+          westbtn.TurnOff();
+          eastbtn.TurnOff();
           switch (static_cast<int>(input)) {
             case engine::window::ButtonKey(kButtonEast):
               dirp = game::SCEN_DIR_EAST;
-              eastbtn.Turn_On();
+              eastbtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonWest):
               dirp = game::SCEN_DIR_WEST;
-              westbtn.Turn_On();
+              westbtn.TurnOn();
               break;
             default:
               break;
@@ -898,29 +898,29 @@ int MapEditClass::Load_Scenario() {
         case engine::window::ButtonKey(kButtonNod):
         case engine::window::ButtonKey(kButtonNeutral):
         case engine::window::ButtonKey(kButtonMplayer):
-          gdibtn.Turn_Off();
-          nodbtn.Turn_Off();
-          neubtn.Turn_Off();
-          playermbtn.Turn_Off();
+          gdibtn.TurnOff();
+          nodbtn.TurnOff();
+          neubtn.TurnOff();
+          playermbtn.TurnOff();
           switch (static_cast<int>(input)) {
             case engine::window::ButtonKey(kButtonGdi):
               playerp = SCEN_PLAYER_SPAIN;
-              gdibtn.Turn_On();
+              gdibtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonNod):
               playerp = SCEN_PLAYER_GREECE;
-              nodbtn.Turn_On();
+              nodbtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonNeutral):
               playerp = SCEN_PLAYER_USSR;
-              neubtn.Turn_On();
+              neubtn.TurnOn();
               break;
 
             case engine::window::ButtonKey(kButtonMplayer):
               playerp = SCEN_PLAYER_MPLAYER;
-              playermbtn.Turn_On();
+              playermbtn.TurnOn();
               break;
             default:
               break;
@@ -1757,9 +1757,9 @@ int MapEditClass::Load_Scenario() {
         base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
                     theaterbtn.y()});
     if (TheScenario().IsToInherit) {
-      inherit.Turn_On();
+      inherit.TurnOn();
     } else {
-      inherit.Turn_Off();
+      inherit.TurnOff();
     }
 
     /*
@@ -1768,9 +1768,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass record(kButtonRecord,
                          base::Point{inherit.x(), inherit.y() + 8});
     if (TheScenario().IsToCarryOver) {
-      record.Turn_On();
+      record.TurnOn();
     } else {
-      record.Turn_Off();
+      record.TurnOff();
     }
 
     /*
@@ -1778,9 +1778,9 @@ int MapEditClass::Load_Scenario() {
     */
     CheckBoxClass tanya(kButtonEvac, base::Point{record.x(), record.y() + 8});
     if (TheScenario().IsTanyaEvac) {
-      tanya.Turn_On();
+      tanya.TurnOn();
     } else {
-      tanya.Turn_Off();
+      tanya.TurnOff();
     }
 
     /*
@@ -1789,9 +1789,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass endofgame(kButtonEndofgame,
                             base::Point{tanya.x(), tanya.y() + 8});
     if (TheScenario().IsEndOfGame) {
-      endofgame.Turn_On();
+      endofgame.TurnOn();
     } else {
-      endofgame.Turn_Off();
+      endofgame.TurnOff();
     }
 
     /*
@@ -1800,9 +1800,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass timercarry(kButtonTimer,
                              base::Point{endofgame.x(), endofgame.y() + 8});
     if (TheScenario().IsInheritTimer) {
-      timercarry.Turn_On();
+      timercarry.TurnOn();
     } else {
-      timercarry.Turn_Off();
+      timercarry.TurnOff();
     }
 
     /*
@@ -1811,9 +1811,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass nospyplane(kButtonNospyplane,
                              base::Point{timercarry.x(), timercarry.y() + 8});
     if (TheScenario().IsNoSpyPlane) {
-      nospyplane.Turn_On();
+      nospyplane.TurnOn();
     } else {
-      nospyplane.Turn_Off();
+      nospyplane.TurnOff();
     }
 
     /*
@@ -1822,9 +1822,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass skipscore(kButtonSkipscore,
                             base::Point{nospyplane.x(), nospyplane.y() + 8});
     if (TheScenario().IsSkipScore) {
-      skipscore.Turn_On();
+      skipscore.TurnOn();
     } else {
-      skipscore.Turn_Off();
+      skipscore.TurnOff();
     }
 
     /*
@@ -1834,9 +1834,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass nomapsel(kButtonNomapsel,
                            base::Point{skipscore.x(), skipscore.y() + 8});
     if (TheScenario().IsNoMapSel) {
-      nomapsel.Turn_On();
+      nomapsel.TurnOn();
     } else {
-      nomapsel.Turn_Off();
+      nomapsel.TurnOff();
     }
 
     /*
@@ -1845,9 +1845,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass onetime(kButtonOnetime,
                           base::Point{nomapsel.x(), nomapsel.y() + 8});
     if (TheScenario().IsOneTimeOnly) {
-      onetime.Turn_On();
+      onetime.TurnOn();
     } else {
-      onetime.Turn_Off();
+      onetime.TurnOff();
     }
 
     /*
@@ -1856,9 +1856,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass truckcrate(kButtonTruckcrate,
                              base::Point{onetime.x(), onetime.y() + 8});
     if (TheScenario().IsTruckCrate) {
-      truckcrate.Turn_On();
+      truckcrate.TurnOn();
     } else {
-      truckcrate.Turn_Off();
+      truckcrate.TurnOff();
     }
 
     /*
@@ -1867,9 +1867,9 @@ int MapEditClass::Load_Scenario() {
     CheckBoxClass moneytib(kButtonMoneytib,
                            base::Point{truckcrate.x(), truckcrate.y() + 8});
     if (TheScenario().IsMoneyTiberium) {
-      moneytib.Turn_On();
+      moneytib.TurnOn();
     } else {
-      moneytib.Turn_Off();
+      moneytib.TurnOff();
     }
 
     /*

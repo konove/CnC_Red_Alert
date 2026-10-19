@@ -106,8 +106,8 @@ static int d_userlist_h;
 static int d_userlist_x;
 static int d_userlist_y;
 
-#define DRAWTOGDOWN Turn_Off()
-#define DRAWTOGUP Turn_On()
+#define DRAWTOGDOWN TurnOff()
+#define DRAWTOGUP TurnOn()
 
 //***********************************************************************************************
 int WOL_Chat_Dialog(WolapiObject* pWO) {

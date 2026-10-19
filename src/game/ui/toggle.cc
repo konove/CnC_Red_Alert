@@ -31,12 +31,12 @@ Button::Button(int id, const base::Rect& region) noexcept
     : Control(id, region, InputFlags::kLeftPress | InputFlags::kLeftRelease,
               true) {}
 
-void Button::Turn_On() {
+void Button::TurnOn() {
   IsOn = true;
   FlagToRedraw();
 }
 
-void Button::Turn_Off() {
+void Button::TurnOff() {
   IsOn = false;
   FlagToRedraw();
 }
@@ -45,12 +45,12 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
                     base::Point event_position) {
   // Where a release happened, not where the mouse has got to since; with no
   // event it is where the mouse is.
-  const bool overbutton = region().Contains(event_position);
+  const bool over_button = region().Contains(event_position);
 
   // No events: the list's turn for the gadget holding the mouse, which must
   // not act like a click but only follow the mouse on and off the button.
   if (!base::Any(flags)) {
-    if (overbutton) {
+    if (over_button) {
       if (!IsPressed) {
         IsPressed = true;
         FlagToRedraw();
@@ -85,7 +85,7 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   // events, and a release queued right after a drag off the button comes
   // before any.
   if (base::Any(flags & InputFlags::kLeftRelease)) {
-    if (IsPressed && overbutton) {
+    if (IsPressed && over_button) {
       if (IsToggleType) {
         IsOn = !static_cast<bool>(IsOn);
       }

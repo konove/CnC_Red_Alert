@@ -386,15 +386,15 @@ void MapEditClass::Popup_Controls() {
 
       Add_A_Button(*Sellable);
       if (building.IsAllowedToSell) {
-        Sellable->Turn_On();
+        Sellable->TurnOn();
       } else {
-        Sellable->Turn_Off();
+        Sellable->TurnOff();
       }
       Add_A_Button(*Rebuildable);
       if (building.IsToRebuild) {
-        Rebuildable->Turn_On();
+        Rebuildable->TurnOn();
       } else {
-        Rebuildable->Turn_Off();
+        Rebuildable->TurnOff();
       }
 
       if (objtype->IsTurretEquipped) {

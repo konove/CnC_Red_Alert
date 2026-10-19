@@ -132,7 +132,7 @@ bool ConfirmationClass::Process(const char* string) {
   int curbutton = 1;
   base::At(buttons, 0) = &yesbtn;
   base::At(buttons, 1) = &nobtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   /*
   **	This causes left mouse button clicking within the confines of the dialog
@@ -217,7 +217,7 @@ bool ConfirmationClass::Process(const char* string) {
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
 
         curbutton--;
@@ -225,12 +225,12 @@ bool ConfirmationClass::Process(const char* string) {
           curbutton = kNumOfButtons - 1;
         }
 
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
 
         curbutton++;
@@ -238,7 +238,7 @@ bool ConfirmationClass::Process(const char* string) {
           curbutton = 0;
         }
 
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 

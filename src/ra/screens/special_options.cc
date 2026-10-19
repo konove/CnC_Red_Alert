@@ -86,7 +86,7 @@ void RunSpecialOptionsDialog() {
                                 base::Point{kCheckBoxX, kCheckBoxY});
   gadgets.AddAfter(speed_build_box, ok_button);
   if (edited_flags.speed_build) {
-    speed_build_box.Turn_On();
+    speed_build_box.TurnOn();
   }
 
   TheMap().Override_Mouse_Shape(MOUSE_NORMAL);

@@ -962,25 +962,25 @@ int MapEditClass::Edit_Team() {
   arg_edt.Set_Text(arg_buf, 3);
 
   if (roundabout) {
-    roundbtn.Turn_On();
+    roundbtn.TurnOn();
   }
   if (learning) {
-    learnbtn.Turn_On();
+    learnbtn.TurnOn();
   }
   if (suicide) {
-    suicidebtn.Turn_On();
+    suicidebtn.TurnOn();
   }
   if (autocreate) {
-    autocreatebtn.Turn_On();
+    autocreatebtn.TurnOn();
   }
   if (mercenary) {
-    mercbtn.Turn_On();
+    mercbtn.TurnOn();
   }
   if (reinforce) {
-    reinforcebtn.Turn_On();
+    reinforcebtn.TurnOn();
   }
   if (prebuilt) {
-    prebuiltbtn.Turn_On();
+    prebuiltbtn.TurnOn();
   }
 
   /*
@@ -1094,10 +1094,10 @@ int MapEditClass::Edit_Team() {
       case engine::window::ButtonKey(kButtonRoundabout):
         if (roundabout) {
           roundabout = 0;
-          roundbtn.Turn_Off();
+          roundbtn.TurnOff();
         } else {
           roundabout = 1;
-          roundbtn.Turn_On();
+          roundbtn.TurnOn();
         }
         break;
 
@@ -1107,10 +1107,10 @@ int MapEditClass::Edit_Team() {
       case engine::window::ButtonKey(kButtonLearning):
         if (learning) {
           learning = 0;
-          learnbtn.Turn_Off();
+          learnbtn.TurnOff();
         } else {
           learning = 1;
-          learnbtn.Turn_On();
+          learnbtn.TurnOn();
         }
         break;
 
@@ -1120,10 +1120,10 @@ int MapEditClass::Edit_Team() {
       case engine::window::ButtonKey(kButtonSuicide):
         if (suicide) {
           suicide = 0;
-          suicidebtn.Turn_Off();
+          suicidebtn.TurnOff();
         } else {
           suicide = 1;
-          suicidebtn.Turn_On();
+          suicidebtn.TurnOn();
         }
         break;
 
@@ -1133,10 +1133,10 @@ int MapEditClass::Edit_Team() {
       case engine::window::ButtonKey(kButtonAuto):
         if (autocreate) {
           autocreate = 0;
-          autocreatebtn.Turn_Off();
+          autocreatebtn.TurnOff();
         } else {
           autocreate = 1;
-          autocreatebtn.Turn_On();
+          autocreatebtn.TurnOn();
         }
         break;
 
@@ -1146,30 +1146,30 @@ int MapEditClass::Edit_Team() {
       case engine::window::ButtonKey(kButtonMercenary):
         if (mercenary) {
           mercenary = 0;
-          mercbtn.Turn_Off();
+          mercbtn.TurnOff();
         } else {
           mercenary = 1;
-          mercbtn.Turn_On();
+          mercbtn.TurnOn();
         }
         break;
 
       case engine::window::ButtonKey(kButtonPrebuilt):
         if (prebuilt) {
           prebuilt = 0;
-          prebuiltbtn.Turn_Off();
+          prebuiltbtn.TurnOff();
         } else {
           prebuilt = 1;
-          prebuiltbtn.Turn_On();
+          prebuiltbtn.TurnOn();
         }
         break;
 
       case engine::window::ButtonKey(kButtonReinforce):
         if (reinforce) {
           reinforce = 0;
-          reinforcebtn.Turn_Off();
+          reinforcebtn.TurnOff();
         } else {
           reinforce = 1;
-          reinforcebtn.Turn_On();
+          reinforcebtn.TurnOn();
         }
         break;
 
@@ -1318,7 +1318,7 @@ int MapEditClass::Edit_Team() {
         /*
         .................... Take editor focus away .....................
         */
-        membersbtn.Turn_Off();
+        membersbtn.TurnOff();
 
         /*
         ....................... Invoke the dialog .......................

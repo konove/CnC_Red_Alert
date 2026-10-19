@@ -52,8 +52,8 @@ class Button : public Control {
   Button(int id, const base::Rect& region) noexcept;
 
   // Set IsOn, and flag the button to be redrawn.
-  void Turn_On();
-  void Turn_Off();
+  void TurnOn();
+  void TurnOff();
 
   // Whether the button shows pressed down: the left button went down over it,
   // is still held, and the mouse is over it.
@@ -65,7 +65,7 @@ class Button : public Control {
   bool IsOn : 1 {false};
 
   // Whether a click flips IsOn. When false, clicks leave IsOn alone and only
-  // Turn_On() and Turn_Off() change it.
+  // TurnOn() and TurnOff() change it.
   bool IsToggleType : 1 {false};
 
  protected:

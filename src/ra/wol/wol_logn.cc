@@ -306,10 +306,10 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
     /*		if (input == KN_RETURN || input == (kButtonConnect|KN_BUTTON)) {
                             Button * toggle = NULL;
                             input = (KeyNumber)(kButtonConnect|KN_BUTTON);
-                            CancelBtn.Turn_Off();
+                            CancelBtn.TurnOff();
                             toggle =
        (Button*)commands.Extract(kButtonConnect); if (toggle !=
-       NULL) { toggle->Turn_On(); toggle->IsPressed = true;
+       NULL) { toggle->TurnOn(); toggle->IsPressed = true;
                             }
 
                             HideMouse();

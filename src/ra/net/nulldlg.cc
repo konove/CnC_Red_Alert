@@ -1028,7 +1028,7 @@ GameType Select_Serial_Dialog() {
   buttons[2] = &nullmodembtn;
   buttons[3] = &settingsbtn;
   buttons[4] = &cancelbtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   game::TheKeyboard().Clear();
 
@@ -1106,24 +1106,24 @@ GameType Select_Serial_Dialog() {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton--;
         if (curbutton < 0) {
           curbutton = kNumOfButtons - 1;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton++;
         if (curbutton > kNumOfButtons - 1) {
           curbutton = 0;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
@@ -1140,10 +1140,10 @@ GameType Select_Serial_Dialog() {
       //
       // to make sure the selection is correct in case they used the mouse
       //
-      base::At(buttons, curbutton)->Turn_Off();
+      base::At(buttons, curbutton)->TurnOff();
       base::At(buttons, curbutton)->FlagToRedraw();
       curbutton = selection - kButtonDial;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
       base::At(buttons, curbutton)->IsPressed = true;
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
@@ -2042,9 +2042,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   commands.Add(advancedbutton);
 
   if (tempsettings.DialMethod == DIAL_TOUCH_TONE) {
-    tonebtn.Turn_On();
+    tonebtn.TurnOn();
   } else {
-    pulsebtn.Turn_On();
+    pulsebtn.TurnOn();
   }
 
   /*
@@ -2396,14 +2396,14 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonTone):
         tempsettings.DialMethod = DIAL_TOUCH_TONE;
-        tonebtn.Turn_On();
-        pulsebtn.Turn_Off();
+        tonebtn.TurnOn();
+        pulsebtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonPulse):
         tempsettings.DialMethod = DIAL_PULSE;
-        tonebtn.Turn_Off();
-        pulsebtn.Turn_On();
+        tonebtn.TurnOff();
+        pulsebtn.TurnOn();
         break;
 
       /*------------------------------------------------------------------
@@ -2932,9 +2932,9 @@ int Com_Scenario_Dialog(bool skirmish) {
 
 #ifdef OLDWAY
   if (TheSession().House == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 #else
   for (HousesType house = HOUSE_USSR; house <= HOUSE_FRANCE; house++) {
@@ -3374,16 +3374,16 @@ int Com_Scenario_Dialog(bool skirmish) {
         ------------------------------------------------------------------*/
         case engine::window::ButtonKey(kButtonGdi):
           TheSession().House = HOUSE_GOOD;
-          gdibtn.Turn_On();
-          nodbtn.Turn_Off();
+          gdibtn.TurnOn();
+          nodbtn.TurnOff();
           base::SafeCopy(TheSession().Handle, namebuf);
           transmit = true;
           break;
 
         case engine::window::ButtonKey(kButtonNod):
           TheSession().House = HOUSE_BAD;
-          gdibtn.Turn_Off();
-          nodbtn.Turn_On();
+          gdibtn.TurnOff();
+          nodbtn.TurnOn();
           base::SafeCopy(TheSession().Handle, namebuf);
           transmit = true;
           break;
@@ -4843,9 +4843,9 @@ int Com_Show_Scenario_Dialog() {
   //........................................................................
 #ifdef OLDWAY
   if (TheSession().House == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 #else   // OLDWAY
   for (HousesType house = HOUSE_USSR; house <= HOUSE_FRANCE; house++) {
@@ -5203,16 +5203,16 @@ int Com_Show_Scenario_Dialog() {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonGdi):
         TheSession().House = HOUSE_GOOD;
-        gdibtn.Turn_On();
-        nodbtn.Turn_Off();
+        gdibtn.TurnOn();
+        nodbtn.TurnOff();
         base::SafeCopy(TheSession().Handle, namebuf);
         transmit = true;
         break;
 
       case engine::window::ButtonKey(kButtonNod):
         TheSession().House = HOUSE_BAD;
-        gdibtn.Turn_Off();
-        nodbtn.Turn_On();
+        gdibtn.TurnOff();
+        nodbtn.TurnOn();
         base::SafeCopy(TheSession().Handle, namebuf);
         transmit = true;
         break;
@@ -6262,7 +6262,7 @@ static int Phone_Dialog() {
   commands.Add(dialbtn);
   commands.Add(cancelbtn);
   commands.Add(numedit);
-  dialbtn.Turn_On();
+  dialbtn.TurnOn();
 
   /*
   ----------------------------- Various Inits ------------------------------
@@ -6802,11 +6802,11 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   if (phone->Settings.Port == 0 || phone->Settings.IRQ == -1 ||
       phone->Settings.Baud == -1) {
     settings = TheSession().SerialDefaults;
-    defaultbtn.Turn_On();
+    defaultbtn.TurnOn();
     custom = false;
   } else {
     settings = phone->Settings;
-    custombtn.Turn_On();
+    custombtn.TurnOn();
     custom = true;
   }
 
@@ -6891,8 +6891,8 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
       Use Default Serial Settings
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonDefault):
-        custombtn.Turn_Off();
-        defaultbtn.Turn_On();
+        custombtn.TurnOff();
+        defaultbtn.TurnOn();
         custom = false;
         break;
 
@@ -6901,8 +6901,8 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonCustom):
         if (Com_Settings_Dialog(&settings)) {
-          custombtn.Turn_On();
-          defaultbtn.Turn_Off();
+          custombtn.TurnOn();
+          defaultbtn.TurnOff();
         }
         custom = true;
         display = REDRAW_ALL;

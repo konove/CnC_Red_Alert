@@ -241,7 +241,7 @@ GameType Select_MPlayer_Game() {
     base::At(buttons, iButton++) = &wolbtn;  //	ajw
   }
   base::At(buttons, iButton) = &cancelbtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   game::TheKeyboard().Clear();
 
@@ -324,24 +324,24 @@ GameType Select_MPlayer_Game() {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton--;
         if (curbutton < 0) {
           curbutton = num_of_buttons - 1;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton++;
         if (curbutton > num_of_buttons - 1) {
           curbutton = 0;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
@@ -358,7 +358,7 @@ GameType Select_MPlayer_Game() {
       //..................................................................
       // to make sure the selection is correct in case they used the mouse
       //..................................................................
-      base::At(buttons, curbutton)->Turn_Off();
+      base::At(buttons, curbutton)->TurnOff();
       base::At(buttons, curbutton)->FlagToRedraw();
       curbutton = selection - kButtonModemserial;
       //	BUTTON_WOL is in the enum either way, but only takes a slot in
@@ -370,7 +370,7 @@ GameType Select_MPlayer_Game() {
         curbutton--;
       }
       DCHECK(base::At(buttons, curbutton) != nullptr);
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
       base::At(buttons, curbutton)->IsPressed = true;
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
@@ -546,7 +546,7 @@ int Surrender_Dialog(const char* text) {
 
   base::At(buttons, 0) = &okbtn;
   base::At(buttons, 1) = &cancelbtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   //------------------------------------------------------------------------
   //	Main Processing Loop
@@ -625,21 +625,21 @@ int Surrender_Dialog(const char* text) {
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         curbutton++;
         if (curbutton > 1) {
           curbutton = 0;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         curbutton--;
         if (curbutton < 0) {
           curbutton = 1;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         break;
 
       default:
@@ -729,7 +729,7 @@ int Abort_Dialog() {
 
   base::At(buttons, 0) = &yesbtn;
   base::At(buttons, 1) = &nobtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   //------------------------------------------------------------------------
   //	Main Processing Loop
@@ -808,21 +808,21 @@ int Abort_Dialog() {
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         curbutton++;
         if (curbutton > 1) {
           curbutton = 0;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         curbutton--;
         if (curbutton < 0) {
           curbutton = 1;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         break;
 
       default:

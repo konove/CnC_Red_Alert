@@ -277,17 +277,17 @@ void SoundControlsClass::Process() {
   */
   shufflebtn.IsToggleType = true;
   if (TheOptions().IsScoreShuffle) {
-    shufflebtn.Turn_On();
+    shufflebtn.TurnOn();
   } else {
-    shufflebtn.Turn_Off();
+    shufflebtn.TurnOff();
   }
   shufflebtn.Set_Text(shufflebtn.IsOn ? TXT_ON : TXT_OFF);
 
   repeatbtn.IsToggleType = true;
   if (TheOptions().IsScoreRepeat) {
-    repeatbtn.Turn_On();
+    repeatbtn.TurnOn();
   } else {
-    repeatbtn.Turn_Off();
+    repeatbtn.TurnOff();
   }
   repeatbtn.Set_Text(repeatbtn.IsOn ? TXT_ON : TXT_OFF);
 

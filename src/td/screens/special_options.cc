@@ -153,7 +153,7 @@ void RunSpecialOptionsDialog() {
                         kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {
-      check_box.Turn_On();
+      check_box.TurnOn();
     }
   }
 

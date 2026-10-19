@@ -1093,7 +1093,7 @@ GameType Select_Serial_Dialog() {
   base::At(buttons, 2) = &nullmodembtn;
   base::At(buttons, 3) = &settingsbtn;
   base::At(buttons, 4) = &cancelbtn;
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   game::TheKeyboard().Clear();
 
@@ -1179,24 +1179,24 @@ GameType Select_Serial_Dialog() {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton--;
         if (curbutton < 0) {
           curbutton = kNumOfButtons - 1;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton++;
         if (curbutton > kNumOfButtons - 1) {
           curbutton = 0;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
@@ -1213,10 +1213,10 @@ GameType Select_Serial_Dialog() {
       //
       // to make sure the selection is correct in case they used the mouse
       //
-      base::At(buttons, curbutton)->Turn_Off();
+      base::At(buttons, curbutton)->TurnOff();
       base::At(buttons, curbutton)->FlagToRedraw();
       curbutton = selection - kButtonDial;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
       base::At(buttons, curbutton)->IsPressed = true;
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
@@ -2344,9 +2344,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   commands.Add(advancedbutton);
 
   if (tempsettings.DialMethod == DIAL_TOUCH_TONE) {
-    tonebtn.Turn_On();
+    tonebtn.TurnOn();
   } else {
-    pulsebtn.Turn_On();
+    pulsebtn.TurnOn();
   }
   /*
   ---------------------------- Processing loop -----------------------------
@@ -2830,14 +2830,14 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonTone):
         tempsettings.DialMethod = DIAL_TOUCH_TONE;
-        tonebtn.Turn_On();
-        pulsebtn.Turn_Off();
+        tonebtn.TurnOn();
+        pulsebtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonPulse):
         tempsettings.DialMethod = DIAL_PULSE;
-        tonebtn.Turn_Off();
-        pulsebtn.Turn_On();
+        tonebtn.TurnOff();
+        pulsebtn.TurnOn();
         break;
 
       /*------------------------------------------------------------------
@@ -3407,9 +3407,9 @@ int Com_Scenario_Dialog() {
       base::At(TheSession().text_colors(), TheSession().color_index()));
 
   if (TheSession().house() == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 
   /*........................................................................
@@ -3433,24 +3433,24 @@ int Com_Scenario_Dialog() {
   Init button states
   ........................................................................*/
   if (TheSession().bases()) {
-    basesbtn.Turn_On();
+    basesbtn.TurnOn();
     basesbtn.Set_Text(TXT_BASES_ON);
   }
   if (TheSession().tiberium()) {
-    tiberiumbtn.Turn_On();
+    tiberiumbtn.TurnOn();
     tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
   }
   if (TheSession().crates()) {
-    goodiesbtn.Turn_On();
+    goodiesbtn.TurnOn();
     goodiesbtn.Set_Text(TXT_CRATES_ON);
   }
   if (TheSession().ghosts()) {
-    ghostsbtn.Turn_On();
+    ghostsbtn.TurnOn();
     ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
   }
   if (TheSpecialFlags().capture_the_flag) {
     TheSession().ghosts() = 0;
-    ghostsbtn.Turn_On();
+    ghostsbtn.TurnOn();
     ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
   }
 
@@ -3727,8 +3727,8 @@ int Com_Scenario_Dialog() {
       case engine::window::ButtonKey(kButtonGdi):
         if (!ready_to_go) {
           TheSession().house() = HOUSE_GOOD;
-          gdibtn.Turn_On();
-          nodbtn.Turn_Off();
+          gdibtn.TurnOn();
+          nodbtn.TurnOff();
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);
           transmit = 1;
@@ -3738,8 +3738,8 @@ int Com_Scenario_Dialog() {
       case engine::window::ButtonKey(kButtonNod):
         if (!ready_to_go) {
           TheSession().house() = HOUSE_BAD;
-          gdibtn.Turn_Off();
-          nodbtn.Turn_On();
+          gdibtn.TurnOff();
+          nodbtn.TurnOn();
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);
           transmit = 1;
@@ -3804,7 +3804,7 @@ int Com_Scenario_Dialog() {
         if (!ready_to_go) {
           if (TheSession().bases()) {
             TheSession().bases() = 0;
-            basesbtn.Turn_Off();
+            basesbtn.TurnOff();
             basesbtn.Set_Text(TXT_BASES_OFF);
             TheSession().unit_count() =
                 base::FixedToCardinal(
@@ -3818,7 +3818,7 @@ int Com_Scenario_Dialog() {
                 base::At(TheSession().unit_count_min(), 0);
           } else {
             TheSession().bases() = 1;
-            basesbtn.Turn_On();
+            basesbtn.TurnOn();
             basesbtn.Set_Text(TXT_BASES_ON);
             TheSession().unit_count() =
                 base::FixedToCardinal(
@@ -3853,13 +3853,13 @@ int Com_Scenario_Dialog() {
             TheSession().tiberium() = 0;
             TheSpecialFlags().tiberium_grows = 0;
             TheSpecialFlags().tiberium_spreads = 0;
-            tiberiumbtn.Turn_Off();
+            tiberiumbtn.TurnOff();
             tiberiumbtn.Set_Text(TXT_TIBERIUM_OFF);
           } else {
             TheSession().tiberium() = 1;
             TheSpecialFlags().tiberium_grows = 1;
             TheSpecialFlags().tiberium_spreads = 1;
-            tiberiumbtn.Turn_On();
+            tiberiumbtn.TurnOn();
             tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
@@ -3875,11 +3875,11 @@ int Com_Scenario_Dialog() {
         if (!ready_to_go) {
           if (TheSession().crates()) {
             TheSession().crates() = 0;
-            goodiesbtn.Turn_Off();
+            goodiesbtn.TurnOff();
             goodiesbtn.Set_Text(TXT_CRATES_OFF);
           } else {
             TheSession().crates() = 1;
-            goodiesbtn.Turn_On();
+            goodiesbtn.TurnOn();
             goodiesbtn.Set_Text(TXT_CRATES_ON);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
@@ -3897,18 +3897,18 @@ int Com_Scenario_Dialog() {
               !TheSpecialFlags().capture_the_flag) {  // ghosts OFF => ghosts ON
             TheSession().ghosts() = 1;
             TheSpecialFlags().capture_the_flag = 0;
-            ghostsbtn.Turn_On();
+            ghostsbtn.TurnOn();
             ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
           } else if (TheSession().ghosts()) {  // ghosts ON => capture-flag
             TheSession().ghosts() = 0;
             TheSpecialFlags().capture_the_flag = 1;
-            ghostsbtn.Turn_On();
+            ghostsbtn.TurnOn();
             ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
           } else if (TheSpecialFlags()
                          .capture_the_flag) {  // capture-flag => AI OFF
             TheSession().ghosts() = 0;
             TheSpecialFlags().capture_the_flag = 0;
-            ghostsbtn.Turn_Off();
+            ghostsbtn.TurnOff();
             ghostsbtn.Set_Text(TXT_AI_PLAYERS_OFF);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
@@ -4790,9 +4790,9 @@ int Com_Show_Scenario_Dialog() {
       base::At(TheSession().text_colors(), TheSession().color_index()));
 
   if (TheSession().house() == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 
   int transmit = 1;  // 1 = re-transmit new game options
@@ -5120,8 +5120,8 @@ int Com_Show_Scenario_Dialog() {
       case engine::window::ButtonKey(kButtonGdi):
         if (!ready_to_go) {
           TheSession().house() = HOUSE_GOOD;
-          gdibtn.Turn_On();
-          nodbtn.Turn_Off();
+          gdibtn.TurnOn();
+          nodbtn.TurnOff();
           base::SafeCopy(TheSession().player_name(), namebuf);
           transmit = 1;
         }
@@ -5130,8 +5130,8 @@ int Com_Show_Scenario_Dialog() {
       case engine::window::ButtonKey(kButtonNod):
         if (!ready_to_go) {
           TheSession().house() = HOUSE_BAD;
-          gdibtn.Turn_Off();
-          nodbtn.Turn_On();
+          gdibtn.TurnOff();
+          nodbtn.TurnOn();
           base::SafeCopy(TheSession().player_name(), namebuf);
           transmit = 1;
         }
@@ -5924,7 +5924,7 @@ static int Phone_Dialog() {
   commands.Add(dialbtn);
   commands.Add(cancelbtn);
   commands.Add(numedit);
-  dialbtn.Turn_On();
+  dialbtn.TurnOn();
 
   /*
   ----------------------------- Various Inits ------------------------------
@@ -6528,11 +6528,11 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   if (phone->Settings.Port == 0 || phone->Settings.IRQ == -1 ||
       phone->Settings.Baud == -1) {
     settings = TheNetwork().serial_defaults();
-    defaultbtn.Turn_On();
+    defaultbtn.TurnOn();
     custom = 0;
   } else {
     settings = phone->Settings;
-    custombtn.Turn_On();
+    custombtn.TurnOn();
     custom = 1;
   }
 
@@ -6619,8 +6619,8 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
       Use Default Serial Settings
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonDefault):
-        custombtn.Turn_Off();
-        defaultbtn.Turn_On();
+        custombtn.TurnOff();
+        defaultbtn.TurnOn();
         custom = 0;
         break;
 
@@ -6629,8 +6629,8 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonCustom):
         if (Com_Settings_Dialog(&settings)) {
-          custombtn.Turn_On();
-          defaultbtn.Turn_Off();
+          custombtn.TurnOn();
+          defaultbtn.TurnOff();
         }
         custom = 1;
         display = REDRAW_ALL;

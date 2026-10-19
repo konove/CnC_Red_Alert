@@ -316,34 +316,34 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
       case engine::window::ButtonKey(kCheckRa):
         if (RA_Check.IsOn) {
           //	Box was checked.
-          CS_Check.Turn_Off();
-          AM_Check.Turn_Off();
+          CS_Check.TurnOff();
+          AM_Check.TurnOff();
           cgiReturn.GameKind = CREATEGAMEINFO::RAGAME;
         } else {
           //	Box was unchecked. Has no effect.
-          RA_Check.Turn_On();
+          RA_Check.TurnOn();
         }
         break;
       case engine::window::ButtonKey(kCheckCs):
         if (CS_Check.IsOn) {
           //	Box was checked.
-          RA_Check.Turn_Off();
-          AM_Check.Turn_Off();
+          RA_Check.TurnOff();
+          AM_Check.TurnOff();
           cgiReturn.GameKind = CREATEGAMEINFO::CSGAME;
         } else {
           //	Box was unchecked. Has no effect.
-          CS_Check.Turn_On();
+          CS_Check.TurnOn();
         }
         break;
       case engine::window::ButtonKey(kCheckAm):
         if (AM_Check.IsOn) {
           //	Box was checked.
-          RA_Check.Turn_Off();
-          CS_Check.Turn_Off();
+          RA_Check.TurnOff();
+          CS_Check.TurnOff();
           cgiReturn.GameKind = CREATEGAMEINFO::AMGAME;
         } else {
           //	Box was unchecked. Has no effect.
-          AM_Check.Turn_On();
+          AM_Check.TurnOn();
         }
         break;
 

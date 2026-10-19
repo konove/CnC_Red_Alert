@@ -227,12 +227,12 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
       buttonlist.Add(button3);
       base::At(buttons, 2) = &button2;
       base::At(realval, 2) = BUTTON_2;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
     } else if (numbuttons == 2) {
       buttonlist.Add(button2);
       base::At(buttons, 1) = &button2;
       base::At(realval, 1) = BUTTON_2;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
     }
   }
 
@@ -360,7 +360,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
 
         case KN_LEFT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton--;
@@ -368,14 +368,14 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
               curbutton = numbuttons - 1;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton++;
@@ -383,7 +383,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
               curbutton = 0;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;

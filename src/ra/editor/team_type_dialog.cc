@@ -232,9 +232,9 @@ bool TeamType::Edit() {
 
   const auto set_check = [](CheckBoxClass& box, const bool on) {
     if (on) {
-      box.Turn_On();
+      box.TurnOn();
     } else {
-      box.Turn_Off();
+      box.TurnOff();
     }
   };
 
@@ -680,7 +680,7 @@ bool TeamType::Edit() {
 
         // The button stays pressed otherwise: the other dialog takes the
         // release.
-        members_button.Turn_Off();
+        members_button.TurnOff();
 
         TheMap().Team_Members(
             *this, static_cast<HousesType>(house_drop.Current_Index()));

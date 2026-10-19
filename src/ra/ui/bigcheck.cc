@@ -85,9 +85,9 @@ bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   /*	if( base::Any(flags & InputFlags::kLeftPress) )
           {
                   if (IsOn) {
-                          Turn_Off();
+                          TurnOff();
                   } else {
-                          Turn_On();
+                          TurnOn();
                   }
           }
   */

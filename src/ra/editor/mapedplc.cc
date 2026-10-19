@@ -464,50 +464,50 @@ int MapEditClass::Placement_Dialog() {
           break;
         }
       }
-      templatebtn.Turn_Off();
-      overlaybtn.Turn_Off();
-      smudgebtn.Turn_Off();
-      terrainbtn.Turn_Off();
-      unitbtn.Turn_Off();
-      infantrybtn.Turn_Off();
-      aircraftbtn.Turn_Off();
-      airbtn.Turn_Off();
-      buildingbtn.Turn_Off();
+      templatebtn.TurnOff();
+      overlaybtn.TurnOff();
+      smudgebtn.TurnOff();
+      terrainbtn.TurnOff();
+      unitbtn.TurnOff();
+      infantrybtn.TurnOff();
+      aircraftbtn.TurnOff();
+      airbtn.TurnOff();
+      buildingbtn.TurnOff();
       switch (typeindex + kButtonTemplate) {
         case kButtonTemplate:
-          templatebtn.Turn_On();
+          templatebtn.TurnOn();
           break;
 
         case kButtonOverlay:
-          overlaybtn.Turn_On();
+          overlaybtn.TurnOn();
           break;
 
         case kButtonSmudge:
-          smudgebtn.Turn_On();
+          smudgebtn.TurnOn();
           break;
 
         case kButtonTerrain:
-          terrainbtn.Turn_On();
+          terrainbtn.TurnOn();
           break;
 
         case kButtonUnit:
-          unitbtn.Turn_On();
+          unitbtn.TurnOn();
           break;
 
         case kButtonInfantry:
-          infantrybtn.Turn_On();
+          infantrybtn.TurnOn();
           break;
 
         case kButtonAircraft:
-          aircraftbtn.Turn_On();
+          aircraftbtn.TurnOn();
           break;
 
         case kButtonAir:
-          airbtn.Turn_On();
+          airbtn.TurnOn();
           break;
 
         case kButtonBuilding:
-          buildingbtn.Turn_On();
+          buildingbtn.TurnOn();
           break;
         default:
           break;
@@ -558,7 +558,7 @@ int MapEditClass::Placement_Dialog() {
         }
         curobj = base::At(Objects, LastChoice);
 
-        nextbtn.Turn_Off();
+        nextbtn.TurnOff();
         display = true;
         break;
 
@@ -576,7 +576,7 @@ int MapEditClass::Placement_Dialog() {
           LastChoice = ObjCount - 1;
         }
         curobj = base::At(Objects, LastChoice);
-        prevbtn.Turn_Off();
+        prevbtn.TurnOff();
         display = true;
         break;
 

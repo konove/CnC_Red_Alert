@@ -880,11 +880,11 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
   }
 
   if (!IsRepairMode && Repair.IsOn) {
-    Repair.Turn_Off();
+    Repair.TurnOff();
   }
 
   if (!IsSellMode && Upgrade.IsOn) {
-    Upgrade.Turn_Off();
+    Upgrade.TurnOff();
   }
 
   PowerClass::AI(event, x, y);

@@ -1406,12 +1406,12 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
       buttonlist.Add(button3);
       base::At(buttons, 2) = &button2;
       base::At(realval, 2) = kButton2;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
     } else if (numbuttons == 2) {
       buttonlist.Add(button2);
       base::At(buttons, 1) = &button2;
       base::At(realval, 1) = kButton2;
-      base::At(buttons, curbutton)->Turn_On();
+      base::At(buttons, curbutton)->TurnOn();
     }
   }
 
@@ -1523,7 +1523,7 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
         case KN_LEFT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton--;
@@ -1531,14 +1531,14 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
               curbutton = numbuttons - 1;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->Turn_Off();
+            base::At(buttons, curbutton)->TurnOff();
             base::At(buttons, curbutton)->FlagToRedraw();
 
             curbutton++;
@@ -1546,7 +1546,7 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
               curbutton = 0;
             }
 
-            base::At(buttons, curbutton)->Turn_On();
+            base::At(buttons, curbutton)->TurnOn();
             base::At(buttons, curbutton)->FlagToRedraw();
           }
           break;

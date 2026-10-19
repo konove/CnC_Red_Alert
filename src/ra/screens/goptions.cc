@@ -244,7 +244,7 @@ void GameOptionsClass::Process() {
     curbutton--;
   }
 
-  base::At(buttonsel, curbutton - 1)->Turn_On();
+  base::At(buttonsel, curbutton - 1)->TurnOn();
 
   /*
   **	Force all button lengths to match the maximum length of the widest
@@ -400,7 +400,7 @@ void GameOptionsClass::Process() {
         break;
 
       case KN_UP:
-        base::At(buttonsel, curbutton - 1)->Turn_Off();
+        base::At(buttonsel, curbutton - 1)->TurnOff();
         base::At(buttonsel, curbutton - 1)->FlagToRedraw();
         do {
           curbutton--;
@@ -409,12 +409,12 @@ void GameOptionsClass::Process() {
           }
         } while (!base::At(buttonsel, curbutton - 1));
 
-        base::At(buttonsel, curbutton - 1)->Turn_On();
+        base::At(buttonsel, curbutton - 1)->TurnOn();
         base::At(buttonsel, curbutton - 1)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttonsel, curbutton - 1)->Turn_Off();
+        base::At(buttonsel, curbutton - 1)->TurnOff();
         base::At(buttonsel, curbutton - 1)->FlagToRedraw();
         do {
           curbutton++;
@@ -423,7 +423,7 @@ void GameOptionsClass::Process() {
           }
         } while (!base::At(buttonsel, curbutton - 1));
 
-        base::At(buttonsel, curbutton - 1)->Turn_On();
+        base::At(buttonsel, curbutton - 1)->TurnOn();
         base::At(buttonsel, curbutton - 1)->FlagToRedraw();
         break;
 
@@ -440,10 +440,10 @@ void GameOptionsClass::Process() {
     }
 
     if (pressed) {
-      base::At(buttonsel, curbutton - 1)->Turn_Off();
+      base::At(buttonsel, curbutton - 1)->TurnOff();
       base::At(buttonsel, curbutton - 1)->FlagToRedraw();
       curbutton = selection;
-      base::At(buttonsel, curbutton - 1)->Turn_On();
+      base::At(buttonsel, curbutton - 1)->TurnOn();
       base::At(buttonsel, curbutton - 1)->FlagToRedraw();
 
       switch (selection) {
@@ -573,7 +573,7 @@ void GameOptionsClass::Process() {
 
       pressed = false;
       base::At(buttonsel, curbutton - 1)->IsPressed = false;
-      base::At(buttonsel, curbutton - 1)->Turn_Off();
+      base::At(buttonsel, curbutton - 1)->TurnOff();
       base::At(buttonsel, curbutton - 1)->FlagToRedraw();
     }
   }

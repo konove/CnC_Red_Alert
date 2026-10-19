@@ -46,17 +46,17 @@ class BigCheckBoxClass : public game::Button {
         TextFlags(text_flags),
         szCaption(szCaptionIn) {
     if (bInitiallyChecked) {
-      Turn_On();
+      TurnOn();
     }
     IsToggleType = true;
   }
 
   bool Toggle() {
     if (IsOn) {
-      Turn_Off();
+      TurnOff();
       return false;
     }
-    Turn_On();
+    TurnOn();
     return true;
   }
 

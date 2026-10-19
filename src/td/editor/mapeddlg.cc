@@ -615,30 +615,30 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
                  (*scen_nump));  // init edit buffer
   editbtn.Set_Text(scen_buf, 5);
 
-  varabtn.Turn_Off();
-  varbbtn.Turn_Off();
-  varcbtn.Turn_Off();
-  vardbtn.Turn_Off();
-  varlbtn.Turn_Off();
+  varabtn.TurnOff();
+  varbbtn.TurnOff();
+  varcbtn.TurnOff();
+  vardbtn.TurnOff();
+  varlbtn.TurnOff();
   switch (*varp) {
     case SCEN_VAR_A:
-      varabtn.Turn_On();
+      varabtn.TurnOn();
       break;
 
     case SCEN_VAR_B:
-      varbbtn.Turn_On();
+      varbbtn.TurnOn();
       break;
 
     case SCEN_VAR_C:
-      varcbtn.Turn_On();
+      varcbtn.TurnOn();
       break;
 
     case SCEN_VAR_D:
-      vardbtn.Turn_On();
+      vardbtn.TurnOn();
       break;
 
     case SCEN_VAR_LOSE:
-      varlbtn.Turn_On();
+      varlbtn.TurnOn();
       break;
     case ScenarioVarType::SCEN_VAR_NONE:
     case ScenarioVarType::SCEN_VAR_COUNT:
@@ -675,27 +675,27 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
   ......................... Init the button states .........................
   */
   if ((*playerp) == SCEN_PLAYER_GDI) {
-    gdibtn.Turn_On();
-    nodbtn.Turn_Off();
-    playermbtn.Turn_Off();
+    gdibtn.TurnOn();
+    nodbtn.TurnOff();
+    playermbtn.TurnOff();
   } else {
     if ((*playerp) == SCEN_PLAYER_NOD) {
-      gdibtn.Turn_Off();
-      nodbtn.Turn_On();
-      playermbtn.Turn_Off();
+      gdibtn.TurnOff();
+      nodbtn.TurnOn();
+      playermbtn.TurnOff();
     } else {
-      gdibtn.Turn_Off();
-      nodbtn.Turn_Off();
-      playermbtn.Turn_On();
+      gdibtn.TurnOff();
+      nodbtn.TurnOff();
+      playermbtn.TurnOn();
     }
   }
 
   if ((*dirp) == game::SCEN_DIR_EAST) {
-    eastbtn.Turn_On();
-    westbtn.Turn_Off();
+    eastbtn.TurnOn();
+    westbtn.TurnOff();
   } else {
-    eastbtn.Turn_Off();
-    westbtn.Turn_On();
+    eastbtn.TurnOff();
+    westbtn.TurnOn();
   }
 
   /*
@@ -754,80 +754,80 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonVarA):
         (*varp) = SCEN_VAR_A;
-        varabtn.Turn_On();
-        varbbtn.Turn_Off();
-        varcbtn.Turn_Off();
-        vardbtn.Turn_Off();
-        varlbtn.Turn_Off();
+        varabtn.TurnOn();
+        varbbtn.TurnOff();
+        varcbtn.TurnOff();
+        vardbtn.TurnOff();
+        varlbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonVarB):
         (*varp) = SCEN_VAR_B;
-        varabtn.Turn_Off();
-        varbbtn.Turn_On();
-        varcbtn.Turn_Off();
-        vardbtn.Turn_Off();
-        varlbtn.Turn_Off();
+        varabtn.TurnOff();
+        varbbtn.TurnOn();
+        varcbtn.TurnOff();
+        vardbtn.TurnOff();
+        varlbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonVarC):
         (*varp) = SCEN_VAR_C;
-        varabtn.Turn_Off();
-        varbbtn.Turn_Off();
-        varcbtn.Turn_On();
-        vardbtn.Turn_Off();
-        varlbtn.Turn_Off();
+        varabtn.TurnOff();
+        varbbtn.TurnOff();
+        varcbtn.TurnOn();
+        vardbtn.TurnOff();
+        varlbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonVarD):
         (*varp) = SCEN_VAR_D;
-        varabtn.Turn_Off();
-        varbbtn.Turn_Off();
-        varcbtn.Turn_Off();
-        vardbtn.Turn_On();
-        varlbtn.Turn_Off();
+        varabtn.TurnOff();
+        varbbtn.TurnOff();
+        varcbtn.TurnOff();
+        vardbtn.TurnOn();
+        varlbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonVarL):
         (*varp) = SCEN_VAR_LOSE;
-        varabtn.Turn_Off();
-        varbbtn.Turn_Off();
-        varcbtn.Turn_Off();
-        vardbtn.Turn_Off();
-        varlbtn.Turn_On();
+        varabtn.TurnOff();
+        varbbtn.TurnOff();
+        varcbtn.TurnOff();
+        vardbtn.TurnOff();
+        varlbtn.TurnOn();
         break;
 
       case engine::window::ButtonKey(kButtonEast):
         (*dirp) = game::SCEN_DIR_EAST;
-        eastbtn.Turn_On();
-        westbtn.Turn_Off();
+        eastbtn.TurnOn();
+        westbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonWest):
         (*dirp) = game::SCEN_DIR_WEST;
-        eastbtn.Turn_Off();
-        westbtn.Turn_On();
+        eastbtn.TurnOff();
+        westbtn.TurnOn();
         break;
 
       case engine::window::ButtonKey(kButtonGdi):
         (*playerp) = SCEN_PLAYER_GDI;
-        gdibtn.Turn_On();
-        nodbtn.Turn_Off();
-        playermbtn.Turn_Off();
+        gdibtn.TurnOn();
+        nodbtn.TurnOff();
+        playermbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNod):
         (*playerp) = SCEN_PLAYER_NOD;
-        gdibtn.Turn_Off();
-        nodbtn.Turn_On();
-        playermbtn.Turn_Off();
+        gdibtn.TurnOff();
+        nodbtn.TurnOn();
+        playermbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonMplayer):
         (*playerp) = SCEN_PLAYER_MPLAYER;
-        gdibtn.Turn_Off();
-        nodbtn.Turn_Off();
-        playermbtn.Turn_On();
+        gdibtn.TurnOff();
+        nodbtn.TurnOff();
+        playermbtn.TurnOn();
         break;
 
       case KN_RETURN:
@@ -1729,32 +1729,32 @@ int MapEditClass::Scenario_Dialog() {
   ...................... Init GDI Edge button states .......................
   */
   if (gdi_edge == SOURCE_NORTH) {
-    gdinbtn.Turn_On();
+    gdinbtn.TurnOn();
   }
   if (gdi_edge == SOURCE_EAST) {
-    gdiebtn.Turn_On();
+    gdiebtn.TurnOn();
   }
   if (gdi_edge == SOURCE_SOUTH) {
-    gdisbtn.Turn_On();
+    gdisbtn.TurnOn();
   }
   if (gdi_edge == SOURCE_WEST) {
-    gdiwbtn.Turn_On();
+    gdiwbtn.TurnOn();
   }
 
   /*
   ...................... Init NOD Edge button states .......................
   */
   if (nod_edge == SOURCE_NORTH) {
-    nodnbtn.Turn_On();
+    nodnbtn.TurnOn();
   }
   if (nod_edge == SOURCE_EAST) {
-    nodebtn.Turn_On();
+    nodebtn.TurnOn();
   }
   if (nod_edge == SOURCE_SOUTH) {
-    nodsbtn.Turn_On();
+    nodsbtn.TurnOn();
   }
   if (nod_edge == SOURCE_WEST) {
-    nodwbtn.Turn_On();
+    nodwbtn.TurnOn();
   }
 
   /*
@@ -1855,34 +1855,34 @@ int MapEditClass::Scenario_Dialog() {
       ..................................................................*/
       case engine::window::ButtonKey(kButtonGdiN):
         gdi_edge = SOURCE_NORTH;
-        gdinbtn.Turn_On();
-        gdiebtn.Turn_Off();
-        gdisbtn.Turn_Off();
-        gdiwbtn.Turn_Off();
+        gdinbtn.TurnOn();
+        gdiebtn.TurnOff();
+        gdisbtn.TurnOff();
+        gdiwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonGdiE):
         gdi_edge = SOURCE_EAST;
-        gdinbtn.Turn_Off();
-        gdiebtn.Turn_On();
-        gdisbtn.Turn_Off();
-        gdiwbtn.Turn_Off();
+        gdinbtn.TurnOff();
+        gdiebtn.TurnOn();
+        gdisbtn.TurnOff();
+        gdiwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonGdiS):
         gdi_edge = SOURCE_SOUTH;
-        gdinbtn.Turn_Off();
-        gdiebtn.Turn_Off();
-        gdisbtn.Turn_On();
-        gdiwbtn.Turn_Off();
+        gdinbtn.TurnOff();
+        gdiebtn.TurnOff();
+        gdisbtn.TurnOn();
+        gdiwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonGdiW):
         gdi_edge = SOURCE_WEST;
-        gdinbtn.Turn_Off();
-        gdiebtn.Turn_Off();
-        gdisbtn.Turn_Off();
-        gdiwbtn.Turn_On();
+        gdinbtn.TurnOff();
+        gdiebtn.TurnOff();
+        gdisbtn.TurnOff();
+        gdiwbtn.TurnOn();
         break;
 
       /*..................................................................
@@ -1890,34 +1890,34 @@ int MapEditClass::Scenario_Dialog() {
       ..................................................................*/
       case engine::window::ButtonKey(kButtonNodN):
         nod_edge = SOURCE_NORTH;
-        nodnbtn.Turn_On();
-        nodebtn.Turn_Off();
-        nodsbtn.Turn_Off();
-        nodwbtn.Turn_Off();
+        nodnbtn.TurnOn();
+        nodebtn.TurnOff();
+        nodsbtn.TurnOff();
+        nodwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNodE):
         nod_edge = SOURCE_EAST;
-        nodnbtn.Turn_Off();
-        nodebtn.Turn_On();
-        nodsbtn.Turn_Off();
-        nodwbtn.Turn_Off();
+        nodnbtn.TurnOff();
+        nodebtn.TurnOn();
+        nodsbtn.TurnOff();
+        nodwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNodS):
         nod_edge = SOURCE_SOUTH;
-        nodnbtn.Turn_Off();
-        nodebtn.Turn_Off();
-        nodsbtn.Turn_On();
-        nodwbtn.Turn_Off();
+        nodnbtn.TurnOff();
+        nodebtn.TurnOff();
+        nodsbtn.TurnOn();
+        nodwbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNodW):
         nod_edge = SOURCE_WEST;
-        nodnbtn.Turn_Off();
-        nodebtn.Turn_Off();
-        nodsbtn.Turn_Off();
-        nodwbtn.Turn_On();
+        nodnbtn.TurnOff();
+        nodebtn.TurnOff();
+        nodsbtn.TurnOff();
+        nodwbtn.TurnOn();
         break;
 
       case KN_RETURN:
@@ -2747,20 +2747,20 @@ int MapEditClass::Edit_Trigger() {
   TriggerClass::PersistantType persistant =
       CurTrigger->IsPersistant;  // trigger's persistence level
 
-  volatilebtn.Turn_Off();
-  persistbtn.Turn_Off();
-  semipersistbtn.Turn_Off();
+  volatilebtn.TurnOff();
+  persistbtn.TurnOff();
+  semipersistbtn.TurnOff();
   switch (CurTrigger->IsPersistant) {
     case TriggerClass::VOLATILE:
-      volatilebtn.Turn_On();
+      volatilebtn.TurnOn();
       break;
 
     case TriggerClass::SEMIPERSISTANT:
-      semipersistbtn.Turn_On();
+      semipersistbtn.TurnOn();
       break;
 
     case TriggerClass::PERSISTANT:
-      persistbtn.Turn_On();
+      persistbtn.TurnOn();
       break;
     default:
       break;
@@ -2940,23 +2940,23 @@ int MapEditClass::Edit_Trigger() {
 
       case engine::window::ButtonKey(kButtonVolatile):
         persistant = TriggerClass::VOLATILE;
-        volatilebtn.Turn_On();
-        persistbtn.Turn_Off();
-        semipersistbtn.Turn_Off();
+        volatilebtn.TurnOn();
+        persistbtn.TurnOff();
+        semipersistbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonPersist):
         persistant = TriggerClass::PERSISTANT;
-        volatilebtn.Turn_Off();
-        persistbtn.Turn_On();
-        semipersistbtn.Turn_Off();
+        volatilebtn.TurnOff();
+        persistbtn.TurnOn();
+        semipersistbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonSemipersist):
         persistant = TriggerClass::SEMIPERSISTANT;
-        volatilebtn.Turn_Off();
-        persistbtn.Turn_Off();
-        semipersistbtn.Turn_On();
+        volatilebtn.TurnOff();
+        persistbtn.TurnOff();
+        semipersistbtn.TurnOn();
         break;
 
       case KN_RETURN:

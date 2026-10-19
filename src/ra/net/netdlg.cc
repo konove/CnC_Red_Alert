@@ -1665,9 +1665,9 @@ static int Net_Join_Dialog() {
   //........................................................................
 #ifdef OLDWAY
   if (TheSession().House == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 #else
   for (HousesType house = HOUSE_USSR; house <= HOUSE_FRANCE; house++) {
@@ -2185,14 +2185,14 @@ static int Net_Join_Dialog() {
       //..................................................................
       case engine::window::ButtonKey(kButtonGdi):
         TheSession().House = HOUSE_GOOD;
-        gdibtn.Turn_On();
-        nodbtn.Turn_Off();
+        gdibtn.TurnOn();
+        nodbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNod):
         TheSession().House = HOUSE_BAD;
-        gdibtn.Turn_Off();
-        nodbtn.Turn_On();
+        gdibtn.TurnOff();
+        nodbtn.TurnOn();
         break;
 #else
 #endif

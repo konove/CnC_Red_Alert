@@ -74,9 +74,9 @@ class CheckBoxClass : public Button {
     if (base::Any(flags & InputFlags::kLeftRelease) && IsPressed &&
         region().Contains(event_position)) {
       if (IsOn) {
-        Turn_Off();
+        TurnOff();
       } else {
-        Turn_On();
+        TurnOn();
       }
     }
     return Button::Action(flags, key, event_position);

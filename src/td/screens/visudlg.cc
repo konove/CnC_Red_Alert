@@ -320,7 +320,7 @@ void VisualControlsClass::Process() {
               break;
           }
         } else {
-          base::At(buttons, curbutton)->Turn_Off();
+          base::At(buttons, curbutton)->TurnOff();
           base::At(buttons, curbutton)->FlagToRedraw();
 
           curbutton--;
@@ -328,7 +328,7 @@ void VisualControlsClass::Process() {
             curbutton = kButtonOptions - kButtonBase;
           }
 
-          base::At(buttons, curbutton)->Turn_On();
+          base::At(buttons, curbutton)->TurnOn();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
         break;
@@ -356,7 +356,7 @@ void VisualControlsClass::Process() {
               break;
           }
         } else {
-          base::At(buttons, curbutton)->Turn_Off();
+          base::At(buttons, curbutton)->TurnOff();
           base::At(buttons, curbutton)->FlagToRedraw();
 
           curbutton++;
@@ -364,7 +364,7 @@ void VisualControlsClass::Process() {
             curbutton = kButtonReset - kButtonBase;
           }
 
-          base::At(buttons, curbutton)->Turn_On();
+          base::At(buttons, curbutton)->TurnOn();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
         break;
@@ -373,7 +373,7 @@ void VisualControlsClass::Process() {
         if (curbutton <= kButtonTint - kButtonBase) {
           partial = true;
         } else {
-          base::At(buttons, curbutton)->Turn_Off();
+          base::At(buttons, curbutton)->TurnOff();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
 
@@ -389,7 +389,7 @@ void VisualControlsClass::Process() {
         if (curbutton <= kButtonTint - kButtonBase) {
           partial = true;
         } else {
-          base::At(buttons, curbutton)->Turn_On();
+          base::At(buttons, curbutton)->TurnOn();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
         break;
@@ -398,7 +398,7 @@ void VisualControlsClass::Process() {
         if (curbutton <= kButtonTint - kButtonBase) {
           partial = true;
         } else {
-          base::At(buttons, curbutton)->Turn_Off();
+          base::At(buttons, curbutton)->TurnOff();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
 
@@ -410,7 +410,7 @@ void VisualControlsClass::Process() {
         if (curbutton <= kButtonTint - kButtonBase) {
           partial = true;
         } else {
-          base::At(buttons, curbutton)->Turn_On();
+          base::At(buttons, curbutton)->TurnOn();
           base::At(buttons, curbutton)->FlagToRedraw();
         }
         break;

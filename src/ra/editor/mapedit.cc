@@ -1265,9 +1265,9 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           building->Mark(MARK_CHANGE);
         }
         if (building->IsAllowedToSell) {
-          Sellable->Turn_On();
+          Sellable->TurnOn();
         } else {
-          Sellable->Turn_Off();
+          Sellable->TurnOff();
         }
       }
       break;
@@ -1284,9 +1284,9 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           building->Mark(MARK_CHANGE);
         }
         if (building->IsToRebuild) {
-          Rebuildable->Turn_On();
+          Rebuildable->TurnOn();
         } else {
-          Rebuildable->Turn_Off();
+          Rebuildable->TurnOff();
         }
       }
       break;

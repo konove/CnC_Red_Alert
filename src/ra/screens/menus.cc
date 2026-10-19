@@ -693,7 +693,7 @@ int Main_Menu(int32_t /*unused*/) {
   base::At(buttons, 5) = &introbtn;
   base::At(buttons, 6) = &exitbtn;
 
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   game::TheKeyboard().Clear();
 
@@ -796,7 +796,7 @@ int Main_Menu(int32_t /*unused*/) {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton--;
         switch (curbutton) {
@@ -820,12 +820,12 @@ int Main_Menu(int32_t /*unused*/) {
           default:
             break;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton++;
         if (curbutton == max_buttons) {
@@ -839,7 +839,7 @@ int Main_Menu(int32_t /*unused*/) {
         } else if (curbutton == 1 && !bExpansionAM) {
           curbutton = 2;
         }
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 

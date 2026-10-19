@@ -1047,9 +1047,9 @@ static int Net_Join_Dialog() {
   playerlist.Set_Selected_Style(ColorListClass::SELECT_NONE);
 
   if (TheSession().house() == HOUSE_GOOD) {
-    gdibtn.Turn_On();
+    gdibtn.TurnOn();
   } else {
-    nodbtn.Turn_On();
+    nodbtn.TurnOn();
   }
 
   TheSession().messages().Init(d_message_x + 2, d_message_y + 2, 4,
@@ -1365,14 +1365,14 @@ static int Net_Join_Dialog() {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonGdi):
         TheSession().house() = HOUSE_GOOD;
-        gdibtn.Turn_On();
-        nodbtn.Turn_Off();
+        gdibtn.TurnOn();
+        nodbtn.TurnOff();
         break;
 
       case engine::window::ButtonKey(kButtonNod):
         TheSession().house() = HOUSE_BAD;
-        gdibtn.Turn_Off();
-        nodbtn.Turn_On();
+        gdibtn.TurnOff();
+        nodbtn.TurnOn();
         break;
 
       /*------------------------------------------------------------------
@@ -3174,24 +3174,24 @@ static int Net_New_Dialog() {
   Init button states
   ........................................................................*/
   if (TheSession().bases()) {
-    basesbtn.Turn_On();
+    basesbtn.TurnOn();
     basesbtn.Set_Text(TXT_BASES_ON);
   }
   if (TheSession().tiberium()) {
-    tiberiumbtn.Turn_On();
+    tiberiumbtn.TurnOn();
     tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
   }
   if (TheSession().crates()) {
-    goodiesbtn.Turn_On();
+    goodiesbtn.TurnOn();
     goodiesbtn.Set_Text(TXT_CRATES_ON);
   }
   if (TheSession().ghosts()) {
-    ghostsbtn.Turn_On();
+    ghostsbtn.TurnOn();
     ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
   }
   if (TheSpecialFlags().capture_the_flag) {
     TheSession().ghosts() = 0;
-    ghostsbtn.Turn_On();
+    ghostsbtn.TurnOn();
     ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
   }
 
@@ -3474,7 +3474,7 @@ static int Net_New_Dialog() {
       case engine::window::ButtonKey(kButtonBases):
         if (TheSession().bases()) {
           TheSession().bases() = 0;
-          basesbtn.Turn_Off();
+          basesbtn.TurnOff();
           basesbtn.Set_Text(TXT_BASES_OFF);
           TheSession().unit_count() =
               base::FixedToCardinal(
@@ -3488,7 +3488,7 @@ static int Net_New_Dialog() {
               base::At(TheSession().unit_count_min(), 0);
         } else {
           TheSession().bases() = 1;
-          basesbtn.Turn_On();
+          basesbtn.TurnOn();
           basesbtn.Set_Text(TXT_BASES_ON);
           TheSession().unit_count() =
               base::FixedToCardinal(
@@ -3521,13 +3521,13 @@ static int Net_New_Dialog() {
           TheSession().tiberium() = 0;
           TheSpecialFlags().tiberium_grows = 0;
           TheSpecialFlags().tiberium_spreads = 0;
-          tiberiumbtn.Turn_Off();
+          tiberiumbtn.TurnOff();
           tiberiumbtn.Set_Text(TXT_TIBERIUM_OFF);
         } else {
           TheSession().tiberium() = 1;
           TheSpecialFlags().tiberium_grows = 1;
           TheSpecialFlags().tiberium_spreads = 1;
-          tiberiumbtn.Turn_On();
+          tiberiumbtn.TurnOn();
           tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
         }
         TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
@@ -3540,11 +3540,11 @@ static int Net_New_Dialog() {
       case engine::window::ButtonKey(kButtonGoodies):
         if (TheSession().crates()) {
           TheSession().crates() = 0;
-          goodiesbtn.Turn_Off();
+          goodiesbtn.TurnOff();
           goodiesbtn.Set_Text(TXT_CRATES_OFF);
         } else {
           TheSession().crates() = 1;
-          goodiesbtn.Turn_On();
+          goodiesbtn.TurnOn();
           goodiesbtn.Set_Text(TXT_CRATES_ON);
         }
         TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
@@ -3559,19 +3559,19 @@ static int Net_New_Dialog() {
             !TheSpecialFlags().capture_the_flag) {  // ghosts OFF => ghosts ON
           TheSession().ghosts() = 1;
           TheSpecialFlags().capture_the_flag = 0;
-          ghostsbtn.Turn_On();
+          ghostsbtn.TurnOn();
           ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
         } else {
           if (TheSession().ghosts()) {  // ghosts ON => capture-flag
             TheSession().ghosts() = 0;
             TheSpecialFlags().capture_the_flag = 1;
-            ghostsbtn.Turn_On();
+            ghostsbtn.TurnOn();
             ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
           } else {
             if (TheSpecialFlags().capture_the_flag) {  // capture-flag => AI OFF
               TheSession().ghosts() = 0;
               TheSpecialFlags().capture_the_flag = 0;
-              ghostsbtn.Turn_Off();
+              ghostsbtn.TurnOff();
               ghostsbtn.Set_Text(TXT_AI_PLAYERS_OFF);
             }
           }

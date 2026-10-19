@@ -828,7 +828,7 @@ int Main_Menu(int timeout) {
   buttons[3] = &introbtn;
   buttons[4] = &exitbtn;
 #endif
-  base::At(buttons, curbutton)->Turn_On();
+  base::At(buttons, curbutton)->TurnOn();
 
   game::TheKeyboard().Clear();
 
@@ -924,7 +924,7 @@ int Main_Menu(int timeout) {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton--;
 #ifdef NEWMENU
@@ -942,12 +942,12 @@ int Main_Menu(int timeout) {
           curbutton = 4;
         }
 #endif
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->Turn_Off();
+        base::At(buttons, curbutton)->TurnOff();
         base::At(buttons, curbutton)->FlagToRedraw();
         curbutton++;
 #ifdef NEWMENU
@@ -963,7 +963,7 @@ int Main_Menu(int timeout) {
           curbutton = 0;
         }
 #endif
-        base::At(buttons, curbutton)->Turn_On();
+        base::At(buttons, curbutton)->TurnOn();
         base::At(buttons, curbutton)->FlagToRedraw();
         break;
 

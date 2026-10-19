@@ -1773,14 +1773,14 @@ void WOL_GameSetupDialog::SetSpecialControlStates() {
   pGaugeAIPlayers->Set_Value(TheSession().Options.AIPlayers);
 
   if (bAftermathUnits) {
-    pCheckAftermathUnits->Turn_On();
+    pCheckAftermathUnits->TurnOn();
   } else {
-    pCheckAftermathUnits->Turn_Off();
+    pCheckAftermathUnits->TurnOff();
   }
 }
 
-#define DRAWTABDOWN Turn_On()
-#define DRAWTABUP Turn_Off()
+#define DRAWTABDOWN TurnOn()
+#define DRAWTABUP TurnOff()
 
 //***********************************************************************************************
 void WOL_GameSetupDialog::BindControls(bool bBind) {
