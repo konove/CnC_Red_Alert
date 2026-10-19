@@ -1101,17 +1101,18 @@ RadarClick RadarClass::Click_In_Radar(const base::Point position) const {
 
   int x = position.x() - (RadX + RadOffX);
   int y = position.y() - (RadY + RadOffY);
-  if (static_cast<unsigned>(x) >= static_cast<unsigned>(RadIWidth) ||
-      static_cast<unsigned>(y) >= static_cast<unsigned>(RadIHeight)) {
+  if (!base::Rect{0, 0, RadIWidth, RadIHeight}.Contains(x, y)) {
     return {};
   }
 
   x -= BaseX;
   y -= BaseY;
-  if (static_cast<unsigned>(x) >=
-          static_cast<unsigned>(RadarWidth + (ZoomFactor - 1)) ||
-      static_cast<unsigned>(y) >=
-          static_cast<unsigned>(RadarHeight + (ZoomFactor - 1))) {
+  // Red Alert widened this from RadarWidth x RadarHeight: a click up to a
+  // zoomed cell less one pixel past the right and bottom edges still counts,
+  // presumably so that a cell drawn only partly there can be clicked.
+  if (!base::Rect{0, 0, RadarWidth + (ZoomFactor - 1),
+                  RadarHeight + (ZoomFactor - 1)}
+           .Contains(x, y)) {
     return {.area = RadarClick::Area::kBorder, .cell = {}};
   }
   return {.area = RadarClick::Area::kMap,
