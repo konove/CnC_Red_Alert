@@ -59,6 +59,9 @@ template <WidgetSkin Skin>
 class ShapeButtonClass final : public ToggleClass {
  public:
   ShapeButtonClass() noexcept : ToggleClass(0, 0, 0, 0, 0) {}
+  // A button reported as ButtonKey(`id`) that gets its place and shape later
+  // (SetPosition(), Set_Shape()).
+  explicit ShapeButtonClass(int id) noexcept : ToggleClass(id, 0, 0, 0, 0) {}
   ShapeButtonClass(int id, std::span<const std::byte> shapes, int x, int y)
       : ToggleClass(id, x, y, 0, 0) {
     Set_Shape(shapes);

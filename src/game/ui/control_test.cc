@@ -85,14 +85,6 @@ TEST_F(ControlTest, AClickIsReportedAsTheButtonKeyOfTheId) {
   EXPECT_EQ(PressAt(25, 25), ButtonKey(kId));
 }
 
-TEST_F(ControlTest, SetIdChangesTheReportedKey) {
-  TestControl control(kId);
-  control.set_id(kId + 1);
-  list_.Add(control);
-  EXPECT_EQ(control.id(), kId + 1);
-  EXPECT_EQ(PressAt(25, 25), ButtonKey(kId + 1));
-}
-
 TEST_F(ControlTest, AControlWithoutAnIdTakesTheClickAndReportsNoKey) {
   TestControl control(0);
   TestControl behind(kId);

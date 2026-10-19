@@ -165,18 +165,21 @@ TheaterType SidebarClass::StripClass::LastTheater = THEATER_NONE;
 constexpr int kButtonRepair = 101;
 [[maybe_unused]] constexpr int kButtonDemolish = 102;
 constexpr int kButtonUpgrade = 103;
-[[maybe_unused]] constexpr int kButtonSelect = 104;
 constexpr int kButtonZoom = 105;
 
 /*
 ** Sidebar buttons
 */
 SidebarClass::SBGadgetClass SidebarClass::Background;
-ShapeButtonClass SidebarClass::Repair;
-ShapeButtonClass SidebarClass::Upgrade;
-ShapeButtonClass SidebarClass::Zoom;
-ShapeButtonClass SidebarClass::StripClass::UpButton[kColumns];
-ShapeButtonClass SidebarClass::StripClass::DownButton[kColumns];
+ShapeButtonClass SidebarClass::Repair(kButtonRepair);
+ShapeButtonClass SidebarClass::Upgrade(kButtonUpgrade);
+ShapeButtonClass SidebarClass::Zoom(kButtonZoom);
+// One button per strip, StripClass::Init_IO(id) taking the one at `id`.
+static_assert(SidebarClass::kColumns == 2);
+ShapeButtonClass SidebarClass::StripClass::UpButton[kColumns] = {
+    ShapeButtonClass(kButtonUp), ShapeButtonClass(kButtonUp + 1)};
+ShapeButtonClass SidebarClass::StripClass::DownButton[kColumns] = {
+    ShapeButtonClass(kButtonDown), ShapeButtonClass(kButtonDown + 1)};
 SidebarClass::StripClass::SelectClass
     SidebarClass::StripClass::SelectButton[kColumns][kMaxVisible];
 
@@ -336,7 +339,6 @@ void SidebarClass::Init_IO() {
     Zoom.set_width(maxwidth);
 
     Repair.set_sticky(true);
-    Repair.set_id(kButtonRepair);
     Repair.SetPosition(base::Point{484, 160});
     Repair.IsPressed = false;
     Repair.IsToggleType = true;
@@ -353,7 +355,6 @@ void SidebarClass::Init_IO() {
 #endif
 
     Upgrade.set_sticky(true);
-    Upgrade.set_id(kButtonUpgrade);
     Upgrade.SetPosition(base::Point{480 + 57, 160});
     Upgrade.IsPressed = false;
     Upgrade.IsToggleType = true;
@@ -370,7 +371,6 @@ void SidebarClass::Init_IO() {
 #endif
 
     Zoom.set_sticky(true);
-    Zoom.set_id(kButtonZoom);
     Zoom.SetPosition(base::Point{480 + 110, 160});
     Zoom.IsPressed = false;
 
@@ -1144,7 +1144,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
   ID = id;
 
   base::At(UpButton, ID).set_sticky(true);
-  base::At(UpButton, ID).set_id(kButtonUp + id);
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + ButtonSpacingOffset + 1,
                                Y + (kMaxVisible * ObjectHeight) - 1});
@@ -1152,7 +1151,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID).Set_Shape(Hires_Retrieve("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
-  base::At(DownButton, ID).set_id(kButtonDown + id);
   base::At(DownButton, ID)
       .SetPosition(base::Point{base::At(UpButton, ID).x() +
                                    base::At(UpButton, ID).width() +
@@ -1163,7 +1161,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);
-    g.set_id(kButtonSelect);
     g.set_region(
         base::Rect{X, Y + (ObjectHeight * index), ObjectWidth, ObjectHeight});
     g.Set_Owner(*this, index);
@@ -1999,7 +1996,7 @@ bool SidebarClass::StripClass::Recalc() {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 SidebarClass::StripClass::SelectClass::SelectClass() noexcept
-    : game::Control(0, 0, 0, 0, 0,
+    : game::Control(kButtonSelect, 0, 0, 0, 0,
                     InputFlags::kLeftPress | InputFlags::kRightPress |
                         InputFlags::kLeftUp) {
   const int scale =

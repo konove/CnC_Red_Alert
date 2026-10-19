@@ -68,7 +68,6 @@ class Control : public Gadget {
   // means none: the gadget still takes the event, but Input() reports KN_NONE.
   // GadgetList::Extract() finds a control by it.
   [[nodiscard]] int id() const override;
-  void set_id(const int id) { id_ = id; }
 
  protected:
   // Sets `key` to ButtonKey(id()) (KN_NONE for ID 0) when `flags` holds an

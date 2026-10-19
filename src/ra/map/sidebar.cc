@@ -173,11 +173,15 @@ constexpr int kButtonZoom = 105;
 ** Sidebar buttons
 */
 SidebarClass::SBGadgetClass SidebarClass::Background;
-ShapeButtonClass SidebarClass::Repair;
-ShapeButtonClass SidebarClass::Upgrade;
-ShapeButtonClass SidebarClass::Zoom;
-ShapeButtonClass SidebarClass::StripClass::UpButton[kColumns];
-ShapeButtonClass SidebarClass::StripClass::DownButton[kColumns];
+ShapeButtonClass SidebarClass::Repair(kButtonRepair);
+ShapeButtonClass SidebarClass::Upgrade(kButtonUpgrade);
+ShapeButtonClass SidebarClass::Zoom(kButtonZoom);
+// One button per strip, StripClass::Init_IO(id) taking the one at `id`.
+static_assert(SidebarClass::kColumns == 2);
+ShapeButtonClass SidebarClass::StripClass::UpButton[kColumns] = {
+    ShapeButtonClass(kButtonUp), ShapeButtonClass(kButtonUp + 1)};
+ShapeButtonClass SidebarClass::StripClass::DownButton[kColumns] = {
+    ShapeButtonClass(kButtonDown), ShapeButtonClass(kButtonDown + 1)};
 SidebarClass::StripClass::SelectClass
     SidebarClass::StripClass::SelectButton[kColumns][kMaxVisible];
 
@@ -336,7 +340,6 @@ void SidebarClass::Init_IO() {
   */
   if (!TheDebugState().map_editor_active()) {
     Repair.set_sticky(true);
-    Repair.set_id(kButtonRepair);
     Repair.SetPosition(base::Point{0x1f2, 0x96});
     Repair.IsPressed = false;
     Repair.IsToggleType = true;
@@ -344,7 +347,6 @@ void SidebarClass::Init_IO() {
     Repair.Set_Shape(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
-    Upgrade.set_id(kButtonUpgrade);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
     Upgrade.IsPressed = false;
     Upgrade.IsToggleType = true;
@@ -352,7 +354,6 @@ void SidebarClass::Init_IO() {
     Upgrade.Set_Shape(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);
-    Zoom.set_id(kButtonZoom);
     Zoom.SetPosition(base::Point{0x24c, 0x96});
     Zoom.IsPressed = false;
     Zoom.Set_Shape(MixArchive::RetrieveData("MAP.SHP"));
@@ -1115,7 +1116,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
   ID = id;
 
   base::At(UpButton, ID).set_sticky(true);
-  base::At(UpButton, ID).set_id(kButtonUp + id);
   // Up and down sit a pixel higher in the new sidebar than the offsets say.
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + (kUpXOffset * 2), Y + (kUpYOffset * 2) - 1});
@@ -1123,7 +1123,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID).Set_Shape(MixArchive::RetrieveData("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
-  base::At(DownButton, ID).set_id(kButtonDown + id);
   base::At(DownButton, ID)
       .SetPosition(
           base::Point{X + (kDownXOffset * 2), Y + (kDownYOffset * 2) - 1});
@@ -1132,7 +1131,6 @@ void SidebarClass::StripClass::Init_IO(int id) {
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);
-    g.set_id(kButtonSelect);
     g.set_region(base::Rect{X, Y + (kObjectHeight * index * 2),
                             kObjectWidth * 2, kObjectHeight * 2});
     g.Set_Owner(*this, index);
@@ -1863,7 +1861,8 @@ bool SidebarClass::StripClass::Recalc() {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 SidebarClass::StripClass::SelectClass::SelectClass() noexcept
-    : game::Control(0, 0, 0, (kObjectWidth - 1) * 2, kObjectHeight * 2,
+    : game::Control(kButtonSelect, 0, 0, (kObjectWidth - 1) * 2,
+                    kObjectHeight * 2,
                     InputFlags::kLeftPress | InputFlags::kRightPress |
                         InputFlags::kLeftUp) {}
 
