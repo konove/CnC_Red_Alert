@@ -43,43 +43,28 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/keyboard.h"
 #include "game/ui/input.h"
 #include "game/ui/toggle.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {
 
-// A 7x7 check box that turns itself on and off when clicked; read IsOn when
-// its ID comes back.
+// A 7x7 check box: a toggle-type Button, so each click flips IsOn before the
+// box's ID comes back.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class CheckBoxClass : public Button {
  public:
   CheckBoxClass(int id, base::Point position)
-      : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {}
+      : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {
+    IsToggleType = true;
+  }
 
  protected:
   void Draw(PixelView& view) override {
     TheMouse().Hide();
     Skin::Draw_Check_Box(view, x(), y(), width(), height(), IsOn);
     TheMouse().Show();
-  }
-
-  bool Action(InputFlags flags, engine::window::KeyNumber& key,
-              base::Point event_position) override {
-    // Only a release over the box that ends a press on it toggles it: that is
-    // the release Button reports as the box's ID, so whoever reads IsOn
-    // when the ID comes back sees the state drawn.
-    if (base::Any(flags & InputFlags::kLeftRelease) && IsPressed &&
-        region().Contains(event_position)) {
-      if (IsOn) {
-        TurnOff();
-      } else {
-        TurnOn();
-      }
-    }
-    return Button::Action(flags, key, event_position);
   }
 };
 // NOLINTEND(portability-template-virtual-member-function)

@@ -12,6 +12,7 @@
 #include "game/ui/edit.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/toggle.h"
 #include "gtest/gtest.h"
 
 namespace game {
