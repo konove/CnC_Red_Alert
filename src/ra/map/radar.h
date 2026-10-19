@@ -58,6 +58,18 @@ class ArchiveWriter;
 
 namespace ra {
 
+// Where a screen position falls on the radar; see RadarClass::Click_In_Radar().
+struct RadarClick {
+  enum class Area {
+    kOutside,  // Off the radar frame, or the radar is not shown.
+    kBorder,   // Inside the radar frame but not over the map.
+    kMap,      // Over the map.
+  };
+
+  Area area = Area::kOutside;
+  base::Point cell;  // The cell's x/y when area is kMap, else (0, 0).
+};
+
 class RadarClass : public DisplayClass {
  public:
   // Resets transient UI state after loading, preserving saved game state.
@@ -100,7 +112,10 @@ class RadarClass : public DisplayClass {
   void Set_Map_Dimensions(int x, int y, int w, int h) override;
   void Set_Tactical_Position(Coordinate coord) override;
   void Zoom_Mode(Cell cell);
-  int Click_In_Radar(int& x, int& y, bool change = false) const;
+  // Rates the screen position against the radar: kOutside when the radar is
+  // not shown or the position is outside its frame, kBorder inside the frame
+  // but off the map, and kMap, with the cell's x/y, over the map.
+  [[nodiscard]] RadarClick Click_In_Radar(base::Point position) const;
   void Cell_XY_To_Radar_Pixel(int cellx, int celly, int& x, int& y) const;
 
   [[nodiscard]] bool Is_Zoomable() const;

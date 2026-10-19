@@ -1092,62 +1092,30 @@ void RadarClass::Radar_Pixel(Cell cell) {
   }
 }
 
-/***********************************************************************************************
- * RadarClass::Click_In_Radar -- Converts a radar click into cell X and Y
- *coordinate.          *
- *                                                                                             *
- *    This routine will examine the X and Y coordinate and convert them into the
- *X and Y       * cell coordinate value that corresponds to the location. *
- *                                                                                             *
- * INPUT:   x,y   -- The X and Y mouse coordinate already normalized to the
- *radar upper left   * corner. *
- *                                                                                             *
- * OUTPUT:  Returns with success rating in addition, the X and Y values will now
- *hold the      * cell coordinates of the cell the pixel offsets indicated. *
- *             Result 1 = click was in radar region * Result 0 = click was
- *outside radar region completely                            * Result-1 = click
- *in radar area but not on clickable region of radar.            *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 05/30/1995 PWG : Created. * 07/16/1995 JLB : Recognizes when
- *sidebar is closed now.                                   *
- *=============================================================================================*/
-int RadarClass::Click_In_Radar(int& ptr_x, int& ptr_y, bool change) const {
-  int x = ptr_x;
-  int y = ptr_y;
-
-  /*
-  ** If radar is not active the click could have been on a radar point
-  */
+// Takes off the radar frame's position, then the map's offset inside the
+// frame, and scales what is left down by the zoom factor.
+RadarClick RadarClass::Click_In_Radar(const base::Point position) const {
   if (!IsRadarActive || !TheMap().IsSidebarActive) {
-    return 0;
+    return {};
   }
 
-  x -= RadX + RadOffX;
-  y -= RadY + RadOffY;
-  if (static_cast<unsigned>(x) < static_cast<unsigned>(RadIWidth) &&
-      static_cast<unsigned>(y) < static_cast<unsigned>(RadIHeight)) {
-    x -= BaseX;
-    y -= BaseY;
-
-    if (static_cast<unsigned>(x) <
-            static_cast<unsigned>(RadarWidth + (ZoomFactor - 1)) &&
-        static_cast<unsigned>(y) <
-            static_cast<unsigned>(RadarHeight + (ZoomFactor - 1))) {
-      //		if ((unsigned)x < RadarWidth && (unsigned)y <
-      // RadarHeight) {
-      x = RadarX + (x / ZoomFactor);
-      y = RadarY + (y / ZoomFactor);
-      if (change) {
-        ptr_x = x;
-        ptr_y = y;
-      }
-      return 1;
-    }
-    return -1;
+  int x = position.x() - (RadX + RadOffX);
+  int y = position.y() - (RadY + RadOffY);
+  if (static_cast<unsigned>(x) >= static_cast<unsigned>(RadIWidth) ||
+      static_cast<unsigned>(y) >= static_cast<unsigned>(RadIHeight)) {
+    return {};
   }
-  return 0;
+
+  x -= BaseX;
+  y -= BaseY;
+  if (static_cast<unsigned>(x) >=
+          static_cast<unsigned>(RadarWidth + (ZoomFactor - 1)) ||
+      static_cast<unsigned>(y) >=
+          static_cast<unsigned>(RadarHeight + (ZoomFactor - 1))) {
+    return {.area = RadarClick::Area::kBorder, .cell = {}};
+  }
+  return {.area = RadarClick::Area::kMap,
+          .cell = {RadarX + (x / ZoomFactor), RadarY + (y / ZoomFactor)}};
 }
 
 /***********************************************************************************************
@@ -1169,16 +1137,12 @@ int RadarClass::Click_In_Radar(int& ptr_x, int& ptr_y, bool change) const {
  * HISTORY: * 12/22/1994 JLB : Created. *
  *=============================================================================================*/
 Cell RadarClass::Click_Cell_Calc(int x, int y) const {
-  const int result = Click_In_Radar(x, y, true);
-  switch (result) {
-    case 1:
-      return Cell::FromXY(x, y);
-
-    case -1:
-      return Cell::None();
-
-    default:
-      break;
+  const RadarClick click = Click_In_Radar(base::Point{x, y});
+  if (click.area == RadarClick::Area::kMap) {
+    return Cell::FromXY(click.cell.x(), click.cell.y());
+  }
+  if (click.area == RadarClick::Area::kBorder) {
+    return Cell::None();
   }
   return DisplayClass::Click_Cell_Calc(x, y);
 }
@@ -1675,15 +1639,9 @@ bool RadarClass::RTacticalClass::Action(InputFlags flags,
     return false;
   }
 
-  // Click_In_Radar() writes back only when told to change them.
-  int radar_x = event_position.x();
-  int radar_y = event_position.y();
-  const int result = TheMap().Click_In_Radar(radar_x, radar_y, false);
-
-  if (result == 1) {
-    Cell cell = TheMap().RadarClass::Click_Cell_Calc(
-        event_position.x(),
-        event_position.y());  // cell num click happened over
+  const RadarClick click = TheMap().Click_In_Radar(event_position);
+  if (click.area == RadarClick::Area::kMap) {
+    Cell cell = Cell::FromXY(click.cell.x(), click.cell.y());
     if (cell != Cell::None() && TheMap().In_Radar(cell)) {
       const bool shadow =
           !TheMap().at(cell).IsMapped &&
@@ -1826,7 +1784,7 @@ bool RadarClass::RTacticalClass::Action(InputFlags flags,
       }
     }
   }
-  if (result == -1) {
+  if (click.area == RadarClick::Area::kBorder) {
     TheMap().Override_Mouse_Shape(MOUSE_NORMAL, true);
   }
   game::Gadget::Action(InputFlags::kNone, key, event_position);
