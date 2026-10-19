@@ -38,9 +38,9 @@ class TestControl : public Control {
 class Peer : public Gadget {
  public:
   struct Call {
-    InputFlags flags;
-    KeyNumber key;
-    const Control* control;
+    InputFlags flags = InputFlags::kNone;
+    KeyNumber key = engine::window::KN_NONE;
+    const Control* control = nullptr;
     bool operator==(const Call&) const = default;
   };
 
