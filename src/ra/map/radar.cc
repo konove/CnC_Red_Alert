@@ -1633,9 +1633,8 @@ bool RadarClass::RTacticalClass::Action(InputFlags flags,
   **	action is performed.
   */
   if (!base::Rect{TheMap().RadX + TheMap().RadOffX,
-                  TheMap().RadY + TheMap().RadOffY,
-                  TheMap().RadIWidth - TheMap().RadOffX,
-                  TheMap().RadIHeight - TheMap().RadOffY}
+                  TheMap().RadY + TheMap().RadOffY, TheMap().RadIWidth,
+                  TheMap().RadIHeight}
            .Contains(event_position)) {
     TheMap().Override_Mouse_Shape(MOUSE_NORMAL);
     return false;
