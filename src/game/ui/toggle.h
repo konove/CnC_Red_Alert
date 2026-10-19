@@ -16,9 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// ToggleClass, the button logic the text, shape and check-box buttons share:
-// pressed and raised, on and off, and a click that counts only when the left
-// button is released over the button.
+// Button, the logic the text, shape and check-box buttons share: pressed and
+// raised, on and off, and a click that counts only when the left mouse button
+// is released over the button.
 
 #ifndef CNC_RED_ALERT_GAME_UI_TOGGLE_H_
 #define CNC_RED_ALERT_GAME_UI_TOGGLE_H_
@@ -44,12 +44,12 @@ namespace game {
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kShuffle)) {
 //     options.Set_Shuffle(shuffle.IsOn);
 //   }
-class ToggleClass : public Control {
+class Button : public Control {
  public:
   // A sticky button reported as ButtonKey(`id`), over `region` of the screen,
   // in pixels, listening for left presses and releases. It starts raised and
   // off, and does not toggle until IsToggleType is set.
-  ToggleClass(int id, const base::Rect& region) noexcept;
+  Button(int id, const base::Rect& region) noexcept;
 
   // Set IsOn, and flag the button to be redrawn.
   void Turn_On();

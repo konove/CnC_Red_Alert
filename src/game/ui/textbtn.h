@@ -54,10 +54,10 @@ namespace game {
 // width or height of -1 sizes the button to its text.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class TextButtonClass final : public ToggleClass {
+class TextButtonClass final : public Button {
  public:
   TextButtonClass()
-      : ToggleClass(0, base::Rect{}),
+      : Button(0, base::Rect{}),
         String(nullptr),
         TextFont(Skin::kButtonDefaultFont),
         PrintFlags(Skin::kButtonDefaultFlags) {}
@@ -66,7 +66,7 @@ class TextButtonClass final : public ToggleClass {
   TextButtonClass(int id, const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND,
                   Skin::Font font, Skin::PrintFlags style, base::Point position,
                   int w = -1, int h = -1)
-      : ToggleClass(id, base::Rect{position.x(), position.y(), w, h}),
+      : Button(id, base::Rect{position.x(), position.y(), w, h}),
         String(text),
         TextFont(font),
         PrintFlags(style) {
@@ -74,7 +74,7 @@ class TextButtonClass final : public ToggleClass {
   }
   TextButtonClass(int id, int text, Skin::Font font, Skin::PrintFlags style,
                   base::Point position, int w = -1, int h = -1)
-      : ToggleClass(id, base::Rect{position.x(), position.y(), w, h}),
+      : Button(id, base::Rect{position.x(), position.y(), w, h}),
         String(nullptr),
         TextFont(font),
         PrintFlags(style) {

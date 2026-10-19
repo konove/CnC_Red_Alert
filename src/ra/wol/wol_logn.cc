@@ -304,11 +304,11 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
     //		**	action button according to the style of this dialog box.
     //		*/
     /*		if (input == KN_RETURN || input == (kButtonConnect|KN_BUTTON)) {
-                            ToggleClass * toggle = NULL;
+                            Button * toggle = NULL;
                             input = (KeyNumber)(kButtonConnect|KN_BUTTON);
                             CancelBtn.Turn_Off();
                             toggle =
-       (ToggleClass*)commands.Extract(kButtonConnect); if (toggle !=
+       (Button*)commands.Extract(kButtonConnect); if (toggle !=
        NULL) { toggle->Turn_On(); toggle->IsPressed = true;
                             }
 

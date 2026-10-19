@@ -36,12 +36,12 @@ namespace ra {
 #define BIGCHECK_OFFSETY 0
 
 //***********************************************************************************************
-class BigCheckBoxClass : public game::ToggleClass {
+class BigCheckBoxClass : public game::Button {
  public:
   BigCheckBoxClass(int id, const base::Rect& region, const char* szCaptionIn,
                    FontType font, TextPrintType text_flags,
                    bool bInitiallyChecked = false)
-      : game::ToggleClass(id, region),
+      : game::Button(id, region),
         TextFont(font),
         TextFlags(text_flags),
         szCaption(szCaptionIn) {

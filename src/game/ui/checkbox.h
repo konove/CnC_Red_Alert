@@ -54,10 +54,10 @@ namespace game {
 // its ID comes back.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class CheckBoxClass : public ToggleClass {
+class CheckBoxClass : public Button {
  public:
   CheckBoxClass(int id, base::Point position)
-      : ToggleClass(id, base::Rect{position.x(), position.y(), 7, 7}) {}
+      : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {}
 
  protected:
   void Draw(PixelView& view) override {
@@ -69,7 +69,7 @@ class CheckBoxClass : public ToggleClass {
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     // Only a release over the box that ends a press on it toggles it: that is
-    // the release ToggleClass reports as the box's ID, so whoever reads IsOn
+    // the release Button reports as the box's ID, so whoever reads IsOn
     // when the ID comes back sees the state drawn.
     if (base::Any(flags & InputFlags::kLeftRelease) && IsPressed &&
         region().Contains(event_position)) {
@@ -79,7 +79,7 @@ class CheckBoxClass : public ToggleClass {
         Turn_On();
       }
     }
-    return ToggleClass::Action(flags, key, event_position);
+    return Button::Action(flags, key, event_position);
   }
 };
 // NOLINTEND(portability-template-virtual-member-function)

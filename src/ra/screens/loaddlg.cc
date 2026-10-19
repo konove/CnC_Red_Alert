@@ -350,14 +350,13 @@ bool LoadOptionsClass::Process() {
     */
     if (input == engine::window::KN_RETURN ||
         input == engine::window::ButtonKey(kButtonEdit)) {
-      game::ToggleClass* toggle = nullptr;
+      game::Button* toggle = nullptr;
       switch (Style) {
         case SAVE:
           input = engine::window::ButtonKey(kButtonSave);
           cancelbtn.Turn_Off();
           //					cancelbtn.IsOn = false;
-          toggle =
-              dynamic_cast<game::ToggleClass*>(commands.Extract(kButtonSave));
+          toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonSave));
           if (toggle != nullptr) {
             toggle->Turn_On();
             //						toggle->IsOn = true;
@@ -369,8 +368,7 @@ bool LoadOptionsClass::Process() {
           input = engine::window::ButtonKey(kButtonLoad);
           //					cancelbtn.IsOn = false;
           cancelbtn.Turn_Off();
-          toggle =
-              dynamic_cast<game::ToggleClass*>(commands.Extract(kButtonLoad));
+          toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonLoad));
           if (toggle != nullptr) {
             toggle->IsOn = true;
             toggle->IsPressed = true;
@@ -381,8 +379,7 @@ bool LoadOptionsClass::Process() {
           input = engine::window::ButtonKey(kButtonDelete);
           //					cancelbtn.IsOn = false;
           cancelbtn.Turn_Off();
-          toggle =
-              dynamic_cast<game::ToggleClass*>(commands.Extract(kButtonDelete));
+          toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonDelete));
           if (toggle != nullptr) {
             toggle->IsOn = true;
             toggle->IsPressed = true;
@@ -506,8 +503,8 @@ bool LoadOptionsClass::Process() {
           if (listbtn.Count() == 0) {
             process = false;
           } else {
-            auto* toggle = dynamic_cast<game::ToggleClass*>(
-                commands.Extract(kButtonDelete));
+            auto* toggle =
+                dynamic_cast<game::Button*>(commands.Extract(kButtonDelete));
             if (toggle != nullptr) {
               //							toggle->IsOn
               //= false;

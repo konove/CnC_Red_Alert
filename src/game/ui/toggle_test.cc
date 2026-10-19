@@ -1,4 +1,4 @@
-// Tests for ToggleClass: when a press and release over the button count as a
+// Tests for Button: when a press and release over the button count as a
 // click, and what the button shows meanwhile.
 
 #include "game/ui/toggle.h"
@@ -23,10 +23,10 @@ constexpr base::Point kOver{15, 15};
 constexpr base::Point kOff{100, 100};
 
 // Exposes Action(), which GadgetList::Input() calls.
-class TestToggle : public ToggleClass {
+class TestButton : public Button {
  public:
-  TestToggle() : ToggleClass(kId, base::Rect{10, 10, 20, 10}) {}
-  using ToggleClass::Action;
+  TestButton() : Button(kId, base::Rect{10, 10, 20, 10}) {}
+  using Button::Action;
 };
 
 class ToggleTest : public testing::Test {
@@ -45,7 +45,7 @@ class ToggleTest : public testing::Test {
 
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};
-  TestToggle button_;
+  TestButton button_;
 };
 
 // The release is judged where it happened: by the time the list reads it, the

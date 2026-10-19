@@ -58,17 +58,17 @@ namespace game {
 // game draws its interface shapes.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class ShapeButtonClass final : public ToggleClass {
+class ShapeButtonClass final : public Button {
  public:
-  ShapeButtonClass() noexcept : ToggleClass(0, base::Rect{}) {}
+  ShapeButtonClass() noexcept : Button(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), Set_Shape()).
-  explicit ShapeButtonClass(int id) noexcept : ToggleClass(id, base::Rect{}) {}
+  explicit ShapeButtonClass(int id) noexcept : Button(id, base::Rect{}) {}
   // A button with its top left corner at `position`, as big as the frames of
   // `shapes`.
   ShapeButtonClass(int id, std::span<const std::byte> shapes,
                    base::Point position)
-      : ToggleClass(id, base::Rect{position.x(), position.y(), 0, 0}) {
+      : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
     Set_Shape(shapes);
   }
 

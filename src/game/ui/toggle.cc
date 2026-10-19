@@ -27,22 +27,22 @@
 
 namespace game {
 
-ToggleClass::ToggleClass(int id, const base::Rect& region) noexcept
+Button::Button(int id, const base::Rect& region) noexcept
     : Control(id, region, InputFlags::kLeftPress | InputFlags::kLeftRelease,
               true) {}
 
-void ToggleClass::Turn_On() {
+void Button::Turn_On() {
   IsOn = true;
   FlagToRedraw();
 }
 
-void ToggleClass::Turn_Off() {
+void Button::Turn_Off() {
   IsOn = false;
   FlagToRedraw();
 }
 
-bool ToggleClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                         base::Point event_position) {
+bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
+                    base::Point event_position) {
   // Where a release happened, not where the mouse has got to since; with no
   // event it is where the mouse is.
   const bool overbutton = region().Contains(event_position);

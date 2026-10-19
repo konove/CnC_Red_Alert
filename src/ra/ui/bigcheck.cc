@@ -91,7 +91,7 @@ bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
                   }
           }
   */
-  return game::ToggleClass::Action(flags, key, event_position);
+  return game::Button::Action(flags, key, event_position);
 }
 
 }  // namespace ra

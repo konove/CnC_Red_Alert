@@ -128,7 +128,7 @@ TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
   EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
-// Released off the box, the click is no click: ToggleClass reports no ID for
+// Released off the box, the click is no click: Button reports no ID for
 // it, so the box must stay as it was.
 TEST_F(CheckBoxTest, ReleaseOffTheBoxLeavesItAlone) {
   engine::window::KeyNumber key = engine::window::KN_NONE;
