@@ -331,10 +331,7 @@ bool TListClass<T>::Action(InputFlags flags, engine::window::KeyNumber& key,
 
 template <class T>
 bool TListClass<T>::DrawIfNeeded(PixelView& view, bool forced) {
-  // As in ListClass::DrawIfNeeded: skipping Control avoids asking the peer
-  // drop list to redraw from inside the list's own draw.
-  // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-  if (game::Gadget::DrawIfNeeded(view, forced)) {
+  if (game::Control::DrawIfNeeded(view, forced)) {
     Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_BOX, true);
 
     /*

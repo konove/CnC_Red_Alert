@@ -82,6 +82,9 @@ void Gadget::SetPosition(const base::Point position) {
 bool Gadget::DrawIfNeeded(PixelView& /*view*/, const bool forced) {
   if (forced || to_redraw_) {
     to_redraw_ = false;
+    if (list_ != nullptr) {
+      list_->drew_in_input_ = true;
+    }
     return true;
   }
   return false;

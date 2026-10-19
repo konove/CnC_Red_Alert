@@ -281,11 +281,15 @@ engine::window::InputEvent GScreenClass::Input(int& x, int& y) {
   engine::window::InputEvent event;
   if (!Buttons.empty()) {
     // The buttons draw themselves to the hidden page, so a redraw needs a
-    // blit to show.
+    // blit to show: those still flagged are drawn by Render(), the others as
+    // Input() takes them.
     if (Buttons.IsToRedraw()) {
       Flag_To_Redraw(false);
     }
     event = Buttons.Input(TheScreen().hidden_view());
+    if (Buttons.DrewInLastInput()) {
+      Flag_To_Redraw(false);
+    }
   } else if (game::TheKeyboard().Peek()) {
     event = game::TheKeyboard().Read();
   }

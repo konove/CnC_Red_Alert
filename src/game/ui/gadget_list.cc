@@ -71,6 +71,7 @@ void GadgetList::Clear() {
 }
 
 engine::window::InputEvent GadgetList::Input(PixelView& view) {
+  drew_in_input_ = false;
   bool forced = false;
   if (last_input_ != this) {
     if (last_input_ != nullptr) {
@@ -233,9 +234,11 @@ Gadget::PendingInput GadgetList::ReadInput() {
 bool GadgetList::OfferToStuckOrFocused(PixelView& view,
                                        Gadget::PendingInput& input) {
   // While a gadget holds the mouse it gets every event and no other gadget
-  // is drawn or offered anything.
+  // is offered anything. The others it changed are drawn at once, so a list
+  // box follows its scroll bar while the bar is dragged.
   if (Gadget* const captor = MouseHolder()) {
     captor->Offer(view, false, input);
+    DrawAll(view, false);
     return true;
   }
 

@@ -189,12 +189,7 @@ class ListClass : public Control {
   }
 
   bool DrawIfNeeded(PixelView& view, bool forced) override {
-    // Control::DrawIfNeeded redraws the peer gadget. A list's peer is the
-    // drop list that owns it, so going through Control would have the
-    // list ask its owner to redraw in the middle of its own draw. Events
-    // still reach the peer through Control::Action.
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    if (!Gadget::DrawIfNeeded(view, forced)) {
+    if (!Control::DrawIfNeeded(view, forced)) {
       return false;
     }
     Skin::Draw_List_Box(view, x(), y(), width(), height());

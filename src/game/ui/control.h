@@ -23,7 +23,6 @@
 #define CNC_RED_ALERT_GAME_UI_CONTROL_H_
 
 #include "base/point.h"
-#include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 
@@ -54,15 +53,10 @@ class Control : public Gadget {
           bool sticky = false) noexcept;
 
   // Has `peer` told of every Action() call to this one, through its
-  // OnPeerAction(), and drawn whenever this one is offered a draw, which is how
-  // a list box follows its scroll bar while the bar holds the mouse and the
-  // list gets no input of its own. Replaces any earlier peer; `peer` must
-  // outlive this control or be replaced first.
+  // OnPeerAction() (see NotifyPeer()), which is how a list box follows its
+  // scroll bar. Replaces any earlier peer; `peer` must outlive this control or
+  // be replaced first.
   void SetPeer(Gadget& peer);
-
-  // Draws the peer if it is flagged, then answers as Gadget::DrawIfNeeded()
-  // does. Two controls that are each other's peers would recurse here.
-  bool DrawIfNeeded(PixelView& view, bool forced = false) override;
 
   // The number Input() reports as ButtonKey(id()) when this gadget acts. 0
   // means none: the gadget still takes the event, but Input() reports KN_NONE.

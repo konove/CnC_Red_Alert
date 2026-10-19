@@ -98,6 +98,10 @@ class GadgetList {
   // Returns whether any gadget is flagged to be redrawn.
   [[nodiscard]] bool IsToRedraw() const;
 
+  // Returns whether the last Input() drew any of the gadgets, which a caller
+  // that draws them to a hidden page has to show.
+  [[nodiscard]] bool DrewInLastInput() const { return drew_in_input_; }
+
   // Returns the first gadget whose id() is `id`, or nullptr when there is
   // none, when it is no Control or when `id` is 0, which is no ID.
   [[nodiscard]] Control* Extract(int id) const;
@@ -117,6 +121,8 @@ class GadgetList {
   // Takes the gadget out with Erase(), without the hooks it can no longer
   // call.
   friend Gadget::~Gadget();
+  // Sets drew_in_input_.
+  friend bool Gadget::DrawIfNeeded(PixelView& view, bool forced);
 
   // Takes `gadget` out of the list it is in, if any, and tells it so. Keeps
   // its focus.
@@ -136,8 +142,9 @@ class GadgetList {
   // The steps of Input(). ReadInput() takes one event, if any, from the
   // keyboard and describes it.
   static Gadget::PendingInput ReadInput();
-  // Gives `input` to the gadget holding the mouse or, for a key, the one with
-  // the focus. Returns whether there was one, which leaves the others out.
+  // Gives `input` to the gadget holding the mouse, then draws the flagged
+  // gadgets, or, for a key, gives it to the one with the focus. Returns
+  // whether there was one, which leaves the others out.
   bool OfferToStuckOrFocused(PixelView& view, Gadget::PendingInput& input);
   // Returns the event as Input() reports it.
   static engine::window::InputEvent FinishInput(
@@ -152,6 +159,10 @@ class GadgetList {
   static inline GadgetList* last_input_ = nullptr;
 
   std::vector<Gadget*> gadgets_;
+
+  // See DrewInLastInput(). Cleared when Input() starts and set by any draw
+  // until the next one, so it is read after Input() returns.
+  bool drew_in_input_ = false;
 };
 
 }  // namespace game

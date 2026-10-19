@@ -1,5 +1,5 @@
 // Tests for Control: the key a click on it is reported as, and what it tells
-// and draws of its peer.
+// its peer.
 
 #include "game/ui/control.h"
 
@@ -35,8 +35,8 @@ class TestControl : public Control {
   using Control::NotifyPeer;
 };
 
-// A peer that records what its control tells it and how often it is drawn,
-// and replaces the key with `replacement` when one is set.
+// A peer that records what its control tells it, and replaces the key with
+// `replacement` when one is set.
 class Peer : public Gadget {
  public:
   struct Call {
@@ -54,17 +54,8 @@ class Peer : public Gadget {
     }
   }
 
-  bool DrawIfNeeded(PixelView& view, const bool forced) override {
-    if (!Gadget::DrawIfNeeded(view, forced)) {
-      return false;
-    }
-    ++draws;
-    return true;
-  }
-
   std::vector<Call> calls;
   KeyNumber replacement = engine::window::KN_NONE;
-  int draws = 0;
 };
 
 class ControlTest : public testing::Test {
@@ -165,19 +156,6 @@ TEST_F(ControlTest, SetPeerReplacesTheEarlierPeer) {
   control.Action(Gadget::InputFlags::kLeftPress, key, base::Point{});
   EXPECT_TRUE(first.calls.empty());
   EXPECT_EQ(second.calls.size(), 1);
-}
-
-TEST_F(ControlTest, DrawingTheControlDrawsAFlaggedPeer) {
-  TestControl control(kId);
-  Peer peer;
-  control.SetPeer(peer);
-  peer.FlagToRedraw();
-  // The control itself was not flagged, so only the peer draws.
-  EXPECT_FALSE(control.DrawIfNeeded(view_));
-  EXPECT_EQ(peer.draws, 1);
-  // Nor is a peer forced along with its control.
-  EXPECT_TRUE(control.DrawIfNeeded(view_, true));
-  EXPECT_EQ(peer.draws, 1);
 }
 
 }  // namespace

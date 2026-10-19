@@ -21,7 +21,6 @@
 #include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 
@@ -33,16 +32,6 @@ Control::Control(const int id, const int x, const int y, const int width,
     : Gadget(base::Rect{x, y, width, height}, flags, sticky), id_(id) {}
 
 void Control::SetPeer(Gadget& peer) { peer_ = &peer; }
-
-bool Control::DrawIfNeeded(PixelView& view, const bool forced) {
-  // While a sticky control holds the mouse its list draws no other gadget, so
-  // a list box scrolled by its slider would not show the scroll until the
-  // button is released.
-  if (peer_) {
-    peer_->DrawIfNeeded(view);
-  }
-  return Gadget::DrawIfNeeded(view, forced);
-}
 
 int Control::id() const { return id_; }
 

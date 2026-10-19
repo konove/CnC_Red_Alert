@@ -532,6 +532,35 @@ TEST_F(GadgetListTest, AGadgetFlaggedByAClickItLetsPassIsDrawnAtOnce) {
   EXPECT_EQ(a_.draws, draws + 1);
 }
 
+TEST_F(GadgetListTest, WhileAGadgetHoldsTheMouseTheFlaggedOthersAreDrawn) {
+  a_.set_sticky(true);
+  list_.Add(a_);
+  list_.Add(b_);
+  list_.Add(c_);
+  Press(5);
+  list_.Input(view_);
+  ASSERT_TRUE(a_.HoldsMouse());
+  const int b_draws = b_.draws;
+  const int c_draws = c_.draws;
+  b_.FlagToRedraw();
+  list_.Input(view_);
+  EXPECT_EQ(b_.draws, b_draws + 1);
+  EXPECT_EQ(c_.draws, c_draws);
+  EXPECT_EQ(b_.actions, 0);
+}
+
+TEST_F(GadgetListTest, DrewInLastInputSaysWhetherInputDrewAGadget) {
+  list_.Add(a_);
+  list_.Add(b_);
+  list_.Input(view_);
+  EXPECT_TRUE(list_.DrewInLastInput());
+  list_.Input(view_);
+  EXPECT_FALSE(list_.DrewInLastInput());
+  b_.FlagToRedraw();
+  list_.Input(view_);
+  EXPECT_TRUE(list_.DrewInLastInput());
+}
+
 TEST_F(GadgetListTest, AGadgetMayRemoveItselfWhileItIsOfferedInput) {
   a_.on_action = [this] { list_.Remove(a_); };
   a_.takes_input = false;
