@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include "base/point.h"
+
 namespace base {
 
 // A rectangle given by its top left corner and its size. What the corner is
@@ -53,6 +55,9 @@ class Rect {
   // or one with a negative size, contains none.
   [[nodiscard]] constexpr bool Contains(const int x, const int y) const {
     return x >= x_ && x < right() && y >= y_ && y < bottom();
+  }
+  [[nodiscard]] constexpr bool Contains(const Point point) const {
+    return Contains(point.x(), point.y());
   }
 
   friend constexpr bool operator==(const Rect&, const Rect&) = default;

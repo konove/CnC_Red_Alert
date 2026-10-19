@@ -2,6 +2,7 @@
 
 #include "base/rect.h"
 
+#include "base/point.h"
 #include "gtest/gtest.h"
 
 namespace {
@@ -37,6 +38,15 @@ TEST(RectTest, ContainsTheTopLeftCornerButNotRightOrBottom) {
   EXPECT_FALSE(rect.Contains(2, 2));
   EXPECT_FALSE(rect.Contains(12, 3));
   EXPECT_FALSE(rect.Contains(2, 23));
+}
+
+TEST(RectTest, ContainsAPointAsItsCoordinates) {
+  constexpr base::Rect rect{2, 3, 10, 20};
+
+  EXPECT_TRUE(rect.Contains(base::Point{2, 3}));
+  EXPECT_TRUE(rect.Contains(base::Point{11, 22}));
+  EXPECT_FALSE(rect.Contains(base::Point{1, 3}));
+  EXPECT_FALSE(rect.Contains(base::Point{2, 23}));
 }
 
 TEST(RectTest, AnEmptyRectContainsNothing) {

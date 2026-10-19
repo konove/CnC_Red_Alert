@@ -155,8 +155,7 @@ bool Gadget::TryAction(PendingInput& input) {
   // anything while this gadget holds the mouse, even a drag outside it. Other
   // mouse events must fall inside the region.
   if (holds_mouse_ || base::Any(flags & InputFlags::kKeyboard) ||
-      (base::Any(flags) &&
-       region_.Contains(input.position.x(), input.position.y()))) {
+      (base::Any(flags) && region_.Contains(input.position))) {
     return Action(flags, input.key, input.position);
   }
   return false;

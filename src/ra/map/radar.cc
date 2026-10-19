@@ -1632,10 +1632,11 @@ bool RadarClass::RTacticalClass::Action(InputFlags flags,
   **	mouse is overridden to be the normal cursor and no other
   **	action is performed.
   */
-  if (event_position.x() < TheMap().RadX + TheMap().RadOffX ||
-      event_position.x() >= TheMap().RadX + TheMap().RadIWidth ||
-      event_position.y() < TheMap().RadY + TheMap().RadOffY ||
-      event_position.y() >= TheMap().RadY + TheMap().RadIHeight) {
+  if (!base::Rect{TheMap().RadX + TheMap().RadOffX,
+                  TheMap().RadY + TheMap().RadOffY,
+                  TheMap().RadIWidth - TheMap().RadOffX,
+                  TheMap().RadIHeight - TheMap().RadOffY}
+           .Contains(event_position)) {
     TheMap().Override_Mouse_Shape(MOUSE_NORMAL);
     return false;
   }
