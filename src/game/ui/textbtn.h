@@ -44,8 +44,8 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/button.h"
 #include "game/ui/control.h"
-#include "game/ui/toggle.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {

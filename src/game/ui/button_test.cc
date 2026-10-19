@@ -1,7 +1,7 @@
 // Tests for Button: when a press and release over the button count as a
 // click, and what the button shows meanwhile.
 
-#include "game/ui/toggle.h"
+#include "game/ui/button.h"
 
 #include "base/installed.h"
 #include "base/point.h"

@@ -20,8 +20,8 @@
 // raised, on and off, and a click that counts only when the left mouse button
 // is released over the button.
 
-#ifndef CNC_RED_ALERT_GAME_UI_TOGGLE_H_
-#define CNC_RED_ALERT_GAME_UI_TOGGLE_H_
+#ifndef CNC_RED_ALERT_GAME_UI_BUTTON_H_
+#define CNC_RED_ALERT_GAME_UI_BUTTON_H_
 
 #include "base/point.h"
 #include "base/rect.h"
@@ -96,4 +96,4 @@ class Button : public Control {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_TOGGLE_H_
+#endif  // CNC_RED_ALERT_GAME_UI_BUTTON_H_

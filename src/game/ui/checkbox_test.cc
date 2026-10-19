@@ -9,10 +9,10 @@
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/button.h"
 #include "game/ui/edit.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
-#include "game/ui/toggle.h"
 #include "gtest/gtest.h"
 
 namespace game {
