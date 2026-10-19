@@ -36,11 +36,7 @@ bool Control::Action(InputFlags flags, engine::window::KeyNumber& key,
   // A call with no events is a derived control passing on a change of its
   // own; the key the list is carrying is not this gadget's to replace.
   if (base::Any(flags)) {
-    if (ID) {
-      key = engine::window::ButtonKey(ID);
-    } else {
-      key = engine::window::KN_NONE;
-    }
+    key = ID != 0 ? engine::window::ButtonKey(ID) : engine::window::KN_NONE;
   }
 
   // Told after `key` is set, so the peer can replace it.

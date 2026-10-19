@@ -53,12 +53,6 @@ class Control : public Gadget {
           InputFlags flags = InputFlags::kLeftPress | InputFlags::kRightPress,
           bool sticky = false) noexcept;
 
-  ~Control() override = default;
-  Control(const Control&) = delete;
-  Control& operator=(const Control&) = delete;
-  Control(Control&&) = delete;
-  Control& operator=(Control&&) = delete;
-
   // Has `peer` told of every Action() call to this one, through its
   // OnPeerAction(), and drawn whenever this one is offered a draw, which is how
   // a list box follows its scroll bar while the bar holds the mouse and the
