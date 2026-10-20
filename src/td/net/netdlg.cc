@@ -1040,8 +1040,8 @@ static int Net_Join_Dialog() {
   TheSession().color_index() =
       TheSession().preferred_color();  // init my preferred color
   base::SafeCopy(namebuf, TheSession().player_name());  // set my name
-  name_edt.Set_Text(namebuf, MPLAYER_NAME_MAX);
-  name_edt.Set_Color(
+  name_edt.SetBuffer(namebuf, MPLAYER_NAME_MAX);
+  name_edt.set_color(
       base::At(TheSession().text_colors(), TheSession().color_index()));
 
   playerlist.Set_Selected_Style(ColorListClass::SELECT_NONE);
@@ -1333,7 +1333,7 @@ static int Net_Join_Dialog() {
           (input_event.x - base::At(cbox_x, 0)) / d_color_w;
       TheSession().color_index() = TheSession().preferred_color();
 
-      name_edt.Set_Color(
+      name_edt.set_color(
           base::At(TheSession().text_colors(), TheSession().color_index()));
       name_edt.FlagToRedraw();
 
@@ -3196,7 +3196,7 @@ static int Net_New_Dialog() {
   }
 
   absl::SNPrintF(credbuf, sizeof(credbuf), "%d", TheSession().credits());
-  credit_edt.Set_Text(credbuf, CREDITSBUF_MAX);
+  credit_edt.SetBuffer(credbuf, CREDITSBUF_MAX);
   int old_cred = TheSession().credits();  // old value in credits buffer
 
   levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
@@ -3854,7 +3854,7 @@ static int Net_New_Dialog() {
       TheSession().credits() = old_cred;
       transmit = 1;
       absl::SNPrintF(credbuf, sizeof(credbuf), "%d", TheSession().credits());
-      credit_edt.Set_Text(credbuf, CREDITSBUF_MAX);
+      credit_edt.SetBuffer(credbuf, CREDITSBUF_MAX);
     }
 
     /*---------------------------------------------------------------------

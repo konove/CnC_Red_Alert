@@ -613,7 +613,7 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
 
   absl::SNPrintF(scen_buf, sizeof(scen_buf), "%d",
                  (*scen_nump));  // init edit buffer
-  editbtn.Set_Text(scen_buf, 5);
+  editbtn.SetBuffer(scen_buf, 5);
 
   varabtn.TurnOff();
   varbbtn.TurnOff();
@@ -1761,16 +1761,16 @@ int MapEditClass::Scenario_Dialog() {
   .......................... Init credits buffers ..........................
   */
   absl::SNPrintF(level_buf, sizeof(level_buf), "%d", TheWorld().build_level());
-  leveledt.Set_Text(level_buf, 4);
+  leveledt.SetBuffer(level_buf, 4);
 
   absl::SNPrintF(gdicred_buf, sizeof(gdicred_buf), "%ld", gdi_credits);
-  gdicred.Set_Text(gdicred_buf, 8);
+  gdicred.SetBuffer(gdicred_buf, 8);
 
   absl::SNPrintF(nodcred_buf, sizeof(nodcred_buf), "%ld", nod_credits);
-  nodcred.Set_Text(nodcred_buf, 8);
+  nodcred.SetBuffer(nodcred_buf, 8);
 
   absl::SNPrintF(neutcred_buf, sizeof(neutcred_buf), "%ld", neut_credits);
-  neutcred.Set_Text(neutcred_buf, 8);
+  neutcred.SetBuffer(neutcred_buf, 8);
 
   theaterbtn.Set_Selected_Index(static_cast<int>(orig_theater) -
                                 static_cast<int>(THEATER_NONE) - 1);
@@ -2734,12 +2734,12 @@ int MapEditClass::Edit_Trigger() {
   }
 
   base::SafeCopy(namebuf, CurTrigger->Get_Name());  // Name
-  name_edt.Set_Text(namebuf, 5);
+  name_edt.SetBuffer(namebuf, 5);
 
   if (TriggerClass::Event_Need_Data(event_idx)) {
     absl::SNPrintF(databuf, sizeof(databuf), "%ld",
                    CurTrigger->Data);  // Credits/Time
-    data_edt.Set_Text(databuf, 8);
+    data_edt.SetBuffer(databuf, 8);
   }
 
   HousesType house = CurTrigger->House;  // house for this trigger  // House
@@ -2859,7 +2859,7 @@ int MapEditClass::Edit_Trigger() {
       if (TriggerClass::Event_Need_Data(event_idx)) {
         commands.Add(data_edt);
         absl::SNPrintF(databuf, sizeof(databuf), "%ld", CurTrigger->Data);
-        data_edt.Set_Text(databuf, 8);
+        data_edt.SetBuffer(databuf, 8);
       }
       if (TriggerClass::Event_Need_House(event_idx)) {
         commands.Add(gdibtn);

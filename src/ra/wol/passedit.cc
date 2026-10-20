@@ -23,10 +23,10 @@ void PassEditClass::SetFocus() {
   WOLEditClass::SetFocus();
 }
 
-void PassEditClass::Draw_Text(PixelView& view, const char* text) {
+void PassEditClass::DrawText(PixelView& view, const char* text) {
   const std::string mask(text != nullptr ? std::string_view(text).size() : 0,
                          '*');
-  WOLEditClass::Draw_Text(view, mask.c_str());
+  WOLEditClass::DrawText(view, mask.c_str());
 }
 
 }  // namespace ra

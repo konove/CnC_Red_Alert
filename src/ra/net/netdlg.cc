@@ -1632,11 +1632,11 @@ static int Net_Join_Dialog() {
   //........................................................................
   TheSession().ColorIdx = TheSession().PrefColor;  // init my preferred color
   base::SafeCopy(namebuf, TheSession().Handle);    // set my name
-  name_edt.Set_Text(namebuf, MPLAYER_NAME_MAX);
+  name_edt.SetBuffer(namebuf, MPLAYER_NAME_MAX);
   if (TheSession().ColorIdx == PCOLOR_DIALOG_BLUE) {
-    name_edt.Set_Color(&ThePalettes().color_remaps().at(PCOLOR_REALLY_BLUE));
+    name_edt.set_color(&ThePalettes().color_remaps().at(PCOLOR_REALLY_BLUE));
   } else {
-    name_edt.Set_Color(&ThePalettes().color_remaps().at(TheSession().ColorIdx));
+    name_edt.set_color(&ThePalettes().color_remaps().at(TheSession().ColorIdx));
   }
 
   //........................................................................
@@ -1676,7 +1676,7 @@ static int Net_Join_Dialog() {
   }
   housebtn.Set_Selected_Index(static_cast<int>(TheSession().House) -
                               static_cast<int>(HOUSE_USSR));
-  housebtn.Set_Read_Only(true);
+  housebtn.set_read_only(true);
 #endif
 
   //........................................................................
@@ -2054,10 +2054,10 @@ static int Net_Join_Dialog() {
         TheSession().ColorIdx = TheSession().PrefColor;
 
         if (TheSession().ColorIdx == PCOLOR_DIALOG_BLUE) {
-          name_edt.Set_Color(
+          name_edt.set_color(
               &ThePalettes().color_remaps().at(PCOLOR_REALLY_BLUE));
         } else {
-          name_edt.Set_Color(&ThePalettes().color_remaps().at(
+          name_edt.set_color(&ThePalettes().color_remaps().at(
               TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                   ? PCOLOR_REALLY_BLUE
                   : TheSession().ColorIdx));

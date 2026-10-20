@@ -1432,7 +1432,7 @@ bool TriggerType::Edit() {
 
           case NeedType::kNumber:
             event1.set_value(
-                base::ParseIntegerOr<int>(event1_number_edit.Get_Text(), 0));
+                base::ParseIntegerOr<int>(event1_number_edit.text(), 0));
             break;
 
           case NeedType::kStructure:
@@ -1486,7 +1486,7 @@ bool TriggerType::Edit() {
 
           case NeedType::kNumber:
             event2.set_value(
-                base::ParseIntegerOr<int>(event2_number_edit.Get_Text(), 0));
+                base::ParseIntegerOr<int>(event2_number_edit.text(), 0));
             break;
 
           case NeedType::kStructure:
@@ -1555,7 +1555,7 @@ bool TriggerType::Edit() {
 
           case NeedType::kNumber:
             action1_record.value =
-                base::ParseIntegerOr<int>(action1_number_edit.Get_Text(), 0);
+                base::ParseIntegerOr<int>(action1_number_edit.text(), 0);
             break;
 
           case NeedType::kWaypoint:
@@ -1622,7 +1622,7 @@ bool TriggerType::Edit() {
 
           case NeedType::kNumber:
             action2_record.value =
-                base::ParseIntegerOr<int>(action2_number_edit.Get_Text(), 0);
+                base::ParseIntegerOr<int>(action2_number_edit.text(), 0);
             break;
 
           case NeedType::kWaypoint:

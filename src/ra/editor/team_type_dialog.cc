@@ -403,17 +403,16 @@ bool TeamType::Edit() {
         break;
 
       case NeedType::kNumber:
-        mission.set_value(
-            base::ParseIntegerOr<int>(argument_edit.Get_Text(), 0));
+        mission.set_value(base::ParseIntegerOr<int>(argument_edit.text(), 0));
         break;
 
       case NeedType::kHexNumber:
-        mission.set_value(base::ParseHexOr<int>(argument_edit.Get_Text(), 0));
+        mission.set_value(base::ParseHexOr<int>(argument_edit.text(), 0));
         break;
 
       // A waypoint the scenario does not have becomes waypoint A.
       case NeedType::kWaypoint:
-        mission.set_value(WaypointFromLetters(argument_edit.Get_Text()));
+        mission.set_value(WaypointFromLetters(argument_edit.text()));
         if (!ScenarioClass::IsLetterWaypoint(mission.value())) {
           mission.set_value(0);
         }
@@ -690,10 +689,9 @@ bool TeamType::Edit() {
       // OK: copy the dialog's values into the team type. A blank name becomes
       // "----" so the team type can still be listed and written to the INI.
       case engine::window::ButtonKey(kButtonOk):
-        strtrim(name_edit.Get_Text_Buffer());
-        base::SafeCopy(IniName, name_edit.Get_Text().empty()
-                                    ? "----"
-                                    : name_edit.Get_Text());
+        strtrim(name_edit.buffer());
+        base::SafeCopy(IniName,
+                       name_edit.text().empty() ? "----" : name_edit.text());
 
         is_roundabout_ = roundabout_check.is_on();
         is_suicide_ = suicide_check.is_on();
@@ -701,12 +699,10 @@ bool TeamType::Edit() {
         is_prebuilt_ = prebuilt_check.is_on();
         is_reinforceable_ = reinforce_check.is_on();
 
-        recruit_priority_ =
-            base::ParseIntegerOr<int>(priority_edit.Get_Text(), 0);
+        recruit_priority_ = base::ParseIntegerOr<int>(priority_edit.text(), 0);
         // The fields take three digits; the team type stores a byte.
-        set_initial_count(
-            base::ParseIntegerOr<int>(initial_edit.Get_Text(), 0));
-        set_max_teams(base::ParseIntegerOr<int>(max_edit.Get_Text(), 0));
+        set_initial_count(base::ParseIntegerOr<int>(initial_edit.text(), 0));
+        set_max_teams(base::ParseIntegerOr<int>(max_edit.text(), 0));
         house_ = static_cast<HousesType>(house_drop.Current_Index());
         trigger_ = nullptr;
         if (trigger_drop.Current_Index() > 0) {
@@ -721,7 +717,7 @@ bool TeamType::Edit() {
 
         // Text that names no waypoint of the scenario - letters past the last
         // one, or a letter and a space, which comes out negative - is none.
-        set_origin(WaypointFromLetters(origin_edit.Get_Text()));
+        set_origin(WaypointFromLetters(origin_edit.text()));
         return true;
 
       // Cancel: leave the team type as it was.

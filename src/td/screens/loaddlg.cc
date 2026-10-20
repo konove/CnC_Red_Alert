@@ -492,7 +492,7 @@ bool LoadOptionsClass::Process() {
           } else {
             base::At(game_descr, 0) = 0;
           }
-          editbtn.Set_Text(game_descr, 40);
+          editbtn.SetBuffer(game_descr, 40);
         }
         break;
 

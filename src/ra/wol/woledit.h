@@ -49,8 +49,8 @@ class WOLEditClass : public EditField {
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;  //	Override of base
-  void Draw_Text(PixelView& view,
-                 const char* text) override;  //	Override of base
+  void DrawText(PixelView& view,
+                const char* text) override;  //	Override of base
 };
 
 }  // namespace ra

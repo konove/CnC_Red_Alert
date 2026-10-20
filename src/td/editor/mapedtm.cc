@@ -954,12 +954,12 @@ int MapEditClass::Edit_Team() {
   /*
   ......................... Init the button states .........................
   */
-  name_edt.Set_Text(name_buf, 8);
-  recr_edt.Set_Text(recr_buf, 3);
-  maxnum_edt.Set_Text(maxnum_buf, 3);
-  initnum_edt.Set_Text(initnum_buf, 3);
-  fear_edt.Set_Text(fear_buf, 3);
-  arg_edt.Set_Text(arg_buf, 3);
+  name_edt.SetBuffer(name_buf, 8);
+  recr_edt.SetBuffer(recr_buf, 3);
+  maxnum_edt.SetBuffer(maxnum_buf, 3);
+  initnum_edt.SetBuffer(initnum_buf, 3);
+  fear_edt.SetBuffer(fear_buf, 3);
+  arg_edt.SetBuffer(arg_buf, 3);
 
   if (roundabout) {
     roundbtn.TurnOn();
@@ -1197,7 +1197,7 @@ int MapEditClass::Edit_Team() {
             absl::SNPrintF(arg_buf, sizeof(arg_buf), "%d",
                            base::At(missions, curmission).argument);
           }
-          arg_edt.Set_Text(arg_buf, 3);
+          arg_edt.SetBuffer(arg_buf, 3);
         }
         break;
 

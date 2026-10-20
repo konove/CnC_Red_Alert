@@ -1973,7 +1973,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /*
   ** Set up the port edit box
   */
-  port_edt.Set_Text(portbuf, PORTBUF_MAX);
+  port_edt.SetBuffer(portbuf, PORTBUF_MAX);
   /*
   ** Set up the baud rate list box & edit box
   */
@@ -1982,7 +1982,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   }
 
   baudlist.Set_Selected_Index(baud_index);
-  baud_edt.Set_Text(baudbuf, BAUDBUF_MAX);
+  baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
 
   initstr_index = tempsettings.InitStringIndex;
   Build_Init_String_Listbox(&initstrlist, &initstr_edt, initstrbuf,
@@ -2015,7 +2015,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   }
 
   cwaitstrlist.Set_Selected_Index(cwaitstr_index);
-  cwaitstr_edt.Set_Text(cwaitstrbuf, CWAITSTRBUF_MAX);
+  cwaitstr_edt.SetBuffer(cwaitstrbuf, CWAITSTRBUF_MAX);
 
   /*
   ** Build the button list
@@ -2058,9 +2058,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
     ** outside the edit box.
     */
     if (port_index == port_custom_index) {
-      port_edt.Set_Read_Only(false);
+      port_edt.set_read_only(false);
     } else {
-      port_edt.Set_Read_Only(true);
+      port_edt.set_read_only(true);
     }
 
     /*
@@ -2151,7 +2151,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             base::SafeCopy(std::span(portbuf).first(base::ToSize(pos)),
                            current);
           }
-          port_edt.Set_Text(portbuf, PORTBUF_MAX);
+          port_edt.SetBuffer(portbuf, PORTBUF_MAX);
           port_edt.FlagToRedraw();
         } else {
           std::ranges::transform(base::MutableCString(portbuf), portbuf,
@@ -2268,7 +2268,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
               base::SafeCopy(portbuf, current);
             }
           }
-          port_edt.Set_Text(portbuf, PORTBUF_MAX);
+          port_edt.SetBuffer(portbuf, PORTBUF_MAX);
         } else if (port_index < port_custom_index) {
           port_edt.ClearFocus();
         } else {
@@ -2279,7 +2279,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonBaud):
         base::SafeCopy(baudbuf, baudlist.Current_Item());
-        baud_edt.Set_Text(baudbuf, BAUDBUF_MAX);
+        baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
         initstr_edt.SetFocus();
         initstr_edt.FlagToRedraw();
         display = REDRAW_BUTTONS;
@@ -2290,7 +2290,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
           baud_index = baudlist.Current_Index();
           base::SafeCopy(std::span(baudbuf).first(BAUDBUF_MAX),
                          baudlist.Current_Item());
-          baud_edt.Set_Text(baudbuf, BAUDBUF_MAX);
+          baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
           baud_edt.ClearFocus();
           display = REDRAW_BUTTONS;
         }
@@ -2300,7 +2300,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         if (initstrlist.Current_Index() != initstr_index) {
           initstr_index = initstrlist.Current_Index();
           base::SafeCopy(initstrbuf, initstrlist.Current_Item());
-          initstr_edt.Set_Text(initstrbuf, INITSTRBUF_MAX);
+          initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
         }
         initstr_edt.SetFocus();
         initstr_edt.FlagToRedraw();
@@ -2329,7 +2329,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             initstr_index = i;
             base::SafeCopy(initstrbuf,
                            TheSession().InitStrings.at(initstr_index)->data());
-            initstr_edt.Set_Text(initstrbuf, INITSTRBUF_MAX);
+            initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
             initstrlist.Set_Selected_Index(initstr_index);
           }
         }
@@ -2381,7 +2381,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             }
             cwaitstr_edt.SetFocus();
           }
-          cwaitstr_edt.Set_Text(cwaitstrbuf, CWAITSTRBUF_MAX);
+          cwaitstr_edt.SetBuffer(cwaitstrbuf, CWAITSTRBUF_MAX);
         } else if (cwaitstr_index < 3) {
           cwaitstr_edt.ClearFocus();
         } else {
@@ -2554,7 +2554,7 @@ static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
   if (curidx > -1) {
     base::SafeCopy(std::span(buf).first(INITSTRBUF_MAX),
                    TheSession().InitStrings.at(curidx)->data());
-    edit->Set_Text(buf, INITSTRBUF_MAX);
+    edit->SetBuffer(buf, INITSTRBUF_MAX);
     list->Set_Selected_Index(curidx);
   }
 
@@ -2921,8 +2921,8 @@ int Com_Scenario_Dialog(bool skirmish) {
   ........................................................................*/
   TheSession().ColorIdx = TheSession().PrefColor;  // init my preferred color
   base::SafeCopy(namebuf, TheSession().Handle);    // set my name
-  name_edt.Set_Text(namebuf, MPLAYER_NAME_MAX);
-  name_edt.Set_Color(&ThePalettes().color_remaps().at(
+  name_edt.SetBuffer(namebuf, MPLAYER_NAME_MAX);
+  name_edt.set_color(&ThePalettes().color_remaps().at(
       TheSession().ColorIdx == PCOLOR_DIALOG_BLUE ? PCOLOR_REALLY_BLUE
                                                   : TheSession().ColorIdx));
 
@@ -2939,7 +2939,7 @@ int Com_Scenario_Dialog(bool skirmish) {
   }
   housebtn.Set_Selected_Index(static_cast<int>(TheSession().House) -
                               static_cast<int>(HOUSE_USSR));
-  housebtn.Set_Read_Only(true);
+  housebtn.set_read_only(true);
 #endif
 
   /*........................................................................
@@ -3332,7 +3332,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         TheSession().ColorIdx = TheSession().PrefColor;
         display = std::max(display, REDRAW_COLORS);
 
-        name_edt.Set_Color(&ThePalettes().color_remaps().at(
+        name_edt.set_color(&ThePalettes().color_remaps().at(
             TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                 ? PCOLOR_REALLY_BLUE
                 : TheSession().ColorIdx));
@@ -4808,8 +4808,8 @@ int Com_Show_Scenario_Dialog() {
   //........................................................................
   TheSession().ColorIdx = TheSession().PrefColor;  // init my preferred color
   base::SafeCopy(namebuf, TheSession().Handle);    // set my name
-  name_edt.Set_Text(namebuf, MPLAYER_NAME_MAX);
-  name_edt.Set_Color(&ThePalettes().color_remaps().at(
+  name_edt.SetBuffer(namebuf, MPLAYER_NAME_MAX);
+  name_edt.set_color(&ThePalettes().color_remaps().at(
       TheSession().ColorIdx == PCOLOR_DIALOG_BLUE ? PCOLOR_REALLY_BLUE
                                                   : TheSession().ColorIdx));
 
@@ -4850,7 +4850,7 @@ int Com_Show_Scenario_Dialog() {
   }
   housebtn.Set_Selected_Index(static_cast<int>(TheSession().House) -
                               static_cast<int>(HOUSE_USSR));
-  housebtn.Set_Read_Only(true);
+  housebtn.set_read_only(true);
 #endif  // OLDWAY
 
   //........................................................................
@@ -5155,7 +5155,7 @@ int Com_Show_Scenario_Dialog() {
         if (!parms_received || TheSession().PrefColor != TheirColor) {
           TheSession().ColorIdx = TheSession().PrefColor;
 
-          name_edt.Set_Color(&ThePalettes().color_remaps().at(
+          name_edt.set_color(&ThePalettes().color_remaps().at(
               TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                   ? PCOLOR_REALLY_BLUE
                   : TheSession().ColorIdx));
@@ -5487,7 +5487,7 @@ int Com_Show_Scenario_Dialog() {
                 TheSession().ColorIdx =
                     magic_enum::enum_values<PlayerColorType>().front();
               }
-              name_edt.Set_Color(&ThePalettes().color_remaps().at(
+              name_edt.set_color(&ThePalettes().color_remaps().at(
                   TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                       ? PCOLOR_REALLY_BLUE
                       : TheSession().ColorIdx));
@@ -6347,7 +6347,7 @@ static int Phone_Dialog() {
           base::SafeCopy(
               phone_num,
               TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
-          numedit.Set_Text(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
+          numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
           changed = true;
         }
 
@@ -6387,7 +6387,7 @@ static int Phone_Dialog() {
               base::SafeCopy(
                   phone_num,
                   TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
-              numedit.Set_Text(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
+              numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
               phonelist.Set_Selected_Index(TheSession().CurPhoneIdx);
             }
           }
@@ -6433,7 +6433,7 @@ static int Phone_Dialog() {
               base::SafeCopy(
                   phone_num,
                   TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
-              numedit.Set_Text(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
+              numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
               phonelist.Set_Selected_Index(TheSession().CurPhoneIdx);
             }
           }
@@ -6463,7 +6463,7 @@ static int Phone_Dialog() {
 
         if (TheSession().CurPhoneIdx == -1) {
           *phone_num = 0;
-          numedit.Set_Text(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
+          numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
         }
         changed = true;
         break;
@@ -6649,7 +6649,7 @@ static void Build_Phone_Listbox(ListClass* list, EditField* edit,
   if (TheSession().CurPhoneIdx > -1) {
     base::SafeCopy(std::span(buf).first(PhoneEntryClass::PHONE_MAX_NUM),
                    TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
-    edit->Set_Text(buf, PhoneEntryClass::PHONE_MAX_NUM);
+    edit->SetBuffer(buf, PhoneEntryClass::PHONE_MAX_NUM);
     list->Set_Selected_Index(TheSession().CurPhoneIdx);
   }
 }
@@ -6806,10 +6806,10 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   }
 
   base::SafeCopy(namebuf, phone->Name);
-  nameedit.Set_Text(namebuf, PhoneEntryClass::PHONE_MAX_NAME);
+  nameedit.SetBuffer(namebuf, PhoneEntryClass::PHONE_MAX_NAME);
 
   base::SafeCopy(numbuf, phone->Number);
-  numedit.Set_Text(numbuf, PhoneEntryClass::PHONE_MAX_NUM);
+  numedit.SetBuffer(numbuf, PhoneEntryClass::PHONE_MAX_NUM);
 
   /*
   ---------------------------- Processing loop -----------------------------

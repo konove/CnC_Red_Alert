@@ -680,7 +680,7 @@ int MapEditClass::Load_Scenario() {
       }
       base::At(scen_buf, 2) = 0;
     }
-    editbtn.Set_Text(scen_buf, 5);
+    editbtn.SetBuffer(scen_buf, 5);
 
     varabtn.TurnOff();
     varbbtn.TurnOff();
@@ -2418,7 +2418,7 @@ int MapEditClass::Load_Scenario() {
       }
     }
     ThePlayer()->IsPlayerControl = true;
-    base::SafeCopy(TheScenario().Description, desc.Get_Text());
+    base::SafeCopy(TheScenario().Description, desc.text());
     base::At(TheScenario().Description, sizeof(TheScenario().Description) - 1) =
         '\0';
     TheScenario().IntroMovie = VQType(intro.Current_Index() - 1);

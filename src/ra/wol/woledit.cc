@@ -43,7 +43,7 @@ namespace ra {
 using enum engine::window::KeyNumber;
 
 //***********************************************************************************************
-void WOLEditClass::Draw_Text(PixelView& view, const char* text) {
+void WOLEditClass::DrawText(PixelView& view, const char* text) {
   //	Only difference between this and EditField: cursor shows up when
   //	string is at MaxLength.
 
@@ -119,7 +119,7 @@ bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
       if (ascii >= ' ' || key == KN_RETURN || key == KN_BACKSPACE) {
         if (((!base::Any(flags & InputFlags::kLeftRelease)) &&
              (!base::Any(flags & InputFlags::kRightRelease))) &&
-            Handle_Key(ascii)) {
+            TypeCharacter(ascii)) {
           flags &= ~InputFlags::kKeyboard;
           key = KN_NONE;
         }

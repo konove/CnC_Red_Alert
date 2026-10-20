@@ -51,30 +51,30 @@ namespace {
 class TypingEdit : public EditField<FontRecordingSkin> {
  public:
   using EditField::EditField;
-  using EditField::Handle_Key;
+  using EditField::TypeCharacter;
 };
 
 // A drop list copies the picked item into the buffer while the field may
 // have the focus; typing afterwards appends to what the buffer now holds.
-TEST(EditClassTest, TypingAppendsToTextRewrittenWhileFocused) {
+TEST(EditFieldTest, TypingAppendsToTextRewrittenWhileFocused) {
   char text[8] = "abc";
   TypingEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 10);
   edit.SetFocus();
   base::SafeCopy(text, "z");
-  edit.Handle_Key('x');
+  edit.TypeCharacter('x');
   EXPECT_STREQ(text, "zx");
 }
 
-TEST(EditClassTest, TypingAppendsToLongerTextRewrittenWhileFocused) {
+TEST(EditFieldTest, TypingAppendsToLongerTextRewrittenWhileFocused) {
   char text[8] = "a";
   TypingEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 10);
   edit.SetFocus();
   base::SafeCopy(text, "long");
-  edit.Handle_Key('x');
+  edit.TypeCharacter('x');
   EXPECT_STREQ(text, "longx");
 }
 
-TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
+TEST(EditFieldTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";
   const EditField<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
                                           /*flags=*/3, base::Point{0, 0});

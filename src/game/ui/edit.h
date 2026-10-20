@@ -60,7 +60,7 @@ struct EditStyle {
 //
 // The field does not own its text: it edits the caller's null-terminated
 // buffer in place, and the caller reads the result from that buffer (or
-// Get_Text()) when the dialog ends.
+// text()) when the dialog ends.
 //
 // Example:
 //   char name[12] = "";
@@ -93,37 +93,37 @@ class EditField : public Control {
   };
 
   // A field reported as ButtonKey(`id`), with its top-left corner at
-  // `position`, editing `text` in place. Only the first `max_len` bytes of
+  // `position`, editing `text` in place. Only the first `capacity` bytes of
   // `text` are used, the null terminator included; the last of them is set to
-  // '\0', cutting the text short if it was longer. A `h` of -1 is the
-  // font's height plus the skin's padding; a `w` of -1 fits the starting text,
-  // or `max_len` - 1 wide characters when it is empty. Throws
-  // std::invalid_argument if `text` is empty or `max_len` is not positive.
+  // '\0', cutting the text short if it was longer. A `height` of -1 is
+  // the font's height plus the skin's padding; a `width` of -1 fits the
+  // starting text, or `capacity` - 1 wide characters when it is empty. Throws
+  // std::invalid_argument if `text` is empty or `capacity` is not positive.
   EditField(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
-            int max_len, Skin::Font font, Skin::PrintFlags flags,
-            base::Point position, int w = -1, int h = -1,
+            int capacity, Skin::Font font, Skin::PrintFlags flags,
+            base::Point position, int width = -1, int height = -1,
             EditStyle style = kAlphanumeric)
-      : Control(id, base::Rect{position.x(), position.y(), w, h},
+      : Control(id, base::Rect{position.x(), position.y(), width, height},
                 InputFlags::kLeftPress),
         TextFont(font),
         TextFlags(Skin::Edit_Flags(flags)),
-        EditFlags(style),
-        String(PrepareEditBuffer(text, max_len)),
+        style_(style),
+        String(PrepareEditBuffer(text, capacity)),
         MaxLength(static_cast<int>(String.size()) - 1),
         Color(Skin::Edit_Default_Color()) {
     Gadget::FlagToRedraw();
 
-    if (w == -1 || h == -1) {
+    if (width == -1 || height == -1) {
       const FontStyle font_style = Skin::FontStyleFor(TextFont, TextFlags);
-      if (h == -1) {
+      if (height == -1) {
         set_height(FontMaxHeight(font_style) + Skin::kEditHeightPad);
       }
-      if (w == -1) {
+      if (width == -1) {
         if (!std::string_view(String.data()).empty()) {
           set_width(StringPixelWidth(font_style, String.data()) + 6);
         } else {
           // Room for one 'X' more than MaxLength, so ordinary text reaches
-          // MaxLength before Handle_Key()'s width check stops it.
+          // MaxLength before TypeCharacter()'s width check stops it.
           // CharPixelWidth() already includes the spacing, so it is counted
           // twice here, as it always was.
           set_width(((CharPixelWidth(font_style, 'X') + font_style.x_spacing) *
@@ -139,39 +139,37 @@ class EditField : public Control {
   EditField(EditField&&) = delete;
   EditField& operator=(EditField&&) = delete;
 
-  // Edits `text` from now on, as the constructor does: only its first
-  // `max_len` bytes are used, the last of them set to '\0'. Does not copy;
-  // `text` must outlive this field. The field keeps its size.
-  virtual void Set_Text(std::span<char> text, int max_len) {
-    String = PrepareEditBuffer(text, max_len);
+  // Edits `buffer` from now on, as the constructor does with its text: only
+  // its first `capacity` bytes are used, the last of them set to '\0'. Does
+  // not copy; `buffer` must outlive this field. The field keeps its size.
+  virtual void SetBuffer(std::span<char> buffer, int capacity) {
+    String = PrepareEditBuffer(buffer, capacity);
     MaxLength = static_cast<int>(String.size()) - 1;
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
-  std::span<char> Get_Text_Buffer() { return String; }
-  [[nodiscard]] virtual std::string_view Get_Text() const {
-    return String.data();
-  }
+  std::span<char> buffer() { return String; }
+  [[nodiscard]] virtual std::string_view text() const { return String.data(); }
   // Draws the text in `color` from now on.
-  void Set_Color(Skin::TextColor color) { Color = color; }
+  void set_color(Skin::TextColor color) { Color = color; }
 
   // A read-only field ignores every click and key, and so never takes the
   // focus; it still draws its text.
-  void Set_Read_Only(bool rdonly) { IsReadOnly = rdonly; }
+  void set_read_only(bool read_only) { read_only_ = read_only; }
   // The most characters the text can hold, the terminator not counted.
   [[nodiscard]] int Get_Max_Length() const { return MaxLength; }
 
  protected:
-  // Draws through Draw_Background() and Draw_Text(), which the subclasses
+  // Draws through DrawBox() and DrawText(), which the subclasses
   // override.
   void Draw(PixelView& view) override {
-    Draw_Background(view);
-    Draw_Text(view, String.data());
+    DrawBox(view);
+    DrawText(view, String.data());
   }
 
   Skin::Font TextFont;         // The font the text renders in.
   Skin::PrintFlags TextFlags;  // Text rendering style (alignment, colour).
-  EditStyle EditFlags{};       // The characters typing may add.
+  EditStyle style_{};          // The characters typing may add.
 
   // The caller's buffer, cut to the bytes the field uses; its last byte is
   // always '\0'.
@@ -181,7 +179,7 @@ class EditField : public Control {
   Skin::TextColor Color;  // Colour the text is drawn in.
 
   // A left press takes the focus and reports no ID. A key while focused goes
-  // to Handle_Key(); the keys it uses are consumed (`key` becomes KN_NONE),
+  // to TypeCharacter(); the keys it uses are consumed (`key` becomes KN_NONE),
   // and Return is left for Control::Action() to report as ButtonKey(id()).
   // Esc drops the focus and leaves `key` for the dialog.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
@@ -190,7 +188,7 @@ class EditField : public Control {
     using engine::window::KN_ESC;
     using engine::window::KN_NONE;
     using engine::window::KN_RETURN;
-    if (IsReadOnly) {
+    if (read_only_) {
       return false;
     }
 
@@ -210,17 +208,17 @@ class EditField : public Control {
         ClearFocus();
         flags = InputFlags::kNone;
       } else {
-        const auto ascii = TheKeyboard().TypedCharacter(key);
+        const auto character = TheKeyboard().TypedCharacter(key);
 
-        // Only printable characters, Return and Backspace go to Handle_Key();
-        // other keys (arrows, function keys, Tab) and characters past 127,
-        // which are negative in a char, are swallowed.
-        if (ascii >= ' ' || key == KN_RETURN || key == KN_BACKSPACE) {
+        // Only printable characters, Return and Backspace go to
+        // TypeCharacter(); other keys (arrows, function keys, Tab) and
+        // characters past 127, which are negative in a char, are swallowed.
+        if (character >= ' ' || key == KN_RETURN || key == KN_BACKSPACE) {
           // GadgetList sets kKeyboard only on events with no mouse bits, so
           // the release test is always true here.
           if ((!base::Any(flags & InputFlags::kLeftRelease) &&
                !base::Any(flags & InputFlags::kRightRelease)) &&
-              Handle_Key(ascii)) {
+              TypeCharacter(character)) {
             flags &= ~InputFlags::kKeyboard;
             key = KN_NONE;
           }
@@ -235,13 +233,13 @@ class EditField : public Control {
   }
 
   // Draws the box behind the text.
-  virtual void Draw_Background(PixelView& view) {
+  virtual void DrawBox(PixelView& view) {
     Skin::Draw_Edit_Box(view, x(), y(), width(), height());
   }
 
   // Draws `text`, with the cursor after it while the field has the focus.
-  // Called after Draw_Background().
-  virtual void Draw_Text(PixelView& view, const char* text) {
+  // Called after DrawBox().
+  virtual void DrawText(PixelView& view, const char* text) {
     Skin::Draw_Edit_Text(view, text, x(), y(), width(), Color, TextFont,
                          TextFlags, HasFocus(), MaxLength);
   }
@@ -251,11 +249,11 @@ class EditField : public Control {
   // box's width allow it. Returns false for '\r', so Action() lets the field's
   // ID be reported, and true for everything else, used or not, so the key is
   // consumed.
-  virtual bool Handle_Key(char ascii) {
+  virtual bool TypeCharacter(char character) {
     // Measured from the buffer each time: a drop list or the dialog may have
     // rewritten it since the last key, even while the field has the focus.
     const int length = static_cast<int>(std::string_view(String.data()).size());
-    switch (ascii) {
+    switch (character) {
       // Return and Backspace come here even when they type no character;
       // nothing to do then, but the key is still consumed.
       case 0:
@@ -277,7 +275,7 @@ class EditField : public Control {
         // The box keeps a pixel of border on each side free.
         const FontStyle font = Skin::FontStyleFor(TextFont, TextFlags);
         if (StringPixelWidth(font, String.data()) +
-                CharPixelWidth(font, ascii) >=
+                CharPixelWidth(font, character) >=
             width() - 2) {
           break;
         }
@@ -287,23 +285,23 @@ class EditField : public Control {
 
         // Reject non-printable characters, and a leading space, which would
         // make the text look empty.
-        if (!isgraph(ascii) && ascii != ' ') {
+        if (!isgraph(character) && character != ' ') {
           break;
         }
-        if (ascii == ' ' && length == 0) {
+        if (character == ' ' && length == 0) {
           break;
         }
 
-        if (EditFlags.uppercase && isalpha(ascii) != 0) {
-          ascii = static_cast<char>(toupper(ascii));
+        if (style_.uppercase && isalpha(character) != 0) {
+          character = static_cast<char>(toupper(character));
         }
 
         // Reject characters no enabled EditStyle category accepts. A space
         // gets through whatever the style.
-        const bool accepted = (EditFlags.numeric && isdigit(ascii) != 0) ||
-                              (EditFlags.alpha && isalpha(ascii) != 0) ||
-                              (EditFlags.misc && isalnum(ascii) == 0) ||
-                              ascii == ' ';
+        const bool accepted = (style_.numeric && isdigit(character) != 0) ||
+                              (style_.alpha && isalpha(character) != 0) ||
+                              (style_.misc && isalnum(character) == 0) ||
+                              character == ' ';
         if (!accepted) {
           break;
         }
@@ -311,7 +309,7 @@ class EditField : public Control {
         // Ask for the redraw by hand: Action() clears the keyboard flag so no
         // ID is reported for the keystroke, and with no event left
         // Gadget::Action() flags nothing.
-        base::At(String, base::ToSize(length)) = ascii;
+        base::At(String, base::ToSize(length)) = character;
         base::At(String, base::ToSize(length + 1)) = '\0';
         FlagToRedraw();
         break;
@@ -336,7 +334,7 @@ class EditField : public Control {
     return used;
   }
 
-  bool IsReadOnly = false;  // Set_Read_Only(); Action() then ignores all input.
+  bool read_only_ = false;  // set_read_only(); Action() then ignores all input.
 };
 // NOLINTEND(portability-template-virtual-member-function)
 
