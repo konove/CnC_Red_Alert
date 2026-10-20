@@ -51,19 +51,8 @@ class BigCheckBoxClass : public game::Button {
     set_toggles(true);
   }
 
-  bool Toggle() {
-    if (is_on()) {
-      TurnOff();
-      return false;
-    }
-    TurnOn();
-    return true;
-  }
-
  protected:
   void Draw(PixelView& view) override;
-  bool Action(InputFlags flags, engine::window::KeyNumber& key,
-              base::Point event_position) override;
   FontType TextFont;
   TextPrintType TextFlags;
   std::string szCaption;

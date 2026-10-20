@@ -26,8 +26,6 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
 #include "engine/window/hardware_cursor.h"
-#include "engine/window/keyboard.h"
-#include "game/ui/button.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "ra/assets/shape_draw.h"
@@ -63,13 +61,7 @@ void BigCheckBoxClass::Draw(PixelView& view) {
 
   const TextPrintType flags = TextFlags;
 
-  //		if( !IsDisabled )
   RemapControlType* pScheme = Get_Color_Scheme();
-  //		else
-  //		{
-  //			pScheme = &GreyScheme;
-  //			flags = flags | TPF_MEDIUM_COLOR;
-  //		}
 
   TextPrinter(view, {pScheme, game::kTransparentBlack, TextFont, flags})
       .PrintClipped(szCaption.c_str(),
@@ -77,21 +69,6 @@ void BigCheckBoxClass::Draw(PixelView& view) {
                     {});
 
   game::TheMouse().Show();
-}
-
-//***********************************************************************************************
-bool BigCheckBoxClass::Action(InputFlags flags, engine::window::KeyNumber& key,
-                              base::Point event_position) {
-  /*	if( base::Any(flags & InputFlags::kLeftPress) )
-          {
-                  if (is_on()) {
-                          TurnOff();
-                  } else {
-                          TurnOn();
-                  }
-          }
-  */
-  return game::Button::Action(flags, key, event_position);
 }
 
 }  // namespace ra
