@@ -209,16 +209,11 @@ class EditField : public Control {
         // Only printable characters, Return and Backspace go to
         // TypeCharacter(); other keys (arrows, function keys, Tab) and
         // characters past 127, which are negative in a char, are swallowed.
-        if (character >= ' ' || key == KN_RETURN || key == KN_BACKSPACE) {
-          // GadgetList sets kKeyboard only on events with no mouse bits, so
-          // the release test is always true here.
-          if ((!base::Any(flags & InputFlags::kLeftRelease) &&
-               !base::Any(flags & InputFlags::kRightRelease)) &&
-              TypeCharacter(character)) {
-            flags &= ~InputFlags::kKeyboard;
-            key = KN_NONE;
-          }
-        } else {
+        // So is every key TypeCharacter() takes, which is all but Return:
+        // that one stays for Control::Action() to report.
+        const bool typeable =
+            character >= ' ' || key == KN_RETURN || key == KN_BACKSPACE;
+        if (!typeable || TypeCharacter(character)) {
           flags &= ~InputFlags::kKeyboard;
           key = KN_NONE;
         }
