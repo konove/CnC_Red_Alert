@@ -35,7 +35,7 @@
 //                       and tracks pressed and raised; draws nothing itself
 //         TextButtonClass   a button showing text ("OK", "Cancel")
 //         ShapeButtonClass  a button showing a shape (a scroll arrow)
-//         CheckBoxClass     a box that is checked or not
+//         CheckBox          a box that is checked or not
 //
 // Each game derives its own gadgets from these as well (the sidebar strips,
 // the tactical map, the radar).

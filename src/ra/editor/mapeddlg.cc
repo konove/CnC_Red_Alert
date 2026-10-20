@@ -1752,10 +1752,9 @@ int MapEditClass::Load_Scenario() {
     **	Button that tells if this scenario should inherit buildings from the
     *previous.
     */
-    CheckBoxClass inherit(
-        kButtonInherit,
-        base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
-                    theaterbtn.y()});
+    CheckBox inherit(kButtonInherit,
+                     base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
+                                 theaterbtn.y()});
     if (TheScenario().IsToInherit) {
       inherit.TurnOn();
     } else {
@@ -1765,8 +1764,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Records scenario disposition into holding slot.
     */
-    CheckBoxClass record(kButtonRecord,
-                         base::Point{inherit.x(), inherit.y() + 8});
+    CheckBox record(kButtonRecord, base::Point{inherit.x(), inherit.y() + 8});
     if (TheScenario().IsToCarryOver) {
       record.TurnOn();
     } else {
@@ -1776,7 +1774,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Should Tanya/civilian be automatically evacuated?
     */
-    CheckBoxClass tanya(kButtonEvac, base::Point{record.x(), record.y() + 8});
+    CheckBox tanya(kButtonEvac, base::Point{record.x(), record.y() + 8});
     if (TheScenario().IsTanyaEvac) {
       tanya.TurnOn();
     } else {
@@ -1786,8 +1784,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	End of game with with scenario?
     */
-    CheckBoxClass endofgame(kButtonEndofgame,
-                            base::Point{tanya.x(), tanya.y() + 8});
+    CheckBox endofgame(kButtonEndofgame, base::Point{tanya.x(), tanya.y() + 8});
     if (TheScenario().IsEndOfGame) {
       endofgame.TurnOn();
     } else {
@@ -1797,8 +1794,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Timer inherit logic.
     */
-    CheckBoxClass timercarry(kButtonTimer,
-                             base::Point{endofgame.x(), endofgame.y() + 8});
+    CheckBox timercarry(kButtonTimer,
+                        base::Point{endofgame.x(), endofgame.y() + 8});
     if (TheScenario().IsInheritTimer) {
       timercarry.TurnOn();
     } else {
@@ -1808,8 +1805,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Disable spy plane option?
     */
-    CheckBoxClass nospyplane(kButtonNospyplane,
-                             base::Point{timercarry.x(), timercarry.y() + 8});
+    CheckBox nospyplane(kButtonNospyplane,
+                        base::Point{timercarry.x(), timercarry.y() + 8});
     if (TheScenario().IsNoSpyPlane) {
       nospyplane.TurnOn();
     } else {
@@ -1819,8 +1816,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Skip the score screen?
     */
-    CheckBoxClass skipscore(kButtonSkipscore,
-                            base::Point{nospyplane.x(), nospyplane.y() + 8});
+    CheckBox skipscore(kButtonSkipscore,
+                       base::Point{nospyplane.x(), nospyplane.y() + 8});
     if (TheScenario().IsSkipScore) {
       skipscore.TurnOn();
     } else {
@@ -1831,8 +1828,8 @@ int MapEditClass::Load_Scenario() {
     **	Skip the map selection screen for next mission. Presume goes to
     **	variation "B"?
     */
-    CheckBoxClass nomapsel(kButtonNomapsel,
-                           base::Point{skipscore.x(), skipscore.y() + 8});
+    CheckBox nomapsel(kButtonNomapsel,
+                      base::Point{skipscore.x(), skipscore.y() + 8});
     if (TheScenario().IsNoMapSel) {
       nomapsel.TurnOn();
     } else {
@@ -1842,8 +1839,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Return to main menu after mission completes?
     */
-    CheckBoxClass onetime(kButtonOnetime,
-                          base::Point{nomapsel.x(), nomapsel.y() + 8});
+    CheckBox onetime(kButtonOnetime,
+                     base::Point{nomapsel.x(), nomapsel.y() + 8});
     if (TheScenario().IsOneTimeOnly) {
       onetime.TurnOn();
     } else {
@@ -1853,8 +1850,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Trucks carry a wood crate?
     */
-    CheckBoxClass truckcrate(kButtonTruckcrate,
-                             base::Point{onetime.x(), onetime.y() + 8});
+    CheckBox truckcrate(kButtonTruckcrate,
+                        base::Point{onetime.x(), onetime.y() + 8});
     if (TheScenario().IsTruckCrate) {
       truckcrate.TurnOn();
     } else {
@@ -1864,8 +1861,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Transfer credits into tiberium storage at scenario start?
     */
-    CheckBoxClass moneytib(kButtonMoneytib,
-                           base::Point{truckcrate.x(), truckcrate.y() + 8});
+    CheckBox moneytib(kButtonMoneytib,
+                      base::Point{truckcrate.x(), truckcrate.y() + 8});
     if (TheScenario().IsMoneyTiberium) {
       moneytib.TurnOn();
     } else {

@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// CheckBoxClass, the small square check box the option dialogs and the scenario
+// CheckBox, the small square check box the option dialogs and the scenario
 // editor use: a Button whose clicks tick and untick it.
 
 #ifndef CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
@@ -35,18 +35,18 @@ namespace game {
 // box's ID comes back. The skin draws it ticked or not.
 //
 // Example:
-//   CheckBoxClass box(kSpeedBuildBoxId, base::Point{x, y});
+//   CheckBox box(kSpeedBuildBoxId, base::Point{x, y});
 //   if (options.speed_build) box.TurnOn();
 //   buttons.Add(box);
 //   ...
 //   options.speed_build = box.is_on();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class CheckBoxClass : public Button {
+class CheckBox : public Button {
  public:
   // A check box reported as ButtonKey(`id`), with its top-left corner at
   // `position`, in screen pixels. It starts unticked.
-  CheckBoxClass(int id, base::Point position)
+  CheckBox(int id, base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {
     set_toggles(true);
   }

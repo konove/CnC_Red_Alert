@@ -144,13 +144,11 @@ void RunSpecialOptionsDialog() {
 
   // One check box per option, in kOptions order. A box toggles itself when
   // clicked, so the flags are only read back from the boxes on OK.
-  std::vector<std::unique_ptr<CheckBoxClass>> check_boxes;
+  std::vector<std::unique_ptr<CheckBox>> check_boxes;
   for (int index = 0; index < std::ssize(kOptions); ++index) {
-    CheckBoxClass& check_box =
-        *check_boxes.emplace_back(std::make_unique<CheckBoxClass>(
-            kFirstCheckBoxId + index,
-            base::Point{kCheckBoxX,
-                        kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
+    CheckBox& check_box = *check_boxes.emplace_back(std::make_unique<CheckBox>(
+        kFirstCheckBoxId + index,
+        base::Point{kCheckBoxX, kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {
       check_box.TurnOn();
@@ -182,7 +180,7 @@ void RunSpecialOptionsDialog() {
       Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialogX, kDialogY, kDialogWidth);
 
       for (int index = 0; index < std::ssize(kOptions); ++index) {
-        const CheckBoxClass& check_box = *check_boxes.at(base::ToSize(index));
+        const CheckBox& check_box = *check_boxes.at(base::ToSize(index));
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})

@@ -1,4 +1,4 @@
-// Tests for CheckBoxClass: which clicks tick the box, and which leave it as it
+// Tests for CheckBox: which clicks tick the box, and which leave it as it
 // was. Also holds a test of the font an EditClass measures its text with.
 
 #include "game/ui/checkbox.h"
@@ -85,10 +85,10 @@ namespace {
 constexpr int kId = 7;
 
 // Exposes Action(), which Gadget::Input() calls.
-class TestCheckBox : public CheckBoxClass<CheckBoxTestSkin> {
+class TestCheckBox : public CheckBox<CheckBoxTestSkin> {
  public:
-  TestCheckBox() : CheckBoxClass<CheckBoxTestSkin>(kId, base::Point{10, 10}) {}
-  using CheckBoxClass<CheckBoxTestSkin>::Action;
+  TestCheckBox() : CheckBox<CheckBoxTestSkin>(kId, base::Point{10, 10}) {}
+  using CheckBox<CheckBoxTestSkin>::Action;
 };
 
 // Records the font and flags an edit field measures its text with, and

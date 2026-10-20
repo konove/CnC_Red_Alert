@@ -1,4 +1,4 @@
-// File: CheckBoxClass, game::CheckBoxClass drawn Tiberian Dawn's way.
+// File: CheckBox, game::CheckBox drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_CHECKBOX_H_
 #define CNC_RED_ALERT_TD_UI_CHECKBOX_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using CheckBoxClass = game::CheckBoxClass<UiSkin>;
+using CheckBox = game::CheckBox<UiSkin>;
 
 }  // namespace td
 

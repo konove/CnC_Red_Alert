@@ -82,8 +82,8 @@ void RunSpecialOptionsDialog() {
 
   // Speed build is the one flag the dialog offers. The box toggles itself
   // when clicked, so the flag is only read back from it on OK.
-  CheckBoxClass speed_build_box(kSpeedBuildBoxId,
-                                base::Point{kCheckBoxX, kCheckBoxY});
+  CheckBox speed_build_box(kSpeedBuildBoxId,
+                           base::Point{kCheckBoxX, kCheckBoxY});
   gadgets.AddAfter(speed_build_box, ok_button);
   if (edited_flags.speed_build) {
     speed_build_box.TurnOn();
