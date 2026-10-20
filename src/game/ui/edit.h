@@ -49,7 +49,6 @@ struct EditStyle {
   bool alpha;      // Accept letters.
   bool numeric;    // Accept digits.
   bool misc;       // Accept printable characters that are neither.
-  bool uppercase;  // Turn letters to upper case before filtering.
 };
 
 // A one-line text field. A click gives it the focus; while it has the focus
@@ -77,19 +76,16 @@ class EditField : public Control {
       .alpha = true,
       .numeric = true,
       .misc = true,
-      .uppercase = false,
   };
   static constexpr EditStyle kNumeric{
       .alpha = false,
       .numeric = true,
       .misc = false,
-      .uppercase = false,
   };
   static constexpr EditStyle kAlpha{
       .alpha = true,
       .numeric = false,
       .misc = false,
-      .uppercase = false,
   };
 
   // A field reported as ButtonKey(`id`), with its top-left corner at
@@ -290,10 +286,6 @@ class EditField : public Control {
         }
         if (character == ' ' && length == 0) {
           break;
-        }
-
-        if (style_.uppercase && isalpha(character) != 0) {
-          character = static_cast<char>(toupper(character));
         }
 
         // Reject characters no enabled EditStyle category accepts. A space
