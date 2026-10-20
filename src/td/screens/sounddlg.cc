@@ -449,7 +449,7 @@ void SoundControlsClass::Process() {
       */
       case engine::window::ButtonKey(kButtonShuffle):
         shufflebtn.Set_Text(shufflebtn.is_on() ? TXT_ON : TXT_OFF);
-        TheOptions().Set_Shuffle(static_cast<int>(shufflebtn.is_on()));
+        TheOptions().Set_Shuffle(shufflebtn.is_on());
         break;
 
       /*
@@ -457,7 +457,7 @@ void SoundControlsClass::Process() {
       */
       case engine::window::ButtonKey(kButtonRepeat):
         repeatbtn.Set_Text(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
-        TheOptions().Set_Repeat(static_cast<int>(repeatbtn.is_on()));
+        TheOptions().Set_Repeat(repeatbtn.is_on());
         break;
       default:
         break;

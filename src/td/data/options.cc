@@ -154,7 +154,7 @@ void OptionsClass::One_Time() {
  *                                                                                             *
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
-void OptionsClass::Set_Shuffle(int on) { IsScoreShuffle = on != 0; }
+void OptionsClass::Set_Shuffle(bool on) { IsScoreShuffle = on; }
 
 /***********************************************************************************************
  * OptionsClass::Set_Repeat -- Controls the score repeat option. *
@@ -170,7 +170,7 @@ void OptionsClass::Set_Shuffle(int on) { IsScoreShuffle = on != 0; }
  *                                                                                             *
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
-void OptionsClass::Set_Repeat(int on) { IsScoreRepeat = on != 0; }
+void OptionsClass::Set_Repeat(bool on) { IsScoreRepeat = on; }
 
 /***********************************************************************************************
  * OptionsClass::Set_Score_Volume -- Sets the global score volume to that
@@ -487,8 +487,8 @@ void OptionsClass::ReadSettings(const engine::file::IniFile& ini) {
   Tint = static_cast<unsigned char>(ini.GetInt("Options", "Tint", 0x80));
   ShowPalette();
   AutoScroll = ini.GetInt("Options", "AutoScroll", 1) != 0;
-  Set_Repeat(ini.GetInt("Options", "IsScoreRepeat", 0));
-  Set_Shuffle(ini.GetInt("Options", "IsScoreShuffle", 0));
+  Set_Repeat(ini.GetInt("Options", "IsScoreRepeat", 0) != 0);
+  Set_Shuffle(ini.GetInt("Options", "IsScoreShuffle", 0) != 0);
   IsDeathAnnounce = ini.GetInt("Options", "DeathAnnounce", 0) != 0;
   IsFreeScroll = ini.GetInt("Options", "FreeScrolling", 0) != 0;
   ThePalettes().set_slow_palette(ini.GetInt("Options", "SlowPalette", 1) != 0);

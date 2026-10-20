@@ -61,8 +61,8 @@ class OptionsClass {
   void One_Time();
 
   void Fixup_Palette() const;
-  void Set_Shuffle(int on);
-  void Set_Repeat(int on);
+  void Set_Shuffle(bool on);
+  void Set_Repeat(bool on);
   void Set_Score_Volume(int volume);
   void Set_Sound_Volume(int volume, bool feedback);
   void Set_Brightness(int brightness);
