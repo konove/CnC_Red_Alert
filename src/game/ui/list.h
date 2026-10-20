@@ -219,19 +219,19 @@ class ListClass : public Control {
   }
 
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*unused*/,
-                    Control& whom) override {
+                    const Gadget& sender) override {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
-      if (&whom == &UpGadget) {
+      if (&sender == &UpGadget) {
         Step(true);
       }
-      if (&whom == &DownGadget) {
+      if (&sender == &DownGadget) {
         Step(false);
       }
     }
 
     // The slider has changed, so reflect the current list position according
     // to the slider setting.
-    if (&whom == &ScrollGadget) {
+    if (&sender == &ScrollGadget) {
       Set_View_Index(ScrollGadget.Get_Value());
     }
   }

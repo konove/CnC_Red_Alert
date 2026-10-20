@@ -54,7 +54,6 @@
 
 namespace game {
 
-class Control;
 class GadgetList;
 
 // A rectangle of the screen that reacts to input. Derived classes override
@@ -123,12 +122,12 @@ class Gadget {
   // Drops a redraw FlagToRedraw() asked for, so that DrawIfNeeded() draws the
   // gadget only when forced.
   void CancelRedraw() { to_redraw_ = false; }
-  // Called by a Control this gadget is the peer of, after it was
-  // actioned with `flags` and `key`; the peer may replace `key`. Does nothing
-  // here.
+  // Called by `sender`, a Control this gadget is the peer of, after `sender`
+  // was actioned with `flags` and `key`; this gadget may replace `key`. Does
+  // nothing here.
   virtual void OnPeerAction(InputFlags /*flags*/,
                             engine::window::KeyNumber& /*key*/,
-                            Control& /*peer*/) {}
+                            const Gadget& /*sender*/) {}
   // Routes every keyboard event its list reads to this gadget, taking the
   // focus from the gadget of the list that had it (which is redrawn). A gadget
   // that has the focus already keeps it, without a ClearFocus(). A gadget in no

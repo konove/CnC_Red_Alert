@@ -113,8 +113,8 @@ void DropListClass::ClearFocus() {
 
 void DropListClass::OnPeerAction(InputFlags flags,
                                  engine::window::KeyNumber& key,
-                                 game::Control& whom) {
-  if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
+                                 const game::Gadget& sender) {
+  if ((&sender == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();
       key = engine::window::ButtonKey(id());
@@ -123,7 +123,7 @@ void DropListClass::OnPeerAction(InputFlags flags,
     }
   }
 
-  if (&whom == &List) {
+  if (&sender == &List) {
     base::SafeCopy(buffer().first(base::ToSize(max_length())),
                    List.Current_Item());
     FlagToRedraw();

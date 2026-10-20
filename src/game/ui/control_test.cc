@@ -44,13 +44,13 @@ class Peer : public Gadget {
   struct Call {
     InputFlags flags = InputFlags::kNone;
     KeyNumber key = engine::window::KN_NONE;
-    const Control* control = nullptr;
+    const Gadget* sender = nullptr;
     bool operator==(const Call&) const = default;
   };
 
   void OnPeerAction(const InputFlags flags, KeyNumber& key,
-                    Control& peer) override {
-    calls.push_back({flags, key, &peer});
+                    const Gadget& sender) override {
+    calls.push_back({flags, key, &sender});
     if (replacement != engine::window::KN_NONE) {
       key = replacement;
     }

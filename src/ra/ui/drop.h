@@ -80,7 +80,7 @@ class DropListClass : public EditField {
   virtual void Set_Selected_Index(const char* text);
   void OnPeerAction(InputFlags flags,
                     engine::window::KeyNumber& /*key*/ /*unused*/,
-                    game::Control& whom) override;
+                    const game::Gadget& sender) override;
   void ClearFocus() override;
   [[nodiscard]] virtual int Count() const { return List.Count(); }
   [[nodiscard]] virtual const char* Get_Item(int index) const
@@ -160,7 +160,7 @@ class TDropListClass : public EditField {
   virtual void Set_Selected_Index(int index);
   virtual void Set_Selected_Index(T text);
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*key*/,
-                    game::Control& whom) override;
+                    const game::Gadget& sender) override;
   void ClearFocus() override;
   [[nodiscard]] virtual int Count() const { return List.Count(); }
   [[nodiscard]] virtual T Get_Item(int index) const {
@@ -268,8 +268,8 @@ void TDropListClass<T>::ClearFocus() {
 template <class T>
 void TDropListClass<T>::OnPeerAction(InputFlags flags,
                                      engine::window::KeyNumber& key,
-                                     game::Control& whom) {
-  if ((&whom == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
+                                     const game::Gadget& sender) {
+  if ((&sender == &DropButton) && base::Any(flags & InputFlags::kLeftRelease)) {
     if (IsDropped) {
       Collapse();
       key = engine::window::ButtonKey(id());
@@ -278,7 +278,7 @@ void TDropListClass<T>::OnPeerAction(InputFlags flags,
     }
   }
 
-  if (&whom == &List) {
+  if (&sender == &List) {
     base::SafeCopy(buffer().first(base::ToSize(max_length())),
                    List.Current_Item()->Description());
     FlagToRedraw();

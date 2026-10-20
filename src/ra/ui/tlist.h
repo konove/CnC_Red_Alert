@@ -73,7 +73,7 @@ class TListClass final : public game::Control {
   }
 
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& key,
-                    game::Control& whom) override;
+                    const game::Gadget& sender) override;
   void Remove_Item(T /*text*/);
   void Remove_Index(int /*index*/);
   bool Remove_Scroll_Bar();
@@ -394,12 +394,12 @@ int TListClass<T>::Current_Index() const {
 template <class T>
 void TListClass<T>::OnPeerAction(InputFlags flags,
                                  engine::window::KeyNumber& /*unused*/,
-                                 game::Control& whom) {
+                                 const game::Gadget& sender) {
   if (base::Any(flags & InputFlags::kLeftRelease)) {
-    if (&whom == &UpGadget) {
+    if (&sender == &UpGadget) {
       Step(true);
     }
-    if (&whom == &DownGadget) {
+    if (&sender == &DownGadget) {
       Step(false);
     }
   }
@@ -408,7 +408,7 @@ void TListClass<T>::OnPeerAction(InputFlags flags,
   **	The slider has changed, so reflect the current list position
   **	according to the slider setting.
   */
-  if (&whom == &ScrollGadget) {
+  if (&sender == &ScrollGadget) {
     Set_View_Index(ScrollGadget.Get_Value());
   }
 }
