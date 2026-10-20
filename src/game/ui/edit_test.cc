@@ -1,0 +1,56 @@
+// Tests for EditClass: the font it measures its text with.
+
+#include "game/ui/edit.h"
+
+#include <cstddef>
+#include <span>
+
+#include "base/point.h"
+#include "engine/gfx/font.h"
+#include "engine/gfx/pixel_buffer.h"
+#include "gtest/gtest.h"
+
+namespace game {
+
+// Records the font and flags an edit field measures its text with, and
+// strips flag 1 in Edit_Flags() the way Red Alert's skin strips TPF_CENTER.
+// Draws nothing.
+struct FontRecordingSkin {
+  using TextColor = int;
+  using Font = int;
+  using PrintFlags = int;
+  static constexpr int kEditHeightPad = 1;
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+  static inline Font last_font = -1;
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+  static inline PrintFlags last_flags = -1;
+  static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
+                         int /*frame*/, int /*x*/, int /*y*/) {}
+  static PrintFlags Edit_Flags(PrintFlags flags) { return flags / 2 * 2; }
+  static FontStyle FontStyleFor(Font font, PrintFlags flags) {
+    last_font = font;
+    last_flags = flags;
+    return {};
+  }
+  static TextColor Edit_Default_Color() { return 0; }
+  static void Draw_Edit_Box(PixelView& /*view*/, int /*x*/, int /*y*/,
+                            int /*w*/, int /*h*/) {}
+  static void Draw_Edit_Text(PixelView& /*view*/, const char* /*text*/,
+                             int /*x*/, int /*y*/, int /*w*/,
+                             TextColor /*color*/, Font /*font*/,
+                             PrintFlags /*f*/, bool /*focused*/,
+                             int /*max_length*/) {}
+};
+
+namespace {
+
+TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
+  char text[8] = "abc";
+  const EditClass<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
+                                          /*flags=*/3, base::Point{0, 0});
+  EXPECT_EQ(FontRecordingSkin::last_font, 7);
+  EXPECT_EQ(FontRecordingSkin::last_flags, 2);
+}
+
+}  // namespace
+}  // namespace game
