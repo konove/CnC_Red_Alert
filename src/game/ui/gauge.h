@@ -137,7 +137,7 @@ class GaugeClass : public Control {
   /*
   **	Is this a horizontal slider?
   */
-  bool IsHorizontal : 1;
+  bool IsHorizontal;
 
   int MaxValue{255};  // maximum value (in application units)
   int CurValue{0};    // index of 1st displayed string in box

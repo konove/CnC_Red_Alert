@@ -88,7 +88,7 @@ class ShapeButtonClass final : public Button {
   static constexpr int kDisabledShape =
       kDownShape + 1;  // Shape to use when button is disabled.
 
-  bool ReflectButtonState : 1 = false;
+  bool ReflectButtonState = false;
 
  protected:
   void Draw(PixelView& view) override {

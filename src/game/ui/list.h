@@ -490,7 +490,7 @@ class ListClass : public Control {
   **	If the slider bar has been created, these point to the respective
   **	gadgets that it is composed of.
   */
-  bool IsScrollActive : 1 {false};
+  bool IsScrollActive{false};
   ShapeButtonClass<Skin> UpGadget;
   ShapeButtonClass<Skin> DownGadget;
   SliderClass<Skin> ScrollGadget;
