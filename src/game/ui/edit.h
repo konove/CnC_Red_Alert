@@ -225,11 +225,6 @@ class EditField : public Control {
     // rewritten it since the last key, even while the field has the focus.
     const int length = static_cast<int>(text().size());
     switch (character) {
-      // Return and Backspace come here even when they type no character;
-      // nothing to do then, but the key is still consumed.
-      case 0:
-        break;
-
       // Return false so the field's ID is reported to the dialog.
       case '\r':
         ClearFocus();
