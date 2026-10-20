@@ -138,14 +138,14 @@ class EditField : public Control {
   // Edits `buffer` from now on, as the constructor does with its text: only
   // its first `capacity` bytes are used, the last of them set to '\0'. Does
   // not copy; `buffer` must outlive this field. The field keeps its size.
-  virtual void SetBuffer(std::span<char> buffer, int capacity) {
+  void SetBuffer(std::span<char> buffer, int capacity) {
     String = PrepareEditBuffer(buffer, capacity);
     MaxLength = static_cast<int>(String.size()) - 1;
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
   std::span<char> buffer() { return String; }
-  [[nodiscard]] virtual std::string_view text() const { return String.data(); }
+  [[nodiscard]] std::string_view text() const { return String.data(); }
   // Draws the text in `color` from now on.
   void set_color(Skin::TextColor color) { Color = color; }
 
@@ -156,7 +156,7 @@ class EditField : public Control {
   [[nodiscard]] int Get_Max_Length() const { return MaxLength; }
 
  protected:
-  // Draws through DrawBox() and DrawText(), which the subclasses
+  // Draws the box, then the text through DrawText(), which the subclasses
   // override.
   void Draw(PixelView& view) override {
     DrawBox(view);
@@ -224,7 +224,7 @@ class EditField : public Control {
   }
 
   // Draws the box behind the text.
-  virtual void DrawBox(PixelView& view) {
+  void DrawBox(PixelView& view) {
     Skin::Draw_Edit_Box(view, x(), y(), width(), height());
   }
 
@@ -240,7 +240,7 @@ class EditField : public Control {
   // box's width allow it. Returns false for '\r', so Action() lets the field's
   // ID be reported, and true for everything else, used or not, so the key is
   // consumed.
-  virtual bool TypeCharacter(char character) {
+  bool TypeCharacter(char character) {
     // Measured from the buffer each time: a drop list or the dialog may have
     // rewritten it since the last key, even while the field has the focus.
     const int length = static_cast<int>(std::string_view(String.data()).size());
