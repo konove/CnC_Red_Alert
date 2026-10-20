@@ -397,7 +397,6 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
               dynamic_cast<TextButtonClass*>(buttonlist.Extract(selection));
           if (button != nullptr) {
             button->TurnOn();
-            //						toggle->IsOn = true;
             button->set_pressed(true);
           }
         }

@@ -355,18 +355,15 @@ bool LoadOptionsClass::Process() {
         case SAVE:
           input = engine::window::ButtonKey(kButtonSave);
           cancelbtn.TurnOff();
-          //					cancelbtn.IsOn = false;
           toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonSave));
           if (toggle != nullptr) {
             toggle->TurnOn();
-            //						toggle->IsOn = true;
             toggle->set_pressed(true);
           }
           break;
 
         case LOAD:
           input = engine::window::ButtonKey(kButtonLoad);
-          //					cancelbtn.IsOn = false;
           cancelbtn.TurnOff();
           toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonLoad));
           if (toggle != nullptr) {
@@ -377,7 +374,6 @@ bool LoadOptionsClass::Process() {
 
         case WWDELETE:
           input = engine::window::ButtonKey(kButtonDelete);
-          //					cancelbtn.IsOn = false;
           cancelbtn.TurnOff();
           toggle = dynamic_cast<game::Button*>(commands.Extract(kButtonDelete));
           if (toggle != nullptr) {
@@ -506,8 +502,6 @@ bool LoadOptionsClass::Process() {
             auto* toggle =
                 dynamic_cast<game::Button*>(commands.Extract(kButtonDelete));
             if (toggle != nullptr) {
-              //							toggle->IsOn
-              //= false;
               toggle->TurnOff();
               toggle->set_pressed(false);
               toggle->FlagToRedraw();
