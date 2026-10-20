@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <string_view>
 
 #include "absl/strings/str_format.h"
@@ -744,7 +745,8 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
         //	Enter has been pressed - was caught by sendedit control.
         if (pWO->CurrentLevel == WOL_LEVEL_INCHATCHANNEL ||
             pWO->CurrentLevel == WOL_LEVEL_INLOBBY) {
-          pWO->SendMessage(sendedit.Get_Text(), userlist, false);
+          pWO->SendMessage(std::string(sendedit.Get_Text()).c_str(), userlist,
+                           false);
           //	Clear sendedit, reset focus.
           szSendBuffer[0] = 0;
           sendedit.SetFocus();
@@ -998,7 +1000,8 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       case engine::window::ButtonKey(kButtonAction):
         if (pWO->CurrentLevel == WOL_LEVEL_INCHATCHANNEL ||
             pWO->CurrentLevel == WOL_LEVEL_INLOBBY) {
-          pWO->SendMessage(sendedit.Get_Text(), userlist, true);
+          pWO->SendMessage(std::string(sendedit.Get_Text()).c_str(), userlist,
+                           true);
           //	Clear sendedit, reset focus.
           szSendBuffer[0] = 0;
           sendedit.SetFocus();

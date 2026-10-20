@@ -108,10 +108,9 @@ class EditClass : public Control {
         TextFont(font),
         TextFlags(Skin::Edit_Flags(flags)),
         EditFlags(style),
-        String(text),
-        MaxLength(std::min(max_len, static_cast<int>(text.size())) - 1),
+        String(PrepareEditBuffer(text, max_len)),
+        MaxLength(static_cast<int>(String.size()) - 1),
         Color(Skin::Edit_Default_Color()) {
-    PrepareEditBuffer(String, max_len);
     Gadget::FlagToRedraw();
 
     if (w == -1 || h == -1) {
@@ -144,14 +143,15 @@ class EditClass : public Control {
   // `max_len` bytes are used, the last of them set to '\0'. Does not copy;
   // `text` must outlive this field. The field keeps its size.
   virtual void Set_Text(std::span<char> text, int max_len) {
-    String = text;
-    PrepareEditBuffer(String, max_len);
+    String = PrepareEditBuffer(text, max_len);
     MaxLength = static_cast<int>(String.size()) - 1;
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
   std::span<char> Get_Text_Buffer() { return String; }
-  virtual char* Get_Text() { return String.data(); }
+  [[nodiscard]] virtual std::string_view Get_Text() const {
+    return String.data();
+  }
   // Draws the text in `color` from now on.
   void Set_Color(Skin::TextColor color) { Color = color; }
 
@@ -321,15 +321,19 @@ class EditClass : public Control {
   }
 
  private:
-  // Narrows `buffer` to its first `capacity` bytes and makes the last of them
+  // Returns the first `capacity` bytes of `buffer`, the last of them made
   // '\0'. Throws std::invalid_argument if nothing would be left.
-  static void PrepareEditBuffer(std::span<char>& buffer, int capacity) {
+  static std::span<char> PrepareEditBuffer(
+      // Clang 23 cannot trace the buffer through std::span::first().
+      // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+      std::span<char> buffer ABSL_ATTRIBUTE_LIFETIME_BOUND, int capacity) {
     if (buffer.empty() || capacity <= 0) {
       throw std::invalid_argument("empty edit buffer");
     }
-    buffer =
+    const std::span<char> used =
         buffer.first(std::min(buffer.size(), static_cast<size_t>(capacity)));
-    buffer.back() = '\0';
+    used.back() = '\0';
+    return used;
   }
 
   bool IsReadOnly = false;  // Set_Read_Only(); Action() then ignores all input.

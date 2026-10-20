@@ -691,7 +691,7 @@ bool TeamType::Edit() {
       // "----" so the team type can still be listed and written to the INI.
       case engine::window::ButtonKey(kButtonOk):
         strtrim(name_edit.Get_Text_Buffer());
-        base::SafeCopy(IniName, std::string_view(name_edit.Get_Text()).empty()
+        base::SafeCopy(IniName, name_edit.Get_Text().empty()
                                     ? "----"
                                     : name_edit.Get_Text());
 

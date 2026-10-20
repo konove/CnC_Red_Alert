@@ -1456,7 +1456,8 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
 
       case engine::window::ButtonKey(kButtonSendedit):
         //	Enter has been pressed - was caught by pEditSend control.
-        pWO->SendMessage(pEditSend->Get_Text(), *pILPlayers, false);
+        pWO->SendMessage(std::string(pEditSend->Get_Text()).c_str(),
+                         *pILPlayers, false);
         //	Clear pEditSend, reset focus.
         base::At(szSendBuffer, 0) = 0;
         pEditSend->SetFocus();
@@ -1466,7 +1467,8 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
 
       case engine::window::ButtonKey(kButtonAction):
         //	Enter has been pressed - was caught by pEditSend control.
-        pWO->SendMessage(pEditSend->Get_Text(), *pILPlayers, true);
+        pWO->SendMessage(std::string(pEditSend->Get_Text()).c_str(),
+                         *pILPlayers, true);
         //	Clear pEditSend, reset focus.
         base::At(szSendBuffer, 0) = 0;
         pEditSend->SetFocus();
