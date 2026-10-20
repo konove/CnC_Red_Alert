@@ -58,8 +58,8 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
   // and sees no release that is dropped.
   UpdateMouseCapture(flags);
 
-  // A press shows the button down and ends the sweep with the key erased, so
-  // no gadget beneath it takes the same click; the ID waits for the release.
+  // The key is erased so that no gadget beneath takes the same click; the ID
+  // waits for the release.
   if (base::Any(flags & InputFlags::kLeftPress)) {
     is_pressed_ = true;
     FlagToRedraw();
@@ -67,19 +67,15 @@ bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
     return true;
   }
 
-  // A release counts only if it ends a press still showing and happens over
-  // the button; one that does not (the press began elsewhere, or the mouse was
-  // dragged off) is dropped, so Control::Action() reports no ID for it.
-  // is_pressed_ alone is not enough: it is only as fresh as the last turn with
-  // no events, and a release queued right after a drag off the button comes
-  // before any.
+  // A dropped release is taken out of `flags`, so Control::Action() reports no
+  // ID for it. is_pressed_ alone is not enough: it is only as fresh as the
+  // last turn with no events, and a release queued right after a drag off the
+  // button comes before any.
   if (base::Any(flags & InputFlags::kLeftRelease)) {
-    if (is_pressed_ && over_button) {
-      if (toggles_) {
-        is_on_ = !is_on_;
-      }
-    } else {
+    if (!is_pressed_ || !over_button) {
       flags &= ~InputFlags::kLeftRelease;
+    } else if (toggles_) {
+      is_on_ = !is_on_;
     }
     if (is_pressed_) {
       is_pressed_ = false;
