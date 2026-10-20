@@ -1,5 +1,5 @@
-// Tests for CheckBox: which clicks tick the box, and which leave it as it
-// was.
+// Tests for CheckBox: its size, which clicks tick the box and which leave it
+// as it was, and what it asks the skin to draw.
 
 #include "game/ui/checkbox.h"
 
@@ -7,6 +7,7 @@
 #include <span>
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button.h"
@@ -15,12 +16,19 @@
 
 namespace game {
 
-// Draws nothing; the check box's logic is what is under test.
+// Draws nothing, but records the box it was last asked to draw.
 struct CheckBoxTestSkin {
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+  static inline base::Rect drawn_region{};
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+  static inline bool drawn_on = false;
   static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
                          int /*frame*/, int /*x*/, int /*y*/) {}
-  static void Draw_Check_Box(PixelView& /*view*/, int /*x*/, int /*y*/,
-                             int /*w*/, int /*h*/, bool /*on*/) {}
+  static void Draw_Check_Box(PixelView& /*view*/, const int x, const int y,
+                             const int width, const int height, const bool on) {
+    drawn_region = base::Rect{x, y, width, height};
+    drawn_on = on;
+  }
 };
 
 namespace {
@@ -37,7 +45,27 @@ class TestCheckBox : public CheckBox<CheckBoxTestSkin> {
 class CheckBoxTest : public testing::Test {
  protected:
   TestCheckBox box_;
+  PixelView view_;
 };
+
+TEST_F(CheckBoxTest, TheBoxIsASevenPixelSquareAtItsPosition) {
+  EXPECT_EQ(box_.region(), (base::Rect{10, 10, 7, 7}));
+  EXPECT_FALSE(box_.is_on());
+}
+
+TEST_F(CheckBoxTest, DrawsItsRegionTickedOnlyWhileOn) {
+  box_.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(CheckBoxTestSkin::drawn_region, box_.region());
+  EXPECT_FALSE(CheckBoxTestSkin::drawn_on);
+
+  box_.TurnOn();
+  box_.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_TRUE(CheckBoxTestSkin::drawn_on);
+
+  box_.TurnOff();
+  box_.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_FALSE(CheckBoxTestSkin::drawn_on);
+}
 
 TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {
   engine::window::KeyNumber key = engine::window::KN_NONE;
