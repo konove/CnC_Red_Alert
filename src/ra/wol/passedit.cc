@@ -19,7 +19,6 @@ void PassEditClass::SetFocus() {
     if (!String.empty()) {
       base::At(String, 0) = '\0';
     }
-    Length = 0;
   }
   WOLEditClass::SetFocus();
 }

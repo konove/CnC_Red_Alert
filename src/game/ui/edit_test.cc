@@ -6,6 +6,7 @@
 #include <span>
 
 #include "base/point.h"
+#include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "gtest/gtest.h"
@@ -45,6 +46,33 @@ struct FontRecordingSkin {
 };
 
 namespace {
+
+// Exposes the key handling Action() hands typed characters to.
+class TypingEdit : public EditClass<FontRecordingSkin> {
+ public:
+  using EditClass::EditClass;
+  using EditClass::Handle_Key;
+};
+
+// A drop list copies the picked item into the buffer while the field may
+// have the focus; typing afterwards appends to what the buffer now holds.
+TEST(EditClassTest, TypingAppendsToTextRewrittenWhileFocused) {
+  char text[8] = "abc";
+  TypingEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 10);
+  edit.SetFocus();
+  base::SafeCopy(text, "z");
+  edit.Handle_Key('x');
+  EXPECT_STREQ(text, "zx");
+}
+
+TEST(EditClassTest, TypingAppendsToLongerTextRewrittenWhileFocused) {
+  char text[8] = "a";
+  TypingEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 10);
+  edit.SetFocus();
+  base::SafeCopy(text, "long");
+  edit.Handle_Key('x');
+  EXPECT_STREQ(text, "longx");
+}
 
 TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";

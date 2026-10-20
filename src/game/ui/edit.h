@@ -112,7 +112,6 @@ class EditClass : public Control {
         MaxLength(std::min(max_len, static_cast<int>(text.size())) - 1),
         Color(Skin::Edit_Default_Color()) {
     PrepareEditBuffer(String, max_len);
-    Length = static_cast<int>(std::string_view(String.data()).size());
     Gadget::FlagToRedraw();
 
     if (w == -1 || h == -1) {
@@ -141,16 +140,6 @@ class EditClass : public Control {
   EditClass(EditClass&&) = delete;
   EditClass& operator=(EditClass&&) = delete;
 
-  // Takes the focus, re-reading the length of the text: the caller may have
-  // rewritten the buffer since the field last had it.
-  void SetFocus() override {
-    Length = 0;
-    if (!String.empty()) {
-      Length = static_cast<int>(std::string_view(String.data()).size());
-    }
-    Control::SetFocus();
-  }
-
   // Edits `text` from now on, as the constructor does: only its first
   // `max_len` bytes are used, the last of them set to '\0'. Does not copy;
   // `text` must outlive this field. The field keeps its size.
@@ -158,7 +147,6 @@ class EditClass : public Control {
     String = text;
     PrepareEditBuffer(String, max_len);
     MaxLength = static_cast<int>(String.size()) - 1;
-    Length = static_cast<int>(std::string_view(String.data()).size());
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
@@ -189,13 +177,6 @@ class EditClass : public Control {
   // always '\0'.
   std::span<char> String;
   int MaxLength;  // String.size() - 1: the most characters the text holds.
-  // The text's length, kept by Handle_Key() and re-read by SetFocus(). Always
-  // <= MaxLength.
-  // TODO: Goes stale when the buffer is rewritten while the field has the
-  // focus (a DropListClass copying the picked item into it); the next
-  // character typed then lands at the old length, past the new terminator or
-  // in the middle of the new text.
-  int Length{};
 
   Skin::TextColor Color;  // Colour the text is drawn in.
 
@@ -271,6 +252,9 @@ class EditClass : public Control {
   // ID be reported, and true for everything else, used or not, so the key is
   // consumed.
   virtual bool Handle_Key(char ascii) {
+    // Measured from the buffer each time: a drop list or the dialog may have
+    // rewritten it since the last key, even while the field has the focus.
+    const int length = static_cast<int>(std::string_view(String.data()).size());
     switch (ascii) {
       // Return and Backspace come here even when they type no character;
       // nothing to do then, but the key is still consumed.
@@ -283,9 +267,8 @@ class EditClass : public Control {
         return false;
 
       case '\b':
-        if (Length) {
-          Length--;
-          base::At(String, base::ToSize(Length)) = '\0';
+        if (length > 0) {
+          base::At(String, base::ToSize(length - 1)) = '\0';
           FlagToRedraw();
         }
         break;
@@ -298,7 +281,7 @@ class EditClass : public Control {
             width() - 2) {
           break;
         }
-        if (Length >= MaxLength) {
+        if (length >= MaxLength) {
           break;
         }
 
@@ -307,7 +290,7 @@ class EditClass : public Control {
         if (!isgraph(ascii) && ascii != ' ') {
           break;
         }
-        if (ascii == ' ' && Length == 0) {
+        if (ascii == ' ' && length == 0) {
           break;
         }
 
@@ -328,8 +311,8 @@ class EditClass : public Control {
         // Ask for the redraw by hand: Action() clears the keyboard flag so no
         // ID is reported for the keystroke, and with no event left
         // Gadget::Action() flags nothing.
-        base::At(String, base::ToSize(Length++)) = ascii;
-        base::At(String, base::ToSize(Length)) = '\0';
+        base::At(String, base::ToSize(length)) = ascii;
+        base::At(String, base::ToSize(length + 1)) = '\0';
         FlagToRedraw();
         break;
       }
