@@ -113,11 +113,11 @@ class EditField : public Control {
                  Skin::kEditHeightPad);
     }
   }
-  ~EditField() override = default;
   EditField(const EditField&) = delete;
   EditField& operator=(const EditField&) = delete;
   EditField(EditField&&) = delete;
   EditField& operator=(EditField&&) = delete;
+  ~EditField() override = default;
 
   // Edits `buffer` from now on, as the constructor does with its text: only
   // its first `capacity` bytes are used, the last of them set to '\0'. Does
