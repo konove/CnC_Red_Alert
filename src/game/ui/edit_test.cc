@@ -1,4 +1,5 @@
-// Tests for EditField: the font it measures its text with.
+// Tests for EditField: the font it measures its text with, and typing into
+// a buffer rewritten while the field has the focus.
 
 #include "game/ui/edit.h"
 

@@ -151,7 +151,7 @@ class EditField : public Control {
 
   Skin::Font TextFont;         // The font the text renders in.
   Skin::PrintFlags TextFlags;  // Text rendering style (alignment, colour).
-  EditStyle style_{};          // The characters typing may add.
+  EditStyle style_;            // The characters typing may add.
 
   // The caller's buffer, cut to the bytes the field uses; its last byte is
   // always '\0'.
@@ -259,22 +259,9 @@ class EditField : public Control {
           break;
         }
 
-        // Reject non-printable characters, and a leading space, which would
-        // make the text look empty.
-        if (!isgraph(character) && character != ' ') {
-          break;
-        }
-        if (character == ' ' && length == 0) {
-          break;
-        }
-
-        // Reject characters no enabled EditStyle category accepts. A space
-        // gets through whatever the style.
-        const bool accepted = (style_.numeric && isdigit(character) != 0) ||
-                              (style_.alpha && isalpha(character) != 0) ||
-                              (style_.misc && isalnum(character) == 0) ||
-                              character == ' ';
-        if (!accepted) {
+        // A space gets through whatever the style, but not as the first
+        // character, where it would make the text look empty.
+        if (character == ' ' ? length == 0 : !StyleAccepts(character)) {
           break;
         }
 
@@ -291,6 +278,14 @@ class EditField : public Control {
   }
 
  private:
+  // Whether `character` is printable and in a category style_ enables.
+  [[nodiscard]] bool StyleAccepts(char character) const {
+    return isgraph(character) != 0 &&
+           ((style_.numeric && isdigit(character) != 0) ||
+            (style_.alpha && isalpha(character) != 0) ||
+            (style_.misc && isalnum(character) == 0));
+  }
+
   // Cuts String to its first `capacity` bytes and makes the last of them
   // '\0'. Throws std::invalid_argument if nothing would be left.
   void TrimBuffer(int capacity) {
