@@ -17,6 +17,8 @@
 namespace game {
 
 // Draws nothing, but records the box it was last asked to draw.
+// Outside the anonymous namespace: with internal linkage, clang reports
+// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
 struct CheckBoxTestSkin {
   // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
   static inline base::Rect drawn_region{};
@@ -38,8 +40,8 @@ constexpr int kId = 7;
 // Exposes Action(), which Gadget::Input() calls.
 class TestCheckBox : public CheckBox<CheckBoxTestSkin> {
  public:
-  TestCheckBox() : CheckBox<CheckBoxTestSkin>(kId, base::Point{10, 10}) {}
-  using CheckBox<CheckBoxTestSkin>::Action;
+  TestCheckBox() : CheckBox(kId, base::Point{10, 10}) {}
+  using CheckBox::Action;
 };
 
 class CheckBoxTest : public testing::Test {

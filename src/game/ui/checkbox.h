@@ -48,7 +48,7 @@ class CheckBox : public Button {
 
   // A check box reported as ButtonKey(`id`), with its top-left corner at
   // `position`, in screen pixels. It starts unticked.
-  CheckBox(int id, base::Point position)
+  CheckBox(const int id, const base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), kSidePixels,
                               kSidePixels}) {
     set_toggles(true);

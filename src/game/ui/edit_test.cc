@@ -15,6 +15,8 @@ namespace game {
 // Records the font and flags an edit field measures its text with, and
 // strips flag 1 in Edit_Flags() the way Red Alert's skin strips TPF_CENTER.
 // Draws nothing.
+// Outside the anonymous namespace: with internal linkage, clang reports
+// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
 struct FontRecordingSkin {
   using TextColor = int;
   using Font = int;
@@ -26,8 +28,8 @@ struct FontRecordingSkin {
   static inline PrintFlags last_flags = -1;
   static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
                          int /*frame*/, int /*x*/, int /*y*/) {}
-  static PrintFlags Edit_Flags(PrintFlags flags) { return flags / 2 * 2; }
-  static FontStyle FontStyleFor(Font font, PrintFlags flags) {
+  static PrintFlags Edit_Flags(const PrintFlags flags) { return flags / 2 * 2; }
+  static FontStyle FontStyleFor(const Font font, const PrintFlags flags) {
     last_font = font;
     last_flags = flags;
     return {};
