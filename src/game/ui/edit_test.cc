@@ -153,7 +153,7 @@ TEST_F(EditFieldTest, MeasuresItsHeightWithItsFontWhenNoneIsGiven) {
 
 TEST_F(EditFieldTest, UsesOnlyCapacityBytesOfTheBufferAndTerminatesThem) {
   char text[8] = "abcdef";
-  TestEdit edit(1, text, /*capacity=*/4, 0, 0, base::Point{0, 0}, 100);
+  const TestEdit edit(1, text, /*capacity=*/4, 0, 0, base::Point{0, 0}, 100);
   EXPECT_EQ(edit.text(), "abc");
   EXPECT_EQ(edit.max_length(), 3);
   EXPECT_EQ(edit.buffer().size(), 4U);

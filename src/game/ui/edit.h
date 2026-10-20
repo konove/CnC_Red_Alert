@@ -94,10 +94,11 @@ class EditField : public Control {
   // '\0', cutting the text short if it was longer. A `height` of -1 is
   // the font's height plus the skin's padding. Throws std::invalid_argument if
   // `text` is empty or `capacity` is not positive.
-  EditField(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
-            int capacity, Skin::Font font, Skin::PrintFlags flags,
-            base::Point position, int width, int height = -1,
-            EditStyle style = kAlphanumeric)
+  EditField(const int id,
+            const std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
+            const int capacity, Skin::Font font, Skin::PrintFlags flags,
+            const base::Point position, const int width, const int height = -1,
+            const EditStyle style = kAlphanumeric)
       : Control(id, base::Rect{position.x(), position.y(), width, height},
                 InputFlags::kLeftPress),
         font_(font),
@@ -122,20 +123,20 @@ class EditField : public Control {
   // Edits `buffer` from now on, as the constructor does with its text: only
   // its first `capacity` bytes are used, the last of them set to '\0'. Does
   // not copy; `buffer` must outlive this field. The field keeps its size.
-  void SetBuffer(std::span<char> buffer, int capacity) {
+  void SetBuffer(const std::span<char> buffer, const int capacity) {
     buffer_ = buffer;
     TrimBuffer(capacity);
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
-  std::span<char> buffer() { return buffer_; }
+  [[nodiscard]] std::span<char> buffer() const { return buffer_; }
   [[nodiscard]] std::string_view text() const { return buffer_.data(); }
   // Draws the text in `color` from now on.
   void set_color(Skin::TextColor color) { color_ = color; }
 
   // A read-only field ignores every click and key, and so never takes the
   // focus; it still draws its text.
-  void set_read_only(bool read_only) { read_only_ = read_only; }
+  void set_read_only(const bool read_only) { read_only_ = read_only; }
   // The most characters the text can hold, the terminator not counted.
   [[nodiscard]] int max_length() const {
     return static_cast<int>(buffer_.size()) - 1;
@@ -159,7 +160,7 @@ class EditField : public Control {
   // and Return is left for Control::Action() to report as ButtonKey(id()).
   // Esc drops the focus and leaves `key` for the dialog.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
-              base::Point event_position) override {
+              const base::Point event_position) override {
     using engine::window::KN_BACKSPACE;
     using engine::window::KN_ESC;
     using engine::window::KN_NONE;
@@ -215,12 +216,12 @@ class EditField : public Control {
                          print_flags_, HasFocus(), max_length());
   }
 
-  // Applies one typed character: '\r' drops the focus, '\b' deletes the last
-  // character, and anything else is appended if the style, max_length() and the
-  // box's width allow it. Returns false for '\r', so Action() lets the field's
-  // ID be reported, and true for everything else, used or not, so the key is
-  // consumed.
-  bool TypeCharacter(char character) {
+  // Applies one typed character: Return drops the focus, Backspace deletes
+  // the last character, and anything else is appended if the style,
+  // max_length() and the box's width allow it. Returns false for Return, so
+  // Action() lets the field's ID be reported, and true for everything else,
+  // used or not, so the key is consumed.
+  bool TypeCharacter(const char character) {
     // Measured from the buffer each time: a drop list or the dialog may have
     // rewritten it since the last key, even while the field has the focus.
     const int length = static_cast<int>(text().size());
@@ -269,7 +270,7 @@ class EditField : public Control {
 
  private:
   // Whether `character` is printable and in a category style_ enables.
-  [[nodiscard]] bool StyleAccepts(char character) const {
+  [[nodiscard]] bool StyleAccepts(const char character) const {
     return isgraph(character) != 0 &&
            ((style_.numeric && isdigit(character) != 0) ||
             (style_.alpha && isalpha(character) != 0) ||
@@ -278,7 +279,7 @@ class EditField : public Control {
 
   // Cuts buffer_ to its first `capacity` bytes and makes the last of them
   // '\0'. Throws std::invalid_argument if nothing would be left.
-  void TrimBuffer(int capacity) {
+  void TrimBuffer(const int capacity) {
     if (buffer_.empty() || capacity <= 0) {
       throw std::invalid_argument("empty edit buffer");
     }
