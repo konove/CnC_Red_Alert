@@ -20,7 +20,7 @@
 #define CNC_RED_ALERT_RA_WOL_WOLEDIT_H_
 
 /***************************************************************************
- * WOLEditClass -- Derived from EditClass, includes changes I wanted for
+ * WOLEditClass -- Derived from EditField, includes changes I wanted for
  *                 wolapi integration stuff.
  *
  * HISTORY:    07/17/1998 ajw : Created.
@@ -36,13 +36,13 @@ namespace ra {
 
 // Set by WOLEditClass::Action when Tab is pressed, and cleared by whoever
 // reads it. The login dialog uses it to move focus between its two edit boxes,
-// which EditClass has no way to express on its own.
+// which EditField has no way to express on its own.
 
-class WOLEditClass : public EditClass {
+class WOLEditClass : public EditField {
  public:
   WOLEditClass(int id, std::span<char> text, int max_len, FontType font,
                TextPrintType flags, const base::Rect& region, EditStyle style)
-      : EditClass(id, text, max_len, font, flags,
+      : EditField(id, text, max_len, font, flags,
                   base::Point{region.x(), region.y()}, region.width(),
                   region.height(), style) {}
 

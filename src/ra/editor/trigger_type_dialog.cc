@@ -301,22 +301,22 @@ bool TriggerType::Edit() {
   // letter, 'A' for 0 to 'Z' for 25, and from 26 on as two letters, "AA" for
   // 26 to "ZZ" for 701.
   char action1_waypoint_text[kWaypointSize] = "A";
-  EditClass action1_waypoint_edit(kAction1Waypoint, action1_waypoint_text,
+  EditField action1_waypoint_edit(kAction1Waypoint, action1_waypoint_text,
                                   sizeof(action1_waypoint_text),
                                   FontType::kEditor, TPF_NOSHADOW,
                                   base::Point{kAction1DataX, kAction1DataY},
-                                  kDataWidth, 9, EditClass::kAlpha);
+                                  kDataWidth, 9, EditField::kAlpha);
   if (ActionNeed(action1_record.type) == NeedType::kWaypoint) {
     base::SafeCopy(action1_waypoint_text,
                    WaypointLetters(action1_record.value));
   }
 
   char action2_waypoint_text[kWaypointSize] = "A";
-  EditClass action2_waypoint_edit(kAction2Waypoint, action2_waypoint_text,
+  EditField action2_waypoint_edit(kAction2Waypoint, action2_waypoint_text,
                                   sizeof(action2_waypoint_text),
                                   FontType::kEditor, TPF_NOSHADOW,
                                   base::Point{kAction2DataX, kAction2DataY},
-                                  kDataWidth, 9, EditClass::kAlpha);
+                                  kDataWidth, 9, EditField::kAlpha);
   if (ActionNeed(action2_record.type) == NeedType::kWaypoint) {
     base::SafeCopy(action2_waypoint_text,
                    WaypointLetters(action2_record.value));
@@ -324,10 +324,10 @@ bool TriggerType::Edit() {
 
   // Number fields, one per event and action.
   char event1_number_text[kNumberSize] = "";
-  EditClass event1_number_edit(
+  EditField event1_number_edit(
       kEvent1Number, event1_number_text, sizeof(event1_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
-      kDataWidth, 9, EditClass::kNumeric);
+      kDataWidth, 9, EditField::kNumeric);
   if (const NeedType need = EventNeed(event1.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event1_number_text, sizeof(event1_number_text), "%d",
@@ -335,10 +335,10 @@ bool TriggerType::Edit() {
   }
 
   char event2_number_text[kNumberSize] = "";
-  EditClass event2_number_edit(
+  EditField event2_number_edit(
       kEvent2Number, event2_number_text, sizeof(event2_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
-      kDataWidth, 9, EditClass::kNumeric);
+      kDataWidth, 9, EditField::kNumeric);
   if (const NeedType need = EventNeed(event2.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event2_number_text, sizeof(event2_number_text), "%d",
@@ -346,22 +346,22 @@ bool TriggerType::Edit() {
   }
 
   char action1_number_text[kNumberSize] = "";
-  EditClass action1_number_edit(kAction1Number, action1_number_text,
+  EditField action1_number_edit(kAction1Number, action1_number_text,
                                 sizeof(action1_number_text), FontType::kEditor,
                                 TPF_NOSHADOW,
                                 base::Point{kAction1DataX, kAction1DataY},
-                                kDataWidth, 9, EditClass::kNumeric);
+                                kDataWidth, 9, EditField::kNumeric);
   if (ActionNeed(action1_record.type) == NeedType::kNumber) {
     absl::SNPrintF(action1_number_text, sizeof(action1_number_text), "%d",
                    action1_record.value);
   }
 
   char action2_number_text[kNumberSize] = "";
-  EditClass action2_number_edit(kAction2Number, action2_number_text,
+  EditField action2_number_edit(kAction2Number, action2_number_text,
                                 sizeof(action2_number_text), FontType::kEditor,
                                 TPF_NOSHADOW,
                                 base::Point{kAction2DataX, kAction2DataY},
-                                kDataWidth, 9, EditClass::kNumeric);
+                                kDataWidth, 9, EditField::kNumeric);
   if (ActionNeed(action2_record.type) == NeedType::kNumber) {
     absl::SNPrintF(action2_number_text, sizeof(action2_number_text), "%d",
                    action2_record.value);
@@ -905,10 +905,10 @@ bool TriggerType::Edit() {
 
   // The trigger name: four characters, which is all Description() shows.
   char name_text[5] = "";
-  EditClass name_edit(kNameEdit, name_text, sizeof(name_text),
+  EditField name_edit(kNameEdit, name_text, sizeof(name_text),
                       FontType::kEditor, TPF_NOSHADOW,
                       base::Point{kDialogX + 40, kDialogY + 30}, 40, 9,
-                      EditClass::kAlphanumeric);
+                      EditField::kAlphanumeric);
   base::SafeCopy(name_text, IniName);  // Name
 
   // The house that owns the trigger. The list cannot show "no house", so an

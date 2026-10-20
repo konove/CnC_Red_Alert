@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// EditClass, the one-line text field of the dialogs and the scenario editor,
+// EditField, the one-line text field of the dialogs and the scenario editor,
 // and EditStyle, the characters it accepts.
 
 #ifndef CNC_RED_ALERT_GAME_UI_EDIT_H_
@@ -43,7 +43,7 @@
 
 namespace game {
 
-// Which typed characters an EditClass accepts. A space is accepted whatever
+// Which typed characters an EditField accepts. A space is accepted whatever
 // the style, except as the first character.
 struct EditStyle {
   bool alpha;      // Accept letters.
@@ -64,12 +64,12 @@ struct EditStyle {
 //
 // Example:
 //   char name[12] = "";
-//   EditClass name_edit(kNameId, name, sizeof(name), font, flags,
-//                       base::Point{x, y}, width, -1, EditClass::kAlpha);
+//   EditField name_edit(kNameId, name, sizeof(name), font, flags,
+//                       base::Point{x, y}, width, -1, EditField::kAlpha);
 //   buttons.Add(name_edit);
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class EditClass : public Control {
+class EditField : public Control {
  public:
   using EditStyle = game::EditStyle;
 
@@ -99,7 +99,7 @@ class EditClass : public Control {
   // font's height plus the skin's padding; a `w` of -1 fits the starting text,
   // or `max_len` - 1 wide characters when it is empty. Throws
   // std::invalid_argument if `text` is empty or `max_len` is not positive.
-  EditClass(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
+  EditField(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
             int max_len, Skin::Font font, Skin::PrintFlags flags,
             base::Point position, int w = -1, int h = -1,
             EditStyle style = kAlphanumeric)
@@ -133,11 +133,11 @@ class EditClass : public Control {
       }
     }
   }
-  ~EditClass() override = default;
-  EditClass(const EditClass&) = delete;
-  EditClass& operator=(const EditClass&) = delete;
-  EditClass(EditClass&&) = delete;
-  EditClass& operator=(EditClass&&) = delete;
+  ~EditField() override = default;
+  EditField(const EditField&) = delete;
+  EditField& operator=(const EditField&) = delete;
+  EditField(EditField&&) = delete;
+  EditField& operator=(EditField&&) = delete;
 
   // Edits `text` from now on, as the constructor does: only its first
   // `max_len` bytes are used, the last of them set to '\0'. Does not copy;

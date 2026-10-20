@@ -769,30 +769,30 @@ int MapEditClass::Edit_Team() {
   /*........................................................................
   Buttons:
   ........................................................................*/
-  EditClass name_edt(kButtonName, name_buf, 8, FontType::k6PointGradient,
+  EditField name_edt(kButtonName, name_buf, 8, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kNameX, kNameY}, kNameW, kNameH,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
-  EditClass recr_edt(kButtonRecruit, recr_buf, 3, FontType::k6PointGradient,
+  EditField recr_edt(kButtonRecruit, recr_buf, 3, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kPriorityX, kPriorityY}, kPriorityW,
-                     kPriorityH, EditClass::kNumeric);
+                     kPriorityH, EditField::kNumeric);
 
-  EditClass maxnum_edt(kButtonMaxnum, maxnum_buf, 3, FontType::k6PointGradient,
+  EditField maxnum_edt(kButtonMaxnum, maxnum_buf, 3, FontType::k6PointGradient,
                        TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                        base::Point{kMaxnumX, kMaxnumY}, kMaxnumW, kMaxnumH,
-                       EditClass::kNumeric);
+                       EditField::kNumeric);
 
-  EditClass initnum_edt(
+  EditField initnum_edt(
       kButtonInitnum, initnum_buf, 3, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kInitnumX, kInitnumY},
-      kInitnumW, kInitnumH, EditClass::kNumeric);
+      kInitnumW, kInitnumH, EditField::kNumeric);
 
-  EditClass fear_edt(kButtonFear, fear_buf, 3, FontType::k6PointGradient,
+  EditField fear_edt(kButtonFear, fear_buf, 3, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kFearX, kFearY}, kFearW, kFearH,
-                     EditClass::kNumeric);
+                     EditField::kNumeric);
 
   TextButtonClass gdibtn(kButtonGdi, "GDI", FontType::k6PointGradient,
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -886,9 +886,9 @@ int MapEditClass::Edit_Team() {
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                          base::Point{kDelX, kDelY}, kDelW, kDelH);
 
-  EditClass arg_edt(kButtonArg, arg_buf, 4, FontType::k6PointGradient,
+  EditField arg_edt(kButtonArg, arg_buf, 4, FontType::k6PointGradient,
                     TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kArgX, kArgY},
-                    kArgW, kArgH, EditClass::kAlphanumeric);
+                    kArgW, kArgH, EditField::kAlphanumeric);
 
   TextButtonClass membersbtn(
       kButtonMembers, "Members", FontType::k6PointGradient,

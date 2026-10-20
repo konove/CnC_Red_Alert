@@ -283,7 +283,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       d_userlist_w - 4 - (16 * 4), 12);
 
   char szSendBuffer[MAXCHATSENDLENGTH] = "";
-  EditClass sendedit(kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH,
+  EditField sendedit(kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH,
                      kTextFont, kTextFlags, base::Point{d_send_x, d_send_y},
                      d_send_w, d_send_h);
 

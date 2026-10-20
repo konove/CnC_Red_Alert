@@ -173,12 +173,12 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   WOLEditClass NameEdit(kEditboxName, szNameBuffer, sizeof(szNameBuffer),
                         FontType::k6PointGradient, TPF_NOSHADOW,
                         base::Rect{d_name_x, d_name_y, d_name_w, -1},
-                        EditClass::kAlphanumeric);
+                        EditField::kAlphanumeric);
 
   PassEditClass PassEdit(kEditboxPass, szPassBuffer, sizeof(szPassBuffer),
                          FontType::k6PointGradient, TPF_NOSHADOW,
                          base::Rect{d_pass_x, d_pass_y, d_pass_w, -1},
-                         EditClass::kAlphanumeric);
+                         EditField::kAlphanumeric);
 
   PixelView& view = TheScreen().visible_view();
 

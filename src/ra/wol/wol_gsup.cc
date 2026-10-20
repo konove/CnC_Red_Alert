@@ -387,7 +387,7 @@ void WOL_GameSetupDialog::Initialize() {
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 300);
 
-  pEditSend = std::make_unique<EditClass>(
+  pEditSend = std::make_unique<EditField>(
       kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH, kTextFont, kTextFlags,
       base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
 

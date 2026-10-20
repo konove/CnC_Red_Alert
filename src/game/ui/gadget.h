@@ -30,7 +30,7 @@
 //       GaugeClass      a value control without a thumb, like a volume slider
 //         SliderClass   a scroll bar with a thumb; scrolls a list box
 //       ListClass       a scrolling list of text lines with its own slider
-//       EditClass       a line of editable text
+//       EditField       a line of editable text
 //       Button          button logic: triggers on a release over the button,
 //                       and tracks pressed and raised; draws nothing itself
 //         TextButtonClass   a button showing text ("OK", "Cancel")

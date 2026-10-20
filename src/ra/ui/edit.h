@@ -1,4 +1,4 @@
-// File: EditClass, game::EditClass drawn Red Alert's way.
+// File: EditField, game::EditField drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_EDIT_H_
 #define CNC_RED_ALERT_RA_UI_EDIT_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using EditClass = game::EditClass<UiSkin>;
+using EditField = game::EditField<UiSkin>;
 
 }  // namespace ra
 

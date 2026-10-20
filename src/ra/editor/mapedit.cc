@@ -1986,9 +1986,9 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
                             kEButtonFlags, base::Point{kCancelX, kCancelY},
                             kCancelW);
-  EditClass editbtn(kButtonEdit, wayptname, 3, FontType::kEditor, TPF_NOSHADOW,
+  EditField editbtn(kButtonEdit, wayptname, 3, FontType::kEditor, TPF_NOSHADOW,
                     base::Point{kEditX, kEditY}, kEditW, -1,
-                    EditClass::kAlphanumeric);
+                    EditField::kAlphanumeric);
 
   /*
   **	Initialize.

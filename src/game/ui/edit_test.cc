@@ -1,4 +1,4 @@
-// Tests for EditClass: the font it measures its text with.
+// Tests for EditField: the font it measures its text with.
 
 #include "game/ui/edit.h"
 
@@ -48,10 +48,10 @@ struct FontRecordingSkin {
 namespace {
 
 // Exposes the key handling Action() hands typed characters to.
-class TypingEdit : public EditClass<FontRecordingSkin> {
+class TypingEdit : public EditField<FontRecordingSkin> {
  public:
-  using EditClass::EditClass;
-  using EditClass::Handle_Key;
+  using EditField::EditField;
+  using EditField::Handle_Key;
 };
 
 // A drop list copies the picked item into the buffer while the field may
@@ -76,7 +76,7 @@ TEST(EditClassTest, TypingAppendsToLongerTextRewrittenWhileFocused) {
 
 TEST(TextWidgetFontTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";
-  const EditClass<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
+  const EditField<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
                                           /*flags=*/3, base::Point{0, 0});
   EXPECT_EQ(FontRecordingSkin::last_font, 7);
   EXPECT_EQ(FontRecordingSkin::last_flags, 2);

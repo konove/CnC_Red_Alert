@@ -65,7 +65,7 @@ DropListClass::DropListClass(int id, std::span<char> text, int max_len,
                              const base::Rect& region,
                              std::span<const std::byte> up,
                              std::span<const std::byte> down)
-    : EditClass(id, text, max_len, font, flags,
+    : EditField(id, text, max_len, font, flags,
                 base::Point{region.x(), region.y()}, region.width(), 18,
                 kAlphanumeric),
 
@@ -108,7 +108,7 @@ void DropListClass::ClearFocus() {
   if (HasFocus()) {
     Collapse();
   }
-  EditClass::ClearFocus();
+  EditField::ClearFocus();
 }
 
 void DropListClass::OnPeerAction(InputFlags flags,
@@ -164,7 +164,7 @@ void DropListClass::Collapse() {
 }
 
 void DropListClass::SetPosition(const base::Point position) {
-  EditClass::SetPosition(position);
+  EditField::SetPosition(position);
   List.SetPosition(base::Point{
       position.x(),
       position.y() + engine::gfx::KeyframeHeight(DropButton.Get_Shape_Data())});
@@ -186,7 +186,7 @@ void DropListClass::FlagToRedraw() {
   if (IsDropped) {
     List.FlagToRedraw();
   }
-  EditClass::FlagToRedraw();
+  EditField::FlagToRedraw();
 }
 
 }  // namespace ra

@@ -248,10 +248,10 @@ bool LoadOptionsClass::Process() {
                     MixArchive::RetrieveData("BTN-UP.SHP"),
                     MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  EditClass editbtn(kButtonEdit, game_descr, sizeof(game_descr) - 4,
+  EditField editbtn(kButtonEdit, game_descr, sizeof(game_descr) - 4,
                     FontType::k6PointGradient, TPF_NOSHADOW,
                     base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
-                    EditClass::kAlphanumeric);
+                    EditField::kAlphanumeric);
 
   /*
   **	Initialize.

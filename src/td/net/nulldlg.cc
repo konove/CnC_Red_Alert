@@ -152,9 +152,9 @@ static char call_wait_strings[kCallWaitStringsNum][CALL_WAIT_STRING_MAX] = {
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(ListClass* list, EditClass* edit,
+static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
                                       std::span<char> buf, int* index);
-static void Build_Phone_Listbox(ListClass* list, EditClass* edit,
+static void Build_Phone_Listbox(ListClass* list, EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
 static bool Dial_Modem(SerialSettingsType* settings, bool reconnect);
@@ -1960,10 +1960,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditClass port_edt(kButtonPort, portbuf, PORTBUF_MAX,
+  EditField port_edt(kButtonPort, portbuf, PORTBUF_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
   ListClass portlist(
       kButtonPortlist,
@@ -1972,10 +1972,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       down_button);
 
 #ifdef EDIT_IRQ
-  EditClass irq_edt(kButtonIrq, irqbuf, IRQBUF_MAX, FontType::k6PointGradient,
+  EditField irq_edt(kButtonIrq, irqbuf, IRQBUF_MAX, FontType::k6PointGradient,
                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_irq_x, d_irq_y}, d_irq_w, d_irq_h,
-                    EditClass::kNumeric);
+                    EditField::kNumeric);
 
   ListClass irqlist(
       kButtonIrqlist,
@@ -1984,10 +1984,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       down_button);
 #endif  // EDIT_IRQ
 
-  EditClass baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX,
+  EditField baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
-                     EditClass::kNumeric);
+                     EditField::kNumeric);
 
   ListClass baudlist(
       kButtonBaudlist,
@@ -1995,10 +1995,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  EditClass initstr_edt(
+  EditField initstr_edt(
       kButtonInitstr, initstrbuf, INITSTRBUF_MAX, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_initstr_x, d_initstr_y},
-      d_initstr_w, d_initstr_h, EditClass::kAlphanumeric);
+      d_initstr_w, d_initstr_h, EditField::kAlphanumeric);
 
   ListClass initstrlist(kButtonInitstrlist,
                         base::Rect{d_initstrlist_x, d_initstrlist_y,
@@ -2024,10 +2024,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       base::Point{d_delete_x, d_delete_y}, d_delete_w, d_delete_h);
   // #endif
 
-  EditClass cwaitstr_edt(
+  EditField cwaitstr_edt(
       kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_cwaitstr_x, d_cwaitstr_y},
-      d_cwaitstr_w, d_cwaitstr_h, EditClass::kAlphanumeric);
+      d_cwaitstr_w, d_cwaitstr_h, EditField::kAlphanumeric);
 
   ListClass cwaitstrlist(kButtonCwaitstrlist,
                          base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
@@ -2993,7 +2993,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(ListClass* list, EditClass* edit,
+static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
                                       std::span<char> buf, int* index) {
   int curidx = *index;
 
@@ -3297,10 +3297,10 @@ int Com_Scenario_Dialog() {
   Buttons
   ........................................................................*/
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
   TextButtonClass gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -3310,10 +3310,10 @@ int Com_Scenario_Dialog() {
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                          base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
-  EditClass credit_edt(
+  EditField credit_edt(
       kButtonCredits, credbuf, CREDITSBUF_MAX, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_credits_x, d_credits_y},
-      d_credits_w, d_credits_h, EditClass::kAlphanumeric);
+      d_credits_w, d_credits_h, EditField::kAlphanumeric);
 
   ListClass scenariolist(kButtonScenariolist,
                          base::Rect{d_scenariolist_x, d_scenariolist_y,
@@ -4731,10 +4731,10 @@ int Com_Show_Scenario_Dialog() {
   Buttons
   ........................................................................*/
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
   TextButtonClass gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -5904,10 +5904,10 @@ static int Phone_Dialog() {
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
-  EditClass numedit(kButtonNumedit, phone_num, PhoneEntryClass::kPhoneMaxNum,
+  EditField numedit(kButtonNumedit, phone_num, PhoneEntryClass::kPhoneMaxNum,
                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
-                    d_numedit_h, EditClass::kAlphanumeric);
+                    d_numedit_h, EditField::kAlphanumeric);
 
   /*
   ------------------------- Build the button list --------------------------
@@ -6255,7 +6255,7 @@ static int Phone_Dialog() {
  * HISTORY:                                                                *
  *   04/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Build_Phone_Listbox(ListClass* list, EditClass* edit,
+static void Build_Phone_Listbox(ListClass* list, EditField* edit,
                                 std::span<char> buf) {
   char item[80];
   char phonename[21];
@@ -6471,15 +6471,15 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   Buttons
   ........................................................................*/
 
-  EditClass nameedit(kButtonName, namebuf, PhoneEntryClass::kPhoneMaxName,
+  EditField nameedit(kButtonName, namebuf, PhoneEntryClass::kPhoneMaxName,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
-  EditClass numedit(kButtonNumber, numbuf, PhoneEntryClass::kPhoneMaxNum,
+  EditField numedit(kButtonNumber, numbuf, PhoneEntryClass::kPhoneMaxNum,
                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_number_x, d_number_y}, d_number_w, d_number_h,
-                    EditClass::kAlphanumeric);
+                    EditField::kAlphanumeric);
 
   TextButtonClass defaultbtn(
       kButtonDefault, TXT_DEFAULT_SETTINGS, FontType::k6PointGradient,

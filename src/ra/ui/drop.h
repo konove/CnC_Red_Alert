@@ -62,7 +62,7 @@
 
 namespace ra {
 
-class DropListClass : public EditClass {
+class DropListClass : public EditField {
  public:
   // An edit field across the top of `region` with the drop button at its
   // right; the list drops down below it, as high as `region`.
@@ -131,7 +131,7 @@ class DropListClass : public EditClass {
 };
 
 template <class T>
-class TDropListClass : public EditClass {
+class TDropListClass : public EditField {
  public:
   // Laid out as DropListClass is.
   TDropListClass(int id, std::span<char> text, int max_len, FontType font,
@@ -211,7 +211,7 @@ TDropListClass<T>::TDropListClass(int id, std::span<char> text, int max_len,
                                   const base::Rect& region,
                                   std::span<const std::byte> up,
                                   std::span<const std::byte> down)
-    : EditClass(id, text, max_len, font, flags,
+    : EditField(id, text, max_len, font, flags,
                 base::Point{region.x(), region.y()}, region.width(), 9,
                 kAlphanumeric),
 
@@ -261,7 +261,7 @@ void TDropListClass<T>::ClearFocus() {
   if (HasFocus()) {
     Collapse();
   }
-  EditClass::ClearFocus();
+  EditField::ClearFocus();
 }
 
 template <class T>
@@ -323,7 +323,7 @@ void TDropListClass<T>::Collapse() {
 
 template <class T>
 void TDropListClass<T>::SetPosition(const base::Point position) {
-  EditClass::SetPosition(position);
+  EditField::SetPosition(position);
   List.SetPosition(base::Point{
       position.x(),
       position.y() + engine::gfx::KeyframeHeight(DropButton.Get_Shape_Data())});

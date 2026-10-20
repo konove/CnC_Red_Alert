@@ -626,9 +626,9 @@ int MapEditClass::Load_Scenario() {
     **	Buttons
     */
     game::GadgetList commands;  // the button list
-    EditClass editbtn(kButtonScenario, scen_buf, 5, FontType::kEditor,
+    EditField editbtn(kButtonScenario, scen_buf, 5, FontType::kEditor,
                       TPF_NOSHADOW, base::Point{kDScenX, kDScenY}, kDScenW,
-                      kDScenH, EditClass::kAlphanumeric);
+                      kDScenH, EditField::kAlphanumeric);
 
     TextButtonClass varabtn(kButtonVarA, "A", kEButtonFont, kEButtonFlags,
                             base::Point{kDVaraX, kDVaraY}, kDVaraW, kDVaraH);
@@ -1742,7 +1742,7 @@ int MapEditClass::Load_Scenario() {
 
     char description[kDescripMax] = "";
     base::SafeCopy(description, TheScenario().Description);
-    EditClass desc(
+    EditField desc(
         kButtonDescription, description, sizeof(description), FontType::kEditor,
         TPF_NOSHADOW,
         base::Point{theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y()},

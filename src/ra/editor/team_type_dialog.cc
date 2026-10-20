@@ -135,10 +135,10 @@ bool TeamType::Edit() {
 
   // Team name edit field.
   char name_text[10];
-  EditClass name_edit(kButtonName, name_text, sizeof(name_text),
+  EditField name_edit(kButtonName, name_text, sizeof(name_text),
                       FontType::kEditor, TPF_NOSHADOW,
                       base::Point{kNameX, kNameY}, kEditWidth, 9,
-                      EditClass::kAlphanumeric);
+                      EditField::kAlphanumeric);
   base::SafeCopy(name_text, IniName);
   commands.Add(name_edit);
 
@@ -160,46 +160,46 @@ bool TeamType::Edit() {
 
   // Recruit priority for this team.
   char priority_text[4];
-  EditClass priority_edit(
+  EditField priority_edit(
       kButtonRecruit, priority_text, sizeof(priority_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{house_drop.x() + house_drop.width() + 5 + kFieldSpacingX,
                   house_drop.y()},
-      kEditWidth, 9, EditClass::kNumeric);
+      kEditWidth, 9, EditField::kNumeric);
   absl::SNPrintF(priority_text, sizeof(priority_text), "%d", recruit_priority_);
   commands.AddAfter(priority_edit, name_edit);
 
   // Maximum allowed for this team type.
   char max_text[4];
-  EditClass max_edit(
+  EditField max_edit(
       kButtonMaxnum, max_text, sizeof(max_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{priority_edit.x() + priority_edit.width() + kFieldSpacingX,
                   priority_edit.y()},
-      kEditWidth, 9, EditClass::kNumeric);
+      kEditWidth, 9, EditField::kNumeric);
   absl::SNPrintF(max_text, sizeof(max_text), "%d", max_teams_);
   commands.AddAfter(max_edit, name_edit);
 
   // Initial number for this team type.
   char initial_text[4];
-  EditClass initial_edit(
+  EditField initial_edit(
       kButtonInitnum, initial_text, sizeof(initial_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{max_edit.x() + max_edit.width() + kFieldSpacingX,
                   max_edit.y()},
-      kEditWidth, 9, EditClass::kNumeric);
+      kEditWidth, 9, EditField::kNumeric);
   absl::SNPrintF(initial_text, sizeof(initial_text), "%d", initial_count_);
   commands.AddAfter(initial_edit, name_edit);
 
   // Waypoint to create or reinforce this team at, as the editor's letters;
   // empty for none.
   char origin_text[4];
-  EditClass origin_edit(
+  EditField origin_edit(
       kButtonOrigin, origin_text, sizeof(origin_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{initial_edit.x() + initial_edit.width() + kFieldSpacingX,
                   initial_edit.y()},
-      20, 9, EditClass::kAlpha);
+      20, 9, EditField::kAlpha);
   base::SafeCopy(origin_text, origin_ != -1 ? WaypointLetters(origin_) : "");
   commands.AddAfter(origin_edit, name_edit);
 
@@ -291,12 +291,12 @@ bool TeamType::Edit() {
   // field for a number or waypoint, or a list of quarries, formations or unit
   // missions.
   char argument_text[6] = {};
-  EditClass argument_edit(
+  EditField argument_edit(
       kButtonArg, argument_text, sizeof(argument_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{mission_drop.x() + mission_drop.width() + 15,
                   mission_drop.y()},
-      60, -1, EditClass::kAlphanumeric);
+      60, -1, EditField::kAlphanumeric);
 
   char quarry_text[55];
   DropListClass quarry_drop(

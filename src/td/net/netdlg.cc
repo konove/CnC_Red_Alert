@@ -976,10 +976,10 @@ static int Net_Join_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
   TextButtonClass gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -3068,10 +3068,10 @@ static int Net_New_Dialog() {
                          TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                          down_button);
 
-  EditClass credit_edt(
+  EditField credit_edt(
       kButtonCredits, credbuf, CREDITSBUF_MAX, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_credits_x, d_credits_y},
-      d_credits_w, d_credits_h, EditClass::kAlphanumeric);
+      d_credits_w, d_credits_h, EditField::kAlphanumeric);
 
   TextButtonClass rejectbtn(
       kButtonReject, TXT_REJECT, FontType::k6PointGradient,

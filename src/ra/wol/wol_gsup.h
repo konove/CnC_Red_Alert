@@ -261,7 +261,7 @@ class WOL_GameSetupDialog {
   std::unique_ptr<IconListClass> pILScens;
   std::unique_ptr<IconListClass> pILDisc;
   char szSendBuffer[MAXCHATSENDLENGTH]{};
-  std::unique_ptr<EditClass> pEditSend;
+  std::unique_ptr<EditField> pEditSend;
   std::unique_ptr<GaugeClass> pGaugeCount;
   std::unique_ptr<GaugeClass> pGaugeLevel;
   std::unique_ptr<GaugeClass> pGaugeCredits;

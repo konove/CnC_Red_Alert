@@ -17,7 +17,7 @@
 */
 
 /***************************************************************************
- * WOLEditClass -- Derived from EditClass, includes changes I wanted for
+ * WOLEditClass -- Derived from EditField, includes changes I wanted for
  *                 wolapi integration stuff.
  *					Note: An editbox of this class cannot be
  *made read-only. See comment below. HISTORY:    07/17/1998 ajw : Created.
@@ -44,7 +44,7 @@ using enum engine::window::KeyNumber;
 
 //***********************************************************************************************
 void WOLEditClass::Draw_Text(PixelView& view, const char* text) {
-  //	Only difference between this and EditClass: cursor shows up when
+  //	Only difference between this and EditField: cursor shows up when
   //	string is at MaxLength.
 
   const TextPrintType flags =
@@ -63,7 +63,7 @@ void WOLEditClass::Draw_Text(PixelView& view, const char* text) {
 }
 
 //***********************************************************************************************
-//	Override of EditClass::Action, because the base class does not behave
+//	Override of EditField::Action, because the base class does not behave
 // correctly in certain circumstances. 	(Escape key is being processed as enter
 // key.) 	Again, I'm not about to change the base class directly, as I'm
 // trying to have as minimal an affect as possible on 	the current game code.
@@ -144,8 +144,8 @@ bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     //		}
   }
 
-  // This reimplements EditClass::Action with WOL-specific key handling rather
-  // than extending it, and finishes the same way EditClass does.
+  // This reimplements EditField::Action with WOL-specific key handling rather
+  // than extending it, and finishes the same way EditField does.
   // NOLINTNEXTLINE(bugprone-parent-virtual-call)
   return game::Control::Action(flags, key, event_position);
 }

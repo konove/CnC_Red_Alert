@@ -171,9 +171,9 @@ using enum engine::window::KeyNumber;
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(ListClass* list, EditClass* edit,
+static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
                                       std::span<char> buf, int* index);
-static void Build_Phone_Listbox(ListClass* list, EditClass* edit,
+static void Build_Phone_Listbox(ListClass* list, EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
 static bool Dial_Modem(SerialSettingsType* settings, bool reconnect);
@@ -1779,9 +1779,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ** Buttons
   */
 
-  EditClass port_edt(kButtonPort, portbuf, PORTBUF_MAX, kTextFont, kTextFlags,
+  EditField port_edt(kButtonPort, portbuf, PORTBUF_MAX, kTextFont, kTextFlags,
                      base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
-                     EditClass::kAlphanumeric);
+                     EditField::kAlphanumeric);
 
   ListClass portlist(
       kButtonPortlist,
@@ -1789,17 +1789,17 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  EditClass baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX, kTextFont, kTextFlags,
+  EditField baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX, kTextFont, kTextFlags,
                      base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
-                     EditClass::kNumeric);
+                     EditField::kNumeric);
   ListClass baudlist(
       kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  EditClass initstr_edt(kButtonInitstr, initstrbuf, INITSTRBUF_MAX, kTextFont,
+  EditField initstr_edt(kButtonInitstr, initstrbuf, INITSTRBUF_MAX, kTextFont,
                         kTextFlags, base::Point{d_initstr_x, d_initstr_y},
-                        d_initstr_w, d_initstr_h, EditClass::kAlphanumeric);
+                        d_initstr_w, d_initstr_h, EditField::kAlphanumeric);
   ListClass initstrlist(kButtonInitstrlist,
                         base::Rect{d_initstrlist_x, d_initstrlist_y,
                                    d_initstrlist_w, d_initstrlist_h},
@@ -1811,10 +1811,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   TextButtonClass deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
                             kButtonFlags, base::Point{d_delete_x, d_delete_y},
                             d_delete_w, d_delete_h);
-  EditClass cwaitstr_edt(kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
+  EditField cwaitstr_edt(kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
                          kTextFont, kTextFlags,
                          base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
-                         d_cwaitstr_h, EditClass::kAlphanumeric);
+                         d_cwaitstr_h, EditField::kAlphanumeric);
   ListClass cwaitstrlist(kButtonCwaitstrlist,
                          base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
                                     d_cwaitstrlist_w, d_cwaitstrlist_h},
@@ -2514,7 +2514,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(ListClass* list, EditClass* edit,
+static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
                                       std::span<char> buf, int* index) {
   int curidx = *index;
 
@@ -2789,9 +2789,9 @@ int Com_Scenario_Dialog(bool skirmish) {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
                      kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
-                     d_name_h, EditClass::kAlphanumeric);
+                     d_name_h, EditField::kAlphanumeric);
 
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
@@ -4711,9 +4711,9 @@ int Com_Show_Scenario_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
                      kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
-                     d_name_h, EditClass::kAlphanumeric);
+                     d_name_h, EditField::kAlphanumeric);
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
                          base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
@@ -6242,10 +6242,10 @@ static int Phone_Dialog() {
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
                             d_cancel_w, d_cancel_h);
-  EditClass numedit(kButtonNumedit, phone_num, PhoneEntryClass::PHONE_MAX_NUM,
+  EditField numedit(kButtonNumedit, phone_num, PhoneEntryClass::PHONE_MAX_NUM,
                     kTextFont, kTextFlags,
                     base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
-                    d_numedit_h, EditClass::kAlphanumeric);
+                    d_numedit_h, EditField::kAlphanumeric);
 
   /*
   ------------------------- Build the button list --------------------------
@@ -6576,7 +6576,7 @@ static int Phone_Dialog() {
  * HISTORY:                                                                *
  *   04/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Build_Phone_Listbox(ListClass* list, EditClass* edit,
+static void Build_Phone_Listbox(ListClass* list, EditField* edit,
                                 std::span<char> buf) {
   char item[80];
   char phonename[21];
@@ -6756,12 +6756,12 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   Buttons
   ........................................................................*/
 
-  EditClass nameedit(kButtonName, namebuf, PhoneEntryClass::PHONE_MAX_NAME,
+  EditField nameedit(kButtonName, namebuf, PhoneEntryClass::PHONE_MAX_NAME,
                      kTextFont, kTextFlags, base::Point{d_name_x, d_name_y},
-                     d_name_w, d_name_h, EditClass::kAlphanumeric);
-  EditClass numedit(kButtonNumber, numbuf, PhoneEntryClass::PHONE_MAX_NUM,
+                     d_name_w, d_name_h, EditField::kAlphanumeric);
+  EditField numedit(kButtonNumber, numbuf, PhoneEntryClass::PHONE_MAX_NUM,
                     kTextFont, kTextFlags, base::Point{d_number_x, d_number_y},
-                    d_number_w, d_number_h, EditClass::kAlphanumeric);
+                    d_number_w, d_number_h, EditField::kAlphanumeric);
   TextButtonClass defaultbtn(
       kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont, kButtonFlags,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);

@@ -1559,9 +1559,9 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // button list
 
-  EditClass name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
+  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
                      kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
-                     d_name_h, EditClass::kAlphanumeric);
+                     d_name_h, EditField::kAlphanumeric);
 
 #ifdef OLDWAY
   TextButtonClass gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
