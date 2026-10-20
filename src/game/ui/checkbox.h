@@ -30,8 +30,8 @@
 
 namespace game {
 
-// A 7x7 check box: a toggle-type Button, so each click flips is_on() before the
-// box's ID comes back. The skin draws it ticked or not.
+// A square check box: a toggle-type Button, so each click flips is_on() before
+// the box's ID comes back. The skin draws it ticked or not.
 //
 // Example:
 //   CheckBox box(kSpeedBuildBoxId, base::Point{x, y});
@@ -43,10 +43,14 @@ namespace game {
 template <WidgetSkin Skin>
 class CheckBox : public Button {
  public:
+  // The box's width and height, in pixels.
+  static constexpr int kSidePixels = 7;
+
   // A check box reported as ButtonKey(`id`), with its top-left corner at
   // `position`, in screen pixels. It starts unticked.
   CheckBox(int id, base::Point position)
-      : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {
+      : Button(id, base::Rect{position.x(), position.y(), kSidePixels,
+                              kSidePixels}) {
     set_toggles(true);
   }
 
