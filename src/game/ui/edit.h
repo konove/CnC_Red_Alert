@@ -104,7 +104,6 @@ class EditField : public Control {
         TextFlags(Skin::Edit_Flags(flags)),
         style_(style),
         String(PrepareEditBuffer(text, capacity)),
-        MaxLength(static_cast<int>(String.size()) - 1),
         Color(Skin::Edit_Default_Color()) {
     Gadget::FlagToRedraw();
 
@@ -124,7 +123,6 @@ class EditField : public Control {
   // not copy; `buffer` must outlive this field. The field keeps its size.
   void SetBuffer(std::span<char> buffer, int capacity) {
     String = PrepareEditBuffer(buffer, capacity);
-    MaxLength = static_cast<int>(String.size()) - 1;
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
@@ -137,7 +135,9 @@ class EditField : public Control {
   // focus; it still draws its text.
   void set_read_only(bool read_only) { read_only_ = read_only; }
   // The most characters the text can hold, the terminator not counted.
-  [[nodiscard]] int Get_Max_Length() const { return MaxLength; }
+  [[nodiscard]] int max_length() const {
+    return static_cast<int>(String.size()) - 1;
+  }
 
  protected:
   // Draws the box, then the text through DrawText(), which the subclasses
@@ -154,7 +154,6 @@ class EditField : public Control {
   // The caller's buffer, cut to the bytes the field uses; its last byte is
   // always '\0'.
   std::span<char> String;
-  int MaxLength;  // String.size() - 1: the most characters the text holds.
 
   Skin::TextColor Color;  // Colour the text is drawn in.
 
@@ -216,11 +215,11 @@ class EditField : public Control {
   // Called after DrawBox().
   virtual void DrawText(PixelView& view, const char* text) {
     Skin::Draw_Edit_Text(view, text, x(), y(), width(), Color, TextFont,
-                         TextFlags, HasFocus(), MaxLength);
+                         TextFlags, HasFocus(), max_length());
   }
 
   // Applies one typed character: '\r' drops the focus, '\b' deletes the last
-  // character, and anything else is appended if the style, MaxLength and the
+  // character, and anything else is appended if the style, max_length() and the
   // box's width allow it. Returns false for '\r', so Action() lets the field's
   // ID be reported, and true for everything else, used or not, so the key is
   // consumed.
@@ -254,7 +253,7 @@ class EditField : public Control {
             width() - 2) {
           break;
         }
-        if (length >= MaxLength) {
+        if (length >= max_length()) {
           break;
         }
 

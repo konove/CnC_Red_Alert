@@ -229,7 +229,7 @@ TDropListClass<T>::TDropListClass(int id, std::span<char> text, int max_len,
 
 template <class T>
 int TDropListClass<T>::Add_Item(T item) {
-  base::SafeCopy(String.first(base::ToSize(MaxLength)), item->Description());
+  base::SafeCopy(String.first(base::ToSize(max_length())), item->Description());
   FlagToRedraw();
   return List.Add_Item(item);
 }
@@ -248,7 +248,7 @@ template <class T>
 void TDropListClass<T>::Set_Selected_Index(int index) {
   if (static_cast<unsigned>(index) < static_cast<unsigned>(List.Count())) {
     List.Set_Selected_Index(index);
-    base::SafeCopy(String.first(base::ToSize(MaxLength)),
+    base::SafeCopy(String.first(base::ToSize(max_length())),
                    List.Get_Item(Current_Index())->Description());
   } else {
     base::At(String, 0) = '\0';
@@ -278,7 +278,7 @@ void TDropListClass<T>::OnPeerAction(InputFlags flags,
   }
 
   if (&whom == &List) {
-    base::SafeCopy(String.first(base::ToSize(MaxLength)),
+    base::SafeCopy(String.first(base::ToSize(max_length())),
                    List.Current_Item()->Description());
     FlagToRedraw();
     key = engine::window::ButtonKey(id());
