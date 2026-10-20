@@ -186,7 +186,7 @@
 #include "td/startup/winstub.h"
 #include "td/ui/colrlist.h"
 #include "td/ui/dialog.h"
-#include "td/ui/edit.h"
+#include "td/ui/edit_field.h"
 #include "td/ui/gauge.h"
 #include "td/ui/list.h"
 #include "td/ui/msgbox.h"
