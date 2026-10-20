@@ -77,7 +77,8 @@ TEST(EditFieldTest, TypingAppendsToLongerTextRewrittenWhileFocused) {
 TEST(EditFieldTest, EditFieldKeepsItsFontThroughEditFlags) {
   char text[8] = "abc";
   const EditField<FontRecordingSkin> edit(1, text, sizeof(text), /*font=*/7,
-                                          /*flags=*/3, base::Point{0, 0});
+                                          /*flags=*/3, base::Point{0, 0},
+                                          /*width=*/100);
   EXPECT_EQ(FontRecordingSkin::last_font, 7);
   EXPECT_EQ(FontRecordingSkin::last_flags, 2);
 }

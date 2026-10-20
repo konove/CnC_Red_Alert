@@ -92,12 +92,11 @@ class EditField : public Control {
   // `position`, editing `text` in place. Only the first `capacity` bytes of
   // `text` are used, the null terminator included; the last of them is set to
   // '\0', cutting the text short if it was longer. A `height` of -1 is
-  // the font's height plus the skin's padding; a `width` of -1 fits the
-  // starting text, or `capacity` - 1 wide characters when it is empty. Throws
-  // std::invalid_argument if `text` is empty or `capacity` is not positive.
+  // the font's height plus the skin's padding. Throws std::invalid_argument if
+  // `text` is empty or `capacity` is not positive.
   EditField(int id, std::span<char> text ABSL_ATTRIBUTE_LIFETIME_BOUND,
             int capacity, Skin::Font font, Skin::PrintFlags flags,
-            base::Point position, int width = -1, int height = -1,
+            base::Point position, int width, int height = -1,
             EditStyle style = kAlphanumeric)
       : Control(id, base::Rect{position.x(), position.y(), width, height},
                 InputFlags::kLeftPress),
@@ -109,24 +108,9 @@ class EditField : public Control {
         Color(Skin::Edit_Default_Color()) {
     Gadget::FlagToRedraw();
 
-    if (width == -1 || height == -1) {
-      const FontStyle font_style = Skin::FontStyleFor(TextFont, TextFlags);
-      if (height == -1) {
-        set_height(FontMaxHeight(font_style) + Skin::kEditHeightPad);
-      }
-      if (width == -1) {
-        if (!std::string_view(String.data()).empty()) {
-          set_width(StringPixelWidth(font_style, String.data()) + 6);
-        } else {
-          // Room for one 'X' more than MaxLength, so ordinary text reaches
-          // MaxLength before TypeCharacter()'s width check stops it.
-          // CharPixelWidth() already includes the spacing, so it is counted
-          // twice here, as it always was.
-          set_width(((CharPixelWidth(font_style, 'X') + font_style.x_spacing) *
-                     (MaxLength + 1)) +
-                    2);
-        }
-      }
+    if (height == -1) {
+      set_height(FontMaxHeight(Skin::FontStyleFor(TextFont, TextFlags)) +
+                 Skin::kEditHeightPad);
     }
   }
   ~EditField() override = default;
