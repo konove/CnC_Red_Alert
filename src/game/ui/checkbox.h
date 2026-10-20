@@ -26,7 +26,6 @@
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/button.h"
-#include "game/ui/input.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {
@@ -54,9 +53,7 @@ class CheckBox : public Button {
  protected:
   // Draws the box through Skin::Draw_Check_Box(), ticked while is_on().
   void Draw(PixelView& view) override {
-    TheMouse().Hide();
     Skin::Draw_Check_Box(view, x(), y(), width(), height(), is_on());
-    TheMouse().Show();
   }
 };
 // NOLINTEND(portability-template-virtual-member-function)
