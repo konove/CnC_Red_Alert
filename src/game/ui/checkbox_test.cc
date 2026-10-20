@@ -1,3 +1,6 @@
+// Tests for CheckBoxClass: which clicks tick the box, and which leave it as it
+// was. Also holds a test of the font an EditClass measures its text with.
+
 #include "game/ui/checkbox.h"
 
 #include <cstddef>

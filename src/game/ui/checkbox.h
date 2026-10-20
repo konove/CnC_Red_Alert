@@ -16,26 +16,8 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/CHECKBOX.H 1     3/03/97 10:24a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : CHECKBOX.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 05/26/95 *
- *                                                                                             *
- *                  Last Update : May 26, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// CheckBoxClass, the small square check box the option dialogs and the scenario
+// editor use: a Button whose clicks tick and untick it.
 
 #ifndef CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
 #define CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
@@ -50,17 +32,27 @@
 namespace game {
 
 // A 7x7 check box: a toggle-type Button, so each click flips is_on() before the
-// box's ID comes back.
+// box's ID comes back. The skin draws it ticked or not.
+//
+// Example:
+//   CheckBoxClass box(kSpeedBuildBoxId, base::Point{x, y});
+//   if (options.speed_build) box.TurnOn();
+//   buttons.Add(box);
+//   ...
+//   options.speed_build = box.is_on();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class CheckBoxClass : public Button {
  public:
+  // A check box reported as ButtonKey(`id`), with its top-left corner at
+  // `position`, in screen pixels. It starts unticked.
   CheckBoxClass(int id, base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 7, 7}) {
     set_toggles(true);
   }
 
  protected:
+  // Draws the box through Skin::Draw_Check_Box(), ticked while is_on().
   void Draw(PixelView& view) override {
     TheMouse().Hide();
     Skin::Draw_Check_Box(view, x(), y(), width(), height(), is_on());
