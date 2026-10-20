@@ -2,7 +2,7 @@
 // clicks change the text or the focus and what they report, which characters
 // each style accepts, and what it asks the skin to draw.
 
-#include "game/ui/edit.h"
+#include "game/ui/edit_field.h"
 
 #include <cstddef>
 #include <span>

@@ -19,8 +19,8 @@
 // EditField, the one-line text field of the dialogs and the scenario editor,
 // and EditStyle, the characters it accepts.
 
-#ifndef CNC_RED_ALERT_GAME_UI_EDIT_H_
-#define CNC_RED_ALERT_GAME_UI_EDIT_H_
+#ifndef CNC_RED_ALERT_GAME_UI_EDIT_FIELD_H_
+#define CNC_RED_ALERT_GAME_UI_EDIT_FIELD_H_
 
 #include <algorithm>
 #include <cctype>
@@ -304,4 +304,4 @@ class EditField : public Control {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_EDIT_H_
+#endif  // CNC_RED_ALERT_GAME_UI_EDIT_FIELD_H_
