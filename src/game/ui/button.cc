@@ -41,6 +41,16 @@ void Button::TurnOff() {
   FlagToRedraw();
 }
 
+void Button::ShowPressed() {
+  is_pressed_ = true;
+  FlagToRedraw();
+}
+
+void Button::ShowRaised() {
+  is_pressed_ = false;
+  FlagToRedraw();
+}
+
 bool Button::Action(InputFlags flags, engine::window::KeyNumber& key,
                     const base::Point event_position) {
   // Where a release happened, not where the mouse has got to since; with no

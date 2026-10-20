@@ -1217,7 +1217,7 @@ GameType Select_Serial_Dialog() {
       base::At(buttons, curbutton)->FlagToRedraw();
       curbutton = selection - kButtonDial;
       base::At(buttons, curbutton)->TurnOn();
-      base::At(buttons, curbutton)->set_pressed(true);
+      base::At(buttons, curbutton)->ShowPressed();
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
@@ -1277,8 +1277,7 @@ GameType Select_Serial_Dialog() {
           }
 
           if (process) {
-            base::At(buttons, curbutton)->set_pressed(false);
-            base::At(buttons, curbutton)->FlagToRedraw();
+            base::At(buttons, curbutton)->ShowRaised();
           }
 
           display = REDRAW_ALL;
@@ -1315,8 +1314,7 @@ GameType Select_Serial_Dialog() {
           }
 
           if (process) {
-            base::At(buttons, curbutton)->set_pressed(false);
-            base::At(buttons, curbutton)->FlagToRedraw();
+            base::At(buttons, curbutton)->ShowRaised();
           }
 
           display = REDRAW_ALL;
@@ -1369,8 +1367,7 @@ GameType Select_Serial_Dialog() {
           }
 
           if (process) {
-            base::At(buttons, curbutton)->set_pressed(false);
-            base::At(buttons, curbutton)->FlagToRedraw();
+            base::At(buttons, curbutton)->ShowRaised();
           }
 
           display = REDRAW_ALL;
@@ -1391,8 +1388,7 @@ GameType Select_Serial_Dialog() {
             }
           }
 
-          base::At(buttons, curbutton)->set_pressed(false);
-          base::At(buttons, curbutton)->FlagToRedraw();
+          base::At(buttons, curbutton)->ShowRaised();
           display = REDRAW_ALL;
           break;
 
@@ -6151,7 +6147,7 @@ static int Phone_Dialog() {
       Dial the current number
       ------------------------------------------------------------------*/
       case KN_RETURN:
-        dialbtn.set_pressed(true);
+        dialbtn.ShowPressed();
         dialbtn.DrawIfNeeded(view, true);
         [[fallthrough]];
 
@@ -6171,8 +6167,7 @@ static int Phone_Dialog() {
                     .at(base::ToSize(TheNetwork().current_phone_index()))
                     ->Number) != phone_num) {
           if (std::string_view(phone_num).empty()) {  // do not dial
-            dialbtn.set_pressed(false);
-            dialbtn.FlagToRedraw();
+            dialbtn.ShowRaised();
             break;
           }
 

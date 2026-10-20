@@ -90,11 +90,14 @@ TEST_F(ToggleTest, TurnOnAndTurnOffSetTheStateAndRedraw) {
   EXPECT_TRUE(button_.IsToRedraw());
 }
 
-TEST_F(ToggleTest, SetPressedShowsTheButtonPushed) {
-  button_.set_pressed(true);
+TEST_F(ToggleTest, ShowPressedAndShowRaisedSetTheLookAndRedraw) {
+  button_.ShowPressed();
   EXPECT_TRUE(button_.is_pressed());
-  button_.set_pressed(false);
+  EXPECT_TRUE(button_.IsToRedraw());
+  button_.CancelRedraw();
+  button_.ShowRaised();
   EXPECT_FALSE(button_.is_pressed());
+  EXPECT_TRUE(button_.IsToRedraw());
 }
 
 // A press shows the button down and ends the sweep, taking the key the list

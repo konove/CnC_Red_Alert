@@ -341,7 +341,7 @@ void SidebarClass::Init_IO() {
 
     Repair.set_sticky(true);
     Repair.SetPosition(base::Point{484, 160});
-    Repair.set_pressed(false);
+    Repair.ShowRaised();
     Repair.set_toggles(true);
 
     Repair.ReflectButtonState = true;
@@ -357,7 +357,7 @@ void SidebarClass::Init_IO() {
 
     Upgrade.set_sticky(true);
     Upgrade.SetPosition(base::Point{480 + 57, 160});
-    Upgrade.set_pressed(false);
+    Upgrade.ShowRaised();
     Upgrade.set_toggles(true);
 
     Upgrade.ReflectButtonState = true;
@@ -373,7 +373,7 @@ void SidebarClass::Init_IO() {
 
     Zoom.set_sticky(true);
     Zoom.SetPosition(base::Point{480 + 110, 160});
-    Zoom.set_pressed(false);
+    Zoom.ShowRaised();
 
 #ifdef FRENCH
     Zoom.Set_Shape(Hires_Retrieve("MAPF.SHP"));
@@ -1401,12 +1401,12 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   */
   if (input == engine::window::ButtonKey(
                    base::At(UpButton, ID).id())) {  // && !IsScrolling
-    base::At(UpButton, ID).set_pressed(false);
+    base::At(UpButton, ID).ShowRaised();
     Scroll(true);
   }
   if (input == engine::window::ButtonKey(
                    base::At(DownButton, ID).id())) {  // && !IsScrolling
-    base::At(DownButton, ID).set_pressed(false);
+    base::At(DownButton, ID).ShowRaised();
     Scroll(false);
   }
 

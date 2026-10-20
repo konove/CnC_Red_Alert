@@ -56,10 +56,14 @@ class Button : public Control {
   void TurnOff();
 
   // Whether the button shows pressed down: the left button went down over it,
-  // is still held, and the mouse is over it. A dialog that triggers a button
-  // from the keyboard sets it to show the button pushed.
+  // is still held, and the mouse is over it, or ShowPressed() said so.
   [[nodiscard]] bool is_pressed() const { return is_pressed_; }
-  void set_pressed(const bool pressed) { is_pressed_ = pressed; }
+
+  // Show the button pushed down or raised again, and flag it to be redrawn. A
+  // dialog that triggers a button from the keyboard shows it pushed, as a
+  // click would, and raises it once the action it stands for is over.
+  void ShowPressed();
+  void ShowRaised();
 
   // The on/off state, which some buttons draw differently (a check box's
   // check, the sidebar's repair and sell modes). A button that has no on/off

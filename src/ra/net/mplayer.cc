@@ -371,7 +371,7 @@ GameType Select_MPlayer_Game() {
       }
       DCHECK(base::At(buttons, curbutton) != nullptr);
       base::At(buttons, curbutton)->TurnOn();
-      base::At(buttons, curbutton)->set_pressed(true);
+      base::At(buttons, curbutton)->ShowPressed();
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
@@ -385,7 +385,7 @@ GameType Select_MPlayer_Game() {
           if (retval != GAME_NORMAL) {
             process = false;
           } else {
-            base::At(buttons, curbutton)->set_pressed(false);
+            base::At(buttons, curbutton)->ShowRaised();
             display = REDRAW_ALL;
           }
           break;
@@ -402,7 +402,7 @@ GameType Select_MPlayer_Game() {
                     .Scenarios.at(TheSession().Options.ScenarioIndex)
                     ->Get_Official();
           } else {
-            base::At(buttons, curbutton)->set_pressed(false);
+            base::At(buttons, curbutton)->ShowRaised();
             TheSession().Type = GAME_NORMAL;
             display = REDRAW_ALL;
           }

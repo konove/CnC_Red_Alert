@@ -360,7 +360,7 @@ GameType Select_MPlayer_Game() {
       }
       base::At(buttons, curbutton)->TurnOn();
       //			buttons[curbutton]->Flag_To_Redraw();
-      base::At(buttons, curbutton)->set_pressed(true);
+      base::At(buttons, curbutton)->ShowPressed();
       base::At(buttons, curbutton)->DrawIfNeeded(view, true);
 
       switch (selection) {
@@ -374,7 +374,7 @@ GameType Select_MPlayer_Game() {
           if (retval != GAME_NORMAL) {
             process = false;
           } else {
-            base::At(buttons, curbutton)->set_pressed(false);
+            base::At(buttons, curbutton)->ShowRaised();
             display = REDRAW_ALL;
           }
           break;

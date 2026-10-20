@@ -342,21 +342,21 @@ void SidebarClass::Init_IO() {
   if (!TheDebugState().map_editor_active()) {
     Repair.set_sticky(true);
     Repair.SetPosition(base::Point{0x1f2, 0x96});
-    Repair.set_pressed(false);
+    Repair.ShowRaised();
     Repair.set_toggles(true);
     Repair.ReflectButtonState = true;
     Repair.Set_Shape(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
-    Upgrade.set_pressed(false);
+    Upgrade.ShowRaised();
     Upgrade.set_toggles(true);
     Upgrade.ReflectButtonState = true;
     Upgrade.Set_Shape(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);
     Zoom.SetPosition(base::Point{0x24c, 0x96});
-    Zoom.set_pressed(false);
+    Zoom.ShowRaised();
     Zoom.Set_Shape(MixArchive::RetrieveData("MAP.SHP"));
 
     if ((IsRadarActive && Is_Zoomable()) || TheSession().Type != GAME_NORMAL) {
@@ -1363,14 +1363,14 @@ bool SidebarClass::StripClass::AI(engine::window::KeyNumber& input,
   */
   if (input == engine::window::ButtonKey(
                    base::At(UpButton, ID).id())) {  // && !IsScrolling
-    base::At(UpButton, ID).set_pressed(false);
+    base::At(UpButton, ID).ShowRaised();
     if (!Scroll(true)) {
       PlaySoundEffect(VOC_SCOLD);
     }
   }
   if (input == engine::window::ButtonKey(
                    base::At(DownButton, ID).id())) {  // && !IsScrolling
-    base::At(DownButton, ID).set_pressed(false);
+    base::At(DownButton, ID).ShowRaised();
     if (!Scroll(false)) {
       PlaySoundEffect(VOC_SCOLD);
     }

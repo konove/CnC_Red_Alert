@@ -309,7 +309,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
                             CancelBtn.TurnOff();
                             toggle =
        (Button*)commands.Extract(kButtonConnect); if (toggle !=
-       NULL) { toggle->TurnOn(); toggle->set_pressed(true);
+       NULL) { toggle->TurnOn(); toggle->ShowPressed();
                             }
 
                             HideMouse();

@@ -427,7 +427,7 @@ void GameOptionsClass::Process() {
         break;
 
       case KN_RETURN:
-        base::At(buttonsel, curbutton - 1)->set_pressed(true);
+        base::At(buttonsel, curbutton - 1)->ShowPressed();
         base::At(buttonsel, curbutton - 1)->DrawIfNeeded(view, true);
         selection = curbutton;
         pressed = true;
@@ -550,7 +550,7 @@ void GameOptionsClass::Process() {
       }
 
       pressed = false;
-      base::At(buttonsel, curbutton - 1)->set_pressed(false);
+      base::At(buttonsel, curbutton - 1)->ShowRaised();
       // buttonsel[curbutton-1]->TurnOff();
       base::At(buttonsel, curbutton - 1)->TurnOn();
       base::At(buttonsel, curbutton - 1)->FlagToRedraw();

@@ -968,7 +968,7 @@ int Main_Menu(int timeout) {
         break;
 
       case KN_RETURN:
-        base::At(buttons, curbutton)->set_pressed(true);
+        base::At(buttons, curbutton)->ShowPressed();
         base::At(buttons, curbutton)->DrawIfNeeded(view, true);
         retval = curbutton;
         process = false;
