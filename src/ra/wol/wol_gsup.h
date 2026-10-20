@@ -37,7 +37,7 @@
 #include "absl/base/attributes.h"
 #include "game/ui/gadget_list.h"
 #include "ra/net/session.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/ui/gauge.h"
 #include "ra/ui/shapebtn.h"
 #include "ra/ui/slider.h"

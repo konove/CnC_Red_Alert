@@ -49,7 +49,7 @@
 #include "ra/data/text_ids.h"
 #include "ra/startup/conquer.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/ui/iconlist.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/seditdlg.h"

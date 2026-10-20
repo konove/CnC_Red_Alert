@@ -1,7 +1,7 @@
 // File: EditField, game::EditField drawn Red Alert's way.
 
-#ifndef CNC_RED_ALERT_RA_UI_EDIT_H_
-#define CNC_RED_ALERT_RA_UI_EDIT_H_
+#ifndef CNC_RED_ALERT_RA_UI_EDIT_FIELD_H_
+#define CNC_RED_ALERT_RA_UI_EDIT_FIELD_H_
 
 #include "game/ui/edit_field.h"  // IWYU pragma: export
 #include "ra/ui/ui_skin.h"
@@ -12,4 +12,4 @@ using EditField = game::EditField<UiSkin>;
 
 }  // namespace ra
 
-#endif  // CNC_RED_ALERT_RA_UI_EDIT_H_
+#endif  // CNC_RED_ALERT_RA_UI_EDIT_FIELD_H_

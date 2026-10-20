@@ -30,7 +30,7 @@
 
 #include "base/point.h"
 #include "base/rect.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 
 namespace ra {
 

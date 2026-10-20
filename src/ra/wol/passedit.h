@@ -6,7 +6,7 @@
 #include <span>
 
 #include "base/rect.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/wol/woledit.h"
 
 namespace ra {

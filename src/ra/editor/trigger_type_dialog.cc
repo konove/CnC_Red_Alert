@@ -61,7 +61,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/ui/textbtn.h"
 #include "ra/ui/ui_skin.h"
 

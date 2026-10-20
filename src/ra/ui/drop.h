@@ -55,7 +55,7 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget_list.h"
 #include "ra/core/defines.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/ui/list.h"
 #include "ra/ui/shapebtn.h"
 #include "ra/ui/tlist.h"

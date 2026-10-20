@@ -56,7 +56,7 @@
 #include "game/ui/gadget_list.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 
 namespace ra {
 

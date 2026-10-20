@@ -44,7 +44,7 @@
 #include "ra/startup/game_state.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit.h"
+#include "ra/ui/edit_field.h"
 #include "ra/ui/textbtn.h"
 #include "ra/wol/woledit.h"
 
