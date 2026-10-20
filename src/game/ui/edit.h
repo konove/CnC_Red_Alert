@@ -100,16 +100,16 @@ class EditField : public Control {
             EditStyle style = kAlphanumeric)
       : Control(id, base::Rect{position.x(), position.y(), width, height},
                 InputFlags::kLeftPress),
-        TextFont(font),
-        TextFlags(Skin::Edit_Flags(flags)),
+        font_(font),
+        print_flags_(Skin::Edit_Flags(flags)),
         style_(style),
-        String(text),
-        Color(Skin::Edit_Default_Color()) {
+        buffer_(text),
+        color_(Skin::Edit_Default_Color()) {
     TrimBuffer(capacity);
     Gadget::FlagToRedraw();
 
     if (height == -1) {
-      set_height(FontMaxHeight(Skin::FontStyleFor(TextFont, TextFlags)) +
+      set_height(FontMaxHeight(Skin::FontStyleFor(font_, print_flags_)) +
                  Skin::kEditHeightPad);
     }
   }
@@ -123,22 +123,22 @@ class EditField : public Control {
   // its first `capacity` bytes are used, the last of them set to '\0'. Does
   // not copy; `buffer` must outlive this field. The field keeps its size.
   void SetBuffer(std::span<char> buffer, int capacity) {
-    String = buffer;
+    buffer_ = buffer;
     TrimBuffer(capacity);
     FlagToRedraw();
   }
   // The buffer being edited, cut to the bytes the field uses, and its text.
-  std::span<char> buffer() { return String; }
-  [[nodiscard]] std::string_view text() const { return String.data(); }
+  std::span<char> buffer() { return buffer_; }
+  [[nodiscard]] std::string_view text() const { return buffer_.data(); }
   // Draws the text in `color` from now on.
-  void set_color(Skin::TextColor color) { Color = color; }
+  void set_color(Skin::TextColor color) { color_ = color; }
 
   // A read-only field ignores every click and key, and so never takes the
   // focus; it still draws its text.
   void set_read_only(bool read_only) { read_only_ = read_only; }
   // The most characters the text can hold, the terminator not counted.
   [[nodiscard]] int max_length() const {
-    return static_cast<int>(String.size()) - 1;
+    return static_cast<int>(buffer_.size()) - 1;
   }
 
  protected:
@@ -146,18 +146,13 @@ class EditField : public Control {
   // override.
   void Draw(PixelView& view) override {
     DrawBox(view);
-    DrawText(view, String.data());
+    DrawText(view, buffer_.data());
   }
 
-  Skin::Font TextFont;         // The font the text renders in.
-  Skin::PrintFlags TextFlags;  // Text rendering style (alignment, colour).
-  EditStyle style_;            // The characters typing may add.
-
-  // The caller's buffer, cut to the bytes the field uses; its last byte is
-  // always '\0'.
-  std::span<char> String;
-
-  Skin::TextColor Color;  // Colour the text is drawn in.
+  // The font, print flags and colour the text is drawn in.
+  [[nodiscard]] Skin::Font font() const { return font_; }
+  [[nodiscard]] Skin::PrintFlags print_flags() const { return print_flags_; }
+  [[nodiscard]] Skin::TextColor color() const { return color_; }
 
   // A left press takes the focus and reports no ID. A key while focused goes
   // to TypeCharacter(); the keys it uses are consumed (`key` becomes KN_NONE),
@@ -216,8 +211,8 @@ class EditField : public Control {
   // Draws `text`, with the cursor after it while the field has the focus.
   // Called after DrawBox().
   virtual void DrawText(PixelView& view, const char* text) {
-    Skin::Draw_Edit_Text(view, text, x(), y(), width(), Color, TextFont,
-                         TextFlags, HasFocus(), max_length());
+    Skin::Draw_Edit_Text(view, text, x(), y(), width(), color_, font_,
+                         print_flags_, HasFocus(), max_length());
   }
 
   // Applies one typed character: '\r' drops the focus, '\b' deletes the last
@@ -242,15 +237,15 @@ class EditField : public Control {
 
       case '\b':
         if (length > 0) {
-          base::At(String, base::ToSize(length - 1)) = '\0';
+          base::At(buffer_, base::ToSize(length - 1)) = '\0';
           FlagToRedraw();
         }
         break;
 
       default: {
         // The box keeps a pixel of border on each side free.
-        const FontStyle font = Skin::FontStyleFor(TextFont, TextFlags);
-        if (StringPixelWidth(font, String.data()) +
+        const FontStyle font = Skin::FontStyleFor(font_, print_flags_);
+        if (StringPixelWidth(font, buffer_.data()) +
                 CharPixelWidth(font, character) >=
             width() - 2) {
           break;
@@ -268,8 +263,8 @@ class EditField : public Control {
         // Ask for the redraw by hand: Action() clears the keyboard flag so no
         // ID is reported for the keystroke, and with no event left
         // Gadget::Action() flags nothing.
-        base::At(String, base::ToSize(length)) = character;
-        base::At(String, base::ToSize(length + 1)) = '\0';
+        base::At(buffer_, base::ToSize(length)) = character;
+        base::At(buffer_, base::ToSize(length + 1)) = '\0';
         FlagToRedraw();
         break;
       }
@@ -286,16 +281,26 @@ class EditField : public Control {
             (style_.misc && isalnum(character) == 0));
   }
 
-  // Cuts String to its first `capacity` bytes and makes the last of them
+  // Cuts buffer_ to its first `capacity` bytes and makes the last of them
   // '\0'. Throws std::invalid_argument if nothing would be left.
   void TrimBuffer(int capacity) {
-    if (String.empty() || capacity <= 0) {
+    if (buffer_.empty() || capacity <= 0) {
       throw std::invalid_argument("empty edit buffer");
     }
-    String =
-        String.first(std::min(String.size(), static_cast<size_t>(capacity)));
-    String.back() = '\0';
+    buffer_ =
+        buffer_.first(std::min(buffer_.size(), static_cast<size_t>(capacity)));
+    buffer_.back() = '\0';
   }
+
+  Skin::Font font_;               // The font the text renders in.
+  Skin::PrintFlags print_flags_;  // Alignment and style of the text.
+  EditStyle style_;               // The characters typing may add.
+
+  // The caller's buffer, cut to the bytes the field uses; its last byte is
+  // always '\0'.
+  std::span<char> buffer_;
+
+  Skin::TextColor color_;  // Colour the text is drawn in.
 
   bool read_only_ = false;  // set_read_only(); Action() then ignores all input.
 };

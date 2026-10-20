@@ -83,7 +83,7 @@ DropListClass::DropListClass(int id, std::span<char> text, int max_len,
 }
 
 int DropListClass::Add_Item(const char* text) {
-  base::SafeCopy(String.first(base::ToSize(max_length())), text);
+  base::SafeCopy(buffer().first(base::ToSize(max_length())), text);
   FlagToRedraw();
   return List.Add_Item(text);
 }
@@ -95,10 +95,10 @@ int DropListClass::Current_Index() { return List.Current_Index(); }
 void DropListClass::Set_Selected_Index(int index) {
   if (static_cast<unsigned>(index) < static_cast<unsigned>(List.Count())) {
     List.Set_Selected_Index(index);
-    base::SafeCopy(String.first(base::ToSize(max_length())),
+    base::SafeCopy(buffer().first(base::ToSize(max_length())),
                    List.Get_Item(Current_Index()));
   } else {
-    base::At(String, 0) = '\0';
+    base::At(buffer(), 0) = '\0';
   }
 }
 
@@ -124,7 +124,7 @@ void DropListClass::OnPeerAction(InputFlags flags,
   }
 
   if (&whom == &List) {
-    base::SafeCopy(String.first(base::ToSize(max_length())),
+    base::SafeCopy(buffer().first(base::ToSize(max_length())),
                    List.Current_Item());
     FlagToRedraw();
     key = engine::window::ButtonKey(id());

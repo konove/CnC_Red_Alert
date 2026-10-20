@@ -51,13 +51,13 @@ void WOLEditClass::DrawText(PixelView& view, const char* text) {
       HasFocus() ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
 
   const TextPrinter printer(
-      view, {Color, game::kTransparentBlack, TextFont, TextFlags | flags});
+      view, {color(), game::kTransparentBlack, font(), print_flags() | flags});
   printer.PrintClipped(text, {x() + 1, y() + 1}, width() - 2);
 
-  const FontStyle font = TextFontStyle(TextFont, TextFlags | flags);
-  const int text_width = StringPixelWidth(font, text);
+  const FontStyle style = TextFontStyle(font(), print_flags() | flags);
+  const int text_width = StringPixelWidth(style, text);
   if (HasFocus() &&  //	strlen(text) < MaxLength &&
-      text_width + StringPixelWidth(font, "_") < width() - 2) {
+      text_width + StringPixelWidth(style, "_") < width() - 2) {
     printer.PrintClipped("_", {x() + 1 + text_width, y() + 1}, -1);
   }
 }

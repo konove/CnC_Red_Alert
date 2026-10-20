@@ -16,8 +16,8 @@ void PassEditClass::SetFocus() {
     // The buffer holds the saved, scrambled password. Throw it away rather
     // than let the player edit characters they never typed.
     bClearOnNextSetFocus = false;
-    if (!String.empty()) {
-      base::At(String, 0) = '\0';
+    if (!buffer().empty()) {
+      base::At(buffer(), 0) = '\0';
     }
   }
   WOLEditClass::SetFocus();
