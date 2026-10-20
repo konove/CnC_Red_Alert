@@ -89,13 +89,13 @@ class Button : public Control {
 
  private:
   // See is_pressed().
-  bool is_pressed_ : 1 {false};
+  bool is_pressed_{false};
 
   // See is_on().
-  bool is_on_ : 1 {false};
+  bool is_on_{false};
 
   // See set_toggles().
-  bool toggles_ : 1 {false};
+  bool toggles_{false};
 };
 
 }  // namespace game

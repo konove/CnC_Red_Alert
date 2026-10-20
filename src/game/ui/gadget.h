@@ -249,21 +249,21 @@ class Gadget {
 
   // Set when the gadget's look has changed and DrawIfNeeded() has to draw it;
   // the base Action() sets it whenever it acts.
-  bool to_redraw_ : 1 = false;
+  bool to_redraw_ = false;
 
   // See set_sticky().
-  bool sticky_ : 1 = false;
+  bool sticky_ = false;
 
   // See HasFocus(): every keyboard event of its list goes to this gadget, to
   // the exclusion of the others.
-  bool has_focus_ : 1 = false;
+  bool has_focus_ = false;
 
   // See HoldsMouse().
-  bool holds_mouse_ : 1 = false;
+  bool holds_mouse_ = false;
 
   // Set by Disable(): the list's sweep draws the gadget but does not offer it
   // input.
-  bool disabled_ : 1 = false;
+  bool disabled_ = false;
 
   // The k... events Action() is called for: kLeftPress alone calls it only
   // for a left press over the region. kKeyboard is added while the gadget

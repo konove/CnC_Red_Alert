@@ -99,7 +99,7 @@ class GaugeClass : public Control {
   **	If this gauge has a color to the left of the current setting, then this
   **	flag will be true.
   */
-  bool IsColorized : 1 {true};
+  bool IsColorized{true};
 
  protected:
   void Draw(PixelView& view) override {
@@ -132,7 +132,7 @@ class GaugeClass : public Control {
   /*
   **	If a thumb is desired, set to true.
   */
-  bool HasThumb : 1 {true};
+  bool HasThumb{true};
 
   /*
   **	Is this a horizontal slider?
