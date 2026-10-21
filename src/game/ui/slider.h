@@ -72,32 +72,16 @@ class Slider final : public Gauge<Skin> {
   // now runs past the end; the thumb is drawn pulled back, and the next
   // SetValue() clamps the value.
   void SetThumbSize(int size) {
-    thumb_size_ = std::min(size, this->maximum());
-    thumb_size_ = std::max(thumb_size_, 1);
+    thumb_size_ = std::max(std::min(size, this->maximum()), 1);
     this->FlagToRedraw();
-    UpdateThumbPixels();
-  }
-
-  // As Gauge::SetMaximum(), and resizes the thumb to the new range. The thumb
-  // size is not clamped to a smaller maximum: set the maximum first, then the
-  // thumb size, as every caller does.
-  bool SetMaximum(int maximum) override {
-    if (Base::SetMaximum(maximum)) {
-      UpdateThumbPixels();
-      return true;
-    }
-    return false;
   }
 
   // As Gauge::SetValue(), except that the value stops one thumb size short of
-  // the maximum, so the thumb never runs past the end of the bar.
+  // the maximum, so the thumb never runs past the end of the bar. The thumb
+  // size is not clamped to a smaller maximum: set the maximum first, then the
+  // thumb size, as every caller does.
   bool SetValue(int value) override {
-    value = std::min(value, this->maximum() - thumb_size_);
-    if (Base::SetValue(value)) {
-      UpdateThumbPixels();
-      return true;
-    }
-    return false;
+    return Base::SetValue(std::min(value, this->maximum() - thumb_size_));
   }
 
   // Moves the value one thumb's length (a page of a list) towards 0 when
@@ -116,18 +100,12 @@ class Slider final : public Gauge<Skin> {
   }
 
   // A press anywhere on the drawn thumb grabs it.
-  int ThumbLengthPixels() override { return thumb_pixels_; }
+  int ThumbLengthPixels() override { return ThumbPixels(); }
 
  protected:
   // How many values the thumb covers, in the caller's units (lines of a
   // list): what Page() moves by, and what the drawn length is scaled from.
   int thumb_size_ = 0;
-
-  // The drawn thumb's length and its start from the slider's near edge (left
-  // or top), in pixels; UpdateThumbPixels() keeps them in step with the value.
-  // The length is at least 4 pixels however many values the bar holds.
-  int thumb_pixels_ = 0;
-  int thumb_start_pixels_ = 0;
 
   bool Action(Gadget::InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
@@ -135,35 +113,23 @@ class Slider final : public Gauge<Skin> {
     // a press on the thumb goes to Gauge::Action(), which captures the mouse
     // and drags the thumb from then on.
     if (base::Any(flags & Gadget::InputFlags::kLeftPress)) {
-      // Where the click happened, not where the mouse is by now.
-      int mouse = 0;  // Along the slider's axis, in screen pixels.
-      int near_edge = 0;  // The slider's near edge, along the same axis.
-      if (this->is_horizontal()) {
-        mouse = event_position.x();
-        near_edge = this->x();
-      } else {
-        mouse = event_position.y();
-        near_edge = this->y();
+      // Where the click happened, not where the mouse is by now, from the
+      // slider's near edge along its axis, in pixels.
+      const int offset =
+          (this->is_horizontal() ? event_position.x() : event_position.y()) -
+          this->BarStart();
+      const int thumb_start = ThumbStartPixels();
+      const bool before_thumb = offset < thumb_start;
+      if (before_thumb || offset >= thumb_start + ThumbPixels()) {
+        // Off the thumb: page, and run Gauge::Action() with no events only so
+        // that a peer (a list box) re-syncs from the new value. The slider's
+        // key is not reported here; the release that follows on the bar
+        // reports it.
+        Page(before_thumb);
+        flags = Gadget::InputFlags::kNone;
       }
-
-      // Off the thumb: page, and run Gauge::Action() with no events only so
-      // that a peer (a list box) re-syncs from the new value. The slider's
-      // key is not reported here; the release that follows on the bar
-      // reports it. The event stops at this gadget either way.
-      if (mouse < near_edge + thumb_start_pixels_) {
-        Page(true);
-        Base::Action(Gadget::InputFlags::kNone, key, event_position);
-        key = engine::window::KN_NONE;
-        return true;
-      }
-      if (mouse >= near_edge + thumb_start_pixels_ + thumb_pixels_) {
-        Page(false);
-        Base::Action(Gadget::InputFlags::kNone, key, event_position);
-        key = engine::window::KN_NONE;
-        return true;
-      }
-      // On the thumb: the press only starts the drag. The held frames and
-      // the release report the key.
+      // On the thumb the press only starts the drag; the held frames and the
+      // release report the key. The event stops at this gadget either way.
       Base::Action(flags, key, event_position);
       key = engine::window::KN_NONE;
       return true;
@@ -171,28 +137,39 @@ class Slider final : public Gauge<Skin> {
     return Base::Action(flags, key, event_position);
   }
 
-  // Draws the raised thumb thumb_pixels_ pixels long at thumb_start_pixels_,
-  // across the slider's breadth.
+  // Draws the raised thumb ThumbPixels() long at ThumbStartPixels(), across
+  // the slider's breadth.
   void DrawThumb(PixelView& view) override {
+    const int thumb_start = ThumbStartPixels();
     if (this->is_horizontal()) {
-      Skin::Draw_Gauge_Box(view, this->x() + thumb_start_pixels_, this->y(),
-                           thumb_pixels_, this->height(), true);
+      Skin::Draw_Gauge_Box(view, this->x() + thumb_start, this->y(),
+                           ThumbPixels(), this->height(), true);
     } else {
-      Skin::Draw_Gauge_Box(view, this->x(), this->y() + thumb_start_pixels_,
-                           this->width(), thumb_pixels_, true);
+      Skin::Draw_Gauge_Box(view, this->x(), this->y() + thumb_start,
+                           this->width(), ThumbPixels(), true);
     }
   }
 
  private:
-  // Scales the thumb size and the value to pixels along the slider. The
-  // thumb is pulled back to end on the slider's far edge when rounding (or
-  // the 4-pixel minimum) would carry it past.
-  void UpdateThumbPixels() {
-    const int length = this->is_horizontal() ? this->width() : this->height();
-    const int thumb_pixels = Skin::Scale(length, thumb_size_, this->maximum());
-    thumb_pixels_ = std::max(thumb_pixels, 4);
-    const int thumb_start = Skin::Scale(length, this->value(), this->maximum());
-    thumb_start_pixels_ = std::min(thumb_start, length - thumb_pixels_);
+  // The slider's length along its axis, in pixels.
+  [[nodiscard]] int LengthPixels() const {
+    return this->is_horizontal() ? this->width() : this->height();
+  }
+
+  // The drawn thumb's length: the thumb size scaled to pixels, at least 4
+  // however many values the bar holds.
+  [[nodiscard]] int ThumbPixels() const {
+    return std::max(Skin::Scale(LengthPixels(), thumb_size_, this->maximum()),
+                    4);
+  }
+
+  // Where the drawn thumb starts, from the slider's near edge (left or top),
+  // in pixels: the value scaled to pixels, pulled back to end on the far
+  // edge when rounding (or the 4-pixel minimum) would carry it past.
+  [[nodiscard]] int ThumbStartPixels() const {
+    const int length = LengthPixels();
+    return std::min(Skin::Scale(length, this->value(), this->maximum()),
+                    length - ThumbPixels());
   }
 };
 // NOLINTEND(portability-template-virtual-member-function)
