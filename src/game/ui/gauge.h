@@ -31,7 +31,6 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/widget_skin.h"
 
@@ -170,11 +169,11 @@ class Gauge : public Control {
     }
   }
 
-  // Moves the value to the mouse on a press, and on every held frame of a drag
-  // that began on the gauge, reporting the gauge's ID (Control::Action()) when
-  // the value changed. A press or drag step that leaves the value alone
-  // notifies the peer only and swallows the event; a release reports the ID.
-  // Without a thumb the gauge ignores everything.
+  // Moves the value to `event_position` on a press, and on every held frame of
+  // a drag that began on the gauge, reporting the gauge's ID
+  // (Control::Action()) when the value changed. A press or drag step that
+  // leaves the value alone notifies the peer only and swallows the event; a
+  // release reports the ID. Without a thumb the gauge ignores everything.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     if (!HasThumb) {
@@ -191,7 +190,7 @@ class Gauge : public Control {
     if (pressed || (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
       // On the press, remember where on the thumb it landed (grab_offset_), so
       // that the drag carries the thumb rather than snapping it to the mouse.
-      const int mouse = IsHorizontal ? TheMouse().x() : TheMouse().y();
+      const int mouse = IsHorizontal ? event_position.x() : event_position.y();
       if (pressed) {
         const int thumb_start = ValueToPixel(CurValue);
         if (mouse > thumb_start && mouse - thumb_start < ThumbLengthPixels()) {

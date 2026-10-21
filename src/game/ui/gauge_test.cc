@@ -5,9 +5,14 @@
 #include <cstddef>
 #include <span>
 
+#include "base/installed.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/window/keyboard.h"
+#include "game/ui/gadget.h"
+#include "game/ui/input.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -42,6 +47,15 @@ namespace {
 
 constexpr int kId = 3;
 
+// Exposes Action(), which GadgetList::Input() calls.
+class TestGauge : public Gauge<GaugeTestSkin> {
+ public:
+  // A horizontal bar 100 pixels long inside its border, from x = 11 to 110,
+  // running from 0 to 100.
+  TestGauge() : Gauge(kId, base::Rect{10, 10, 102, 8}) { SetMaximum(100); }
+  using Gauge::Action;
+};
+
 class GaugeTest : public testing::Test {
  protected:
   PixelBuffer page_{64, 64};
@@ -60,6 +74,18 @@ TEST_F(GaugeTest, TriColorGaugeAtZeroLeavesItsEdgeAlone) {
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(view_.GetPixel(10, 11), engine::gfx::PaletteIndex{0});
   EXPECT_EQ(view_.GetPixel(11, 11), engine::gfx::PaletteIndex{0});
+}
+
+// A press is placed where it happened: by the time the list reads it, the
+// mouse may have moved on.
+TEST_F(GaugeTest, PressSetsTheValueWhereThePressHappened) {
+  Input input{48, 48};
+  const base::Installed<Input>::Scope input_scope{input};
+  TestGauge gauge;
+  TheMouse().RecordPosition(80, 12);
+  engine::window::KeyNumber key = engine::window::KN_NONE;
+  gauge.Action(Gadget::InputFlags::kLeftPress, key, base::Point{30, 12});
+  EXPECT_EQ(gauge.value(), 19);
 }
 
 }  // namespace
