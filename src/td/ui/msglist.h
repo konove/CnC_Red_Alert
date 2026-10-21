@@ -65,7 +65,7 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
 #include "td/core/defines.h"
-#include "td/ui/txtlabel.h"
+#include "td/ui/text_label.h"
 
 namespace td {
 

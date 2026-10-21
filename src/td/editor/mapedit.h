@@ -74,7 +74,7 @@
 #include "td/ui/gauge.h"
 #include "td/ui/list_box.h"
 #include "td/ui/text_button.h"
-#include "td/ui/txtlabel.h"
+#include "td/ui/text_label.h"
 
 namespace engine::file {
 class IniFile;

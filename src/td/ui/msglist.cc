@@ -72,7 +72,7 @@
 #include "game/ui/input.h"
 #include "td/core/defines.h"
 #include "td/ui/dialog.h"
-#include "td/ui/txtlabel.h"
+#include "td/ui/text_label.h"
 
 namespace td {
 

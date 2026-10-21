@@ -118,7 +118,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
-#include "td/ui/txtlabel.h"
+#include "td/ui/text_label.h"
 
 namespace td {
 
