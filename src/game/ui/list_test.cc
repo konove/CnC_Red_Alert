@@ -115,5 +115,15 @@ TEST_F(ListTest, APressSelectsTheLineWhereThePressHappened) {
   EXPECT_EQ(list.Current_Index(), 1);
 }
 
+// The row under the last whole line belongs to the last line in view, not
+// to the hidden one below it.
+TEST_F(ListTest, APressUnderTheLastWholeLineSelectsTheLastLineInView) {
+  TestList list;
+  list.Fill(7);
+  TheMouse().RecordPosition(50, 71);
+  Act(list, InputFlags::kLeftPress, base::Point{50, 71});
+  EXPECT_EQ(list.Current_Index(), 4);
+}
+
 }  // namespace
 }  // namespace game

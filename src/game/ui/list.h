@@ -424,8 +424,6 @@ class ListClass : public Control {
   // A press selects the line at `event_position`; Up and Down move the
   // selection a line. Both report the list's ID. A release is swallowed, and
   // other keys are left to the gadgets after the list.
-  // TODO: A press in the rows under the last whole line selects the line
-  // below the view, which is not shown.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     using engine::window::KN_DOWN;
@@ -453,7 +451,9 @@ class ListClass : public Control {
       }
     } else {
       int index = event_position.y() - (y() + 1);
-      index = index / LineHeight;
+      // The rows under the last whole line belong to it, not to the hidden
+      // line below the view.
+      index = std::min(index / LineHeight, LineCount - 1);
       SelectedIndex = CurrentTopIndex + index;
       SelectedIndex = std::min(SelectedIndex, Count() - 1);
       if (SelectedIndex == -1) {
