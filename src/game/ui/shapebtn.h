@@ -16,26 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/SHAPEBTN.H 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : SHAPEBTN.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// ShapeButtonClass, a button drawn from the frames of a shape file: the
+// sidebar's repair, sell and map buttons, the scroll arrows of the lists and
+// the sidebar strips, and the Westwood Online lobby's icon buttons.
 
 #ifndef CNC_RED_ALERT_GAME_UI_SHAPEBTN_H_
 #define CNC_RED_ALERT_GAME_UI_SHAPEBTN_H_
@@ -52,27 +35,44 @@
 
 namespace game {
 
-// A button drawn as frames of a shape file: kUpShape, kDownShape and
-// kDisabledShape, or the on/off frame when ReflectButtonState is set.
-// `Skin::Draw_Shape(view, shapes, frame, x, y)` draws a frame the way the
-// game draws its interface shapes.
+// A Button whose looks come from a shape file: frame kUpShape when raised,
+// kDownShape while pressed and kDisabledShape while disabled. With
+// ReflectButtonState set it shows its on/off state instead, frame 0 when off
+// and 1 when on, which is how the sidebar's repair and sell buttons stay lit
+// while their mode is active. The button is as big as the shape's frames, and
+// it draws them through `Skin::Draw_Shape(view, shapes, frame, x, y)`, the way
+// the game draws its interface shapes. The shape file is not copied: it must
+// outlive the button, or be replaced with Set_Shape() first.
+//
+// Example:
+//   ShapeButtonClass play(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
+//                         base::Point{x, y});
+//   buttons.Add(play);
+//   ...
+//   if (buttons.Input(view).key == ButtonKey(kButtonPlay)) StartTheme();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class ShapeButtonClass final : public Button {
  public:
+  // A button with ID 0, no place and no shape: it draws nothing and, being 0
+  // by 0 pixels, is never clicked until it gets them.
   ShapeButtonClass() noexcept : Button(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
-  // (SetPosition(), Set_Shape()).
+  // (SetPosition(), Set_Shape()): the sidebar's buttons are static, built
+  // before the game data is loaded.
   explicit ShapeButtonClass(int id) noexcept : Button(id, base::Rect{}) {}
-  // A button with its top left corner at `position`, as big as the frames of
-  // `shapes`.
+  // A button reported as ButtonKey(`id`), with its top left corner at
+  // `position`, in screen pixels, and as big as the frames of `shapes`.
   ShapeButtonClass(int id, std::span<const std::byte> shapes,
                    base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
     Set_Shape(shapes);
   }
 
-  // Takes the button's size from the shape file's frames.
+  // Draws the button from shape file `data` from now on, and makes the button
+  // as big as its frames. Empty `data` leaves the button undrawn but keeps the
+  // size it had. Does not flag a redraw; the callers that swap shapes on a
+  // shown button redraw the whole screen.
   void Set_Shape(std::span<const std::byte> data) {
     ShapeData = data;
     if (!ShapeData.empty()) {
@@ -80,21 +80,28 @@ class ShapeButtonClass final : public Button {
       set_height(engine::gfx::KeyframeHeight(ShapeData));
     }
   }
+  // The shape file the button draws from; empty when it has none.
   std::span<const std::byte> Get_Shape_Data() { return ShapeData; }
 
-  static constexpr int kUpShape = 0;  // Shape to use when button is "up".
-  static constexpr int kDownShape =
-      kUpShape + 1;  // Shape to use when button is "down".
-  static constexpr int kDisabledShape =
-      kDownShape + 1;  // Shape to use when button is disabled.
+  // The frames of the shape file the button shows when it does not reflect
+  // its on/off state: raised, pressed, and disabled.
+  static constexpr int kUpShape = 0;
+  static constexpr int kDownShape = kUpShape + 1;
+  static constexpr int kDisabledShape = kDownShape + 1;
 
+  // Show the on/off state (frame 0 or 1) rather than raised or pressed. A
+  // disabled button still shows kDisabledShape.
   bool ReflectButtonState = false;
 
  protected:
+  // Draws the frame for the button's state at its top left corner; draws
+  // nothing without a shape file.
   void Draw(PixelView& view) override {
     if (ShapeData.empty()) {
       return;
     }
+    // Disabled wins over the other states, so a disabled button never looks
+    // pressed or lit.
     int shapenum = 0;
     if (disabled()) {
       shapenum = kDisabledShape;
@@ -106,10 +113,8 @@ class ShapeButtonClass final : public Button {
     Skin::Draw_Shape(view, ShapeData, shapenum, x(), y());
   }
 
-  /*
-  **	This points to the shape data file. This file contains the appropriate
-  **	shapes for this button in the offsets specified above.
-  */
+  // The shape file holding the button's frames, at the indices above; a view
+  // of data the caller keeps alive. Empty when the button has no shape.
   std::span<const std::byte> ShapeData;
 };
 // NOLINTEND(portability-template-virtual-member-function)
