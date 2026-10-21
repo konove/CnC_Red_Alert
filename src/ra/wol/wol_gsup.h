@@ -267,10 +267,10 @@ class WOL_GameSetupDialog {
   std::unique_ptr<Gauge> pGaugeCredits;
   std::unique_ptr<Gauge> pGaugeAIPlayers;
   std::unique_ptr<CheckListClass> pCheckListOptions;
-  TextButtonClass* pTextBtnOk = nullptr;
-  std::unique_ptr<TextButtonClass> pTextBtnCancel;
-  std::unique_ptr<TextButtonClass> pTextBtnAcceptStart;
-  std::unique_ptr<TextButtonClass> pTextBtnAction;
+  TextButton* pTextBtnOk = nullptr;
+  std::unique_ptr<TextButton> pTextBtnCancel;
+  std::unique_ptr<TextButton> pTextBtnAcceptStart;
+  std::unique_ptr<TextButton> pTextBtnAction;
   StaticButtonClass* pStaticDescrip{nullptr};
   std::unique_ptr<StaticButtonClass> pStaticUnit;
   std::unique_ptr<StaticButtonClass> pStaticLevel;

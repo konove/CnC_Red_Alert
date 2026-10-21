@@ -341,8 +341,8 @@ class MapEditClass : public MouseClass {
   std::unique_ptr<DirectionDial> FacingDial;
   std::unique_ptr<game::Control> MapArea;
   std::unique_ptr<TextLabelClass> HealthText;
-  std::unique_ptr<TextButtonClass> Sellable;
-  std::unique_ptr<TextButtonClass> Rebuildable;
+  std::unique_ptr<TextButton> Sellable;
+  std::unique_ptr<TextButton> Rebuildable;
   static char HealthBuf[20];
   std::unique_ptr<Gauge> BaseGauge;
   std::unique_ptr<TextLabelClass> BaseLabel;

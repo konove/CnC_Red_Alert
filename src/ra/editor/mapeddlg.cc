@@ -630,36 +630,34 @@ int MapEditClass::Load_Scenario() {
                       TPF_NOSHADOW, base::Point{kDScenX, kDScenY}, kDScenW,
                       kDScenH, EditField::kAlphanumeric);
 
-    TextButtonClass varabtn(kButtonVarA, "A", kEButtonFont, kEButtonFlags,
-                            base::Point{kDVaraX, kDVaraY}, kDVaraW, kDVaraH);
-    TextButtonClass varbbtn(kButtonVarB, "B", kEButtonFont, kEButtonFlags,
-                            base::Point{kDVarbX, kDVarbY}, kDVarbW, kDVarbH);
-    TextButtonClass varcbtn(kButtonVarC, "C", kEButtonFont, kEButtonFlags,
-                            base::Point{kDVarcX, kDVarcY}, kDVarcW, kDVarcH);
-    TextButtonClass vardbtn(kButtonVarD, "D", kEButtonFont, kEButtonFlags,
-                            base::Point{kDVardX, kDVardY}, kDVardW, kDVardH);
-    TextButtonClass gdibtn(kButtonGdi, "North (Spain)", kEButtonFont,
-                           kEButtonFlags, base::Point{kDGdiX, kDGdiY}, kDGdiW,
-                           kDGdiH);
-    TextButtonClass nodbtn(kButtonNod, "South (Greece)", kEButtonFont,
-                           kEButtonFlags, base::Point{kDNodX, kDNodY}, kDNodW,
-                           kDNodH);
-    TextButtonClass neubtn(kButtonNeutral,
-                           HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
-                           kEButtonFont, kEButtonFlags,
-                           base::Point{kDNeuX, kDNeuY}, kDNeuW, kDNeuH);
-    TextButtonClass playermbtn(
-        kButtonMplayer, "Multiplayer", kEButtonFont, kEButtonFlags,
-        base::Point{kDMplayerX, kDMplayerY}, kDMplayerW, kDMplayerH);
-    TextButtonClass eastbtn(kButtonEast, "East", kEButtonFont, kEButtonFlags,
-                            base::Point{kDEastX, kDEastY}, kDEastW, kDEastH);
-    TextButtonClass westbtn(kButtonWest, "West", kEButtonFont, kEButtonFlags,
-                            base::Point{kDWestX, kDWestY}, kDWestW, kDWestH);
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
-    TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                              kDCancelW, kDCancelH);
+    TextButton varabtn(kButtonVarA, "A", kEButtonFont, kEButtonFlags,
+                       base::Point{kDVaraX, kDVaraY}, kDVaraW, kDVaraH);
+    TextButton varbbtn(kButtonVarB, "B", kEButtonFont, kEButtonFlags,
+                       base::Point{kDVarbX, kDVarbY}, kDVarbW, kDVarbH);
+    TextButton varcbtn(kButtonVarC, "C", kEButtonFont, kEButtonFlags,
+                       base::Point{kDVarcX, kDVarcY}, kDVarcW, kDVarcH);
+    TextButton vardbtn(kButtonVarD, "D", kEButtonFont, kEButtonFlags,
+                       base::Point{kDVardX, kDVardY}, kDVardW, kDVardH);
+    TextButton gdibtn(kButtonGdi, "North (Spain)", kEButtonFont, kEButtonFlags,
+                      base::Point{kDGdiX, kDGdiY}, kDGdiW, kDGdiH);
+    TextButton nodbtn(kButtonNod, "South (Greece)", kEButtonFont, kEButtonFlags,
+                      base::Point{kDNodX, kDNodY}, kDNodW, kDNodH);
+    TextButton neubtn(kButtonNeutral,
+                      HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
+                      kEButtonFont, kEButtonFlags, base::Point{kDNeuX, kDNeuY},
+                      kDNeuW, kDNeuH);
+    TextButton playermbtn(kButtonMplayer, "Multiplayer", kEButtonFont,
+                          kEButtonFlags, base::Point{kDMplayerX, kDMplayerY},
+                          kDMplayerW, kDMplayerH);
+    TextButton eastbtn(kButtonEast, "East", kEButtonFont, kEButtonFlags,
+                       base::Point{kDEastX, kDEastY}, kDEastW, kDEastH);
+    TextButton westbtn(kButtonWest, "West", kEButtonFont, kEButtonFlags,
+                       base::Point{kDWestX, kDWestY}, kDWestW, kDWestH);
+    TextButton okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
+                         base::Point{kDCancelX, kDCancelY}, kDCancelW,
+                         kDCancelH);
 
     /*
     **	Initialize
@@ -1107,12 +1105,12 @@ int MapEditClass::Load_Scenario() {
     */
     game::GadgetList commands;
 
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    TextButton okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
-    TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                              kDCancelW, kDCancelH);
+    TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
+                         base::Point{kDCancelX, kDCancelY}, kDCancelW,
+                         kDCancelH);
 
     PixelView& view = TheScreen().visible_view();
 
@@ -2099,11 +2097,11 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Create the ubiquitous "ok" and "cancel" buttons.
     */
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
-    TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                              kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                              kDCancelW, kDCancelH);
+    TextButton okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
+                         base::Point{kDCancelX, kDCancelY}, kDCancelW,
+                         kDCancelH);
 
     /*
     **	Create the list
@@ -2707,15 +2705,15 @@ int MapEditClass::Load_Scenario() {
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-    TextButtonClass editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
-                            base::Point{kDEditX, kDEditY}, kDEditW, kDEditH);
-    TextButtonClass newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
-                           base::Point{kDNewX, kDNewY}, kDNewW, kDNewH);
-    TextButtonClass deletebtn(kButtonDelete, "Delete", kEButtonFont,
-                              kEButtonFlags, base::Point{kDDeleteX, kDDeleteY},
-                              kDDeleteW, kDDeleteH);
-    TextButtonClass okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                          base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    TextButton editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
+                       base::Point{kDEditX, kDEditY}, kDEditW, kDEditH);
+    TextButton newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
+                      base::Point{kDNewX, kDNewY}, kDNewW, kDNewH);
+    TextButton deletebtn(kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
+                         base::Point{kDDeleteX, kDDeleteY}, kDDeleteW,
+                         kDDeleteH);
+    TextButton okbtn(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
     PixelView& view = TheScreen().visible_view();
 

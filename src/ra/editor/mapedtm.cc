@@ -268,15 +268,14 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
       TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-  TextButtonClass editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
-                          base::Point{kEditX, kEditY}, kEditW);
-  TextButtonClass newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
-                         base::Point{kNewX, kNewY}, kNewW);
-  TextButtonClass deletebtn(kButtonDelete, "Delete", kEButtonFont,
-                            kEButtonFlags, base::Point{kDeleteX, kDeleteY},
-                            kDeleteW);
-  TextButtonClass okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
-                        base::Point{kOkX, kOkY}, kOkW);
+  TextButton editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
+                     base::Point{kEditX, kEditY}, kEditW);
+  TextButton newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
+                    base::Point{kNewX, kNewY}, kNewW);
+  TextButton deletebtn(kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
+                       base::Point{kDeleteX, kDeleteY}, kDeleteW);
+  TextButton okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+                   base::Point{kOkX, kOkY}, kOkW);
 
   /*
   **	Initialize
@@ -556,12 +555,12 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
   **	Buttons.
   */
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::kEditor,
-                        TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY},
-                        kOkW, kOkH);
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::kEditor, TPF_CENTER | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::kEditor,
+                   TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY}, kOkW,
+                   kOkH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::kEditor,
+                       TPF_CENTER | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   /*
   **	Fill in the ObjectTypeClass array with all available object type ptrs,

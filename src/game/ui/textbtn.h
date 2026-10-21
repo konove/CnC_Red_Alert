@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// TextButtonClass, the dialogs' buttons that show a line of text: "OK",
+// TextButton, the dialogs' buttons that show a line of text: "OK",
 // "Cancel", the main menu's choices.
 
 #ifndef CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
@@ -41,27 +41,27 @@ namespace game {
 // of the text: a caller that changes what it shows calls Set_Text().
 //
 // Example:
-//   TextButtonClass ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+//   TextButton ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
 //                      base::Point{x, y});
 //   buttons.Add(ok);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonOk)) Accept();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class TextButtonClass final : public Button {
+class TextButton final : public Button {
  public:
   // A button with ID 0, no place and no text: 0 by 0 pixels, so it is never
   // clicked until it is given them.
-  TextButtonClass()
+  TextButton()
       : Button(0, base::Rect{}),
         TextFont(Skin::kButtonDefaultFont),
         PrintFlags(Skin::kButtonDefaultFlags) {}
   // A button reported as ButtonKey(`id`), showing `text` in `font` with
   // `style`, its top left corner at `position` and `w` by `h` pixels; -1 for
   // either fits it to the text.
-  TextButtonClass(int id, std::string_view text, Skin::Font font,
-                  Skin::PrintFlags style, base::Point position, int w = -1,
-                  int h = -1)
+  TextButton(int id, std::string_view text, Skin::Font font,
+             Skin::PrintFlags style, base::Point position, int w = -1,
+             int h = -1)
       : Button(id, base::Rect{position.x(), position.y(), w, h}),
         String(text),
         TextFont(font),
@@ -70,8 +70,8 @@ class TextButtonClass final : public Button {
   }
   // As above, showing string-table text number `text`; the "no text" number
   // leaves the button blank, and as wide as an empty caption.
-  TextButtonClass(int id, int text, Skin::Font font, Skin::PrintFlags style,
-                  base::Point position, int w = -1, int h = -1)
+  TextButton(int id, int text, Skin::Font font, Skin::PrintFlags style,
+             base::Point position, int w = -1, int h = -1)
       : Button(id, base::Rect{position.x(), position.y(), w, h}),
         TextFont(font),
         PrintFlags(style) {

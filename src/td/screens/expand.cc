@@ -189,13 +189,12 @@ bool Expansion_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  TextButtonClass ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                     base::Point{option_x + (25 * factor),
-                                 option_y + option_height - (15 * factor)});
-  TextButtonClass cancel(201, TXT_CANCEL, FontType::k6PointGradient,
-                         TPF_NOSHADOW,
-                         base::Point{option_x + option_width - (50 * factor),
-                                     option_y + option_height - (15 * factor)});
+  TextButton ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
+                base::Point{option_x + (25 * factor),
+                            option_y + option_height - (15 * factor)});
+  TextButton cancel(201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
+                    base::Point{option_x + option_width - (50 * factor),
+                                option_y + option_height - (15 * factor)});
   EListClass list(
       202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),
@@ -325,13 +324,12 @@ bool Bonus_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  TextButtonClass ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                     base::Point{option_x + (25 * factor),
-                                 option_y + option_height - (15 * factor)});
-  TextButtonClass cancel(201, TXT_CANCEL, FontType::k6PointGradient,
-                         TPF_NOSHADOW,
-                         base::Point{option_x + option_width - (50 * factor),
-                                     option_y + option_height - (15 * factor)});
+  TextButton ok(200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
+                base::Point{option_x + (25 * factor),
+                            option_y + option_height - (15 * factor)});
+  TextButton cancel(201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
+                    base::Point{option_x + option_width - (50 * factor),
+                                option_y + option_height - (15 * factor)});
   EListClass list(
       202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),

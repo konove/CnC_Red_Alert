@@ -112,7 +112,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   int selection = 0;
   bool pressed = false;
   int curbutton = 0;
-  TextButtonClass* buttons[3];
+  TextButton* buttons[3];
   std::vector<uint8_t> back;
   bool display = false;  // display level
   int realval[5];
@@ -190,24 +190,22 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   **	Initialize the button structures. All are initialized, even though one
   *(or none) may *	actually be added to the button list.
   */
-  TextButtonClass button1(
+  TextButton button1(
       BUTTON_1, b1txt != nullptr ? b1txt : "", FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
                   y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButtonClass button2(BUTTON_2, b2txt != nullptr ? b2txt : "",
-                          FontType::k6PointGradient,
-                          TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{x + width - (bwidth + (10 * factor)),
-                                      y + height - (bheight + (5 * factor))},
-                          bwidth);
+  TextButton button2(BUTTON_2, b2txt != nullptr ? b2txt : "",
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{x + width - (bwidth + (10 * factor)),
+                                 y + height - (bheight + (5 * factor))},
+                     bwidth);
 
-  TextButtonClass button3(
-      BUTTON_3, b3txt != nullptr ? b3txt : "", FontType::k6PointGradient,
-      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{0, y + height - (bheight + (5 * factor))});
+  TextButton button3(BUTTON_3, b3txt != nullptr ? b3txt : "",
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

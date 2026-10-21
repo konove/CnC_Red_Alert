@@ -90,7 +90,7 @@ bool ConfirmationClass::Process(const char* string) {
   int width = 0;
   int height = 0;
   int selection = 0;
-  TextButtonClass* buttons[kNumOfButtons];
+  TextButton* buttons[kNumOfButtons];
 
   PixelView& view = TheScreen().visible_view();
 
@@ -113,17 +113,17 @@ bool ConfirmationClass::Process(const char* string) {
   const int bwidth =
       std::max<int>(StringPixelWidth(font, Text_String(TXT_YES)) + 8, 30);
 
-  TextButtonClass yesbtn(
+  TextButton yesbtn(
       kButtonYes, TXT_YES, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (10 * factor), y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButtonClass nobtn(kButtonNo, TXT_NO, FontType::k6PointGradient,
-                        TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{x + width - (bwidth + (10 * factor)),
-                                    y + height - (bheight + (5 * factor))},
-                        bwidth);
+  TextButton nobtn(kButtonNo, TXT_NO, FontType::k6PointGradient,
+                   TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{x + width - (bwidth + (10 * factor)),
+                               y + height - (bheight + (5 * factor))},
+                   bwidth);
 
   game::GadgetList gadgets;
   gadgets.Add(yesbtn);

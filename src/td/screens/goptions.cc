@@ -153,14 +153,13 @@ void GameOptionsClass::Process() {
   game::GadgetList buttons;
   // Own every gadget linked into `buttons`: the dialog's text buttons, then
   // the two catch-all click regions behind them.
-  std::vector<std::unique_ptr<TextButtonClass>> text_buttons;
+  std::vector<std::unique_ptr<TextButton>> text_buttons;
   std::vector<std::unique_ptr<game::Gadget>> gadgets;
   int selection = 0;
   bool pressed = false;
   int curbutton = 6;
   int y = 0;
-  TextButtonClass*
-      buttonsel[sizeof(_constants) / sizeof(base::At(_constants, 0))];
+  TextButton* buttonsel[sizeof(_constants) / sizeof(base::At(_constants, 0))];
 
   PixelView& view = TheScreen().visible_view();
 
@@ -192,9 +191,9 @@ void GameOptionsClass::Process() {
       y = OptionY + ButtonResumeY;
     }
 
-    TextButtonClass* const g =
+    TextButton* const g =
         text_buttons
-            .emplace_back(std::make_unique<TextButtonClass>(
+            .emplace_back(std::make_unique<TextButton>(
                 static_cast<unsigned>(base::At(_constants, index).ID), text,
                 FontType::k6PointGradient, TPF_NOSHADOW, base::Point{0, y}))
             .get();
@@ -221,11 +220,11 @@ void GameOptionsClass::Process() {
 #else
   base::At(buttonsel, kButtonResume - 1)->set_width(90 * resfactor);
 #endif
-  TextButtonClass* const resume = base::At(buttonsel, kButtonResume - 1);
+  TextButton* const resume = base::At(buttonsel, kButtonResume - 1);
   resume->SetPosition(base::Point{OptionX + (5 * resfactor), resume->y()});
 
   if (TheSession().type() == GAME_NORMAL) {
-    TextButtonClass* const restate = base::At(buttonsel, kButtonRestate - 1);
+    TextButton* const restate = base::At(buttonsel, kButtonRestate - 1);
     restate->set_width(90 * resfactor);
     restate->SetPosition(base::Point{
         OptionX + OptionWidth - (restate->width() + (5 * resfactor)),

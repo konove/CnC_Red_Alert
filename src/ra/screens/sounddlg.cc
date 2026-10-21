@@ -185,10 +185,10 @@ void SoundControlsClass::Process() {
   /*
   **	Return to options menu button.
   */
-  TextButtonClass returnto(
-      kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
-      base::Point{option_x + button_x, option_y + button_y}, button_width);
-  //	TextButtonClass returnto(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
+  TextButton returnto(kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
+                      base::Point{option_x + button_x, option_y + button_y},
+                      button_width);
+  //	TextButton returnto(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
 
   /*
   **	Stop playing button.
@@ -205,18 +205,18 @@ void SoundControlsClass::Process() {
   /*
   **	Shuffle control.
   */
-  TextButtonClass shufflebtn(
-      kButtonShuffle, TXT_OFF, kButtonFont, kButtonFlags,
-      base::Point{option_x + shuffle_x, option_y + shuffle_y}, onoff_width);
-  //	TextButtonClass shufflebtn(kButtonShuffle, TXT_OFF, kTpfButton,
+  TextButton shufflebtn(kButtonShuffle, TXT_OFF, kButtonFont, kButtonFlags,
+                        base::Point{option_x + shuffle_x, option_y + shuffle_y},
+                        onoff_width);
+  //	TextButton shufflebtn(kButtonShuffle, TXT_OFF, kTpfButton,
   // option_x+shuffle_x, option_y+shuffle_y, kOnoffWidth);
 
   /*
   **	Repeat control.
   */
-  TextButtonClass repeatbtn(
-      kButtonRepeat, TXT_OFF, kButtonFont, kButtonFlags,
-      base::Point{option_x + repeat_x, option_y + repeat_y}, onoff_width);
+  TextButton repeatbtn(kButtonRepeat, TXT_OFF, kButtonFont, kButtonFlags,
+                       base::Point{option_x + repeat_x, option_y + repeat_y},
+                       onoff_width);
 
   /*
   **	Music volume slider.

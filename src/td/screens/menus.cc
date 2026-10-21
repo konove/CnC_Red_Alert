@@ -636,12 +636,12 @@ int Main_Menu(int timeout) {
   int curbutton = 0;
 #ifdef NEWMENU
 #ifdef BONUS_MISSIONS
-  TextButtonClass* buttons[8];
+  TextButton* buttons[8];
 #else
-  TextButtonClass* buttons[7];
+  TextButton* buttons[7];
 #endif  // BONUS_MISSIONS
 #else
-  TextButtonClass* buttons[5];
+  TextButton* buttons[5];
 #endif
   int64_t starttime = 0;
 
@@ -657,117 +657,114 @@ int Main_Menu(int timeout) {
   if (expansions) {
     ystep -= 4;
   }
-  TextButtonClass expandbtn(kButtonExpand, TXT_NEW_MISSIONS,
-                            FontType::k6PointGradient,
-                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                            base::Point{kStartX, starty}, kStartW, kStartH);
+  TextButton expandbtn(kButtonExpand, TXT_NEW_MISSIONS,
+                       FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kStartX, starty}, kStartW, kStartH);
   if (expansions) {
     starty += ystep;
   }
 
-  TextButtonClass startbtn(kButtonStart, TXT_START_NEW_GAME,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kStartX, starty}, kStartW, kStartH);
+  TextButton startbtn(kButtonStart, TXT_START_NEW_GAME,
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kStartX, starty}, kStartW, kStartH);
   starty += ystep;
 
 #ifdef BONUS_MISSIONS
-  TextButtonClass bonusbtn(kButtonBonus, TXT_BONUS_MISSIONS,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kBonusX, starty}, kBonusW, kBonusH);
+  TextButton bonusbtn(kButtonBonus, TXT_BONUS_MISSIONS,
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kBonusX, starty}, kBonusW, kBonusH);
   starty += ystep;
 #endif  // BONUS_MISSIONS
 
-  TextButtonClass internetbutton(
+  TextButton internetbutton(
       kButtonInternet, TXT_INTERNET, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kInternetX, starty}, kInternetW, kInternetH);
   starty += ystep;
 
-  TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_MISSION,
-                          FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kLoadX, starty}, kLoadW, kLoadH);
+  TextButton loadbtn(kButtonLoad, TXT_LOAD_MISSION, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kLoadX, starty}, kLoadW, kLoadH);
   starty += ystep;
 #else
 
-  TextButtonClass startbtn(kButtonStart, TXT_START_NEW_GAME,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kStartX, kStartY}, kStartW, kStartH);
+  TextButton startbtn(kButtonStart, TXT_START_NEW_GAME,
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kStartX, kStartY}, kStartW, kStartH);
 
-  TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_MISSION,
-                          FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kLoadX, kLoadY}, kLoadW, kLoadH);
+  TextButton loadbtn(kButtonLoad, TXT_LOAD_MISSION, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kLoadX, kLoadY}, kLoadW, kLoadH);
 
 #endif
 
 #ifdef DEMO
-  TextButtonClass multibtn(kButtonMulti, TXT_ORDER_INFO,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
+  TextButton multibtn(kButtonMulti, TXT_ORDER_INFO, FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
 #else
 
 #ifdef NEWMENU
-  TextButtonClass multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kMultiX, starty}, kMultiW, kMultiH);
+  TextButton multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kMultiX, starty}, kMultiW, kMultiH);
   starty += ystep;
 
-  // TextButtonClass internetbutton(BUTTON_INTERNET, TXT_INTERNET,
+  // TextButton internetbutton(BUTTON_INTERNET, TXT_INTERNET,
   //	TPF_CENTER | TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
   //	D_INTERNET_X, starty, D_INTERNET_W, D_INTERNET_H);
   // starty += ystep;
 #else
-  TextButtonClass multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
+  TextButton multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
 #endif
 #endif
 
 #ifdef NEWMENU
 #ifdef DEMO
-  TextButtonClass introbtn(kButtonIntro, TXT_JUST_INTRO,
+  TextButton introbtn(kButtonIntro, TXT_JUST_INTRO,
 #else   // DEMO
-  TextButtonClass introbtn(kButtonIntro, TXT_INTRO,
+  TextButton introbtn(kButtonIntro, TXT_INTRO,
 #endif  // DEMO
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kIntroX, starty}, kIntroW, kIntroH);
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kIntroX, starty}, kIntroW, kIntroH);
   starty += ystep;
 
-  TextButtonClass exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  TextButton exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
-                          // D_EXIT_X, starty);
-                          base::Point{kExitX, starty}, kExitW, kExitH);
+                     // D_EXIT_X, starty);
+                     base::Point{kExitX, starty}, kExitW, kExitH);
 #else
-                          base::Point{kExitX, starty}, kExitW, kExitH);
+                     base::Point{kExitX, starty}, kExitW, kExitH);
 #endif
 
 #else
 
 #ifdef DEMO
-  TextButtonClass introbtn(kButtonIntro, TXT_JUST_INTRO,
+  TextButton introbtn(kButtonIntro, TXT_JUST_INTRO,
 #else   // DEMO
-  TextButtonClass introbtn(kButtonIntro, TXT_INTRO,
+  TextButton introbtn(kButtonIntro, TXT_INTRO,
 #endif  // DEMO
-                           FontType::k6PointGradient,
-                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                           base::Point{kIntroX, kIntroY}, kIntroW, kIntroH);
+                      FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{kIntroX, kIntroY}, kIntroW, kIntroH);
 
-  TextButtonClass exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  TextButton exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
-                          // D_EXIT_X, D_EXIT_Y);
-                          base::Point{kExitX, kExitY}, kExitW, kExitH);
+                     // D_EXIT_X, D_EXIT_Y);
+                     base::Point{kExitX, kExitY}, kExitW, kExitH);
 #else
-                          base::Point{kExitX, kExitY}, kExitW, kExitH);
+                     base::Point{kExitX, kExitY}, kExitW, kExitH);
 #endif
 #endif
 

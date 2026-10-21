@@ -244,14 +244,13 @@ bool LoadOptionsClass::Process() {
     }
   }
 
-  TextButtonClass button(btn_id, btn_txt, FontType::k6PointGradient,
-                         TPF_CENTER | TPF_NOSHADOW,
-                         base::Point{d_button_x, d_button_y}, d_button_w);
+  TextButton button(btn_id, btn_txt, FontType::k6PointGradient,
+                    TPF_CENTER | TPF_NOSHADOW,
+                    base::Point{d_button_x, d_button_y}, d_button_w);
 
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL,
-                            FontType::k6PointGradient,
-                            TPF_CENTER | TPF_NOSHADOW,
-                            base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_NOSHADOW,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
   ListBox listbtn(
       kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},

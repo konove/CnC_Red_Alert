@@ -146,7 +146,7 @@ void GameControlsClass::Process() {
   int selection = 0;
   bool pressed = false;
   int curbutton = 0;
-  TextButtonClass* buttons[kButtonCount - kButtonFirst];
+  TextButton* buttons[kButtonCount - kButtonFirst];
 
   /*
   **	Buttons
@@ -160,19 +160,19 @@ void GameControlsClass::Process() {
                     base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h},
                     game::SliderStyle::kGauge);
 
-  TextButtonClass visual_btn(
+  TextButton visual_btn(
       kButtonVisual, TXT_VISUAL_CONTROLS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_visual_x, d_visual_y}, d_visual_w, d_visual_h);
 
-  TextButtonClass sound_btn(
-      kButtonSound, TXT_SOUND_CONTROLS, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
+  TextButton sound_btn(kButtonSound, TXT_SOUND_CONTROLS,
+                       FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OPTIONS_MENU, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{d_ok_x, d_ok_y});
+  TextButton okbtn(kButtonOk, TXT_OPTIONS_MENU, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{d_ok_x, d_ok_y});
   okbtn.SetPosition(base::Point{
       (TheScreen().visible_view().width() - okbtn.width()) / 2, okbtn.y()});
 

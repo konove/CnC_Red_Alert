@@ -595,7 +595,7 @@ int Main_Menu(int32_t /*unused*/) {
   const bool bExpansionAM = Expansion_AM_Present();
   int retval = 0;    // return value
   int curbutton = 0;
-  TextButtonClass* buttons[7];
+  TextButton* buttons[7];
 
   /*
   **	Buttons
@@ -613,41 +613,39 @@ int Main_Menu(int32_t /*unused*/) {
     ystep = 26;
   }
 
-  TextButtonClass expandbtnCS(kButtonExpand, TXT_WOL_CS_MISSIONS, kButtonFont,
-                              kButtonFlags, base::Point{d_start_x, starty},
-                              d_start_w, d_start_h);
+  TextButton expandbtnCS(kButtonExpand, TXT_WOL_CS_MISSIONS, kButtonFont,
+                         kButtonFlags, base::Point{d_start_x, starty},
+                         d_start_w, d_start_h);
   if (bExpansionCS) {
     starty += ystep;
   }
-  TextButtonClass expandbtnAM(kButtonExpandAm, TXT_WOL_AM_MISSIONS, kButtonFont,
-                              kButtonFlags, base::Point{d_start_x, starty},
-                              d_start_w, d_start_h);
+  TextButton expandbtnAM(kButtonExpandAm, TXT_WOL_AM_MISSIONS, kButtonFont,
+                         kButtonFlags, base::Point{d_start_x, starty},
+                         d_start_w, d_start_h);
   if (bExpansionAM) {
     starty += ystep;
   }
 
-  TextButtonClass startbtn(kButtonStart, TXT_START_NEW_GAME, kButtonFont,
-                           kButtonFlags, base::Point{d_start_x, starty},
-                           d_start_w, d_start_h);
+  TextButton startbtn(kButtonStart, TXT_START_NEW_GAME, kButtonFont,
+                      kButtonFlags, base::Point{d_start_x, starty}, d_start_w,
+                      d_start_h);
   starty += ystep;
 
-  TextButtonClass loadbtn(kButtonLoad, TXT_LOAD_MISSION, kButtonFont,
-                          kButtonFlags, base::Point{d_load_x, starty}, d_load_w,
-                          d_load_h);
+  TextButton loadbtn(kButtonLoad, TXT_LOAD_MISSION, kButtonFont, kButtonFlags,
+                     base::Point{d_load_x, starty}, d_load_w, d_load_h);
   starty += ystep;
 
-  TextButtonClass multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME, kButtonFont,
-                           kButtonFlags, base::Point{d_multi_x, starty},
-                           d_multi_w, d_multi_h);
+  TextButton multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME, kButtonFont,
+                      kButtonFlags, base::Point{d_multi_x, starty}, d_multi_w,
+                      d_multi_h);
   starty += ystep;
 
-  TextButtonClass introbtn(kButtonIntro, TXT_INTRO, kButtonFont, kButtonFlags,
-                           base::Point{d_intro_x, starty}, d_intro_w,
-                           d_intro_h);
+  TextButton introbtn(kButtonIntro, TXT_INTRO, kButtonFont, kButtonFlags,
+                      base::Point{d_intro_x, starty}, d_intro_w, d_intro_h);
   starty += ystep;
 
-  TextButtonClass exitbtn(kButtonExit, TXT_EXIT_GAME, kButtonFont, kButtonFlags,
-                          base::Point{d_exit_x, starty}, d_exit_w, d_exit_h);
+  TextButton exitbtn(kButtonExit, TXT_EXIT_GAME, kButtonFont, kButtonFlags,
+                     base::Point{d_exit_x, starty}, d_exit_w, d_exit_h);
 
   /*
   **	Initialize

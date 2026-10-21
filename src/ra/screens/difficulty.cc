@@ -117,8 +117,8 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   Format_Window_String(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
                        prompt, kPromptWrapWidth, text_width, text_height);
 
-  TextButtonClass ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
-                            base::Point{kButtonX, kButtonY}, kButtonWidth);
+  TextButton ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
+                       base::Point{kButtonX, kButtonY}, kButtonWidth);
 
   // Every level when the rules ask for fine difficulty, otherwise the coarse
   // stops; either way the slider starts in the middle, on normal.

@@ -157,12 +157,11 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButtonClass ConnectBtn(
-      kButtonConnect, TXT_WOL_CONNECT, kButtonFont, kButtonFlags,
-      base::Point{d_connect_x, d_connect_y}, d_connect_w);
-  TextButtonClass CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                            d_cancel_w);
+  TextButton ConnectBtn(kButtonConnect, TXT_WOL_CONNECT, kButtonFont,
+                        kButtonFlags, base::Point{d_connect_x, d_connect_y},
+                        d_connect_w);
+  TextButton CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
   IconListClass NickList(kListboxNicks,
                          base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},
@@ -191,9 +190,9 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       base::Rect{d_save_x, d_save_y, iSaveTextWidth, d_save_h},
       TXT_WOL_SAVELOGIN, FontType::k6PointGradient, TPF_NOSHADOW, true);
 
-  TextButtonClass DeleteBtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                            kButtonFlags, base::Point{d_delete_x, d_delete_y},
-                            d_delete_w);
+  TextButton DeleteBtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
+                       kButtonFlags, base::Point{d_delete_x, d_delete_y},
+                       d_delete_w);
 
   //	Get saved nickname/passwords from the registry.
   if (ReadSavedNicks(pWO, NickList, szNameBuffer, szPassBuffer)) {

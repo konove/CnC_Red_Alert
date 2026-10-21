@@ -125,7 +125,7 @@ void VisualControlsClass::Process() {
   **	Variables.
   */
   int selection = 0;
-  TextButtonClass* buttons[kNumOfButtons];
+  TextButton* buttons[kNumOfButtons];
   Slider* buttonsliders[kNumOfButtons];
 
   PixelView& view = TheScreen().visible_view();
@@ -133,12 +133,12 @@ void VisualControlsClass::Process() {
   /*
   **	Create Buttons.  Button coords are in pixels, but are window-relative.
   */
-  TextButtonClass optionsbtn(kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
-                             base::Point{0, button_y}, 120);
-  //	TextButtonClass optionsbtn(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
+  TextButton optionsbtn(kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
+                        base::Point{0, button_y}, 120);
+  //	TextButton optionsbtn(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
   // 0, button_y);
-  TextButtonClass resetbtn(kButtonReset, TXT_RESET_MENU, kButtonFont,
-                           kButtonFlags, base::Point{0, button_y}, 160);
+  TextButton resetbtn(kButtonReset, TXT_RESET_MENU, kButtonFont, kButtonFlags,
+                      base::Point{0, button_y}, 160);
 
   /*
   **	Centers options button.

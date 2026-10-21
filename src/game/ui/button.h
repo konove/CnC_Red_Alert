@@ -38,7 +38,7 @@ namespace game {
 // is_pressed() and is_on() their own way.
 //
 // Example:
-//   TextButtonClass shuffle(kShuffle, TXT_OFF, font, flags, position);
+//   TextButton shuffle(kShuffle, TXT_OFF, font, flags, position);
 //   shuffle.set_toggles(true);  // Each click flips is_on().
 //   buttons.Add(shuffle);
 //   if (buttons.Input(view).key == engine::window::ButtonKey(kShuffle)) {

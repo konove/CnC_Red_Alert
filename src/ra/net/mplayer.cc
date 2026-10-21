@@ -170,7 +170,7 @@ GameType Select_MPlayer_Game() {
   //------------------------------------------------------------------------
   GameType retval = GAME_NORMAL;  // return value
   int selection = 0;
-  TextButtonClass* buttons[kNumOfButtons] = {};
+  TextButton* buttons[kNumOfButtons] = {};
 
   //------------------------------------------------------------------------
   //	Buttons
@@ -184,31 +184,31 @@ GameType Select_MPlayer_Game() {
   //		return( Select_Serial_Dialog() );
   //	}
 
-  TextButtonClass modemserialbtn(kButtonModemserial, TXT_MODEM_SERIAL,
-                                 kButtonFont, kButtonFlags,
-                                 base::Point{d_modemserial_x, d_modemserial_y},
-                                 d_modemserial_w, d_modemserial_h);
+  TextButton modemserialbtn(kButtonModemserial, TXT_MODEM_SERIAL, kButtonFont,
+                            kButtonFlags,
+                            base::Point{d_modemserial_x, d_modemserial_y},
+                            d_modemserial_w, d_modemserial_h);
 
-  TextButtonClass skirmishbtn(
-      kButtonSkirmish, TXT_SKIRMISH, kButtonFont, kButtonFlags,
-      base::Point{d_skirmish_x, d_skirmish_y}, d_skirmish_w, d_skirmish_h);
+  TextButton skirmishbtn(kButtonSkirmish, TXT_SKIRMISH, kButtonFont,
+                         kButtonFlags, base::Point{d_skirmish_x, d_skirmish_y},
+                         d_skirmish_w, d_skirmish_h);
 
-  TextButtonClass ipxbtn(kButtonIpx, TXT_NETWORK, kButtonFont, kButtonFlags,
-                         base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
+  TextButton ipxbtn(kButtonIpx, TXT_NETWORK, kButtonFont, kButtonFlags,
+                    base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
 
   //	ajw
-  TextButtonClass wolbtn(kButtonWol, TXT_WOL_INTERNETBUTTON, kButtonFont,
-                         kButtonFlags, base::Point{d_wol_x, d_wol_y}, d_wol_w,
-                         d_wol_h);
+  TextButton wolbtn(kButtonWol, TXT_WOL_INTERNETBUTTON, kButtonFont,
+                    kButtonFlags, base::Point{d_wol_x, d_wol_y}, d_wol_w,
+                    d_wol_h);
 
   if (!has_ipx) {
     d_cancel_y = d_ipx_y;
     d_dialog_h -= d_cancel_h;
   }
 
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                            d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
 
   //------------------------------------------------------------------------
   //	Initialize
@@ -523,14 +523,13 @@ int Surrender_Dialog(const char* text) {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // the button list
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-                        base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                   base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
-  TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
-                            kButtonFlags, base::Point{kDCancelX, kDCancelY},
-                            kDCancelW, kDCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
+                       base::Point{kDCancelX, kDCancelY}, kDCancelW, kDCancelH);
 
-  TextButtonClass* buttons[2];
+  TextButton* buttons[2];
   int curbutton = 0;
 
   //------------------------------------------------------------------------
@@ -707,13 +706,13 @@ int Abort_Dialog() {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // the button list
 
-  TextButtonClass yesbtn(kButtonYes, TXT_YES, kButtonFont, kButtonFlags,
-                         base::Point{kDYesX, kDYesY}, kDYesW, kDYesH);
+  TextButton yesbtn(kButtonYes, TXT_YES, kButtonFont, kButtonFlags,
+                    base::Point{kDYesX, kDYesY}, kDYesW, kDYesH);
 
-  TextButtonClass nobtn(kButtonNo, TXT_NO, kButtonFont, kButtonFlags,
-                        base::Point{kDNoX, kDNoY}, kDNoW, kDNoH);
+  TextButton nobtn(kButtonNo, TXT_NO, kButtonFont, kButtonFlags,
+                   base::Point{kDNoX, kDNoY}, kDNoW, kDNoH);
 
-  TextButtonClass* buttons[2];
+  TextButton* buttons[2];
   int curbutton = 0;
 
   //------------------------------------------------------------------------

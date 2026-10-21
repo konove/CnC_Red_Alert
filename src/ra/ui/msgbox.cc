@@ -99,7 +99,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   char buffer[BUFFSIZE];
   int retval = -1;
   int selection = 0;
-  TextButtonClass* buttons[3] = {};
+  TextButton* buttons[3] = {};
   std::vector<uint8_t> back;
   bool display = true;  // display level
   int realval[5] = {};
@@ -179,7 +179,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   *(or none) may *	actually be added to the button list.
   */
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
-  TextButtonClass button1(
+  TextButton button1(
       BUTTON_1, b1txt != nullptr ? b1txt : "", kButtonFont, kButtonFlags,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
                   y + height - (bheight + 30)},
@@ -188,7 +188,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   /*
   **	Center button.
   */
-  TextButtonClass button2(
+  TextButton button2(
       BUTTON_2, b2txt != nullptr ? b2txt : "", kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
       bwidth);
@@ -196,9 +196,8 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   /*
   **	Right button.
   */
-  TextButtonClass button3(BUTTON_3, b3txt != nullptr ? b3txt : "", kButtonFont,
-                          kButtonFlags,
-                          base::Point{0, y + height - (bheight + 30)});
+  TextButton button3(BUTTON_3, b3txt != nullptr ? b3txt : "", kButtonFont,
+                     kButtonFlags, base::Point{0, y + height - (bheight + 30)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 
@@ -372,18 +371,17 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         /*
         **	Turn all the buttons off.
         */
-        auto* toggle =
-            dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_1));
+        auto* toggle = dynamic_cast<TextButton*>(buttonlist.Extract(BUTTON_1));
         if (toggle != nullptr) {
           toggle->TurnOff();
           toggle->ShowRaised();
         }
-        toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_2));
+        toggle = dynamic_cast<TextButton*>(buttonlist.Extract(BUTTON_2));
         if (toggle != nullptr) {
           toggle->TurnOff();
           toggle->ShowRaised();
         }
-        toggle = dynamic_cast<TextButtonClass*>(buttonlist.Extract(BUTTON_3));
+        toggle = dynamic_cast<TextButton*>(buttonlist.Extract(BUTTON_3));
         if (toggle != nullptr) {
           toggle->TurnOff();
           toggle->ShowRaised();
@@ -395,7 +393,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         if (selection == BUTTON_1 || selection == BUTTON_2 ||
             selection == BUTTON_3) {
           auto* button =
-              dynamic_cast<TextButtonClass*>(buttonlist.Extract(selection));
+              dynamic_cast<TextButton*>(buttonlist.Extract(selection));
           if (button != nullptr) {
             button->TurnOn();
             button->ShowPressed();

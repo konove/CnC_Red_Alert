@@ -981,13 +981,13 @@ static int Net_Join_Dialog() {
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
 
-  TextButtonClass gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
+  TextButton gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
 
-  TextButtonClass nodbtn(kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
+  TextButton nodbtn(kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
   ListBox gamelist(
       kButtonGamelist,
@@ -1002,34 +1002,33 @@ static int Net_Join_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  TextButtonClass joinbtn(kButtonJoin, TXT_JOIN, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  TextButton joinbtn(kButtonJoin, TXT_JOIN, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #ifdef FRENCH
-                          base::Point{d_join_x, d_join_y});
+                     base::Point{d_join_x, d_join_y});
 #else
-                          base::Point{d_join_x, d_join_y}, d_join_w, d_join_h);
+                     base::Point{d_join_x, d_join_y}, d_join_w, d_join_h);
 #endif
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // #if (GERMAN | FRENCH)
-      //		d_cancel_x, d_cancel_y);
-      // #else
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // #if (GERMAN | FRENCH)
+                       //		d_cancel_x, d_cancel_y);
+                       // #else
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
   // #endif
 
-  TextButtonClass newbtn(kButtonNew, TXT_NEW, FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{d_new_x, d_new_y}, d_new_w, d_new_h);
+  TextButton newbtn(kButtonNew, TXT_NEW, FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{d_new_x, d_new_y}, d_new_w, d_new_h);
 
-  TextButtonClass sendbtn(kButtonSend, TXT_SEND_MESSAGE,
-                          FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          // #if (GERMAN | FRENCH)
-                          //		d_send_x, d_send_y);
-                          // #else
-                          base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
+  TextButton sendbtn(kButtonSend, TXT_SEND_MESSAGE, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     // #if (GERMAN | FRENCH)
+                     //		d_send_x, d_send_y);
+                     // #else
+                     base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
   // #endif
 
   playerlist.set_tabs(tabs);
@@ -3069,13 +3068,13 @@ static int Net_New_Dialog() {
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_credits_x, d_credits_y},
       d_credits_w, d_credits_h, EditField::kAlphanumeric);
 
-  TextButtonClass rejectbtn(
-      kButtonReject, TXT_REJECT, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // #if (GERMAN | FRENCH)
-      //		d_reject_x, d_reject_y);
-      // #else
-      base::Point{d_reject_x, d_reject_y}, d_reject_w, d_reject_h);
+  TextButton rejectbtn(kButtonReject, TXT_REJECT, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // #if (GERMAN | FRENCH)
+                       //		d_reject_x, d_reject_y);
+                       // #else
+                       base::Point{d_reject_x, d_reject_y}, d_reject_w,
+                       d_reject_h);
   // #endif
 
   Gauge countgauge(kButtonCount,
@@ -3084,46 +3083,44 @@ static int Net_New_Dialog() {
   Gauge levelgauge(kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
-  TextButtonClass basesbtn(
-      kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{d_bases_x, d_bases_y}, d_bases_w, d_bases_h);
+  TextButton basesbtn(kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,
+                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                      base::Point{d_bases_x, d_bases_y}, d_bases_w, d_bases_h);
 
-  TextButtonClass tiberiumbtn(
+  TextButton tiberiumbtn(
       kButtonTiberium, TXT_TIBERIUM_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_tiberium_x, d_tiberium_y}, d_tiberium_w, d_tiberium_h);
 
-  TextButtonClass goodiesbtn(
+  TextButton goodiesbtn(
       kButtonGoodies, TXT_CRATES_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_goodies_x, d_goodies_y}, d_goodies_w, d_goodies_h);
 
-  TextButtonClass ghostsbtn(
+  TextButton ghostsbtn(
       kButtonGhosts, TXT_AI_PLAYERS_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_ghosts_x, d_ghosts_y}, d_ghosts_w, d_ghosts_h);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // #if (GERMAN | FRENCH)
-      //		d_cancel_x, d_cancel_y);
-      // #else
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // #if (GERMAN | FRENCH)
+                       //		d_cancel_x, d_cancel_y);
+                       // #else
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
   // #endif
 
-  TextButtonClass sendbtn(kButtonSend, TXT_SEND_MESSAGE,
-                          FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          // #if (GERMAN | FRENCH)
-                          //		d_send_x, d_send_y);
-                          // #else
-                          base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
+  TextButton sendbtn(kButtonSend, TXT_SEND_MESSAGE, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     // #if (GERMAN | FRENCH)
+                     //		d_send_x, d_send_y);
+                     // #else
+                     base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
   // #endif
 
   /*
@@ -4591,13 +4588,13 @@ static int Net_Fake_New_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // #if (GERMAN | FRENCH)
-      //		d_cancel_x, d_cancel_y);
-      // #else
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // #if (GERMAN | FRENCH)
+                       //		d_cancel_x, d_cancel_y);
+                       // #else
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
   // #endif
 
   CCDebugString("C&C95 - In new game dialog - initialising lists.\n");
@@ -5207,13 +5204,13 @@ static int Net_Fake_Join_Dialog() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // #if (GERMAN | FRENCH)
-      //		d_cancel_x, d_cancel_y);
-      // #else
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // #if (GERMAN | FRENCH)
+                       //		d_cancel_x, d_cancel_y);
+                       // #else
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
   // #endif
 
   /*

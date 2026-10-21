@@ -199,38 +199,38 @@ void MapEditClass::One_Time() {
   /*........................................................................
   House buttons
   ........................................................................*/
-  GDIButton = std::make_unique<TextButtonClass>(
+  GDIButton = std::make_unique<TextButton>(
       kPopupGdi, "GDI", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupGdiX, kPopupGdiY}, kPopupGdiW, kPopupGdiH);
 
-  NODButton = std::make_unique<TextButtonClass>(
+  NODButton = std::make_unique<TextButton>(
       kPopupNod, "NOD", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupNodX, kPopupNodY}, kPopupNodW, kPopupNodH);
 
-  NeutralButton = std::make_unique<TextButtonClass>(
+  NeutralButton = std::make_unique<TextButton>(
       kPopupNeutral, "Neutral", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupNeutralX, kPopupNeutralY}, kPopupNeutralW,
       kPopupNeutralH);
 
-  Multi1Button = std::make_unique<TextButtonClass>(
+  Multi1Button = std::make_unique<TextButton>(
       kPopupMulti1, "M1", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti1X, kPopupMulti1Y}, kPopupMulti1W, kPopupMulti1H);
 
-  Multi2Button = std::make_unique<TextButtonClass>(
+  Multi2Button = std::make_unique<TextButton>(
       kPopupMulti2, "M2", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti2X, kPopupMulti2Y}, kPopupMulti2W, kPopupMulti2H);
 
-  Multi3Button = std::make_unique<TextButtonClass>(
+  Multi3Button = std::make_unique<TextButton>(
       kPopupMulti3, "M3", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti3X, kPopupMulti3Y}, kPopupMulti3W, kPopupMulti3H);
 
-  Multi4Button = std::make_unique<TextButtonClass>(
+  Multi4Button = std::make_unique<TextButton>(
       kPopupMulti4, "M4", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti4X, kPopupMulti4Y}, kPopupMulti4W, kPopupMulti4H);

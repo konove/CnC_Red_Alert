@@ -1,4 +1,4 @@
-// File: TextButtonClass, game::TextButtonClass drawn Tiberian Dawn's way.
+// File: TextButton, game::TextButton drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_TEXTBTN_H_
 #define CNC_RED_ALERT_TD_UI_TEXTBTN_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using TextButtonClass = game::TextButtonClass<UiSkin>;
+using TextButton = game::TextButton<UiSkin>;
 
 }  // namespace td
 

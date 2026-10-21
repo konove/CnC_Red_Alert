@@ -101,8 +101,8 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButtonClass OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-                        base::Point{d_ok_x, d_ok_y}, d_ok_w);
+  TextButton OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                   base::Point{d_ok_x, d_ok_y}, d_ok_w);
 
   BigCheckBoxClass FindCheck(kCheckFind,
                              base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},

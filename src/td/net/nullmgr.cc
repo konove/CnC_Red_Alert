@@ -610,7 +610,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   const int x = (view.width() - width) / 2;
   const int y = (view.height() - height) / 2;
 
-  TextButtonClass cancelbtn(
+  TextButton cancelbtn(
       kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
@@ -844,7 +844,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   int x = (view.width() - width) / 2;
   int y = (view.height() - height) / 2;
 
-  TextButtonClass cancelbtn(
+  TextButton cancelbtn(
       kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{

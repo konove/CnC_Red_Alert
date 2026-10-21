@@ -499,7 +499,7 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   const int x = (view.width() - width) / 2;
   const int y = (view.height() - height) / 2;
 
-  TextButtonClass cancelbtn(
+  TextButton cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
@@ -687,7 +687,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   int x = (view.width() - width) / 2;
   int y = (view.height() - height) / 2;
 
-  TextButtonClass cancelbtn(
+  TextButton cancelbtn(
       kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /

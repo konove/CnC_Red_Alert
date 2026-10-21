@@ -34,7 +34,7 @@
 //       EditField       a line of editable text
 //       Button          button logic: triggers on a release over the button,
 //                       and tracks pressed and raised; draws nothing itself
-//         TextButtonClass   a button showing text ("OK", "Cancel")
+//         TextButton        a button showing text ("OK", "Cancel")
 //         ShapeButton       a button showing a shape (a scroll arrow)
 //         CheckBox          a box that is checked or not
 //

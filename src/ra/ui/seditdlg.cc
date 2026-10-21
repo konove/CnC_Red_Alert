@@ -172,14 +172,14 @@ const char* SimpleEditDlgClass::Show() {
   */
   game::GadgetList commands;  // the button list
 
-  TextButtonClass OkBtn(kButtonOk, szOkButton != nullptr ? szOkButton : "",
-                        kButtonFont, kButtonFlags, base::Point{d_ok_x, d_ok_y},
-                        d_ok_w);
-  TextButtonClass CancelBtn(kButtonCancel,
-                            szCancelButton != nullptr ? szCancelButton : "",
-                            kButtonFont, kButtonFlags,
-                            base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
-  TextButtonClass MiddleBtn(
+  TextButton OkBtn(kButtonOk, szOkButton != nullptr ? szOkButton : "",
+                   kButtonFont, kButtonFlags, base::Point{d_ok_x, d_ok_y},
+                   d_ok_w);
+  TextButton CancelBtn(kButtonCancel,
+                       szCancelButton != nullptr ? szCancelButton : "",
+                       kButtonFont, kButtonFlags,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton MiddleBtn(
       kButtonMiddle, szMiddleButton != nullptr ? szMiddleButton : "",
       kButtonFont, kButtonFlags, base::Point{d_mid_x, d_mid_y}, d_mid_w);
 

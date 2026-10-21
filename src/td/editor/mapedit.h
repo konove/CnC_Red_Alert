@@ -357,13 +357,13 @@ class MapEditClass : public MouseClass {
   Variables for supporting the object-editing controls at screen bottom
   .....................................................................*/
   // Built by One_Time(); null before it runs.
-  std::unique_ptr<TextButtonClass> GDIButton;
-  std::unique_ptr<TextButtonClass> NODButton;
-  std::unique_ptr<TextButtonClass> NeutralButton;
-  std::unique_ptr<TextButtonClass> Multi1Button;
-  std::unique_ptr<TextButtonClass> Multi2Button;
-  std::unique_ptr<TextButtonClass> Multi3Button;
-  std::unique_ptr<TextButtonClass> Multi4Button;
+  std::unique_ptr<TextButton> GDIButton;
+  std::unique_ptr<TextButton> NODButton;
+  std::unique_ptr<TextButton> NeutralButton;
+  std::unique_ptr<TextButton> Multi1Button;
+  std::unique_ptr<TextButton> Multi2Button;
+  std::unique_ptr<TextButton> Multi3Button;
+  std::unique_ptr<TextButton> Multi4Button;
   std::unique_ptr<ListBox> MissionList;
   std::unique_ptr<TriColorGauge> HealthGauge;
   std::unique_ptr<Dial8Class> FacingDial;

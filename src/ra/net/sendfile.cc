@@ -298,16 +298,16 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
   /*
   ** Buttons
   */
-  // TextButtonClass *buttons;
+  // TextButton *buttons;
   // // button list
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // The German and French captions outgrow the button, so those builds
-      // let it size itself to the text.
-      base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
-      config::kIsEnglish ? d_cancel_h : -1);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // The German and French captions outgrow the button, so
+                       // those builds let it size itself to the text.
+                       base::Point{d_cancel_x, d_cancel_y},
+                       config::kIsEnglish ? d_cancel_w : -1,
+                       config::kIsEnglish ? d_cancel_h : -1);
 
   Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
                                                    d_progress_w, d_progress_h});
@@ -565,16 +565,16 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   /*
   ** Buttons
   */
-  // TextButtonClass *buttons;
+  // TextButton *buttons;
   // // button list
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      // The German and French captions outgrow the button, so those builds
-      // let it size itself to the text.
-      base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
-      config::kIsEnglish ? d_cancel_h : -1);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       // The German and French captions outgrow the button, so
+                       // those builds let it size itself to the text.
+                       base::Point{d_cancel_x, d_cancel_y},
+                       config::kIsEnglish ? d_cancel_w : -1,
+                       config::kIsEnglish ? d_cancel_h : -1);
 
   Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
                                                    d_progress_w, d_progress_h});

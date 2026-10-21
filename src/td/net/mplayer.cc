@@ -189,7 +189,7 @@ GameType Select_MPlayer_Game() {
   ........................................................................*/
   GameType retval = GAME_NORMAL;  // return value
   int selection = 0;
-  TextButtonClass* buttons[kNumOfButtons];
+  TextButton* buttons[kNumOfButtons];
 
   /*........................................................................
   Buttons
@@ -203,19 +203,19 @@ GameType Select_MPlayer_Game() {
     ipx_avail = true;
   }
 
-  TextButtonClass modemserialbtn(kButtonModemserial, TXT_MODEM_SERIAL,
-                                 FontType::k6PointGradient,
-                                 TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                                 base::Point{d_modemserial_x, d_modemserial_y},
-                                 d_modemserial_w, d_modemserial_h);
-  TextButtonClass ipxbtn(kButtonIpx, TXT_NETWORK, FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
+  TextButton modemserialbtn(kButtonModemserial, TXT_MODEM_SERIAL,
+                            FontType::k6PointGradient,
+                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                            base::Point{d_modemserial_x, d_modemserial_y},
+                            d_modemserial_w, d_modemserial_h);
+  TextButton ipxbtn(kButtonIpx, TXT_NETWORK, FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
 
   /*
   ------------------------------- Initialize -------------------------------
@@ -1102,14 +1102,14 @@ int Surrender_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
+                       d_cancel_h);
 
   /*
   ------------------------------- Initialize -------------------------------

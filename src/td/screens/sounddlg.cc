@@ -191,7 +191,7 @@ void SoundControlsClass::Process() {
   /*
   **	Return to options menu button.
   */
-  TextButtonClass returnto(
+  TextButton returnto(
       kButtonOptions, TXT_OPTIONS_MENU, FontType::k6PointGradient, TPF_NOSHADOW,
 #ifdef FRENCH
       base::Point{Option_X + Button_X - 8 * 2, Option_Y + Button_Y},
@@ -227,14 +227,14 @@ void SoundControlsClass::Process() {
   /*
   **	Shuffle control.
   */
-  TextButtonClass shufflebtn(
+  TextButton shufflebtn(
       kButtonShuffle, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
       base::Point{Option_X + Shuffle_X, Option_Y + Shuffle_Y}, OnOff_Width);
 
   /*
   **	Repeat control.
   */
-  TextButtonClass repeatbtn(
+  TextButton repeatbtn(
       kButtonRepeat, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
       base::Point{Option_X + Repeat_X, Option_Y + Repeat_Y}, OnOff_Width);
 

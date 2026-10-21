@@ -555,56 +555,54 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
                     base::Point{kScenX, kScenY}, kScenW, kScenH,
                     EditField::kNumeric);
 
-  TextButtonClass varabtn(kButtonVarA, "A", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kVaraX, kVaraY}, kVaraW, kVaraH);
+  TextButton varabtn(kButtonVarA, "A", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kVaraX, kVaraY}, kVaraW, kVaraH);
 
-  TextButtonClass varbbtn(kButtonVarB, "B", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kVarbX, kVarbY}, kVarbW, kVarbH);
+  TextButton varbbtn(kButtonVarB, "B", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kVarbX, kVarbY}, kVarbW, kVarbH);
 
-  TextButtonClass varcbtn(kButtonVarC, "C", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kVarcX, kVarcY}, kVarcW, kVarcH);
+  TextButton varcbtn(kButtonVarC, "C", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kVarcX, kVarcY}, kVarcW, kVarcH);
 
-  TextButtonClass vardbtn(kButtonVarD, "D", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kVardX, kVardY}, kVardW, kVardH);
+  TextButton vardbtn(kButtonVarD, "D", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kVardX, kVardY}, kVardW, kVardH);
 
-  TextButtonClass varlbtn(kButtonVarL, "L", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kVarloseX, kVarloseY}, kVarloseW,
-                          kVarloseH);
+  TextButton varlbtn(kButtonVarL, "L", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kVarloseX, kVarloseY}, kVarloseW, kVarloseH);
 
-  TextButtonClass gdibtn(kButtonGdi, "GDI", FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
+  TextButton gdibtn(kButtonGdi, "GDI", FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
 
-  TextButtonClass nodbtn(kButtonNod, "NOD", FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{kNodX, kNodY}, kNodW, kNodH);
+  TextButton nodbtn(kButtonNod, "NOD", FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{kNodX, kNodY}, kNodW, kNodH);
 
-  TextButtonClass playermbtn(
+  TextButton playermbtn(
       kButtonMplayer, "Multi Player", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMplayerX, kMplayerY}, kMplayerW, kMplayerH);
 
-  TextButtonClass eastbtn(kButtonEast, "East", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kEastX, kEastY}, kEastW, kEastH);
+  TextButton eastbtn(kButtonEast, "East", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kEastX, kEastY}, kEastW, kEastH);
 
-  TextButtonClass westbtn(kButtonWest, "West", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kWestX, kWestY}, kWestW, kWestH);
+  TextButton westbtn(kButtonWest, "West", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kWestX, kWestY}, kWestW, kWestH);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   /*
   ------------------------------- Initialize -------------------------------
@@ -973,14 +971,13 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
   ........................................................................*/
   game::GadgetList commands;
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -1637,46 +1634,45 @@ int MapEditClass::Scenario_Dialog() {
                      base::Point{kNeutcredX, kNeutcredY}, kNeutcredW,
                      kNeutcredH, EditField::kNumeric);
 
-  TextButtonClass gdinbtn(kButtonGdiN, TXT_UP, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kGdinX, kGdinY}, kGdinW, kGdinH);
+  TextButton gdinbtn(kButtonGdiN, TXT_UP, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kGdinX, kGdinY}, kGdinW, kGdinH);
 
-  TextButtonClass gdiebtn(kButtonGdiE, TXT_RIGHT, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kGdieX, kGdieY}, kGdieW, kGdieH);
+  TextButton gdiebtn(kButtonGdiE, TXT_RIGHT, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kGdieX, kGdieY}, kGdieW, kGdieH);
 
-  TextButtonClass gdisbtn(kButtonGdiS, TXT_DOWN, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kGdisX, kGdisY}, kGdisW, kGdisH);
+  TextButton gdisbtn(kButtonGdiS, TXT_DOWN, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kGdisX, kGdisY}, kGdisW, kGdisH);
 
-  TextButtonClass gdiwbtn(kButtonGdiW, TXT_LEFT, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kGdiwX, kGdiwY}, kGdiwW, kGdiwH);
+  TextButton gdiwbtn(kButtonGdiW, TXT_LEFT, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kGdiwX, kGdiwY}, kGdiwW, kGdiwH);
 
-  TextButtonClass nodnbtn(kButtonNodN, TXT_UP, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kNodnX, kNodnY}, kNodnW, kNodnH);
+  TextButton nodnbtn(kButtonNodN, TXT_UP, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kNodnX, kNodnY}, kNodnW, kNodnH);
 
-  TextButtonClass nodebtn(kButtonNodE, TXT_RIGHT, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kNodeX, kNodeY}, kNodeW, kNodeH);
+  TextButton nodebtn(kButtonNodE, TXT_RIGHT, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kNodeX, kNodeY}, kNodeW, kNodeH);
 
-  TextButtonClass nodsbtn(kButtonNodS, TXT_DOWN, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kNodsX, kNodsY}, kNodsW, kNodsH);
+  TextButton nodsbtn(kButtonNodS, TXT_DOWN, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kNodsX, kNodsY}, kNodsW, kNodsH);
 
-  TextButtonClass nodwbtn(kButtonNodW, TXT_LEFT, FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kNodwX, kNodwY}, kNodwW, kNodwH);
+  TextButton nodwbtn(kButtonNodW, TXT_LEFT, FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kNodwX, kNodwY}, kNodwW, kNodwH);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -2241,22 +2237,21 @@ int MapEditClass::Select_Trigger() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  TextButtonClass editbtn(kButtonEdit, "Edit", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kEditX, kEditY}, kEditW, kEditH);
+  TextButton editbtn(kButtonEdit, "Edit", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kEditX, kEditY}, kEditW, kEditH);
 
-  TextButtonClass newbtn(kButtonNew, "New", FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{kNewX, kNewY}, kNewW, kNewH);
+  TextButton newbtn(kButtonNew, "New", FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{kNewX, kNewY}, kNewW, kNewH);
 
-  TextButtonClass deletebtn(kButtonDelete, "Delete", FontType::k6PointGradient,
-                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                            base::Point{kDeleteX, kDeleteY}, kDeleteW,
-                            kDeleteH);
+  TextButton deletebtn(kButtonDelete, "Delete", FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kDeleteX, kDeleteY}, kDeleteW, kDeleteH);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -2654,66 +2649,64 @@ int MapEditClass::Edit_Trigger() {
                      base::Point{kDataX, kDataY}, kDataW, kDataH,
                      EditField::kAlphanumeric);
 
-  TextButtonClass teambtn(kButtonTeam, "Team", FontType::k6PointGradient,
-                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                          base::Point{kTeamX, kTeamY}, kTeamW, kTeamH);
+  TextButton teambtn(kButtonTeam, "Team", FontType::k6PointGradient,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                     base::Point{kTeamX, kTeamY}, kTeamW, kTeamH);
 
-  TextButtonClass gdibtn(kButtonGdi, "GDI", FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
+  TextButton gdibtn(kButtonGdi, "GDI", FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
 
-  TextButtonClass nodbtn(kButtonNod, "NOD", FontType::k6PointGradient,
-                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                         base::Point{kNodX, kNodY}, kNodW, kNodH);
+  TextButton nodbtn(kButtonNod, "NOD", FontType::k6PointGradient,
+                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    base::Point{kNodX, kNodY}, kNodW, kNodH);
 
-  TextButtonClass neutralbtn(kButtonNeutral, "Neutral",
-                             FontType::k6PointGradient,
+  TextButton neutralbtn(kButtonNeutral, "Neutral", FontType::k6PointGradient,
+                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                        base::Point{kNeuX, kNeuY}, kNeuW, kNeuH);
+
+  const TextButton multi1btn(kButtonMulti1, "M1", FontType::k6PointGradient,
                              TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                             base::Point{kNeuX, kNeuY}, kNeuW, kNeuH);
+                             base::Point{kMulti1X, kMulti1Y}, kMulti1W,
+                             kMulti1H);
 
-  const TextButtonClass multi1btn(
-      kButtonMulti1, "M1", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kMulti1X, kMulti1Y}, kMulti1W, kMulti1H);
+  const TextButton multi2btn(kButtonMulti2, "M2", FontType::k6PointGradient,
+                             TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                             base::Point{kMulti2X, kMulti2Y}, kMulti2W,
+                             kMulti2H);
 
-  const TextButtonClass multi2btn(
-      kButtonMulti2, "M2", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kMulti2X, kMulti2Y}, kMulti2W, kMulti2H);
+  const TextButton multi3btn(kButtonMulti3, "M3", FontType::k6PointGradient,
+                             TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                             base::Point{kMulti3X, kMulti3Y}, kMulti3W,
+                             kMulti3H);
 
-  const TextButtonClass multi3btn(
-      kButtonMulti3, "M3", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kMulti3X, kMulti3Y}, kMulti3W, kMulti3H);
+  const TextButton multi4btn(kButtonMulti4, "M4", FontType::k6PointGradient,
+                             TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                             base::Point{kMulti4X, kMulti4Y}, kMulti4W,
+                             kMulti4H);
 
-  const TextButtonClass multi4btn(
-      kButtonMulti4, "M4", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kMulti4X, kMulti4Y}, kMulti4W, kMulti4H);
+  TextButton volatilebtn(kButtonVolatile, "Volatile", FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{kVolatileX, kVolatileY}, kVolatileW,
+                         kVolatileH);
 
-  TextButtonClass volatilebtn(
-      kButtonVolatile, "Volatile", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kVolatileX, kVolatileY}, kVolatileW, kVolatileH);
+  TextButton persistbtn(kButtonPersist, "Persistant", FontType::k6PointGradient,
+                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                        base::Point{kPersistX, kPersistY}, kPersistW,
+                        kPersistH);
 
-  TextButtonClass persistbtn(
-      kButtonPersist, "Persistant", FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kPersistX, kPersistY}, kPersistW, kPersistH);
-
-  TextButtonClass semipersistbtn(
+  TextButton semipersistbtn(
       kButtonSemipersist, "SemiPersistant", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kSemipersistX, kSemipersistY}, kSemipersistW, kSemipersistH);
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -3122,14 +3115,13 @@ int MapEditClass::Import_Triggers() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -3404,14 +3396,13 @@ int MapEditClass::Import_Teams() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  TextButtonClass okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
-                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                        base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButtonClass cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 

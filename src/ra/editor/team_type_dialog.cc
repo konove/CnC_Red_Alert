@@ -204,9 +204,9 @@ bool TeamType::Edit() {
   commands.AddAfter(origin_edit, name_edit);
 
   // Button that opens the members dialog.
-  TextButtonClass members_button(
-      kButtonMembers, "Members", kEButtonFont, kEButtonFlags,
-      base::Point{name_edit.x(), name_edit.y() + 12}, 50);
+  TextButton members_button(kButtonMembers, "Members", kEButtonFont,
+                            kEButtonFlags,
+                            base::Point{name_edit.x(), name_edit.y() + 12}, 50);
   commands.AddAfter(members_button, name_edit);
 
   // Trigger to assign to each member of this team (when object joins team).
@@ -353,31 +353,31 @@ bool TeamType::Edit() {
   commands.Add(script_list);
 
   // Mission editing command buttons.
-  TextButtonClass append_button(
+  TextButton append_button(
       kButtonAdd, "Append", kEButtonFont, kEButtonFlags,
       base::Point{kNameX, mission_drop.y() + mission_drop.height() + 1}, 50);
   commands.AddAfter(append_button, name_edit);
 
-  TextButtonClass insert_button(
+  TextButton insert_button(
       kButtonInsert, "Insert", kEButtonFont, kEButtonFlags,
       base::Point{append_button.x(), append_button.y() + 10}, 50);
   commands.AddAfter(insert_button, name_edit);
 
-  TextButtonClass delete_button(
+  TextButton delete_button(
       kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
       base::Point{insert_button.x(), insert_button.y() + 10}, 50);
   commands.AddAfter(delete_button, name_edit);
 
-  TextButtonClass replace_button(
+  TextButton replace_button(
       kButtonReplace, "Replace", kEButtonFont, kEButtonFlags,
       base::Point{delete_button.x(), delete_button.y() + 10}, 50);
   commands.AddAfter(replace_button, name_edit);
 
-  TextButtonClass ok_button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                            base::Point{kOkX, kOkY}, kOkW, kOkH);
-  TextButtonClass cancel_button(kButtonCancel, TXT_CANCEL, kEButtonFont,
-                                kEButtonFlags, base::Point{kCancelX, kCancelY},
-                                kCancelW, kCancelH);
+  TextButton ok_button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+                       base::Point{kOkX, kOkY}, kOkW, kOkH);
+  TextButton cancel_button(kButtonCancel, TXT_CANCEL, kEButtonFont,
+                           kEButtonFlags, base::Point{kCancelX, kCancelY},
+                           kCancelW, kCancelH);
 
   // Returns the work mission: the mission selected in mission_drop with the
   // argument its control holds.

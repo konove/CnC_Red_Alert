@@ -254,16 +254,15 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_userlist_x, d_userlist_y, d_userlist_w, d_userlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 2);
-  TextButtonClass ActionBtn(kButtonAction, TXT_WOL_ACTION, kButtonFont,
-                            kButtonFlags, base::Point{d_action_x, d_action_y},
-                            d_action_w);
-  TextButtonClass CreateBtn(kButtonCreate, TXT_WOL_NEWSOMETHING, kButtonFont,
-                            kButtonFlags, base::Point{d_create_x, d_create_y},
-                            d_create_w);
-  TextButtonClass JoinBtn(kButtonJoin, TXT_WOL_JOIN, kButtonFont, kButtonFlags,
-                          base::Point{d_join_x, d_join_y}, d_join_w);
-  TextButtonClass BackBtn(kButtonBack, TXT_WOL_BACK, kButtonFont, kButtonFlags,
-                          base::Point{d_back_x, d_back_y}, d_back_w);
+  TextButton ActionBtn(kButtonAction, TXT_WOL_ACTION, kButtonFont, kButtonFlags,
+                       base::Point{d_action_x, d_action_y}, d_action_w);
+  TextButton CreateBtn(kButtonCreate, TXT_WOL_NEWSOMETHING, kButtonFont,
+                       kButtonFlags, base::Point{d_create_x, d_create_y},
+                       d_create_w);
+  TextButton JoinBtn(kButtonJoin, TXT_WOL_JOIN, kButtonFont, kButtonFlags,
+                     base::Point{d_join_x, d_join_y}, d_join_w);
+  TextButton BackBtn(kButtonBack, TXT_WOL_BACK, kButtonFont, kButtonFlags,
+                     base::Point{d_back_x, d_back_y}, d_back_w);
   char* szRecordToStartWith = nullptr;
   if (pWO->bShowRankRA) {
     szRecordToStartWith = pWO->szMyRecord;

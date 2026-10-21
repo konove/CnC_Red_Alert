@@ -1,4 +1,4 @@
-// File: TextButtonClass, game::TextButtonClass drawn Red Alert's way.
+// File: TextButton, game::TextButton drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_TEXTBTN_H_
 #define CNC_RED_ALERT_RA_UI_TEXTBTN_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using TextButtonClass = game::TextButtonClass<UiSkin>;
+using TextButton = game::TextButton<UiSkin>;
 
 }  // namespace ra
 

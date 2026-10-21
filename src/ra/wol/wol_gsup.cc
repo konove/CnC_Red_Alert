@@ -391,7 +391,7 @@ void WOL_GameSetupDialog::Initialize() {
       kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH, kTextFont, kTextFlags,
       base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
 
-  //	TextButtonClass rejectbtn( BUTTON_REJECT, TXT_REJECT, kTpfButton,
+  //	TextButton rejectbtn( BUTTON_REJECT, TXT_REJECT, kTpfButton,
   // d_reject_x, d_reject_y );
   pGaugeCount = std::make_unique<Gauge>(
       kButtonCount, base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
@@ -408,10 +408,10 @@ void WOL_GameSetupDialog::Initialize() {
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  //	pTextBtnOk = new TextButtonClass( BUTTON_OK, TXT_OK, kTpfButton, d_ok_x,
-  // d_ok_y, 60*2 ); 	TextButtonClass loadbtn(kButtonLoad,
+  //	pTextBtnOk = new TextButton( BUTTON_OK, TXT_OK, kTpfButton, d_ok_x,
+  // d_ok_y, 60*2 ); 	TextButton loadbtn(kButtonLoad,
   // TXT_LOAD_BUTTON, kTpfButton, d_load_x, d_load_y, 60*2);
-  pTextBtnCancel = std::make_unique<TextButtonClass>(
+  pTextBtnCancel = std::make_unique<TextButton>(
       kButtonCancel, TXT_WOL_CANCELGAME, kButtonFont, kButtonFlags,
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
   pTTipCancel = std::make_unique<ToolTipClass>(
@@ -419,14 +419,14 @@ void WOL_GameSetupDialog::Initialize() {
       d_cancel_x + (d_cancel_w / 2), d_cancel_y - 6);
 
   if (bHost) {
-    pTextBtnAcceptStart = std::make_unique<TextButtonClass>(
+    pTextBtnAcceptStart = std::make_unique<TextButton>(
         kButtonAcceptstart, TXT_WOL_STARTBUTTON, kButtonFont, kButtonFlags,
         base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
         pTextBtnAcceptStart.get(), TXT_WOL_TTIP_START,
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   } else {
-    pTextBtnAcceptStart = std::make_unique<TextButtonClass>(
+    pTextBtnAcceptStart = std::make_unique<TextButton>(
         kButtonAcceptstart, TXT_WOL_ACCEPTBUTTON, kButtonFont, kButtonFlags,
         base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
@@ -434,7 +434,7 @@ void WOL_GameSetupDialog::Initialize() {
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   }
 
-  pTextBtnAction = std::make_unique<TextButtonClass>(
+  pTextBtnAction = std::make_unique<TextButton>(
       kButtonAction, TXT_WOL_ACTION, kButtonFont, kButtonFlags,
       base::Point{d_action_x, d_action_y}, d_action_w);
   pTTipAction = std::make_unique<ToolTipClass>(
