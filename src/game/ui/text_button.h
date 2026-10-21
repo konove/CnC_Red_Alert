@@ -19,8 +19,8 @@
 // TextButton, the dialogs' buttons that show a line of text: "OK",
 // "Cancel", the main menu's choices.
 
-#ifndef CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
-#define CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
+#ifndef CNC_RED_ALERT_GAME_UI_TEXT_BUTTON_H_
+#define CNC_RED_ALERT_GAME_UI_TEXT_BUTTON_H_
 
 #include <string>
 #include <string_view>
@@ -146,4 +146,4 @@ class TextButton final : public Button {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
+#endif  // CNC_RED_ALERT_GAME_UI_TEXT_BUTTON_H_

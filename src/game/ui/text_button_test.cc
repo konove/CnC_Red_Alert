@@ -1,7 +1,7 @@
 // Tests for TextButton: the size its text gives it, the copy of the text it
 // keeps, and how it asks the skin to draw its box and caption.
 
-#include "game/ui/textbtn.h"
+#include "game/ui/text_button.h"
 
 #include <cstddef>
 #include <span>
