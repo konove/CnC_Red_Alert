@@ -344,14 +344,14 @@ void SidebarClass::Init_IO() {
     Repair.SetPosition(base::Point{0x1f2, 0x96});
     Repair.ShowRaised();
     Repair.set_toggles(true);
-    Repair.ReflectButtonState = true;
+    Repair.set_shows_on_state(true);
     Repair.SetShapes(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
     Upgrade.ShowRaised();
     Upgrade.set_toggles(true);
-    Upgrade.ReflectButtonState = true;
+    Upgrade.set_shows_on_state(true);
     Upgrade.SetShapes(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);

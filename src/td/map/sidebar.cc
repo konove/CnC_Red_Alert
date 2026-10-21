@@ -344,7 +344,7 @@ void SidebarClass::Init_IO() {
     Repair.ShowRaised();
     Repair.set_toggles(true);
 
-    Repair.ReflectButtonState = true;
+    Repair.set_shows_on_state(true);
 #ifdef FRENCH
     Repair.SetShapes(Hires_Retrieve("REPAIRF.SHP"));
 #else
@@ -360,7 +360,7 @@ void SidebarClass::Init_IO() {
     Upgrade.ShowRaised();
     Upgrade.set_toggles(true);
 
-    Upgrade.ReflectButtonState = true;
+    Upgrade.set_shows_on_state(true);
 #ifdef FRENCH
     Upgrade.SetShapes(Hires_Retrieve("SELLF.SHP"));
 #else

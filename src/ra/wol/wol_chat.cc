@@ -298,8 +298,8 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Point{d_userlist_x + d_userlist_w - ((16 * 3) + 1),
                   d_userlist_y - 14});
   //	Change draw behavior of toggle buttons.
-  RankRABtn.ReflectButtonState = true;
-  RankAMBtn.ReflectButtonState = true;
+  RankRABtn.set_shows_on_state(true);
+  RankAMBtn.set_shows_on_state(true);
 
   //	Build the button list.
   game::GadgetList commands;

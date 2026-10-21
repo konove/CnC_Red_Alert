@@ -525,10 +525,10 @@ void WOL_GameSetupDialog::Initialize() {
       base::Point{iScenarioUserTabPos, d_scenariolist_y - d_tab_h});
 
   //	Change draw behavior of tab buttons.
-  pShpBtnScenarioRA->ReflectButtonState = true;
-  pShpBtnScenarioCS->ReflectButtonState = true;
-  pShpBtnScenarioAM->ReflectButtonState = true;
-  pShpBtnScenarioUser->ReflectButtonState = true;
+  pShpBtnScenarioRA->set_shows_on_state(true);
+  pShpBtnScenarioCS->set_shows_on_state(true);
+  pShpBtnScenarioAM->set_shows_on_state(true);
+  pShpBtnScenarioUser->set_shows_on_state(true);
 
   if (!bHost) {
     pILScens->Disable();
