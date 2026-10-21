@@ -3,9 +3,6 @@
 
 #include "game/ui/gauge.h"
 
-#include <cstddef>
-#include <span>
-
 #include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
@@ -13,37 +10,12 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
+#include "game/ui/gauge_test_util.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "gtest/gtest.h"
 
 namespace game {
-
-// Scales exactly, fills with colour 9, draws no boxes, but records the last
-// sunken box (a body) and the last raised one (a thumb) it was asked to draw.
-// Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
-struct GaugeTestSkin {
-  static constexpr int kGaugeThumbPixels = 4;
-  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-  static inline base::Rect body{};
-  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-  static inline base::Rect thumb{};
-  static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
-                         int /*frame*/, int /*x*/, int /*y*/) {}
-  static int Scale(const int amount, const int numerator,
-                   const int denominator) {
-    return amount * numerator / denominator;
-  }
-  static void Draw_Gauge_Box(PixelView& /*view*/, const int x, const int y,
-                             const int width, const int height,
-                             const bool raised) {
-    (raised ? thumb : body) = base::Rect{x, y, width, height};
-  }
-  static engine::gfx::PaletteIndex Gauge_Fill_Color() {
-    return engine::gfx::PaletteIndex{9};
-  }
-};
 
 namespace {
 
