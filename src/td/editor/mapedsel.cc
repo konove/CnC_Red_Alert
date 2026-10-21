@@ -406,7 +406,7 @@ void MapEditClass::Popup_Controls() {
     case RTTI_UNITTYPE:
     case RTTI_INFANTRYTYPE:
     case RTTI_AIRCRAFTTYPE:
-      MissionList->Set_Selected_Index(mission_index);
+      MissionList->SelectItem(mission_index);
       HealthGauge->SetValue(strength);
       absl::SNPrintF(HealthBuf, sizeof(HealthBuf), "%d",
                      base::At(TheWorld().current_object(), 0)->Strength);

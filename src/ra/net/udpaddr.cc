@@ -148,7 +148,7 @@ bool Get_Broadcast_Addresses() {
           ip_ini.GetString("IP_ADDRESSES", entry_name, "");
       found = !address.empty();
       if (found) {
-        ip_address_list.Add_Item(address.c_str());
+        ip_address_list.AddItem(address.c_str());
         DLOG(INFO) << "Adding address " << address;
       }
     } while (found);
@@ -236,7 +236,7 @@ bool Get_Broadcast_Addresses() {
   game::TheMouse().Show();
 
   for (int i = 0; i < ip_address_list.Count(); i++) {
-    std::string addr = ip_address_list.Get_Item(i);
+    std::string addr = ip_address_list.Item(i);
     const size_t hash_pos = addr.find('#');
     if (hash_pos != std::string::npos) {
       addr.resize(hash_pos);

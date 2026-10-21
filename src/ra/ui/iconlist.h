@@ -138,7 +138,7 @@ class IconListClass : public ListBox {
   IconListClass(IconListClass&&) = delete;
   IconListClass& operator=(IconListClass&&) = delete;
 
-  int Add_Item(const char* text) override;
+  int AddItem(const char* text) override;
   virtual int Add_Item(
       const char* text, const char* szHelp, IconListIcon pIcon0,
       ICONKIND IconKind0, const char* szExtraDataString = nullptr,
@@ -148,7 +148,7 @@ class IconListClass : public ListBox {
       IconListIcon pFixedIcon = nullptr, ICONKIND FixedIconKind = ICON_SHAPE,
       int iXFixedIcon = 0, int iYFixedIcon = 0, int iFixedIconWidth = -1);
 
-  int Add_Item(int text) override;
+  int AddItem(int text) override;
   virtual int Add_Item(
       int text, const char* szHelp, IconListIcon pIcon0, ICONKIND IconKind0,
       const char* szExtraDataString = nullptr, void* pvExtraDataPtr = nullptr,
@@ -170,8 +170,8 @@ class IconListClass : public ListBox {
 
   //		virtual void OnPeerAction(InputFlags flags, KeyNumber & key,
   // Control & whom);
-  void Remove_Item(const char* text) override;
-  void Remove_Item(int /*index*/ /*unused*/) override;
+  void RemoveItem(const char* text) override;
+  void RemoveItem(int /*index*/ /*unused*/) override;
   //		virtual int  Remove_Scroll_Bar();
   //		virtual void Set_Selected_Index(int index);
   //		virtual void Set_Selected_Index(char const * text);
@@ -238,8 +238,8 @@ class IconListClass : public ListBox {
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
   virtual int Add_Item_Detail(const char* szToken, const char* szHelp,
                               IconListIcon pIcon0, ICONKIND IconKind0,

@@ -85,7 +85,7 @@ class DropListClass : public EditField {
   [[nodiscard]] virtual int Count() const { return List.Count(); }
   [[nodiscard]] virtual const char* Get_Item(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return List.Get_Item(index);
+    return List.Item(index);
   }
 
   void FlagToRedraw() override;

@@ -1032,7 +1032,7 @@ static int Net_Join_Dialog() {
                           base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
   // #endif
 
-  playerlist.Set_Tabs(tabs);
+  playerlist.set_tabs(tabs);
 
   /*
   ----------------------------- Various Inits ------------------------------
@@ -1350,11 +1350,11 @@ static int Net_Join_Dialog() {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonGamelist):
         if (joinstate == JOIN_CONFIRMED) {
-          gamelist.Set_Selected_Index(game_index);
+          gamelist.SelectItem(game_index);
         } else {
-          if (gamelist.Current_Index() != game_index) {
+          if (gamelist.selected_index() != game_index) {
             Clear_Player_List(&playerlist);
-            game_index = gamelist.Current_Index();
+            game_index = gamelist.selected_index();
             Send_Join_Queries(game_index, 0, 1);
           }
         }
@@ -1383,7 +1383,7 @@ static int Net_Join_Dialog() {
         name_edt.ClearFocus();
         name_edt.FlagToRedraw();
 
-        join_index = gamelist.Current_Index();
+        join_index = gamelist.selected_index();
         parms_received = 0;
         if (Request_To_Join(namebuf, join_index, &playerlist,
                             TheSession().house(), TheSession().color_index())) {
@@ -1422,7 +1422,7 @@ static int Net_Join_Dialog() {
           // Remove myself from the player list box
           //
           if (playerlist.Count()) {  // added: BRR 6/14/96
-            playerlist.Remove_Item(0);
+            playerlist.RemoveItem(0);
             playerlist.FlagToRedraw();
           }
 
@@ -1756,7 +1756,7 @@ static int Net_Join_Dialog() {
             // Remove myself from the player list box
             //
             if (playerlist.Count()) {  // added: BRR 6/14/96
-              playerlist.Remove_Item(0);
+              playerlist.RemoveItem(0);
               playerlist.FlagToRedraw();
             }
 
@@ -1777,9 +1777,9 @@ static int Net_Join_Dialog() {
       If a new game is detected, and it's the first game on our list,
       automatically send out a player query for that game.
       .....................................................................*/
-        gamelist.Set_Selected_Index(0);
-        game_index = gamelist.Current_Index();
-        Send_Join_Queries(game_index, 0, 1);
+      gamelist.SelectItem(0);
+      game_index = gamelist.selected_index();
+      Send_Join_Queries(game_index, 0, 1);
     } else if (event == EV_GAME_OPTIONS) {
       /*.....................................................................
       If the game options have changed, print them.
@@ -1803,11 +1803,11 @@ static int Net_Join_Dialog() {
       if (joinstate == JOIN_CONFIRMED) {
         game_index--;
         join_index--;
-        gamelist.Set_Selected_Index(join_index);
+        gamelist.SelectItem(join_index);
       } else {
         gamelist.FlagToRedraw();
         Clear_Player_List(&playerlist);
-        game_index = gamelist.Current_Index();
+        game_index = gamelist.selected_index();
         Send_Join_Queries(game_index, 0, 1);
       }
     }
@@ -1828,11 +1828,11 @@ static int Net_Join_Dialog() {
               TheNetwork().games().at(base::ToSize(i))->LastTime >
           400) {
         TheNetwork().games().erase(TheNetwork().games().begin() + i);
-        gamelist.Remove_Item(i);
+        gamelist.RemoveItem(i);
         if (i <= game_index) {
           gamelist.FlagToRedraw();
           Clear_Player_List(&playerlist);
-          game_index = gamelist.Current_Index();
+          game_index = gamelist.selected_index();
           Send_Join_Queries(game_index, 0, 1);
         }
       }
@@ -1860,7 +1860,7 @@ static int Net_Join_Dialog() {
       // Remove myself from the player list box
       //
       if (playerlist.Count()) {  // added: BRR 6/14/96
-        playerlist.Remove_Item(0);
+        playerlist.RemoveItem(0);
         playerlist.FlagToRedraw();
       }
 
@@ -2387,7 +2387,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
                 .global_packet()
                 .data<GlobalPacketType::GameInfoData>()
                 .IsOpen) {
-          gamelist->Set_Item(
+          gamelist->SetItem(
               i, base::FormatRuntime(
                      Text_String(TheNetwork()
                                          .global_packet()
@@ -2448,7 +2448,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
                           ? TXT_THATGUYS_GAME
                           : TXT_THATGUYS_GAME_BRACKET),
           TheNetwork().global_packet().Name);
-      gamelist->Add_Item(game_name.c_str());
+      gamelist->AddItem(game_name.c_str());
 
       retcode = EV_NEW_GAME;
     }
@@ -2496,7 +2496,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
     /*.....................................................................
     Don't add this player if he's not part of the game that's selected.
     .....................................................................*/
-    i = gamelist->Current_Index();
+    i = gamelist->selected_index();
     if (std::ssize(TheNetwork().games()) &&
         TheNetwork()
                 .global_packet()
@@ -2714,7 +2714,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         item, clear the player list since that game is no longer
         forming.
         ...............................................................*/
-        if (i == gamelist->Current_Index()) {
+        if (i == gamelist->selected_index()) {
           Clear_Player_List(playerlist);
         }
 
@@ -2731,7 +2731,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         ....................... Set my return code ......................
         */
         if (retcode == EV_NONE) {
-          if (i <= gamelist->Current_Index()) {
+          if (i <= gamelist->selected_index()) {
             retcode = EV_GAME_SIGNOFF;
           } else {
             retcode = EV_PLAYER_SIGNOFF;
@@ -2742,7 +2742,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         ................. Remove game name from game list ...............
         */
         TheNetwork().games().erase(TheNetwork().games().begin() + i);
-        gamelist->Remove_Item(i);
+        gamelist->RemoveItem(i);
         gamelist->FlagToRedraw();
       }
     }
@@ -2755,7 +2755,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
       */
       if (TheNetwork().players().at(base::ToSize(i))->Address ==
           TheNetwork().global_address()) {
-        playerlist->Remove_Item(i);
+        playerlist->RemoveItem(i);
         TheNetwork().players().erase(TheNetwork().players().begin() + i);
         playerlist->FlagToRedraw();
 
@@ -3144,7 +3144,7 @@ static int Net_New_Dialog() {
   commands.Add(cancelbtn);
   commands.Add(sendbtn);
 
-  playerlist.Set_Tabs(tabs);
+  playerlist.set_tabs(tabs);
 
   /*
   ----------------------------- Various Inits ------------------------------
@@ -3221,7 +3221,7 @@ static int Net_New_Dialog() {
     char* const scenario = base::At(TheSession().scenarios(), i);
     std::ranges::transform(base::MutableCString(scenario), scenario,
                            absl::ascii_toupper);
-    scenariolist.Add_Item(scenario);
+    scenariolist.AddItem(scenario);
   }
   TheSession().scenario_index() = 0;  // 1st scenario is selected
 
@@ -3374,8 +3374,8 @@ static int Net_New_Dialog() {
       New Scenario selected.
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonScenariolist):
-        if (scenariolist.Current_Index() != TheSession().scenario_index()) {
-          TheSession().scenario_index() = scenariolist.Current_Index();
+        if (scenariolist.selected_index() != TheSession().scenario_index()) {
+          TheSession().scenario_index() = scenariolist.selected_index();
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           transmit = 1;
         }
@@ -3386,7 +3386,7 @@ static int Net_New_Dialog() {
       who will be the first entry in the list)
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonReject):
-        index = playerlist.Current_Index();
+        index = playerlist.selected_index();
         if (index == 0) {
           CCMessageBox().Process(TXT_CANT_REJECT_SELF, TXT_OOPS);
           display = REDRAW_ALL;
@@ -4050,7 +4050,7 @@ static int Net_New_Dialog() {
   Clear all lists
   ------------------------------------------------------------------------*/
   while (scenariolist.Count()) {
-    scenariolist.Remove_Item(scenariolist.Get_Item(0));
+    scenariolist.RemoveItem(scenariolist.Item(0));
   }
   Clear_Player_List(&playerlist);
 
@@ -4259,7 +4259,7 @@ static JoinEventType Get_NewGame_Responses(ColorListClass* playerlist) {
         /*...............................................................
         Remove from the list box
         ...............................................................*/
-        playerlist->Remove_Item(i + 1);
+        playerlist->RemoveItem(i + 1);
         playerlist->FlagToRedraw();
         /*...............................................................
         Mark his color as available
@@ -4608,7 +4608,7 @@ static int Net_Fake_New_Dialog() {
   commands.Add(playerlist);  // button list
   commands.Add(cancelbtn);
 
-  playerlist.Set_Tabs(tabs);
+  playerlist.set_tabs(tabs);
 
   /*
   ----------------------------- Various Inits ------------------------------
@@ -5328,7 +5328,7 @@ static int Net_Fake_Join_Dialog() {
           //
           // Remove myself from the player list box
           //
-          playerlist.Remove_Item(0);
+          playerlist.RemoveItem(0);
           playerlist.FlagToRedraw();
 
           //
@@ -5386,8 +5386,8 @@ static int Net_Fake_Join_Dialog() {
       default:
         if (joinstate == JOIN_NOTHING &&
             std::ssize(TheNetwork().games()) != 0) {
-          gamelist.Set_Selected_Index(0);
-          join_index = gamelist.Current_Index();
+          gamelist.SelectItem(0);
+          join_index = gamelist.selected_index();
           if (Request_To_Join(TheSession().player_name(), join_index,
                               &playerlist, TheSession().house(),
                               TheSession().color_index())) {
@@ -5454,7 +5454,7 @@ static int Net_Fake_Join_Dialog() {
             //
             // Remove myself from the player list box
             //
-            playerlist.Remove_Item(0);
+            playerlist.RemoveItem(0);
             playerlist.FlagToRedraw();
 
             //
@@ -5471,9 +5471,9 @@ static int Net_Fake_Join_Dialog() {
       If a new game is detected, and it's the first game on our list,
       automatically send out a player query for that game.
       .....................................................................*/
-        gamelist.Set_Selected_Index(0);
-        game_index = gamelist.Current_Index();
-        Send_Join_Queries(game_index, 0, 1);
+      gamelist.SelectItem(0);
+      game_index = gamelist.selected_index();
+      Send_Join_Queries(game_index, 0, 1);
     } else if (event == EV_GAME_OPTIONS || event == EV_MESSAGE) {
       /*.....................................................................
       If the game options have changed, print them; likewise draw an
@@ -5492,11 +5492,11 @@ static int Net_Fake_Join_Dialog() {
       if (joinstate == JOIN_CONFIRMED) {
         game_index--;
         join_index--;
-        gamelist.Set_Selected_Index(join_index);
+        gamelist.SelectItem(join_index);
       } else {
         gamelist.FlagToRedraw();
         Clear_Player_List(&playerlist);
-        game_index = gamelist.Current_Index();
+        game_index = gamelist.selected_index();
         Send_Join_Queries(game_index, 0, 1);
       }
     }
@@ -5517,11 +5517,11 @@ static int Net_Fake_Join_Dialog() {
               TheNetwork().games().at(base::ToSize(i))->LastTime >
           400) {
         TheNetwork().games().erase(TheNetwork().games().begin() + i);
-        gamelist.Remove_Item(i);
+        gamelist.RemoveItem(i);
         if (i <= game_index) {
           gamelist.FlagToRedraw();
           Clear_Player_List(&playerlist);
-          game_index = gamelist.Current_Index();
+          game_index = gamelist.selected_index();
           Send_Join_Queries(game_index, 0, 1);
         }
       }
@@ -5561,7 +5561,7 @@ static int Net_Fake_Join_Dialog() {
       //
       // Remove myself from the player list box
       //
-      playerlist.Remove_Item(0);
+      playerlist.RemoveItem(0);
       playerlist.FlagToRedraw();
 
       //

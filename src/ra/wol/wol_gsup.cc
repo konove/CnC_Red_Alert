@@ -617,7 +617,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
   //------------------------------------------------------------------------
   BindControls(true);
 
-  pILPlayers->Set_Tabs(tabs);
+  pILPlayers->set_tabs(tabs);
 
   //	If we have not already received a param update from a host, set default
   // param values.
@@ -740,7 +740,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       //			pStaticDescrip->Set_Text( pILScens->Get_Item(
       // pILScens->Current_Index() ), false );
       base::SafeCopy(szScenarioNameDisplay,
-                     pILScens->Get_Item(pILScens->Current_Index()));
+                     pILScens->Item(pILScens->selected_index()));
     }
 
     TheWorld().seed() = engine::platform::RandomSeed();
@@ -749,15 +749,15 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
   //------------------------------------------------------------------------
   //	Init button states
   //------------------------------------------------------------------------
-  pCheckListOptions->Set_Tabs(optiontabs);
+  pCheckListOptions->set_tabs(optiontabs);
   pCheckListOptions->Set_Read_Only(false);
 
-  pCheckListOptions->Add_Item(TextString(TXT_BASES));
-  pCheckListOptions->Add_Item(TextString(TXT_ORE_SPREADS));
-  pCheckListOptions->Add_Item(TextString(TXT_CRATES));
-  pCheckListOptions->Add_Item(TextString(TXT_CAPTURE_THE_FLAG));
-  pCheckListOptions->Add_Item(TextString(TXT_SHADOW_REGROWS));
-  pCheckListOptions->Add_Item(TXT_WOL_SLOWUNITBUILD);
+  pCheckListOptions->AddItem(TextString(TXT_BASES));
+  pCheckListOptions->AddItem(TextString(TXT_ORE_SPREADS));
+  pCheckListOptions->AddItem(TextString(TXT_CRATES));
+  pCheckListOptions->AddItem(TextString(TXT_CAPTURE_THE_FLAG));
+  pCheckListOptions->AddItem(TextString(TXT_SHADOW_REGROWS));
+  pCheckListOptions->AddItem(TXT_WOL_SLOWUNITBUILD);
 
   SetSpecialControlStates();
 
@@ -1482,7 +1482,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       case engine::window::ButtonKey(kButtonScenariolist): {
         if (pILScens->Count()) {
           const int iSelectedScenIndex = ItemExtraDataAsInt(
-              pILScens->Get_Item_ExtraDataPtr(pILScens->Current_Index()));
+              pILScens->Get_Item_ExtraDataPtr(pILScens->selected_index()));
           if (iSelectedScenIndex != TheSession().Options.ScenarioIndex) {
             TheSession().Options.ScenarioIndex = iSelectedScenIndex;
             if (!pILScens->SetSelectType(
@@ -1494,7 +1494,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
             //						pStaticDescrip->Set_Text(
             // pILScens->Get_Item( pILScens->Current_Index() ), false );
             base::SafeCopy(szScenarioNameDisplay,
-                           pILScens->Get_Item(pILScens->Current_Index()));
+                           pILScens->Item(pILScens->selected_index()));
             // if (display < REDRAW_PARMS) display = REDRAW_PARMS;
             display = REDRAW_ALL;
             PlaySoundEffect(VOC_OPTIONS_CHANGED);
@@ -1944,7 +1944,7 @@ void WOL_GameSetupDialog::ScenarioDisplayMode(SCENARIO_GAMEKIND ScenKind) {
   // horrible hack.
   if (bFoundCurrentSelection) {
     pILScens->SetSelectType(1);  //	Regular selection.
-    pILScens->Set_Selected_Index(iSelect);
+    pILScens->SelectItem(iSelect);
   } else {
     pILScens->SetSelectType(0);  //	Invisible selection.
   }
@@ -1997,7 +1997,7 @@ void WOL_GameSetupDialog::SetPlayerColor(const char* szName,
     // maintained when the userlist arrives. 	"early insertion"
     //		debugprint( "SetPlayerColor could not find name '%s'!
     // Inserting...\n", szName );
-    iItem = pILPlayers->Add_Item(szName);
+    iItem = pILPlayers->AddItem(szName);
   }
 
   if (std::string_view(pWO->szMyName) == szName) {
@@ -2036,7 +2036,7 @@ void WOL_GameSetupDialog::SetPlayerHouse(const char* szName, HousesType House) {
     // maintained when the userlist arrives. 	"early insertion"
     //		debugprint( "SetPlayerHouse could not find name '%s'!
     // Inserting...\n", szName );
-    iItem = pILPlayers->Add_Item(szName);
+    iItem = pILPlayers->AddItem(szName);
   }
 
   //	Reset item text.
@@ -2056,7 +2056,7 @@ HousesType WOL_GameSetupDialog::GetPlayerHouse(const char* szName) {
     return HOUSE_NONE;
   }
 
-  return WolapiObject::PullPlayerHouse_From(pILPlayers->Get_Item(iItem));
+  return WolapiObject::PullPlayerHouse_From(pILPlayers->Item(iItem));
 }
 
 //***********************************************************************************************
@@ -3081,8 +3081,7 @@ void WOL_GameSetupDialog::OnGuestJoin(User* pUser) {
     for (int i = 0; i < pILPlayers->Count(); i++) {
       char szSendPiece[100];
       char szPlayerName[WOL_NAME_LEN_MAX];
-      WolapiObject::PullPlayerName_Into_From(szPlayerName,
-                                             pILPlayers->Get_Item(i));
+      WolapiObject::PullPlayerName_Into_From(szPlayerName, pILPlayers->Item(i));
       //			InformAboutPlayerColor( szPlayerName,
       // PlayerColorTypeOf( pILPlayers->Get_Item_Color( i ) ), pUser );
       absl::SNPrintF(szSendPiece, sizeof(szSendPiece), " %02i %s %02i",
@@ -3092,7 +3091,7 @@ void WOL_GameSetupDialog::OnGuestJoin(User* pUser) {
 
       if (std::string_view(szPlayerName) != WolText(pUser->name)) {
         const HousesType House =
-            WolapiObject::PullPlayerHouse_From(pILPlayers->Get_Item(i));
+            WolapiObject::PullPlayerHouse_From(pILPlayers->Item(i));
         if (House != HOUSE_NONE) {
           //				InformAboutPlayerHouse( szPlayerName,
           // House, pUser );
@@ -3500,7 +3499,7 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
     //	The following is not very efficient, but doesn't have to be. Better in
     // this case to keep it clear and simple.
     WolapiObject::PullPlayerName_Into_From(szPlayerName,
-                                           pILPlayers->Get_Item(iItem));
+                                           pILPlayers->Item(iItem));
     if (std::string_view(szPlayerName) != pWO->szMyName &&
         GetPlayerColor(szPlayerName) != PCOLOR_NONE) {
       //			debugprint( "Creating player node '%s'\n",

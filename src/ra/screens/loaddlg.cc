@@ -399,7 +399,7 @@ bool LoadOptionsClass::Process() {
       ** to allow the user to try another game
       */
       case engine::window::ButtonKey(kButtonLoad):
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         if (game_idx < 0 || game_idx >= std::ssize(Files)) {
           break;
         }
@@ -442,7 +442,7 @@ bool LoadOptionsClass::Process() {
           display = true;
           break;
         }
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         if (FreeDiskSpace() < kSaveGameDiskSpace && game_idx == 0) {
           WWMessageBox().Process(TXT_SPACE_CANT_SAVE);
           firsttime = true;
@@ -479,7 +479,7 @@ bool LoadOptionsClass::Process() {
       ** to delete multiple files.
       */
       case engine::window::ButtonKey(kButtonDelete):
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         if (game_idx < 0 || game_idx >= std::ssize(Files)) {
           break;
         }
@@ -520,15 +520,15 @@ bool LoadOptionsClass::Process() {
           break;
         }
 
-        if (listbtn.Count() && listbtn.Current_Index() != game_idx) {
-          game_idx = listbtn.Current_Index();
+        if (listbtn.Count() && listbtn.selected_index() != game_idx) {
+          game_idx = listbtn.selected_index();
 
           /*
           ** Copy the game's description, UNLESS it's the empty slot; if
           ** it is, set the edit buffer to empty.
           */
           if (game_idx != 0) {
-            base::SafeCopy(game_descr, listbtn.Get_Item(game_idx));
+            base::SafeCopy(game_descr, listbtn.Item(game_idx));
 
             /*
             **	Strip any leading parenthesis off of the description.
@@ -591,7 +591,7 @@ void LoadOptionsClass::Clear_List(ListBox* list) {
   */
   const int j = list->Count();
   for (int i = 0; i < j; i++) {
-    list->Remove_Item(list->Get_Item(0));
+    list->RemoveItem(list->Item(0));
   }
 
   /*
@@ -715,7 +715,7 @@ void LoadOptionsClass::Fill_List(ListBox* list) {
   ** Now add every file's name to the list box
   */
   for (const FileEntryClass& file : Files) {
-    list->Add_Item(file.Descr);
+    list->AddItem(file.Descr);
   }
 }
 

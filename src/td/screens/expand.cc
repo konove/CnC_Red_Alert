@@ -121,31 +121,31 @@ class EListClass : public ListBox {
   // Appends a line for `scenario`, returning its index.
   int Add_Scenario(int scenario, const std::string& text) {
     Scenarios.push_back(scenario);
-    return ListBox::Add_Item(text.c_str());
+    return ListBox::AddItem(text.c_str());
   }
   // The selected line's scenario number. Only valid while the list is not
   // empty.
   [[nodiscard]] int Current_Scenario() const {
-    return Scenarios.at(base::ToSize(Current_Index()));
+    return Scenarios.at(base::ToSize(selected_index()));
   }
-  void Remove_Item(int index) override {
+  void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Scenarios.erase(Scenarios.begin() + index);
-      ListBox::Remove_Item(index);
+      ListBox::RemoveItem(index);
     }
   }
 
  protected:
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
  private:
   // One per item, parallel to List.
   std::vector<int> Scenarios;
 };
 
-void EListClass::Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                            bool selected) {
+void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
+                          bool selected) {
   if (TextFont == FontType::k6PointGradient) {
     TextPrintType flags = TextFlags;
 
@@ -159,12 +159,12 @@ void EListClass::Draw_Entry(PixelView& view, int index, int x, int y, int width,
     }
 
     TextPrinter(view, {kCcGreen, game::kTransparentBlack, TextFont, flags})
-        .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+        .PrintClipped(Item(index), {x, y}, width, Tabs);
 
   } else {
     TextPrinter(view, {selected ? game::kBlue : game::kWhite,
                        game::kTransparentBlack, TextFont, TextFlags})
-        .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+        .PrintClipped(Item(index), {x, y}, width, Tabs);
   }
 }
 
@@ -261,7 +261,7 @@ bool Expansion_Dialog() {
     switch (static_cast<int>(input)) {
       case KN_RETURN:
       case engine::window::ButtonKey(200):
-        if (std::string_view(list.Current_Item()).starts_with('G')) {
+        if (std::string_view(list.SelectedItem()).starts_with('G')) {
           TheWorld().scen_player() = SCEN_PLAYER_GDI;
         } else {
           TheWorld().scen_player() = SCEN_PLAYER_NOD;
@@ -403,7 +403,7 @@ bool Bonus_Dialog() {
     switch (static_cast<int>(input)) {
       case KN_RETURN:
       case engine::window::ButtonKey(200):
-        if (std::string_view(list.Current_Item()).starts_with('G')) {
+        if (std::string_view(list.SelectedItem()).starts_with('G')) {
           TheWorld().scen_player() = SCEN_PLAYER_GDI;
         } else {
           TheWorld().scen_player() = SCEN_PLAYER_NOD;

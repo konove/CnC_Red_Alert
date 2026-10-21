@@ -1683,10 +1683,10 @@ int MapEditClass::Scenario_Dialog() {
   /*
   .......................... Fill in theater items .........................
   */
-  theaterbtn.Add_Item("Desert");
-  theaterbtn.Add_Item("Jungle");
-  theaterbtn.Add_Item("Temperate");
-  theaterbtn.Add_Item("Winter");
+  theaterbtn.AddItem("Desert");
+  theaterbtn.AddItem("Jungle");
+  theaterbtn.AddItem("Temperate");
+  theaterbtn.AddItem("Winter");
 
   /*
   ............................ Init parameters .............................
@@ -1772,8 +1772,8 @@ int MapEditClass::Scenario_Dialog() {
   absl::SNPrintF(neutcred_buf, sizeof(neutcred_buf), "%ld", neut_credits);
   neutcred.SetBuffer(neutcred_buf, 8);
 
-  theaterbtn.Set_Selected_Index(static_cast<int>(orig_theater) -
-                                static_cast<int>(THEATER_NONE) - 1);
+  theaterbtn.SelectItem(static_cast<int>(orig_theater) -
+                        static_cast<int>(THEATER_NONE) - 1);
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -1986,7 +1986,7 @@ int MapEditClass::Scenario_Dialog() {
   ........................................................................*/
   const auto theater = static_cast<TheaterType>(
       static_cast<int>(THEATER_NONE) + 1 +
-      theaterbtn.Current_Index());  // DisplayClass::Theater
+      theaterbtn.selected_index());  // DisplayClass::Theater
   if (theater != orig_theater) {
     /*
     ....................... Loop through all cells ........................
@@ -2326,9 +2326,9 @@ int MapEditClass::Select_Trigger() {
   .......................... Fill in the list box ..........................
   */
   for (int i = 0; i < TheObjectHeaps().trigger().Count(); i++) {
-    triggerlist.Add_Item(trigtext.at(base::ToSize(i)).data());
+    triggerlist.AddItem(trigtext.at(base::ToSize(i)).data());
   }
-  triggerlist.Set_Selected_Index(def_idx);
+  triggerlist.SelectItem(def_idx);
 
   /*
   ....................... Set CurTrigger if it isn't .......................
@@ -2353,7 +2353,7 @@ int MapEditClass::Select_Trigger() {
   /*
   ------------------------ Init tab stops for list -------------------------
   */
-  triggerlist.Set_Tabs(tabs);
+  triggerlist.set_tabs(tabs);
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -2409,7 +2409,7 @@ int MapEditClass::Select_Trigger() {
     */
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kTriggerList):
-        def_idx = triggerlist.Current_Index();
+        def_idx = triggerlist.selected_index();
         if (def_idx < TheObjectHeaps().trigger().Count()) {
           CurTrigger = TheObjectHeaps().trigger().ActiveAt(def_idx);
         }
@@ -2771,16 +2771,16 @@ int MapEditClass::Edit_Trigger() {
   for (int i = 0; i < static_cast<int>(EVENT_COUNT); i++) {
     base::At(eventnames, i) =
         TriggerClass::Name_From_Event(static_cast<EventType>(i));
-    eventlist.Add_Item(base::At(eventnames, i));
+    eventlist.AddItem(base::At(eventnames, i));
   }
-  eventlist.Set_Selected_Index(static_cast<int>(event_idx));
+  eventlist.SelectItem(static_cast<int>(event_idx));
 
   for (int i = 0; i < static_cast<int>(TriggerClass::ACTION_COUNT); i++) {
     base::At(actionnames, i) = TriggerClass::Name_From_Action(
         static_cast<TriggerClass::ActionType>(i));
-    actionlist.Add_Item(base::At(actionnames, i));
+    actionlist.AddItem(base::At(actionnames, i));
   }
-  actionlist.Set_Selected_Index(static_cast<int>(action_idx));
+  actionlist.SelectItem(static_cast<int>(action_idx));
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -2891,8 +2891,8 @@ int MapEditClass::Edit_Trigger() {
     */
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kEventList):
-        if (eventlist.Current_Index() != static_cast<int>(event_idx)) {
-          event_idx = EventType(eventlist.Current_Index());
+        if (eventlist.selected_index() != static_cast<int>(event_idx)) {
+          event_idx = EventType(eventlist.selected_index());
           base::At(databuf, 0) = 0;
           CurTrigger->Data = 0;
           if (!TriggerClass::Event_Need_House(event_idx)) {
@@ -2903,8 +2903,8 @@ int MapEditClass::Edit_Trigger() {
         break;
 
       case engine::window::ButtonKey(kActionList):
-        if (actionlist.Current_Index() != static_cast<int>(action_idx)) {
-          action_idx = TriggerClass::ActionType(actionlist.Current_Index());
+        if (actionlist.selected_index() != static_cast<int>(action_idx)) {
+          action_idx = TriggerClass::ActionType(actionlist.selected_index());
           display = REDRAW_ALL;
         }
         break;
@@ -2981,8 +2981,8 @@ int MapEditClass::Edit_Trigger() {
     /*
     .......................... Get list indices ...........................
     */
-    event_idx = EventType(eventlist.Current_Index());
-    action_idx = TriggerClass::ActionType(actionlist.Current_Index());
+    event_idx = EventType(eventlist.selected_index());
+    action_idx = TriggerClass::ActionType(actionlist.selected_index());
 
     /*
     ......................... Set Event & Action ..........................
@@ -3190,7 +3190,7 @@ int MapEditClass::Import_Triggers() {
     /*
     ** Add the item to the list box
     */
-    triggerlist.Add_Item(item);
+    triggerlist.AddItem(item);
   }
 
   /*
@@ -3203,7 +3203,7 @@ int MapEditClass::Import_Triggers() {
   /*
   ------------------------ Init tab stops for list -------------------------
   */
-  triggerlist.Set_Tabs(tabs);
+  triggerlist.set_tabs(tabs);
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -3473,7 +3473,7 @@ int MapEditClass::Import_Teams() {
     /*
     ** Add the item to the list box
     */
-    teamlist.Add_Item(item);
+    teamlist.AddItem(item);
   }
 
   /*
@@ -3486,7 +3486,7 @@ int MapEditClass::Import_Teams() {
   /*
   ------------------------ Init tab stops for list -------------------------
   */
-  teamlist.Set_Tabs(tabs);
+  teamlist.set_tabs(tabs);
 
   /*
   -------------------------- Main Processing Loop --------------------------

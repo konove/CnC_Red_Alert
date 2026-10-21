@@ -1949,9 +1949,9 @@ int MapEditClass::Load_Scenario() {
                      MixArchive::RetrieveData("EBTN-UP.SHP"),
                      MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
-      housebtn.Add_Item(HouseTypeClass::As_Reference(h).IniName);
+      housebtn.AddItem(HouseTypeClass::As_Reference(h).IniName);
     }
-    housebtn.Set_Selected_Index(static_cast<int>(ThePlayer()->Class->House));
+    housebtn.SelectItem(static_cast<int>(ThePlayer()->Class->House));
 
     /*
     **	Base house choice drop down list.
@@ -2045,7 +2045,7 @@ int MapEditClass::Load_Scenario() {
       if (source > SOURCE_WEST) {
         break;
       }
-      sourcebtn.Add_Item(SourceName.at(source));
+      sourcebtn.AddItem(SourceName.at(source));
     }
 
     /*
@@ -2073,12 +2073,12 @@ int MapEditClass::Load_Scenario() {
                           MixArchive::RetrieveData("EBTN-UP.SHP"),
                           MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
-      allies.Add_Item(HouseTypeClass::As_Reference(h).IniName);
+      allies.AddItem(HouseTypeClass::As_Reference(h).IniName);
       if (hdata.at(house).Allies & base::Bit<uint32_t>(h)) {
         allies.Check_Item(static_cast<int>(h), true);
       }
     }
-    allies.Set_Selected_Index(0);
+    allies.SelectItem(0);
 
     /*
     **	List box of who the player can control.
@@ -2090,12 +2090,12 @@ int MapEditClass::Load_Scenario() {
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
-      control.Add_Item(HouseTypeClass::As_Reference(h).IniName);
+      control.AddItem(HouseTypeClass::As_Reference(h).IniName);
       if (HouseClass::As_Pointer(h)->IsPlayerControl) {
         control.Check_Item(static_cast<int>(h), true);
       }
     }
-    control.Set_Selected_Index(0);
+    control.SelectItem(0);
 
     /*
     **	Create the ubiquitous "ok" and "cancel" buttons.
@@ -2167,7 +2167,7 @@ int MapEditClass::Load_Scenario() {
         const HouseStaticClass* hstatic = &hdata.at(newhouse);
         creditbtn.SetValue(static_cast<int>(hstatic->InitialCredits / 100));
         techlevel.SetValue(hstatic->TechLevel);
-        sourcebtn.Set_Selected_Index(static_cast<int>(hstatic->Edge));
+        sourcebtn.SelectItem(static_cast<int>(hstatic->Edge));
         maxunit.SetValue(hstatic->MaxUnit + hstatic->MaxInfantry);
         for (const HousesType h : magic_enum::enum_values<HousesType>()) {
           allies.Check_Item(static_cast<int>(h),
@@ -2335,7 +2335,7 @@ int MapEditClass::Load_Scenario() {
           break;
 
         case engine::window::ButtonKey(kButtonHouse):
-          newhouse = HousesType(housebtn.Current_Index());
+          newhouse = HousesType(housebtn.selected_index());
           housechange = true;
           briefing.Collapse();
           action.Collapse();
@@ -2375,7 +2375,7 @@ int MapEditClass::Load_Scenario() {
 
         TheWorld().base().set_house(HousesType(basebtn.Current_Index()));
         hstatic->InitialCredits = static_cast<int64_t>(creditbtn.value()) * 100;
-        hstatic->Edge = SourceType(sourcebtn.Current_Index());
+        hstatic->Edge = SourceType(sourcebtn.selected_index());
         hstatic->TechLevel = techlevel.value();
         hstatic->MaxUnit = maxunit.value() / 2;
         hstatic->MaxInfantry = maxunit.value() / 2;

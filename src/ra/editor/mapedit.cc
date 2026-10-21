@@ -211,7 +211,7 @@ void MapEditClass::One_Time() {
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType house : magic_enum::enum_values<HousesType>()) {
-    HouseList->Add_Item(HouseTypeClass::As_Reference(house).IniName);
+    HouseList->AddItem(HouseTypeClass::As_Reference(house).IniName);
   }
 
   /*
@@ -225,7 +225,7 @@ void MapEditClass::One_Time() {
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
   for (const auto mission : MapEditMissions) {
-    MissionList->Add_Item(MissionClass::Mission_Name(mission));
+    MissionList->AddItem(MissionClass::Mission_Name(mission));
   }
 
   /*
@@ -1204,7 +1204,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       */
       house = HousesType(
           dynamic_cast<const ListBox*>(Buttons.Extract(kPopupHouselist))
-              ->Current_Index());
+              ->selected_index());
 
       /*
       **	If that house doesn't own this object, try to transfer it
@@ -1299,7 +1299,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         **	Set new mission
         */
         const MissionType mission =
-            MapEditMissions.at(base::ToSize(MissionList->Current_Index()));
+            MapEditMissions.at(base::ToSize(MissionList->selected_index()));
         if (base::At(TheWorld().current_object(), 0)->Get_Mission() !=
             mission) {
           dynamic_cast<TechnoClass*>(base::At(TheWorld().current_object(), 0))

@@ -1888,13 +1888,13 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
     if (TheNetwork().modem_registry()->Get_Modem_Name()) {
       base::SafeCopy(base::At(modemnames, modems_found),
                      TheNetwork().modem_registry()->Get_Modem_Name());
-      portlist.Add_Item(base::At(modemnames, modems_found++));
+      portlist.AddItem(base::At(modemnames, modems_found++));
       port_custom_index++;
     }
     TheNetwork().modem_registry().reset();
   }
 
-  portlist.Add_Item(custom_port);
+  portlist.AddItem(custom_port);
 
   /*
   ** Work out the current port index
@@ -1902,8 +1902,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   port_index = -1;
   if (tempsettings.ModemName[0]) {
     for (int i = 0; i < port_custom_index; i++) {
-      if (absl::EqualsIgnoreCase(portlist.Get_Item(i),
-                                 tempsettings.ModemName)) {
+      if (absl::EqualsIgnoreCase(portlist.Item(i), tempsettings.ModemName)) {
         port_index = i;
         base::SafeCopy(portbuf, tempsettings.ModemName);
         break;
@@ -1967,8 +1966,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   // The list copied custom_port when it was added; show what the settings
   // wrote into it since.
-  portlist.Set_Item(port_custom_index, custom_port);
-  portlist.Set_Selected_Index(port_index);
+  portlist.SetItem(port_custom_index, custom_port);
+  portlist.SelectItem(port_index);
 
   /*
   ** Set up the port edit box
@@ -1978,10 +1977,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ** Set up the baud rate list box & edit box
   */
   for (auto& i : baudname) {
-    baudlist.Add_Item(i);
+    baudlist.AddItem(i);
   }
 
-  baudlist.Set_Selected_Index(baud_index);
+  baudlist.SelectItem(baud_index);
   baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
 
   initstr_index = tempsettings.InitStringIndex;
@@ -2004,17 +2003,17 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                          std::string_view(item_str).substr(base::ToSize(pos)));
         }
       }
-      cwaitstrlist.Add_Item(item_str.c_str());
+      cwaitstrlist.AddItem(item_str.c_str());
     } else {
       if (i == cwaitstr_index) {
         base::SafeCopy(std::span(cwaitstrbuf).first(CWAITSTRBUF_MAX),
                        base::At(SessionClass::CallWaitStrings, i));
       }
-      cwaitstrlist.Add_Item(base::At(SessionClass::CallWaitStrings, i));
+      cwaitstrlist.AddItem(base::At(SessionClass::CallWaitStrings, i));
     }
   }
 
-  cwaitstrlist.Set_Selected_Index(cwaitstr_index);
+  cwaitstrlist.SelectItem(cwaitstr_index);
   cwaitstr_edt.SetBuffer(cwaitstrbuf, CWAITSTRBUF_MAX);
 
   /*
@@ -2142,7 +2141,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonPort):
         if (port_index < 4) {
-          const char* const current = portlist.Current_Item();
+          const char* const current = portlist.SelectedItem();
           const auto space = std::string_view(current).find(' ');
           if (space == std::string_view::npos) {
             base::SafeCopy(std::span(portbuf).first(PORTBUF_MAX), current);
@@ -2158,25 +2157,25 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                                  absl::ascii_toupper);
           if (absl::EqualsIgnoreCase(portbuf, "3F8")) {
             port_index = 0;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM1");
             display = REDRAW_BUTTONS;
 
           } else if (absl::EqualsIgnoreCase(portbuf, "2F8")) {
             port_index = 1;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM2");
             display = REDRAW_BUTTONS;
 
           } else if (absl::EqualsIgnoreCase(portbuf, "3E8")) {
             port_index = 2;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM3");
             display = REDRAW_BUTTONS;
 
           } else if (absl::EqualsIgnoreCase(portbuf, "2E8")) {
             port_index = 3;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM4");
             display = REDRAW_BUTTONS;
 
@@ -2212,7 +2211,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                             .subspan(base::ToSize(pos))
                             .first(sizeof(custom_port) - base::ToSize(pos)),
                         portbuf);
-                    portlist.Set_Item(port_custom_index, custom_port);
+                    portlist.SetItem(port_custom_index, custom_port);
                     display = REDRAW_BUTTONS;
                   }
                   break;
@@ -2223,7 +2222,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                 break;
             }
 
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
 
           } else {
             temp = std::string_view(custom_port).find('-');
@@ -2234,7 +2233,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                       .subspan(base::ToSize(pos))
                       .first(sizeof(custom_port) - base::ToSize(pos)),
                   portbuf);
-              portlist.Set_Item(port_custom_index, custom_port);
+              portlist.SetItem(port_custom_index, custom_port);
               display = REDRAW_BUTTONS;
             }
           }
@@ -2242,9 +2241,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonPortlist):
-        if (portlist.Current_Index() != port_index) {
-          port_index = portlist.Current_Index();
-          const char* const current = portlist.Current_Item();
+        if (portlist.selected_index() != port_index) {
+          port_index = portlist.selected_index();
+          const char* const current = portlist.SelectedItem();
           {
             if (port_index == port_custom_index) {
               /*
@@ -2278,7 +2277,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonBaud):
-        base::SafeCopy(baudbuf, baudlist.Current_Item());
+        base::SafeCopy(baudbuf, baudlist.SelectedItem());
         baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
         initstr_edt.SetFocus();
         initstr_edt.FlagToRedraw();
@@ -2286,10 +2285,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonBaudlist):
-        if (baudlist.Current_Index() != baud_index) {
-          baud_index = baudlist.Current_Index();
+        if (baudlist.selected_index() != baud_index) {
+          baud_index = baudlist.selected_index();
           base::SafeCopy(std::span(baudbuf).first(BAUDBUF_MAX),
-                         baudlist.Current_Item());
+                         baudlist.SelectedItem());
           baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
           baud_edt.ClearFocus();
           display = REDRAW_BUTTONS;
@@ -2297,9 +2296,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonInitstrlist):
-        if (initstrlist.Current_Index() != initstr_index) {
-          initstr_index = initstrlist.Current_Index();
-          base::SafeCopy(initstrbuf, initstrlist.Current_Item());
+        if (initstrlist.selected_index() != initstr_index) {
+          initstr_index = initstrlist.selected_index();
+          base::SafeCopy(initstrbuf, initstrlist.SelectedItem());
           initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
         }
         initstr_edt.SetFocus();
@@ -2330,7 +2329,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             base::SafeCopy(initstrbuf,
                            TheSession().InitStrings.at(initstr_index)->data());
             initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
-            initstrlist.Set_Selected_Index(initstr_index);
+            initstrlist.SelectItem(initstr_index);
           }
         }
         initstr_edt.SetFocus();
@@ -2353,22 +2352,22 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonCwaitstr):
         if (cwaitstr_index >= kCallWaitCustom) {
-          const char* const current = cwaitstrlist.Current_Item();
+          const char* const current = cwaitstrlist.SelectedItem();
           const auto dash = std::string_view(current).find('-');
           if (dash != std::string_view::npos) {
             // Keep the "Custom - " prefix, replace what follows it.
             std::string custom(current, dash + 2);
             custom += cwaitstrbuf;
-            cwaitstrlist.Set_Item(cwaitstr_index, custom);
+            cwaitstrlist.SetItem(cwaitstr_index, custom);
             display = REDRAW_BUTTONS;
           }
         }
         break;
 
       case engine::window::ButtonKey(kButtonCwaitstrlist):
-        if (cwaitstrlist.Current_Index() != cwaitstr_index) {
-          cwaitstr_index = cwaitstrlist.Current_Index();
-          const char* const current = cwaitstrlist.Current_Item();
+        if (cwaitstrlist.selected_index() != cwaitstr_index) {
+          cwaitstr_index = cwaitstrlist.selected_index();
+          const char* const current = cwaitstrlist.SelectedItem();
           if (cwaitstr_index < 3) {
             base::SafeCopy(cwaitstrbuf, current);
             cwaitstr_edt.ClearFocus();
@@ -2414,7 +2413,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
           /*
           ** Must be a modem name index
           */
-          base::SafeCopy(tempsettings.ModemName, portlist.Current_Item());
+          base::SafeCopy(tempsettings.ModemName, portlist.SelectedItem());
           tempsettings.Port = 1;
         }
       }
@@ -2427,7 +2426,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
         {
           // The list item carries the string the user edited.
-          const char* custom = cwaitstrlist.Get_Item(kCallWaitCustom);
+          const char* custom = cwaitstrlist.Item(kCallWaitCustom);
           const auto dash = std::string_view(custom).find('-');
           if (dash != std::string_view::npos) {
             pos = static_cast<int>(dash) + 2;
@@ -2535,7 +2534,7 @@ static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
   Build the list
   ........................................................................*/
   for (int i = 0; i < TheSession().InitStrings.Count(); i++) {
-    list->Add_Item(TheSession().InitStrings.at(i)->data());
+    list->AddItem(TheSession().InitStrings.at(i)->data());
   }
   list->FlagToRedraw();
 
@@ -2555,7 +2554,7 @@ static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
     base::SafeCopy(std::span(buf).first(INITSTRBUF_MAX),
                    TheSession().InitStrings.at(curidx)->data());
     edit->SetBuffer(buf, INITSTRBUF_MAX);
-    list->Set_Selected_Index(curidx);
+    list->SelectItem(curidx);
   }
 
   *index = curidx;
@@ -2965,18 +2964,18 @@ int Com_Scenario_Dialog(bool skirmish) {
   /*........................................................................
   Init button states
   ........................................................................*/
-  playerlist.Set_Tabs(playertabs);
+  playerlist.set_tabs(playertabs);
   playerlist.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 
-  optionlist.Set_Tabs(optiontabs);
+  optionlist.set_tabs(optiontabs);
   optionlist.Set_Read_Only(false);
 
-  optionlist.Add_Item(TextString(TXT_BASES));
-  optionlist.Add_Item(TextString(TXT_ORE_SPREADS));
-  optionlist.Add_Item(TextString(TXT_CRATES));
-  optionlist.Add_Item(TextString(TXT_SHADOW_REGROWS));
+  optionlist.AddItem(TextString(TXT_BASES));
+  optionlist.AddItem(TextString(TXT_ORE_SPREADS));
+  optionlist.AddItem(TextString(TXT_CRATES));
+  optionlist.AddItem(TextString(TXT_SHADOW_REGROWS));
   if (!skirmish) {
-    optionlist.Add_Item(TextString(TXT_CAPTURE_THE_FLAG));
+    optionlist.AddItem(TextString(TXT_CAPTURE_THE_FLAG));
   }
 
   optionlist.Check_Item(0, TheSession().Options.Bases != 0);
@@ -3044,7 +3043,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             (!IsMissionAftermath(
                  TheSession().Scenarios.at(i)->Get_Filename()) ||
              Is_Aftermath_Installed())) {
-          scenariolist.Add_Item(base::At(
+          scenariolist.AddItem(base::At(
               EngMisStr, base::ToSize(config::kIsEnglish ? j : j + 1)));
         }
         break;
@@ -3061,7 +3060,7 @@ int Com_Scenario_Dialog(bool skirmish) {
     // assumed). Added officialness check. Add mission if
     // it's available to us.
     {
-      scenariolist.Add_Item(TheSession().Scenarios.at(i)->Description());
+      scenariolist.AddItem(TheSession().Scenarios.at(i)->Description());
     }
   }
 
@@ -3402,9 +3401,9 @@ int Com_Scenario_Dialog(bool skirmish) {
             housebtn.Collapse();
             display = REDRAW_BACKGROUND;
           }
-          if (scenariolist.Current_Index() !=
+          if (scenariolist.selected_index() !=
               TheSession().Options.ScenarioIndex) {
-            TheSession().Options.ScenarioIndex = scenariolist.Current_Index();
+            TheSession().Options.ScenarioIndex = scenariolist.selected_index();
             base::SafeCopy(TheSession().Handle, namebuf);
             transmit = true;
           }
@@ -3782,7 +3781,7 @@ int Com_Scenario_Dialog(bool skirmish) {
               TextString(HouseTypeClass::As_Reference(TheSession().House)
                              .Full_Name()));
 #endif  // OLDWAY
-          playerlist.Set_Item(0, item);
+          playerlist.SetItem(0, item);
           base::At(playerlist.Colors, 0) = &ThePalettes().color_remaps().at(
               TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                   ? PCOLOR_REALLY_BLUE
@@ -3977,7 +3976,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                   TextString(HouseTypeClass::As_Reference(TheSession().House)
                                  .Full_Name()));
 #endif  // OLDWAY
-              playerlist.Set_Item(0, item);
+              playerlist.SetItem(0, item);
               base::At(playerlist.Colors, 0) = &ThePalettes().color_remaps().at(
                   TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                       ? PCOLOR_REALLY_BLUE
@@ -3997,7 +3996,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                   TextString(
                       HouseTypeClass::As_Reference(TheirHouse).Full_Name()));
 #endif  // OLDWAY
-              playerlist.Set_Item(1, item);
+              playerlist.SetItem(1, item);
               base::At(playerlist.Colors, 1) = &ThePalettes().color_remaps().at(
                   TheirColor == PCOLOR_DIALOG_BLUE ? PCOLOR_REALLY_BLUE
                                                    : TheirColor);
@@ -4337,7 +4336,7 @@ int Com_Scenario_Dialog(bool skirmish) {
   Clear all lists
   ------------------------------------------------------------------------*/
   while (scenariolist.Count()) {
-    scenariolist.Remove_Item(scenariolist.Get_Item(0));
+    scenariolist.RemoveItem(scenariolist.Item(0));
   }
 
   /*------------------------------------------------------------------------
@@ -4816,17 +4815,17 @@ int Com_Show_Scenario_Dialog() {
   //........................................................................
   // List boxes
   //........................................................................
-  playerlist.Set_Tabs(playertabs);
+  playerlist.set_tabs(playertabs);
   playerlist.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 
-  optionlist.Set_Tabs(optiontabs);
+  optionlist.set_tabs(optiontabs);
   optionlist.Set_Read_Only(true);
 
-  optionlist.Add_Item(TextString(TXT_BASES));
-  optionlist.Add_Item(TextString(TXT_ORE_SPREADS));
-  optionlist.Add_Item(TextString(TXT_CRATES));
-  optionlist.Add_Item(TextString(TXT_CAPTURE_THE_FLAG));
-  optionlist.Add_Item(TextString(TXT_SHADOW_REGROWS));
+  optionlist.AddItem(TextString(TXT_BASES));
+  optionlist.AddItem(TextString(TXT_ORE_SPREADS));
+  optionlist.AddItem(TextString(TXT_CRATES));
+  optionlist.AddItem(TextString(TXT_CAPTURE_THE_FLAG));
+  optionlist.AddItem(TextString(TXT_SHADOW_REGROWS));
 
   optionlist.Check_Item(0, TheSession().Options.Bases != 0);
   optionlist.Check_Item(1, TheSession().Options.Tiberium != 0);
@@ -5370,7 +5369,7 @@ int Com_Show_Scenario_Dialog() {
             TextString(
                 HouseTypeClass::As_Reference(TheSession().House).Full_Name()));
 #endif  // OLDWAY
-        playerlist.Set_Item(0, item);
+        playerlist.SetItem(0, item);
         base::At(playerlist.Colors, 0) = &ThePalettes().color_remaps().at(
             TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                 ? PCOLOR_REALLY_BLUE
@@ -5664,7 +5663,7 @@ int Com_Show_Scenario_Dialog() {
               // Add a string to the game list, and two to the player
               // list
               //......................................................
-              gamelist.Add_Item("");
+              gamelist.AddItem("");
               playerlist.Add_Item(
                   "", &ThePalettes().color_remaps().at(
                           TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
@@ -5685,8 +5684,8 @@ int Com_Show_Scenario_Dialog() {
             // greatest copy of our names & colors.  Do this every time
             // we receive an options packet.
             //.........................................................
-            gamelist.Set_Item(0, base::FormatRuntime(
-                                     TextString(TXT_THATGUYS_GAME), TheirName));
+            gamelist.SetItem(0, base::FormatRuntime(
+                                    TextString(TXT_THATGUYS_GAME), TheirName));
 #ifdef OLDWAY
             if (TheSession().House == HOUSE_GOOD) {
               absl::SNPrintF(item, sizeof(item), "%s\t%s", namebuf,
@@ -5702,7 +5701,7 @@ int Com_Show_Scenario_Dialog() {
                                .Full_Name()));
 
 #endif  // OLDWAY
-            playerlist.Set_Item(0, item);
+            playerlist.SetItem(0, item);
             base::At(playerlist.Colors, 0) = &ThePalettes().color_remaps().at(
                 TheSession().ColorIdx == PCOLOR_DIALOG_BLUE
                     ? PCOLOR_REALLY_BLUE
@@ -5722,7 +5721,7 @@ int Com_Show_Scenario_Dialog() {
                 TextString(
                     HouseTypeClass::As_Reference(TheirHouse).Full_Name()));
 #endif  // OLDWAY
-            playerlist.Set_Item(1, item);
+            playerlist.SetItem(1, item);
             base::At(playerlist.Colors, 1) = &ThePalettes().color_remaps().at(
                 TheirColor == PCOLOR_DIALOG_BLUE ? PCOLOR_REALLY_BLUE
                                                  : TheirColor);
@@ -6266,7 +6265,7 @@ static int Phone_Dialog() {
   /*........................................................................
   Fill in the phone directory list box
   ........................................................................*/
-  phonelist.Set_Tabs(tabs);
+  phonelist.set_tabs(tabs);
   Build_Phone_Listbox(&phonelist, &numedit, phone_num);
 
   if (TheSession().CurPhoneIdx == -1) {
@@ -6342,8 +6341,8 @@ static int Phone_Dialog() {
         the edit box buffer.
         ...............................................................*/
         if ((TheSession().CurPhoneIdx != -1) &&
-            (phonelist.Current_Index() != TheSession().CurPhoneIdx)) {
-          TheSession().CurPhoneIdx = phonelist.Current_Index();
+            (phonelist.selected_index() != TheSession().CurPhoneIdx)) {
+          TheSession().CurPhoneIdx = phonelist.selected_index();
           base::SafeCopy(
               phone_num,
               TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
@@ -6388,7 +6387,7 @@ static int Phone_Dialog() {
                   phone_num,
                   TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
               numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
-              phonelist.Set_Selected_Index(TheSession().CurPhoneIdx);
+              phonelist.SelectItem(TheSession().CurPhoneIdx);
             }
           }
           changed = true;
@@ -6434,7 +6433,7 @@ static int Phone_Dialog() {
                   phone_num,
                   TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
               numedit.SetBuffer(phone_num, PhoneEntryClass::PHONE_MAX_NUM);
-              phonelist.Set_Selected_Index(TheSession().CurPhoneIdx);
+              phonelist.SelectItem(TheSession().CurPhoneIdx);
             }
           }
           changed = true;
@@ -6628,7 +6627,7 @@ static void Build_Phone_Listbox(ListBox* list, EditField* edit,
       absl::SNPrintF(item, sizeof(item), "%s\t%s\t[%s]", phonename, phonenum,
                      TextString(TXT_DEFAULT));
     }
-    list->Add_Item(item);
+    list->AddItem(item);
   }
   list->FlagToRedraw();
 
@@ -6650,7 +6649,7 @@ static void Build_Phone_Listbox(ListBox* list, EditField* edit,
     base::SafeCopy(std::span(buf).first(PhoneEntryClass::PHONE_MAX_NUM),
                    TheSession().PhoneBook.at(TheSession().CurPhoneIdx)->Number);
     edit->SetBuffer(buf, PhoneEntryClass::PHONE_MAX_NUM);
-    list->Set_Selected_Index(TheSession().CurPhoneIdx);
+    list->SelectItem(TheSession().CurPhoneIdx);
   }
 }
 

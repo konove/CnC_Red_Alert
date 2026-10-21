@@ -399,7 +399,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   // List boxes
   //........................................................................
   const int tabs[] = {150};  //	tabs for channel list
-  chanlist.Set_Tabs(tabs);
+  chanlist.set_tabs(tabs);
 
   lastclick_timer.Reset();
 
@@ -845,7 +845,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
         // Handle a double-click
         //...............................................................
         if (lastclick_timer.Elapsed() < 30 &&
-            chanlist.Current_Index() == lastclick_idx) {
+            chanlist.selected_index() == lastclick_idx) {
           //	Doubleclick on channel list.
           if (ProcessChannelListSelection(pWO, chatlist, chanlist,
                                           lastclick_idx)) {
@@ -864,7 +864,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
           // & double-click timer.
           //............................................................
           lastclick_timer.Reset();
-          lastclick_idx = chanlist.Current_Index();
+          lastclick_idx = chanlist.selected_index();
         }
         break;
 
@@ -873,9 +873,9 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
         // selected index in chanlist, except: 		if the first item is
         // selected, ignore, unless we are at the top level
         if (pWO->CurrentLevel == WOL_LEVEL_TOP ||
-            chanlist.Current_Index() != 0) {
+            chanlist.selected_index() != 0) {
           if (ProcessChannelListSelection(pWO, chatlist, chanlist,
-                                          chanlist.Current_Index())) {
+                                          chanlist.selected_index())) {
             //	Exit the chat dialog, go to game dialog.
             rc = 2;
             process = false;

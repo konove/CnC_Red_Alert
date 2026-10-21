@@ -246,7 +246,7 @@ void MapEditClass::One_Time() {
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
   for (const auto mission : MapEditMissions) {
-    MissionList->Add_Item(MissionClass::Mission_Name(mission));
+    MissionList->AddItem(MissionClass::Mission_Name(mission));
   }
 
   /*........................................................................
@@ -1299,7 +1299,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         ........................ Set new mission ........................
         */
         const MissionType mission =
-            MapEditMissions.at(base::ToSize(MissionList->Current_Index()));
+            MapEditMissions.at(base::ToSize(MissionList->selected_index()));
         if (base::At(TheWorld().current_object(), 0)->Get_Mission() !=
             mission) {
           dynamic_cast<TechnoClass*>(base::At(TheWorld().current_object(), 0))

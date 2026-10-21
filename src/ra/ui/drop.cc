@@ -85,18 +85,18 @@ DropListClass::DropListClass(int id, std::span<char> text, int max_len,
 int DropListClass::Add_Item(const char* text) {
   base::SafeCopy(buffer().first(base::ToSize(max_length())), text);
   FlagToRedraw();
-  return List.Add_Item(text);
+  return List.AddItem(text);
 }
 
-const char* DropListClass::Current_Item() { return List.Current_Item(); }
+const char* DropListClass::Current_Item() { return List.SelectedItem(); }
 
-int DropListClass::Current_Index() { return List.Current_Index(); }
+int DropListClass::Current_Index() { return List.selected_index(); }
 
 void DropListClass::Set_Selected_Index(int index) {
   if (static_cast<unsigned>(index) < static_cast<unsigned>(List.Count())) {
-    List.Set_Selected_Index(index);
+    List.SelectItem(index);
     base::SafeCopy(buffer().first(base::ToSize(max_length())),
-                   List.Get_Item(Current_Index()));
+                   List.Item(Current_Index()));
   } else {
     base::At(buffer(), 0) = '\0';
   }
@@ -125,7 +125,7 @@ void DropListClass::OnPeerAction(InputFlags flags,
 
   if (&sender == &List) {
     base::SafeCopy(buffer().first(base::ToSize(max_length())),
-                   List.Current_Item());
+                   List.SelectedItem());
     FlagToRedraw();
     key = engine::window::ButtonKey(id());
   }
@@ -174,7 +174,7 @@ void DropListClass::SetPosition(const base::Point position) {
 void DropListClass::Set_Selected_Index(const char* text) {
   if (text) {
     for (int index = 0; index < Count(); index++) {
-      if (absl::EqualsIgnoreCase(text, List.Get_Item(index))) {
+      if (absl::EqualsIgnoreCase(text, List.Item(index))) {
         Set_Selected_Index(index);
         break;
       }

@@ -84,7 +84,7 @@ class TestList : public ListBox<ListTestSkin> {
     static constexpr std::array<const char*, 10> kNames = {
         "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
     for (int i = 0; i < count; ++i) {
-      Add_Item(base::At(kNames, i));
+      AddItem(base::At(kNames, i));
     }
   }
   [[nodiscard]] int top() const { return CurrentTopIndex; }
@@ -113,7 +113,7 @@ TEST_F(ListTest, APressSelectsTheLineWhereThePressHappened) {
   TheMouse().RecordPosition(50, 62);
   EXPECT_EQ(Act(list, InputFlags::kLeftPress, base::Point{50, 33}),
             ButtonKey(kId));
-  EXPECT_EQ(list.Current_Index(), 1);
+  EXPECT_EQ(list.selected_index(), 1);
 }
 
 // The row under the last whole line belongs to the last line in view, not
@@ -123,7 +123,7 @@ TEST_F(ListTest, APressUnderTheLastWholeLineSelectsTheLastLineInView) {
   list.Fill(7);
   TheMouse().RecordPosition(50, 71);
   Act(list, InputFlags::kLeftPress, base::Point{50, 71});
-  EXPECT_EQ(list.Current_Index(), 4);
+  EXPECT_EQ(list.selected_index(), 4);
 }
 
 TEST_F(ListTest, SetPositionKeepsAShownScrollBarOnTheRightOfTheBox) {
@@ -149,8 +149,8 @@ TEST_F(ListTest, SetPositionKeepsAShownScrollBarOnTheRightOfTheBox) {
 TEST_F(ListTest, RemovingALineKeepsTheViewFull) {
   TestList list;
   list.Fill(8);
-  list.Set_View_Index(3);
-  list.Remove_Item(7);
+  list.ScrollTo(3);
+  list.RemoveItem(7);
   EXPECT_EQ(list.top(), 2);
 }
 
@@ -159,8 +159,8 @@ TEST_F(ListTest, RemovingALineKeepsTheViewFull) {
 TEST_F(ListTest, RemovingTheScrollBarShowsTheFirstLine) {
   TestList list;
   list.Fill(6);
-  list.Set_View_Index(1);
-  list.Remove_Item(5);
+  list.ScrollTo(1);
+  list.RemoveItem(5);
   EXPECT_EQ(list.top(), 0);
 }
 

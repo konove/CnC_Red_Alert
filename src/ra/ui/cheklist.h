@@ -57,8 +57,8 @@
 namespace ra {
 
 // A list box whose items each carry a check mark the user can toggle by
-// clicking. The checked state lives next to the text, not in it: Get_Item
-// returns the item's text alone, and Draw_Entry prepends the glyph.
+// clicking. The checked state lives next to the text, not in it: Item()
+// returns the item's text alone, and DrawItem() prepends the glyph.
 class CheckListClass : public ListBox {
  public:
   /*
@@ -73,11 +73,11 @@ class CheckListClass : public ListBox {
   CheckListClass(CheckListClass&&) = delete;
   CheckListClass& operator=(CheckListClass&&) = delete;
 
-  int Add_Item(int text) override { return ListBox::Add_Item(text); }
+  int AddItem(int text) override { return ListBox::AddItem(text); }
   // Adds an unchecked item.
-  int Add_Item(const char* text) override;
-  void Remove_Item(const char* text) override { ListBox::Remove_Item(text); }
-  void Remove_Item(int index) override;
+  int AddItem(const char* text) override;
+  void RemoveItem(const char* text) override { ListBox::RemoveItem(text); }
+  void RemoveItem(int index) override;
 
   /*
   **	Checkmark utility functions
@@ -97,8 +97,8 @@ class CheckListClass : public ListBox {
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
  private:
   // Checked state of each item, parallel to List.

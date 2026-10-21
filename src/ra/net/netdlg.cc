@@ -1642,17 +1642,17 @@ static int Net_Join_Dialog() {
   //........................................................................
   // List boxes
   //........................................................................
-  playerlist.Set_Tabs(playertabs);
+  playerlist.set_tabs(playertabs);
   playerlist.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 
-  optionlist.Set_Tabs(optiontabs);
+  optionlist.set_tabs(optiontabs);
   optionlist.Set_Read_Only(true);
 
-  optionlist.Add_Item(TextString(TXT_BASES));
-  optionlist.Add_Item(TextString(TXT_ORE_SPREADS));
-  optionlist.Add_Item(TextString(TXT_CRATES));
-  optionlist.Add_Item(TextString(TXT_CAPTURE_THE_FLAG));
-  optionlist.Add_Item(TextString(TXT_SHADOW_REGROWS));
+  optionlist.AddItem(TextString(TXT_BASES));
+  optionlist.AddItem(TextString(TXT_ORE_SPREADS));
+  optionlist.AddItem(TextString(TXT_CRATES));
+  optionlist.AddItem(TextString(TXT_CAPTURE_THE_FLAG));
+  optionlist.AddItem(TextString(TXT_SHADOW_REGROWS));
 
   optionlist.Check_Item(0, TheRules().IsMPBasesOn);
   optionlist.Check_Item(1, TheRules().IsMPTiberiumGrow);
@@ -1737,8 +1737,8 @@ static int Net_Join_Dialog() {
   lobby->Name[0] = '\0';
   lobby->IsOpen = 0;
   lobby->LastTime = 0;
-  gamelist.Add_Item(TextString(TXT_LOBBY));
-  gamelist.Set_Selected_Index(0);
+  gamelist.AddItem(TextString(TXT_LOBBY));
+  gamelist.SelectItem(0);
   game_index = 0;
 
   //------------------------------------------------------------------------
@@ -2082,14 +2082,14 @@ static int Net_Join_Dialog() {
         // Handle a double-click
         //...............................................................
         if (lastclick_timer.Elapsed() < 30 &&
-            gamelist.Current_Index() == lastclick_idx) {
+            gamelist.selected_index() == lastclick_idx) {
           //............................................................
           // If we're in a game, & the item clicked on is a different
           // game, un-join the game we're in.
           //............................................................
           if ((joinstate == JOIN_CONFIRMED || joinstate == JOIN_WAIT_CONFIRM) &&
               lastclick_idx != game_index) {
-            if (gamelist.Current_Index() == 0) {
+            if (gamelist.selected_index() == 0) {
               goto_lobby = 1;
             } else {
               goto_lobby = 0;
@@ -2106,14 +2106,14 @@ static int Net_Join_Dialog() {
             //.........................................................
             Clear_Listbox(&playerlist);
             TheSession().Players.Clear();
-            game_index = gamelist.Current_Index();
+            game_index = gamelist.selected_index();
           }
           //............................................................
           // If we clicked on another game, join that game.
           //............................................................
           if (joinstate != JOIN_CONFIRMED && joinstate != JOIN_WAIT_CONFIRM &&
               lastclick_idx > 0) {
-            gamelist.Set_Selected_Index(lastclick_idx);
+            gamelist.SelectItem(lastclick_idx);
             game_index = lastclick_idx;
             name_edt.ClearFocus();
             name_edt.FlagToRedraw();
@@ -2122,7 +2122,7 @@ static int Net_Join_Dialog() {
             TheSession().House = static_cast<HousesType>(
                 housebtn.Current_Index() + static_cast<int>(HOUSE_USSR));
 #endif
-            join_index = gamelist.Current_Index();
+            join_index = gamelist.selected_index();
             parms_received = 0;
             if (Request_To_Join(namebuf, join_index, TheSession().House,
                                 TheSession().ColorIdx)) {
@@ -2157,15 +2157,15 @@ static int Net_Join_Dialog() {
           // & double-click timer.
           //............................................................
           lastclick_timer.Reset();
-          lastclick_idx = gamelist.Current_Index();
+          lastclick_idx = gamelist.selected_index();
 
           //............................................................
           //	If we've joined a game, don't allow the selected item to
           // change
           //............................................................
           if (joinstate == JOIN_CONFIRMED || joinstate == JOIN_WAIT_CONFIRM) {
-            gamelist.Set_Selected_Index(game_index);
-          } else if (gamelist.Current_Index() != game_index) {
+            gamelist.SelectItem(game_index);
+          } else if (gamelist.selected_index() != game_index) {
             //............................................................
             // If we're not in a game, and the user clicks on a different
             // entry, clear the player list & send a player query;
@@ -2173,7 +2173,7 @@ static int Net_Join_Dialog() {
             //............................................................
             Clear_Listbox(&playerlist);
             TheSession().Players.Clear();
-            game_index = gamelist.Current_Index();
+            game_index = gamelist.selected_index();
             Send_Join_Queries(game_index, joinstate, 0, 1, 0, namebuf);
           }
         }
@@ -2209,7 +2209,7 @@ static int Net_Join_Dialog() {
         TheSession().House = static_cast<HousesType>(
             housebtn.Current_Index() + static_cast<int>(HOUSE_USSR));
 #endif
-        join_index = gamelist.Current_Index();
+        join_index = gamelist.selected_index();
         parms_received = 0;
         if (Request_To_Join(namebuf, join_index, TheSession().House,
                             TheSession().ColorIdx)) {
@@ -2743,12 +2743,12 @@ static int Net_Join_Dialog() {
       if (joinstate == JOIN_CONFIRMED) {
         game_index--;
         join_index--;
-        gamelist.Set_Selected_Index(join_index);
+        gamelist.SelectItem(join_index);
       } else {
         gamelist.FlagToRedraw();
         Clear_Listbox(&playerlist);
         TheSession().Players.Clear();
-        game_index = gamelist.Current_Index();
+        game_index = gamelist.selected_index();
         Send_Join_Queries(game_index, joinstate, 0, 1, 0, namebuf);
       }
     }
@@ -2771,7 +2771,7 @@ static int Net_Join_Dialog() {
             400) {
           TheSession().Games.Delete(i);
 
-          gamelist.Remove_Item(i);
+          gamelist.RemoveItem(i);
 
           gamelist.FlagToRedraw();
 
@@ -2779,12 +2779,12 @@ static int Net_Join_Dialog() {
             if (joinstate == JOIN_CONFIRMED) {
               game_index--;
               join_index--;
-              gamelist.Set_Selected_Index(join_index);
+              gamelist.SelectItem(join_index);
             } else {
               gamelist.FlagToRedraw();
               Clear_Listbox(&playerlist);
               TheSession().Players.Clear();
-              game_index = gamelist.Current_Index();
+              game_index = gamelist.selected_index();
               Send_Join_Queries(game_index, joinstate, 0, 1, 0, namebuf);
             }
           }
@@ -2841,16 +2841,16 @@ static int Net_Join_Dialog() {
       if (game_index == 0) {
         if (!TheSession().WWChat) {
           while (TheSession().Chat.Count() > playerlist.Count()) {
-            playerlist.Add_Item("");
+            playerlist.AddItem("");
             playerlist.FlagToRedraw();
           }
           while (playerlist.Count() > TheSession().Chat.Count()) {
-            playerlist.Remove_Item(0);
+            playerlist.RemoveItem(0);
             playerlist.FlagToRedraw();
           }
           for (i = 0; i < TheSession().Chat.Count(); i++) {
             if (!absl::EqualsIgnoreCase(TheSession().Chat.at(i)->Name,
-                                        playerlist.Get_Item(i)) ||
+                                        playerlist.Item(i)) ||
                 &ThePalettes().color_remaps().at(
                     TheSession().Chat.at(i)->Color == PCOLOR_DIALOG_BLUE
                         ? PCOLOR_REALLY_BLUE
@@ -2863,19 +2863,19 @@ static int Net_Join_Dialog() {
                 base::At(playerlist.Colors, i) =
                     &ThePalettes().color_remaps().at(PCOLOR_REALLY_BLUE);
               }
-              playerlist.Set_Item(i, TheSession().Chat.at(i)->Name);
+              playerlist.SetItem(i, TheSession().Chat.at(i)->Name);
               playerlist.FlagToRedraw();
             }
           }
         } else {
           if (!absl::EqualsIgnoreCase(TheSession().Chat.at(0)->Name,
-                                      playerlist.Get_Item(0)) ||
+                                      playerlist.Item(0)) ||
               &ThePalettes().color_remaps().at(
                   TheSession().Chat.at(0)->Color) !=
                   base::At(playerlist.Colors, 0)) {
             base::At(playerlist.Colors, 0) = &ThePalettes().color_remaps().at(
                 TheSession().Chat.at(0)->Color);
-            playerlist.Set_Item(0, TheSession().Chat.at(0)->Name);
+            playerlist.SetItem(0, TheSession().Chat.at(0)->Name);
             playerlist.FlagToRedraw();
           }
           if (Update_WWChat()) {
@@ -3199,7 +3199,7 @@ static void Unjoin_Game(char* namebuf, JoinStateType joinstate,
   // Remove myself from the player list, and reset my game name
   //------------------------------------------------------------------------
   if (playerlist->Count()) {
-    playerlist->Remove_Item(0);
+    playerlist->RemoveItem(0);
     playerlist->FlagToRedraw();
   }
 
@@ -3213,7 +3213,7 @@ static void Unjoin_Game(char* namebuf, JoinStateType joinstate,
   // Highlight "Lobby" on the Game list, Announce I'm ready to chat
   //------------------------------------------------------------------------
   if (goto_lobby) {
-    gamelist->Set_Selected_Index(0);
+    gamelist->SelectItem(0);
     Send_Join_Queries(game_index, joinstate, 0, 0, 1, namebuf);
   }
 
@@ -3465,7 +3465,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
             TheSession()
                 .GPacket.data<GlobalPacketType::GameInfoData>()
                 .IsOpen) {
-          gamelist->Set_Item(
+          gamelist->SetItem(
               i, base::FormatRuntime(
                      TextString(
                          TheSession()
@@ -3534,7 +3534,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
       //	Create a string for "xxx's Game", leaving room for brackets
       // around 	the string if it's a closed game
       //..................................................................
-      gamelist->Add_Item(
+      gamelist->AddItem(
           base::FormatRuntime(
               TextString(TheSession()
                                  .GPacket.data<GlobalPacketType::GameInfoData>()
@@ -3615,7 +3615,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
     //	Don't add this player if he's not part of the game that's
     // selected.
     //.....................................................................
-    i = gamelist->Current_Index();
+    i = gamelist->selected_index();
     if (TheSession().Games.Count() &&
         TheSession().GPacket.data<GlobalPacketType::PlayerInfoData>().NameCRC !=
             Compute_Name_CRC(TheSession().Games.at(i)->Name)) {
@@ -3748,7 +3748,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
       //..................................................................
       // remove myself from the player list
       //..................................................................
-      playerlist->Remove_Item(0);
+      playerlist->RemoveItem(0);
       playerlist->FlagToRedraw();
 
       TheSession().Players.Delete(0);
@@ -3890,7 +3890,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         //	item, clear the player list since that game is no longer
         //	forming.
         //...............................................................
-        if (i == gamelist->Current_Index()) {
+        if (i == gamelist->selected_index()) {
           Clear_Listbox(playerlist);
           TheSession().Players.Clear();
         }
@@ -3909,7 +3909,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         //	Set my return code
         //...............................................................
         if (retcode == EV_NONE) {
-          if (i <= gamelist->Current_Index()) {
+          if (i <= gamelist->selected_index()) {
             retcode = EV_GAME_SIGNOFF;
           } else {
             retcode = EV_PLAYER_SIGNOFF;
@@ -3920,7 +3920,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
         //	Remove game name from game list
         //...............................................................
         TheSession().Games.Delete(i);
-        gamelist->Remove_Item(i);
+        gamelist->RemoveItem(i);
         gamelist->FlagToRedraw();
       }
     }
@@ -3933,7 +3933,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
       //	Name found; remove it
       //..................................................................
       if (TheSession().Players.at(i)->Address == TheSession().GAddress) {
-        playerlist->Remove_Item(i);
+        playerlist->RemoveItem(i);
 
         TheSession().Players.Delete(i);
 
@@ -4367,7 +4367,7 @@ static int Net_New_Dialog() {
   } else {
     cancelbtn.SetPosition(base::Point{loadbtn.x(), cancelbtn.y()});
   }
-  playerlist.Set_Tabs(tabs);
+  playerlist.set_tabs(tabs);
 
   //------------------------------------------------------------------------
   //	Init dialog values, only the first time through
@@ -4391,14 +4391,14 @@ static int Net_New_Dialog() {
   //------------------------------------------------------------------------
   //	Init button states
   //------------------------------------------------------------------------
-  optionlist.Set_Tabs(optiontabs);
+  optionlist.set_tabs(optiontabs);
   optionlist.Set_Read_Only(false);
 
-  optionlist.Add_Item(TextString(TXT_BASES));
-  optionlist.Add_Item(TextString(TXT_ORE_SPREADS));
-  optionlist.Add_Item(TextString(TXT_CRATES));
-  optionlist.Add_Item(TextString(TXT_CAPTURE_THE_FLAG));
-  optionlist.Add_Item(TextString(TXT_SHADOW_REGROWS));
+  optionlist.AddItem(TextString(TXT_BASES));
+  optionlist.AddItem(TextString(TXT_ORE_SPREADS));
+  optionlist.AddItem(TextString(TXT_CRATES));
+  optionlist.AddItem(TextString(TXT_CAPTURE_THE_FLAG));
+  optionlist.AddItem(TextString(TXT_SHADOW_REGROWS));
 
   optionlist.Check_Item(0, TheSession().Options.Bases != 0);
   optionlist.Check_Item(1, TheSession().Options.Tiberium != 0);
@@ -4445,7 +4445,7 @@ static int Net_New_Dialog() {
             (!IsMissionAftermath(
                  TheSession().Scenarios.at(i)->Get_Filename()) ||
              Is_Aftermath_Installed())) {
-          scenariolist.Add_Item(base::At(
+          scenariolist.AddItem(base::At(
               EngMisStr, base::ToSize(config::kIsEnglish ? j : j + 1)));
         }
 
@@ -4463,7 +4463,7 @@ static int Net_New_Dialog() {
     // assumed). Added officialness check. Add mission if
     // it's available to us.
     {
-      scenariolist.Add_Item(TheSession().Scenarios.at(i)->Description());
+      scenariolist.AddItem(TheSession().Scenarios.at(i)->Description());
     }
   }
 
@@ -4670,9 +4670,9 @@ static int Net_New_Dialog() {
       //..................................................................
       // All scenarios now allowable as downloads. ajw
       case engine::window::ButtonKey(kButtonScenariolist):
-        if (scenariolist.Current_Index() !=
+        if (scenariolist.selected_index() !=
             TheSession().Options.ScenarioIndex) {
-          TheSession().Options.ScenarioIndex = scenariolist.Current_Index();
+          TheSession().Options.ScenarioIndex = scenariolist.selected_index();
           transmit = 1;
         }
         break;
@@ -4681,7 +4681,7 @@ static int Net_New_Dialog() {
       // myself, 	who will be the first entry in the list)
       //..................................................................
       case engine::window::ButtonKey(kButtonReject):
-        index = playerlist.Current_Index();
+        index = playerlist.selected_index();
 
         if (index == 0) {
           TheSession().Messages.Add_Message(
@@ -5307,7 +5307,7 @@ static int Net_New_Dialog() {
   //	Clear all lists, but NOT the Games or Players vectors.
   //------------------------------------------------------------------------
   while (scenariolist.Count()) {
-    scenariolist.Remove_Item(scenariolist.Get_Item(0));
+    scenariolist.RemoveItem(scenariolist.Item(0));
   }
   Clear_Listbox(&playerlist);
 
@@ -5659,7 +5659,7 @@ static JoinEventType Get_NewGame_Responses(ColorListClass* playerlist,
         //...............................................................
         //	Remove from the list box
         //...............................................................
-        playerlist->Remove_Item(i);
+        playerlist->RemoveItem(i);
         playerlist->FlagToRedraw();
 
         //...............................................................

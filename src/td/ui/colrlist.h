@@ -81,14 +81,14 @@ class ColorListClass : public ListBox {
   ColorListClass(ColorListClass&&) = delete;
   ColorListClass& operator=(ColorListClass&&) = delete;
 
-  int Add_Item(const char* text) override {
+  int AddItem(const char* text) override {
     return Add_Item(text, game::kWhite);
   }
-  int Add_Item(int text) override { return Add_Item(text, game::kWhite); }
+  int AddItem(int text) override { return Add_Item(text, game::kWhite); }
   virtual int Add_Item(const char* text, engine::gfx::PaletteIndex color);
   virtual int Add_Item(int text, engine::gfx::PaletteIndex color);
-  void Remove_Item(const char* text) override { ListBox::Remove_Item(text); }
-  void Remove_Item(int index) override;
+  void RemoveItem(const char* text) override { ListBox::RemoveItem(text); }
+  void RemoveItem(int index) override;
 
   // Sets how the selected item is drawn. `color` is what the style draws
   // with; without one a style draws in the item's own color.
@@ -102,8 +102,8 @@ class ColorListClass : public ListBox {
   std::vector<engine::gfx::PaletteIndex> Colors;
 
  protected:
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
   /*
   **	This tells how to draw the selected item.

@@ -378,7 +378,7 @@ int MapEditClass::Select_Team(const char* caption) {
     /*
     ........................... Add to list box ...........................
     */
-    teamlist.Add_Item(team_name.data());
+    teamlist.AddItem(team_name.data());
   }
 
   /*
@@ -404,7 +404,7 @@ int MapEditClass::Select_Team(const char* caption) {
   /*
   ------------------------ Init tab stops for list -------------------------
   */
-  teamlist.Set_Tabs(tabs);
+  teamlist.set_tabs(tabs);
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -459,7 +459,7 @@ int MapEditClass::Select_Team(const char* caption) {
     */
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kTeamList):
-        def_idx = teamlist.Current_Index();
+        def_idx = teamlist.selected_index();
         if (def_idx < TheObjectHeaps().team_type().Count()) {
           CurTeam = TheObjectHeaps().team_type().ActiveAt(def_idx);
         }
@@ -928,7 +928,7 @@ int MapEditClass::Edit_Team() {
   */
   for (const TeamMissionType mission :
        magic_enum::enum_values<TeamMissionType>()) {
-    missionlist1.Add_Item(TeamType::MissionName(mission));
+    missionlist1.AddItem(TeamType::MissionName(mission));
   }
 
   int missioncount = CurTeam->mission_count();
@@ -948,7 +948,7 @@ int MapEditClass::Edit_Team() {
                      base::At(missions, curmission).argument);
     }
   }
-  missionlist2.Set_Tabs(tabs);
+  missionlist2.set_tabs(tabs);
 
   /*
   ......................... Init the button states .........................
@@ -1184,8 +1184,8 @@ int MapEditClass::Edit_Team() {
       ..................................................................*/
       case engine::window::ButtonKey(kButtonMission2):
         if (missionlist2.Count() > 0 &&
-            missionlist2.Current_Index() != curmission) {
-          curmission = missionlist2.Current_Index();
+            missionlist2.selected_index() != curmission) {
+          curmission = missionlist2.selected_index();
           if (base::At(missions, curmission).mission ==
                   TeamMissionType::kMove ||
               base::At(missions, curmission).mission ==
@@ -1212,11 +1212,11 @@ int MapEditClass::Edit_Team() {
           ** be the current item if we're inserting.
           */
           if (input == engine::window::ButtonKey(kButtonAdd)) {
-            i = missionlist2.Current_Index() + 1;
+            i = missionlist2.selected_index() + 1;
             i = std::max(i, 0);
             i = std::min(i, missioncount);
           } else {
-            i = missionlist2.Current_Index();
+            i = missionlist2.selected_index();
             i = std::max(i, 0);
             if (i >= missioncount && missioncount > 0) {
               i = missioncount - 1;
@@ -1235,7 +1235,7 @@ int MapEditClass::Edit_Team() {
           */
           base::At(missions, i).mission = static_cast<TeamMissionType>(
               static_cast<int>(TeamMissionType::kAttackBase) +
-              missionlist1.Current_Index());
+              missionlist1.selected_index());
 
           /*
           ** Set the missions argument field
@@ -1258,7 +1258,7 @@ int MapEditClass::Edit_Team() {
           /*
           ** Update the list's current item index
           */
-          missionlist2.Set_Selected_Index(i);
+          missionlist2.SelectItem(i);
         }
         break;
 
@@ -1267,7 +1267,7 @@ int MapEditClass::Edit_Team() {
       ..................................................................*/
       case engine::window::ButtonKey(kButtonDel):
         if (missioncount > 0) {
-          i = missionlist2.Current_Index();
+          i = missionlist2.selected_index();
           if (i < 0 || i >= missioncount) {
             break;
           }
@@ -1291,7 +1291,7 @@ int MapEditClass::Edit_Team() {
           if (i >= missioncount) {
             i--;
             i = std::max(i, 0);
-            missionlist2.Set_Selected_Index(i);
+            missionlist2.SelectItem(i);
           }
         }
         break;
@@ -2000,7 +2000,7 @@ void MapEditClass::Build_Mission_List(
   ** Start with an empty list
   */
   while (list->Count()) {
-    list->Remove_Item(list->Get_Item(0));
+    list->RemoveItem(list->Item(0));
   }
 
   for (int i = 0; i < missioncount; i++) {
@@ -2027,7 +2027,7 @@ void MapEditClass::Build_Mission_List(
     /*
     ** Add the string to the list box
     */
-    list->Add_Item(base::At(missionbuf, i));
+    list->AddItem(base::At(missionbuf, i));
   }
 }
 

@@ -261,7 +261,7 @@ int MapEditClass::Placement_Dialog() {
                    MixArchive::RetrieveData("EBTN-UP.SHP"),
                    MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType each_house : magic_enum::enum_values<HousesType>()) {
-    housebtn.Add_Item(HouseTypeClass::As_Reference(each_house).IniName);
+    housebtn.AddItem(HouseTypeClass::As_Reference(each_house).IniName);
   }
 
   TextButtonClass nextbtn(kButtonNext, TXT_RIGHT, kEButtonFont, kEButtonFlags,
@@ -362,7 +362,7 @@ int MapEditClass::Placement_Dialog() {
   **	Make sure the recorded house selection matches the house list
   **	box selection.
   */
-  LastHouse = HousesType(housebtn.Current_Index());
+  LastHouse = HousesType(housebtn.selected_index());
 
   /*
   **	Main processing loop
@@ -535,7 +535,7 @@ int MapEditClass::Placement_Dialog() {
       **	GDI House
       */
       case engine::window::ButtonKey(kButtonHouse):
-        house = HousesType(housebtn.Current_Index());
+        house = HousesType(housebtn.selected_index());
 
         /*
         **	Set flags & buttons
@@ -1564,7 +1564,7 @@ void MapEditClass::Set_House_Buttons(HousesType house, game::Gadget* /*unused*/,
 // void MapEditClass::Set_House_Buttons(HousesType house, Gadget * btnlist,
 // int base_id)
 {
-  HouseList->Set_Selected_Index(static_cast<int>(house));
+  HouseList->SelectItem(static_cast<int>(house));
 }
 
 /***************************************************************************

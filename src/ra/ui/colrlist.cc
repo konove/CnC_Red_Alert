@@ -35,8 +35,8 @@
  *---------------------------------------------------------------------------------------------*
  * Functions: * ColorListClass::Add_Item -- Adds an item to the list *
  *   ColorListClass::ColorListClass -- Class constructor *
- *   ColorListClass::Draw_Entry -- Draws one text line *
- *   ColorListClass::Remove_Item -- Removes an item from the list *
+ *   ColorListClass::DrawItem -- Draws one text line *
+ *   ColorListClass::RemoveItem -- Removes an item from the list *
  *   ColorListClass::Set_Selected_Style -- tells how to draw selected item *
  *   ColorListClass::~ColorListClass -- Class destructor *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -125,7 +125,7 @@ int ColorListClass::Add_Item(const char* text, RemapControlType* color) {
     return Count() - 1;
   }
   Colors.push_back(color);
-  return ListBox::Add_Item(text);
+  return ListBox::AddItem(text);
 }
 
 /***************************************************************************
@@ -145,13 +145,13 @@ int ColorListClass::Add_Item(const char* text, RemapControlType* color) {
  *   04/19/1995 BRR : Created.                                             *
  *=========================================================================*/
 int ColorListClass::Add_Item(int text, RemapControlType* color) {
-  // Not ListBox::Add_Item(int): that would call back into the virtual
-  // Add_Item(const char*) and add a second color.
+  // Not ListBox::AddItem(int): that would call back into the virtual
+  // AddItem(const char*) and add a second color.
   return Add_Item(text == TXT_NONE ? nullptr : TextString(text), color);
 }
 
 /***************************************************************************
- * ColorListClass::Remove_Item -- Removes an item from the list            *
+ * ColorListClass::RemoveItem -- Removes an item from the list            *
  *                                                                         *
  * INPUT:                                                                  *
  *      text      ptr to item to remove                                    *
@@ -164,10 +164,10 @@ int ColorListClass::Add_Item(int text, RemapControlType* color) {
  * HISTORY:                                                                *
  *   04/19/1995 BRR : Created.                                             *
  *=========================================================================*/
-void ColorListClass::Remove_Item(int index) {
+void ColorListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     Colors.erase(Colors.begin() + index);
-    ListBox::Remove_Item(index);
+    ListBox::RemoveItem(index);
   }
 }
 
@@ -194,7 +194,7 @@ void ColorListClass::Set_Selected_Style(SelectStyleType style,
 }
 
 /***************************************************************************
- * ColorListClass::Draw_Entry -- Draws one text line                       *
+ * ColorListClass::DrawItem -- Draws one text line                       *
  *                                                                         *
  * INPUT:                                                                  *
  *		index			index into List of item to draw
@@ -211,8 +211,8 @@ void ColorListClass::Set_Selected_Style(SelectStyleType style,
  * HISTORY:                                                                *
  *   04/19/1995 BRR : Created.                                             *
  *=========================================================================*/
-void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
-                                int width, bool selected) {
+void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
+                              int width, bool selected) {
   RemapControlType* color = nullptr;
 
   const TextPrinter item(view, {base::At(Colors, index),
@@ -222,7 +222,7 @@ void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
   ** Draw a non-selected item in its color
   */
   if (!selected) {
-    item.PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+    item.PrintClipped(Item(index), {x, y}, width, Tabs);
     return;
   }
 
@@ -240,7 +240,7 @@ void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     **	NONE: Just print the string in its native color
     */
     case SELECT_NORMAL:
-      item.PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+      item.PrintClipped(Item(index), {x, y}, width, Tabs);
       break;
 
     /*
@@ -251,10 +251,10 @@ void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
       if (TextFont == FontType::k6PointGradient) {
         TextPrinter(view, {color, game::kTransparentBlack, TextFont,
                            TextFlags | TPF_BRIGHT_COLOR})
-            .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+            .PrintClipped(Item(index), {x, y}, width, Tabs);
       } else {
         TextPrinter(view, {color, game::kTransparentBlack, TextFont, TextFlags})
-            .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+            .PrintClipped(Item(index), {x, y}, width, Tabs);
       }
       break;
 
@@ -263,7 +263,7 @@ void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     */
     case SELECT_BOX:
       view.DrawRect(base::Rect{x, y, width - 1, LineHeight - 1}, color->Color);
-      item.PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+      item.PrintClipped(Item(index), {x, y}, width, Tabs);
       break;
 
     /*
@@ -273,11 +273,11 @@ void ColorListClass::Draw_Entry(PixelView& view, int index, int x, int y,
       if (TextFont == FontType::k6PointGradient) {
         view.FillRect(base::Rect{x, y, width, LineHeight}, color->Color);
         item.With(TPF_BRIGHT_COLOR)
-            .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+            .PrintClipped(Item(index), {x, y}, width, Tabs);
       } else {
         view.FillRect(base::Rect{x, y, width - 1, LineHeight - 1},
                       color->Color);
-        item.PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+        item.PrintClipped(Item(index), {x, y}, width, Tabs);
       }
       break;
 

@@ -967,7 +967,7 @@ void WolapiObject::ListChannels() {
     pChannel = pChannel->next;
   }
   if (iListViewIndex) {
-    pILChannels->Set_View_Index(
+    pILChannels->ScrollTo(
         iListViewIndex);  //	Not perfect but should keep list pretty stable
                           // on updates.
   }
@@ -1145,7 +1145,7 @@ bool WolapiObject::ListChannelUsers() {
       for (int i = 0; i != iCount; i++) {
         PullPlayerName_Into_From(
             pUsersSaved.at(base::ToSize(iUsersSaved)).szName,
-            pListToUse->Get_Item(i));
+            pListToUse->Item(i));
         pUsersSaved.at(base::ToSize(iUsersSaved)).bFlagged =
             pListToUse->bItemIsMultiSelected(i);
         pUsersSaved.at(base::ToSize(iUsersSaved)).pColorRemap =
@@ -1156,7 +1156,7 @@ bool WolapiObject::ListChannelUsers() {
         //)].pColorRemap );
         if (CurrentLevel == WOL_LEVEL_INGAMECHANNEL) {
           pUsersSaved.at(base::ToSize(iUsersSaved)).House =
-              PullPlayerHouse_From(pListToUse->Get_Item(i));
+              PullPlayerHouse_From(pListToUse->Item(i));
           pUsersSaved.at(base::ToSize(iUsersSaved)).bAccept =
               bItemMarkedAccepted(i);
           const char* szExtra = pListToUse->Get_Item_ExtraDataString(i);
@@ -1287,7 +1287,7 @@ bool WolapiObject::ListChannelUsers() {
       // Couldn't find %s!\n", pUsersSaved[base::ToSize( iUser )].szName );
     }
     if (iListViewIndex) {
-      pListToUse->Set_View_Index(
+      pListToUse->ScrollTo(
           iListViewIndex);  //	Not perfect but should keep list pretty stable
                             // on updates.
     }
@@ -2856,7 +2856,7 @@ void WolapiObject::SaveChat() {
 
   for (int i = 0; i != pILChat->Count(); i++) {
     CHATSAVE& ChatSaveNew = SavedChat.emplace_back();
-    const char* szItem = pILChat->Get_Item(i);
+    const char* szItem = pILChat->Item(i);
     if (std::string_view(szItem).size() < SAVECHATWIDTH) {
       base::SafeCopy(ChatSaveNew.szText, szItem);
     }

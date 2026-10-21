@@ -91,22 +91,22 @@ class MusicListClass : public ListBox {
   // Appends a line for `theme`, returning its index.
   int Add_Track(ThemeType theme, const char* text) {
     Themes.push_back(theme);
-    return ListBox::Add_Item(text);
+    return ListBox::AddItem(text);
   }
   // The selected line's theme, or THEME_NONE when the list is empty.
   [[nodiscard]] ThemeType Current_Theme() const {
-    return Count() > 0 ? Themes.at(base::ToSize(Current_Index())) : THEME_NONE;
+    return Count() > 0 ? Themes.at(base::ToSize(selected_index())) : THEME_NONE;
   }
-  void Remove_Item(int index) override {
+  void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Themes.erase(Themes.begin() + index);
-      ListBox::Remove_Item(index);
+      ListBox::RemoveItem(index);
     }
   }
 
  protected:
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
  private:
   // One per item, parallel to List.
@@ -337,12 +337,12 @@ void SoundControlsClass::Process() {
       listbox.Add_Track(index, buffer);
 
       if (TheTheme().What_Is_Playing() == index) {
-        listbox.Set_Selected_Index(listbox.Count() - 1);
+        listbox.SelectItem(listbox.Count() - 1);
       }
     }
   }
   static const int _tabs[] = {55 * factor, 72 * factor, 90 * factor};
-  listbox.Set_Tabs(_tabs);
+  listbox.set_tabs(_tabs);
 
   /*
   **	Main Processing Loop.
@@ -482,8 +482,8 @@ void SoundControlsClass::Process() {
   */
 }
 
-void MusicListClass::Draw_Entry(PixelView& view, int index, int x, int y,
-                                int width, bool selected) {
+void MusicListClass::DrawItem(PixelView& view, int index, int x, int y,
+                              int width, bool selected) {
   if (TextFont == FontType::k6PointGradient) {
     TextPrintType flags = TextFlags;
 
@@ -497,12 +497,12 @@ void MusicListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     }
 
     TextPrinter(view, {kCcGreen, game::kTransparentBlack, TextFont, flags})
-        .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+        .PrintClipped(Item(index), {x, y}, width, Tabs);
 
   } else {
     TextPrinter(view, {selected ? game::kBlue : game::kWhite,
                        game::kTransparentBlack, TextFont, TextFlags})
-        .PrintClipped(Get_Item(index), {x, y}, width, Tabs);
+        .PrintClipped(Item(index), {x, y}, width, Tabs);
   }
 }
 

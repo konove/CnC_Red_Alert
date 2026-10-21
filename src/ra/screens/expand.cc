@@ -33,7 +33,7 @@
  *                  Last Update : Mar 01, 1997 [V.Grippi] *
  *                                                                                             *
  *---------------------------------------------------------------------------------------------*
- * Functions: * EListClass::Draw_Entry -- Draws entry for expansion scenario. *
+ * Functions: * EListClass::DrawItem -- Draws entry for expansion scenario. *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  *- - - - - - - */
 
@@ -290,7 +290,7 @@ class EListClass : public ListBox {
   // Appends a copy of `obj`, returning its index.
   int Add_Object(const EObjectClass& obj) {
     Objects.push_back(obj);
-    return ListBox::Add_Item(obj.Name);
+    return ListBox::AddItem(obj.Name);
   }
   [[nodiscard]] const EObjectClass& Get_Object(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -299,18 +299,18 @@ class EListClass : public ListBox {
   // The selected scenario. Only valid while the list is not empty.
   [[nodiscard]] const EObjectClass& Current_Object() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return Objects.at(base::ToSize(Current_Index()));
+    return Objects.at(base::ToSize(selected_index()));
   }
-  void Remove_Item(int index) override {
+  void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Objects.erase(Objects.begin() + index);
-      ListBox::Remove_Item(index);
+      ListBox::RemoveItem(index);
     }
   }
 
  protected:
-  void Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                  bool selected) override;
+  void DrawItem(PixelView& view, int index, int x, int y, int width,
+                bool selected) override;
 
  private:
   // One per item, parallel to List.
@@ -318,7 +318,7 @@ class EListClass : public ListBox {
 };
 
 /***********************************************************************************************
- * EListClass::Draw_Entry -- Draws entry for expansion scenario. *
+ * EListClass::DrawItem -- Draws entry for expansion scenario. *
  *                                                                                             *
  *    This overrides the normal list class draw action so that the scenario name
  *will be       * displayed along with the house name. *
@@ -338,8 +338,8 @@ class EListClass : public ListBox {
  *                                                                                             *
  * HISTORY: * 11/17/1995 JLB : Created. *
  *=============================================================================================*/
-void EListClass::Draw_Entry(PixelView& view, int index, int x, int y, int width,
-                            bool selected) {
+void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
+                          bool selected) {
   char buffer[128];
   RemapControlType* scheme = Get_Color_Scheme();
 

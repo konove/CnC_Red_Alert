@@ -447,10 +447,9 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       }
 
       case engine::window::ButtonKey(kListboxNicks):
-        base::SafeCopy(szNameBuffer,
-                       NickList.Get_Item(NickList.Current_Index()));
+        base::SafeCopy(szNameBuffer, NickList.Item(NickList.selected_index()));
         base::SafeCopy(szPassBuffer, NickList.Get_Item_ExtraDataString(
-                                         NickList.Current_Index()));
+                                         NickList.selected_index()));
         NameEdit.FlagToRedraw();
         PassEdit.FlagToRedraw();
         //	Because the password is mangled, if the user begins to edit it
@@ -467,8 +466,8 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
 
       case engine::window::ButtonKey(kButtonDelete):
         if (NickList.Count() > 0) {
-          DeleteNick(pWO, NickList.Current_Index() + 1);
-          NickList.Remove_Item(NickList.Current_Index());
+          DeleteNick(pWO, NickList.selected_index() + 1);
+          NickList.RemoveItem(NickList.selected_index());
           NickList.FlagToRedraw();
           if (NickList.Count() == 0) {
             DeleteBtn.Disable();

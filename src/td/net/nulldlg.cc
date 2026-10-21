@@ -2151,7 +2151,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   Set up the port list box & edit box
   ........................................................................*/
   for (i = 0; i < 4; i++) {
-    portlist.Add_Item(base::At(portname, i));
+    portlist.AddItem(base::At(portname, i));
   }
 
   /*
@@ -2166,13 +2166,13 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
     if (TheNetwork().modem_registry()->Get_Modem_Name()) {
       base::SafeCopy(base::At(modemnames, modems_found),
                      TheNetwork().modem_registry()->Get_Modem_Name());
-      portlist.Add_Item(base::At(modemnames, modems_found++));
+      portlist.AddItem(base::At(modemnames, modems_found++));
       port_custom_index++;
     }
   }
   TheNetwork().modem_registry().reset();
 
-  portlist.Add_Item(custom_port);
+  portlist.AddItem(custom_port);
 
   /*
   ** Work out the current port index
@@ -2181,8 +2181,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   if (base::At(tempsettings.ModemName, 0)) {
     for (i = 0; i < port_custom_index; i++) {
-      if (absl::EqualsIgnoreCase(portlist.Get_Item(i),
-                                 tempsettings.ModemName)) {
+      if (absl::EqualsIgnoreCase(portlist.Item(i), tempsettings.ModemName)) {
         port_index = i;
         base::SafeCopy(portbuf, tempsettings.ModemName);
         break;
@@ -2246,8 +2245,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   // The list copied custom_port when it was added; show what the settings
   // wrote into it since.
-  portlist.Set_Item(port_custom_index, custom_port);
-  portlist.Set_Selected_Index(port_index);
+  portlist.SetItem(port_custom_index, custom_port);
+  portlist.SelectItem(port_index);
 
   /*
   ** Set up the port edit box
@@ -2270,10 +2269,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   Set up the baud rate list box & edit box
   ........................................................................*/
   for (i = 0; i < 5; i++) {
-    baudlist.Add_Item(base::At(baudname, i));
+    baudlist.AddItem(base::At(baudname, i));
   }
 
-  baudlist.Set_Selected_Index(baud_index);
+  baudlist.SelectItem(baud_index);
   baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
 
   initstr_index = tempsettings.InitStringIndex;
@@ -2307,10 +2306,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         base::SafeCopy(cwaitstrbuf, base::At(call_wait_strings, i));
       }
     }
-    cwaitstrlist.Add_Item(base::At(call_wait_strings, i));
+    cwaitstrlist.AddItem(base::At(call_wait_strings, i));
   }
 
-  cwaitstrlist.Set_Selected_Index(cwaitstr_index);
+  cwaitstrlist.SelectItem(cwaitstr_index);
   cwaitstr_edt.SetBuffer(cwaitstrbuf, CWAITSTRBUF_MAX);
 
   /*........................................................................
@@ -2456,7 +2455,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
       case engine::window::ButtonKey(kButtonPort):
         if (port_index < 4) {
-          const char* const current = portlist.Current_Item();
+          const char* const current = portlist.SelectedItem();
           const auto space = std::string_view(current).find(' ');
           if (space == std::string_view::npos) {
             base::SafeCopy(portbuf, current);
@@ -2477,22 +2476,22 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                                  absl::ascii_toupper);
           if (absl::EqualsIgnoreCase(portbuf, "3F8")) {
             port_index = 0;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM1");
             display = REDRAW_BUTTONS;
           } else if (absl::EqualsIgnoreCase(portbuf, "2F8")) {
             port_index = 1;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM2");
             display = REDRAW_BUTTONS;
           } else if (absl::EqualsIgnoreCase(portbuf, "3E8")) {
             port_index = 2;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM3");
             display = REDRAW_BUTTONS;
           } else if (absl::EqualsIgnoreCase(portbuf, "2E8")) {
             port_index = 3;
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
             base::SafeCopy(portbuf, "COM4");
             display = REDRAW_BUTTONS;
           } else if (std::string_view(portbuf).starts_with("COM")) {
@@ -2527,7 +2526,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                             .subspan(base::ToSize(pos))
                             .first(sizeof(custom_port) - base::ToSize(pos)),
                         portbuf);
-                    portlist.Set_Item(port_custom_index, custom_port);
+                    portlist.SetItem(port_custom_index, custom_port);
                     display = REDRAW_BUTTONS;
                   }
                   break;
@@ -2538,7 +2537,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                 break;
             }
 
-            portlist.Set_Selected_Index(port_index);
+            portlist.SelectItem(port_index);
           } else {
             temp = std::string_view(custom_port).find('-');
             if (temp != std::string_view::npos) {
@@ -2548,7 +2547,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                       .subspan(base::ToSize(pos))
                       .first(sizeof(custom_port) - base::ToSize(pos)),
                   portbuf);
-              portlist.Set_Item(port_custom_index, custom_port);
+              portlist.SetItem(port_custom_index, custom_port);
               display = REDRAW_BUTTONS;
             }
           }
@@ -2563,9 +2562,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonPortlist):
-        if (portlist.Current_Index() != port_index) {
-          port_index = portlist.Current_Index();
-          const char* const current = portlist.Current_Item();
+        if (portlist.selected_index() != port_index) {
+          port_index = portlist.selected_index();
+          const char* const current = portlist.SelectedItem();
           if (port_index < 4) {
             const auto sep = std::string_view(current).find(' ');
             if (sep == std::string_view::npos) {
@@ -2698,7 +2697,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 #endif  // EDIT_IRQ
 
       case engine::window::ButtonKey(kButtonBaud):
-        base::SafeCopy(baudbuf, baudlist.Current_Item());
+        base::SafeCopy(baudbuf, baudlist.SelectedItem());
         baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
         initstr_edt.SetFocus();
         initstr_edt.FlagToRedraw();
@@ -2706,9 +2705,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonBaudlist):
-        if (baudlist.Current_Index() != baud_index) {
-          baud_index = baudlist.Current_Index();
-          base::SafeCopy(baudbuf, baudlist.Current_Item());
+        if (baudlist.selected_index() != baud_index) {
+          baud_index = baudlist.selected_index();
+          base::SafeCopy(baudbuf, baudlist.SelectedItem());
           baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
           baud_edt.ClearFocus();
           display = REDRAW_BUTTONS;
@@ -2716,9 +2715,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonInitstrlist):
-        if (initstrlist.Current_Index() != initstr_index) {
-          initstr_index = initstrlist.Current_Index();
-          base::SafeCopy(initstrbuf, initstrlist.Current_Item());
+        if (initstrlist.selected_index() != initstr_index) {
+          initstr_index = initstrlist.selected_index();
+          base::SafeCopy(initstrbuf, initstrlist.SelectedItem());
           initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
         }
         initstr_edt.SetFocus();
@@ -2758,7 +2757,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                                            .at(base::ToSize(initstr_index))
                                            .get());
             initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
-            initstrlist.Set_Selected_Index(initstr_index);
+            initstrlist.SelectItem(initstr_index);
           }
         }
         initstr_edt.SetFocus();
@@ -2789,16 +2788,16 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                 std::span(base::At(call_wait_strings, kCallWaitCustom))
                     .subspan(base::ToSize(pos)),
                 cwaitstrbuf);
-            cwaitstrlist.Set_Item(cwaitstr_index, item);
+            cwaitstrlist.SetItem(cwaitstr_index, item);
             display = REDRAW_BUTTONS;
           }
         }
         break;
 
       case engine::window::ButtonKey(kButtonCwaitstrlist):
-        if (cwaitstrlist.Current_Index() != cwaitstr_index) {
-          cwaitstr_index = cwaitstrlist.Current_Index();
-          const char* const current = cwaitstrlist.Current_Item();
+        if (cwaitstrlist.selected_index() != cwaitstr_index) {
+          cwaitstr_index = cwaitstrlist.selected_index();
+          const char* const current = cwaitstrlist.SelectedItem();
           if (cwaitstr_index < 3) {
             base::SafeCopy(cwaitstrbuf, current);
             cwaitstr_edt.ClearFocus();
@@ -2868,7 +2867,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
               /*
               ** Must be a modem name index
               */
-              base::SafeCopy(tempsettings.ModemName, portlist.Current_Item());
+              base::SafeCopy(tempsettings.ModemName, portlist.SelectedItem());
               tempsettings.Port = 1;
             }
             break;
@@ -3015,7 +3014,7 @@ static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
   Build the list
   ........................................................................*/
   for (int i = 0; i < std::ssize(TheNetwork().init_strings()); i++) {
-    list->Add_Item(TheNetwork().init_strings().at(base::ToSize(i)).get());
+    list->AddItem(TheNetwork().init_strings().at(base::ToSize(i)).get());
   }
   list->FlagToRedraw();
 
@@ -3037,7 +3036,7 @@ static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
     base::SafeCopy(std::span(buf).first(INITSTRBUF_MAX),
                    TheNetwork().init_strings().at(base::ToSize(curidx)).get());
     edit->SetBuffer(buf, INITSTRBUF_MAX);
-    list->Set_Selected_Index(curidx);
+    list->SelectItem(curidx);
   }
 
   *index = curidx;
@@ -3477,7 +3476,7 @@ int Com_Scenario_Dialog() {
     char* const scenario = base::At(TheSession().scenarios(), i);
     std::ranges::transform(base::MutableCString(scenario), scenario,
                            absl::ascii_toupper);
-    scenariolist.Add_Item(scenario);
+    scenariolist.AddItem(scenario);
   }
   TheSession().scenario_index() = 0;  // 1st scenario is selected
 
@@ -3756,9 +3755,9 @@ int Com_Scenario_Dialog() {
       New Scenario selected.
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonScenariolist):
-        if (scenariolist.Current_Index() != TheSession().scenario_index() &&
+        if (scenariolist.selected_index() != TheSession().scenario_index() &&
             !ready_to_go) {
-          TheSession().scenario_index() = scenariolist.Current_Index();
+          TheSession().scenario_index() = scenariolist.selected_index();
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);
           transmit = 1;
@@ -4548,7 +4547,7 @@ int Com_Scenario_Dialog() {
   Clear all lists
   ------------------------------------------------------------------------*/
   while (scenariolist.Count()) {
-    scenariolist.Remove_Item(scenariolist.Get_Item(0));
+    scenariolist.RemoveItem(scenariolist.Item(0));
   }
 
   /*------------------------------------------------------------------------
@@ -5925,7 +5924,7 @@ static int Phone_Dialog() {
   /*........................................................................
   Fill in the phone directory list box
   ........................................................................*/
-  phonelist.Set_Tabs(tabs);
+  phonelist.set_tabs(tabs);
   Build_Phone_Listbox(&phonelist, &numedit, phone_num);
 
   if (TheNetwork().current_phone_index() == -1) {
@@ -6001,8 +6000,8 @@ static int Phone_Dialog() {
         Detect a change in the selected item; update CurPhoneIdx, and
         the edit box buffer.
         ...............................................................*/
-        if (phonelist.Current_Index() != TheNetwork().current_phone_index()) {
-          TheNetwork().current_phone_index() = phonelist.Current_Index();
+        if (phonelist.selected_index() != TheNetwork().current_phone_index()) {
+          TheNetwork().current_phone_index() = phonelist.selected_index();
           base::SafeCopy(
               phone_num,
               TheNetwork()
@@ -6054,7 +6053,7 @@ static int Phone_Dialog() {
                       .at(base::ToSize(TheNetwork().current_phone_index()))
                       ->Number);
               numedit.SetBuffer(phone_num, PhoneEntryClass::kPhoneMaxNum);
-              phonelist.Set_Selected_Index(TheNetwork().current_phone_index());
+              phonelist.SelectItem(TheNetwork().current_phone_index());
             }
           }
           changed = 1;
@@ -6105,7 +6104,7 @@ static int Phone_Dialog() {
                       .at(base::ToSize(TheNetwork().current_phone_index()))
                       ->Number);
               numedit.SetBuffer(phone_num, PhoneEntryClass::kPhoneMaxNum);
-              phonelist.Set_Selected_Index(TheNetwork().current_phone_index());
+              phonelist.SelectItem(TheNetwork().current_phone_index());
             }
           }
           changed = 1;
@@ -6317,7 +6316,7 @@ static void Build_Phone_Listbox(ListBox* list, EditField* edit,
       absl::SNPrintF(item, sizeof(item), "%s\t%s\t[%s]", phonename, phonenum,
                      Text_String(TXT_DEFAULT));
     }
-    list->Add_Item(item);
+    list->AddItem(item);
   }
   list->FlagToRedraw();
 
@@ -6342,7 +6341,7 @@ static void Build_Phone_Listbox(ListBox* list, EditField* edit,
                        .at(base::ToSize(TheNetwork().current_phone_index()))
                        ->Number);
     edit->SetBuffer(buf, PhoneEntryClass::kPhoneMaxNum);
-    list->Set_Selected_Index(TheNetwork().current_phone_index());
+    list->SelectItem(TheNetwork().current_phone_index());
   }
 }
 

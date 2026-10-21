@@ -163,7 +163,7 @@ IconListClass::~IconListClass() = default;
  * OUTPUT:     Returns new item index. * WARNINGS:   none * HISTORY: 07/07/1998
  *ajw : Created.                                                       *
  *=============================================================================================*/
-int IconListClass::Add_Item(const char* text) {
+int IconListClass::AddItem(const char* text) {
   return Add_Item(text, nullptr, nullptr, ICON_SHAPE);
 }
 
@@ -242,18 +242,18 @@ int IconListClass::Add_Item(
         next_char = static_cast<std::size_t>(szToken.data() - szText.data()) +
                     szToken.size() + 1;
       }
-      return iRetVal;  //	Last value returned by ListBox::Add_Item
+      return iRetVal;  //	Last value returned by ListBox::AddItem
     }  //	Add one item to list.
     AddItemExtras(ExtrasList, szHelp, pIcon0, IconKind0, szExtraDataString,
                   pvExtraDataPtr, pColorRemap, pIcon1, IconKind1, pIcon2,
                   IconKind2, pFixedIcon, FixedIconKind, iXFixedIcon,
                   iYFixedIcon, iFixedIconWidth);
-    return ListBox::Add_Item(text);
+    return ListBox::AddItem(text);
   }
 
   //	(no text for new item)
   if (!pIcon0 && !pIcon1 && !pIcon2) {
-    return ListBox::Add_Item(text);
+    return ListBox::AddItem(text);
   }
 
   //	Because we want the icon to show up, create a blank entry for the
@@ -265,10 +265,10 @@ int IconListClass::Add_Item(
 
   if (iMaxItems && Count() == iMaxItems) {
     //	Delete head of list.
-    Remove_Item(0);
+    RemoveItem(0);
   }
   //	Create new string, essentially blank.
-  return ListBox::Add_Item(" ");
+  return ListBox::AddItem(" ");
 }
 
 //***********************************************************************************************
@@ -285,7 +285,7 @@ int IconListClass::Add_Item_Detail(
   //	Too many entries?
   if (iMaxItems && Count() == iMaxItems) {
     //	Delete head of list.
-    Remove_Item(0);
+    RemoveItem(0);
   }
   //	Create icon entry.
   //	ajw - Question: repeat the icon for each entry? make it optional?
@@ -294,11 +294,11 @@ int IconListClass::Add_Item_Detail(
                 pFixedIcon, FixedIconKind, iXFixedIcon, iYFixedIcon,
                 iFixedIconWidth);
   //	Create text entry.
-  return ListBox::Add_Item(szToken);
+  return ListBox::AddItem(szToken);
 }
 
 //***********************************************************************************************
-int IconListClass::Add_Item(int text) {
+int IconListClass::AddItem(int text) {
   return Add_Item(TextString(text), nullptr, nullptr, ICON_SHAPE);
 }
 
@@ -320,17 +320,15 @@ int IconListClass::Add_Item(
 }
 
 //***********************************************************************************************
-void IconListClass::Remove_Item(const char* text) {
-  ListBox::Remove_Item(text);
-}
+void IconListClass::RemoveItem(const char* text) { ListBox::RemoveItem(text); }
 
 //***********************************************************************************************
-void IconListClass::Remove_Item(int index) {
+void IconListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     ExtrasList.erase(std::next(ExtrasList.begin(), index));
-    ListBox::Remove_Item(index);
+    ListBox::RemoveItem(index);
 
-    //	I should probably put this in ListBox:Remove_Item(), as it seems
+    //	I should probably put this in ListBox::RemoveItem(), as it seems
     // clearly to be 	missing, but I want to only affect my own new code, to
     // not introduce possible bugs. 	Shift the selected index if
     // appropriate...
@@ -342,7 +340,7 @@ void IconListClass::Remove_Item(int index) {
 }
 
 /***********************************************************************************************
- * IconListClass::Draw_Entry -- Calls ListBox::Draw_Entry, then adds icon. *
+ * IconListClass::DrawItem -- Calls ListBox::DrawItem, then adds icon. *
  *                                                                                             *
  *    This routine is called by the Draw function when it desired to redraw a
  *particular    * text line in the list box. *
@@ -364,8 +362,8 @@ void IconListClass::Remove_Item(int index) {
 #define PREICONGAP 1
 #define ICONTEXTGAP 2
 
-void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
-                               int width, bool selected) {
+void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
+                             int width, bool selected) {
   const IconList_ItemExtras* pExtras = ExtrasList.at(base::ToSize(index)).get();
 
   int xText = x;
@@ -404,15 +402,15 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
       case 0:
         //	Don't draw any items selected (even if they are, really, in
         // ListBox).
-        ListBox::Draw_Entry(view, index, xText, y, width, false);
+        ListBox::DrawItem(view, index, xText, y, width, false);
         break;
       case 1:
-        ListBox::Draw_Entry(view, index, xText, y, width, selected);
+        ListBox::DrawItem(view, index, xText, y, width, selected);
         break;
       case 2:
         //	Ignore 'selected' parameter. We use our own records.
-        ListBox::Draw_Entry(view, index, xText, y, width,
-                            pExtras->bMultiSelected);
+        ListBox::DrawItem(view, index, xText, y, width,
+                          pExtras->bMultiSelected);
         break;
       default:
         break;
@@ -421,7 +419,7 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     Tabs = TabsSave;
   } else {
     //	Use different color remapping.
-    //	This is largely copied straight from ListBox::Draw_Entry()...
+    //	This is largely copied straight from ListBox::DrawItem()...
 
     TextPrintType flags = TextFlags;
 
@@ -454,9 +452,9 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
                            {pRemap, game::kTransparentBlack, TextFont, flags});
     if (!Tabs.empty()) {
       const int tab[] = {Tabs.front() - (xText - x)};
-      item.PrintClipped(Get_Item(index), {xText, y}, width, tab);
+      item.PrintClipped(Item(index), {xText, y}, width, tab);
     } else {
-      item.PrintClipped(Get_Item(index), {xText, y}, width, {});
+      item.PrintClipped(Item(index), {xText, y}, width, {});
     }
   }
 
@@ -521,7 +519,7 @@ void IconListClass::Show_Last_Item() {
   const base::ssize iItemLast = Count() - 1;
   if (iItemLast - LineCount + 1 != CurrentTopIndex) {
     FlagToRedraw();
-    Set_View_Index(static_cast<int>(iItemLast - LineCount + 1));
+    ScrollTo(static_cast<int>(iItemLast - LineCount + 1));
   }
 }
 
@@ -601,7 +599,7 @@ void IconListClass::Clear() {
   ExtrasList.clear();
 
   List.clear();
-  Remove_Scroll_Bar();
+  HideScrollBar();
   CurrentTopIndex = 0;
   FlagToRedraw();
 }
@@ -626,7 +624,7 @@ int IconListClass::Find(const char* szItemToFind) {
   //	Returns -1 if szItemToFind is not found as the text BEGINNING one of the
   // list entries, else index of item. 	Compare is case-sensitive.
   for (int i = 0; i < Count(); i++) {
-    if (std::string_view(Get_Item(i)).starts_with(szItemToFind)) {
+    if (std::string_view(Item(i)).starts_with(szItemToFind)) {
       return i;
     }
   }
@@ -650,7 +648,7 @@ bool IconListClass::Set_Item(unsigned int index, const char* szText) {
   if (index >= List.size()) {
     return false;
   }
-  ListBox::Set_Item(static_cast<int>(index), szText);
+  ListBox::SetItem(static_cast<int>(index), szText);
   return true;
 }
 
@@ -679,7 +677,7 @@ int IconListClass::GetRealWidth()  //	sigh
 
 //***********************************************************************************************
 void IconListClass::Resize(int x, int y, int w, int h) {
-  Remove_Scroll_Bar();  //	If there is one.
+  HideScrollBar();  //	If there is one.
 
   set_region(base::Rect{x, y, w, h});
 
@@ -688,7 +686,7 @@ void IconListClass::Resize(int x, int y, int w, int h) {
   LineCount = (h - 1) / LineHeight;
 
   if (Count() > LineCount) {
-    Add_Scroll_Bar();
+    ShowScrollBar();
   }
 
   FlagToRedraw();

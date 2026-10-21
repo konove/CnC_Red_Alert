@@ -42,7 +42,7 @@ TEST_F(TdListBoxTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
   game::Gadget button(base::Rect{0, 0, 10, 10},
                       game::Gadget::InputFlags::kNone);
   game::GadgetList gadgets;
-  list_.Add_Scroll_Bar();
+  list_.ShowScrollBar();
   gadgets.Add(list_);
   gadgets.Add(button);
 
@@ -58,7 +58,7 @@ TEST_F(TdListBoxTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
 // Moving the list box moves it and its scroll bar, which stays on its right.
 TEST_F(TdListBoxTest, SetPositionMovesTheListBoxAndItsScrollBar) {
   game::GadgetList gadgets;
-  list_.Add_Scroll_Bar();
+  list_.ShowScrollBar();
   gadgets.Add(list_);
   ASSERT_EQ(gadgets.gadgets().size(), 4U);
 
@@ -78,19 +78,19 @@ TEST_F(TdListBoxTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
   game::GadgetList gadgets;
   gadgets.Add(list_);
   gadgets.Add(button);
-  list_.Add_Scroll_Bar();
+  list_.ShowScrollBar();
 
   ASSERT_EQ(gadgets.gadgets().size(), 5U);
   EXPECT_EQ(base::At(gadgets.gadgets(), 0), &list_);
   EXPECT_EQ(base::At(gadgets.gadgets(), 4), &button);
 
-  list_.Remove_Scroll_Bar();
+  list_.HideScrollBar();
   EXPECT_EQ(gadgets.gadgets().size(), 2U);
 }
 
 TEST_F(TdListBoxTest, ClearingTheGadgetListReleasesTheScrollBar) {
   game::GadgetList gadgets;
-  list_.Add_Scroll_Bar();
+  list_.ShowScrollBar();
   gadgets.Add(list_);
   gadgets.Clear();
   EXPECT_TRUE(gadgets.empty());
@@ -102,78 +102,78 @@ TEST_F(TdListBoxTest, ClearingTheGadgetListReleasesTheScrollBar) {
 
 TEST_F(TdListBoxTest, AddItemCopiesTheText) {
   char buffer[] = "first";
-  EXPECT_EQ(list_.Add_Item(buffer), 0);
+  EXPECT_EQ(list_.AddItem(buffer), 0);
   buffer[0] = 'X';
 
   ASSERT_EQ(list_.Count(), 1);
-  EXPECT_STREQ(list_.Get_Item(0), "first");
+  EXPECT_STREQ(list_.Item(0), "first");
 }
 
 TEST_F(TdListBoxTest, NullTextAddsNothing) {
-  list_.Add_Item("only");
-  EXPECT_EQ(list_.Add_Item(static_cast<const char*>(nullptr)), 0);
+  list_.AddItem("only");
+  EXPECT_EQ(list_.AddItem(static_cast<const char*>(nullptr)), 0);
   EXPECT_EQ(list_.Count(), 1);
 }
 
 TEST_F(TdListBoxTest, EmptyListHasNoItems) {
-  EXPECT_EQ(list_.Get_Item(0), nullptr);
-  EXPECT_EQ(list_.Current_Item(), nullptr);
+  EXPECT_EQ(list_.Item(0), nullptr);
+  EXPECT_EQ(list_.SelectedItem(), nullptr);
 }
 
 TEST_F(TdListBoxTest, RemoveItemByContentRemovesTheFirstMatch) {
-  list_.Add_Item("alpha");
-  list_.Add_Item("beta");
-  list_.Add_Item("alpha");
+  list_.AddItem("alpha");
+  list_.AddItem("beta");
+  list_.AddItem("alpha");
 
-  list_.Remove_Item("alpha");
+  list_.RemoveItem("alpha");
 
   ASSERT_EQ(list_.Count(), 2);
-  EXPECT_STREQ(list_.Get_Item(0), "beta");
-  EXPECT_STREQ(list_.Get_Item(1), "alpha");
+  EXPECT_STREQ(list_.Item(0), "beta");
+  EXPECT_STREQ(list_.Item(1), "alpha");
 }
 
 TEST_F(TdListBoxTest, RemoveItemAcceptsAPointerFromGetItem) {
-  list_.Add_Item("alpha");
-  list_.Add_Item("beta");
+  list_.AddItem("alpha");
+  list_.AddItem("beta");
 
-  list_.Remove_Item(list_.Get_Item(1));
+  list_.RemoveItem(list_.Item(1));
 
   ASSERT_EQ(list_.Count(), 1);
-  EXPECT_STREQ(list_.Get_Item(0), "alpha");
+  EXPECT_STREQ(list_.Item(0), "alpha");
 }
 
 TEST_F(TdListBoxTest, RemoveItemIgnoresUnknownTextAndIndex) {
-  list_.Add_Item("alpha");
+  list_.AddItem("alpha");
 
-  list_.Remove_Item("missing");
-  list_.Remove_Item(static_cast<const char*>(nullptr));
-  list_.Remove_Item(-1);
-  list_.Remove_Item(1);
+  list_.RemoveItem("missing");
+  list_.RemoveItem(static_cast<const char*>(nullptr));
+  list_.RemoveItem(-1);
+  list_.RemoveItem(1);
 
   EXPECT_EQ(list_.Count(), 1);
 }
 
 TEST_F(TdListBoxTest, SetItemReplacesTheText) {
-  list_.Add_Item("alpha");
-  list_.Add_Item("beta");
+  list_.AddItem("alpha");
+  list_.AddItem("beta");
 
-  list_.Set_Item(1, std::string_view("gamma"));
-  list_.Set_Item(2, "ignored");
-  list_.Set_Item(-1, "ignored");
+  list_.SetItem(1, std::string_view("gamma"));
+  list_.SetItem(2, "ignored");
+  list_.SetItem(-1, "ignored");
 
   ASSERT_EQ(list_.Count(), 2);
-  EXPECT_STREQ(list_.Get_Item(0), "alpha");
-  EXPECT_STREQ(list_.Get_Item(1), "gamma");
+  EXPECT_STREQ(list_.Item(0), "alpha");
+  EXPECT_STREQ(list_.Item(1), "gamma");
 }
 
 TEST_F(TdListBoxTest, ClearRemovesEverything) {
-  list_.Add_Item("alpha");
-  list_.Add_Item("beta");
+  list_.AddItem("alpha");
+  list_.AddItem("beta");
 
   list_.Clear();
 
   EXPECT_EQ(list_.Count(), 0);
-  EXPECT_EQ(list_.Get_Item(0), nullptr);
+  EXPECT_EQ(list_.Item(0), nullptr);
 }
 
 class TdCheckListClassTest : public InstalledAssetsTest {};
@@ -182,18 +182,17 @@ TEST_F(TdCheckListClassTest, CheckItemWritesTheGlyphIntoTheOwnedText) {
   CheckListClass list(0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE,
                       {}, {});
   const std::string source = " trigger";
-  list.Add_Item(source.c_str());
+  list.AddItem(source.c_str());
 
   list.Check_Item(0, 1);
   EXPECT_TRUE(list.Is_Checked(0));
-  EXPECT_EQ(std::string_view(list.Get_Item(0)).front(),
-            CheckListClass::kCheckChar);
-  EXPECT_EQ(std::string_view(list.Get_Item(0)).substr(1), "trigger");
+  EXPECT_EQ(std::string_view(list.Item(0)).front(), CheckListClass::kCheckChar);
+  EXPECT_EQ(std::string_view(list.Item(0)).substr(1), "trigger");
   EXPECT_EQ(source, " trigger");
 
   list.Check_Item(0, 0);
   EXPECT_FALSE(list.Is_Checked(0));
-  EXPECT_EQ(std::string_view(list.Get_Item(0)).front(),
+  EXPECT_EQ(std::string_view(list.Item(0)).front(),
             CheckListClass::kUncheckChar);
 
   list.Check_Item(3, 1);

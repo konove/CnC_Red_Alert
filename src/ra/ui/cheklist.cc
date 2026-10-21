@@ -34,13 +34,13 @@
  *                                                                                             *
  *---------------------------------------------------------------------------------------------*
  * Functions: * CheckListClass::Action -- action function for this class *
- *   CheckListClass::Add_Item -- Adds specifies text to check list box. *
+ *   CheckListClass::AddItem -- Adds specifies text to check list box. *
  *   CheckListClass::CheckListClass -- constructor * CheckListClass::Check_Item
  *-- [un]checks an items                                         *
- *   CheckListClass::Draw_Entry -- draws a list box entry *
- *   CheckListClass::Get_Item -- Fetches a pointer to the text associated with
- *the index.      * CheckListClass::Remove_Item -- Remove the item that matches
- *the text pointer specified.   * CheckListClass::Set_Selected_Index -- Set the
+ *   CheckListClass::DrawItem -- draws a list box entry *
+ *   CheckListClass::Item -- Fetches a pointer to the text associated with
+ *the index.      * CheckListClass::RemoveItem -- Remove the item that matches
+ *the text pointer specified.   * CheckListClass::SelectItem -- Set the
  *selected index to match the text pointer spe* CheckListClass::~CheckListClass
  *-- Destructor for check list object.                      *
  *   CheckListClass::~CheckListClass -- destructor *
@@ -75,17 +75,17 @@ CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
                                std::span<const std::byte> down)
     : ListBox(id, region, font, flags, up, down) {}
 
-int CheckListClass::Add_Item(const char* text) {
-  const int index = ListBox::Add_Item(text);
+int CheckListClass::AddItem(const char* text) {
+  const int index = ListBox::AddItem(text);
   // ListBox adds nothing for a null text; size to what it actually holds.
   Checked.resize(List.size(), false);
   return index;
 }
 
-void CheckListClass::Remove_Item(int index) {
+void CheckListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     Checked.erase(Checked.begin() + index);
-    ListBox::Remove_Item(index);
+    ListBox::RemoveItem(index);
   }
 }
 
@@ -126,8 +126,8 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   return rc;
 }
 
-void CheckListClass::Draw_Entry(PixelView& view, int index, int x, int y,
-                                int width, bool selected) {
+void CheckListClass::DrawItem(PixelView& view, int index, int x, int y,
+                              int width, bool selected) {
   if (index >= Count()) {
     return;
   }
@@ -135,7 +135,7 @@ void CheckListClass::Draw_Entry(PixelView& view, int index, int x, int y,
   char buffer[100] = "";
   buffer[0] = static_cast<char>(Is_Checked(index) ? kCheckChar : kUncheckChar);
   buffer[1] = ' ';
-  absl::SNPrintF(&buffer[2], sizeof(buffer) - 2, "%s", Get_Item(index));
+  absl::SNPrintF(&buffer[2], sizeof(buffer) - 2, "%s", Item(index));
 
   TextPrintType flags = TextFlags;
   RemapControlType* scheme = Get_Color_Scheme();

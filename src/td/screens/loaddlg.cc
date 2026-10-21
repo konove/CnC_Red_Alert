@@ -397,7 +397,7 @@ bool LoadOptionsClass::Process() {
       ** to allow the user to try another game
       */
       case engine::window::ButtonKey(kButtonLoad):
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         game_num = Files.at(base::ToSize(game_idx))->Num;
         if (Files.at(base::ToSize(game_idx))->Valid) {
           CCMessageBox().Process(TXT_LOADING, TXT_NONE);
@@ -425,7 +425,7 @@ bool LoadOptionsClass::Process() {
           display = true;
           break;
         }
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         if (FreeDiskSpace() < SAVE_GAME_DISK_SPACE && game_idx == 0) {
           //					CCMessageBox().Process("Insuficent
           // disk space to save a game.  Please delete a previous save to free
@@ -450,7 +450,7 @@ bool LoadOptionsClass::Process() {
       ** to delete multiple files.
       */
       case engine::window::ButtonKey(kButtonDelete):
-        game_idx = listbtn.Current_Index();
+        game_idx = listbtn.selected_index();
         game_num = Files.at(base::ToSize(game_idx))->Num;
         if (CCMessageBox().Process(TXT_DELETE_FILE_QUERY, TXT_YES, TXT_NO) ==
             0) {
@@ -481,14 +481,14 @@ bool LoadOptionsClass::Process() {
           break;
         }
 
-        if (listbtn.Count() && listbtn.Current_Index() != game_idx) {
-          game_idx = listbtn.Current_Index();
+        if (listbtn.Count() && listbtn.selected_index() != game_idx) {
+          game_idx = listbtn.selected_index();
           /*
           ** Copy the game's description, UNLESS it's the empty slot; if
           ** it is, set the edit buffer to empty.
           */
           if (game_idx != 0) {
-            base::SafeCopy(game_descr, listbtn.Get_Item(game_idx));
+            base::SafeCopy(game_descr, listbtn.Item(game_idx));
           } else {
             base::At(game_descr, 0) = 0;
           }
@@ -535,7 +535,7 @@ void LoadOptionsClass::Clear_List(ListBox* list) {
   */
   const int j = list->Count();
   for (int i = 0; i < j; i++) {
-    list->Remove_Item(list->Get_Item(0));
+    list->RemoveItem(list->Item(0));
   }
 
   /*
@@ -645,7 +645,7 @@ void LoadOptionsClass::Fill_List(ListBox* list) {
   ** Now add every file's name to the list box
   */
   for (const auto& file : Files) {
-    list->Add_Item(file->Descr);
+    list->AddItem(file->Descr);
   }
 }
 
