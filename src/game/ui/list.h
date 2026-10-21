@@ -94,10 +94,10 @@ class ListBox : public Control {
   }
   // Not copyable -- see Gadget.
   ListBox(const ListBox&) = delete;
-  ~ListBox() override { HideScrollBar(); }
   ListBox& operator=(const ListBox&) = delete;
   ListBox(ListBox&&) = delete;
   ListBox& operator=(ListBox&&) = delete;
+  ~ListBox() override { HideScrollBar(); }
 
   // Appends a copy of `text` and returns the new item's index. A nullptr
   // text adds nothing; the returned index is then that of the last item.
