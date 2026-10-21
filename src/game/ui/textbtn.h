@@ -42,7 +42,7 @@ namespace game {
 //
 // Example:
 //   TextButton ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-//                      base::Point{x, y});
+//                 base::Point{x, y});
 //   buttons.Add(ok);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonOk)) Accept();
