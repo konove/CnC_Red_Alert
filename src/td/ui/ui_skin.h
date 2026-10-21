@@ -35,11 +35,8 @@ struct UiSkin {
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);
 
-  // The string-table number for "no text", and the font and flags a
-  // default-built text button prints with.
+  // The string-table number for "no text".
   static constexpr int kTextNone = 0;  // TXT_NONE
-  static constexpr Font kButtonDefaultFont = FontType::k8Point;
-  static constexpr PrintFlags kButtonDefaultFlags = TPF_NONE;
 
   // Looks up text number `id`.
   static const char* Text_String(int id);

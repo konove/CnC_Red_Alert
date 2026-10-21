@@ -50,12 +50,6 @@ namespace game {
 template <WidgetSkin Skin>
 class TextButton final : public Button {
  public:
-  // A button with ID 0, no place and no text: 0 by 0 pixels, so it is never
-  // clicked until it is given them.
-  TextButton()
-      : Button(0, base::Rect{}),
-        font_(Skin::kButtonDefaultFont),
-        print_flags_(Skin::kButtonDefaultFlags) {}
   // A button reported as ButtonKey(`id`), showing `text` in `font` with
   // `print_flags`, its top left corner at `position` and `width` by `height`
   // pixels; -1 for either fits it to the text.
