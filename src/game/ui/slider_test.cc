@@ -67,8 +67,7 @@ class SliderTest : public testing::Test {
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 64};
-  Slider<SliderTestSkin> slider_{5, base::Rect{10, 10, 102, 8},
-                                 SliderStyle::kSunkenBar};
+  Slider<SliderTestSkin> slider_{5, base::Rect{10, 10, 102, 8}};
   GadgetList gadgets_;
 };
 

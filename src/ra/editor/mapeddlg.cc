@@ -1993,8 +1993,7 @@ int MapEditClass::Load_Scenario() {
     */
     Slider techlevel(
         kButtonTech,
-        base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8},
-        game::SliderStyle::kGauge);
+        base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8});
     techlevel.SetMaximum(16);
 
     char statictechbuff[15];
@@ -2007,8 +2006,7 @@ int MapEditClass::Load_Scenario() {
     */
     Slider creditbtn(kButtonCredits,
                      base::Rect{housebtn.x() + housebtn.width() + 15,
-                                techlevel.y() + 20, 100, 8},
-                     game::SliderStyle::kGauge);
+                                techlevel.y() + 20, 100, 8});
     creditbtn.SetMaximum(201);
 
     char staticcreditbuff[15];
@@ -2021,8 +2019,7 @@ int MapEditClass::Load_Scenario() {
     */
     Slider maxunit(kButtonMaxunit,
                    base::Rect{housebtn.x() + housebtn.width() + 15,
-                              creditbtn.y() + 20, 100, 8},
-                   game::SliderStyle::kGauge);
+                              creditbtn.y() + 20, 100, 8});
     maxunit.SetMaximum(501);
 
     char staticmaxunitbuff[15];
@@ -2051,8 +2048,7 @@ int MapEditClass::Load_Scenario() {
     */
     Slider smarties(kButtonSmarties,
                     base::Rect{sourcebtn.x(),
-                               sourcebtn.y() + sourcebtn.height() + 15, 35, 8},
-                    game::SliderStyle::kGauge);
+                               sourcebtn.y() + sourcebtn.height() + 15, 35, 8});
     smarties.SetMaximum(TheRules().MaxIQ + 1);
 
     char staticsmartiesbuff[15];

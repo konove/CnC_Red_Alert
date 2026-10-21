@@ -2837,8 +2837,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       kButtonDifficulty,
       base::Rect{d_name_x,
                  optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
-                 d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16},
-      game::SliderStyle::kSunkenBar);
+                 d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16});
   if (TheRules().IsFineDifficulty) {
     difficulty.SetMaximum(5);
     difficulty.SetValue(2);

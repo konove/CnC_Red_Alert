@@ -125,8 +125,7 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   const int stops =
       TheRules().IsFineDifficulty ? kDifficultyLevels : kCoarseDifficultyStops;
   Slider slider(kSliderId,
-                base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight},
-                game::SliderStyle::kSunkenBar);
+                base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight});
   slider.SetMaximum(stops);
   slider.SetValue(stops / 2);
   game::GadgetList gadgets;

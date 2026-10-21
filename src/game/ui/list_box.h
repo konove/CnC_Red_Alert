@@ -84,7 +84,7 @@ class ListBox : public Control {
         visible_line_count_((region.height() - 1) / line_height_),
         up_button_(0, up_shapes, base::Point{}),
         down_button_(0, down_shapes, base::Point{}),
-        slider_(0, base::Rect{}, game::SliderStyle::kSunkenBar) {
+        slider_(0, base::Rect{}) {
     // The scroll bar is laid out now, but joins a gadget list only when
     // ShowScrollBar() shows it. Its gadgets tell the list box when they are
     // touched, so that it scrolls under their control.

@@ -34,15 +34,6 @@
 
 namespace game {
 
-// How a slider is drawn. Both styles draw the same picture, a sunken bar with
-// a raised thumb: a slider is never colorized, so the gauge style's fill does
-// not show, and no slider hides its thumb. Before the stand-alone slider lost
-// its plus and minus buttons the style also chose whether it had them.
-enum class SliderStyle {
-  kGauge,      // Drawn through Gauge::Draw().
-  kSunkenBar,  // Drawn by the slider itself, as in a list box.
-};
-
 // A Gauge whose thumb stands for a range of values rather than a point: a
 // scroll bar, its thumb as long as the part of a list in view. The value is
 // where the thumb starts, from 0 to the maximum less the thumb size, so a
@@ -51,8 +42,7 @@ enum class SliderStyle {
 // drags it.
 //
 // Example (a list of 40 lines showing 10):
-//   Slider bar(kBarId, base::Rect{x, y, 8, height},
-//                   SliderStyle::kSunkenBar);
+//   Slider bar(kBarId, base::Rect{x, y, 8, height});
 //   bar.SetMaximum(40);
 //   bar.SetThumbSize(10);
 //   bar.SetValue(top_line);
@@ -64,8 +54,7 @@ class Slider final : public Gauge<Skin> {
  public:
   // A slider reported as ButtonKey(`id`) over `region`, as a Gauge lies
   // along it, running from 0 to 255 with a thumb one value long.
-  Slider(int id, const base::Rect& region, SliderStyle style)
-      : Base(id, region), style_(style) {
+  Slider(int id, const base::Rect& region) : Base(id, region) {
     SetThumbSize(1);
     UpdateThumbPixels();
 
@@ -131,18 +120,6 @@ class Slider final : public Gauge<Skin> {
   int ThumbLengthPixels() override { return thumb_pixels_; }
 
  protected:
-  // Draws the sunken bar and the thumb on it.
-  void Draw(PixelView& view) override {
-    // The gauge style draws the same through Gauge::Draw(); see SliderStyle.
-    if (style_ != SliderStyle::kSunkenBar) {
-      Base::Draw(view);
-      return;
-    }
-    Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
-                         this->height(), false);
-    DrawThumb(view);
-  }
-
   // How many values the thumb covers, in the caller's units (lines of a
   // list): what Page() moves by, and what the drawn length is scaled from.
   int thumb_size_ = 0;
@@ -208,8 +185,6 @@ class Slider final : public Gauge<Skin> {
   }
 
  private:
-  SliderStyle style_;
-
   // Scales the thumb size and the value to pixels along the slider. The
   // thumb is pulled back to end on the slider's far edge when rounding (or
   // the 4-pixel minimum) would carry it past.

@@ -223,16 +223,14 @@ void SoundControlsClass::Process() {
   */
   Slider music(kSliderMusic,
                base::Rect{option_x + mslider_x, option_y + mslider_y, mslider_w,
-                          mslider_height},
-               game::SliderStyle::kSunkenBar);
+                          mslider_height});
 
   /*
   **	Sound volume slider.
   */
   Slider sound(kSliderSound,
                base::Rect{option_x + fxslider_x, option_y + fxslider_y,
-                          fxslider_w, fxslider_height},
-               game::SliderStyle::kSunkenBar);
+                          fxslider_w, fxslider_height});
 
   /*
   **	Causes left mouse clicks inside the dialog area, but not on any

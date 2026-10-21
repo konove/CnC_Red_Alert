@@ -177,8 +177,7 @@ TListClass<T>::TListClass(int id, const base::Rect& region, FontType font,
       UpGadget(0, up, base::Point{region.right(), region.y()}),
       DownGadget(0, down, base::Point{region.right(), region.bottom()}),
       ScrollGadget(0,
-                   base::Rect{region.right(), region.y(), 0, region.height()},
-                   game::SliderStyle::kSunkenBar) {
+                   base::Rect{region.right(), region.y(), 0, region.height()}) {
   /*
   **	Set preliminary values for the slider related gadgets. They don't
   *automatically *	appear at this time, but there are some values that can

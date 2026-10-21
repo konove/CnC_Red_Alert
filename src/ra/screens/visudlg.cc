@@ -156,8 +156,7 @@ void VisualControlsClass::Process() {
   */
   Slider brightness(kButtonBrightness,
                     base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
-                               slider_width, slider_height},
-                    game::SliderStyle::kSunkenBar);
+                               slider_width, slider_height});
   brightness.SetThumbSize(40);
   brightness.SetValue(TheOptions().Get_Brightness() * 256);
   gadgets.Add(brightness);
@@ -167,8 +166,7 @@ void VisualControlsClass::Process() {
   */
   Slider color(kButtonColor,
                base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
-                          slider_width, slider_height},
-               game::SliderStyle::kSunkenBar);
+                          slider_width, slider_height});
   color.SetThumbSize(40);
   color.SetValue(TheOptions().Get_Saturation() * 256);
   gadgets.Add(color);
@@ -178,8 +176,7 @@ void VisualControlsClass::Process() {
   */
   Slider contrast(kButtonContrast,
                   base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
-                             slider_width, slider_height},
-                  game::SliderStyle::kSunkenBar);
+                             slider_width, slider_height});
   contrast.SetThumbSize(40);
   contrast.SetValue(TheOptions().Get_Contrast() * 256);
   gadgets.Add(contrast);
@@ -189,8 +186,7 @@ void VisualControlsClass::Process() {
   */
   Slider tint(kButtonTint,
               base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
-                         slider_width, slider_height},
-              game::SliderStyle::kSunkenBar);
+                         slider_width, slider_height});
   tint.SetThumbSize(40);
   tint.SetValue(TheOptions().Get_Tint() * 256);
   gadgets.Add(tint);
