@@ -53,7 +53,7 @@
 #include "game/ui/gadget.h"
 #include "td/core/defines.h"
 #include "td/map/power.h"
-#include "td/ui/shapebtn.h"
+#include "td/ui/shape_button.h"
 
 class ArchiveReader;
 class ArchiveWriter;

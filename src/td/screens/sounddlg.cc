@@ -69,7 +69,7 @@
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
 #include "td/ui/list_box.h"
-#include "td/ui/shapebtn.h"
+#include "td/ui/shape_button.h"
 #include "td/ui/slider.h"
 #include "td/ui/textbtn.h"
 

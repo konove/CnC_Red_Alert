@@ -141,7 +141,7 @@
 #include "td/objects/type.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/shapebtn.h"
+#include "td/ui/shape_button.h"
 
 namespace td {
 
