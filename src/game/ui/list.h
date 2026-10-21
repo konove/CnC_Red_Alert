@@ -142,7 +142,7 @@ class ListBox : public Control {
   // bar's gadgets after the box in its gadget list, as peers that scroll it.
   // Returns false if the bar was already shown. AddItem() calls it once the
   // lines overflow the box.
-  virtual bool ShowScrollBar() {
+  bool ShowScrollBar() {
     if (IsScrollActive) {
       return false;
     }
@@ -179,14 +179,11 @@ class ListBox : public Control {
   }
 
   // The number of lines.
-  [[nodiscard]] virtual int Count() const {
-    return static_cast<int>(List.size());
-  }
+  [[nodiscard]] int Count() const { return static_cast<int>(List.size()); }
   // The selected line's index; 0 when the list is empty.
-  [[nodiscard]] virtual int selected_index() const { return SelectedIndex; }
+  [[nodiscard]] int selected_index() const { return SelectedIndex; }
   // The selected item's text, or nullptr when the list is empty.
-  [[nodiscard]] virtual const char* SelectedItem() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  [[nodiscard]] const char* SelectedItem() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
     if (Count() <= SelectedIndex) {
       return nullptr;
     }
@@ -195,7 +192,7 @@ class ListBox : public Control {
 
   // The item's text, or nullptr when the list is empty. An out-of-range
   // index is clamped to the nearest item.
-  [[nodiscard]] virtual const char* Item(int index) const
+  [[nodiscard]] const char* Item(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     if (List.empty()) {
       return nullptr;
@@ -205,7 +202,7 @@ class ListBox : public Control {
   }
 
   // Moves the selection by `step` lines; returns the old selection.
-  virtual int MoveSelection(int step) {
+  int MoveSelection(int step) {
     const int old_index = SelectedIndex;
     SelectItem(old_index + step);
     return old_index;
@@ -321,7 +318,7 @@ class ListBox : public Control {
   // TODO: Selecting the first line that way neither scrolls it into view nor
   // redraws the box: in Red Alert, Down on the last line moves the selection
   // out of sight to the top.
-  virtual void SelectItem(int index) {
+  void SelectItem(int index) {
     if (index >= 0 && index < Count()) {
       SelectedIndex = index;
       FlagToRedraw();
@@ -336,7 +333,7 @@ class ListBox : public Control {
     }
   }
   // Selects the first line equal to `text`, ignoring case.
-  virtual void SelectItem(const char* text) {
+  void SelectItem(const char* text) {
     if (text && Count() > 0) {
       for (int index = 0; index < Count(); index++) {
         if (absl::EqualsIgnoreCase(List.at(base::ToSize(index)), text)) {
@@ -349,10 +346,10 @@ class ListBox : public Control {
   // Sets the tab stops, in pixels from a line's left edge, that a tab in a
   // line moves the text to. The list keeps a view of `tabs`, which must
   // outlive it.
-  virtual void set_tabs(std::span<const int> tabs) { Tabs = tabs; }
+  void set_tabs(std::span<const int> tabs) { Tabs = tabs; }
 
   // Scrolls line `index` to the top. Returns whether the view moved.
-  virtual bool ScrollTo(int index) {
+  bool ScrollTo(int index) {
     index = std::clamp(index, 0, std::max(0, Count() - LineCount));
     if (index != CurrentTopIndex) {
       CurrentTopIndex = index;
@@ -367,7 +364,7 @@ class ListBox : public Control {
 
   // Scrolls the view one line up or down, moving the slider with it.
   // Without a scroll bar there is nothing to scroll.
-  virtual void ScrollLine(bool up) {
+  void ScrollLine(bool up) {
     if (IsScrollActive && ScrollGadget.Step(up)) {
       CurrentTopIndex = ScrollGadget.value();
       FlagToRedraw();
