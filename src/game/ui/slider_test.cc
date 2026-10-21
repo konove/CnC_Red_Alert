@@ -81,5 +81,19 @@ TEST_F(SliderTest, APressOnTheThumbGrabsItWhereverTheMouseIsNow) {
   EXPECT_EQ(slider_.value(), 50);
 }
 
+TEST_F(SliderTest, APressOnTheThumbsFirstPixelGrabsIt) {
+  TheMouse().RecordPosition(61, 14);
+  Press(61);
+  EXPECT_TRUE(slider_.HoldsMouse());
+  EXPECT_EQ(slider_.value(), 50);
+}
+
+TEST_F(SliderTest, APressOnThePixelAfterTheThumbPagesDown) {
+  TheMouse().RecordPosition(71, 14);
+  EXPECT_EQ(Press(71), engine::window::KN_NONE);
+  EXPECT_FALSE(slider_.HoldsMouse());
+  EXPECT_EQ(slider_.value(), 60);
+}
+
 }  // namespace
 }  // namespace game

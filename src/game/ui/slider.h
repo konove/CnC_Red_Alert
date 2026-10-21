@@ -166,11 +166,6 @@ class SliderClass final : public Gauge<Skin> {
         mouse = event_position.y();
         edge = this->y();
       }
-      // TODO: ThumbStart counts from the slider's edge, not from inside its
-      // border, so this shifts the test one pixel past the drawn thumb: a
-      // press on its first pixel pages up, and one on the pixel after its end
-      // grabs it.
-      edge += 1;
 
       // Off the thumb: page, and run Gauge::Action() with no events only so
       // that a peer (a list box) re-syncs from the new value. The slider's
@@ -182,7 +177,7 @@ class SliderClass final : public Gauge<Skin> {
         key = engine::window::KN_NONE;
         return true;
       }
-      if (mouse > edge + ThumbStart + ThumbSize) {
+      if (mouse >= edge + ThumbStart + ThumbSize) {
         Bump(false);
         Base::Action(Gadget::InputFlags::kNone, key, event_position);
         key = engine::window::KN_NONE;
