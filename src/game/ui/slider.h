@@ -49,8 +49,6 @@ namespace game {
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class Slider final : public Gauge<Skin> {
-  using Base = Gauge<Skin>;
-
  public:
   // A slider reported as ButtonKey(`id`) over `region`, as a Gauge lies
   // along it, running from 0 to 255 with a thumb one value long.
@@ -61,11 +59,11 @@ class Slider final : public Gauge<Skin> {
     // repeat that.
     this->set_colorized(false);
   }
-  ~Slider() override = default;
   Slider(const Slider&) = delete;
   Slider& operator=(const Slider&) = delete;
   Slider(Slider&&) = delete;
   Slider& operator=(Slider&&) = delete;
+  ~Slider() override = default;
 
   // Sets how many values the thumb covers, held between 1 and the maximum,
   // and redraws the slider. Does not move the value back if the larger thumb
@@ -147,6 +145,8 @@ class Slider final : public Gauge<Skin> {
   }
 
  private:
+  using Base = Gauge<Skin>;
+
   // The slider's length along its axis, in pixels.
   [[nodiscard]] int LengthPixels() const {
     return this->is_horizontal() ? this->width() : this->height();
