@@ -1,7 +1,7 @@
 // Tests for TextLabel: where and how it prints its text, clipped or whole,
 // and that it follows the text, colour and clip width it is given.
 
-#include "game/ui/txtlabel.h"
+#include "game/ui/text_label.h"
 
 #include <cstddef>
 #include <span>

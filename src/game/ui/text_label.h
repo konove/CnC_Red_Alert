@@ -20,8 +20,8 @@
 // in-game messages and the chat line being typed, and the scenario editor's
 // labels.
 
-#ifndef CNC_RED_ALERT_GAME_UI_TXTLABEL_H_
-#define CNC_RED_ALERT_GAME_UI_TXTLABEL_H_
+#ifndef CNC_RED_ALERT_GAME_UI_TEXT_LABEL_H_
+#define CNC_RED_ALERT_GAME_UI_TEXT_LABEL_H_
 
 #include "absl/base/attributes.h"
 #include "base/rect.h"
@@ -106,4 +106,4 @@ class TextLabel final : public Gadget {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_TXTLABEL_H_
+#endif  // CNC_RED_ALERT_GAME_UI_TEXT_LABEL_H_
