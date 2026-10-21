@@ -178,13 +178,6 @@ class ListBox : public Control {
     return true;
   }
 
-  // Scrolls the view one line up or down, as ScrollLine() does.
-  virtual void Bump(bool up) {
-    if (IsScrollActive && ScrollGadget.Step(up)) {
-      CurrentTopIndex = ScrollGadget.value();
-      FlagToRedraw();
-    }
-  }
   // The number of lines.
   [[nodiscard]] virtual int Count() const {
     return static_cast<int>(List.size());
