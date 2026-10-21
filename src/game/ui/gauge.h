@@ -303,26 +303,23 @@ class TriColorGauge : public Gauge<Skin> {
  public:
   TriColorGauge(int id, const base::Rect& region) : Base(id, region) {}
 
-  // Sets the last value drawn red, and returns false (changing nothing) unless
-  // 0 <= limit < the maximum. Does not check it against the yellow limit.
-  bool SetRedLimit(int limit) {
+  // Sets the last value drawn red, unless `limit` is outside 0 <= limit < the
+  // maximum, which leaves it unchanged. Does not check it against the yellow
+  // limit.
+  void SetRedLimit(int limit) {
     if (limit >= 0 && limit < this->MaxValue) {
       red_limit_ = limit;
       this->FlagToRedraw();
-      return true;
     }
-    return false;
   }
 
   // Sets the last value drawn yellow, under the same rule as
   // SetRedLimit(). It should not be below the red limit.
-  bool SetYellowLimit(int limit) {
+  void SetYellowLimit(int limit) {
     if (limit >= 0 && limit < this->MaxValue) {
       yellow_limit_ = limit;
       this->FlagToRedraw();
-      return true;
     }
-    return false;
   }
 
  protected:
