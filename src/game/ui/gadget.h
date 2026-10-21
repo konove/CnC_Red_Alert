@@ -35,7 +35,7 @@
 //       Button          button logic: triggers on a release over the button,
 //                       and tracks pressed and raised; draws nothing itself
 //         TextButtonClass   a button showing text ("OK", "Cancel")
-//         ShapeButtonClass  a button showing a shape (a scroll arrow)
+//         ShapeButton       a button showing a shape (a scroll arrow)
 //         CheckBox          a box that is checked or not
 //
 // Each game derives its own gadgets from these as well (the sidebar strips,

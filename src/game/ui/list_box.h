@@ -453,7 +453,7 @@ class ListBox : public Control {
   void set_visible_line_count(const int count) { visible_line_count_ = count; }
   // Whether the scroll bar is shown.
   [[nodiscard]] bool scroll_bar_shown() const { return scroll_bar_shown_; }
-  [[nodiscard]] const ShapeButtonClass<Skin>& up_button() const
+  [[nodiscard]] const ShapeButton<Skin>& up_button() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return up_button_;
   }
@@ -520,8 +520,8 @@ class ListBox : public Control {
   // always exist, laid out by the constructor and SetPosition(); they are in
   // the box's gadget list only while it is shown.
   bool scroll_bar_shown_{false};
-  ShapeButtonClass<Skin> up_button_;
-  ShapeButtonClass<Skin> down_button_;
+  ShapeButton<Skin> up_button_;
+  ShapeButton<Skin> down_button_;
   SliderClass<Skin> slider_;
 
   // The selected line, drawn highlighted; 0 when the list is empty.

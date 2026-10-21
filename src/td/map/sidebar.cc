@@ -172,15 +172,15 @@ constexpr int kButtonZoom = 105;
 ** Sidebar buttons
 */
 SidebarClass::SBGadgetClass SidebarClass::Background;
-ShapeButtonClass SidebarClass::Repair(kButtonRepair);
-ShapeButtonClass SidebarClass::Upgrade(kButtonUpgrade);
-ShapeButtonClass SidebarClass::Zoom(kButtonZoom);
+ShapeButton SidebarClass::Repair(kButtonRepair);
+ShapeButton SidebarClass::Upgrade(kButtonUpgrade);
+ShapeButton SidebarClass::Zoom(kButtonZoom);
 // One button per strip, StripClass::Init_IO(id) taking the one at `id`.
 static_assert(SidebarClass::kColumns == 2);
-ShapeButtonClass SidebarClass::StripClass::UpButton[kColumns] = {
-    ShapeButtonClass(kButtonUp), ShapeButtonClass(kButtonUp + 1)};
-ShapeButtonClass SidebarClass::StripClass::DownButton[kColumns] = {
-    ShapeButtonClass(kButtonDown), ShapeButtonClass(kButtonDown + 1)};
+ShapeButton SidebarClass::StripClass::UpButton[kColumns] = {
+    ShapeButton(kButtonUp), ShapeButton(kButtonUp + 1)};
+ShapeButton SidebarClass::StripClass::DownButton[kColumns] = {
+    ShapeButton(kButtonDown), ShapeButton(kButtonDown + 1)};
 SidebarClass::StripClass::SelectClass
     SidebarClass::StripClass::SelectButton[kColumns][kMaxVisible];
 

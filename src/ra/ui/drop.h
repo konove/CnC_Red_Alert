@@ -122,7 +122,7 @@ class DropListClass : public EditField {
   /*
   **	Drop down button.
   */
-  ShapeButtonClass DropButton;
+  ShapeButton DropButton;
 
   /*
   **	List object when it is expanded.
@@ -197,7 +197,7 @@ class TDropListClass : public EditField {
   /*
   **	Drop down button.
   */
-  ShapeButtonClass DropButton;
+  ShapeButton DropButton;
 
   /*
   **	List object when it is expanded.

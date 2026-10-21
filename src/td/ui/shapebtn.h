@@ -1,4 +1,4 @@
-// File: ShapeButtonClass, game::ShapeButtonClass drawn Tiberian Dawn's way.
+// File: ShapeButton, game::ShapeButton drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_SHAPEBTN_H_
 #define CNC_RED_ALERT_TD_UI_SHAPEBTN_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using ShapeButtonClass = game::ShapeButtonClass<UiSkin>;
+using ShapeButton = game::ShapeButton<UiSkin>;
 
 }  // namespace td
 

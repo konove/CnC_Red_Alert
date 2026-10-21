@@ -300,8 +300,8 @@ class SidebarClass : public PowerClass {
     */
     //				static TheaterType LastTheater;
 
-    static ShapeButtonClass UpButton[kColumns];
-    static ShapeButtonClass DownButton[kColumns];
+    static ShapeButton UpButton[kColumns];
+    static ShapeButton DownButton[kColumns];
     static SelectClass SelectButton[kColumns][kMaxVisible];
 
     /*
@@ -339,9 +339,9 @@ class SidebarClass : public PowerClass {
   **	This is the button that is used to collapse and expand the sidebar.
   ** These buttons must be available to derived classes, for Save/Load.
   */
-  static ShapeButtonClass Repair;
-  static ShapeButtonClass Upgrade;
-  static ShapeButtonClass Zoom;
+  static ShapeButton Repair;
+  static ShapeButton Upgrade;
+  static ShapeButton Zoom;
   static SBGadgetClass Background;
 
   bool Scroll(bool up, int column);

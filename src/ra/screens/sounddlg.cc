@@ -193,14 +193,14 @@ void SoundControlsClass::Process() {
   /*
   **	Stop playing button.
   */
-  ShapeButtonClass stopbtn(kButtonStop, MixArchive::RetrieveData("BTN-ST.SHP"),
-                           base::Point{option_x + stop_x, option_y + stop_y});
+  ShapeButton stopbtn(kButtonStop, MixArchive::RetrieveData("BTN-ST.SHP"),
+                      base::Point{option_x + stop_x, option_y + stop_y});
 
   /*
   **	Start playing button.
   */
-  ShapeButtonClass playbtn(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
-                           base::Point{option_x + play_x, option_y + play_y});
+  ShapeButton playbtn(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
+                      base::Point{option_x + play_x, option_y + play_y});
 
   /*
   **	Shuffle control.

@@ -279,10 +279,10 @@ class WOL_GameSetupDialog {
   char szHouseBuffer[25]{};  // buffer for house droplist
   std::unique_ptr<DropListClass> pDropListHouse;
   std::unique_ptr<BigCheckBoxClass> pCheckAftermathUnits;
-  std::unique_ptr<ShapeButtonClass> pShpBtnScenarioRA;
-  std::unique_ptr<ShapeButtonClass> pShpBtnScenarioCS;
-  std::unique_ptr<ShapeButtonClass> pShpBtnScenarioAM;
-  std::unique_ptr<ShapeButtonClass> pShpBtnScenarioUser;
+  std::unique_ptr<ShapeButton> pShpBtnScenarioRA;
+  std::unique_ptr<ShapeButton> pShpBtnScenarioCS;
+  std::unique_ptr<ShapeButton> pShpBtnScenarioAM;
+  std::unique_ptr<ShapeButton> pShpBtnScenarioUser;
 
   std::unique_ptr<ToolTipClass> pTTipAcceptStart;
   std::unique_ptr<ToolTipClass> pTTipCancel;

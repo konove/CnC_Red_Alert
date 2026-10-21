@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// ShapeButtonClass, a button drawn from the frames of a shape file: the
+// ShapeButton, a button drawn from the frames of a shape file: the
 // sidebar's repair, sell and map buttons, the scroll arrows of the lists and
 // the sidebar strips, and the Westwood Online lobby's icon buttons.
 
@@ -45,26 +45,25 @@ namespace game {
 // outlive the button, or be replaced with Set_Shape() first.
 //
 // Example:
-//   ShapeButtonClass play(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
-//                         base::Point{x, y});
+//   ShapeButton play(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
+//                    base::Point{x, y});
 //   buttons.Add(play);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonPlay)) StartTheme();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class ShapeButtonClass final : public Button {
+class ShapeButton final : public Button {
  public:
   // A button with ID 0, no place and no shape: it draws nothing and, being 0
   // by 0 pixels, is never clicked until it gets them.
-  ShapeButtonClass() noexcept : Button(0, base::Rect{}) {}
+  ShapeButton() noexcept : Button(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), Set_Shape()): the sidebar's buttons are static, built
   // before the game data is loaded.
-  explicit ShapeButtonClass(int id) noexcept : Button(id, base::Rect{}) {}
+  explicit ShapeButton(int id) noexcept : Button(id, base::Rect{}) {}
   // A button reported as ButtonKey(`id`), with its top left corner at
   // `position`, in screen pixels, and as big as the frames of `shapes`.
-  ShapeButtonClass(int id, std::span<const std::byte> shapes,
-                   base::Point position)
+  ShapeButton(int id, std::span<const std::byte> shapes, base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
     Set_Shape(shapes);
   }

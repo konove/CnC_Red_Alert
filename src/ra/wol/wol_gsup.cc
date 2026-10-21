@@ -499,13 +499,13 @@ void WOL_GameSetupDialog::Initialize() {
   bSlowUnitBuildRate = true;
 
 #define TABSPACING 38
-  pShpBtnScenarioRA = std::make_unique<ShapeButtonClass>(
+  pShpBtnScenarioRA = std::make_unique<ShapeButton>(
       kButtonScenarioRa, MixArchive::RetrieveData("tabra.shp"),
       base::Point{d_scenariolist_x, d_scenariolist_y - d_tab_h});
-  pShpBtnScenarioCS = std::make_unique<ShapeButtonClass>(
+  pShpBtnScenarioCS = std::make_unique<ShapeButton>(
       kButtonScenarioCs, MixArchive::RetrieveData("tabcs.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
-  pShpBtnScenarioAM = std::make_unique<ShapeButtonClass>(
+  pShpBtnScenarioAM = std::make_unique<ShapeButton>(
       kButtonScenarioAm, MixArchive::RetrieveData("tabam.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
 
@@ -520,7 +520,7 @@ void WOL_GameSetupDialog::Initialize() {
     iScenarioUserTabPos = d_scenariolist_x + TABSPACING;
   }
 
-  pShpBtnScenarioUser = std::make_unique<ShapeButtonClass>(
+  pShpBtnScenarioUser = std::make_unique<ShapeButton>(
       kButtonScenarioUser, MixArchive::RetrieveData("tabus.shp"),
       base::Point{iScenarioUserTabPos, d_scenariolist_y - d_tab_h});
 

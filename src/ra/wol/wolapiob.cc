@@ -388,61 +388,61 @@ void WolapiObject::PrepareButtonsAndIcons() {
   int xWolButton = iWolButtons_x;
   const int xTTip = 10;  //	Offset for tooltip.
   const int yTTip = -5;  //	Offset for tooltip.
-  pShpBtnDiscon = std::make_unique<ShapeButtonClass>(
+  pShpBtnDiscon = std::make_unique<ShapeButton>(
       100, pShpDiscon, base::Point{xWolButton, iWolButtons_y});
   pTTipDiscon =
       std::make_unique<ToolTipClass>(pShpBtnDiscon.get(), TXT_WOL_TTIP_DISCON,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnLeave = std::make_unique<ShapeButtonClass>(
+  pShpBtnLeave = std::make_unique<ShapeButton>(
       101, pShpLeave, base::Point{xWolButton, iWolButtons_y});
   pTTipLeave =
       std::make_unique<ToolTipClass>(pShpBtnLeave.get(), TXT_WOL_TTIP_LEAVE,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnRefresh = std::make_unique<ShapeButtonClass>(
+  pShpBtnRefresh = std::make_unique<ShapeButton>(
       102, pShpRefresh, base::Point{xWolButton, iWolButtons_y});
   pTTipRefresh =
       std::make_unique<ToolTipClass>(pShpBtnRefresh.get(), TXT_WOL_TTIP_REFRESH,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnSquelch = std::make_unique<ShapeButtonClass>(
+  pShpBtnSquelch = std::make_unique<ShapeButton>(
       103, pShpSquelch, base::Point{xWolButton, iWolButtons_y});
   pTTipSquelch =
       std::make_unique<ToolTipClass>(pShpBtnSquelch.get(), TXT_WOL_TTIP_SQUELCH,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnBan = std::make_unique<ShapeButtonClass>(
+  pShpBtnBan = std::make_unique<ShapeButton>(
       104, pShpBan, base::Point{xWolButton, iWolButtons_y});
   pTTipBan =
       std::make_unique<ToolTipClass>(pShpBtnBan.get(), TXT_WOL_TTIP_BAN,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnKick = std::make_unique<ShapeButtonClass>(
+  pShpBtnKick = std::make_unique<ShapeButton>(
       105, pShpKick, base::Point{xWolButton, iWolButtons_y});
   pTTipKick =
       std::make_unique<ToolTipClass>(pShpBtnKick.get(), TXT_WOL_TTIP_KICK,
                                      xWolButton + xTTip, iWolButtons_y + yTTip);
   xWolButton += iWolButtons_dx;
-  pShpBtnFindpage = std::make_unique<ShapeButtonClass>(
+  pShpBtnFindpage = std::make_unique<ShapeButton>(
       106, pShpFindpage, base::Point{xWolButton, iWolButtons_y});
   pTTipFindpage = std::make_unique<ToolTipClass>(
       pShpBtnFindpage.get(), TXT_WOL_TTIP_FINDPAGE, xWolButton + xTTip,
       iWolButtons_y + yTTip);
   xWolButton = 452;
-  pShpBtnOptions = std::make_unique<ShapeButtonClass>(
+  pShpBtnOptions = std::make_unique<ShapeButton>(
       107, pShpOptions, base::Point{xWolButton, iWolButtons_y});
   pTTipOptions = std::make_unique<ToolTipClass>(
       pShpBtnOptions.get(), TXT_WOL_TTIP_OPTIONS, xWolButton + xTTip,
       iWolButtons_y + yTTip, true);
   xWolButton += iWolButtons_dx;
-  pShpBtnLadder = std::make_unique<ShapeButtonClass>(
+  pShpBtnLadder = std::make_unique<ShapeButton>(
       108, pShpLadder, base::Point{xWolButton, iWolButtons_y});
   pTTipLadder = std::make_unique<ToolTipClass>(
       pShpBtnLadder.get(), TXT_WOL_TTIP_LADDER, xWolButton + xTTip,
       iWolButtons_y + yTTip, true);
   xWolButton += iWolButtons_dx;
-  pShpBtnHelp = std::make_unique<ShapeButtonClass>(
+  pShpBtnHelp = std::make_unique<ShapeButton>(
       109, pShpHelp, base::Point{xWolButton, iWolButtons_y});
   pTTipHelp = std::make_unique<ToolTipClass>(
       pShpBtnHelp.get(), TXT_WOL_TTIP_HELP, xWolButton + xTTip,
@@ -2674,7 +2674,7 @@ void WolapiObject::OnFailedToEnterGameChannel() {
 // Not const: changes a dialog's gadget list.
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void WolapiObject::RemoveSharedButtons() {
-  for (ShapeButtonClass* button :
+  for (ShapeButton* button :
        {pShpBtnDiscon.get(), pShpBtnLeave.get(), pShpBtnRefresh.get(),
         pShpBtnSquelch.get(), pShpBtnBan.get(), pShpBtnKick.get(),
         pShpBtnFindpage.get(), pShpBtnOptions.get(), pShpBtnLadder.get(),

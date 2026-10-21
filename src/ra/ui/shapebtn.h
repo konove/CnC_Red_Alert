@@ -1,4 +1,4 @@
-// File: ShapeButtonClass, game::ShapeButtonClass drawn Red Alert's way.
+// File: ShapeButton, game::ShapeButton drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_SHAPEBTN_H_
 #define CNC_RED_ALERT_RA_UI_SHAPEBTN_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using ShapeButtonClass = game::ShapeButtonClass<UiSkin>;
+using ShapeButton = game::ShapeButton<UiSkin>;
 
 }  // namespace ra
 

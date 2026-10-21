@@ -147,8 +147,8 @@ class TListClass final : public game::Control {
   *gadgets *	that it is composed of.
   */
   bool IsScrollActive : 1 {false};
-  ShapeButtonClass UpGadget;
-  ShapeButtonClass DownGadget;
+  ShapeButton UpGadget;
+  ShapeButton DownGadget;
   SliderClass ScrollGadget;
 
   /*

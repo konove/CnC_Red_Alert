@@ -238,7 +238,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_chatlist_x, d_chatlist_y, d_chatlist_w, d_chatlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 500);
-  ShapeButtonClass ExpandChanBtn(
+  ShapeButton ExpandChanBtn(
       kButtonExpandchannels, pShpExpand,
       base::Point{d_chanlist_x + d_chanlist_w - 17, d_chanlist_y - 14});
   IconListClass chanlist(
@@ -246,7 +246,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_chanlist_x, d_chanlist_y, d_chanlist_w, d_chanlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 1);
-  ShapeButtonClass ExpandUserBtn(
+  ShapeButton ExpandUserBtn(
       kButtonExpandusers, pShpExpand,
       base::Point{d_userlist_x + d_userlist_w - 17, d_userlist_y - 14});
   IconListClass userlist(
@@ -289,11 +289,11 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
 
   const auto pShpRankRA = MixArchive::RetrieveData("rank_ra.shp");
   const auto pShpRankAM = MixArchive::RetrieveData("rank_am.shp");
-  ShapeButtonClass RankRABtn(
+  ShapeButton RankRABtn(
       kButtonRankra, pShpRankRA,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 4) + 1),
                   d_userlist_y - 14});
-  ShapeButtonClass RankAMBtn(
+  ShapeButton RankAMBtn(
       kButtonRankam, pShpRankAM,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 3) + 1),
                   d_userlist_y - 14});

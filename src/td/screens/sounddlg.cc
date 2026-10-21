@@ -209,8 +209,8 @@ void SoundControlsClass::Process() {
   } else {
     base::SafeCopy(filename, "BTN-STH.SHP");
   }
-  ShapeButtonClass stopbtn(kButtonStop, MixArchive::RetrieveData(filename),
-                           base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
+  ShapeButton stopbtn(kButtonStop, MixArchive::RetrieveData(filename),
+                      base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
 
   /*
   **	Start playing button.
@@ -221,8 +221,8 @@ void SoundControlsClass::Process() {
     base::SafeCopy(filename, "BTN-PLH.SHP");
   }
 
-  ShapeButtonClass playbtn(kButtonPlay, MixArchive::RetrieveData(filename),
-                           base::Point{Option_X + Play_X, Option_Y + Play_Y});
+  ShapeButton playbtn(kButtonPlay, MixArchive::RetrieveData(filename),
+                      base::Point{Option_X + Play_X, Option_Y + Play_Y});
 
   /*
   **	Shuffle control.
