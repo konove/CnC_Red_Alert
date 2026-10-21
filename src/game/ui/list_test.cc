@@ -8,7 +8,9 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 
+#include "base/array.h"
 #include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
@@ -167,6 +169,138 @@ TEST_F(ListTest, RemovingTheScrollBarShowsTheFirstLine) {
   list.ScrollTo(1);
   list.RemoveItem(5);
   EXPECT_EQ(list.top(), 0);
+}
+
+// The scroll bar is three gadgets of its own, which go where the list box
+// goes.
+TEST_F(ListTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
+  TestList list;
+  Gadget button(base::Rect{0, 0, 10, 10}, InputFlags::kNone);
+  GadgetList gadgets;
+  list.ShowScrollBar();
+  gadgets.Add(list);
+  gadgets.Add(button);
+
+  ASSERT_EQ(gadgets.gadgets().size(), 5U);
+  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &list);
+  EXPECT_EQ(base::At(gadgets.gadgets(), 4), &button);
+
+  gadgets.Remove(list);
+  ASSERT_EQ(gadgets.gadgets().size(), 1U);
+  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &button);
+}
+
+TEST_F(ListTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
+  TestList list;
+  Gadget button(base::Rect{0, 0, 10, 10}, InputFlags::kNone);
+  GadgetList gadgets;
+  gadgets.Add(list);
+  gadgets.Add(button);
+  list.ShowScrollBar();
+
+  ASSERT_EQ(gadgets.gadgets().size(), 5U);
+  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &list);
+  EXPECT_EQ(base::At(gadgets.gadgets(), 4), &button);
+
+  list.HideScrollBar();
+  EXPECT_EQ(gadgets.gadgets().size(), 2U);
+}
+
+TEST_F(ListTest, ClearingTheGadgetListReleasesTheScrollBar) {
+  TestList list;
+  GadgetList gadgets;
+  list.ShowScrollBar();
+  gadgets.Add(list);
+  gadgets.Clear();
+  EXPECT_TRUE(gadgets.empty());
+
+  // Nothing is left behind that a second add would trip over.
+  gadgets.Add(list);
+  EXPECT_EQ(gadgets.gadgets().size(), 4U);
+}
+
+TEST_F(ListTest, AddItemCopiesTheText) {
+  TestList list;
+  std::string buffer = "first";
+  EXPECT_EQ(list.AddItem(buffer.c_str()), 0);
+  buffer.at(0) = 'X';
+
+  ASSERT_EQ(list.Count(), 1);
+  EXPECT_STREQ(list.Item(0), "first");
+}
+
+TEST_F(ListTest, NullTextAddsNothing) {
+  TestList list;
+  list.AddItem("only");
+  EXPECT_EQ(list.AddItem(static_cast<const char*>(nullptr)), 0);
+  EXPECT_EQ(list.Count(), 1);
+}
+
+TEST_F(ListTest, EmptyListHasNoItems) {
+  const TestList list;
+  EXPECT_EQ(list.Item(0), nullptr);
+  EXPECT_EQ(list.SelectedItem(), nullptr);
+}
+
+TEST_F(ListTest, RemoveItemByContentRemovesTheFirstMatch) {
+  TestList list;
+  list.AddItem("alpha");
+  list.AddItem("beta");
+  list.AddItem("alpha");
+
+  list.RemoveItem("alpha");
+
+  ASSERT_EQ(list.Count(), 2);
+  EXPECT_STREQ(list.Item(0), "beta");
+  EXPECT_STREQ(list.Item(1), "alpha");
+}
+
+TEST_F(ListTest, RemoveItemAcceptsAPointerFromItem) {
+  TestList list;
+  list.AddItem("alpha");
+  list.AddItem("beta");
+
+  list.RemoveItem(list.Item(1));
+
+  ASSERT_EQ(list.Count(), 1);
+  EXPECT_STREQ(list.Item(0), "alpha");
+}
+
+TEST_F(ListTest, RemoveItemIgnoresUnknownTextAndIndex) {
+  TestList list;
+  list.AddItem("alpha");
+
+  list.RemoveItem("missing");
+  list.RemoveItem(static_cast<const char*>(nullptr));
+  list.RemoveItem(-1);
+  list.RemoveItem(1);
+
+  EXPECT_EQ(list.Count(), 1);
+}
+
+TEST_F(ListTest, SetItemReplacesTheText) {
+  TestList list;
+  list.AddItem("alpha");
+  list.AddItem("beta");
+
+  list.SetItem(1, std::string_view("gamma"));
+  list.SetItem(2, "ignored");
+  list.SetItem(-1, "ignored");
+
+  ASSERT_EQ(list.Count(), 2);
+  EXPECT_STREQ(list.Item(0), "alpha");
+  EXPECT_STREQ(list.Item(1), "gamma");
+}
+
+TEST_F(ListTest, ClearRemovesEverything) {
+  TestList list;
+  list.AddItem("alpha");
+  list.AddItem("beta");
+
+  list.Clear();
+
+  EXPECT_EQ(list.Count(), 0);
+  EXPECT_EQ(list.Item(0), nullptr);
 }
 
 }  // namespace

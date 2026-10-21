@@ -1,15 +1,11 @@
-// Ownership semantics of ListBox items: the list copies what it is given.
-#include "td/ui/list.h"
+// Tiberian Dawn's list boxes: the check list keeps its glyph in the item's
+// owned text, and the message list owns and merges its lines.
 
 #include <string>
 #include <string_view>
 
-#include "base/array.h"
 #include "base/installed.h"
-#include "base/point.h"
 #include "base/rect.h"
-#include "game/ui/gadget.h"
-#include "game/ui/gadget_list.h"
 #include "game/ui/standard_colors.h"
 #include "gtest/gtest.h"
 #include "td/assets/assets.h"
@@ -29,152 +25,6 @@ class InstalledAssetsTest : public testing::Test {
   Assets assets_;
   base::Installed<Assets>::Scope assets_scope_{assets_};
 };
-
-class TdListBoxTest : public InstalledAssetsTest {
- protected:
-  // No scroll arrow shapes: the tests never draw.
-  ListBox list_{0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE, {},
-                {}};
-};
-
-// The scroll bar is three gadgets of its own, which go where the list box goes.
-TEST_F(TdListBoxTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
-  game::Gadget button(base::Rect{0, 0, 10, 10},
-                      game::Gadget::InputFlags::kNone);
-  game::GadgetList gadgets;
-  list_.ShowScrollBar();
-  gadgets.Add(list_);
-  gadgets.Add(button);
-
-  ASSERT_EQ(gadgets.gadgets().size(), 5U);
-  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &list_);
-  EXPECT_EQ(base::At(gadgets.gadgets(), 4), &button);
-
-  gadgets.Remove(list_);
-  ASSERT_EQ(gadgets.gadgets().size(), 1U);
-  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &button);
-}
-
-// Moving the list box moves it and its scroll bar, which stays on its right.
-TEST_F(TdListBoxTest, SetPositionMovesTheListBoxAndItsScrollBar) {
-  game::GadgetList gadgets;
-  list_.ShowScrollBar();
-  gadgets.Add(list_);
-  ASSERT_EQ(gadgets.gadgets().size(), 4U);
-
-  list_.SetPosition(base::Point{30, 50});
-
-  EXPECT_EQ(list_.region(), (base::Rect{30, 50, 100, 60}));
-  for (const game::Gadget* const part : gadgets.gadgets()) {
-    EXPECT_EQ(part->region().right(), 130);
-    EXPECT_GE(part->y(), 50);
-    EXPECT_LE(part->region().bottom(), 110);
-  }
-}
-
-TEST_F(TdListBoxTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
-  game::Gadget button(base::Rect{0, 0, 10, 10},
-                      game::Gadget::InputFlags::kNone);
-  game::GadgetList gadgets;
-  gadgets.Add(list_);
-  gadgets.Add(button);
-  list_.ShowScrollBar();
-
-  ASSERT_EQ(gadgets.gadgets().size(), 5U);
-  EXPECT_EQ(base::At(gadgets.gadgets(), 0), &list_);
-  EXPECT_EQ(base::At(gadgets.gadgets(), 4), &button);
-
-  list_.HideScrollBar();
-  EXPECT_EQ(gadgets.gadgets().size(), 2U);
-}
-
-TEST_F(TdListBoxTest, ClearingTheGadgetListReleasesTheScrollBar) {
-  game::GadgetList gadgets;
-  list_.ShowScrollBar();
-  gadgets.Add(list_);
-  gadgets.Clear();
-  EXPECT_TRUE(gadgets.empty());
-
-  // Nothing is left behind that a second add would trip over.
-  gadgets.Add(list_);
-  EXPECT_EQ(gadgets.gadgets().size(), 4U);
-}
-
-TEST_F(TdListBoxTest, AddItemCopiesTheText) {
-  char buffer[] = "first";
-  EXPECT_EQ(list_.AddItem(buffer), 0);
-  buffer[0] = 'X';
-
-  ASSERT_EQ(list_.Count(), 1);
-  EXPECT_STREQ(list_.Item(0), "first");
-}
-
-TEST_F(TdListBoxTest, NullTextAddsNothing) {
-  list_.AddItem("only");
-  EXPECT_EQ(list_.AddItem(static_cast<const char*>(nullptr)), 0);
-  EXPECT_EQ(list_.Count(), 1);
-}
-
-TEST_F(TdListBoxTest, EmptyListHasNoItems) {
-  EXPECT_EQ(list_.Item(0), nullptr);
-  EXPECT_EQ(list_.SelectedItem(), nullptr);
-}
-
-TEST_F(TdListBoxTest, RemoveItemByContentRemovesTheFirstMatch) {
-  list_.AddItem("alpha");
-  list_.AddItem("beta");
-  list_.AddItem("alpha");
-
-  list_.RemoveItem("alpha");
-
-  ASSERT_EQ(list_.Count(), 2);
-  EXPECT_STREQ(list_.Item(0), "beta");
-  EXPECT_STREQ(list_.Item(1), "alpha");
-}
-
-TEST_F(TdListBoxTest, RemoveItemAcceptsAPointerFromGetItem) {
-  list_.AddItem("alpha");
-  list_.AddItem("beta");
-
-  list_.RemoveItem(list_.Item(1));
-
-  ASSERT_EQ(list_.Count(), 1);
-  EXPECT_STREQ(list_.Item(0), "alpha");
-}
-
-TEST_F(TdListBoxTest, RemoveItemIgnoresUnknownTextAndIndex) {
-  list_.AddItem("alpha");
-
-  list_.RemoveItem("missing");
-  list_.RemoveItem(static_cast<const char*>(nullptr));
-  list_.RemoveItem(-1);
-  list_.RemoveItem(1);
-
-  EXPECT_EQ(list_.Count(), 1);
-}
-
-TEST_F(TdListBoxTest, SetItemReplacesTheText) {
-  list_.AddItem("alpha");
-  list_.AddItem("beta");
-
-  list_.SetItem(1, std::string_view("gamma"));
-  list_.SetItem(2, "ignored");
-  list_.SetItem(-1, "ignored");
-
-  ASSERT_EQ(list_.Count(), 2);
-  EXPECT_STREQ(list_.Item(0), "alpha");
-  EXPECT_STREQ(list_.Item(1), "gamma");
-}
-
-TEST_F(TdListBoxTest, ClearRemovesEverything) {
-  list_.AddItem("alpha");
-  list_.AddItem("beta");
-
-  list_.Clear();
-
-  EXPECT_EQ(list_.Count(), 0);
-  EXPECT_EQ(list_.Item(0), nullptr);
-}
 
 class TdCheckListClassTest : public InstalledAssetsTest {};
 
