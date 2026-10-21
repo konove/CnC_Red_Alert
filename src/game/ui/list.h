@@ -33,6 +33,7 @@
 #include "absl/base/attributes.h"
 #include "absl/strings/match.h"
 #include "base/algorithm.h"
+#include "base/flags.h"
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
@@ -70,7 +71,7 @@ class ListBox : public Control {
   // strip on its right included, with lines in `font` and `flags`.
   // `up_shapes` and `down_shapes` are the scroll arrows' shapes, which must
   // outlive the list box.
-  ListBox(int id, const base::Rect& region, Skin::Font font,
+  ListBox(const int id, const base::Rect& region, Skin::Font font,
           Skin::PrintFlags flags, std::span<const std::byte> up_shapes,
           std::span<const std::byte> down_shapes)
       : Control(id, region,
@@ -178,7 +179,7 @@ class ListBox : public Control {
   }
 
   // Moves the selection by `step` lines; returns the old selection.
-  int MoveSelection(int step) {
+  int MoveSelection(const int step) {
     const int old_index = selected_index_;
     SelectItem(old_index + step);
     return old_index;
@@ -196,7 +197,8 @@ class ListBox : public Control {
 
   // The scroll bar's gadgets report here: an arrow's release scrolls the view
   // one line, and any change of the slider moves the view to it.
-  void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*unused*/,
+  void OnPeerAction(const InputFlags flags,
+                    engine::window::KeyNumber& /*unused*/,
                     const Gadget& sender) override {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
       if (&sender == &up_button_) {
@@ -225,7 +227,7 @@ class ListBox : public Control {
     RemoveItem(static_cast<int>(base::IndexOf(items_, text)));
   }
   // Removes the item at `index`; out-of-range indices are ignored.
-  virtual void RemoveItem(int index) {
+  virtual void RemoveItem(const int index) {
     if (index < 0 || index >= Count()) {
       return;
     }
@@ -264,7 +266,7 @@ class ListBox : public Control {
   }
   // Replaces the text of the item at `index`; out-of-range indices are
   // ignored.
-  void SetItem(int index, std::string_view text) {
+  void SetItem(const int index, const std::string_view text) {
     if (index >= 0 && index < Count()) {
       items_.at(base::ToSize(index)).assign(text);
       FlagToRedraw();
@@ -292,7 +294,7 @@ class ListBox : public Control {
   // TODO: Selecting the first line that way neither scrolls it into view nor
   // redraws the box: in Red Alert, Down on the last line moves the selection
   // out of sight to the top.
-  void SelectItem(int index) {
+  void SelectItem(const int index) {
     if (index >= 0 && index < Count()) {
       selected_index_ = index;
       FlagToRedraw();
@@ -322,7 +324,7 @@ class ListBox : public Control {
   // Sets the tab stops, in pixels from a line's left edge, that a tab in a
   // line moves the text to. The list keeps a view of `tabs`, which must
   // outlive it.
-  void set_tabs(std::span<const int> tabs) { tabs_ = tabs; }
+  void set_tabs(const std::span<const int> tabs) { tabs_ = tabs; }
 
   // Scrolls line `index` to the top. Returns whether the view moved.
   bool ScrollTo(int index) {
@@ -371,7 +373,7 @@ class ListBox : public Control {
   // selection a line. Both report the list's ID. A release is swallowed, and
   // other keys are left to the gadgets after the list.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
-              base::Point event_position) override {
+              const base::Point event_position) override {
     using engine::window::KN_DOWN;
     using engine::window::KN_NONE;
     using engine::window::KN_UP;
@@ -409,8 +411,8 @@ class ListBox : public Control {
   // Draws line `index` with its top left corner at x, y, clipped to `width`
   // pixels and highlighted when `selected`. Subclasses override it to draw
   // their per-item state.
-  virtual void DrawItem(PixelView& view, int index, int x, int y, int width,
-                        bool selected) {
+  virtual void DrawItem(PixelView& view, const int index, int x, int y,
+                        int width, bool selected) {
     Skin::Draw_List_Entry(view, items_.at(base::ToSize(index)).c_str(), x, y,
                           width, line_height_, font_, print_flags_, selected,
                           tabs_);
@@ -448,7 +450,7 @@ class ListBox : public Control {
   // The number of whole lines that fit inside the box's frame. Setting it
   // does not resize the box or the scroll bar.
   [[nodiscard]] int visible_line_count() const { return visible_line_count_; }
-  void set_visible_line_count(int count) { visible_line_count_ = count; }
+  void set_visible_line_count(const int count) { visible_line_count_ = count; }
   // Whether the scroll bar is shown.
   [[nodiscard]] bool scroll_bar_shown() const { return scroll_bar_shown_; }
   [[nodiscard]] const ShapeButtonClass<Skin>& up_button() const
@@ -460,11 +462,11 @@ class ListBox : public Control {
     return slider_;
   }
   // Sets the selection without redrawing or scrolling it into view.
-  void set_selected_index(int index) { selected_index_ = index; }
+  void set_selected_index(const int index) { selected_index_ = index; }
   // The line shown at the top of the box. Setting it does not move the
   // slider or redraw.
   [[nodiscard]] int top_index() const { return top_index_; }
-  void set_top_index(int index) { top_index_ = index; }
+  void set_top_index(const int index) { top_index_ = index; }
 
  private:
   // Puts the scroll gadgets behind the list box in `list`.
