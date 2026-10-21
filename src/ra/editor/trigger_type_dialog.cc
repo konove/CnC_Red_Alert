@@ -1031,21 +1031,21 @@ bool TriggerType::Edit() {
       gadgets.Remove(event2_list);
       switch (event_style) {
         case MULTI_ONLY:
-          event_control_button.Set_Text(TXT_TRIGGER_JUST_EVENT);
+          event_control_button.SetText(TXT_TRIGGER_JUST_EVENT);
           break;
 
         case MULTI_AND:
-          event_control_button.Set_Text(TXT_TRIGGER_AND);
+          event_control_button.SetText(TXT_TRIGGER_AND);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
         case MULTI_OR:
-          event_control_button.Set_Text(TXT_TRIGGER_OR);
+          event_control_button.SetText(TXT_TRIGGER_OR);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
         case MULTI_LINKED:
-          event_control_button.Set_Text(TXT_TRIGGER_LINKED);
+          event_control_button.SetText(TXT_TRIGGER_LINKED);
           gadgets.AddAfter(event2_list, ok_button);
           break;
         default:
@@ -1173,10 +1173,10 @@ bool TriggerType::Edit() {
       } else {
         gadgets.AddAfter(action_control_button, ok_button);
         if (has_second_action) {
-          action_control_button.Set_Text(TXT_TRIGGER_AND);
+          action_control_button.SetText(TXT_TRIGGER_AND);
           gadgets.AddAfter(action2_list, ok_button);
         } else {
-          action_control_button.Set_Text(TXT_TRIGGER_JUST_ACTION);
+          action_control_button.SetText(TXT_TRIGGER_JUST_ACTION);
         }
       }
 

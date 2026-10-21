@@ -38,7 +38,7 @@ namespace game {
 // while clicked; the skin chooses the box and the text's look for each state.
 // A width or height of -1 sizes the button to its text, 4 pixels wider on
 // each side and a pixel taller above and below. The button keeps its own copy
-// of the text: a caller that changes what it shows calls Set_Text().
+// of the text: a caller that changes what it shows calls SetText().
 //
 // Example:
 //   TextButton ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
@@ -54,94 +54,94 @@ class TextButton final : public Button {
   // clicked until it is given them.
   TextButton()
       : Button(0, base::Rect{}),
-        TextFont(Skin::kButtonDefaultFont),
-        PrintFlags(Skin::kButtonDefaultFlags) {}
+        font_(Skin::kButtonDefaultFont),
+        print_flags_(Skin::kButtonDefaultFlags) {}
   // A button reported as ButtonKey(`id`), showing `text` in `font` with
-  // `style`, its top left corner at `position` and `w` by `h` pixels; -1 for
-  // either fits it to the text.
+  // `print_flags`, its top left corner at `position` and `width` by `height`
+  // pixels; -1 for either fits it to the text.
   TextButton(int id, std::string_view text, Skin::Font font,
-             Skin::PrintFlags style, base::Point position, int w = -1,
-             int h = -1)
-      : Button(id, base::Rect{position.x(), position.y(), w, h}),
-        String(text),
-        TextFont(font),
-        PrintFlags(style) {
-    Size_To_Text(w, h);
+             Skin::PrintFlags print_flags, base::Point position, int width = -1,
+             int height = -1)
+      : Button(id, base::Rect{position.x(), position.y(), width, height}),
+        text_(text),
+        font_(font),
+        print_flags_(print_flags) {
+    FitToText(width, height);
   }
-  // As above, showing string-table text number `text`; the "no text" number
-  // leaves the button blank, and as wide as an empty caption.
-  TextButton(int id, int text, Skin::Font font, Skin::PrintFlags style,
-             base::Point position, int w = -1, int h = -1)
-      : Button(id, base::Rect{position.x(), position.y(), w, h}),
-        TextFont(font),
-        PrintFlags(style) {
-    Set_Text(text);
-    Size_To_Text(w, h);
+  // As above, showing string-table text number `text_id`; the "no text"
+  // number leaves the button blank, and as wide as an empty caption.
+  TextButton(int id, int text_id, Skin::Font font, Skin::PrintFlags print_flags,
+             base::Point position, int width = -1, int height = -1)
+      : Button(id, base::Rect{position.x(), position.y(), width, height}),
+        font_(font),
+        print_flags_(print_flags) {
+    SetText(text_id);
+    FitToText(width, height);
   }
 
   // Shows a copy of `text` (empty for none) and redraws the button, resizing
   // it to fit the text when `resize`, as a -1 constructor size does.
-  void Set_Text(std::string_view text, bool resize = false) {
-    String = text;
+  void SetText(std::string_view text, bool resize = false) {
+    text_ = text;
     FlagToRedraw();
     if (resize) {
-      set_width(Skin::Text_Width(TextFont, PrintFlags, String.c_str()) + 8);
-      set_height(Skin::Text_Height(TextFont, PrintFlags) + 2);
+      set_width(Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8);
+      set_height(Skin::Text_Height(font_, print_flags_) + 2);
     }
   }
-  // Shows text number `text`; the game's "no text" number changes nothing,
-  // and a number the text table lacks shows no text.
-  void Set_Text(int text, bool resize = false) {
-    if (text != Skin::kTextNone) {
-      const char* const string = Skin::Text_String(text);
-      Set_Text(string != nullptr ? string : "", resize);
+  // Shows text number `text_id`; the game's "no text" number changes
+  // nothing, and a number the text table lacks shows no text.
+  void SetText(int text_id, bool resize = false) {
+    if (text_id != Skin::kTextNone) {
+      const char* const text = Skin::Text_String(text_id);
+      SetText(text != nullptr ? text : "", resize);
     }
   }
   // Prints the text in `font` with `style` from now on. Neither resizes nor
   // redraws the button.
   void Set_Style(Skin::Font font, Skin::PrintFlags style) {
-    TextFont = font;
-    PrintFlags = style;
+    font_ = font;
+    print_flags_ = style;
   }
 
  protected:
   // Draws the box, then the text on it.
   void Draw(PixelView& view) override {
-    Draw_Background(view);
-    Draw_Text(view, String.c_str());
+    DrawBox(view);
+    DrawCaption(view, text_.c_str());
   }
 
   // Draws the box for the button's state: raised, pressed or disabled.
-  void Draw_Background(PixelView& view) {
-    Skin::Draw_Button_Box(view, x(), y(), width(), height(), TextFont,
-                          PrintFlags, disabled(), is_pressed());
+  void DrawBox(PixelView& view) {
+    Skin::Draw_Button_Box(view, x(), y(), width(), height(), font_,
+                          print_flags_, disabled(), is_pressed());
   }
   // Prints `text` centered on the button, a pixel below its top edge, in the
   // look of its state; prints nothing while the button has no text.
-  void Draw_Text(PixelView& view, const char* text) {
-    if (!String.empty()) {
+  void DrawCaption(PixelView& view, const char* text) {
+    if (!text_.empty()) {
       // The skin prints centered on x, which is a pixel left of the middle.
       Skin::Print_Button_Text(view, text, x() + (width() / 2) - 1, y() + 1,
-                              TextFont, PrintFlags, disabled(), is_pressed(),
+                              font_, print_flags_, disabled(), is_pressed(),
                               is_on());
     }
   }
 
   // The text the button shows; empty for none.
-  std::string String;
+  std::string text_;
 
   // The font and the print flags the button's text renders with.
-  Skin::Font TextFont;
-  Skin::PrintFlags PrintFlags;
+  Skin::Font font_;
+  Skin::PrintFlags print_flags_;
 
  private:
-  // Applies the -1 ("fit the text") width and height of a constructor.
-  void Size_To_Text(int w, int h) {
-    if (w == -1) {
-      set_width(Skin::Text_Width(TextFont, PrintFlags, String.c_str()) + 8);
+  // Applies the -1 ("fit the text") `width` and `height` of a constructor.
+  void FitToText(int width, int height) {
+    if (width == -1) {
+      set_width(Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8);
     }
-    if (h == -1) {
-      set_height(Skin::Text_Height(TextFont, PrintFlags) + 2);
+    if (height == -1) {
+      set_height(Skin::Text_Height(font_, print_flags_) + 2);
     }
   }
 };

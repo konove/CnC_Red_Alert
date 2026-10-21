@@ -281,7 +281,7 @@ void SoundControlsClass::Process() {
   } else {
     shufflebtn.TurnOff();
   }
-  shufflebtn.Set_Text(shufflebtn.is_on() ? TXT_ON : TXT_OFF);
+  shufflebtn.SetText(shufflebtn.is_on() ? TXT_ON : TXT_OFF);
 
   repeatbtn.set_toggles(true);
   if (TheOptions().IsScoreRepeat) {
@@ -289,7 +289,7 @@ void SoundControlsClass::Process() {
   } else {
     repeatbtn.TurnOff();
   }
-  repeatbtn.Set_Text(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
+  repeatbtn.SetText(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
 
   /*
   **	Set the initial values of the sliders.
@@ -448,7 +448,7 @@ void SoundControlsClass::Process() {
       **	Toggle the shuffle button.
       */
       case engine::window::ButtonKey(kButtonShuffle):
-        shufflebtn.Set_Text(shufflebtn.is_on() ? TXT_ON : TXT_OFF);
+        shufflebtn.SetText(shufflebtn.is_on() ? TXT_ON : TXT_OFF);
         TheOptions().Set_Shuffle(shufflebtn.is_on());
         break;
 
@@ -456,7 +456,7 @@ void SoundControlsClass::Process() {
       **	Toggle the repeat button.
       */
       case engine::window::ButtonKey(kButtonRepeat):
-        repeatbtn.Set_Text(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
+        repeatbtn.SetText(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
         TheOptions().Set_Repeat(repeatbtn.is_on());
         break;
       default:

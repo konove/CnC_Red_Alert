@@ -1583,18 +1583,18 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonCompression):
         settings->Compression = !settings->Compression;
-        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
+        compressionbutton.SetText(settings->Compression ? TXT_ON : TXT_OFF);
         break;
 
       case engine::window::ButtonKey(kButtonErrorCorrection):
         settings->ErrorCorrection = !settings->ErrorCorrection;
-        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
-                                                                 : TXT_OFF);
+        errorcorrectionbutton.SetText(settings->ErrorCorrection ? TXT_ON
+                                                                : TXT_OFF);
         break;
 
       case engine::window::ButtonKey(kButtonHardwareFlowControl):
         settings->HardwareFlowControl = !settings->HardwareFlowControl;
-        hardwareflowcontrolbutton.Set_Text(
+        hardwareflowcontrolbutton.SetText(
             settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
         break;
 
@@ -1603,12 +1603,12 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
         settings->ErrorCorrection = false;
         settings->HardwareFlowControl = true;
 
-        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
+        compressionbutton.SetText(settings->Compression ? TXT_ON : TXT_OFF);
 
-        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
-                                                                 : TXT_OFF);
+        errorcorrectionbutton.SetText(settings->ErrorCorrection ? TXT_ON
+                                                                : TXT_OFF);
 
-        hardwareflowcontrolbutton.Set_Text(
+        hardwareflowcontrolbutton.SetText(
             settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
 
         display = std::max(display, REDRAW_BUTTONS);
@@ -3394,24 +3394,24 @@ int Com_Scenario_Dialog() {
   ........................................................................*/
   if (TheSession().bases()) {
     basesbtn.TurnOn();
-    basesbtn.Set_Text(TXT_BASES_ON);
+    basesbtn.SetText(TXT_BASES_ON);
   }
   if (TheSession().tiberium()) {
     tiberiumbtn.TurnOn();
-    tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
+    tiberiumbtn.SetText(TXT_TIBERIUM_ON);
   }
   if (TheSession().crates()) {
     goodiesbtn.TurnOn();
-    goodiesbtn.Set_Text(TXT_CRATES_ON);
+    goodiesbtn.SetText(TXT_CRATES_ON);
   }
   if (TheSession().ghosts()) {
     ghostsbtn.TurnOn();
-    ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
+    ghostsbtn.SetText(TXT_AI_PLAYERS_ON);
   }
   if (TheSpecialFlags().capture_the_flag) {
     TheSession().ghosts() = 0;
     ghostsbtn.TurnOn();
-    ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
+    ghostsbtn.SetText(TXT_CAPTURE_THE_FLAG);
   }
 
   absl::SNPrintF(credbuf, sizeof(credbuf), "%d", TheSession().credits());
@@ -3765,7 +3765,7 @@ int Com_Scenario_Dialog() {
           if (TheSession().bases()) {
             TheSession().bases() = 0;
             basesbtn.TurnOff();
-            basesbtn.Set_Text(TXT_BASES_OFF);
+            basesbtn.SetText(TXT_BASES_OFF);
             TheSession().unit_count() =
                 base::FixedToCardinal(
                     base::At(TheSession().unit_count_max(), 0) -
@@ -3779,7 +3779,7 @@ int Com_Scenario_Dialog() {
           } else {
             TheSession().bases() = 1;
             basesbtn.TurnOn();
-            basesbtn.Set_Text(TXT_BASES_ON);
+            basesbtn.SetText(TXT_BASES_ON);
             TheSession().unit_count() =
                 base::FixedToCardinal(
                     base::At(TheSession().unit_count_max(), 1) -
@@ -3814,13 +3814,13 @@ int Com_Scenario_Dialog() {
             TheSpecialFlags().tiberium_grows = 0;
             TheSpecialFlags().tiberium_spreads = 0;
             tiberiumbtn.TurnOff();
-            tiberiumbtn.Set_Text(TXT_TIBERIUM_OFF);
+            tiberiumbtn.SetText(TXT_TIBERIUM_OFF);
           } else {
             TheSession().tiberium() = 1;
             TheSpecialFlags().tiberium_grows = 1;
             TheSpecialFlags().tiberium_spreads = 1;
             tiberiumbtn.TurnOn();
-            tiberiumbtn.Set_Text(TXT_TIBERIUM_ON);
+            tiberiumbtn.SetText(TXT_TIBERIUM_ON);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);
@@ -3836,11 +3836,11 @@ int Com_Scenario_Dialog() {
           if (TheSession().crates()) {
             TheSession().crates() = 0;
             goodiesbtn.TurnOff();
-            goodiesbtn.Set_Text(TXT_CRATES_OFF);
+            goodiesbtn.SetText(TXT_CRATES_OFF);
           } else {
             TheSession().crates() = 1;
             goodiesbtn.TurnOn();
-            goodiesbtn.Set_Text(TXT_CRATES_ON);
+            goodiesbtn.SetText(TXT_CRATES_ON);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);
@@ -3858,18 +3858,18 @@ int Com_Scenario_Dialog() {
             TheSession().ghosts() = 1;
             TheSpecialFlags().capture_the_flag = 0;
             ghostsbtn.TurnOn();
-            ghostsbtn.Set_Text(TXT_AI_PLAYERS_ON);
+            ghostsbtn.SetText(TXT_AI_PLAYERS_ON);
           } else if (TheSession().ghosts()) {  // ghosts ON => capture-flag
             TheSession().ghosts() = 0;
             TheSpecialFlags().capture_the_flag = 1;
             ghostsbtn.TurnOn();
-            ghostsbtn.Set_Text(TXT_CAPTURE_THE_FLAG);
+            ghostsbtn.SetText(TXT_CAPTURE_THE_FLAG);
           } else if (TheSpecialFlags()
                          .capture_the_flag) {  // capture-flag => AI OFF
             TheSession().ghosts() = 0;
             TheSpecialFlags().capture_the_flag = 0;
             ghostsbtn.TurnOff();
-            ghostsbtn.Set_Text(TXT_AI_PLAYERS_OFF);
+            ghostsbtn.SetText(TXT_AI_PLAYERS_OFF);
           }
           TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
           base::SafeCopy(TheSession().player_name(), namebuf);

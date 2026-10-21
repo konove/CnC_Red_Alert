@@ -1495,20 +1495,20 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonCompression):
         settings->Compression = !settings->Compression;
-        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
+        compressionbutton.SetText(settings->Compression ? TXT_ON : TXT_OFF);
         display = std::max(display, REDRAW_BUTTONS);
         break;
 
       case engine::window::ButtonKey(kButtonErrorCorrection):
         settings->ErrorCorrection = !settings->ErrorCorrection;
-        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
-                                                                 : TXT_OFF);
+        errorcorrectionbutton.SetText(settings->ErrorCorrection ? TXT_ON
+                                                                : TXT_OFF);
         display = std::max(display, REDRAW_BUTTONS);
         break;
 
       case engine::window::ButtonKey(kButtonHardwareFlowControl):
         settings->HardwareFlowControl = !settings->HardwareFlowControl;
-        hardwareflowcontrolbutton.Set_Text(
+        hardwareflowcontrolbutton.SetText(
             settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
         display = std::max(display, REDRAW_BUTTONS);
         break;
@@ -1518,12 +1518,12 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
         settings->ErrorCorrection = false;
         settings->HardwareFlowControl = true;
 
-        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
+        compressionbutton.SetText(settings->Compression ? TXT_ON : TXT_OFF);
 
-        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
-                                                                 : TXT_OFF);
+        errorcorrectionbutton.SetText(settings->ErrorCorrection ? TXT_ON
+                                                                : TXT_OFF);
 
-        hardwareflowcontrolbutton.Set_Text(
+        hardwareflowcontrolbutton.SetText(
             settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
 
         display = std::max(display, REDRAW_BUTTONS);
