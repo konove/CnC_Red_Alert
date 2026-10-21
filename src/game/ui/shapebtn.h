@@ -80,8 +80,8 @@ class ShapeButton final : public Button {
   // The frames of the shape file the button shows when it does not reflect
   // its on/off state: raised, pressed, and disabled.
   static constexpr int kUpFrame = 0;
-  static constexpr int kDownFrame = kUpFrame + 1;
-  static constexpr int kDisabledFrame = kDownFrame + 1;
+  static constexpr int kDownFrame = 1;
+  static constexpr int kDisabledFrame = 2;
   // The frames a button that reflects its on/off state shows.
   static constexpr int kOffFrame = 0;
   static constexpr int kOnFrame = 1;
@@ -97,17 +97,19 @@ class ShapeButton final : public Button {
     if (shapes_.empty()) {
       return;
     }
-    // Disabled wins over the other states, so a disabled button never looks
-    // pressed or lit.
-    int frame = 0;
+    Skin::Draw_Shape(view, shapes_, Frame(), x(), y());
+  }
+
+  // The frame for the button's state. Disabled wins over the other states, so
+  // a disabled button never looks pressed or lit.
+  [[nodiscard]] int Frame() const {
     if (disabled()) {
-      frame = kDisabledFrame;
-    } else if (!ReflectButtonState) {
-      frame = is_pressed() ? kDownFrame : kUpFrame;
-    } else {
-      frame = is_on() ? kOnFrame : kOffFrame;
+      return kDisabledFrame;
     }
-    Skin::Draw_Shape(view, shapes_, frame, x(), y());
+    if (ReflectButtonState) {
+      return is_on() ? kOnFrame : kOffFrame;
+    }
+    return is_pressed() ? kDownFrame : kUpFrame;
   }
 
   // The shape file holding the button's frames, at the indices above; a view
