@@ -54,6 +54,15 @@ namespace game {
 template <WidgetSkin Skin>
 class ShapeButton final : public Button {
  public:
+  // The frames of the shape file the button shows when it does not reflect
+  // its on/off state: raised, pressed, and disabled.
+  static constexpr int kUpFrame = 0;
+  static constexpr int kDownFrame = 1;
+  static constexpr int kDisabledFrame = 2;
+  // The frames a button that reflects its on/off state shows.
+  static constexpr int kOffFrame = 0;
+  static constexpr int kOnFrame = 1;
+
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), SetShapes()): the sidebar's buttons are static, built
   // before the game data is loaded.
@@ -74,15 +83,6 @@ class ShapeButton final : public Button {
     set_width(engine::gfx::KeyframeWidth(shapes));
     set_height(engine::gfx::KeyframeHeight(shapes));
   }
-
-  // The frames of the shape file the button shows when it does not reflect
-  // its on/off state: raised, pressed, and disabled.
-  static constexpr int kUpFrame = 0;
-  static constexpr int kDownFrame = 1;
-  static constexpr int kDisabledFrame = 2;
-  // The frames a button that reflects its on/off state shows.
-  static constexpr int kOffFrame = 0;
-  static constexpr int kOnFrame = 1;
 
   // Has the button show its on/off state (kOffFrame or kOnFrame) rather than
   // raised or pressed. A disabled button still shows kDisabledFrame.
