@@ -1,12 +1,9 @@
-// Tests for Gauge and TriColorGauge: where they draw their fill
-// and thumb.
+// Tests for Gauge and TriColorGauge: where they draw their fill and thumb.
 
 #include "game/ui/gauge.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <span>
-#include <vector>
 
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
@@ -44,15 +41,11 @@ struct GaugeTestSkin {
 namespace {
 
 constexpr int kId = 3;
-constexpr int kPageWidth = 64;
-constexpr int kPageHeight = 64;
 
 class GaugeTest : public testing::Test {
  protected:
-  std::vector<uint8_t> pixels_ =
-      std::vector<uint8_t>(std::size_t{kPageWidth} * kPageHeight, 0);
-  PixelBuffer page_{kPageWidth, kPageHeight, pixels_};
-  PixelView view_{&page_, 0, 0, kPageWidth, kPageHeight};
+  PixelBuffer page_{64, 64};
+  PixelView& view_ = page_.view();
 };
 
 TEST_F(GaugeTest, VerticalThumbStartsAtTheValueWhateverTheLeftEdge) {

@@ -84,6 +84,7 @@ class Gauge : public Control {
   // Sets the value, held between 0 and the maximum, and returns whether it
   // changed. A change redraws the gauge.
   virtual bool SetValue(int value) {
+    // Not std::clamp(): a negative maximum would cross the bounds, and 0 wins.
     value = std::max(0, std::min(value, MaxValue));
     if (value != CurValue) {
       CurValue = value;
@@ -154,9 +155,10 @@ class Gauge : public Control {
   // pixel. Near the end of the bar it is pulled back so that it ends on the
   // bar's far edge, and it never starts before the bar.
   virtual void DrawThumb(PixelView& view) {
+    const int bar_end = ValueToPixel(MaxValue);
     int thumb_start = ValueToPixel(CurValue);
-    if (thumb_start + kDrawnThumbPixels > ValueToPixel(MaxValue)) {
-      thumb_start = ValueToPixel(MaxValue) - 2;
+    if (thumb_start + kDrawnThumbPixels > bar_end) {
+      thumb_start = bar_end - 2;
     }
     thumb_start = std::max(thumb_start, BarStart());
     if (IsHorizontal) {
@@ -185,12 +187,12 @@ class Gauge : public Control {
 
     // A press starts a drag; a held button only continues one this gauge
     // captured. A button held down from a press elsewhere is ignored.
-    if (base::Any(flags & InputFlags::kLeftPress) ||
-        (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
+    const bool pressed = base::Any(flags & InputFlags::kLeftPress);
+    if (pressed || (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
       // On the press, remember where on the thumb it landed (grab_offset_), so
       // that the drag carries the thumb rather than snapping it to the mouse.
       const int mouse = IsHorizontal ? TheMouse().x() : TheMouse().y();
-      if (base::Any(flags & InputFlags::kLeftPress)) {
+      if (pressed) {
         const int thumb_start = ValueToPixel(CurValue);
         if (mouse > thumb_start && mouse - thumb_start < ThumbLengthPixels()) {
           grab_offset_ = mouse - thumb_start;
@@ -198,16 +200,14 @@ class Gauge : public Control {
           grab_offset_ = 0;
         }
 
-        int grabbed_value = PixelToValue(mouse - grab_offset_);
-
         // PixelToValue() is not the inverse of ValueToPixel() (it reads
         // a pixel one further on, and both round down), so the offset can map
         // to a smaller value than the current one. Shrink it until it maps
         // back to at least CurValue, so the press alone does not move the
         // thumb back.
-        while (grabbed_value < CurValue && grab_offset_ > 0) {
-          grab_offset_--;
-          grabbed_value = PixelToValue(mouse - grab_offset_);
+        while (grab_offset_ > 0 &&
+               PixelToValue(mouse - grab_offset_) < CurValue) {
+          --grab_offset_;
         }
       }
 
@@ -233,6 +233,7 @@ class Gauge : public Control {
   // MaxValue from its far edge on, scaled down in between.
   int PixelToValue(int pixel) {
     const int inside_length = InsideLength();
+    // 0 wins when a bar too short for its border crosses the bounds.
     const int offset =
         std::max(0, std::min(pixel - BarStart() - 1, inside_length));
     return Skin::Scale(MaxValue, offset, inside_length);
@@ -316,19 +317,18 @@ class TriColorGauge : public Gauge<Skin> {
     const int red_end = this->ValueToPixel(red_limit_);
     const int yellow_end = this->ValueToPixel(yellow_limit_);
     const int fill_end = this->ValueToPixel(this->CurValue);
-    const int current_value = this->CurValue;
 
     // A value too small to cover a pixel puts `fill_end` on the bar's near
     // edge, which FillRect would paint (it orders the corners itself), so
     // nothing is filled then.
     if (fill_end > this->BarStart()) {
       const int first_inside = this->BarStart() + 1;
-      if (current_value <= red_limit_) {
+      if (this->CurValue <= red_limit_) {
         this->FillBand(view, first_inside, fill_end, kPink);
-      } else if (current_value <= yellow_limit_) {
+      } else if (this->CurValue <= yellow_limit_) {
         this->FillBand(view, first_inside, red_end, kPink);
         this->FillBand(view, red_end, fill_end, kYellow);
-      } else if (current_value <= this->MaxValue) {
+      } else if (this->CurValue <= this->MaxValue) {
         this->FillBand(view, first_inside, red_end, kPink);
         this->FillBand(view, red_end, yellow_end, kYellow);
         this->FillBand(view, yellow_end, fill_end, kGreen);
