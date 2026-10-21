@@ -64,5 +64,130 @@ TEST_F(SliderTest, APressOnThePixelAfterTheThumbPagesDown) {
   EXPECT_EQ(slider_.value(), 60);
 }
 
+TEST_F(SliderTest, APressBeforeTheThumbPagesUp) {
+  TheMouse().RecordPosition(60, 14);
+  EXPECT_EQ(Press(60), engine::window::KN_NONE);
+  EXPECT_FALSE(slider_.HoldsMouse());
+  EXPECT_EQ(slider_.value(), 40);
+}
+
+// The release that follows a page, on the bar, reports the slider's key.
+TEST_F(SliderTest, TheReleaseAfterAPageReportsTheSlider) {
+  Press(100);
+  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 100, 14));
+  EXPECT_EQ(gadgets_.Input(page_.view()).key, engine::window::ButtonKey(5));
+  EXPECT_EQ(slider_.value(), 60);
+}
+
+TEST_F(SliderTest, DrawsTheThumbAtItsValue) {
+  GaugeTestSkin::thumb = {};
+  slider_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::body, (base::Rect{10, 10, 102, 8}));
+  // 102 pixels for 100 values: the thumb of 10 is 10 pixels long and starts
+  // 51 pixels in at 50.
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{61, 10, 10, 8}));
+}
+
+TEST_F(SliderTest, TheValueStopsOneThumbShortOfTheMaximum) {
+  EXPECT_FALSE(slider_.SetValue(50));
+  EXPECT_TRUE(slider_.SetValue(200));
+  EXPECT_EQ(slider_.value(), 90);
+  // The thumb then ends on the far edge.
+  slider_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{101, 10, 10, 8}));
+}
+
+TEST_F(SliderTest, PageMovesAThumbsLength) {
+  EXPECT_TRUE(slider_.Page(true));
+  EXPECT_EQ(slider_.value(), 40);
+  EXPECT_TRUE(slider_.Page(false));
+  EXPECT_TRUE(slider_.Page(false));
+  EXPECT_EQ(slider_.value(), 60);
+}
+
+TEST_F(SliderTest, StepMovesOneValue) {
+  EXPECT_TRUE(slider_.Step(true));
+  EXPECT_EQ(slider_.value(), 49);
+  EXPECT_TRUE(slider_.Step(false));
+  EXPECT_TRUE(slider_.Step(false));
+  EXPECT_EQ(slider_.value(), 51);
+}
+
+TEST_F(SliderTest, StepAndPageStopAtTheEnds) {
+  slider_.SetValue(0);
+  EXPECT_FALSE(slider_.Step(true));
+  EXPECT_FALSE(slider_.Page(true));
+  slider_.SetValue(90);
+  EXPECT_FALSE(slider_.Step(false));
+  EXPECT_FALSE(slider_.Page(false));
+  EXPECT_EQ(slider_.value(), 90);
+}
+
+TEST_F(SliderTest, TheThumbSizeIsHeldBetweenOneAndTheMaximum) {
+  slider_.SetValue(0);
+  slider_.SetThumbSize(0);
+  EXPECT_TRUE(slider_.Page(false));
+  EXPECT_EQ(slider_.value(), 1);
+
+  slider_.SetThumbSize(500);
+  slider_.SetValue(0);
+  EXPECT_FALSE(slider_.Page(false));
+  EXPECT_EQ(slider_.value(), 0);
+}
+
+TEST_F(SliderTest, SetThumbSizeRedraws) {
+  slider_.CancelRedraw();
+  slider_.SetThumbSize(20);
+  EXPECT_TRUE(slider_.IsToRedraw());
+}
+
+// However few pixels a thumb's values come to, it is drawn 4 long, and
+// pulled back to end on the far edge.
+TEST_F(SliderTest, TheThumbIsAtLeastFourPixelsLong) {
+  slider_.SetMaximum(1000);
+  slider_.SetThumbSize(1);
+  slider_.SetValue(999);
+  slider_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{108, 10, 4, 8}));
+}
+
+// The thumb is laid out for the slider's size when it is drawn, so a slider
+// resized after its value was set (a list box moving its scroll bar) draws
+// it to the new size.
+TEST_F(SliderTest, LaysTheThumbOutForTheSizeWhenDrawn) {
+  slider_.set_width(52);
+  slider_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{36, 10, 5, 8}));
+}
+
+// A slider taller than it is wide runs top to bottom.
+class VerticalSliderTest : public SliderTest {
+ protected:
+  VerticalSliderTest() {
+    vertical_.SetMaximum(100);
+    vertical_.SetThumbSize(10);
+    vertical_.SetValue(50);
+    gadgets_.Add(vertical_);
+  }
+
+  Slider<GaugeTestSkin> vertical_{6, base::Rect{0, 0, 8, 102}};
+};
+
+TEST_F(VerticalSliderTest, DrawsTheThumbDownTheBar) {
+  vertical_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{0, 51, 8, 10}));
+}
+
+TEST_F(VerticalSliderTest, JudgesAPressByItsHeight) {
+  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, 4, 40));
+  gadgets_.Input(page_.view());
+  EXPECT_EQ(vertical_.value(), 40);
+
+  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, 4, 45));
+  gadgets_.Input(page_.view());
+  EXPECT_TRUE(vertical_.HoldsMouse());
+  EXPECT_EQ(vertical_.value(), 40);
+}
+
 }  // namespace
 }  // namespace game
