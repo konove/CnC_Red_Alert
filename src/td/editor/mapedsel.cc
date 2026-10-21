@@ -73,7 +73,7 @@
 #include "td/objects/type.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dial8.h"
-#include "td/ui/list.h"
+#include "td/ui/list_box.h"
 
 namespace td {
 

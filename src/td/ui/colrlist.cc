@@ -76,7 +76,7 @@
 #include "td/data/text.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/list.h"
+#include "td/ui/list_box.h"
 
 namespace td {
 
