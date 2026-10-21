@@ -88,6 +88,7 @@ class TestList : public ListClass<ListTestSkin> {
       Add_Item(base::At(kNames, i));
     }
   }
+  [[nodiscard]] int top() const { return CurrentTopIndex; }
   using ListClass::Action;
 };
 
@@ -142,6 +143,26 @@ TEST_F(ListTest, SetPositionKeepsAShownScrollBarOnTheRightOfTheBox) {
       EXPECT_EQ(part->region().right(), 130);
     }
   }
+}
+
+// With the view scrolled down, removing a line moves it up rather than
+// leaving a blank line at the bottom.
+TEST_F(ListTest, RemovingALineKeepsTheViewFull) {
+  TestList list;
+  list.Fill(8);
+  list.Set_View_Index(3);
+  list.Remove_Item(7);
+  EXPECT_EQ(list.top(), 2);
+}
+
+// When the scroll bar goes, the view goes back to the top: there is nothing
+// left to scroll it back with.
+TEST_F(ListTest, RemovingTheScrollBarShowsTheFirstLine) {
+  TestList list;
+  list.Fill(6);
+  list.Set_View_Index(1);
+  list.Remove_Item(5);
+  EXPECT_EQ(list.top(), 0);
 }
 
 }  // namespace

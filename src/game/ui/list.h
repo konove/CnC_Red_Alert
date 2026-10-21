@@ -281,18 +281,10 @@ class ListClass : public Control {
       SelectedIndex = std::max(SelectedIndex, 0);
     }
 
-    // If the top line was the last one, which is gone, show the line before.
-    // TODO: The view is only moved when the top line itself is gone. With the
-    // view at the bottom, a removal leaves a blank line under the last one;
-    // and when the scroll bar goes, a view not at the top hides the lines
-    // above it with no way to scroll back. Clamp it as Set_View_Index() does.
-    if (CurrentTopIndex >= Count()) {
-      CurrentTopIndex--;
-      CurrentTopIndex = std::max(CurrentTopIndex, 0);
-      if (IsScrollActive) {
-        ScrollGadget.Step(true);
-      }
-    }
+    // Keep the view full: with fewer lines below the top one than the box
+    // holds, scroll up, which takes it back to the top once the scroll bar
+    // has gone and could no longer scroll it.
+    Set_View_Index(CurrentTopIndex);
   }
   // Removes every item, one at a time through Remove_Item(int), so
   // subclasses that keep per-item state alongside the text stay aligned.
