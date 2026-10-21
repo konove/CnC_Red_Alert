@@ -13,6 +13,8 @@
 
 namespace game {
 
+namespace {
+
 enum class TextLabelFont { kSmall, kLarge };
 enum class TextLabelPrintFlags { kNone, kRight };
 
@@ -25,6 +27,8 @@ struct TextLabelPrint {
   TextLabelPrintFlags flags = TextLabelPrintFlags::kNone;
   int clip_width = -1;  // -1: printed whole
 };
+
+}  // namespace
 
 // Draws nothing, but records the last label it was asked to print.
 // Outside the anonymous namespace: with internal linkage, clang reports
@@ -49,14 +53,23 @@ struct TextLabelTestSkin {
                           const int y, const TextColor color, const Font font,
                           const PrintFlags flags) {
     ++print_count;
-    printed = TextLabelPrint{text, base::Point{x, y}, color, font, flags, -1};
+    printed = TextLabelPrint{.text = text,
+                             .position = base::Point{x, y},
+                             .color = color,
+                             .font = font,
+                             .flags = flags,
+                             .clip_width = -1};
   }
   static void Print_Clipped(PixelView& /*view*/, const char* text, const int x,
                             const int y, const TextColor color, const Font font,
                             const PrintFlags flags, const int width) {
     ++print_count;
-    printed =
-        TextLabelPrint{text, base::Point{x, y}, color, font, flags, width};
+    printed = TextLabelPrint{.text = text,
+                             .position = base::Point{x, y},
+                             .color = color,
+                             .font = font,
+                             .flags = flags,
+                             .clip_width = width};
   }
 };
 

@@ -45,8 +45,8 @@ class TextLabel final : public Gadget {
   // Red Alert's colour is a scheme the label points at, Tiberian Dawn's a
   // palette index, which cannot be marked lifetimebound.
   // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
-  TextLabel(const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
-            Skin::TextColor color, Skin::Font font,
+  TextLabel(const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND, const int x,
+            const int y, Skin::TextColor color, Skin::Font font,
             Skin::PrintFlags print_flags)
       : Gadget(base::Rect{x, y, 1, 1}, InputFlags::kNone, false),
         font_(font),
@@ -77,7 +77,7 @@ class TextLabel final : public Gadget {
   void set_color(Skin::TextColor color) { color_ = color; }
 
   // Clips the text to `clip_width` pixels; -1 prints it whole.
-  void set_clip_width(int clip_width) { clip_width_ = clip_width; }
+  void set_clip_width(const int clip_width) { clip_width_ = clip_width; }
 
  protected:
   // Prints the text at the label's top left corner, clipped to the clip
