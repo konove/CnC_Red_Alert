@@ -339,53 +339,57 @@ class TriColorGaugeClass : public GaugeClass<Skin> {
     const int middle = this->Value_To_Pixel(this->CurValue);
     const int cur = this->CurValue;
 
-    // TODO: Unlike GaugeClass::Draw(), nothing skips the fill when `middle` is
-    // the bar's near edge (a value too small to cover a pixel, 0 included):
-    // FillRect orders the corners, so it paints the edge and the first inside
-    // pixel pink. Skip the fill when middle < x + 1 (y + 1 vertically).
-    if (cur <= RedLimit) {
-      if (this->IsHorizontal) {
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, y + 1, middle, y + height - 2),
-            kPink);
-      } else {
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, y + 1, x + width - 2, middle),
-            kPink);
-      }
-    } else if (cur > RedLimit && cur <= YellowLimit) {
-      if (this->IsHorizontal) {
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2), kPink);
-        view.FillRect(
-            base::Rect::FromCorners(red, y + 1, middle, y + height - 2),
-            kYellow);
-      } else {
-        view.FillRect(base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red),
-                      kPink);
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, red, x + width - 2, middle),
-            kYellow);
-      }
-    } else if (cur > YellowLimit && cur <= this->MaxValue) {
-      if (this->IsHorizontal) {
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2), kPink);
-        view.FillRect(
-            base::Rect::FromCorners(red, y + 1, yellow, y + height - 2),
-            kYellow);
-        view.FillRect(
-            base::Rect::FromCorners(yellow, y + 1, middle, y + height - 2),
-            kGreen);
-      } else {
-        view.FillRect(base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red),
-                      kPink);
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, red, x + width - 2, yellow),
-            kYellow);
-        view.FillRect(
-            base::Rect::FromCorners(x + 1, yellow, x + width - 2, middle),
-            kGreen);
+    // A value too small to cover a pixel puts `middle` on the bar's near
+    // edge, which FillRect would paint (it orders the corners itself), so
+    // nothing is filled then.
+    const int first = this->IsHorizontal ? x + 1 : y + 1;
+    if (middle >= first) {
+      if (cur <= RedLimit) {
+        if (this->IsHorizontal) {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, middle, y + height - 2),
+              kPink);
+        } else {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, middle),
+              kPink);
+        }
+      } else if (cur > RedLimit && cur <= YellowLimit) {
+        if (this->IsHorizontal) {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2),
+              kPink);
+          view.FillRect(
+              base::Rect::FromCorners(red, y + 1, middle, y + height - 2),
+              kYellow);
+        } else {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red), kPink);
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, red, x + width - 2, middle),
+              kYellow);
+        }
+      } else if (cur > YellowLimit && cur <= this->MaxValue) {
+        if (this->IsHorizontal) {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2),
+              kPink);
+          view.FillRect(
+              base::Rect::FromCorners(red, y + 1, yellow, y + height - 2),
+              kYellow);
+          view.FillRect(
+              base::Rect::FromCorners(yellow, y + 1, middle, y + height - 2),
+              kGreen);
+        } else {
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red), kPink);
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, red, x + width - 2, yellow),
+              kYellow);
+          view.FillRect(
+              base::Rect::FromCorners(x + 1, yellow, x + width - 2, middle),
+              kGreen);
+        }
       }
     }
 

@@ -62,5 +62,12 @@ TEST_F(GaugeTest, VerticalThumbStartsAtTheValueWhateverTheLeftEdge) {
   EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{50, 10, 8, 4}));
 }
 
+TEST_F(GaugeTest, TriColorGaugeAtZeroLeavesItsEdgeAlone) {
+  TriColorGaugeClass<GaugeTestSkin> gauge(kId, base::Rect{10, 10, 40, 8});
+  gauge.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(view_.GetPixel(10, 11), engine::gfx::PaletteIndex{0});
+  EXPECT_EQ(view_.GetPixel(11, 11), engine::gfx::PaletteIndex{0});
+}
+
 }  // namespace
 }  // namespace game
