@@ -38,7 +38,7 @@ namespace game {
 // keeps on each label.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class TextLabel : public Gadget {
+class TextLabel final : public Gadget {
  public:
   // A label at (`x`, `y`) showing `text` in `color` and `font` with
   // `print_flags`.
