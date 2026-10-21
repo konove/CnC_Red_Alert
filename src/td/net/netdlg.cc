@@ -3082,11 +3082,11 @@ static int Net_New_Dialog() {
       base::Point{d_reject_x, d_reject_y}, d_reject_w, d_reject_h);
   // #endif
 
-  GaugeClass countgauge(kButtonCount,
-                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  Gauge countgauge(kButtonCount,
+                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
-  GaugeClass levelgauge(kButtonLevel,
-                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  Gauge levelgauge(kButtonLevel,
+                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   TextButtonClass basesbtn(
       kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,

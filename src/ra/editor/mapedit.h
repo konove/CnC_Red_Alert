@@ -337,14 +337,14 @@ class MapEditClass : public MouseClass {
   // Built by One_Time(); null before it runs.
   std::unique_ptr<ListClass> HouseList;
   std::unique_ptr<ListClass> MissionList;
-  std::unique_ptr<TriColorGaugeClass> HealthGauge;
+  std::unique_ptr<TriColorGauge> HealthGauge;
   std::unique_ptr<DirectionDial> FacingDial;
   std::unique_ptr<game::Control> MapArea;
   std::unique_ptr<TextLabelClass> HealthText;
   std::unique_ptr<TextButtonClass> Sellable;
   std::unique_ptr<TextButtonClass> Rebuildable;
   static char HealthBuf[20];
-  std::unique_ptr<GaugeClass> BaseGauge;
+  std::unique_ptr<Gauge> BaseGauge;
   std::unique_ptr<TextLabelClass> BaseLabel;
   static constexpr std::array MapEditMissions = {
       MISSION_GUARD,   MISSION_STICKY,     MISSION_HARMLESS,

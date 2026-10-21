@@ -262,10 +262,10 @@ class WOL_GameSetupDialog {
   std::unique_ptr<IconListClass> pILDisc;
   char szSendBuffer[MAXCHATSENDLENGTH]{};
   std::unique_ptr<EditField> pEditSend;
-  std::unique_ptr<GaugeClass> pGaugeCount;
-  std::unique_ptr<GaugeClass> pGaugeLevel;
-  std::unique_ptr<GaugeClass> pGaugeCredits;
-  std::unique_ptr<GaugeClass> pGaugeAIPlayers;
+  std::unique_ptr<Gauge> pGaugeCount;
+  std::unique_ptr<Gauge> pGaugeLevel;
+  std::unique_ptr<Gauge> pGaugeCredits;
+  std::unique_ptr<Gauge> pGaugeAIPlayers;
   std::unique_ptr<CheckListClass> pCheckListOptions;
   TextButtonClass* pTextBtnOk = nullptr;
   std::unique_ptr<TextButtonClass> pTextBtnCancel;

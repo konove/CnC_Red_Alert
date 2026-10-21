@@ -231,7 +231,7 @@ void MapEditClass::One_Time() {
   /*
   **	The health bar
   */
-  HealthGauge = std::make_unique<TriColorGaugeClass>(
+  HealthGauge = std::make_unique<TriColorGauge>(
       kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->Use_Thumb(true);
@@ -270,7 +270,7 @@ void MapEditClass::One_Time() {
   /*
   **	The base percent-built slider & its label
   */
-  BaseGauge = std::make_unique<GaugeClass>(
+  BaseGauge = std::make_unique<Gauge>(
       kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
   // TextLabelClass keeps the pointer in its non-const Text member, so the

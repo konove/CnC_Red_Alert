@@ -309,9 +309,8 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(
-      kButtonProgress,
-      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
+  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
+                                                   d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,
@@ -577,9 +576,8 @@ bool Send_Remote_File(const char* file_name, int gametype) {
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(
-      kButtonProgress,
-      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
+  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
+                                                   d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,

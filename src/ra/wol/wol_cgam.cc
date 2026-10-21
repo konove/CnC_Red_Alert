@@ -143,9 +143,9 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   StaticButtonClass PlayerCountStatic(
       0, "               ", kTextFont, kTextFlags,
       base::Point{d_gaugeplayers_x, d_gaugeplayers_y - 16});
-  GaugeClass PlayerCountGauge(kGaugePlayercount,
-                              base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
-                                         d_gaugeplayers_w, d_gaugeplayers_h});
+  Gauge PlayerCountGauge(kGaugePlayercount,
+                         base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
+                                    d_gaugeplayers_w, d_gaugeplayers_h});
 
   if (pWO->bEgg8Player) {
     PlayerCountGauge.Set_Maximum(6);

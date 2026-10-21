@@ -365,12 +365,12 @@ class MapEditClass : public MouseClass {
   std::unique_ptr<TextButtonClass> Multi3Button;
   std::unique_ptr<TextButtonClass> Multi4Button;
   std::unique_ptr<ListClass> MissionList;
-  std::unique_ptr<TriColorGaugeClass> HealthGauge;
+  std::unique_ptr<TriColorGauge> HealthGauge;
   std::unique_ptr<Dial8Class> FacingDial;
   std::unique_ptr<game::Control> MapArea;
   std::unique_ptr<TextLabelClass> HealthText;
   static char HealthBuf[20];
-  std::unique_ptr<GaugeClass> BaseGauge;
+  std::unique_ptr<Gauge> BaseGauge;
   std::unique_ptr<TextLabelClass> BaseLabel;
   static constexpr std::array MapEditMissions = {
       MISSION_GUARD,  MISSION_STICKY, MISSION_HARVEST, MISSION_GUARD_AREA,

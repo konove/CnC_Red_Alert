@@ -2818,31 +2818,31 @@ int Com_Scenario_Dialog(bool skirmish) {
                          kTextFont, kTextFlags,
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
-  GaugeClass countgauge(kButtonCount,
-                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  Gauge countgauge(kButtonCount,
+                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
   char staticcountbuff[35];
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  GaugeClass levelgauge(kButtonLevel,
-                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  Gauge levelgauge(kButtonLevel,
+                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   char staticlevelbuff[35];
   StaticButtonClass staticlevel(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                     d_credits_w, d_credits_h});
+  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                d_credits_w, d_credits_h});
 
   char staticcreditsbuff[35];
   StaticButtonClass staticcredits(
       0, "         ", kTextFont, kTextFlags,
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
-  GaugeClass aiplayersgauge(
+  Gauge aiplayersgauge(
       kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
 
@@ -4742,28 +4742,28 @@ int Com_Show_Scenario_Dialog() {
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  GaugeClass countgauge(kButtonCount,
-                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  Gauge countgauge(kButtonCount,
+                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
   char staticcountbuff[35];
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  GaugeClass levelgauge(kButtonLevel,
-                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  Gauge levelgauge(kButtonLevel,
+                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
   char staticlevelbuff[35];
   StaticButtonClass staticlevel(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                     d_credits_w, d_credits_h});
+  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                d_credits_w, d_credits_h});
   char staticcreditsbuff[35];
   StaticButtonClass staticcredits(
       0, "         ", kTextFont, kTextFlags,
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
-  GaugeClass aiplayersgauge(
+  Gauge aiplayersgauge(
       kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   char staticaibuff[35];

@@ -16,8 +16,8 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// GaugeClass, a bar that shows a value between 0 and a maximum and, with a
-// thumb, lets the player drag it, and TriColorGaugeClass, the red, yellow and
+// Gauge, a bar that shows a value between 0 and a maximum and, with a
+// thumb, lets the player drag it, and TriColorGauge, the red, yellow and
 // green bar the scenario editor shows an object's health with.
 
 #ifndef CNC_RED_ALERT_GAME_UI_GAUGE_H_
@@ -42,20 +42,20 @@ namespace game {
 // range wider than the bar has values no pixel reaches.
 //
 // Example:
-//   GaugeClass progress(kProgressId, base::Rect{x, y, width, height});
+//   Gauge progress(kProgressId, base::Rect{x, y, width, height});
 //   progress.Use_Thumb(false);
 //   progress.Set_Maximum(100);
 //   ...
 //   progress.Set_Value(percent_done);
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class GaugeClass : public Control {
+class Gauge : public Control {
  public:
   // A gauge reported as ButtonKey(`id`) over `region` of the screen, in
   // pixels, running from 0 to 255 and starting at 0, with a thumb. It lies
   // along the longer side of `region`: vertical when the region is square.
   // It is sticky, so a drag that leaves the bar keeps moving the thumb.
-  GaugeClass(int id, const base::Rect& region)
+  Gauge(int id, const base::Rect& region)
       : Control(id, region,
                 InputFlags::kLeftHeld | InputFlags::kLeftPress |
                     InputFlags::kLeftRelease,
@@ -289,16 +289,16 @@ class GaugeClass : public Control {
 // checked against.
 //
 // Example (the scenario editor's health bar, 256 at full strength):
-//   TriColorGaugeClass health(kHealthId, base::Rect{x, y, width, height});
+//   TriColorGauge health(kHealthId, base::Rect{x, y, width, height});
 //   health.Set_Maximum(0x100);
 //   health.Set_Red_Limit(0x3f - 1);
 //   health.Set_Yellow_Limit(0x7f - 1);
 template <WidgetSkin Skin>
-class TriColorGaugeClass : public GaugeClass<Skin> {
-  using Base = GaugeClass<Skin>;
+class TriColorGauge : public Gauge<Skin> {
+  using Base = Gauge<Skin>;
 
  public:
-  TriColorGaugeClass(int id, const base::Rect& region) : Base(id, region) {}
+  TriColorGauge(int id, const base::Rect& region) : Base(id, region) {}
 
   // Sets the last value drawn red, and returns false (changing nothing) unless
   // 0 <= value < the maximum. Does not check it against the yellow limit.

@@ -1594,13 +1594,13 @@ static int Net_Join_Dialog() {
                             d_cancel_w);
   TextButtonClass newbtn(kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
                          base::Point{d_new_x, d_new_y}, d_new_w);
-  GaugeClass countgauge(kButtonCount,
-                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
-  GaugeClass levelgauge(kButtonLevel,
-                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
-  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                     d_credits_w, d_credits_h});
-  GaugeClass aiplayersgauge(
+  Gauge countgauge(kButtonCount,
+                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  Gauge levelgauge(kButtonLevel,
+                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                d_credits_w, d_credits_h});
+  Gauge aiplayersgauge(
       kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(
@@ -4313,13 +4313,13 @@ static int Net_New_Dialog() {
                          MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass rejectbtn(kButtonReject, TXT_REJECT, kButtonFont,
                             kButtonFlags, base::Point{d_reject_x, d_reject_y});
-  GaugeClass countgauge(kButtonCount,
-                        base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
-  GaugeClass levelgauge(kButtonLevel,
-                        base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
-  GaugeClass creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                     d_credits_w, d_credits_h});
-  GaugeClass aiplayersgauge(
+  Gauge countgauge(kButtonCount,
+                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  Gauge levelgauge(kButtonLevel,
+                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
+                                                d_credits_w, d_credits_h});
+  Gauge aiplayersgauge(
       kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(

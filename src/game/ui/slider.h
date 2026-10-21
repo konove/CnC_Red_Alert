@@ -55,15 +55,15 @@ namespace game {
 
 // How a slider is drawn.
 enum class SliderStyle {
-  kGauge,      // Like a GaugeClass: a filled body up to the thumb.
+  kGauge,      // Like a Gauge: a filled body up to the thumb.
   kSunkenBar,  // A sunken bar with a raised thumb on it, as in a list box.
 };
 
 // A gauge whose thumb covers a range of the value: a scroll bar.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class SliderClass final : public GaugeClass<Skin> {
-  using Base = GaugeClass<Skin>;
+class SliderClass final : public Gauge<Skin> {
+  using Base = Gauge<Skin>;
 
  public:
   SliderClass(int id, const base::Rect& region, SliderStyle style)

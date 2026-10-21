@@ -114,9 +114,8 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  GaugeClass progress_meter(
-      kButtonProgress,
-      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
+  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
+                                                   d_progress_w, d_progress_h});
   progress_meter.Use_Thumb(false);
 
   StaticButtonClass StatTitle(

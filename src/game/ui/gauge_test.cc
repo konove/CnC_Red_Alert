@@ -1,4 +1,4 @@
-// Tests for GaugeClass and TriColorGaugeClass: where they draw their fill
+// Tests for Gauge and TriColorGauge: where they draw their fill
 // and thumb.
 
 #include "game/ui/gauge.h"
@@ -57,13 +57,13 @@ class GaugeTest : public testing::Test {
 
 TEST_F(GaugeTest, VerticalThumbStartsAtTheValueWhateverTheLeftEdge) {
   // Right of its own top: x() = 50 > y() = 10.
-  GaugeClass<GaugeTestSkin> gauge(kId, base::Rect{50, 10, 8, 40});
+  Gauge<GaugeTestSkin> gauge(kId, base::Rect{50, 10, 8, 40});
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{50, 10, 8, 4}));
 }
 
 TEST_F(GaugeTest, TriColorGaugeAtZeroLeavesItsEdgeAlone) {
-  TriColorGaugeClass<GaugeTestSkin> gauge(kId, base::Rect{10, 10, 40, 8});
+  TriColorGauge<GaugeTestSkin> gauge(kId, base::Rect{10, 10, 40, 8});
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(view_.GetPixel(10, 11), engine::gfx::PaletteIndex{0});
   EXPECT_EQ(view_.GetPixel(11, 11), engine::gfx::PaletteIndex{0});

@@ -27,7 +27,8 @@
 //     Control           adds an ID that Input() returns like a keystroke, and
 //                       a peer it tells when it is actioned (a list box
 //                       watches its slider this way)
-//       GaugeClass      a value control without a thumb, like a volume slider
+//       Gauge           a bar showing a value, dragged by its thumb (a
+//                       volume control) or display-only (a progress meter)
 //         SliderClass   a scroll bar with a thumb; scrolls a list box
 //       ListClass       a scrolling list of text lines with its own slider
 //       EditField       a line of editable text
