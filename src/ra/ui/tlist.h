@@ -470,7 +470,7 @@ bool TListClass<T>::Add_Scroll_Bar() {
     *position.
     */
     ScrollGadget.SetMaximum(static_cast<int>(std::ssize(List)));
-    ScrollGadget.Set_Thumb_Size(LineCount);
+    ScrollGadget.SetThumbSize(LineCount);
     ScrollGadget.SetValue(CurrentTopIndex);
 
     /*

@@ -200,11 +200,11 @@ void GameControlsClass::Process() {
   **		slider.SetValue(-(val + 1 - std::max));
   */
   gspeed_btn.SetMaximum(OptionsClass::kMaxSpeedSetting);  // varies from 0 - 7
-  gspeed_btn.Set_Thumb_Size(1);
+  gspeed_btn.SetThumbSize(1);
   gspeed_btn.SetValue(OptionsClass::kMaxSpeedSetting - 1 - gamespeed);
 
   scrate_btn.SetMaximum(OptionsClass::kMaxScrollSetting);  // varies from 0 - 7
-  scrate_btn.Set_Thumb_Size(1);
+  scrate_btn.SetThumbSize(1);
   scrate_btn.SetValue(OptionsClass::kMaxScrollSetting - 1 - scrollrate);
 
   /*
@@ -328,17 +328,17 @@ void GameControlsClass::Process() {
 
       case KN_LEFT:
         if (curbutton == kButtonSpeed - kButtonFirst) {
-          gspeed_btn.Bump(true);
+          gspeed_btn.Page(true);
         } else if (curbutton == kButtonScrollrate - kButtonFirst) {
-          scrate_btn.Bump(true);
+          scrate_btn.Page(true);
         }
         break;
 
       case KN_RIGHT:
         if (curbutton == kButtonSpeed - kButtonFirst) {
-          gspeed_btn.Bump(false);
+          gspeed_btn.Page(false);
         } else if (curbutton == kButtonScrollrate - kButtonFirst) {
-          scrate_btn.Bump(false);
+          scrate_btn.Page(false);
         }
         break;
 

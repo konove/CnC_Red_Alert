@@ -139,7 +139,7 @@ void VisualControlsClass::Process() {
                     base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
                                slider_width, slider_height},
                     game::SliderStyle::kGauge);
-  brightness.Set_Thumb_Size(40);
+  brightness.SetThumbSize(40);
   brightness.SetValue(TheOptions().Get_Brightness());
   gadgets.Add(brightness);
 
@@ -150,7 +150,7 @@ void VisualControlsClass::Process() {
                base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
                           slider_width, slider_height},
                game::SliderStyle::kGauge);
-  color.Set_Thumb_Size(40);
+  color.SetThumbSize(40);
   color.SetValue(TheOptions().Get_Color());
   gadgets.Add(color);
 
@@ -161,7 +161,7 @@ void VisualControlsClass::Process() {
                   base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
                              slider_width, slider_height},
                   game::SliderStyle::kGauge);
-  contrast.Set_Thumb_Size(40);
+  contrast.SetThumbSize(40);
   contrast.SetValue(TheOptions().Get_Contrast());
   gadgets.Add(contrast);
 
@@ -172,7 +172,7 @@ void VisualControlsClass::Process() {
               base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
                          slider_width, slider_height},
               game::SliderStyle::kGauge);
-  tint.Set_Thumb_Size(40);
+  tint.SetThumbSize(40);
   tint.SetValue(TheOptions().Get_Tint());
   gadgets.Add(tint);
 
@@ -298,7 +298,7 @@ void VisualControlsClass::Process() {
 
       case KN_LEFT:
         if (curbutton <= kButtonTint - kButtonBase) {
-          base::At(buttonsliders, curbutton)->Bump(true);
+          base::At(buttonsliders, curbutton)->Page(true);
           switch (curbutton) {
             case kButtonBrightness - kButtonBase:
               TheOptions().Set_Brightness(brightness.value());
@@ -334,7 +334,7 @@ void VisualControlsClass::Process() {
 
       case KN_RIGHT:
         if (curbutton <= kButtonTint - kButtonBase) {
-          base::At(buttonsliders, curbutton)->Bump(false);
+          base::At(buttonsliders, curbutton)->Page(false);
           switch (curbutton) {
             case kButtonBrightness - kButtonBase:
               TheOptions().Set_Brightness(brightness.value());

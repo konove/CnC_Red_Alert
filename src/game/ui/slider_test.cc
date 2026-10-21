@@ -52,7 +52,7 @@ class SliderTest : public testing::Test {
  protected:
   SliderTest() {
     slider_.SetMaximum(100);
-    slider_.Set_Thumb_Size(10);
+    slider_.SetThumbSize(10);
     slider_.SetValue(50);
     gadgets_.Add(slider_);
   }

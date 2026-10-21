@@ -67,7 +67,7 @@ class Gauge : public Control {
     // Slider overrides both to recalculate the thumb -- so a constructor
     // cannot reach the override, and they would compare against
     // uninitialised members here anyway. Slider's own constructor calls
-    // Set_Thumb_Size, which does the recalc.
+    // SetThumbSize, which does the recalc.
   }
 
   // Sets the value the full bar stands for, and returns whether it changed.

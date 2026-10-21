@@ -150,7 +150,7 @@ class ListBox : public Control {
     // Inform the slider of the size of the window and the current view
     // position.
     slider_.SetMaximum(Count());
-    slider_.Set_Thumb_Size(visible_line_count_);
+    slider_.SetThumbSize(visible_line_count_);
     slider_.SetValue(top_index_);
     return true;
   }

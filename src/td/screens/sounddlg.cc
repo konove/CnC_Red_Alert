@@ -295,10 +295,10 @@ void SoundControlsClass::Process() {
   **	Set the initial values of the sliders.
   */
   music.SetMaximum(255);
-  music.Set_Thumb_Size(16);
+  music.SetThumbSize(16);
   music.SetValue(TheOptions().ScoreVolume);
   sound.SetMaximum(255);
-  sound.Set_Thumb_Size(16);
+  sound.SetThumbSize(16);
   sound.SetValue(TheOptions().Volume);
 
   /*
