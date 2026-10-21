@@ -55,9 +55,6 @@ class TextLabel : public Gadget {
         Color(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
-  // Shows `txt` from now on, without copying it. Does not redraw the label.
-  virtual void Set_Text(const char* txt) { Text = txt; }
-
   // The game's own bookkeeping for this label (its timeout, id or segments).
   Skin::LabelData& label_data() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return label_data_;
