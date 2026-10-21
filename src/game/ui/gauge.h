@@ -91,11 +91,11 @@ class Gauge : public Control {
     return false;
   }
 
-  [[nodiscard]] virtual int value() const { return CurValue; }
+  [[nodiscard]] int value() const { return CurValue; }
 
   // Shows the thumb, or hides it and makes the gauge display-only: without a
   // thumb it ignores the mouse. The change shows at the next redraw.
-  virtual void set_has_thumb(bool has_thumb) { HasThumb = has_thumb; }
+  void set_has_thumb(bool has_thumb) { HasThumb = has_thumb; }
 
   // How far right of (or below) the thumb's start a press still grabs the
   // thumb rather than jumping it to the mouse, in pixels.
@@ -242,7 +242,7 @@ class Gauge : public Control {
   // The value a mouse at screen coordinate `pixel` (x for a horizontal gauge,
   // y for a vertical one) sets: 0 up to the first pixel inside the bar,
   // MaxValue from its far edge on, scaled down in between.
-  virtual int PixelToValue(int pixel) {
+  int PixelToValue(int pixel) {
     int inside_length = 0;
     if (IsHorizontal) {
       pixel -= x() + 1;
@@ -259,7 +259,7 @@ class Gauge : public Control {
   // The screen coordinate of the last pixel the fill covers at `value`: the
   // bar's near edge at 0 (nothing filled), its last inside pixel at MaxValue.
   // The thumb starts there.
-  virtual int ValueToPixel(int value) {
+  int ValueToPixel(int value) {
     int inside_length = 0;
     int bar_start = 0;
     if (IsHorizontal) {
@@ -305,7 +305,7 @@ class TriColorGauge : public Gauge<Skin> {
 
   // Sets the last value drawn red, and returns false (changing nothing) unless
   // 0 <= limit < the maximum. Does not check it against the yellow limit.
-  virtual bool SetRedLimit(int limit) {
+  bool SetRedLimit(int limit) {
     if (limit >= 0 && limit < this->MaxValue) {
       red_limit_ = limit;
       this->FlagToRedraw();
@@ -316,7 +316,7 @@ class TriColorGauge : public Gauge<Skin> {
 
   // Sets the last value drawn yellow, under the same rule as
   // SetRedLimit(). It should not be below the red limit.
-  virtual bool SetYellowLimit(int limit) {
+  bool SetYellowLimit(int limit) {
     if (limit >= 0 && limit < this->MaxValue) {
       yellow_limit_ = limit;
       this->FlagToRedraw();
