@@ -1473,42 +1473,24 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   using enum RedrawType;
 
   /*
-  ** Yes/No strings
-  */
-  char compress_text[16];
-  char correction_text[16];
-  char flowcontrol_text[16];
-
-  /*
-  ** Initialise the button text
-  */
-  base::SafeCopy(compress_text, settings->Compression ? Text_String(TXT_ON)
-                                                      : Text_String(TXT_OFF));
-  base::SafeCopy(correction_text, settings->ErrorCorrection
-                                      ? Text_String(TXT_ON)
-                                      : Text_String(TXT_OFF));
-  base::SafeCopy(flowcontrol_text, settings->HardwareFlowControl
-                                       ? Text_String(TXT_ON)
-                                       : Text_String(TXT_OFF));
-
-  /*
   ** Create the buttons
   */
   TextButtonClass compressionbutton(
-      kButtonCompression, compress_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
+      FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_compression_x, d_compression_y}, d_compression_w,
       d_compression_h);
 
   TextButtonClass errorcorrectionbutton(
-      kButtonErrorCorrection, correction_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      kButtonErrorCorrection, settings->ErrorCorrection ? TXT_ON : TXT_OFF,
+      FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_errorcorrection_x, d_errorcorrection_y},
       d_errorcorrection_w, d_errorcorrection_h);
 
   TextButtonClass hardwareflowcontrolbutton(
-      kButtonHardwareFlowControl, flowcontrol_text, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      kButtonHardwareFlowControl,
+      settings->HardwareFlowControl ? TXT_ON : TXT_OFF,
+      FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_hardwareflowcontrol_x, d_hardwareflowcontrol_y},
       d_hardwareflowcontrol_w, d_hardwareflowcontrol_h);
 
@@ -1602,23 +1584,19 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonCompression):
         settings->Compression = !settings->Compression;
-        base::SafeCopy(compress_text, settings->Compression
-                                          ? Text_String(TXT_ON)
-                                          : Text_String(TXT_OFF));
+        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
         break;
 
       case engine::window::ButtonKey(kButtonErrorCorrection):
         settings->ErrorCorrection = !settings->ErrorCorrection;
-        base::SafeCopy(correction_text, settings->ErrorCorrection
-                                            ? Text_String(TXT_ON)
-                                            : Text_String(TXT_OFF));
+        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
+                                                                 : TXT_OFF);
         break;
 
       case engine::window::ButtonKey(kButtonHardwareFlowControl):
         settings->HardwareFlowControl = !settings->HardwareFlowControl;
-        base::SafeCopy(flowcontrol_text, settings->HardwareFlowControl
-                                             ? Text_String(TXT_ON)
-                                             : Text_String(TXT_OFF));
+        hardwareflowcontrolbutton.Set_Text(
+            settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
         break;
 
       case engine::window::ButtonKey(kButtonDefault):
@@ -1626,17 +1604,13 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
         settings->ErrorCorrection = false;
         settings->HardwareFlowControl = true;
 
-        base::SafeCopy(compress_text, settings->Compression
-                                          ? Text_String(TXT_ON)
-                                          : Text_String(TXT_OFF));
+        compressionbutton.Set_Text(settings->Compression ? TXT_ON : TXT_OFF);
 
-        base::SafeCopy(correction_text, settings->ErrorCorrection
-                                            ? Text_String(TXT_ON)
-                                            : Text_String(TXT_OFF));
+        errorcorrectionbutton.Set_Text(settings->ErrorCorrection ? TXT_ON
+                                                                 : TXT_OFF);
 
-        base::SafeCopy(flowcontrol_text, settings->HardwareFlowControl
-                                             ? Text_String(TXT_ON)
-                                             : Text_String(TXT_OFF));
+        hardwareflowcontrolbutton.Set_Text(
+            settings->HardwareFlowControl ? TXT_ON : TXT_OFF);
 
         display = std::max(display, REDRAW_BUTTONS);
         break;

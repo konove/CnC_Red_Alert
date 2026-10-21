@@ -191,20 +191,21 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   *(or none) may *	actually be added to the button list.
   */
   TextButtonClass button1(
-      BUTTON_1, b1txt, FontType::k6PointGradient,
+      BUTTON_1, b1txt != nullptr ? b1txt : "", FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
                   y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButtonClass button2(BUTTON_2, b2txt, FontType::k6PointGradient,
+  TextButtonClass button2(BUTTON_2, b2txt != nullptr ? b2txt : "",
+                          FontType::k6PointGradient,
                           TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                           base::Point{x + width - (bwidth + (10 * factor)),
                                       y + height - (bheight + (5 * factor))},
                           bwidth);
 
   TextButtonClass button3(
-      BUTTON_3, b3txt, FontType::k6PointGradient,
+      BUTTON_3, b3txt != nullptr ? b3txt : "", FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(
