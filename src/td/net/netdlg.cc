@@ -242,13 +242,13 @@ constexpr size_t kGameListItemSize = MPLAYER_NAME_MAX + 9;
 ******************************** Prototypes *********************************
 */
 static int Net_Join_Dialog();
-static void Clear_Game_List(ListClass* gamelist);
-static void Clear_Player_List(ListClass* playerlist);
+static void Clear_Game_List(ListBox* gamelist);
+static void Clear_Player_List(ListBox* playerlist);
 static bool Request_To_Join(const char* playername, int join_index,
-                            ListClass* playerlist, HousesType house, int color);
+                            ListBox* playerlist, HousesType house, int color);
 static void Send_Join_Queries(int curgame, int gamenow, int playernow);
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListClass* gamelist,
+                                        ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index);
 static int Net_New_Dialog();
@@ -989,7 +989,7 @@ static int Net_Join_Dialog() {
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                          base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
-  ListClass gamelist(
+  ListBox gamelist(
       kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -2039,8 +2039,7 @@ static int Net_Join_Dialog() {
  *                                                                         *
  * HISTORY:                                                                *
  *=========================================================================*/
-static void Clear_Game_List(ListClass* gamelist) {
-
+static void Clear_Game_List(ListBox* gamelist) {
   /*------------------------------------------------------------------------
   Clear the list box
   ------------------------------------------------------------------------*/
@@ -2074,8 +2073,7 @@ static void Clear_Game_List(ListClass* gamelist) {
  *                                                                         *
  * HISTORY:                                                                *
  *=========================================================================*/
-static void Clear_Player_List(ListClass* playerlist) {
-
+static void Clear_Player_List(ListBox* playerlist) {
   /*------------------------------------------------------------------------
   Clear the list box
   ------------------------------------------------------------------------*/
@@ -2114,9 +2112,8 @@ static void Clear_Player_List(ListClass* playerlist) {
  * HISTORY:                                                                *
  *=========================================================================*/
 static bool Request_To_Join(const char* playername, int join_index,
-                            ListClass* /*playerlist*/, HousesType house,
+                            ListBox* /*playerlist*/, HousesType house,
                             int color) {
-
   /*
   --------------------------- Validate join_index --------------------------
   */
@@ -2336,7 +2333,7 @@ static void Send_Join_Queries(int curgame, int gamenow, int playernow) {
  * HISTORY: * 02/14/1995 BR : Created. * 04/15/1995 BRR : Created. *
  *=============================================================================================*/
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListClass* gamelist,
+                                        ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index) {
   char item[kGameListItemSize];  // general-purpose string
@@ -3061,12 +3058,11 @@ static int Net_New_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  ListClass scenariolist(kButtonScenariolist,
-                         base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                    d_scenariolist_w, d_scenariolist_h},
-                         FontType::k6PointGradient,
-                         TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
-                         down_button);
+  ListBox scenariolist(kButtonScenariolist,
+                       base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                  d_scenariolist_w, d_scenariolist_h},
+                       FontType::k6PointGradient,
+                       TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
   EditField credit_edt(
       kButtonCredits, credbuf, CREDITSBUF_MAX, FontType::k6PointGradient,
@@ -5205,7 +5201,7 @@ static int Net_Fake_Join_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  ListClass gamelist(
+  ListBox gamelist(
       kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,

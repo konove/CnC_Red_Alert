@@ -335,8 +335,8 @@ class MapEditClass : public MouseClass {
   **	Variables for supporting the object-editing controls at screen bottom
   */
   // Built by One_Time(); null before it runs.
-  std::unique_ptr<ListClass> HouseList;
-  std::unique_ptr<ListClass> MissionList;
+  std::unique_ptr<ListBox> HouseList;
+  std::unique_ptr<ListBox> MissionList;
   std::unique_ptr<TriColorGauge> HealthGauge;
   std::unique_ptr<DirectionDial> FacingDial;
   std::unique_ptr<game::Control> MapArea;

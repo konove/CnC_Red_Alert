@@ -205,7 +205,7 @@ void MapEditClass::One_Time() {
   /*
   **	House buttons
   */
-  HouseList = std::make_unique<ListClass>(
+  HouseList = std::make_unique<ListBox>(
       kPopupHouselist,
       base::Rect{kPopupHouseX, kPopupHouseY, kPopupHouseW, kPopupHouseH},
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
@@ -217,7 +217,7 @@ void MapEditClass::One_Time() {
   /*
   **	The mission list box
   */
-  MissionList = std::make_unique<ListClass>(
+  MissionList = std::make_unique<ListBox>(
       kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},
@@ -1203,7 +1203,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       **	selected index in the house list gadget.
       */
       house = HousesType(
-          dynamic_cast<const ListClass*>(Buttons.Extract(kPopupHouselist))
+          dynamic_cast<const ListBox*>(Buttons.Extract(kPopupHouselist))
               ->Current_Index());
 
       /*

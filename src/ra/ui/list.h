@@ -1,4 +1,4 @@
-// File: ListClass, game::ListClass drawn Red Alert's way.
+// File: ListBox, game::ListBox drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_LIST_H_
 #define CNC_RED_ALERT_RA_UI_LIST_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using ListClass = game::ListClass<UiSkin>;
+using ListBox = game::ListBox<UiSkin>;
 
 }  // namespace ra
 

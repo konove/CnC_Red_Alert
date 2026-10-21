@@ -1,4 +1,4 @@
-// Ownership semantics of ListClass items: the list copies what it is given.
+// Ownership semantics of ListBox items: the list copies what it is given.
 #include "td/ui/list.h"
 
 #include <string>
@@ -30,15 +30,15 @@ class InstalledAssetsTest : public testing::Test {
   base::Installed<Assets>::Scope assets_scope_{assets_};
 };
 
-class TdListClassTest : public InstalledAssetsTest {
+class TdListBoxTest : public InstalledAssetsTest {
  protected:
   // No scroll arrow shapes: the tests never draw.
-  ListClass list_{0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE, {},
-                  {}};
+  ListBox list_{0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE, {},
+                {}};
 };
 
 // The scroll bar is three gadgets of its own, which go where the list box goes.
-TEST_F(TdListClassTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
+TEST_F(TdListBoxTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
   game::Gadget button(base::Rect{0, 0, 10, 10},
                       game::Gadget::InputFlags::kNone);
   game::GadgetList gadgets;
@@ -56,7 +56,7 @@ TEST_F(TdListClassTest, TheScrollBarFollowsTheListBoxIntoAGadgetList) {
 }
 
 // Moving the list box moves it and its scroll bar, which stays on its right.
-TEST_F(TdListClassTest, SetPositionMovesTheListBoxAndItsScrollBar) {
+TEST_F(TdListBoxTest, SetPositionMovesTheListBoxAndItsScrollBar) {
   game::GadgetList gadgets;
   list_.Add_Scroll_Bar();
   gadgets.Add(list_);
@@ -72,7 +72,7 @@ TEST_F(TdListClassTest, SetPositionMovesTheListBoxAndItsScrollBar) {
   }
 }
 
-TEST_F(TdListClassTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
+TEST_F(TdListBoxTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
   game::Gadget button(base::Rect{0, 0, 10, 10},
                       game::Gadget::InputFlags::kNone);
   game::GadgetList gadgets;
@@ -88,7 +88,7 @@ TEST_F(TdListClassTest, AScrollBarAddedLaterJoinsTheListBoxesGadgetList) {
   EXPECT_EQ(gadgets.gadgets().size(), 2U);
 }
 
-TEST_F(TdListClassTest, ClearingTheGadgetListReleasesTheScrollBar) {
+TEST_F(TdListBoxTest, ClearingTheGadgetListReleasesTheScrollBar) {
   game::GadgetList gadgets;
   list_.Add_Scroll_Bar();
   gadgets.Add(list_);
@@ -100,7 +100,7 @@ TEST_F(TdListClassTest, ClearingTheGadgetListReleasesTheScrollBar) {
   EXPECT_EQ(gadgets.gadgets().size(), 4U);
 }
 
-TEST_F(TdListClassTest, AddItemCopiesTheText) {
+TEST_F(TdListBoxTest, AddItemCopiesTheText) {
   char buffer[] = "first";
   EXPECT_EQ(list_.Add_Item(buffer), 0);
   buffer[0] = 'X';
@@ -109,18 +109,18 @@ TEST_F(TdListClassTest, AddItemCopiesTheText) {
   EXPECT_STREQ(list_.Get_Item(0), "first");
 }
 
-TEST_F(TdListClassTest, NullTextAddsNothing) {
+TEST_F(TdListBoxTest, NullTextAddsNothing) {
   list_.Add_Item("only");
   EXPECT_EQ(list_.Add_Item(static_cast<const char*>(nullptr)), 0);
   EXPECT_EQ(list_.Count(), 1);
 }
 
-TEST_F(TdListClassTest, EmptyListHasNoItems) {
+TEST_F(TdListBoxTest, EmptyListHasNoItems) {
   EXPECT_EQ(list_.Get_Item(0), nullptr);
   EXPECT_EQ(list_.Current_Item(), nullptr);
 }
 
-TEST_F(TdListClassTest, RemoveItemByContentRemovesTheFirstMatch) {
+TEST_F(TdListBoxTest, RemoveItemByContentRemovesTheFirstMatch) {
   list_.Add_Item("alpha");
   list_.Add_Item("beta");
   list_.Add_Item("alpha");
@@ -132,7 +132,7 @@ TEST_F(TdListClassTest, RemoveItemByContentRemovesTheFirstMatch) {
   EXPECT_STREQ(list_.Get_Item(1), "alpha");
 }
 
-TEST_F(TdListClassTest, RemoveItemAcceptsAPointerFromGetItem) {
+TEST_F(TdListBoxTest, RemoveItemAcceptsAPointerFromGetItem) {
   list_.Add_Item("alpha");
   list_.Add_Item("beta");
 
@@ -142,7 +142,7 @@ TEST_F(TdListClassTest, RemoveItemAcceptsAPointerFromGetItem) {
   EXPECT_STREQ(list_.Get_Item(0), "alpha");
 }
 
-TEST_F(TdListClassTest, RemoveItemIgnoresUnknownTextAndIndex) {
+TEST_F(TdListBoxTest, RemoveItemIgnoresUnknownTextAndIndex) {
   list_.Add_Item("alpha");
 
   list_.Remove_Item("missing");
@@ -153,7 +153,7 @@ TEST_F(TdListClassTest, RemoveItemIgnoresUnknownTextAndIndex) {
   EXPECT_EQ(list_.Count(), 1);
 }
 
-TEST_F(TdListClassTest, SetItemReplacesTheText) {
+TEST_F(TdListBoxTest, SetItemReplacesTheText) {
   list_.Add_Item("alpha");
   list_.Add_Item("beta");
 
@@ -166,7 +166,7 @@ TEST_F(TdListClassTest, SetItemReplacesTheText) {
   EXPECT_STREQ(list_.Get_Item(1), "gamma");
 }
 
-TEST_F(TdListClassTest, ClearRemovesEverything) {
+TEST_F(TdListBoxTest, ClearRemovesEverything) {
   list_.Add_Item("alpha");
   list_.Add_Item("beta");
 

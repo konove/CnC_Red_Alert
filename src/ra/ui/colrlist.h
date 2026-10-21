@@ -54,7 +54,7 @@ namespace ra {
 /***************************************************************************
 ** This class adds the ability for every list item to have a different color.
 */
-class ColorListClass : public ListClass {
+class ColorListClass : public ListBox {
  public:
   /*********************************************************************
   ** These enums are the ways a selected item can be drawn
@@ -82,7 +82,7 @@ class ColorListClass : public ListClass {
   int Add_Item(int text) override { return Add_Item(text, nullptr); }
   virtual int Add_Item(const char* text, RemapControlType* color);
   virtual int Add_Item(int text, RemapControlType* color);
-  void Remove_Item(const char* text) override { ListClass::Remove_Item(text); }
+  void Remove_Item(const char* text) override { ListBox::Remove_Item(text); }
   void Remove_Item(int index) override;
 
   virtual void Set_Selected_Style(SelectStyleType style,

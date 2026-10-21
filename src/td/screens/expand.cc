@@ -112,16 +112,16 @@ bool Expansion_Present() { return GameFileExists("EXPAND.DAT"); }
 
 // List box of expansion scenarios: each line's scenario number is kept
 // alongside its text.
-class EListClass : public ListClass {
+class EListClass : public ListBox {
  public:
   EListClass(int id, const base::Rect& region, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
              std::span<const std::byte> down)
-      : ListClass(id, region, font, flags, up, down) {}
+      : ListBox(id, region, font, flags, up, down) {}
   // Appends a line for `scenario`, returning its index.
   int Add_Scenario(int scenario, const std::string& text) {
     Scenarios.push_back(scenario);
-    return ListClass::Add_Item(text.c_str());
+    return ListBox::Add_Item(text.c_str());
   }
   // The selected line's scenario number. Only valid while the list is not
   // empty.
@@ -131,7 +131,7 @@ class EListClass : public ListClass {
   void Remove_Item(int index) override {
     if (index >= 0 && index < Count()) {
       Scenarios.erase(Scenarios.begin() + index);
-      ListClass::Remove_Item(index);
+      ListBox::Remove_Item(index);
     }
   }
 

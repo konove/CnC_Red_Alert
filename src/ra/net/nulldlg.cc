@@ -171,9 +171,9 @@ using enum engine::window::KeyNumber;
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
+static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
                                       std::span<char> buf, int* index);
-static void Build_Phone_Listbox(ListClass* list, EditField* edit,
+static void Build_Phone_Listbox(ListBox* list, EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
 static bool Dial_Modem(SerialSettingsType* settings, bool reconnect);
@@ -1783,7 +1783,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
                      EditField::kAlphanumeric);
 
-  ListClass portlist(
+  ListBox portlist(
       kButtonPortlist,
       base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -1792,7 +1792,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   EditField baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX, kTextFont, kTextFlags,
                      base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
                      EditField::kNumeric);
-  ListClass baudlist(
+  ListBox baudlist(
       kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -1800,12 +1800,12 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   EditField initstr_edt(kButtonInitstr, initstrbuf, INITSTRBUF_MAX, kTextFont,
                         kTextFlags, base::Point{d_initstr_x, d_initstr_y},
                         d_initstr_w, d_initstr_h, EditField::kAlphanumeric);
-  ListClass initstrlist(kButtonInitstrlist,
-                        base::Rect{d_initstrlist_x, d_initstrlist_y,
-                                   d_initstrlist_w, d_initstrlist_h},
-                        kTextFont, kTextFlags,
-                        MixArchive::RetrieveData("BTN-UP.SHP"),
-                        MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListBox initstrlist(kButtonInitstrlist,
+                      base::Rect{d_initstrlist_x, d_initstrlist_y,
+                                 d_initstrlist_w, d_initstrlist_h},
+                      kTextFont, kTextFlags,
+                      MixArchive::RetrieveData("BTN-UP.SHP"),
+                      MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass addbtn(kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
                          base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
   TextButtonClass deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
@@ -1815,12 +1815,12 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                          kTextFont, kTextFlags,
                          base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
                          d_cwaitstr_h, EditField::kAlphanumeric);
-  ListClass cwaitstrlist(kButtonCwaitstrlist,
-                         base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
-                                    d_cwaitstrlist_w, d_cwaitstrlist_h},
-                         kTextFont, kTextFlags,
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
-                         MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListBox cwaitstrlist(kButtonCwaitstrlist,
+                       base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
+                                  d_cwaitstrlist_w, d_cwaitstrlist_h},
+                       kTextFont, kTextFlags,
+                       MixArchive::RetrieveData("BTN-UP.SHP"),
+                       MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass tonebtn(kButtonTone, TXT_TONE_BUTTON, kButtonFont,
                           kButtonFlags, base::Point{d_tone_x, d_tone_y},
                           d_tone_w, d_tone_h);
@@ -2514,7 +2514,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
+static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
                                       std::span<char> buf, int* index) {
   int curidx = *index;
 
@@ -2812,12 +2812,12 @@ int Com_Scenario_Dialog(bool skirmish) {
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListClass scenariolist(kButtonScenariolist,
-                         base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                    d_scenariolist_w, d_scenariolist_h},
-                         kTextFont, kTextFlags,
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
-                         MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListBox scenariolist(kButtonScenariolist,
+                       base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                  d_scenariolist_w, d_scenariolist_h},
+                       kTextFont, kTextFlags,
+                       MixArchive::RetrieveData("BTN-UP.SHP"),
+                       MixArchive::RetrieveData("BTN-DN.SHP"));
   Gauge countgauge(kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
@@ -4730,7 +4730,7 @@ int Com_Show_Scenario_Dialog() {
   TextButtonClass cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont,
                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
                             d_cancel_w);
-  ListClass gamelist(
+  ListBox gamelist(
       kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -6225,7 +6225,7 @@ static int Phone_Dialog() {
   Buttons
   ........................................................................*/
 
-  ListClass phonelist(
+  ListBox phonelist(
       kButtonPhonelist,
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -6576,7 +6576,7 @@ static int Phone_Dialog() {
  * HISTORY:                                                                *
  *   04/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Build_Phone_Listbox(ListClass* list, EditField* edit,
+static void Build_Phone_Listbox(ListBox* list, EditField* edit,
                                 std::span<char> buf) {
   char item[80];
   char phonename[21];

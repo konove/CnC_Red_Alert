@@ -58,7 +58,7 @@ namespace td {
 // A list box whose items each carry a check mark the user can toggle by
 // clicking. The mark is the item's first character: add items with a leading
 // space (kUncheckChar) and Check_Item swaps it for kCheckChar.
-class CheckListClass : public ListClass {
+class CheckListClass : public ListBox {
  public:
   /*---------------------------------------------------------------------
   Constructor/Destructor

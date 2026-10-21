@@ -1612,7 +1612,7 @@ int MapEditClass::Scenario_Dialog() {
   Buttons
   ........................................................................*/
   game::GadgetList commands;  // the button list
-  ListClass theaterbtn(
+  ListBox theaterbtn(
       kListTheater, base::Rect{kTheaterX, kTheaterY, kTheaterW, kTheaterH},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
@@ -2236,7 +2236,7 @@ int MapEditClass::Select_Trigger() {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  ListClass triggerlist(
+  ListBox triggerlist(
       kTriggerList, base::Rect{kListX, kListY, kListW, kListH},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
@@ -2635,12 +2635,11 @@ int MapEditClass::Edit_Trigger() {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  ListClass eventlist(
-      kEventList, base::Rect{kEventX, kEventY, kEventW, kEventH},
-      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
+  ListBox eventlist(kEventList, base::Rect{kEventX, kEventY, kEventW, kEventH},
+                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                    Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  ListClass actionlist(
+  ListBox actionlist(
       kActionList, base::Rect{kActionX, kActionY, kActionW, kActionH},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));

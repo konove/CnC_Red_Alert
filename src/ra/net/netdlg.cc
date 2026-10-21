@@ -950,14 +950,14 @@ static int Net_Join_Dialog();
 static bool Request_To_Join(const char* playername, int join_index,
                             HousesType house, PlayerColorType color);
 static void Unjoin_Game(char* namebuf, JoinStateType joinstate,
-                        ListClass* gamelist, ColorListClass* playerlist,
+                        ListBox* gamelist, ColorListClass* playerlist,
                         int game_index, int goto_lobby, int msg_x, int msg_y,
                         int msg_h, int send_x, int send_y, int msg_len);
 static void Send_Join_Queries(int curgame, JoinStateType joinstate, int gamenow,
                               int playernow, int chatnow, const char* myname,
                               int init = 0);
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListClass* gamelist,
+                                        ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index, const char* my_name,
                                         RejectType* why);
@@ -1576,7 +1576,7 @@ static int Net_Join_Dialog() {
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
 
-  ListClass gamelist(
+  ListBox gamelist(
       kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -3156,10 +3156,9 @@ static bool Request_To_Join(const char* playername, int join_index,
  *   12/12/1995 BRR : Created.                                             *
  *=========================================================================*/
 static void Unjoin_Game(char* namebuf, JoinStateType joinstate,
-                        ListClass* gamelist, ColorListClass* playerlist,
+                        ListBox* gamelist, ColorListClass* playerlist,
                         int game_index, int goto_lobby, int msg_x, int msg_y,
                         int msg_h, int send_x, int send_y, int msg_len) {
-
   //------------------------------------------------------------------------
   // Fill in a SIGN_OFF packet
   //------------------------------------------------------------------------
@@ -3414,7 +3413,7 @@ static void Send_Join_Queries(int curgame, JoinStateType joinstate, int gamenow,
  * HISTORY: * 02/14/1995 BR : Created. * 04/15/1995 BRR : Created. *
  *=============================================================================================*/
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListClass* gamelist,
+                                        ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index, const char* my_name,
                                         RejectType* why) {
@@ -4302,12 +4301,12 @@ static int Net_New_Dialog() {
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListClass scenariolist(kButtonScenariolist,
-                         base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                    d_scenariolist_w, d_scenariolist_h},
-                         kTextFont, kTextFlags,
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
-                         MixArchive::RetrieveData("BTN-DN.SHP"));
+  ListBox scenariolist(kButtonScenariolist,
+                       base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                  d_scenariolist_w, d_scenariolist_h},
+                       kTextFont, kTextFlags,
+                       MixArchive::RetrieveData("BTN-UP.SHP"),
+                       MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButtonClass rejectbtn(kButtonReject, TXT_REJECT, kButtonFont,
                             kButtonFlags, base::Point{d_reject_x, d_reject_y});
   Gauge countgauge(kButtonCount,

@@ -81,7 +81,7 @@ ColorListClass::ColorListClass(int id, const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListClass(id, region, font, flags, up, down) {}
+    : ListBox(id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * ColorListClass::~ColorListClass -- Class destructor                     *
@@ -120,12 +120,12 @@ ColorListClass::~ColorListClass() {
  *   04/19/1995 BRR : Created.                                             *
  *=========================================================================*/
 int ColorListClass::Add_Item(const char* text, RemapControlType* color) {
-  // ListClass adds nothing for a null text; keep Colors parallel to it.
+  // ListBox adds nothing for a null text; keep Colors parallel to it.
   if (text == nullptr) {
     return Count() - 1;
   }
   Colors.push_back(color);
-  return ListClass::Add_Item(text);
+  return ListBox::Add_Item(text);
 }
 
 /***************************************************************************
@@ -145,7 +145,7 @@ int ColorListClass::Add_Item(const char* text, RemapControlType* color) {
  *   04/19/1995 BRR : Created.                                             *
  *=========================================================================*/
 int ColorListClass::Add_Item(int text, RemapControlType* color) {
-  // Not ListClass::Add_Item(int): that would call back into the virtual
+  // Not ListBox::Add_Item(int): that would call back into the virtual
   // Add_Item(const char*) and add a second color.
   return Add_Item(text == TXT_NONE ? nullptr : TextString(text), color);
 }
@@ -167,7 +167,7 @@ int ColorListClass::Add_Item(int text, RemapControlType* color) {
 void ColorListClass::Remove_Item(int index) {
   if (index >= 0 && index < Count()) {
     Colors.erase(Colors.begin() + index);
-    ListClass::Remove_Item(index);
+    ListBox::Remove_Item(index);
   }
 }
 

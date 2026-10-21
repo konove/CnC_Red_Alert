@@ -18,7 +18,7 @@
 
 //	Iconlist.cpp - created by ajw 07/07/98
 
-//	IconListClass is ListClass plus the option to include an icon on each
+//	IconListClass is ListBox plus the option to include an icon on each
 // line entry, 	the option to have the class maintain its own copies of strings
 // passed to it 	for display, and the option to limit the maximum number
 // of these strings that are 	kept (entries are removed from the top when this
@@ -128,11 +128,11 @@ IconListClass::IconListClass(int id, const base::Rect& region, FontType font,
                              TextPrintType flags, std::span<const std::byte> up,
                              std::span<const std::byte> down, bool wrap_text,
                              int iSelectionType, int iMaxItemsSaved)
-    : ListClass(id, region, font, flags, up, down), bWrapText(wrap_text) {
+    : ListBox(id, region, font, flags, up, down), bWrapText(wrap_text) {
   //	Icons are the caller's: the list never owns what's on the other end of
   //	the pointer.
 
-  //	iSelectionType = 0 for no selection shown, 1 for normal ListClass
+  //	iSelectionType = 0 for no selection shown, 1 for normal ListBox
   // selection, 2 for n multiple selections
   if (iSelectionType < 0 || iSelectionType > 2) {
     iSelectionType = 1;
@@ -242,22 +242,22 @@ int IconListClass::Add_Item(
         next_char = static_cast<std::size_t>(szToken.data() - szText.data()) +
                     szToken.size() + 1;
       }
-      return iRetVal;  //	Last value returned by ListClass::Add_Item
+      return iRetVal;  //	Last value returned by ListBox::Add_Item
     }  //	Add one item to list.
     AddItemExtras(ExtrasList, szHelp, pIcon0, IconKind0, szExtraDataString,
                   pvExtraDataPtr, pColorRemap, pIcon1, IconKind1, pIcon2,
                   IconKind2, pFixedIcon, FixedIconKind, iXFixedIcon,
                   iYFixedIcon, iFixedIconWidth);
-    return ListClass::Add_Item(text);
+    return ListBox::Add_Item(text);
   }
 
   //	(no text for new item)
   if (!pIcon0 && !pIcon1 && !pIcon2) {
-    return ListClass::Add_Item(text);
+    return ListBox::Add_Item(text);
   }
 
   //	Because we want the icon to show up, create a blank entry for the
-  //	ListClass.
+  //	ListBox.
   AddItemExtras(ExtrasList, szHelp, pIcon0, IconKind0, szExtraDataString,
                 pvExtraDataPtr, pColorRemap, pIcon1, IconKind1, pIcon2,
                 IconKind2, pFixedIcon, FixedIconKind, iXFixedIcon, iYFixedIcon,
@@ -268,7 +268,7 @@ int IconListClass::Add_Item(
     Remove_Item(0);
   }
   //	Create new string, essentially blank.
-  return ListClass::Add_Item(" ");
+  return ListBox::Add_Item(" ");
 }
 
 //***********************************************************************************************
@@ -294,7 +294,7 @@ int IconListClass::Add_Item_Detail(
                 pFixedIcon, FixedIconKind, iXFixedIcon, iYFixedIcon,
                 iFixedIconWidth);
   //	Create text entry.
-  return ListClass::Add_Item(szToken);
+  return ListBox::Add_Item(szToken);
 }
 
 //***********************************************************************************************
@@ -321,16 +321,16 @@ int IconListClass::Add_Item(
 
 //***********************************************************************************************
 void IconListClass::Remove_Item(const char* text) {
-  ListClass::Remove_Item(text);
+  ListBox::Remove_Item(text);
 }
 
 //***********************************************************************************************
 void IconListClass::Remove_Item(int index) {
   if (index >= 0 && index < Count()) {
     ExtrasList.erase(std::next(ExtrasList.begin(), index));
-    ListClass::Remove_Item(index);
+    ListBox::Remove_Item(index);
 
-    //	I should probably put this in ListClass:Remove_Item(), as it seems
+    //	I should probably put this in ListBox:Remove_Item(), as it seems
     // clearly to be 	missing, but I want to only affect my own new code, to
     // not introduce possible bugs. 	Shift the selected index if
     // appropriate...
@@ -342,7 +342,7 @@ void IconListClass::Remove_Item(int index) {
 }
 
 /***********************************************************************************************
- * IconListClass::Draw_Entry -- Calls ListClass::Draw_Entry, then adds icon. *
+ * IconListClass::Draw_Entry -- Calls ListBox::Draw_Entry, then adds icon. *
  *                                                                                             *
  *    This routine is called by the Draw function when it desired to redraw a
  *particular    * text line in the list box. *
@@ -403,16 +403,16 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     switch (iSelectType) {
       case 0:
         //	Don't draw any items selected (even if they are, really, in
-        // ListClass).
-        ListClass::Draw_Entry(view, index, xText, y, width, false);
+        // ListBox).
+        ListBox::Draw_Entry(view, index, xText, y, width, false);
         break;
       case 1:
-        ListClass::Draw_Entry(view, index, xText, y, width, selected);
+        ListBox::Draw_Entry(view, index, xText, y, width, selected);
         break;
       case 2:
         //	Ignore 'selected' parameter. We use our own records.
-        ListClass::Draw_Entry(view, index, xText, y, width,
-                              pExtras->bMultiSelected);
+        ListBox::Draw_Entry(view, index, xText, y, width,
+                            pExtras->bMultiSelected);
         break;
       default:
         break;
@@ -421,7 +421,7 @@ void IconListClass::Draw_Entry(PixelView& view, int index, int x, int y,
     Tabs = TabsSave;
   } else {
     //	Use different color remapping.
-    //	This is largely copied straight from ListClass::Draw_Entry()...
+    //	This is largely copied straight from ListBox::Draw_Entry()...
 
     TextPrintType flags = TextFlags;
 
@@ -510,7 +510,7 @@ bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
   }
 
-  return ListClass::Action(flags, key, event_position);
+  return ListBox::Action(flags, key, event_position);
 }
 
 //***********************************************************************************************
@@ -650,7 +650,7 @@ bool IconListClass::Set_Item(unsigned int index, const char* szText) {
   if (index >= List.size()) {
     return false;
   }
-  ListClass::Set_Item(static_cast<int>(index), szText);
+  ListBox::Set_Item(static_cast<int>(index), szText);
   return true;
 }
 

@@ -256,10 +256,10 @@ int MapEditClass::Placement_Dialog() {
   **	Buttons
   */
 
-  ListClass housebtn(kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
-                     FontType::kEditor, TPF_NOSHADOW,
-                     MixArchive::RetrieveData("EBTN-UP.SHP"),
-                     MixArchive::RetrieveData("EBTN-DN.SHP"));
+  ListBox housebtn(kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
+                   FontType::kEditor, TPF_NOSHADOW,
+                   MixArchive::RetrieveData("EBTN-UP.SHP"),
+                   MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType each_house : magic_enum::enum_values<HousesType>()) {
     housebtn.Add_Item(HouseTypeClass::As_Reference(each_house).IniName);
   }

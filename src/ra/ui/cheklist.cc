@@ -73,11 +73,11 @@ CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListClass(id, region, font, flags, up, down) {}
+    : ListBox(id, region, font, flags, up, down) {}
 
 int CheckListClass::Add_Item(const char* text) {
-  const int index = ListClass::Add_Item(text);
-  // ListClass adds nothing for a null text; size to what it actually holds.
+  const int index = ListBox::Add_Item(text);
+  // ListBox adds nothing for a null text; size to what it actually holds.
   Checked.resize(List.size(), false);
   return index;
 }
@@ -85,7 +85,7 @@ int CheckListClass::Add_Item(const char* text) {
 void CheckListClass::Remove_Item(int index) {
   if (index >= 0 && index < Count()) {
     Checked.erase(Checked.begin() + index);
-    ListClass::Remove_Item(index);
+    ListBox::Remove_Item(index);
   }
 }
 
@@ -113,7 +113,7 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   /*
   **	Invoke parents Action first, so it can set the SelectedIndex if needed.
   */
-  const bool rc = ListClass::Action(flags, key, event_position);
+  const bool rc = ListBox::Action(flags, key, event_position);
 
   /*
   **	Now, if this event was a left-press, toggle the checked state of the

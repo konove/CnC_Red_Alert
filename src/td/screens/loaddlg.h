@@ -88,8 +88,8 @@ class LoadOptionsClass {
   /*
   ** Internal routines
   */
-  void Clear_List(ListClass* list);     // clears the list & game # array
-  void Fill_List(ListClass* list);      // fills the list & game # array
+  void Clear_List(ListBox* list);              // clears the list & game # array
+  void Fill_List(ListBox* list);               // fills the list & game # array
   static int Num_From_Ext(const char* fname);  // translates filename to file #
 
   /*

@@ -1943,11 +1943,11 @@ int MapEditClass::Load_Scenario() {
     /*
     **	House choice list.
     */
-    ListClass housebtn(kButtonHouse,
-                       base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
-                       FontType::kEditor, TPF_NOSHADOW,
-                       MixArchive::RetrieveData("EBTN-UP.SHP"),
-                       MixArchive::RetrieveData("EBTN-DN.SHP"));
+    ListBox housebtn(kButtonHouse,
+                     base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
+                     FontType::kEditor, TPF_NOSHADOW,
+                     MixArchive::RetrieveData("EBTN-UP.SHP"),
+                     MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       housebtn.Add_Item(HouseTypeClass::As_Reference(h).IniName);
     }
@@ -2035,12 +2035,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Source of ground delivery reinforcements.
     */
-    ListClass sourcebtn(kButtonSource,
-                        base::Rect{housebtn.x() + housebtn.width() + 15,
-                                   maxunit.y() + 20, 100, 7 * 4},
-                        FontType::kEditor, TPF_NOSHADOW,
-                        MixArchive::RetrieveData("EBTN-UP.SHP"),
-                        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    ListBox sourcebtn(kButtonSource,
+                      base::Rect{housebtn.x() + housebtn.width() + 15,
+                                 maxunit.y() + 20, 100, 7 * 4},
+                      FontType::kEditor, TPF_NOSHADOW,
+                      MixArchive::RetrieveData("EBTN-UP.SHP"),
+                      MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const SourceType source : magic_enum::enum_values<SourceType>()) {
       if (source > SOURCE_WEST) {
         break;

@@ -8,7 +8,7 @@
 namespace ra {
 
 GameType Select_MPlayer_Game();
-void Clear_Listbox(ListClass* list);
+void Clear_Listbox(ListBox* list);
 void Computer_Message();
 int Surrender_Dialog(int text);
 // Stalemate games.

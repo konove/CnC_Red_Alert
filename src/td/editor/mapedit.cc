@@ -238,7 +238,7 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The mission list box
   ........................................................................*/
-  MissionList = std::make_unique<ListClass>(
+  MissionList = std::make_unique<ListBox>(
       kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},

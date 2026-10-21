@@ -17,7 +17,7 @@
 */
 
 /***************************************************************************
- * IconListClass -- Exactly like ListClass, but displays an icon as well
+ * IconListClass -- Exactly like ListBox, but displays an icon as well
  *                  (actually a 'shape' image), left-aligned, covering
  *                  any text that happens to be there...
  *                  Also, I've added the option of making this class
@@ -125,7 +125,7 @@ inline int ItemExtraDataAsInt(const void* data) {
 // adds one line per resulting row, an icon-only item gets a blank line so
 // the icon still shows, and `iMaxItemsSaved` (0: unlimited) caps the line
 // count by dropping the oldest line. Without it each Add_Item is one line.
-class IconListClass : public ListClass {
+class IconListClass : public ListBox {
  public:
   IconListClass(int id, const base::Rect& region, FontType font,
                 TextPrintType flags, std::span<const std::byte> up,
@@ -229,7 +229,7 @@ class IconListClass : public ListClass {
 
   virtual int SetSelectType(int iSelectTypeNew) {
     //	Provided to enable horrible hacks, mainly involved with dealing with
-    // ListClass's inability 	to have no item selected...
+    // ListBox's inability 	to have no item selected...
     const int iSelectTypeOld = iSelectType;
     iSelectType = iSelectTypeNew;
     return iSelectTypeOld;
@@ -255,7 +255,7 @@ class IconListClass : public ListClass {
   std::vector<std::unique_ptr<IconList_ItemExtras>> ExtrasList;
 
   bool bWrapText;   //	True to word-wrap added text into several lines.
-  int iSelectType;  //	0 for no selection shown, 1 for normal ListClass
+  int iSelectType;  //	0 for no selection shown, 1 for normal ListBox
                     // selection, 2 for n multiple selections
   int iMaxItems;    //	Number of items to limit list to, if bWrapText is true.
 };

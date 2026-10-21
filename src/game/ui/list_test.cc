@@ -1,4 +1,4 @@
-// Tests for ListClass: adding and removing lines, the selection, the view
+// Tests for ListBox: adding and removing lines, the selection, the view
 // and its scroll bar, and what a press or a key does.
 
 #include "game/ui/list.h"
@@ -74,12 +74,11 @@ constexpr std::array<std::byte, 14> kArrowShapes = {
 // A box at (10, 20), 100 by 52 pixels: five whole lines from y = 21 to 70,
 // a row under them and the bottom edge at y = 71. Exposes Action(), which
 // GadgetList::Input() calls.
-class TestList : public ListClass<ListTestSkin> {
+class TestList : public ListBox<ListTestSkin> {
  public:
   TestList()
-      : ListClass(kId, base::Rect{10, 20, 100, 52}, ListTestSkin::Font::kOnly,
-                  ListTestSkin::PrintFlags::kNone, kArrowShapes,
-                  kArrowShapes) {}
+      : ListBox(kId, base::Rect{10, 20, 100, 52}, ListTestSkin::Font::kOnly,
+                ListTestSkin::PrintFlags::kNone, kArrowShapes, kArrowShapes) {}
   // Adds lines "0", "1", ... up to `count` lines in all.
   void Fill(const int count) {
     static constexpr std::array<const char*, 10> kNames = {
@@ -89,7 +88,7 @@ class TestList : public ListClass<ListTestSkin> {
     }
   }
   [[nodiscard]] int top() const { return CurrentTopIndex; }
-  using ListClass::Action;
+  using ListBox::Action;
 };
 
 class ListTest : public testing::Test {

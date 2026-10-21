@@ -127,7 +127,7 @@ class DropListClass : public EditField {
   /*
   **	List object when it is expanded.
   */
-  ListClass List;
+  ListBox List;
 };
 
 template <class T>

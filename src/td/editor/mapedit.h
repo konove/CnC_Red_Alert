@@ -282,7 +282,7 @@ class MapEditClass : public MouseClass {
   int Team_Members(HousesType house);
   static void Build_Mission_List(
       int missioncount, const TeamMission (&missions)[TeamType::kMaxMissions],
-      char (&missionbuf)[TeamType::kMaxMissions][20], ListClass* list);
+      char (&missionbuf)[TeamType::kMaxMissions][20], ListBox* list);
 
   /*
   --------------------------- Private Interface ----------------------------
@@ -364,7 +364,7 @@ class MapEditClass : public MouseClass {
   std::unique_ptr<TextButtonClass> Multi2Button;
   std::unique_ptr<TextButtonClass> Multi3Button;
   std::unique_ptr<TextButtonClass> Multi4Button;
-  std::unique_ptr<ListClass> MissionList;
+  std::unique_ptr<ListBox> MissionList;
   std::unique_ptr<TriColorGauge> HealthGauge;
   std::unique_ptr<Dial8Class> FacingDial;
   std::unique_ptr<game::Control> MapArea;

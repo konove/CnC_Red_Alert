@@ -253,7 +253,7 @@ bool LoadOptionsClass::Process() {
                             TPF_CENTER | TPF_NOSHADOW,
                             base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
-  ListClass listbtn(
+  ListBox listbtn(
       kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
@@ -529,7 +529,7 @@ bool LoadOptionsClass::Process() {
  *                                                                                             *
  * HISTORY: * 02/14/1995 BR : Created. *
  *=============================================================================================*/
-void LoadOptionsClass::Clear_List(ListClass* list) {
+void LoadOptionsClass::Clear_List(ListBox* list) {
   /*
   ** For every item in the list, free its buffer & remove it from the list.
   */
@@ -556,7 +556,7 @@ void LoadOptionsClass::Clear_List(ListClass* list) {
  * HISTORY: * 02/14/1995 BR : Created. * 06/25/1995 JLB : Shows which saved
  *games are "(old)".                                     *
  *=============================================================================================*/
-void LoadOptionsClass::Fill_List(ListClass* list) {
+void LoadOptionsClass::Fill_List(ListBox* list) {
   char descr[kDescripMax];
   unsigned scenario = 0;  // scenario #
   HousesType house = HOUSE_NONE;

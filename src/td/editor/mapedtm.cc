@@ -290,10 +290,9 @@ int MapEditClass::Select_Team(const char* caption) {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  ListClass teamlist(kTeamList, base::Rect{kListX, kListY, kListW, kListH},
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     Hires_Retrieve("BTN-UP.SHP"),
-                     Hires_Retrieve("BTN-DN.SHP"));
+  ListBox teamlist(kTeamList, base::Rect{kListX, kListY, kListW, kListH},
+                   FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                   Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
   TextButtonClass editbtn(kButtonEdit, "Edit", FontType::k6PointGradient,
                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -861,13 +860,13 @@ int MapEditClass::Edit_Team() {
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kReinforceX, kReinforceY}, kReinforceW, kReinforceH);
 
-  ListClass missionlist1(
+  ListBox missionlist1(
       kButtonMission1,
       base::Rect{kMission1X, kMission1Y, kMission1W, kMission1H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  ListClass missionlist2(
+  ListBox missionlist2(
       kButtonMission2,
       base::Rect{kMission2X, kMission2Y, kMission2W, kMission2H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -1996,7 +1995,7 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
  *=========================================================================*/
 void MapEditClass::Build_Mission_List(
     int missioncount, const TeamMission (&missions)[TeamType::kMaxMissions],
-    char (&missionbuf)[TeamType::kMaxMissions][20], ListClass* list) {
+    char (&missionbuf)[TeamType::kMaxMissions][20], ListBox* list) {
   /*
   ** Start with an empty list
   */

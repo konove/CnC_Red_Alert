@@ -281,16 +281,16 @@ struct EObjectClass {
 
 // List box of expansion scenarios. Each line is an EObjectClass (scenario
 // number, side and description) kept alongside the line's text.
-class EListClass : public ListClass {
+class EListClass : public ListBox {
  public:
   EListClass(int id, const base::Rect& region, FontType font,
              TextPrintType flags, std::span<const std::byte> up,
              std::span<const std::byte> down)
-      : ListClass(id, region, font, flags, up, down) {}
+      : ListBox(id, region, font, flags, up, down) {}
   // Appends a copy of `obj`, returning its index.
   int Add_Object(const EObjectClass& obj) {
     Objects.push_back(obj);
-    return ListClass::Add_Item(obj.Name);
+    return ListBox::Add_Item(obj.Name);
   }
   [[nodiscard]] const EObjectClass& Get_Object(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -304,7 +304,7 @@ class EListClass : public ListClass {
   void Remove_Item(int index) override {
     if (index >= 0 && index < Count()) {
       Objects.erase(Objects.begin() + index);
-      ListClass::Remove_Item(index);
+      ListBox::Remove_Item(index);
     }
   }
 

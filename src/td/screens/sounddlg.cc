@@ -77,11 +77,11 @@ namespace td {
 
 // The score list: each line is a track, with its theme kept alongside the
 // text.
-class MusicListClass : public ListClass {
+class MusicListClass : public ListBox {
  public:
   MusicListClass(int id, const base::Rect& region)
-      : ListClass(id, region, FontType::k6PointGradient, TPF_NOSHADOW,
-                  Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP")) {}
+      : ListBox(id, region, FontType::k6PointGradient, TPF_NOSHADOW,
+                Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP")) {}
   ~MusicListClass() override = default;
   MusicListClass(const MusicListClass&) = delete;
   MusicListClass& operator=(const MusicListClass&) = delete;
@@ -91,7 +91,7 @@ class MusicListClass : public ListClass {
   // Appends a line for `theme`, returning its index.
   int Add_Track(ThemeType theme, const char* text) {
     Themes.push_back(theme);
-    return ListClass::Add_Item(text);
+    return ListBox::Add_Item(text);
   }
   // The selected line's theme, or THEME_NONE when the list is empty.
   [[nodiscard]] ThemeType Current_Theme() const {
@@ -100,7 +100,7 @@ class MusicListClass : public ListClass {
   void Remove_Item(int index) override {
     if (index >= 0 && index < Count()) {
       Themes.erase(Themes.begin() + index);
-      ListClass::Remove_Item(index);
+      ListBox::Remove_Item(index);
     }
   }
 

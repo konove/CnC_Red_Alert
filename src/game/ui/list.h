@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// ListClass, the box of text lines dialogs use to pick a game, a player, a
+// ListBox, the box of text lines dialogs use to pick a game, a player, a
 // scenario or a file, with a scroll bar that appears when the lines overflow
 // it.
 
@@ -55,7 +55,7 @@ namespace game {
 // overriding Add_Item(), Remove_Item(int) and Draw_Entry().
 //
 // Example:
-//   ListClass list(kListId, base::Rect{x, y, width, height}, font, flags,
+//   ListBox list(kListId, base::Rect{x, y, width, height}, font, flags,
 //                  up_arrow_shapes, down_arrow_shapes);
 //   list.Add_Item("Allies");
 //   list.Add_Item("Soviet");
@@ -64,14 +64,14 @@ namespace game {
 //   if (input == ButtonKey(kListId)) side = list.Current_Index();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class ListClass : public Control {
+class ListBox : public Control {
  public:
   // A list reported as ButtonKey(`id`) over `region`, the scroll bar's strip
   // on its right included, with lines in `font` and `flags`. `up` and `down`
   // are the scroll arrows' shapes, which must outlive the list.
-  ListClass(int id, const base::Rect& region, Skin::Font font,
-            Skin::PrintFlags flags, std::span<const std::byte> up,
-            std::span<const std::byte> down)
+  ListBox(int id, const base::Rect& region, Skin::Font font,
+          Skin::PrintFlags flags, std::span<const std::byte> up,
+          std::span<const std::byte> down)
       : Control(id, region,
                 InputFlags::kLeftPress | InputFlags::kLeftRelease |
                     InputFlags::kKeyboard,
@@ -100,11 +100,11 @@ class ListClass : public Control {
     ScrollGadget.set_width(std::max(UpGadget.width(), DownGadget.width()));
   }
   // Not copyable -- see Gadget.
-  ListClass(const ListClass&) = delete;
-  ~ListClass() override { ListClass::Remove_Scroll_Bar(); }
-  ListClass& operator=(const ListClass&) = delete;
-  ListClass(ListClass&&) = delete;
-  ListClass& operator=(ListClass&&) = delete;
+  ListBox(const ListBox&) = delete;
+  ~ListBox() override { ListBox::Remove_Scroll_Bar(); }
+  ListBox& operator=(const ListBox&) = delete;
+  ListBox(ListBox&&) = delete;
+  ListBox& operator=(ListBox&&) = delete;
 
   // Appends a copy of `text` and returns the new item's index. A nullptr
   // text adds nothing; the returned index is then that of the last item.

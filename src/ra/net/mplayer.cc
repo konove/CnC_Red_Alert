@@ -454,7 +454,7 @@ GameType Select_MPlayer_Game() {
  * HISTORY:                                                                *
  *   11/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-void Clear_Listbox(ListClass* list) { list->Clear(); }  // end of Clear_Listbox
+void Clear_Listbox(ListBox* list) { list->Clear(); }  // end of Clear_Listbox
 
 /***************************************************************************
  * Computer_Message -- "sends" a message from the computer                 *

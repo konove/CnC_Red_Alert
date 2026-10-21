@@ -372,7 +372,7 @@ void WOL_GameSetupDialog::Initialize() {
                  d_playerlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 2);
-  //	ListClass scenariolist(kButtonScenariolist, d_scenariolist_x,
+  //	ListBox scenariolist(kButtonScenariolist, d_scenariolist_x,
   // d_scenariolist_y, d_scenariolist_w, d_scenariolist_h, kTpfText,
   // MixArchive::RetrieveData("BTN-UP.SHP"),
   // MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -1486,7 +1486,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
           if (iSelectedScenIndex != TheSession().Options.ScenarioIndex) {
             TheSession().Options.ScenarioIndex = iSelectedScenIndex;
             if (!pILScens->SetSelectType(
-                    1)) {  //	Hack to deal with ListClass "highlighting
+                    1)) {  //	Hack to deal with ListBox "highlighting
                            // nothing" problem.
               //	SelectType was 0 before call.
               pILScens->FlagToRedraw();
@@ -1939,7 +1939,7 @@ void WOL_GameSetupDialog::ScenarioDisplayMode(SCENARIO_GAMEKIND ScenKind) {
   //	If the current scenario selection is in this list, enable the list to
   // show the selection, otherwise, 	make the listclass selection invisible,
   // because it doesn't indicate the real scenario selection. 	Basically,
-  // problem is that I can't have no selection in ListClass, and I don't want to
+  // problem is that I can't have no selection in ListBox, and I don't want to
   // risk changing 	it as I'll affect the rest of the code. So I do this
   // horrible hack.
   if (bFoundCurrentSelection) {

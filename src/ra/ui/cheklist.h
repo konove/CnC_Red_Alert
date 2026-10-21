@@ -59,7 +59,7 @@ namespace ra {
 // A list box whose items each carry a check mark the user can toggle by
 // clicking. The checked state lives next to the text, not in it: Get_Item
 // returns the item's text alone, and Draw_Entry prepends the glyph.
-class CheckListClass : public ListClass {
+class CheckListClass : public ListBox {
  public:
   /*
   **	Constructor/Destructor
@@ -73,10 +73,10 @@ class CheckListClass : public ListClass {
   CheckListClass(CheckListClass&&) = delete;
   CheckListClass& operator=(CheckListClass&&) = delete;
 
-  int Add_Item(int text) override { return ListClass::Add_Item(text); }
+  int Add_Item(int text) override { return ListBox::Add_Item(text); }
   // Adds an unchecked item.
   int Add_Item(const char* text) override;
-  void Remove_Item(const char* text) override { ListClass::Remove_Item(text); }
+  void Remove_Item(const char* text) override { ListBox::Remove_Item(text); }
   void Remove_Item(int index) override;
 
   /*

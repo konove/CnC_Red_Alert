@@ -1,4 +1,4 @@
-// File: ListClass, game::ListClass drawn Tiberian Dawn's way.
+// File: ListBox, game::ListBox drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_LIST_H_
 #define CNC_RED_ALERT_TD_UI_LIST_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using ListClass = game::ListClass<UiSkin>;
+using ListBox = game::ListBox<UiSkin>;
 
 }  // namespace td
 

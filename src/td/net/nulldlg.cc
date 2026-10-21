@@ -152,9 +152,9 @@ static char call_wait_strings[kCallWaitStringsNum][CALL_WAIT_STRING_MAX] = {
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
+static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
                                       std::span<char> buf, int* index);
-static void Build_Phone_Listbox(ListClass* list, EditField* edit,
+static void Build_Phone_Listbox(ListBox* list, EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
 static bool Dial_Modem(SerialSettingsType* settings, bool reconnect);
@@ -1965,7 +1965,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
                      EditField::kAlphanumeric);
 
-  ListClass portlist(
+  ListBox portlist(
       kButtonPortlist,
       base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -1977,7 +1977,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                     base::Point{d_irq_x, d_irq_y}, d_irq_w, d_irq_h,
                     EditField::kNumeric);
 
-  ListClass irqlist(
+  ListBox irqlist(
       kButtonIrqlist,
       base::Rect{d_irqlist_x, d_irqlist_y, d_irqlist_w, d_irqlist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -1989,7 +1989,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
                      EditField::kNumeric);
 
-  ListClass baudlist(
+  ListBox baudlist(
       kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -2000,12 +2000,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_initstr_x, d_initstr_y},
       d_initstr_w, d_initstr_h, EditField::kAlphanumeric);
 
-  ListClass initstrlist(kButtonInitstrlist,
-                        base::Rect{d_initstrlist_x, d_initstrlist_y,
-                                   d_initstrlist_w, d_initstrlist_h},
-                        FontType::k6PointGradient,
-                        TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
-                        down_button);
+  ListBox initstrlist(kButtonInitstrlist,
+                      base::Rect{d_initstrlist_x, d_initstrlist_y,
+                                 d_initstrlist_w, d_initstrlist_h},
+                      FontType::k6PointGradient,
+                      TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
   TextButtonClass addbtn(kButtonAdd, TXT_ADD, FontType::k6PointGradient,
                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -2029,12 +2028,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_cwaitstr_x, d_cwaitstr_y},
       d_cwaitstr_w, d_cwaitstr_h, EditField::kAlphanumeric);
 
-  ListClass cwaitstrlist(kButtonCwaitstrlist,
-                         base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
-                                    d_cwaitstrlist_w, d_cwaitstrlist_h},
-                         FontType::k6PointGradient,
-                         TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
-                         down_button);
+  ListBox cwaitstrlist(kButtonCwaitstrlist,
+                       base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
+                                  d_cwaitstrlist_w, d_cwaitstrlist_h},
+                       FontType::k6PointGradient,
+                       TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
   TextButtonClass tonebtn(kButtonTone, TXT_TONE_BUTTON,
                           FontType::k6PointGradient,
@@ -2993,7 +2991,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(ListClass* list, EditField* edit,
+static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
                                       std::span<char> buf, int* index) {
   int curidx = *index;
 
@@ -3315,12 +3313,11 @@ int Com_Scenario_Dialog() {
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_credits_x, d_credits_y},
       d_credits_w, d_credits_h, EditField::kAlphanumeric);
 
-  ListClass scenariolist(kButtonScenariolist,
-                         base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                    d_scenariolist_w, d_scenariolist_h},
-                         FontType::k6PointGradient,
-                         TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
-                         down_button);
+  ListBox scenariolist(kButtonScenariolist,
+                       base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                  d_scenariolist_w, d_scenariolist_h},
+                       FontType::k6PointGradient,
+                       TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
   Gauge countgauge(kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
@@ -5862,7 +5859,7 @@ static int Phone_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  ListClass phonelist(
+  ListBox phonelist(
       kButtonPhonelist,
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -6255,7 +6252,7 @@ static int Phone_Dialog() {
  * HISTORY:                                                                *
  *   04/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Build_Phone_Listbox(ListClass* list, EditField* edit,
+static void Build_Phone_Listbox(ListBox* list, EditField* edit,
                                 std::span<char> buf) {
   char item[80];
   char phonename[21];
