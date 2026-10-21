@@ -387,18 +387,18 @@ class ListClass : public Control {
 
   // Moves the box's top left corner to `position`, and the scroll bar with
   // it.
-  // TODO: width() excludes the scroll bar while it is shown, so the bar is
-  // then laid out its own width inside the box instead of on its right.
   void SetPosition(const base::Point position) override {
     Control::SetPosition(position);
-    UpGadget.SetPosition(
-        base::Point{position.x() + width() - UpGadget.width(), position.y()});
+    // While the scroll bar is shown, width() leaves out its strip.
+    const int right =
+        position.x() + width() + (IsScrollActive ? ScrollGadget.width() : 0);
+    UpGadget.SetPosition(base::Point{right - UpGadget.width(), position.y()});
     DownGadget.SetPosition(
-        base::Point{position.x() + width() - DownGadget.width(),
+        base::Point{right - DownGadget.width(),
                     position.y() + height() - DownGadget.height()});
-    ScrollGadget.SetPosition(base::Point{
-        position.x() + width() - std::max(UpGadget.width(), DownGadget.width()),
-        position.y() + UpGadget.height()});
+    ScrollGadget.SetPosition(
+        base::Point{right - std::max(UpGadget.width(), DownGadget.width()),
+                    position.y() + UpGadget.height()});
     ScrollGadget.set_height(height() -
                             (UpGadget.height() + DownGadget.height()));
     ScrollGadget.set_width(std::max(UpGadget.width(), DownGadget.width()));

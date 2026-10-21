@@ -15,6 +15,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
+#include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "gtest/gtest.h"
 
@@ -123,6 +124,24 @@ TEST_F(ListTest, APressUnderTheLastWholeLineSelectsTheLastLineInView) {
   TheMouse().RecordPosition(50, 71);
   Act(list, InputFlags::kLeftPress, base::Point{50, 71});
   EXPECT_EQ(list.Current_Index(), 4);
+}
+
+TEST_F(ListTest, SetPositionKeepsAShownScrollBarOnTheRightOfTheBox) {
+  TestList list;
+  list.Fill(7);
+  GadgetList gadgets;
+  gadgets.Add(list);
+  ASSERT_EQ(gadgets.gadgets().size(), 4U);
+
+  list.SetPosition(base::Point{30, 50});
+
+  EXPECT_EQ(list.region(), (base::Rect{30, 50, 100 - kArrowWidth, 52}));
+  for (const Gadget* const part : gadgets.gadgets()) {
+    if (part != &list) {
+      EXPECT_EQ(part->x(), 130 - kArrowWidth);
+      EXPECT_EQ(part->region().right(), 130);
+    }
+  }
 }
 
 }  // namespace
