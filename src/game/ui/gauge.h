@@ -108,6 +108,10 @@ class Gauge : public Control {
   bool IsColorized{true};
 
  protected:
+  // The length of the thumb DrawThumb() draws, in pixels. What a press may hit
+  // is ThumbLengthPixels(), which the skin can make longer.
+  static constexpr int kDrawnThumbPixels = 4;
+
   // Draws the sunken bar, its fill and the thumb.
   void Draw(PixelView& view) override {
     Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
@@ -117,19 +121,8 @@ class Gauge : public Control {
       // bar's own edge, which FillRect would paint (it orders the corners
       // itself), so the fill is skipped.
       const int fill_end = ValueToPixel(CurValue);
-      const engine::gfx::PaletteIndex color = Skin::Gauge_Fill_Color();
-      if (IsHorizontal) {
-        if (fill_end >= x() + 1) {
-          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1, fill_end,
-                                                y() + height() - 2),
-                        color);
-        }
-      } else {
-        if (fill_end >= y() + 1) {
-          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1,
-                                                x() + width() - 2, fill_end),
-                        color);
-        }
+      if (fill_end > BarStart()) {
+        FillBand(view, BarStart() + 1, fill_end, Skin::Gauge_Fill_Color());
       }
     }
 
@@ -157,20 +150,21 @@ class Gauge : public Control {
   // thumb.
   int grab_offset_{0};
 
-  // Draws a 4-pixel raised thumb starting at the value's pixel. Near the end
-  // of the bar it is pulled back so that it ends on the bar's far edge, and it
-  // never starts before the bar.
+  // Draws a raised thumb kDrawnThumbPixels long starting at the value's
+  // pixel. Near the end of the bar it is pulled back so that it ends on the
+  // bar's far edge, and it never starts before the bar.
   virtual void DrawThumb(PixelView& view) {
     int thumb_start = ValueToPixel(CurValue);
-    if (thumb_start + 4 > ValueToPixel(MaxValue)) {
+    if (thumb_start + kDrawnThumbPixels > ValueToPixel(MaxValue)) {
       thumb_start = ValueToPixel(MaxValue) - 2;
     }
-    const int bar_start = IsHorizontal ? x() : y();
-    thumb_start = thumb_start < bar_start ? bar_start : thumb_start;
+    thumb_start = std::max(thumb_start, BarStart());
     if (IsHorizontal) {
-      Skin::Draw_Gauge_Box(view, thumb_start, y(), 4, height(), true);
+      Skin::Draw_Gauge_Box(view, thumb_start, y(), kDrawnThumbPixels, height(),
+                           true);
     } else {
-      Skin::Draw_Gauge_Box(view, x(), thumb_start, width(), 4, true);
+      Skin::Draw_Gauge_Box(view, x(), thumb_start, width(), kDrawnThumbPixels,
+                           true);
     }
   }
 
@@ -195,19 +189,16 @@ class Gauge : public Control {
         (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
       // On the press, remember where on the thumb it landed (grab_offset_), so
       // that the drag carries the thumb rather than snapping it to the mouse.
+      const int mouse = IsHorizontal ? TheMouse().x() : TheMouse().y();
       if (base::Any(flags & InputFlags::kLeftPress)) {
         const int thumb_start = ValueToPixel(CurValue);
-        const int press = IsHorizontal ? TheMouse().x() : TheMouse().y();
-
-        if (press > thumb_start && press - thumb_start < ThumbLengthPixels()) {
-          grab_offset_ = press - thumb_start;
+        if (mouse > thumb_start && mouse - thumb_start < ThumbLengthPixels()) {
+          grab_offset_ = mouse - thumb_start;
         } else {
           grab_offset_ = 0;
         }
 
-        int grabbed_value =
-            PixelToValue(IsHorizontal ? TheMouse().x() - grab_offset_
-                                      : TheMouse().y() - grab_offset_);
+        int grabbed_value = PixelToValue(mouse - grab_offset_);
 
         // PixelToValue() is not the inverse of ValueToPixel() (it reads
         // a pixel one further on, and both round down), so the offset can map
@@ -216,18 +207,14 @@ class Gauge : public Control {
         // thumb back.
         while (grabbed_value < CurValue && grab_offset_ > 0) {
           grab_offset_--;
-          grabbed_value =
-              PixelToValue(IsHorizontal ? TheMouse().x() - grab_offset_
-                                        : TheMouse().y() - grab_offset_);
+          grabbed_value = PixelToValue(mouse - grab_offset_);
         }
       }
 
       // An unchanged value still tells the peer (a list's scroll bar
       // re-syncs the list from it), but the event ends here without the
       // gauge's ID.
-      if (!SetValue(PixelToValue(IsHorizontal
-                                     ? TheMouse().x() - grab_offset_
-                                     : TheMouse().y() - grab_offset_))) {
+      if (!SetValue(PixelToValue(mouse - grab_offset_))) {
         NotifyPeer(InputFlags::kNone, key);
         key = engine::window::KN_NONE;
         return true;
@@ -245,34 +232,39 @@ class Gauge : public Control {
   // y for a vertical one) sets: 0 up to the first pixel inside the bar,
   // MaxValue from its far edge on, scaled down in between.
   int PixelToValue(int pixel) {
-    int inside_length = 0;
-    if (IsHorizontal) {
-      pixel -= x() + 1;
-      inside_length = width();
-    } else {
-      pixel -= y() + 1;
-      inside_length = height();
-    }
-    inside_length -= 2;
-    pixel = std::max(0, std::min(pixel, inside_length));
-    return Skin::Scale(MaxValue, pixel, inside_length);
+    const int inside_length = InsideLength();
+    const int offset =
+        std::max(0, std::min(pixel - BarStart() - 1, inside_length));
+    return Skin::Scale(MaxValue, offset, inside_length);
   }
 
   // The screen coordinate of the last pixel the fill covers at `value`: the
   // bar's near edge at 0 (nothing filled), its last inside pixel at MaxValue.
   // The thumb starts there.
   int ValueToPixel(int value) {
-    int inside_length = 0;
-    int bar_start = 0;
+    return BarStart() + Skin::Scale(InsideLength(), value, MaxValue);
+  }
+
+  // The bar's near edge along its axis: its left edge, or its top.
+  [[nodiscard]] int BarStart() const { return IsHorizontal ? x() : y(); }
+
+  // The bar's length along its axis inside its one-pixel border.
+  [[nodiscard]] int InsideLength() const {
+    return (IsHorizontal ? width() : height()) - 2;
+  }
+
+  // Fills the inside of the bar across its breadth, from `from` to `to`
+  // along its axis, both inclusive.
+  void FillBand(PixelView& view, int from, int to,
+                engine::gfx::PaletteIndex color) {
     if (IsHorizontal) {
-      inside_length = width();
-      bar_start = x();
+      view.FillRect(
+          base::Rect::FromCorners(from, y() + 1, to, y() + height() - 2),
+          color);
     } else {
-      inside_length = height();
-      bar_start = y();
+      view.FillRect(
+          base::Rect::FromCorners(x() + 1, from, x() + width() - 2, to), color);
     }
-    inside_length -= 2;
-    return bar_start + Skin::Scale(inside_length, value, MaxValue);
   }
 };
 
@@ -316,11 +308,8 @@ class TriColorGauge : public Gauge<Skin> {
   // Draws the bar, sunken or raised while disabled, filled in up to three
   // bands that end at the value, and the thumb.
   void Draw(PixelView& view) override {
-    const int x = this->x();
-    const int y = this->y();
-    const int width = this->width();
-    const int height = this->height();
-    Skin::Draw_Gauge_Box(view, x, y, width, height, this->disabled());
+    Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
+                         this->height(), this->disabled());
 
     // The last pixel of each band. A later band starts on the previous band's
     // last pixel, so they overlap by one.
@@ -332,57 +321,17 @@ class TriColorGauge : public Gauge<Skin> {
     // A value too small to cover a pixel puts `fill_end` on the bar's near
     // edge, which FillRect would paint (it orders the corners itself), so
     // nothing is filled then.
-    const int first_inside = this->IsHorizontal ? x + 1 : y + 1;
-    if (fill_end >= first_inside) {
+    if (fill_end > this->BarStart()) {
+      const int first_inside = this->BarStart() + 1;
       if (current_value <= red_limit_) {
-        if (this->IsHorizontal) {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, fill_end, y + height - 2),
-              kPink);
-        } else {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, fill_end),
-              kPink);
-        }
-      } else if (current_value > red_limit_ && current_value <= yellow_limit_) {
-        if (this->IsHorizontal) {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, red_end, y + height - 2),
-              kPink);
-          view.FillRect(
-              base::Rect::FromCorners(red_end, y + 1, fill_end, y + height - 2),
-              kYellow);
-        } else {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red_end),
-              kPink);
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, red_end, x + width - 2, fill_end),
-              kYellow);
-        }
-      } else if (current_value > yellow_limit_ &&
-                 current_value <= this->MaxValue) {
-        if (this->IsHorizontal) {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, red_end, y + height - 2),
-              kPink);
-          view.FillRect(base::Rect::FromCorners(red_end, y + 1, yellow_end,
-                                                y + height - 2),
-                        kYellow);
-          view.FillRect(base::Rect::FromCorners(yellow_end, y + 1, fill_end,
-                                                y + height - 2),
-                        kGreen);
-        } else {
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red_end),
-              kPink);
-          view.FillRect(base::Rect::FromCorners(x + 1, red_end, x + width - 2,
-                                                yellow_end),
-                        kYellow);
-          view.FillRect(base::Rect::FromCorners(x + 1, yellow_end,
-                                                x + width - 2, fill_end),
-                        kGreen);
-        }
+        this->FillBand(view, first_inside, fill_end, kPink);
+      } else if (current_value <= yellow_limit_) {
+        this->FillBand(view, first_inside, red_end, kPink);
+        this->FillBand(view, red_end, fill_end, kYellow);
+      } else if (current_value <= this->MaxValue) {
+        this->FillBand(view, first_inside, red_end, kPink);
+        this->FillBand(view, red_end, yellow_end, kYellow);
+        this->FillBand(view, yellow_end, fill_end, kGreen);
       }
     }
 
