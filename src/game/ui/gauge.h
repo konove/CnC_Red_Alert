@@ -61,7 +61,7 @@ class Gauge : public Control {
                 InputFlags::kLeftHeld | InputFlags::kLeftPress |
                     InputFlags::kLeftRelease,
                 true),
-        IsHorizontal(region.width() > region.height()) {
+        is_horizontal_(region.width() > region.height()) {
     // Set the range directly. SetMaximum and SetValue are virtual --
     // SliderClass overrides both to recalculate the thumb -- so a constructor
     // cannot reach the override, and they would compare against
@@ -72,8 +72,8 @@ class Gauge : public Control {
   // Sets the value the full bar stands for, and returns whether it changed.
   // The current value is not clamped to it; the next SetValue() is.
   virtual bool SetMaximum(int maximum) {
-    if (maximum != MaxValue) {
-      MaxValue = maximum;
+    if (maximum != maximum_) {
+      maximum_ = maximum;
       FlagToRedraw();
       return true;
     }
@@ -84,78 +84,71 @@ class Gauge : public Control {
   // changed. A change redraws the gauge.
   virtual bool SetValue(int value) {
     // Not std::clamp(): a negative maximum would cross the bounds, and 0 wins.
-    value = std::max(0, std::min(value, MaxValue));
-    if (value != CurValue) {
-      CurValue = value;
+    value = std::max(0, std::min(value, maximum_));
+    if (value != value_) {
+      value_ = value;
       FlagToRedraw();
       return true;
     }
     return false;
   }
 
-  [[nodiscard]] int value() const { return CurValue; }
+  // The current value, 0 <= value() <= maximum() after any SetValue().
+  [[nodiscard]] int value() const { return value_; }
 
   // Shows the thumb, or hides it and makes the gauge display-only: without a
   // thumb it ignores the mouse. The change shows at the next redraw.
-  void set_has_thumb(bool has_thumb) { HasThumb = has_thumb; }
+  void set_has_thumb(bool has_thumb) { has_thumb_ = has_thumb; }
 
   // How far right of (or below) the thumb's start a press still grabs the
   // thumb rather than jumping it to the mouse, in pixels.
   virtual int ThumbLengthPixels() { return Skin::kGaugeThumbPixels; }
-
-  // Whether the bar is filled with Skin::Gauge_Fill_Color() up to the value.
-  // A SliderClass clears it, being drawn by its thumb alone.
-  bool IsColorized{true};
 
  protected:
   // The length of the thumb DrawThumb() draws, in pixels. What a press may hit
   // is ThumbLengthPixels(), which the skin can make longer.
   static constexpr int kDrawnThumbPixels = 4;
 
+  // Whether the thumb is drawn and the gauge takes the mouse; see
+  // set_has_thumb().
+  [[nodiscard]] bool has_thumb() const { return has_thumb_; }
+
+  // Whether the bar runs left to right rather than top to bottom; fixed by
+  // the region's shape at construction.
+  [[nodiscard]] bool is_horizontal() const { return is_horizontal_; }
+
+  // The value of the full bar, in the caller's units.
+  [[nodiscard]] int maximum() const { return maximum_; }
+
+  // Whether the bar is filled with Skin::Gauge_Fill_Color() up to the value.
+  // A SliderClass clears it, being drawn by its thumb alone.
+  void set_colorized(bool colorized) { colorized_ = colorized; }
+
   // Draws the sunken bar, its fill and the thumb.
   void Draw(PixelView& view) override {
     Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
 
-    if (IsColorized) {
-      FillBand(view, BarStart(), ValueToPixel(CurValue),
+    if (colorized_) {
+      FillBand(view, BarStart(), ValueToPixel(value_),
                Skin::Gauge_Fill_Color());
     }
 
-    if (HasThumb) {
+    if (has_thumb_) {
       DrawThumb(view);
     }
   }
-
-  // Whether the thumb is drawn and the gauge takes the mouse; see
-  // set_has_thumb().
-  bool HasThumb{true};
-
-  // Whether the bar runs left to right rather than top to bottom; fixed by
-  // the region's shape at construction.
-  bool IsHorizontal;
-
-  // The value of the full bar and the current one, in the caller's units;
-  // 0 <= CurValue <= MaxValue after any SetValue().
-  int MaxValue{255};
-  int CurValue{0};
-
-  // How far past the thumb's start the press that grabbed it was, in pixels,
-  // so that dragging keeps the thumb at the same offset under the mouse
-  // instead of jumping its start to the pointer. 0 when the press missed the
-  // thumb.
-  int grab_offset_{0};
 
   // Draws a raised thumb kDrawnThumbPixels long starting at the value's
   // pixel. Near the end of the bar it is pulled back so that it ends on the
   // bar's far edge, and it never starts before the bar.
   virtual void DrawThumb(PixelView& view) {
-    const int bar_end = ValueToPixel(MaxValue);
-    int thumb_start = ValueToPixel(CurValue);
+    const int bar_end = ValueToPixel(maximum_);
+    int thumb_start = ValueToPixel(value_);
     if (thumb_start + kDrawnThumbPixels > bar_end) {
       thumb_start = bar_end - 2;
     }
     thumb_start = std::max(thumb_start, BarStart());
-    if (IsHorizontal) {
+    if (is_horizontal_) {
       Skin::Draw_Gauge_Box(view, thumb_start, y(), kDrawnThumbPixels, height(),
                            true);
     } else {
@@ -171,7 +164,7 @@ class Gauge : public Control {
   // release reports the ID. Without a thumb the gauge ignores everything.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
-    if (!HasThumb) {
+    if (!has_thumb_) {
       return false;
     }
 
@@ -185,9 +178,10 @@ class Gauge : public Control {
     if (pressed || (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
       // On the press, remember where on the thumb it landed (grab_offset_), so
       // that the drag carries the thumb rather than snapping it to the mouse.
-      const int mouse = IsHorizontal ? event_position.x() : event_position.y();
+      const int mouse =
+          is_horizontal_ ? event_position.x() : event_position.y();
       if (pressed) {
-        const int thumb_start = ValueToPixel(CurValue);
+        const int thumb_start = ValueToPixel(value_);
         if (mouse > thumb_start && mouse - thumb_start < ThumbLengthPixels()) {
           grab_offset_ = mouse - thumb_start;
         } else {
@@ -197,10 +191,10 @@ class Gauge : public Control {
         // PixelToValue() is not the inverse of ValueToPixel() (it reads
         // a pixel one further on, and both round down), so the offset can map
         // to a smaller value than the current one. Shrink it until it maps
-        // back to at least CurValue, so the press alone does not move the
+        // back to at least value_, so the press alone does not move the
         // thumb back.
         while (grab_offset_ > 0 &&
-               PixelToValue(mouse - grab_offset_) < CurValue) {
+               PixelToValue(mouse - grab_offset_) < value_) {
           --grab_offset_;
         }
       }
@@ -224,28 +218,28 @@ class Gauge : public Control {
 
   // The value a mouse at screen coordinate `pixel` (x for a horizontal gauge,
   // y for a vertical one) sets: 0 up to the first pixel inside the bar,
-  // MaxValue from its far edge on, scaled down in between.
+  // maximum_ from its far edge on, scaled down in between.
   int PixelToValue(int pixel) {
     const int inside_length = InsideLength();
     // 0 wins when a bar too short for its border crosses the bounds.
     const int offset =
         std::max(0, std::min(pixel - BarStart() - 1, inside_length));
-    return Skin::Scale(MaxValue, offset, inside_length);
+    return Skin::Scale(maximum_, offset, inside_length);
   }
 
   // The screen coordinate of the last pixel the fill covers at `value`: the
-  // bar's near edge at 0 (nothing filled), its last inside pixel at MaxValue.
+  // bar's near edge at 0 (nothing filled), its last inside pixel at maximum_.
   // The thumb starts there.
   int ValueToPixel(int value) {
-    return BarStart() + Skin::Scale(InsideLength(), value, MaxValue);
+    return BarStart() + Skin::Scale(InsideLength(), value, maximum_);
   }
 
   // The bar's near edge along its axis: its left edge, or its top.
-  [[nodiscard]] int BarStart() const { return IsHorizontal ? x() : y(); }
+  [[nodiscard]] int BarStart() const { return is_horizontal_ ? x() : y(); }
 
   // The bar's length along its axis inside its one-pixel border.
   [[nodiscard]] int InsideLength() const {
-    return (IsHorizontal ? width() : height()) - 2;
+    return (is_horizontal_ ? width() : height()) - 2;
   }
 
   // Fills the inside of the bar across its breadth, from `from` to `to`
@@ -259,7 +253,7 @@ class Gauge : public Control {
     if (to < from) {
       return;
     }
-    if (IsHorizontal) {
+    if (is_horizontal_) {
       view.FillRect(
           base::Rect::FromCorners(from, y() + 1, to, y() + height() - 2),
           color);
@@ -268,11 +262,26 @@ class Gauge : public Control {
           base::Rect::FromCorners(x() + 1, from, x() + width() - 2, to), color);
     }
   }
+
+ private:
+  bool colorized_{true};
+  bool has_thumb_{true};
+  bool is_horizontal_;
+
+  // 0 <= value_ <= maximum_ after any SetValue().
+  int maximum_{255};
+  int value_{0};
+
+  // How far past the thumb's start the press that grabbed it was, in pixels,
+  // so that dragging keeps the thumb at the same offset under the mouse
+  // instead of jumping its start to the pointer. 0 when the press missed the
+  // thumb.
+  int grab_offset_{0};
 };
 
 // A gauge filled pink (the palette's red) up to the red limit, yellow up to
 // the yellow limit and green beyond, as a health bar. The fixed colours ignore
-// IsColorized. The limits must be set after the maximum, which they are
+// colorized_. The limits must be set after the maximum, which they are
 // checked against.
 //
 // Example (the scenario editor's health bar, 256 at full strength):
@@ -291,7 +300,7 @@ class TriColorGauge : public Gauge<Skin> {
   // maximum, which leaves it unchanged. Does not check it against the yellow
   // limit.
   void SetRedLimit(int limit) {
-    if (limit >= 0 && limit < this->MaxValue) {
+    if (limit >= 0 && limit < this->maximum()) {
       red_limit_ = limit;
       this->FlagToRedraw();
     }
@@ -300,7 +309,7 @@ class TriColorGauge : public Gauge<Skin> {
   // Sets the last value drawn yellow, under the same rule as
   // SetRedLimit(). It should not be below the red limit.
   void SetYellowLimit(int limit) {
-    if (limit >= 0 && limit < this->MaxValue) {
+    if (limit >= 0 && limit < this->maximum()) {
       yellow_limit_ = limit;
       this->FlagToRedraw();
     }
@@ -317,24 +326,25 @@ class TriColorGauge : public Gauge<Skin> {
     // last pixel, so they overlap by one.
     const int red_end = this->ValueToPixel(red_limit_);
     const int yellow_end = this->ValueToPixel(yellow_limit_);
-    const int fill_end = this->ValueToPixel(this->CurValue);
+    const int fill_end = this->ValueToPixel(this->value());
 
-    if (this->CurValue <= red_limit_) {
+    if (this->value() <= red_limit_) {
       this->FillBand(view, this->BarStart(), fill_end, kPink);
-    } else if (this->CurValue <= yellow_limit_) {
+    } else if (this->value() <= yellow_limit_) {
       this->FillBand(view, this->BarStart(), red_end, kPink);
       this->FillBand(view, red_end, fill_end, kYellow);
-    } else if (this->CurValue <= this->MaxValue) {
+    } else if (this->value() <= this->maximum()) {
       this->FillBand(view, this->BarStart(), red_end, kPink);
       this->FillBand(view, red_end, yellow_end, kYellow);
       this->FillBand(view, yellow_end, fill_end, kGreen);
     }
 
-    if (this->HasThumb) {
+    if (this->has_thumb()) {
       this->DrawThumb(view);
     }
   }
 
+ private:
   // The last values drawn red and yellow; 0 until set.
   int red_limit_{0};
   int yellow_limit_{0};

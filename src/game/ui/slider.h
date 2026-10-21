@@ -72,7 +72,7 @@ class SliderClass final : public Gauge<Skin> {
     Recalc_Thumb();
 
     // Gauges have at least 2 colors, but sliders should only have one.
-    this->IsColorized = false;
+    this->set_colorized(false);
   }
   ~SliderClass() override = default;
   SliderClass(const SliderClass&) = delete;
@@ -81,7 +81,7 @@ class SliderClass final : public Gauge<Skin> {
   SliderClass& operator=(SliderClass&&) = delete;
 
   void Set_Thumb_Size(int value) {
-    Thumb = std::min(value, this->MaxValue);
+    Thumb = std::min(value, this->maximum());
     Thumb = std::max(Thumb, 1);
     this->FlagToRedraw();
     Recalc_Thumb();
@@ -96,7 +96,7 @@ class SliderClass final : public Gauge<Skin> {
   }
 
   bool SetValue(int value) override {
-    value = std::min(value, this->MaxValue - Thumb);
+    value = std::min(value, this->maximum() - Thumb);
     if (Base::SetValue(value)) {
       Recalc_Thumb();
       return true;
@@ -106,12 +106,12 @@ class SliderClass final : public Gauge<Skin> {
 
   // Moves the value one thumb's length up or down.
   bool Bump(bool up) {
-    return SetValue(up ? this->CurValue - Thumb : this->CurValue + Thumb);
+    return SetValue(up ? this->value() - Thumb : this->value() + Thumb);
   }
 
   // Moves the value one unit up or down.
   bool Step(bool up) {
-    return SetValue(up ? this->CurValue - 1 : this->CurValue + 1);
+    return SetValue(up ? this->value() - 1 : this->value() + 1);
   }
 
   int ThumbLengthPixels() override { return ThumbSize; }
@@ -151,7 +151,7 @@ class SliderClass final : public Gauge<Skin> {
     if (base::Any(flags & Gadget::InputFlags::kLeftPress)) {
       int mouse = 0;  // Mouse pixel position.
       int edge = 0;   // Edge of slider.
-      if (this->IsHorizontal) {
+      if (this->is_horizontal()) {
         mouse = TheMouse().x();
         edge = this->x();
       } else {
@@ -183,7 +183,7 @@ class SliderClass final : public Gauge<Skin> {
   }
 
   void DrawThumb(PixelView& view) override {
-    if (this->IsHorizontal) {
+    if (this->is_horizontal()) {
       Skin::Draw_Gauge_Box(view, this->x() + ThumbStart, this->y(), ThumbSize,
                            this->height(), true);
     } else {
@@ -196,10 +196,10 @@ class SliderClass final : public Gauge<Skin> {
   SliderStyle style_;
 
   void Recalc_Thumb() {
-    const int length = this->IsHorizontal ? this->width() : this->height();
-    const int size = Skin::Scale(length, Thumb, this->MaxValue);
+    const int length = this->is_horizontal() ? this->width() : this->height();
+    const int size = Skin::Scale(length, Thumb, this->maximum());
     ThumbSize = std::max(size, 4);
-    const int start = Skin::Scale(length, this->CurValue, this->MaxValue);
+    const int start = Skin::Scale(length, this->value(), this->maximum());
     ThumbStart = std::min(start, length - ThumbSize);
   }
 };
