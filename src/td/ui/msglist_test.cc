@@ -38,7 +38,8 @@ TEST(TdMessageListTest, TailMergesIntoMatchingPlayersOwnedBuffer) {
       messages.Add_Message(tail, game::kTransparentBlack, FontType::k6Point,
                            TPF_NONE, -1, MESSAGE_HEAD_MAGIC_NUMBER + 1, 123),
       label);
-  EXPECT_EQ(std::string_view(label->Text), "Alice:abcdefghijklmnopqrstuvwtail");
+  EXPECT_EQ(std::string_view(label->text()),
+            "Alice:abcdefghijklmnopqrstuvwtail");
   EXPECT_EQ(messages.Num_Messages(), 1);
 }
 
@@ -87,7 +88,7 @@ TEST(TdMessageListTest, TailDoesNotMergeIntoMessageInAnotherFont) {
       messages.Add_Message(tail, game::kTransparentBlack, FontType::k8Point,
                            TPF_NONE, -1, MESSAGE_HEAD_MAGIC_NUMBER + 1, 123),
       label);
-  EXPECT_EQ(std::string_view(label->Text), "Alice:head");
+  EXPECT_EQ(std::string_view(label->text()), "Alice:head");
   EXPECT_EQ(messages.Num_Messages(), 2);
 }
 

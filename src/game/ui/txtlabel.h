@@ -49,10 +49,10 @@ class TextLabel final : public Gadget {
             Skin::TextColor color, Skin::Font font,
             Skin::PrintFlags print_flags)
       : Gadget(base::Rect{x, y, 1, 1}, InputFlags::kNone, false),
-        TextFont(font),
-        Style(print_flags),
-        Text(text),
-        Color(color) {}
+        font_(font),
+        print_flags_(print_flags),
+        text_(text),
+        color_(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
   // The game's own bookkeeping for this label (its timeout, id or segments).
@@ -66,26 +66,39 @@ class TextLabel final : public Gadget {
 
   // How the text is printed. The message list compares them to tell whether
   // a new message continues an old one.
-  Skin::Font TextFont;
-  Skin::PrintFlags Style;
+  [[nodiscard]] Skin::Font font() const { return font_; }
+  [[nodiscard]] Skin::PrintFlags print_flags() const { return print_flags_; }
+
   // The text shown, in a buffer the owner keeps alive and may edit in place.
-  const char* Text;
-  Skin::TextColor Color;
-  // The width the text is clipped to, in pixels; -1 prints it whole.
-  int PixWidth{-1};
+  [[nodiscard]] const char* text() const { return text_; }
+  void set_text(const char* text) { text_ = text; }
+
+  [[nodiscard]] Skin::TextColor color() const { return color_; }
+  void set_color(Skin::TextColor color) { color_ = color; }
+
+  // Clips the text to `clip_width` pixels; -1 prints it whole.
+  void set_clip_width(int clip_width) { clip_width_ = clip_width; }
 
  protected:
-  // Prints the text at the label's top left corner, clipped to PixWidth.
+  // Prints the text at the label's top left corner, clipped to the clip
+  // width.
   void Draw(PixelView& view) override {
-    if (PixWidth == -1) {
-      Skin::Print_Label(view, Text, x(), y(), Color, TextFont, Style);
+    if (clip_width_ == -1) {
+      Skin::Print_Label(view, text_, x(), y(), color_, font_, print_flags_);
     } else {
-      Skin::Print_Clipped(view, Text, x(), y(), Color, TextFont, Style,
-                          PixWidth);
+      Skin::Print_Clipped(view, text_, x(), y(), color_, font_, print_flags_,
+                          clip_width_);
     }
   }
 
  private:
+  Skin::Font font_;
+  Skin::PrintFlags print_flags_;
+  const char* text_;
+  Skin::TextColor color_;
+  // The width the text is clipped to, in pixels; -1 prints it whole.
+  int clip_width_{-1};
+
   // See label_data().
   Skin::LabelData label_data_;
 };

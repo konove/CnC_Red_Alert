@@ -201,7 +201,7 @@ void MessageListClass::Init(int x, int y, int max_msg, int maxchars,
  *=========================================================================*/
 std::span<char> MessageListClass::Text_Storage(const TextLabel& label) {
   for (auto& buffer : MessageBuffers) {
-    if (label.Text == buffer) {
+    if (label.text() == buffer) {
       return buffer;
     }
   }
@@ -227,9 +227,9 @@ TextLabel* MessageListClass::Add_Message(char* txt,
     ** Dont check for duplicates in multi-segment strings
     */
     if ((!txtlabel->label_data().Segments) &&
-        ((std::string_view(txtlabel->Text) == txt) &&
-         txtlabel->Color == color && txtlabel->TextFont == font &&
-         txtlabel->Style == style)) {
+        ((std::string_view(txtlabel->text()) == txt) &&
+         txtlabel->color() == color && txtlabel->font() == font &&
+         txtlabel->print_flags() == style)) {
       return txtlabel;
     }
   }
@@ -244,9 +244,10 @@ TextLabel* MessageListClass::Add_Message(char* txt,
     position = magic_number - MESSAGE_HEAD_MAGIC_NUMBER;
     for (game::Gadget* const gadget : MessageList.gadgets()) {
       txtlabel = dynamic_cast<TextLabel*>(gadget);
-      if (txtlabel->Color == color && txtlabel->TextFont == font &&
-          txtlabel->Style == style && txtlabel->label_data().CRC == crc) {
-        const std::string_view current(txtlabel->Text);
+      if (txtlabel->color() == color && txtlabel->font() == font &&
+          txtlabel->print_flags() == style &&
+          txtlabel->label_data().CRC == crc) {
+        const std::string_view current(txtlabel->text());
         const std::string_view incoming(txt);
         const auto current_colon = current.find(':');
         const auto incoming_colon = incoming.find(':');
@@ -324,7 +325,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
     .....................................................................*/
     MessageList.Remove(*txtlabel);
     for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
-      if (txtlabel->Text == base::At(MessageBuffers, i)) {
+      if (txtlabel->text() == base::At(MessageBuffers, i)) {
         base::At(BufferAvail, i) = 1;
       }
     }
@@ -406,7 +407,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
         label->label_data().Segments = base::Bit<uint8_t>(position);
       }
 
-      label->Text = base::At(MessageBuffers, i);
+      label->set_text(base::At(MessageBuffers, i));
       found = 1;
       break;
     }
@@ -465,7 +466,7 @@ TextLabel* MessageListClass::Add_Edit(engine::gfx::PaletteIndex color,
   if (EditLabel) {
     EditBuf = Text_Storage(*EditLabel);
     EditCurPos = EditInitPos =
-        static_cast<int>(std::string_view(EditLabel->Text).size());
+        static_cast<int>(std::string_view(EditLabel->text()).size());
   } else {
     EditBuf = {};
   }
@@ -542,7 +543,7 @@ int MessageListClass::Manage() {
       ..................................................................*/
       MessageList.Remove(*txtlabel);
       for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
-        if (txtlabel->Text == base::At(MessageBuffers, i)) {
+        if (txtlabel->text() == base::At(MessageBuffers, i)) {
           base::At(BufferAvail, i) = 1;
         }
       }
@@ -657,7 +658,7 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
           *screen edit box.
           */
           const int width = StringPixelWidth(
-              TextFontStyle(EditLabel->TextFont, EditLabel->Style),
+              TextFontStyle(EditLabel->font(), EditLabel->print_flags()),
               EditBuf.data());
           if (width >= Width) {
             --EditCurPos;
@@ -733,7 +734,7 @@ int MessageListClass::Num_Messages() {
  *=========================================================================*/
 void MessageListClass::Set_Width(int width) {
   for (game::Gadget* const gadget : MessageList.gadgets()) {
-    dynamic_cast<TextLabel*>(gadget)->PixWidth = width;
+    dynamic_cast<TextLabel*>(gadget)->set_clip_width(width);
   }
 }
 

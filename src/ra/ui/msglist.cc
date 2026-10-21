@@ -395,7 +395,7 @@ TextLabel* MessageListClass::Add_Message(const char* name, int id,
     //.....................................................................
     MessageList.Remove(*txtlabel);
     for (i = 0; i < MAX_NUM_MESSAGES; i++) {
-      if (txtlabel->Text == base::At(MessageBuffers, i)) {
+      if (txtlabel->text() == base::At(MessageBuffers, i)) {
         base::At(BufferAvail, i) = 1;
       }
     }
@@ -490,7 +490,7 @@ const char* MessageListClass::Get_Message(int id) {
   for (game::Gadget* const gadg : MessageList.gadgets()) {
     const auto& label = dynamic_cast<TextLabel&>(*gadg);
     if (label.label_data().UserData2 == id) {
-      return label.Text;
+      return label.text();
     }
   }
 
@@ -574,7 +574,7 @@ int MessageListClass::Concat_Message(const char* name, int id, const char* txt,
   for (game::Gadget* const gadg : MessageList.gadgets()) {
     auto& label = dynamic_cast<TextLabel&>(*gadg);
     if (label.label_data().UserData2 == id &&
-        std::string_view(label.Text).starts_with(name)) {
+        std::string_view(label.text()).starts_with(name)) {
       tlabel = &label;
       break;
     }
@@ -592,7 +592,7 @@ int MessageListClass::Concat_Message(const char* name, int id, const char* txt,
   //------------------------------------------------------------------------
   std::span<char> message_storage;
   for (auto& buffer : MessageBuffers) {
-    if (std::data(buffer) == tlabel->Text) {
+    if (std::data(buffer) == tlabel->text()) {
       message_storage = buffer;
       break;
     }
@@ -613,8 +613,8 @@ int MessageListClass::Concat_Message(const char* name, int id, const char* txt,
     // We need to trim the message if there is no room to draw it
     //---------------------------------------------------------------------
     std::vector<char> concat_test(base::ToSize(MaxChars + 1));
-    const FontStyle font = TextFontStyle(tlabel->TextFont, tlabel->Style);
-    const int name_width = StringPixelWidth(font, tlabel->Text) -
+    const FontStyle font = TextFontStyle(tlabel->font(), tlabel->print_flags());
+    const int name_width = StringPixelWidth(font, tlabel->text()) -
                            StringPixelWidth(font, msg.data());
 
     base::SafeCopy(std::span(concat_test).first(base::ToSize(MaxChars)),
@@ -747,7 +747,7 @@ TextLabel* MessageListClass::Add_Edit(PlayerColorType color, FontType font,
     auto& txtlabel = dynamic_cast<TextLabel&>(*MessageList.gadgets().front());
     MessageList.Remove(txtlabel);
     for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
-      if (txtlabel.Text == base::At(MessageBuffers, i)) {
+      if (txtlabel.text() == base::At(MessageBuffers, i)) {
         base::At(BufferAvail, i) = 1;
       }
     }
@@ -879,7 +879,7 @@ char* MessageListClass::Get_Edit_Buf() {
  *=========================================================================*/
 void MessageListClass::Set_Edit_Color(PlayerColorType color) {
   if (IsEdit) {
-    EditLabel->Color = &ThePalettes().color_remaps().at(color);
+    EditLabel->set_color(&ThePalettes().color_remaps().at(color));
   }
 
 }  // end of Set_Edit_Color
@@ -919,7 +919,7 @@ int MessageListClass::Manage() {
         engine::platform::SystemTicks() > txtlabel.label_data().UserData1) {
       MessageList.Remove(txtlabel);
       for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
-        if (txtlabel.Text == base::At(MessageBuffers, i)) {
+        if (txtlabel.text() == base::At(MessageBuffers, i)) {
           base::At(BufferAvail, i) = 1;
         }
       }
@@ -1049,7 +1049,8 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
             *screen edit box.
             */
             const int width = StringPixelWidth(
-                TextFontStyle(EditLabel->TextFont, EditLabel->Style), EditBuf);
+                TextFontStyle(EditLabel->font(), EditLabel->print_flags()),
+                EditBuf);
             if (width >= Width - 10) {
               overflowed = true;
               EditCurPos--;
@@ -1114,13 +1115,14 @@ void MessageListClass::Draw(PixelView& view) {
     if (CursorChar && EditCurPos - EditInitPos < MaxChars - 1 &&
         EditLabel->HasFocus()) {
       txt[0] = CursorChar;
-      TextPrinter(view, {EditLabel->Color, game::kTransparentBlack,
-                         EditLabel->TextFont, EditLabel->Style})
-          .Print(txt, {EditLabel->x() +
-                           StringPixelWidth(TextFontStyle(EditLabel->TextFont,
-                                                          EditLabel->Style),
-                                            EditLabel->Text),
-                       EditLabel->y()});
+      TextPrinter(view, {EditLabel->color(), game::kTransparentBlack,
+                         EditLabel->font(), EditLabel->print_flags()})
+          .Print(txt,
+                 {EditLabel->x() +
+                      StringPixelWidth(TextFontStyle(EditLabel->font(),
+                                                     EditLabel->print_flags()),
+                                       EditLabel->text()),
+                  EditLabel->y()});
     }
 
     if (TheScreen().IsVisible(&view)) {
@@ -1183,11 +1185,11 @@ int MessageListClass::Num_Messages() {
  *=========================================================================*/
 void MessageListClass::Set_Width(int width) {
   for (game::Gadget* const gadg : MessageList.gadgets()) {
-    dynamic_cast<TextLabel&>(*gadg).PixWidth = width;
+    dynamic_cast<TextLabel&>(*gadg).set_clip_width(width);
   }
 
   if (IsEdit) {
-    EditLabel->PixWidth = width;
+    EditLabel->set_clip_width(width);
   }
 
 }  // end of Set_Width
