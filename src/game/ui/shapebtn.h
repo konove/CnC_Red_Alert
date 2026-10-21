@@ -37,8 +37,8 @@ namespace game {
 
 // A Button whose looks come from a shape file: frame kUpFrame when raised,
 // kDownFrame while pressed and kDisabledFrame while disabled. With
-// ReflectButtonState set it shows its on/off state instead, frame 0 when off
-// and 1 when on, which is how the sidebar's repair and sell buttons stay lit
+// ReflectButtonState set it shows its on/off state instead, frame kOffFrame or
+// kOnFrame, which is how the sidebar's repair and sell buttons stay lit
 // while their mode is active. The button is as big as the shape's frames, and
 // it draws them through `Skin::Draw_Shape(view, shapes, frame, x, y)`, the way
 // the game draws its interface shapes. The shape file is not copied: it must
@@ -82,9 +82,12 @@ class ShapeButton final : public Button {
   static constexpr int kUpFrame = 0;
   static constexpr int kDownFrame = kUpFrame + 1;
   static constexpr int kDisabledFrame = kDownFrame + 1;
+  // The frames a button that reflects its on/off state shows.
+  static constexpr int kOffFrame = 0;
+  static constexpr int kOnFrame = 1;
 
-  // Show the on/off state (frame 0 or 1) rather than raised or pressed. A
-  // disabled button still shows kDisabledFrame.
+  // Show the on/off state (kOffFrame or kOnFrame) rather than raised or
+  // pressed. A disabled button still shows kDisabledFrame.
   bool ReflectButtonState = false;
 
  protected:
@@ -102,7 +105,7 @@ class ShapeButton final : public Button {
     } else if (!ReflectButtonState) {
       frame = is_pressed() ? kDownFrame : kUpFrame;
     } else {
-      frame = is_on();
+      frame = is_on() ? kOnFrame : kOffFrame;
     }
     Skin::Draw_Shape(view, shapes_, frame, x(), y());
   }
