@@ -283,11 +283,8 @@ void MapEditClass::One_Time() {
   BaseGauge = std::make_unique<Gauge>(
       kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
-  // TextLabelClass keeps the pointer in its non-const Text member, so the
-  // caption needs storage that outlives this call and is not a literal.
-  static char base_caption[] = "Base:";
   BaseLabel = std::make_unique<TextLabelClass>(
-      base_caption, kPopupBaseX - 3, kPopupBaseY, kCcGreen,
+      "Base:", kPopupBaseX - 3, kPopupBaseY, kCcGreen,
       FontType::k6PointGradient, TPF_RIGHT | TPF_NOSHADOW | TPF_USE_GRAD_PAL);
   BaseGauge->SetMaximum(100);
   BaseGauge->SetValue(BasePercent);

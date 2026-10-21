@@ -484,8 +484,7 @@ TextLabelClass* MessageListClass::Add_Message(
  * HISTORY:                                                                *
  *   11/07/1995 BRR : Created.                                             *
  *=========================================================================*/
-char* MessageListClass::Get_Message(int id) {
-
+const char* MessageListClass::Get_Message(int id) {
   //------------------------------------------------------------------------
   // Scan the message list, searching for the given ID
   //------------------------------------------------------------------------

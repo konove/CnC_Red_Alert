@@ -44,7 +44,7 @@ class TextLabelClass : public Gadget {
   // Red Alert's colour is a scheme the label points at, Tiberian Dawn's a
   // palette index, which cannot be marked lifetimebound.
   // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
-  TextLabelClass(char* txt ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
+  TextLabelClass(const char* txt ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
                  Skin::TextColor color, Skin::Font font, Skin::PrintFlags style)
       : Gadget(base::Rect{x, y, 1, 1}, InputFlags::kNone, false),
         TextFont(font),
@@ -54,7 +54,7 @@ class TextLabelClass : public Gadget {
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
   // Shows `txt` from now on, without copying it. Does not redraw the label.
-  virtual void Set_Text(char* txt) { Text = txt; }
+  virtual void Set_Text(const char* txt) { Text = txt; }
 
   // The game's own bookkeeping for this label (its timeout, id or segments).
   Skin::LabelData& label_data() ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -70,7 +70,7 @@ class TextLabelClass : public Gadget {
   Skin::Font TextFont;
   Skin::PrintFlags Style;
   // The text shown, in a buffer the owner keeps alive and may edit in place.
-  char* Text;
+  const char* Text;
   Skin::TextColor Color;
   // The width the text is clipped to, in pixels; -1 prints it whole.
   int PixWidth{-1};
