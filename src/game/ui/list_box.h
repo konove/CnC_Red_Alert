@@ -20,8 +20,8 @@
 // scenario or a file, with a scroll bar that appears when the lines overflow
 // it.
 
-#ifndef CNC_RED_ALERT_GAME_UI_LIST_H_
-#define CNC_RED_ALERT_GAME_UI_LIST_H_
+#ifndef CNC_RED_ALERT_GAME_UI_LIST_BOX_H_
+#define CNC_RED_ALERT_GAME_UI_LIST_BOX_H_
 
 #include <algorithm>
 #include <cstddef>
@@ -534,4 +534,4 @@ class ListBox : public Control {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_LIST_H_
+#endif  // CNC_RED_ALERT_GAME_UI_LIST_BOX_H_

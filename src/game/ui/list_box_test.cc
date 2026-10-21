@@ -1,7 +1,7 @@
 // Tests for ListBox: adding and removing lines, the selection, the view
 // and its scroll bar, and what a press or a key does.
 
-#include "game/ui/list.h"
+#include "game/ui/list_box.h"
 
 #include <array>
 #include <cstddef>
