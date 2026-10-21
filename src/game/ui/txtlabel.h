@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// TextLabelClass, a line of text placed among a dialog's gadgets: the
+// TextLabel, a line of text placed among a dialog's gadgets: the
 // in-game messages and the chat line being typed, and the scenario editor's
 // labels.
 
@@ -38,14 +38,14 @@ namespace game {
 // keeps on each label.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class TextLabelClass : public Gadget {
+class TextLabel : public Gadget {
  public:
   // A label at (`x`, `y`) showing `txt` in `color` and `font` with `style`.
   // Red Alert's colour is a scheme the label points at, Tiberian Dawn's a
   // palette index, which cannot be marked lifetimebound.
   // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
-  TextLabelClass(const char* txt ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
-                 Skin::TextColor color, Skin::Font font, Skin::PrintFlags style)
+  TextLabel(const char* txt ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
+            Skin::TextColor color, Skin::Font font, Skin::PrintFlags style)
       : Gadget(base::Rect{x, y, 1, 1}, InputFlags::kNone, false),
         TextFont(font),
         Style(style),

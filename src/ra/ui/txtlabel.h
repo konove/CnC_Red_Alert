@@ -1,4 +1,4 @@
-// File: TextLabelClass, game::TextLabelClass drawn Red Alert's way.
+// File: TextLabel, game::TextLabel drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_TXTLABEL_H_
 #define CNC_RED_ALERT_RA_UI_TXTLABEL_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using TextLabelClass = game::TextLabelClass<UiSkin>;
+using TextLabel = game::TextLabel<UiSkin>;
 
 }  // namespace ra
 

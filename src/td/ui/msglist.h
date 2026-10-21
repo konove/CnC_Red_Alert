@@ -44,7 +44,7 @@
  ** is pressed.
  **
  *																									*
- * The UserData field in the TextLabelClass tells what the timeout for * each
+ * The UserData field in the TextLabel tells what the timeout for * each
  *message is (0 = none).
  ** When a message's timeout expires, it's deleted.  When a new message * is
  *added, the top message is deleted if MPlayerMaxMessages is exceeded.	*
@@ -88,15 +88,15 @@ class MessageListClass {
   **	Initialization
   */
   void Init(int x, int y, int max_msg, int maxchars, int height);
-  TextLabelClass* Add_Message(char* txt, engine::gfx::PaletteIndex color,
-                              FontType font, TextPrintType style, int timeout,
-                              uint16_t magic_number, uint16_t crc);
+  TextLabel* Add_Message(char* txt, engine::gfx::PaletteIndex color,
+                         FontType font, TextPrintType style, int timeout,
+                         uint16_t magic_number, uint16_t crc);
 
   /*
   **	Message-editing routines
   */
-  TextLabelClass* Add_Edit(engine::gfx::PaletteIndex color, FontType font,
-                           TextPrintType style, char* to, int width);
+  TextLabel* Add_Edit(engine::gfx::PaletteIndex color, FontType font,
+                      TextPrintType style, char* to, int width);
   char* Get_Edit_Buf();
 
   /*
@@ -110,17 +110,17 @@ class MessageListClass {
 
  private:
   // Destroys `label`, which the caller has already unlinked from MessageList.
-  void Destroy_Label(const TextLabelClass* label);
+  void Destroy_Label(const TextLabel* label);
 
   game::GadgetList MessageList;  // list of messages
   // Owns every label linked into MessageList.
-  std::vector<std::unique_ptr<TextLabelClass>> Labels;
+  std::vector<std::unique_ptr<TextLabel>> Labels;
   int MessageX{0};                       // x-coord of upper-left
   int MessageY{0};                       // y-coord of upper-left
   int MaxMessages{0};                    // max messages allowed
   int MaxChars{0};                       // max allowed chars per message
   int Height{0};                         // height in pixels
-  TextLabelClass* EditLabel{nullptr};    // ptr to current edit label
+  TextLabel* EditLabel{nullptr};         // ptr to current edit label
   std::span<char> EditBuf;               // ptr to current edit buffer
   int EditCurPos{0};                     // current edit position
   int EditInitPos{0};                    // initial edit position
@@ -131,7 +131,7 @@ class MessageListClass {
   ** both the message, and for the "To" prefix on edited messages, or
   ** the "From:" prefix on received messages.
   */
-  static std::span<char> Text_Storage(const TextLabelClass& label);
+  static std::span<char> Text_Storage(const TextLabel& label);
   static char MessageBuffers[MAX_NUM_MESSAGES][MAX_MESSAGE_LENGTH + 30];
   static char BufferAvail[MAX_NUM_MESSAGES];
 };

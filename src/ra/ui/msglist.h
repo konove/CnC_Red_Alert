@@ -81,7 +81,7 @@
  ** is pressed.
  **
  *																									*
- * The low word in the UserData field in the TextLabelClass tells what the *
+ * The low word in the UserData field in the TextLabel tells what the *
  * timeout for each message is (0 = none); the high byte of the UserData
  ** field is used for the text message ID.
  ** When a message's timeout expires, it's deleted.  When a new message * is
@@ -155,7 +155,7 @@ class MessageListClass {
             int width = 640);
   // The label belongs to Labels; the lifetime analysis cannot follow it
   // through the vector's unique_ptr.
-  TextLabelClass* Add_Message(
+  TextLabel* Add_Message(
       const char* name, int id, const char* txt, PlayerColorType color,
       FontType font, TextPrintType style,
       // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
@@ -166,14 +166,14 @@ class MessageListClass {
   // Message access utility routines
   //.....................................................................
   const char* Get_Message(int id);
-  TextLabelClass* Get_Label(int id);
+  TextLabel* Get_Label(int id);
 
   //.....................................................................
   // Message-editing support routines
   //.....................................................................
-  TextLabelClass* Add_Edit(PlayerColorType color, FontType font,
-                           TextPrintType style, const char* to, char cursor = 0,
-                           int width = 640) ABSL_ATTRIBUTE_LIFETIME_BOUND;
+  TextLabel* Add_Edit(PlayerColorType color, FontType font, TextPrintType style,
+                      const char* to, char cursor = 0,
+                      int width = 640) ABSL_ATTRIBUTE_LIFETIME_BOUND;
   void Remove_Edit();
   char* Get_Edit_Buf();
   char* Get_Overflow_Buf() ABSL_ATTRIBUTE_LIFETIME_BOUND { return OverflowBuf; }
@@ -204,14 +204,14 @@ class MessageListClass {
   //.....................................................................
   void Compute_Y();
   // Destroys a label already unlinked from MessageList.
-  void Delete_Label(const TextLabelClass* label);
+  void Delete_Label(const TextLabel* label);
 
   //.....................................................................
   // Private Data
   //.....................................................................
   game::GadgetList MessageList;  // list of messages
   // Owns every label in MessageList, in no particular order.
-  std::vector<std::unique_ptr<TextLabelClass>> Labels;
+  std::vector<std::unique_ptr<TextLabel>> Labels;
   int MessageX{0};                       // x-coord of upper-left
   int MessageY{0};                       // y-coord of upper-left
   int MaxMessages{0};                    // max messages allowed
@@ -228,7 +228,7 @@ class MessageListClass {
   bool AdjustEdit : 1 {false};              // 1 = edit field appears over msgs
   int EditX{0};                             // x-coord of edit field
   int EditY{0};                             // y-coord of edit field
-  std::unique_ptr<TextLabelClass> EditLabel;  // current edit label
+  std::unique_ptr<TextLabel> EditLabel;     // current edit label
   char EditBuf[MAX_MESSAGE_LENGTH + 30]{};  // buffer for editable message
   char OverflowBuf[MAX_MESSAGE_LENGTH + 30]{};  // overflow area
   int EditCurPos{0};                            // current edit position

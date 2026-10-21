@@ -1,4 +1,4 @@
-// File: TextLabelClass, game::TextLabelClass drawn Tiberian Dawn's way.
+// File: TextLabel, game::TextLabel drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_TXTLABEL_H_
 #define CNC_RED_ALERT_TD_UI_TXTLABEL_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using TextLabelClass = game::TextLabelClass<UiSkin>;
+using TextLabel = game::TextLabel<UiSkin>;
 
 }  // namespace td
 

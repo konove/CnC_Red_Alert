@@ -22,7 +22,7 @@ struct UiSkin {
   using Font = FontType;
   using PrintFlags = TextPrintType;  // Style flags only.
 
-  // The fields the message list keeps on each TextLabelClass: when the
+  // The fields the message list keeps on each TextLabel: when the
   // message times out (0 = never), and the segments received so far and the
   // CRC of a multi-packet message.
   struct LabelData {

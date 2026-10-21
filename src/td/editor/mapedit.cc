@@ -263,7 +263,7 @@ void MapEditClass::One_Time() {
   The health text label
   ........................................................................*/
   base::At(HealthBuf, 0) = 0;
-  HealthText = std::make_unique<TextLabelClass>(
+  HealthText = std::make_unique<TextLabel>(
       HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
       kPopupHealthY + kPopupHealthH + 1, kCcGreen, FontType::k6PointGradient,
       TPF_CENTER | TPF_FULLSHADOW | TPF_USE_GRAD_PAL);
@@ -283,7 +283,7 @@ void MapEditClass::One_Time() {
   BaseGauge = std::make_unique<Gauge>(
       kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
-  BaseLabel = std::make_unique<TextLabelClass>(
+  BaseLabel = std::make_unique<TextLabel>(
       "Base:", kPopupBaseX - 3, kPopupBaseY, kCcGreen,
       FontType::k6PointGradient, TPF_RIGHT | TPF_NOSHADOW | TPF_USE_GRAD_PAL);
   BaseGauge->SetMaximum(100);

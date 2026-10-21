@@ -23,7 +23,7 @@
 // The hierarchy, as it stands in game/ui:
 //
 //   Gadget         a screen region; dispatches input to Action()
-//     TextLabelClass    a line of text
+//     TextLabel         a line of text
 //     Control           adds an ID that Input() returns like a keystroke, and
 //                       a peer it tells when it is actioned (a list box
 //                       watches its slider this way)
