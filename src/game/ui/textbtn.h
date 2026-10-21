@@ -99,6 +99,7 @@ class TextButton final : public Button {
     DrawCaption(view);
   }
 
+ private:
   // Draws the box for the button's state: raised, pressed or disabled.
   void DrawBox(PixelView& view) {
     Skin::Draw_Button_Box(view, x(), y(), width(), height(), font_,
@@ -115,14 +116,6 @@ class TextButton final : public Button {
     }
   }
 
-  // The text the button shows; empty for none.
-  std::string text_;
-
-  // The font and the print flags the button's text renders with.
-  Skin::Font font_;
-  Skin::PrintFlags print_flags_;
-
- private:
   // Text number `text_id`; empty for the "no text" number and for a number
   // the text table lacks.
   static std::string_view TextFor(int text_id) {
@@ -141,6 +134,13 @@ class TextButton final : public Button {
   [[nodiscard]] int FittedHeight() const {
     return Skin::Text_Height(font_, print_flags_) + 2;
   }
+
+  // The text the button shows; empty for none.
+  std::string text_;
+
+  // The font and the print flags the button's text renders with.
+  Skin::Font font_;
+  Skin::PrintFlags print_flags_;
 };
 // NOLINTEND(portability-template-virtual-member-function)
 
