@@ -77,20 +77,20 @@ class ListBox : public Control {
                 InputFlags::kLeftPress | InputFlags::kLeftRelease |
                     InputFlags::kKeyboard,
                 false),
-        TextFont(font),
-        TextFlags(flags),
-        LineHeight(Skin::Text_Height(font, flags) - 1),
-        LineCount((region.height() - 1) / LineHeight),
-        UpGadget(0, up_shapes, base::Point{}),
+        font_(font),
+        print_flags_(flags),
+        line_height_(Skin::Text_Height(font, flags) - 1),
+        visible_line_count_((region.height() - 1) / line_height_),
+        up_button_(0, up_shapes, base::Point{}),
         down_button_(0, down_shapes, base::Point{}),
-        ScrollGadget(0, base::Rect{}, game::SliderStyle::kSunkenBar) {
+        slider_(0, base::Rect{}, game::SliderStyle::kSunkenBar) {
     // The scroll bar is laid out now, but joins a gadget list only when
     // ShowScrollBar() shows it. Its gadgets tell the list box when they are
     // touched, so that it scrolls under their control.
     LayOutScrollBar();
-    UpGadget.SetPeer(*this);
+    up_button_.SetPeer(*this);
     down_button_.SetPeer(*this);
-    ScrollGadget.SetPeer(*this);
+    slider_.SetPeer(*this);
   }
   // Not copyable -- see Gadget.
   ListBox(const ListBox&) = delete;
@@ -103,14 +103,14 @@ class ListBox : public Control {
   // text adds nothing; the returned index is then that of the last item.
   virtual int AddItem(const char* text) {
     if (text) {
-      List.emplace_back(text);
+      items_.emplace_back(text);
       FlagToRedraw();
 
       // Tell a shown slider that there is one more line, or show it once the
       // lines no longer fit; ShowScrollBar() sets its range.
-      if (IsScrollActive) {
-        ScrollGadget.SetMaximum(Count());
-      } else if (Count() > LineCount) {
+      if (scroll_bar_shown_) {
+        slider_.SetMaximum(Count());
+      } else if (Count() > visible_line_count_) {
         ShowScrollBar();
       }
     }
@@ -130,15 +130,15 @@ class ListBox : public Control {
   // Returns false if the bar was already shown. AddItem() calls it once the
   // lines overflow the box.
   bool ShowScrollBar() {
-    if (IsScrollActive) {
+    if (scroll_bar_shown_) {
       return false;
     }
-    IsScrollActive = true;
+    scroll_bar_shown_ = true;
 
     // Redraw the list box, which must now be made narrower to make room for
     // the scroll bar.
     FlagToRedraw();
-    set_width(width() - ScrollGadget.width());
+    set_width(width() - slider_.width());
 
     // Add these gadgets to the same gadget list that the list box is part of.
     // FlagToRedraw() above has marked them to be drawn there.
@@ -148,48 +148,48 @@ class ListBox : public Control {
 
     // Inform the slider of the size of the window and the current view
     // position.
-    ScrollGadget.SetMaximum(Count());
-    ScrollGadget.Set_Thumb_Size(LineCount);
-    ScrollGadget.SetValue(CurrentTopIndex);
+    slider_.SetMaximum(Count());
+    slider_.Set_Thumb_Size(visible_line_count_);
+    slider_.SetValue(top_index_);
     return true;
   }
 
   // The number of lines.
-  [[nodiscard]] int Count() const { return static_cast<int>(List.size()); }
+  [[nodiscard]] int Count() const { return static_cast<int>(items_.size()); }
   // The selected line's index; 0 when the list is empty.
-  [[nodiscard]] int selected_index() const { return SelectedIndex; }
+  [[nodiscard]] int selected_index() const { return selected_index_; }
   // The selected item's text, or nullptr when the list is empty.
   [[nodiscard]] const char* SelectedItem() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    if (Count() <= SelectedIndex) {
+    if (Count() <= selected_index_) {
       return nullptr;
     }
-    return List.at(base::ToSize(SelectedIndex)).c_str();
+    return items_.at(base::ToSize(selected_index_)).c_str();
   }
 
   // The item's text, or nullptr when the list is empty. An out-of-range
   // index is clamped to the nearest item.
   [[nodiscard]] const char* Item(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    if (List.empty()) {
+    if (items_.empty()) {
       return nullptr;
     }
     index = std::clamp(index, 0, Count() - 1);
-    return List.at(base::ToSize(index)).c_str();
+    return items_.at(base::ToSize(index)).c_str();
   }
 
   // Moves the selection by `step` lines; returns the old selection.
   int MoveSelection(int step) {
-    const int old_index = SelectedIndex;
+    const int old_index = selected_index_;
     SelectItem(old_index + step);
     return old_index;
   }
 
   // Redraws the scroll bar, when it is shown, along with the box.
   void FlagToRedraw() final {
-    if (IsScrollActive) {
-      UpGadget.FlagToRedraw();
+    if (scroll_bar_shown_) {
+      up_button_.FlagToRedraw();
       down_button_.FlagToRedraw();
-      ScrollGadget.FlagToRedraw();
+      slider_.FlagToRedraw();
     }
     Control::FlagToRedraw();
   }
@@ -199,7 +199,7 @@ class ListBox : public Control {
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*unused*/,
                     const Gadget& sender) override {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
-      if (&sender == &UpGadget) {
+      if (&sender == &up_button_) {
         ScrollLine(true);
       }
       if (&sender == &down_button_) {
@@ -209,8 +209,8 @@ class ListBox : public Control {
 
     // The slider has changed, so reflect the current list position according
     // to the slider setting.
-    if (&sender == &ScrollGadget) {
-      ScrollTo(ScrollGadget.value());
+    if (&sender == &slider_) {
+      ScrollTo(slider_.value());
     }
   }
 
@@ -222,23 +222,23 @@ class ListBox : public Control {
     // Items are copies, so a pointer handed out by Item can only be
     // matched by content; the first equal item is the one such a pointer
     // came from.
-    RemoveItem(static_cast<int>(base::IndexOf(List, text)));
+    RemoveItem(static_cast<int>(base::IndexOf(items_, text)));
   }
   // Removes the item at `index`; out-of-range indices are ignored.
   virtual void RemoveItem(int index) {
     if (index < 0 || index >= Count()) {
       return;
     }
-    List.erase(List.begin() + index);
+    items_.erase(items_.begin() + index);
 
     // If the list now fits in the box, hide the scroll bar.
-    if (Count() <= LineCount) {
+    if (Count() <= visible_line_count_) {
       HideScrollBar();
     }
 
     // Tell the slider that there is one less entry in the list.
-    if (IsScrollActive) {
-      ScrollGadget.SetMaximum(Count());
+    if (scroll_bar_shown_) {
+      slider_.SetMaximum(Count());
     }
 
     // If the selection was the last line, which is gone, select the new last
@@ -246,12 +246,12 @@ class ListBox : public Control {
     // after a removed one.
     // TODO: Removing a line above the selection moves the selection to the
     // line below it; IconListClass::RemoveItem() shifts it back itself.
-    SelectedIndex = std::max(0, std::min(SelectedIndex, Count() - 1));
+    selected_index_ = std::max(0, std::min(selected_index_, Count() - 1));
 
     // Keep the view full: with fewer lines below the top one than the box
     // holds, scroll up, which takes it back to the top once the scroll bar
     // has gone and could no longer scroll it.
-    ScrollTo(CurrentTopIndex);
+    ScrollTo(top_index_);
   }
   // Removes every item, one at a time through RemoveItem(int), so
   // subclasses that keep per-item state alongside the text stay aligned.
@@ -266,7 +266,7 @@ class ListBox : public Control {
   // ignored.
   void SetItem(int index, std::string_view text) {
     if (index >= 0 && index < Count()) {
-      List.at(base::ToSize(index)).assign(text);
+      items_.at(base::ToSize(index)).assign(text);
       FlagToRedraw();
     }
   }
@@ -274,11 +274,11 @@ class ListBox : public Control {
   // Hides the scroll bar, giving its width back to the box. Returns false if
   // it was not shown.
   bool HideScrollBar() {
-    if (!IsScrollActive) {
+    if (!scroll_bar_shown_) {
       return false;
     }
-    IsScrollActive = false;
-    set_width(width() + ScrollGadget.width());
+    scroll_bar_shown_ = false;
+    set_width(width() + slider_.width());
     if (this->list() != nullptr) {
       RemoveScrollGadgets(*this->list());
     }
@@ -294,16 +294,16 @@ class ListBox : public Control {
   // out of sight to the top.
   void SelectItem(int index) {
     if (index >= 0 && index < Count()) {
-      SelectedIndex = index;
+      selected_index_ = index;
       FlagToRedraw();
-      if (SelectedIndex < CurrentTopIndex) {
-        ScrollTo(SelectedIndex);
+      if (selected_index_ < top_index_) {
+        ScrollTo(selected_index_);
       }
-      if (SelectedIndex >= CurrentTopIndex + LineCount) {
-        ScrollTo(SelectedIndex - (LineCount - 1));
+      if (selected_index_ >= top_index_ + visible_line_count_) {
+        ScrollTo(selected_index_ - (visible_line_count_ - 1));
       }
     } else if (Skin::kListOutOfRangeSelectsFirst) {
-      SelectedIndex = 0;
+      selected_index_ = 0;
     }
   }
   // Selects the first line equal to `text`, ignoring case.
@@ -311,26 +311,27 @@ class ListBox : public Control {
     if (text == nullptr) {
       return;
     }
-    const auto it = std::ranges::find_if(List, [text](const std::string& item) {
-      return absl::EqualsIgnoreCase(item, text);
-    });
-    if (it != List.end()) {
-      SelectItem(static_cast<int>(it - List.begin()));
+    const auto it =
+        std::ranges::find_if(items_, [text](const std::string& item) {
+          return absl::EqualsIgnoreCase(item, text);
+        });
+    if (it != items_.end()) {
+      SelectItem(static_cast<int>(it - items_.begin()));
     }
   }
   // Sets the tab stops, in pixels from a line's left edge, that a tab in a
   // line moves the text to. The list keeps a view of `tabs`, which must
   // outlive it.
-  void set_tabs(std::span<const int> tabs) { Tabs = tabs; }
+  void set_tabs(std::span<const int> tabs) { tabs_ = tabs; }
 
   // Scrolls line `index` to the top. Returns whether the view moved.
   bool ScrollTo(int index) {
-    index = std::clamp(index, 0, std::max(0, Count() - LineCount));
-    if (index != CurrentTopIndex) {
-      CurrentTopIndex = index;
+    index = std::clamp(index, 0, std::max(0, Count() - visible_line_count_));
+    if (index != top_index_) {
+      top_index_ = index;
       FlagToRedraw();
-      if (IsScrollActive) {
-        ScrollGadget.SetValue(CurrentTopIndex);
+      if (scroll_bar_shown_) {
+        slider_.SetValue(top_index_);
       }
       return true;
     }
@@ -340,8 +341,8 @@ class ListBox : public Control {
   // Scrolls the view one line up or down, moving the slider with it.
   // Without a scroll bar there is nothing to scroll.
   void ScrollLine(bool up) {
-    if (IsScrollActive && ScrollGadget.Step(up)) {
-      CurrentTopIndex = ScrollGadget.value();
+    if (scroll_bar_shown_ && slider_.Step(up)) {
+      top_index_ = slider_.value();
       FlagToRedraw();
     }
   }
@@ -358,11 +359,11 @@ class ListBox : public Control {
   void Draw(PixelView& view) override {
     Skin::Draw_List_Box(view, x(), y(), width(), height());
 
-    const int end = std::min(Count(), CurrentTopIndex + LineCount);
-    for (int line = CurrentTopIndex; line < end; line++) {
-      const int row = line - CurrentTopIndex;
-      DrawItem(view, line, x() + 1, y() + (LineHeight * row) + 1, width() - 2,
-               line == SelectedIndex);
+    const int end = std::min(Count(), top_index_ + visible_line_count_);
+    for (int line = top_index_; line < end; line++) {
+      const int row = line - top_index_;
+      DrawItem(view, line, x() + 1, y() + (line_height_ * row) + 1, width() - 2,
+               line == selected_index_);
     }
   }
 
@@ -398,8 +399,9 @@ class ListBox : public Control {
       const int offset_pixels = event_position.y() - (y() + 1);
       // The rows under the last whole line belong to it, not to the hidden
       // line below the view.
-      const int row = std::min(offset_pixels / LineHeight, LineCount - 1);
-      SelectedIndex = std::max(0, std::min(CurrentTopIndex + row, Count() - 1));
+      const int row =
+          std::min(offset_pixels / line_height_, visible_line_count_ - 1);
+      selected_index_ = std::max(0, std::min(top_index_ + row, Count() - 1));
     }
     return Control::Action(flags, key, event_position);
   }
@@ -409,84 +411,122 @@ class ListBox : public Control {
   // their per-item state.
   virtual void DrawItem(PixelView& view, int index, int x, int y, int width,
                         bool selected) {
-    Skin::Draw_List_Entry(view, List.at(base::ToSize(index)).c_str(), x, y,
-                          width, LineHeight, TextFont, TextFlags, selected,
-                          Tabs);
+    Skin::Draw_List_Entry(view, items_.at(base::ToSize(index)).c_str(), x, y,
+                          width, line_height_, font_, print_flags_, selected,
+                          tabs_);
   }
 
   // The scroll bar follows the list box into a list and out of it.
   void OnAdded(GadgetList& list) override {
-    if (IsScrollActive) {
+    if (scroll_bar_shown_) {
       AddScrollGadgets(list);
     }
   }
   void OnRemoved(GadgetList& list) override {
-    if (IsScrollActive) {
+    if (scroll_bar_shown_) {
       RemoveScrollGadgets(list);
     }
   }
 
+  // The font and the print flags the lines render with, as a TextPrinter
+  // takes them.
+  [[nodiscard]] Skin::Font font() const { return font_; }
+  [[nodiscard]] Skin::PrintFlags print_flags() const { return print_flags_; }
+  // See set_tabs().
+  [[nodiscard]] std::span<const int> tabs() const { return tabs_; }
+  // The items' text, in display order. Subclasses that change it keep their
+  // per-item state in step.
+  [[nodiscard]] const std::vector<std::string>& items() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return items_;
+  }
+  std::vector<std::string>& mutable_items() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return items_;
+  }
+  // The pixel height of a line.
+  [[nodiscard]] int line_height() const { return line_height_; }
+  // The number of whole lines that fit inside the box's frame. Setting it
+  // does not resize the box or the scroll bar.
+  [[nodiscard]] int visible_line_count() const { return visible_line_count_; }
+  void set_visible_line_count(int count) { visible_line_count_ = count; }
+  // Whether the scroll bar is shown.
+  [[nodiscard]] bool scroll_bar_shown() const { return scroll_bar_shown_; }
+  [[nodiscard]] const ShapeButtonClass<Skin>& up_button() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return up_button_;
+  }
+  [[nodiscard]] const SliderClass<Skin>& slider() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return slider_;
+  }
+  // Sets the selection without redrawing or scrolling it into view.
+  void set_selected_index(int index) { selected_index_ = index; }
+  // The line shown at the top of the box. Setting it does not move the
+  // slider or redraw.
+  [[nodiscard]] int top_index() const { return top_index_; }
+  void set_top_index(int index) { top_index_ = index; }
+
+ private:
   // Puts the scroll gadgets behind the list box in `list`.
   void AddScrollGadgets(GadgetList& list) {
-    list.AddAfter(UpGadget, *this);
-    list.AddAfter(down_button_, UpGadget);
-    list.AddAfter(ScrollGadget, down_button_);
+    list.AddAfter(up_button_, *this);
+    list.AddAfter(down_button_, up_button_);
+    list.AddAfter(slider_, down_button_);
   }
 
   // Takes the scroll gadgets out of `list`.
   void RemoveScrollGadgets(GadgetList& list) {
-    list.Remove(ScrollGadget);
+    list.Remove(slider_);
     list.Remove(down_button_);
-    list.Remove(UpGadget);
+    list.Remove(up_button_);
   }
 
   // Lays the scroll bar out in the strip along the box's right edge: the
   // arrows at its ends and the slider between them, as wide as the wider
   // arrow. While the bar is shown, width() leaves the strip out.
   void LayOutScrollBar() {
-    const int bar_width = std::max(UpGadget.width(), down_button_.width());
-    const int right = x() + width() + (IsScrollActive ? bar_width : 0);
-    UpGadget.SetPosition(base::Point{right - UpGadget.width(), y()});
+    const int bar_width = std::max(up_button_.width(), down_button_.width());
+    const int right = x() + width() + (scroll_bar_shown_ ? bar_width : 0);
+    up_button_.SetPosition(base::Point{right - up_button_.width(), y()});
     down_button_.SetPosition(base::Point{
         right - down_button_.width(), y() + height() - down_button_.height()});
-    ScrollGadget.SetPosition(
-        base::Point{right - bar_width, y() + UpGadget.height()});
-    ScrollGadget.set_height(height() -
-                            (UpGadget.height() + down_button_.height()));
-    ScrollGadget.set_width(bar_width);
+    slider_.SetPosition(
+        base::Point{right - bar_width, y() + up_button_.height()});
+    slider_.set_height(height() -
+                       (up_button_.height() + down_button_.height()));
+    slider_.set_width(bar_width);
   }
 
-  // The font and the print flags the lines render with, as a TextPrinter
-  // takes them.
-  Skin::Font TextFont;
-  Skin::PrintFlags TextFlags;
+  // See font() and print_flags().
+  Skin::Font font_;
+  Skin::PrintFlags print_flags_;
 
   // The tab stops a tab in a line moves the text to, in pixels from the
   // line's left edge. Not owned; empty when there are none.
-  std::span<const int> Tabs;
+  std::span<const int> tabs_;
 
   // The items' text, in display order. Owned by the list.
-  std::vector<std::string> List;
+  std::vector<std::string> items_;
 
   // The pixel height of a line: the font's line height less one.
-  int LineHeight;
+  int line_height_;
 
   // The number of whole lines that fit inside the box's frame.
-  int LineCount;
+  int visible_line_count_;
 
   // Whether the scroll bar is shown (ShowScrollBar()). Its three gadgets
   // always exist, laid out by the constructor and SetPosition(); they are in
   // the box's gadget list only while it is shown.
-  bool IsScrollActive{false};
-  ShapeButtonClass<Skin> UpGadget;
+  bool scroll_bar_shown_{false};
+  ShapeButtonClass<Skin> up_button_;
   ShapeButtonClass<Skin> down_button_;
-  SliderClass<Skin> ScrollGadget;
+  SliderClass<Skin> slider_;
 
   // The selected line, drawn highlighted; 0 when the list is empty.
-  int SelectedIndex{0};
+  int selected_index_{0};
 
   // The line shown at the top of the box.
-  int CurrentTopIndex{0};
+  int top_index_{0};
 };
 // NOLINTEND(portability-template-virtual-member-function)
 

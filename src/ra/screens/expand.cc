@@ -352,11 +352,11 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
   absl::SNPrintF(buffer, sizeof(buffer), "%s: %s", TextString(text),
                  Get_Object(index).Name);
 
-  TextPrintType flags = TextFlags;
+  TextPrintType flags = print_flags();
 
   if (selected) {
     flags = flags | TPF_BRIGHT_COLOR;
-    view.FillRect(base::Rect{x, y, width, LineHeight},
+    view.FillRect(base::Rect{x, y, width, line_height()},
                   engine::gfx::PaletteIndex{1});
   } else {
     if (!base::Any(flags & TPF_USE_GRAD_PAL)) {
@@ -365,8 +365,8 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
   }
 
   TextPrinter(view,
-              {scheme, game::kTransparentBlack, TextFont, flags & ~TPF_CENTER})
-      .PrintClipped(buffer, {x + 100, y}, width, Tabs);
+              {scheme, game::kTransparentBlack, font(), flags & ~TPF_CENTER})
+      .PrintClipped(buffer, {x + 100, y}, width, tabs());
 }
 
 bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this

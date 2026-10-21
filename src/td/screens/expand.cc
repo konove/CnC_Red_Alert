@@ -146,25 +146,25 @@ class EListClass : public ListBox {
 
 void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
                           bool selected) {
-  if (TextFont == FontType::k6PointGradient) {
-    TextPrintType flags = TextFlags;
+  if (font() == FontType::k6PointGradient) {
+    TextPrintType flags = print_flags();
 
     if (selected) {
       flags = flags | TPF_BRIGHT_COLOR;
-      view.FillRect(base::Rect{x, y, width, LineHeight}, kCcGreenShadow);
+      view.FillRect(base::Rect{x, y, width, line_height()}, kCcGreenShadow);
     } else {
       if (!base::Any(flags & TPF_USE_GRAD_PAL)) {
         flags = flags | TPF_MEDIUM_COLOR;
       }
     }
 
-    TextPrinter(view, {kCcGreen, game::kTransparentBlack, TextFont, flags})
-        .PrintClipped(Item(index), {x, y}, width, Tabs);
+    TextPrinter(view, {kCcGreen, game::kTransparentBlack, font(), flags})
+        .PrintClipped(Item(index), {x, y}, width, tabs());
 
   } else {
     TextPrinter(view, {selected ? game::kBlue : game::kWhite,
-                       game::kTransparentBlack, TextFont, TextFlags})
-        .PrintClipped(Item(index), {x, y}, width, Tabs);
+                       game::kTransparentBlack, font(), print_flags()})
+        .PrintClipped(Item(index), {x, y}, width, tabs());
   }
 }
 

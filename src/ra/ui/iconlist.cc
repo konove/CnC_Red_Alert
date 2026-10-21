@@ -192,13 +192,13 @@ int IconListClass::Add_Item(
 
       int iWidthMax = 0;
       int iHeight = 0;
-      if (TextFont == FontType::kType && TextFlags == TPF_NONE) {
+      if (font() == FontType::kType && print_flags() == TPF_NONE) {
         // The typewriter font wraps with its letters two pixels closer.
         FontStyle font = TextFontStyle(FontType::kType, TPF_NONE);
         font.x_spacing = -2;
 
         const int iWidthToClipAt =
-            IsScrollActive ? width() : width() - UpGadget.width();
+            scroll_bar_shown() ? width() : width() - up_button().width();
         //	This call will place '\r's in the string where line breaks
         // should occur.
         Format_Window_String_New(font, text, iWidthToClipAt, iWidthMax, iHeight,
@@ -207,10 +207,10 @@ int IconListClass::Add_Item(
         // Currently never called: every icon list prints in the typewriter
         // font.
         const int iWidthToClipAt =
-            IsScrollActive ? width() : width() - UpGadget.width();
+            scroll_bar_shown() ? width() : width() - up_button().width();
         //	This call will place '\r's in the string where line breaks
         // should occur.
-        Format_Window_String_New(TextFontStyle(TextFont, TextFlags), text,
+        Format_Window_String_New(TextFontStyle(font(), print_flags()), text,
                                  iWidthToClipAt, iWidthMax, iHeight, szText,
                                  50);
       }
@@ -332,9 +332,8 @@ void IconListClass::RemoveItem(int index) {
     // clearly to be 	missing, but I want to only affect my own new code, to
     // not introduce possible bugs. 	Shift the selected index if
     // appropriate...
-    if (SelectedIndex >= index) {
-      SelectedIndex--;
-      SelectedIndex = std::max(SelectedIndex, 0);
+    if (selected_index() >= index) {
+      set_selected_index(std::max(selected_index() - 1, 0));
     }
   }
 }
@@ -392,11 +391,11 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
     // appropriately. 	(Ignore others. This is a hack because having more than
     // one tab will now break this.) 	See local version of this same hack,
     // below.
-    const auto TabsSave = Tabs;
+    const auto TabsSave = tabs();
     int TempTabs[1] = {};
     if (!TabsSave.empty()) {
       TempTabs[0] = TabsSave.front() - (xText - x);
-      Tabs = TempTabs;
+      set_tabs(TempTabs);
     }
     switch (iSelectType) {
       case 0:
@@ -416,12 +415,12 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
         break;
     }
     //	Restore Tabs before TempTabs goes out of scope.
-    Tabs = TabsSave;
+    set_tabs(TabsSave);
   } else {
     //	Use different color remapping.
     //	This is largely copied straight from ListBox::DrawItem()...
 
-    TextPrintType flags = TextFlags;
+    TextPrintType flags = print_flags();
 
     //	iSelectType 0 means never show a selection.
     bool bShowSelected = false;
@@ -439,7 +438,7 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
 
     if (bShowSelected) {
       flags = flags | TPF_BRIGHT_COLOR;
-      view.FillRect(base::Rect{xText, y, width, LineHeight}, pRemap->Shadow);
+      view.FillRect(base::Rect{xText, y, width, line_height()}, pRemap->Shadow);
     } else {
       if (!base::Any(flags & TPF_USE_GRAD_PAL)) {
         flags = flags | TPF_MEDIUM_COLOR;
@@ -449,9 +448,9 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
     // appropriately. 	(Ignore others. This is a hack because having more than
     // one tab will now break this.)
     const TextPrinter item(view,
-                           {pRemap, game::kTransparentBlack, TextFont, flags});
-    if (!Tabs.empty()) {
-      const int tab[] = {Tabs.front() - (xText - x)};
+                           {pRemap, game::kTransparentBlack, font(), flags});
+    if (!tabs().empty()) {
+      const int tab[] = {tabs().front() - (xText - x)};
       item.PrintClipped(Item(index), {xText, y}, width, tab);
     } else {
       item.PrintClipped(Item(index), {xText, y}, width, {});
@@ -499,8 +498,8 @@ bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   if ((iSelectType == 2) && (!base::Any(flags & InputFlags::kLeftRelease)) &&
       (!base::Any(flags & InputFlags::kKeyboard))) {
     int index = game::TheMouse().y() - (y() + 1);
-    index = index / LineHeight;
-    base::ssize iSelected = CurrentTopIndex + index;
+    index = index / line_height();
+    base::ssize iSelected = top_index() + index;
     iSelected = std::min<base::ssize>(iSelected, Count() - 1);
     if (iSelected >= 0) {
       ExtrasList.at(base::ToSize(iSelected))->bMultiSelected =
@@ -517,9 +516,9 @@ bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
 //	ajw 07/09/98
 void IconListClass::Show_Last_Item() {
   const base::ssize iItemLast = Count() - 1;
-  if (iItemLast - LineCount + 1 != CurrentTopIndex) {
+  if (iItemLast - visible_line_count() + 1 != top_index()) {
     FlagToRedraw();
-    ScrollTo(static_cast<int>(iItemLast - LineCount + 1));
+    ScrollTo(static_cast<int>(iItemLast - visible_line_count() + 1));
   }
 }
 
@@ -598,9 +597,9 @@ void IconListClass::Clear() {
 
   ExtrasList.clear();
 
-  List.clear();
+  mutable_items().clear();
   HideScrollBar();
-  CurrentTopIndex = 0;
+  set_top_index(0);
   FlagToRedraw();
 }
 
@@ -645,7 +644,7 @@ int IconListClass::FindColor(RemapControlType* pColorRemap) {
 
 //***********************************************************************************************
 bool IconListClass::Set_Item(unsigned int index, const char* szText) {
-  if (index >= List.size()) {
+  if (index >= items().size()) {
     return false;
   }
   ListBox::SetItem(static_cast<int>(index), szText);
@@ -655,7 +654,7 @@ bool IconListClass::Set_Item(unsigned int index, const char* szText) {
 //***********************************************************************************************
 bool IconListClass::Set_Icon(unsigned int index, unsigned int iIconNumber,
                              IconListIcon pIcon, ICONKIND IconKind) {
-  if (index >= List.size()) {
+  if (index >= items().size()) {
     return false;
   }
 
@@ -669,8 +668,8 @@ bool IconListClass::Set_Icon(unsigned int index, unsigned int iIconNumber,
 //***********************************************************************************************
 int IconListClass::GetRealWidth()  //	sigh
 {
-  if (IsScrollActive) {
-    return width() + ScrollGadget.width();
+  if (scroll_bar_shown()) {
+    return width() + slider().width();
   }
   return width();
 }
@@ -683,9 +682,9 @@ void IconListClass::Resize(int x, int y, int w, int h) {
 
   SetPosition(base::Point{x, y});
 
-  LineCount = (h - 1) / LineHeight;
+  set_visible_line_count((h - 1) / line_height());
 
-  if (Count() > LineCount) {
+  if (Count() > visible_line_count()) {
     ShowScrollBar();
   }
 
@@ -698,7 +697,7 @@ int IconListClass::IndexUnderMouse() {
   // hitting valid index. 	Assumes that x position of mouse is already
   // known to be over the iconlist.
   int index = game::TheMouse().y() - (y() + 1);
-  index = (index / LineHeight) + CurrentTopIndex;
+  index = (index / line_height()) + top_index();
   if (index > Count() - 1 || index < 0) {
     return -1;
   }
@@ -709,7 +708,7 @@ int IconListClass::IndexUnderMouse() {
 int IconListClass::OffsetToIndex(int iIndex, int y) {
   //	Finds the current offset of item iIndex from the current top view index,
   // in pixels, and add it to y.
-  return y + ((iIndex - CurrentTopIndex) * LineHeight);
+  return y + ((iIndex - top_index()) * line_height());
 }
 
 //***********************************************************************************************

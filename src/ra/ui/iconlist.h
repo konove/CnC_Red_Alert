@@ -208,10 +208,10 @@ class IconListClass : public ListBox {
   [[nodiscard]] virtual const IconList_ItemExtras* Get_ItemExtras(
       int index) const ABSL_ATTRIBUTE_LIFETIME_BOUND;
   void Clear() override;
-  virtual int Get_View_Index() { return CurrentTopIndex; }
+  virtual int Get_View_Index() { return top_index(); }
   bool bScrollBeingDragged() {
     //	Returns true if the scroll bar of the list is being dragged by the user.
-    return ScrollGadget.HoldsMouse();
+    return slider().HoldsMouse();
   }
 
   virtual int Find(const char* szItemToFind);

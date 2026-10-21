@@ -101,8 +101,10 @@ CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
  *=========================================================================*/
 void CheckListClass::Check_Item(int index, int checked) {
   // The glyph lives in the item's first character, which the list now owns.
-  if (index >= 0 && index < Count() && !List.at(base::ToSize(index)).empty()) {
-    List.at(base::ToSize(index)).at(0) = checked ? kCheckChar : kUncheckChar;
+  if (index >= 0 && index < Count() &&
+      !items().at(base::ToSize(index)).empty()) {
+    mutable_items().at(base::ToSize(index)).at(0) =
+        checked ? kCheckChar : kUncheckChar;
     FlagToRedraw();
   }
 }
@@ -124,8 +126,8 @@ void CheckListClass::Check_Item(int index, int checked) {
  *=========================================================================*/
 bool CheckListClass::Is_Checked(int index) const {
   return index >= 0 && index < Count() &&
-         !List.at(base::ToSize(index)).empty() &&
-         List.at(base::ToSize(index)).at(0) == kCheckChar;
+         !items().at(base::ToSize(index)).empty() &&
+         items().at(base::ToSize(index)).at(0) == kCheckChar;
 }
 
 /***************************************************************************
@@ -163,10 +165,10 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   **	current item.
   */
   if (base::Any(flags & InputFlags::kLeftPress)) {
-    if (Is_Checked(SelectedIndex)) {
-      Check_Item(SelectedIndex, 0);
+    if (Is_Checked(selected_index())) {
+      Check_Item(selected_index(), 0);
     } else {
-      Check_Item(SelectedIndex, 1);
+      Check_Item(selected_index(), 1);
     }
   }
 

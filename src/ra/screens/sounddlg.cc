@@ -485,12 +485,12 @@ void MusicListClass::DrawItem(PixelView& view, int index, int x, int y,
                               int width, bool selected) {
   RemapControlType* scheme = Get_Color_Scheme();
 
-  if (TextFont == FontType::k6PointGradient) {
-    TextPrintType flags = TextFlags;
+  if (font() == FontType::k6PointGradient) {
+    TextPrintType flags = print_flags();
 
     if (selected) {
       flags = flags | TPF_BRIGHT_COLOR;
-      view.FillRect(base::Rect{x, y, width, LineHeight},
+      view.FillRect(base::Rect{x, y, width, line_height()},
                     Get_Color_Scheme()->Shadow);
     } else {
       if (!base::Any(flags & TPF_USE_GRAD_PAL)) {
@@ -498,15 +498,15 @@ void MusicListClass::DrawItem(PixelView& view, int index, int x, int y,
       }
     }
 
-    TextPrinter(view, {scheme, game::kTransparentBlack, TextFont, flags})
-        .PrintClipped(Item(index), {x, y}, width, Tabs);
+    TextPrinter(view, {scheme, game::kTransparentBlack, font(), flags})
+        .PrintClipped(Item(index), {x, y}, width, tabs());
 
   } else {
     TextPrinter(view,
                 {selected ? &ThePalettes().color_remaps().at(PCOLOR_DIALOG_BLUE)
                           : &ThePalettes().color_remaps().at(PCOLOR_GREY),
-                 game::kTransparentBlack, TextFont, TextFlags})
-        .PrintClipped(Item(index), {x, y}, width, Tabs);
+                 game::kTransparentBlack, font(), print_flags()})
+        .PrintClipped(Item(index), {x, y}, width, tabs());
   }
 }
 

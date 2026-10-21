@@ -92,7 +92,7 @@ class TestList : public ListBox<ListTestSkin> {
       AddItem(std::to_string(i).c_str());
     }
   }
-  [[nodiscard]] int top() const { return CurrentTopIndex; }
+  [[nodiscard]] int top() const { return top_index(); }
   using ListBox::Action;
 };
 

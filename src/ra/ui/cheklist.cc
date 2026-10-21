@@ -78,7 +78,7 @@ CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
 int CheckListClass::AddItem(const char* text) {
   const int index = ListBox::AddItem(text);
   // ListBox adds nothing for a null text; size to what it actually holds.
-  Checked.resize(List.size(), false);
+  Checked.resize(items().size(), false);
   return index;
 }
 
@@ -120,7 +120,7 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   **	current item.
   */
   if (base::Any(flags & InputFlags::kLeftPress)) {
-    Check_Item(SelectedIndex, !Is_Checked(SelectedIndex));
+    Check_Item(selected_index(), !Is_Checked(selected_index()));
   }
 
   return rc;
@@ -137,20 +137,20 @@ void CheckListClass::DrawItem(PixelView& view, int index, int x, int y,
   buffer[1] = ' ';
   absl::SNPrintF(&buffer[2], sizeof(buffer) - 2, "%s", Item(index));
 
-  TextPrintType flags = TextFlags;
+  TextPrintType flags = print_flags();
   RemapControlType* scheme = Get_Color_Scheme();
 
   if (selected) {
     flags = flags | TPF_BRIGHT_COLOR;
-    view.FillRect(base::Rect{x, y, width, LineHeight}, scheme->Shadow);
+    view.FillRect(base::Rect{x, y, width, line_height()}, scheme->Shadow);
   } else {
     if (!base::Any(flags & TPF_USE_GRAD_PAL)) {
       flags = flags | TPF_MEDIUM_COLOR;
     }
   }
 
-  TextPrinter(view, {scheme, game::kTransparentBlack, TextFont, flags})
-      .PrintClipped(buffer, {x, y}, width, Tabs);
+  TextPrinter(view, {scheme, game::kTransparentBlack, font(), flags})
+      .PrintClipped(buffer, {x, y}, width, tabs());
 }
 
 }  // namespace ra

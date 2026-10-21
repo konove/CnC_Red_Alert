@@ -215,13 +215,14 @@ void ColorListClass::Set_Selected_Style(
  *=========================================================================*/
 void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
                               int width, bool selected) {
-  const TextPrinter item(view, {base::At(Colors, index),
-                                game::kTransparentBlack, TextFont, TextFlags});
+  const TextPrinter item(
+      view, {base::At(Colors, index), game::kTransparentBlack, font(),
+             print_flags()});
   /*
   ** Draw a non-selected item in its color
   */
   if (!selected) {
-    item.PrintClipped(Item(index), {x, y}, width, Tabs);
+    item.PrintClipped(Item(index), {x, y}, width, tabs());
     return;
   }
 
@@ -232,14 +233,14 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
       SelectColor.value_or(base::At(Colors, index));
 
   const TextPrinter highlighted(
-      view, {color, game::kTransparentBlack, TextFont, TextFlags});
+      view, {color, game::kTransparentBlack, font(), print_flags()});
 
   switch (Style) {
     /*
     **	NONE: Just print the string in its native color
     */
     case SELECT_NONE:
-      item.PrintClipped(Item(index), {x, y}, width, Tabs);
+      item.PrintClipped(Item(index), {x, y}, width, tabs());
       break;
 
     /*
@@ -247,11 +248,11 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
     **	be set)
     */
     case SELECT_HIGHLIGHT:
-      if (TextFont == FontType::k6PointGradient) {
+      if (font() == FontType::k6PointGradient) {
         highlighted.With(TPF_BRIGHT_COLOR)
-            .PrintClipped(Item(index), {x, y}, width, Tabs);
+            .PrintClipped(Item(index), {x, y}, width, tabs());
       } else {
-        highlighted.PrintClipped(Item(index), {x, y}, width, Tabs);
+        highlighted.PrintClipped(Item(index), {x, y}, width, tabs());
       }
       break;
 
@@ -259,23 +260,23 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
     **	BOX: Draw a box around the item in the current select color
     */
     case SELECT_BOX:
-      view.DrawRect(base::Rect{x, y, width - 1, LineHeight - 1}, color);
-      item.PrintClipped(Item(index), {x, y}, width, Tabs);
+      view.DrawRect(base::Rect{x, y, width - 1, line_height() - 1}, color);
+      item.PrintClipped(Item(index), {x, y}, width, tabs());
       break;
 
     /*
     **	BAR: draw a color bar under the text
     */
     case SELECT_BAR:
-      if (TextFont == FontType::k6PointGradient) {
-        view.FillRect(base::Rect{x, y, width, LineHeight},
+      if (font() == FontType::k6PointGradient) {
+        view.FillRect(base::Rect{x, y, width, line_height()},
                       SelectColor.value_or(engine::gfx::PaletteIndex{255}));
         item.With(TPF_BRIGHT_COLOR)
-            .PrintClipped(Item(index), {x, y}, width, Tabs);
+            .PrintClipped(Item(index), {x, y}, width, tabs());
       } else {
-        view.FillRect(base::Rect{x, y, width - 1, LineHeight - 1},
+        view.FillRect(base::Rect{x, y, width - 1, line_height() - 1},
                       SelectColor.value_or(engine::gfx::PaletteIndex{255}));
-        item.PrintClipped(Item(index), {x, y}, width, Tabs);
+        item.PrintClipped(Item(index), {x, y}, width, tabs());
       }
       break;
 
@@ -283,19 +284,19 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
     **	INVERT: Draw text as the background color on foreground color
     */
     case SELECT_INVERT:
-      if (TextFont == FontType::k6PointGradient) {
-        view.FillRect(base::Rect{x, y, width, LineHeight},
+      if (font() == FontType::k6PointGradient) {
+        view.FillRect(base::Rect{x, y, width, line_height()},
                       base::At(Colors, index));
         // Black text on the transparent color; the names only look swapped.
-        TextPrinter(
-            view, {game::kBlack, game::kTransparentBlack, TextFont, TextFlags})
-            .PrintClipped(Item(index), {x, y}, width, Tabs);
+        TextPrinter(view, {game::kBlack, game::kTransparentBlack, font(),
+                           print_flags()})
+            .PrintClipped(Item(index), {x, y}, width, tabs());
       } else {
-        view.FillRect(base::Rect{x, y, width - 1, LineHeight - 1},
+        view.FillRect(base::Rect{x, y, width - 1, line_height() - 1},
                       base::At(Colors, index));
-        TextPrinter(view, {game::kLightGrey, game::kTransparentBlack, TextFont,
-                           TextFlags})
-            .PrintClipped(Item(index), {x, y}, width, Tabs);
+        TextPrinter(view, {game::kLightGrey, game::kTransparentBlack, font(),
+                           print_flags()})
+            .PrintClipped(Item(index), {x, y}, width, tabs());
       }
       break;
     default:
