@@ -162,10 +162,8 @@ class GaugeClass : public Control {
     if (thumb + 4 > Value_To_Pixel(MaxValue)) {
       thumb = Value_To_Pixel(MaxValue) - 2;
     }
-    // TODO: A vertical gauge holds its thumb's y against x(), not y(): one
-    // whose left edge is right of its top draws the thumb at y = x(), off the
-    // bar. Compare against y() there.
-    thumb = thumb < x() ? x() : thumb;
+    const int start = IsHorizontal ? x() : y();
+    thumb = thumb < start ? start : thumb;
     if (IsHorizontal) {
       Skin::Draw_Gauge_Box(view, thumb, y(), 4, height(), true);
     } else {
