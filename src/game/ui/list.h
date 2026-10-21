@@ -16,26 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/LIST.H 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : LIST.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// ListClass, the box of text lines dialogs use to pick a game, a player, a
+// scenario or a file, with a scroll bar that appears when the lines overflow
+// it.
 
 #ifndef CNC_RED_ALERT_GAME_UI_LIST_H_
 #define CNC_RED_ALERT_GAME_UI_LIST_H_
@@ -66,11 +49,27 @@
 namespace game {
 
 // A box of text lines, one of them selected, with up and down buttons and a
-// slider that appear when there are more lines than fit.
+// slider that appear when there are more lines than fit. The list owns copies
+// of its lines. A click selects the line under it and the arrow keys move the
+// selection; both report the list's ID, as Control does. Subclasses keep
+// per-item state alongside the text (check marks, colours, icons) by
+// overriding Add_Item(), Remove_Item(int) and Draw_Entry().
+//
+// Example:
+//   ListClass list(kListId, base::Rect{x, y, width, height}, font, flags,
+//                  up_arrow_shapes, down_arrow_shapes);
+//   list.Add_Item("Allies");
+//   list.Add_Item("Soviet");
+//   gadgets.Add(list);
+//   ...
+//   if (input == ButtonKey(kListId)) side = list.Current_Index();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class ListClass : public Control {
  public:
+  // A list reported as ButtonKey(`id`) over `region`, the scroll bar's strip
+  // on its right included, with lines in `font` and `flags`. `up` and `down`
+  // are the scroll arrows' shapes, which must outlive the list.
   ListClass(int id, const base::Rect& region, Skin::Font font,
             Skin::PrintFlags flags, std::span<const std::byte> up,
             std::span<const std::byte> down)
@@ -87,9 +86,9 @@ class ListClass : public Control {
         ScrollGadget(0,
                      base::Rect{region.right(), region.y(), 0, region.height()},
                      game::SliderStyle::kSunkenBar) {
-    // Set preliminary values for the slider related gadgets. They don't
-    // automatically appear at this time, but there are some values that can
-    // be pre-filled in.
+    // Lay the scroll bar out along the region's right edge now, arrows at the
+    // ends and the slider between them. It joins a gadget list only when
+    // Add_Scroll_Bar() shows it.
     UpGadget.SetPosition(
         base::Point{UpGadget.x() - UpGadget.width(), UpGadget.y()});
     DownGadget.SetPosition(base::Point{DownGadget.x() - DownGadget.width(),
@@ -136,14 +135,18 @@ class ListClass : public Control {
     return Count() - 1;
   }
 
+  // Shows the scroll bar: narrows the box by the bar's width and puts the
+  // bar's gadgets after the box in its gadget list, as peers that scroll it.
+  // Returns false if the bar was already shown. Add_Item() calls it once the
+  // lines overflow the box.
   virtual bool Add_Scroll_Bar() {
     if (IsScrollActive) {
       return false;
     }
     IsScrollActive = true;
 
-    // Flag the list box to be redrawn because it now must be made narrower
-    // to accomodate the new slider gadgets.
+    // Redraw the list box, which must now be made narrower to make room for
+    // the scroll bar.
     FlagToRedraw();
     set_width(width() - ScrollGadget.width());
 
@@ -172,15 +175,18 @@ class ListClass : public Control {
     return true;
   }
 
+  // Scrolls the view one line up or down, as Step() does.
   virtual void Bump(bool up) {
     if (IsScrollActive && ScrollGadget.Step(up)) {
       CurrentTopIndex = ScrollGadget.value();
       FlagToRedraw();
     }
   }
+  // The number of lines.
   [[nodiscard]] virtual int Count() const {
     return static_cast<int>(List.size());
   }
+  // The selected line's index; 0 when the list is empty.
   [[nodiscard]] virtual int Current_Index() const { return SelectedIndex; }
   // The selected item's text, or nullptr when the list is empty.
   [[nodiscard]] virtual const char* Current_Item() const
@@ -209,6 +215,7 @@ class ListClass : public Control {
     return old;
   }
 
+  // Redraws the scroll bar, when it is shown, along with the box.
   void FlagToRedraw() final {
     if (IsScrollActive) {
       UpGadget.FlagToRedraw();
@@ -218,6 +225,8 @@ class ListClass : public Control {
     Control::FlagToRedraw();
   }
 
+  // The scroll bar's gadgets report here: an arrow's release scrolls the view
+  // one line, and any change of the slider moves the view to it.
   void OnPeerAction(InputFlags flags, engine::window::KeyNumber& /*unused*/,
                     const Gadget& sender) override {
     if (base::Any(flags & InputFlags::kLeftRelease)) {
@@ -253,8 +262,7 @@ class ListClass : public Control {
     }
     List.erase(List.begin() + index);
 
-    // If the list is now small enough to display completely within the list
-    // box region, then delete the slider gadget (if they are present).
+    // If the list now fits in the box, hide the scroll bar.
     if (Count() <= LineCount) {
       Remove_Scroll_Bar();
     }
@@ -264,13 +272,21 @@ class ListClass : public Control {
       ScrollGadget.SetMaximum(Count());
     }
 
-    // If we just removed the selected entry, select the previous one.
+    // If the selection was the last line, which is gone, select the new last
+    // line. Otherwise the selection keeps its index, so it moves to the line
+    // after a removed one.
+    // TODO: Removing a line above the selection moves the selection to the
+    // line below it; IconListClass::Remove_Item() shifts it back itself.
     if (SelectedIndex >= Count()) {
       SelectedIndex--;
       SelectedIndex = std::max(SelectedIndex, 0);
     }
 
-    // If we just removed the top-displayed entry, step up one item.
+    // If the top line was the last one, which is gone, show the line before.
+    // TODO: The view is only moved when the top line itself is gone. With the
+    // view at the bottom, a removal leaves a blank line under the last one;
+    // and when the scroll bar goes, a view not at the top hides the lines
+    // above it with no way to scroll back. Clamp it as Set_View_Index() does.
     if (CurrentTopIndex >= Count()) {
       CurrentTopIndex--;
       CurrentTopIndex = std::max(CurrentTopIndex, 0);
@@ -296,6 +312,8 @@ class ListClass : public Control {
     }
   }
 
+  // Hides the scroll bar, giving its width back to the box. Returns false if
+  // it was not shown.
   bool Remove_Scroll_Bar() {
     if (!IsScrollActive) {
       return false;
@@ -312,6 +330,9 @@ class ListClass : public Control {
   // Selects line `index` and scrolls it into view. An out-of-range index
   // selects the first line in a game whose skin says so, and is ignored in
   // the other.
+  // TODO: Selecting the first line that way neither scrolls it into view nor
+  // redraws the box: in Red Alert, Down on the last line moves the selection
+  // out of sight to the top.
   virtual void Set_Selected_Index(int index) {
     if (index >= 0 && index < Count()) {
       SelectedIndex = index;
@@ -337,6 +358,9 @@ class ListClass : public Control {
       }
     }
   }
+  // Sets the tab stops, in pixels from a line's left edge, that a tab in a
+  // line moves the text to. The list keeps a view of `tabs`, which must
+  // outlive it.
   virtual void Set_Tabs(std::span<const int> tabs) { Tabs = tabs; }
 
   // Scrolls line `index` to the top. Returns whether the view moved.
@@ -353,6 +377,8 @@ class ListClass : public Control {
     return false;
   }
 
+  // Scrolls the view one line up or down, moving the slider with it.
+  // Without a scroll bar there is nothing to scroll.
   virtual void Step(bool up) {
     if (IsScrollActive && ScrollGadget.Step(up)) {
       CurrentTopIndex = ScrollGadget.value();
@@ -360,6 +386,10 @@ class ListClass : public Control {
     }
   }
 
+  // Moves the box's top left corner to `position`, and the scroll bar with
+  // it.
+  // TODO: width() excludes the scroll bar while it is shown, so the bar is
+  // then laid out its own width inside the box instead of on its right.
   void SetPosition(const base::Point position) override {
     Control::SetPosition(position);
     UpGadget.SetPosition(
@@ -376,6 +406,7 @@ class ListClass : public Control {
   }
 
  protected:
+  // Draws the frame and the lines in view.
   void Draw(PixelView& view) override {
     Skin::Draw_List_Box(view, x(), y(), width(), height());
 
@@ -391,6 +422,13 @@ class ListClass : public Control {
     }
   }
 
+  // A press selects the line under the mouse; Up and Down move the selection
+  // a line. Both report the list's ID. A release is swallowed, and other keys
+  // are left to the gadgets after the list.
+  // TODO: The press reads TheMouse() instead of `event_position`, so in a
+  // busy frame it selects the line under wherever the mouse has got to. A
+  // press in the rows under the last whole line selects the line below the
+  // view, which is not shown.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     using engine::window::KN_DOWN;
@@ -403,10 +441,10 @@ class ListClass : public Control {
       return true;
     }
 
-    // Handle keyboard events here.
     if (base::Any(flags & InputFlags::kKeyboard)) {
-      // Process the keyboard character. If indicated, consume this keyboard
-      // event so that the edit gadget ID number is not returned.
+      // The arrow keys are the list's: Control::Action() replaces them with
+      // the list's ID. Any other key is not, and with the keyboard flag
+      // cleared Control::Action() leaves it for the gadgets after the list.
       if (key == KN_UP) {
         Step_Selected_Index(-1);
         key = KN_NONE;
@@ -428,6 +466,9 @@ class ListClass : public Control {
     return Control::Action(flags, key, event_position);
   }
 
+  // Draws line `index` with its top left corner at x, y, clipped to `width`
+  // pixels and highlighted when `selected`. Subclasses override it to draw
+  // their per-item state.
   virtual void Draw_Entry(PixelView& view, int index, int x, int y, int width,
                           bool selected) {
     Skin::Draw_List_Entry(view, List.at(base::ToSize(index)).c_str(), x, y,
@@ -454,55 +495,43 @@ class ListClass : public Control {
     list.AddAfter(ScrollGadget, DownGadget);
   }
 
+  // Takes the scroll gadgets out of `list`.
   void RemoveScrollGadgets(GadgetList& list) {
     list.Remove(ScrollGadget);
     list.Remove(DownGadget);
     list.Remove(UpGadget);
   }
 
-  // The font and the print flags the lines render with, as
-  // a TextPrinter takes them.
+  // The font and the print flags the lines render with, as a TextPrinter
+  // takes them.
   Skin::Font TextFont;
   Skin::PrintFlags TextFlags;
 
-  /*
-  **	This is a series of tabstop pixel positions to use when processing any
-  **	<TAB> characters found in a list box string. The tabs are a series of
-  **	pixel offsets from the starting pixel position of the text.
-  */
+  // The tab stops a tab in a line moves the text to, in pixels from the
+  // line's left edge. Not owned; empty when there are none.
   std::span<const int> Tabs;
 
   // The items' text, in display order. Owned by the list.
   std::vector<std::string> List;
 
-  /*
-  **	This is the total pixel height of a standard line of text. This is
-  **	set by the font.
-  */
+  // The pixel height of a line: the font's line height less one.
   int LineHeight;
 
-  /*
-  **	This is the number of text lines that can fit within the list box.
-  */
+  // The number of whole lines that fit inside the box's frame.
   int LineCount;
 
-  /*
-  **	If the slider bar has been created, these point to the respective
-  **	gadgets that it is composed of.
-  */
+  // Whether the scroll bar is shown (Add_Scroll_Bar()). Its three gadgets
+  // always exist, laid out by the constructor and SetPosition(); they are in
+  // the box's gadget list only while it is shown.
   bool IsScrollActive{false};
   ShapeButtonClass<Skin> UpGadget;
   ShapeButtonClass<Skin> DownGadget;
   SliderClass<Skin> ScrollGadget;
 
-  /*
-  **	This is the currently selected index. It is highlighted.
-  */
+  // The selected line, drawn highlighted; 0 when the list is empty.
   int SelectedIndex{0};
 
-  /*
-  **	This specifies the line (index) that is at the top of the list box.
-  */
+  // The line shown at the top of the box.
   int CurrentTopIndex{0};
 };
 // NOLINTEND(portability-template-virtual-member-function)
