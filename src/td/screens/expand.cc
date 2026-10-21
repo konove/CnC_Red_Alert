@@ -77,7 +77,7 @@
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
 #include "td/ui/list_box.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 namespace td {
 

@@ -92,7 +92,7 @@
 #include "td/ui/confdlg.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 namespace td {
 

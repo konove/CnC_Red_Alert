@@ -64,7 +64,7 @@
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 namespace td {
 

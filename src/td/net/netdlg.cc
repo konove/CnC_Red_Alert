@@ -191,7 +191,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/msglist.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 #ifdef _WIN32
 #include "td/startup/ccdde.h"

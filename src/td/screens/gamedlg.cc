@@ -66,7 +66,7 @@
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/slider.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 namespace td {
 

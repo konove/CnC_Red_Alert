@@ -71,7 +71,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/shape_button.h"
 #include "td/ui/slider.h"
-#include "td/ui/textbtn.h"
+#include "td/ui/text_button.h"
 
 namespace td {
 
