@@ -5,12 +5,14 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <span>
+#include <string>
 
-#include "base/array.h"
 #include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
+#include "base/unaligned.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -65,11 +67,15 @@ constexpr int kArrowHeight = 8;
 
 // The header of a shape file whose frames are kArrowWidth by kArrowHeight:
 // all a button reads of its shapes until it draws.
-constexpr std::array<std::byte, 14> kArrowShapes = {
-    std::byte{0}, std::byte{0}, std::byte{0}, std::byte{0},
-    std::byte{0}, std::byte{0}, std::byte{kArrowWidth}, std::byte{0},
-    std::byte{kArrowHeight}, std::byte{0}, std::byte{0}, std::byte{0},
-    std::byte{0}, std::byte{0}};
+std::span<const std::byte> ArrowShapes() {
+  static const std::array<std::byte, 14> kShapes = [] {
+    std::array<std::byte, 14> header{};
+    base::WriteUnaligned<uint16_t>(std::span(header).subspan(6), kArrowWidth);
+    base::WriteUnaligned<uint16_t>(std::span(header).subspan(8), kArrowHeight);
+    return header;
+  }();
+  return kShapes;
+}
 
 // A box at (10, 20), 100 by 52 pixels: five whole lines from y = 21 to 70,
 // a row under them and the bottom edge at y = 71. Exposes Action(), which
@@ -78,13 +84,12 @@ class TestList : public ListBox<ListTestSkin> {
  public:
   TestList()
       : ListBox(kId, base::Rect{10, 20, 100, 52}, ListTestSkin::Font::kOnly,
-                ListTestSkin::PrintFlags::kNone, kArrowShapes, kArrowShapes) {}
+                ListTestSkin::PrintFlags::kNone, ArrowShapes(), ArrowShapes()) {
+  }
   // Adds lines "0", "1", ... up to `count` lines in all.
   void Fill(const int count) {
-    static constexpr std::array<const char*, 10> kNames = {
-        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
     for (int i = 0; i < count; ++i) {
-      AddItem(base::At(kNames, i));
+      AddItem(std::to_string(i).c_str());
     }
   }
   [[nodiscard]] int top() const { return CurrentTopIndex; }
