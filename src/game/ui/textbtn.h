@@ -60,18 +60,19 @@ class TextButton final : public Button {
         text_(text),
         font_(font),
         print_flags_(print_flags) {
-    FitToText(width, height);
+    if (width == -1) {
+      set_width(FittedWidth());
+    }
+    if (height == -1) {
+      set_height(FittedHeight());
+    }
   }
   // As above, showing string-table text number `text_id`; the "no text"
   // number leaves the button blank, and as wide as an empty caption.
   TextButton(int id, int text_id, Skin::Font font, Skin::PrintFlags print_flags,
              base::Point position, int width = -1, int height = -1)
-      : Button(id, base::Rect{position.x(), position.y(), width, height}),
-        font_(font),
-        print_flags_(print_flags) {
-    SetText(text_id);
-    FitToText(width, height);
-  }
+      : TextButton(id, TextFor(text_id), font, print_flags, position, width,
+                   height) {}
 
   // Shows a copy of `text` (empty for none) and redraws the button, resizing
   // it to fit the text when `resize`, as a -1 constructor size does.
@@ -79,16 +80,15 @@ class TextButton final : public Button {
     text_ = text;
     FlagToRedraw();
     if (resize) {
-      set_width(Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8);
-      set_height(Skin::Text_Height(font_, print_flags_) + 2);
+      set_width(FittedWidth());
+      set_height(FittedHeight());
     }
   }
   // Shows text number `text_id`; the game's "no text" number changes
   // nothing, and a number the text table lacks shows no text.
   void SetText(int text_id, bool resize = false) {
     if (text_id != Skin::kTextNone) {
-      const char* const text = Skin::Text_String(text_id);
-      SetText(text != nullptr ? text : "", resize);
+      SetText(TextFor(text_id), resize);
     }
   }
 
@@ -123,14 +123,23 @@ class TextButton final : public Button {
   Skin::PrintFlags print_flags_;
 
  private:
-  // Applies the -1 ("fit the text") `width` and `height` of a constructor.
-  void FitToText(int width, int height) {
-    if (width == -1) {
-      set_width(Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8);
+  // Text number `text_id`; empty for the "no text" number and for a number
+  // the text table lacks.
+  static std::string_view TextFor(int text_id) {
+    if (text_id == Skin::kTextNone) {
+      return {};
     }
-    if (height == -1) {
-      set_height(Skin::Text_Height(font_, print_flags_) + 2);
-    }
+    const char* const text = Skin::Text_String(text_id);
+    return text != nullptr ? text : std::string_view{};
+  }
+
+  // The size that fits the text: 4 pixels beside it on each side, and one
+  // above and below a line.
+  [[nodiscard]] int FittedWidth() const {
+    return Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8;
+  }
+  [[nodiscard]] int FittedHeight() const {
+    return Skin::Text_Height(font_, print_flags_) + 2;
   }
 };
 // NOLINTEND(portability-template-virtual-member-function)
