@@ -39,7 +39,7 @@
 #include "ra/net/session.h"
 #include "ra/ui/edit_field.h"
 #include "ra/ui/gauge.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/textbtn.h"
 #include "ra/wol/wolapiob.h"

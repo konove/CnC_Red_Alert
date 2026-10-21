@@ -71,7 +71,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/list_box.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/textbtn.h"
 

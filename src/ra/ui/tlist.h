@@ -30,7 +30,7 @@
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
 
 namespace ra {

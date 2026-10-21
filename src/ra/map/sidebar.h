@@ -54,7 +54,7 @@
 #include "game/ui/gadget.h"
 #include "ra/core/defines.h"
 #include "ra/map/power.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 
 class ArchiveReader;
 class ArchiveWriter;

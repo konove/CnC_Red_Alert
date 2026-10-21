@@ -144,7 +144,7 @@
 #include "ra/objects/techno.h"
 #include "ra/objects/type.h"
 #include "ra/ui/color_scheme.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 
 namespace ra {
 

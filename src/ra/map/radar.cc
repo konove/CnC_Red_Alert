@@ -129,7 +129,7 @@
 #include "ra/objects/terrain.h"
 #include "ra/objects/type.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 
 namespace ra {
 

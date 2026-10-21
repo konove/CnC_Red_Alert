@@ -57,7 +57,7 @@
 #include "ra/core/defines.h"
 #include "ra/ui/edit_field.h"
 #include "ra/ui/list_box.h"
-#include "ra/ui/shapebtn.h"
+#include "ra/ui/shape_button.h"
 #include "ra/ui/tlist.h"
 
 namespace ra {
