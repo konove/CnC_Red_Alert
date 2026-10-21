@@ -81,30 +81,20 @@ class ListBox : public Control {
         TextFlags(flags),
         LineHeight(Skin::Text_Height(font, flags) - 1),
         LineCount((region.height() - 1) / LineHeight),
-        UpGadget(0, up_shapes, base::Point{region.right(), region.y()}),
-        down_button_(0, down_shapes,
-                     base::Point{region.right(), region.bottom()}),
-        ScrollGadget(0,
-                     base::Rect{region.right(), region.y(), 0, region.height()},
-                     game::SliderStyle::kSunkenBar) {
-    // Lay the scroll bar out along the region's right edge now, arrows at the
-    // ends and the slider between them. It joins a gadget list only when
-    // ShowScrollBar() shows it.
-    UpGadget.SetPosition(
-        base::Point{UpGadget.x() - UpGadget.width(), UpGadget.y()});
-    down_button_.SetPosition(
-        base::Point{down_button_.x() - down_button_.width(),
-                    down_button_.y() - down_button_.height()});
-    ScrollGadget.SetPosition(base::Point{
-        ScrollGadget.x() - std::max(UpGadget.width(), down_button_.width()),
-        region.y() + UpGadget.height()});
-    ScrollGadget.set_height(ScrollGadget.height() -
-                            (UpGadget.height() + down_button_.height()));
-    ScrollGadget.set_width(std::max(UpGadget.width(), down_button_.width()));
+        UpGadget(0, up_shapes, base::Point{}),
+        down_button_(0, down_shapes, base::Point{}),
+        ScrollGadget(0, base::Rect{}, game::SliderStyle::kSunkenBar) {
+    // The scroll bar is laid out now, but joins a gadget list only when
+    // ShowScrollBar() shows it. Its gadgets tell the list box when they are
+    // touched, so that it scrolls under their control.
+    LayOutScrollBar();
+    UpGadget.SetPeer(*this);
+    down_button_.SetPeer(*this);
+    ScrollGadget.SetPeer(*this);
   }
   // Not copyable -- see Gadget.
   ListBox(const ListBox&) = delete;
-  ~ListBox() override { ListBox::HideScrollBar(); }
+  ~ListBox() override { HideScrollBar(); }
   ListBox& operator=(const ListBox&) = delete;
   ListBox(ListBox&&) = delete;
   ListBox& operator=(ListBox&&) = delete;
@@ -150,22 +140,11 @@ class ListBox : public Control {
     FlagToRedraw();
     set_width(width() - ScrollGadget.width());
 
-    // Tell the newly created gadgets that they should inform this list box
-    // whenever they get touched. In this way, the list box will
-    // automatically be updated under control of the slider buttons.
-    UpGadget.SetPeer(*this);
-    down_button_.SetPeer(*this);
-    ScrollGadget.SetPeer(*this);
-
     // Add these gadgets to the same gadget list that the list box is part of.
+    // FlagToRedraw() above has marked them to be drawn there.
     if (this->list() != nullptr) {
       AddScrollGadgets(*this->list());
     }
-
-    // Make sure these added gadgets get redrawn at the next opportunity.
-    UpGadget.FlagToRedraw();
-    down_button_.FlagToRedraw();
-    ScrollGadget.FlagToRedraw();
 
     // Inform the slider of the size of the window and the current view
     // position.
@@ -276,9 +255,10 @@ class ListBox : public Control {
   }
   // Removes every item, one at a time through RemoveItem(int), so
   // subclasses that keep per-item state alongside the text stay aligned.
+  // From the back, so that no removal shifts the lines after it.
   virtual void Clear() {
     while (Count() > 0) {
-      RemoveItem(0);
+      RemoveItem(Count() - 1);
     }
     FlagToRedraw();
   }
@@ -331,11 +311,11 @@ class ListBox : public Control {
     if (text == nullptr) {
       return;
     }
-    for (int index = 0; index < Count(); index++) {
-      if (absl::EqualsIgnoreCase(List.at(base::ToSize(index)), text)) {
-        SelectItem(index);
-        return;
-      }
+    const auto it = std::ranges::find_if(List, [text](const std::string& item) {
+      return absl::EqualsIgnoreCase(item, text);
+    });
+    if (it != List.end()) {
+      SelectItem(static_cast<int>(it - List.begin()));
     }
   }
   // Sets the tab stops, in pixels from a line's left edge, that a tab in a
@@ -370,19 +350,7 @@ class ListBox : public Control {
   // it.
   void SetPosition(const base::Point position) override {
     Control::SetPosition(position);
-    // While the scroll bar is shown, width() leaves out its strip.
-    const int right =
-        position.x() + width() + (IsScrollActive ? ScrollGadget.width() : 0);
-    UpGadget.SetPosition(base::Point{right - UpGadget.width(), position.y()});
-    down_button_.SetPosition(
-        base::Point{right - down_button_.width(),
-                    position.y() + height() - down_button_.height()});
-    ScrollGadget.SetPosition(
-        base::Point{right - std::max(UpGadget.width(), down_button_.width()),
-                    position.y() + UpGadget.height()});
-    ScrollGadget.set_height(height() -
-                            (UpGadget.height() + down_button_.height()));
-    ScrollGadget.set_width(std::max(UpGadget.width(), down_button_.width()));
+    LayOutScrollBar();
   }
 
  protected:
@@ -390,13 +358,11 @@ class ListBox : public Control {
   void Draw(PixelView& view) override {
     Skin::Draw_List_Box(view, x(), y(), width(), height());
 
-    for (int row = 0; row < LineCount; row++) {
-      const int line = CurrentTopIndex + row;
-      if (Count() > line) {
-        // Prints the text and handles right edge clipping and tabs.
-        DrawItem(view, line, x() + 1, y() + (LineHeight * row) + 1, width() - 2,
-                 line == SelectedIndex);
-      }
+    const int end = std::min(Count(), CurrentTopIndex + LineCount);
+    for (int line = CurrentTopIndex; line < end; line++) {
+      const int row = line - CurrentTopIndex;
+      DrawItem(view, line, x() + 1, y() + (LineHeight * row) + 1, width() - 2,
+               line == SelectedIndex);
     }
   }
 
@@ -472,6 +438,22 @@ class ListBox : public Control {
     list.Remove(ScrollGadget);
     list.Remove(down_button_);
     list.Remove(UpGadget);
+  }
+
+  // Lays the scroll bar out in the strip along the box's right edge: the
+  // arrows at its ends and the slider between them, as wide as the wider
+  // arrow. While the bar is shown, width() leaves the strip out.
+  void LayOutScrollBar() {
+    const int bar_width = std::max(UpGadget.width(), down_button_.width());
+    const int right = x() + width() + (IsScrollActive ? bar_width : 0);
+    UpGadget.SetPosition(base::Point{right - UpGadget.width(), y()});
+    down_button_.SetPosition(base::Point{
+        right - down_button_.width(), y() + height() - down_button_.height()});
+    ScrollGadget.SetPosition(
+        base::Point{right - bar_width, y() + UpGadget.height()});
+    ScrollGadget.set_height(height() -
+                            (UpGadget.height() + down_button_.height()));
+    ScrollGadget.set_width(bar_width);
   }
 
   // The font and the print flags the lines render with, as a TextPrinter
