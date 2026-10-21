@@ -56,7 +56,6 @@ class Slider final : public Gauge<Skin> {
   // along it, running from 0 to 255 with a thumb one value long.
   Slider(int id, const base::Rect& region) : Base(id, region) {
     SetThumbSize(1);
-    UpdateThumbPixels();
 
     // The thumb alone shows where a slider is; a fill up to it would only
     // repeat that.
