@@ -16,28 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TXTLABEL.H 1     3/03/97 10:26a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TXTLABEL.H *
- *                                                                                             *
- *                   Programmer : Bill Randolph
- **
- *                                                                                             *
- *                   Start Date : 02/06/95 *
- *                                                                                             *
- *                  Last Update : February 6, 1995 [BR]
- **
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// TextLabelClass, a line of text placed among a dialog's gadgets: the
+// in-game messages and the chat line being typed, and the scenario editor's
+// labels.
 
 #ifndef CNC_RED_ALERT_GAME_UI_TXTLABEL_H_
 #define CNC_RED_ALERT_GAME_UI_TXTLABEL_H_
@@ -50,12 +31,16 @@
 
 namespace game {
 
-// A line of text that is drawn but takes no input. label_data() holds the
-// fields the game's message list keeps on each label.
+// A Gadget that draws a line of text at its top left corner and takes no
+// input. Its region is 1 by 1 pixels: no mouse event is meant for it. The text
+// is not copied: the message list points the label at one of its own buffers
+// and edits the text there. label_data() holds the fields the message list
+// keeps on each label.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class TextLabelClass : public Gadget {
  public:
+  // A label at (`x`, `y`) showing `txt` in `color` and `font` with `style`.
   // Red Alert's colour is a scheme the label points at, Tiberian Dawn's a
   // palette index, which cannot be marked lifetimebound.
   // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
@@ -68,7 +53,7 @@ class TextLabelClass : public Gadget {
         Color(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
-  // Sets the displayed text of the label.
+  // Shows `txt` from now on, without copying it. Does not redraw the label.
   virtual void Set_Text(char* txt) { Text = txt; }
 
   // The game's own bookkeeping for this label (its timeout, id or segments).
@@ -80,13 +65,18 @@ class TextLabelClass : public Gadget {
     return label_data_;
   }
 
+  // How the text is printed. The message list compares them to tell whether
+  // a new message continues an old one.
   Skin::Font TextFont;
   Skin::PrintFlags Style;
+  // The text shown, in a buffer the owner keeps alive and may edit in place.
   char* Text;
   Skin::TextColor Color;
-  int PixWidth{-1};  // -1: not clipped
+  // The width the text is clipped to, in pixels; -1 prints it whole.
+  int PixWidth{-1};
 
  protected:
+  // Prints the text at the label's top left corner, clipped to PixWidth.
   void Draw(PixelView& view) override {
     if (PixWidth == -1) {
       Skin::Print_Label(view, Text, x(), y(), Color, TextFont, Style);
@@ -97,6 +87,7 @@ class TextLabelClass : public Gadget {
   }
 
  private:
+  // See label_data().
   Skin::LabelData label_data_;
 };
 // NOLINTEND(portability-template-virtual-member-function)
