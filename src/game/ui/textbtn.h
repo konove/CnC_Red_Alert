@@ -96,7 +96,7 @@ class TextButton final : public Button {
   // Draws the box, then the text on it.
   void Draw(PixelView& view) override {
     DrawBox(view);
-    DrawCaption(view, text_.c_str());
+    DrawCaption(view);
   }
 
   // Draws the box for the button's state: raised, pressed or disabled.
@@ -104,14 +104,14 @@ class TextButton final : public Button {
     Skin::Draw_Button_Box(view, x(), y(), width(), height(), font_,
                           print_flags_, disabled(), is_pressed());
   }
-  // Prints `text` centered on the button, a pixel below its top edge, in the
-  // look of its state; prints nothing while the button has no text.
-  void DrawCaption(PixelView& view, const char* text) {
+  // Prints the text centered on the button, a pixel below its top edge, in
+  // the look of its state; prints nothing while the button has no text.
+  void DrawCaption(PixelView& view) {
     if (!text_.empty()) {
       // The skin prints centered on x, which is a pixel left of the middle.
-      Skin::Print_Button_Text(view, text, x() + (width() / 2) - 1, y() + 1,
-                              font_, print_flags_, disabled(), is_pressed(),
-                              is_on());
+      Skin::Print_Button_Text(view, text_.c_str(), x() + (width() / 2) - 1,
+                              y() + 1, font_, print_flags_, disabled(),
+                              is_pressed(), is_on());
     }
   }
 
