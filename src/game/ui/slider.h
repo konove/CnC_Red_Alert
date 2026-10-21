@@ -103,10 +103,6 @@ class Slider final : public Gauge<Skin> {
   int ThumbLengthPixels() override { return ThumbPixels(); }
 
  protected:
-  // How many values the thumb covers, in the caller's units (lines of a
-  // list): what Page() moves by, and what the drawn length is scaled from.
-  int thumb_size_ = 0;
-
   bool Action(Gadget::InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     // A press off the thumb pages towards it, like a scroll bar's track;
@@ -171,6 +167,10 @@ class Slider final : public Gauge<Skin> {
     return std::min(Skin::Scale(length, this->value(), this->maximum()),
                     length - ThumbPixels());
   }
+
+  // How many values the thumb covers, in the caller's units (lines of a
+  // list): what Page() moves by, and what the drawn length is scaled from.
+  int thumb_size_ = 0;
 };
 // NOLINTEND(portability-template-virtual-member-function)
 
