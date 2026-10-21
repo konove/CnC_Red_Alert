@@ -149,7 +149,7 @@ class TListClass final : public game::Control {
   bool IsScrollActive : 1 {false};
   ShapeButton UpGadget;
   ShapeButton DownGadget;
-  SliderClass ScrollGadget;
+  Slider ScrollGadget;
 
   /*
   **	This is the currently selected index. It is highlighted.

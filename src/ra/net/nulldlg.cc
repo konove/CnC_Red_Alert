@@ -2838,7 +2838,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
                             d_cancel_w, d_cancel_h);
 
-  SliderClass difficulty(
+  Slider difficulty(
       kButtonDifficulty,
       base::Rect{d_name_x,
                  optionlist.y() + optionlist.height() + d_margin1 + d_margin1,

@@ -124,9 +124,9 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   // stops; either way the slider starts in the middle, on normal.
   const int stops =
       TheRules().IsFineDifficulty ? kDifficultyLevels : kCoarseDifficultyStops;
-  SliderClass slider(
-      kSliderId, base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight},
-      game::SliderStyle::kSunkenBar);
+  Slider slider(kSliderId,
+                base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight},
+                game::SliderStyle::kSunkenBar);
   slider.SetMaximum(stops);
   slider.SetValue(stops / 2);
   game::GadgetList gadgets;

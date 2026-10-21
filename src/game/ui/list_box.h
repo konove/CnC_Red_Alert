@@ -457,7 +457,7 @@ class ListBox : public Control {
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return up_button_;
   }
-  [[nodiscard]] const SliderClass<Skin>& slider() const
+  [[nodiscard]] const Slider<Skin>& slider() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return slider_;
   }
@@ -522,7 +522,7 @@ class ListBox : public Control {
   bool scroll_bar_shown_{false};
   ShapeButton<Skin> up_button_;
   ShapeButton<Skin> down_button_;
-  SliderClass<Skin> slider_;
+  Slider<Skin> slider_;
 
   // The selected line, drawn highlighted; 0 when the list is empty.
   int selected_index_{0};

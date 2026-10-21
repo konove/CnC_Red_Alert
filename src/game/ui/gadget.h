@@ -29,7 +29,7 @@
 //                       watches its slider this way)
 //       Gauge           a bar showing a value, dragged by its thumb (a
 //                       volume control) or display-only (a progress meter)
-//         SliderClass   a scroll bar with a thumb; scrolls a list box
+//         Slider        a scroll bar with a thumb; scrolls a list box
 //       ListBox         a scrolling list of text lines with its own slider
 //       EditField       a line of editable text
 //       Button          button logic: triggers on a release over the button,

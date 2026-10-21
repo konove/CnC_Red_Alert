@@ -1,4 +1,4 @@
-// File: SliderClass, game::SliderClass drawn Tiberian Dawn's way.
+// File: Slider, game::Slider drawn Tiberian Dawn's way.
 
 #ifndef CNC_RED_ALERT_TD_UI_SLIDER_H_
 #define CNC_RED_ALERT_TD_UI_SLIDER_H_
@@ -8,7 +8,7 @@
 
 namespace td {
 
-using SliderClass = game::SliderClass<UiSkin>;
+using Slider = game::Slider<UiSkin>;
 
 }  // namespace td
 

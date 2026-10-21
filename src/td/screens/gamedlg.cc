@@ -152,14 +152,13 @@ void GameControlsClass::Process() {
   **	Buttons
   */
 
-  SliderClass gspeed_btn(kButtonSpeed,
-                         base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h},
-                         game::SliderStyle::kGauge);
+  Slider gspeed_btn(kButtonSpeed,
+                    base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h},
+                    game::SliderStyle::kGauge);
 
-  SliderClass scrate_btn(
-      kButtonScrollrate,
-      base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h},
-      game::SliderStyle::kGauge);
+  Slider scrate_btn(kButtonScrollrate,
+                    base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h},
+                    game::SliderStyle::kGauge);
 
   TextButtonClass visual_btn(
       kButtonVisual, TXT_VISUAL_CONTROLS, FontType::k6PointGradient,

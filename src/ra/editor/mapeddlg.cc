@@ -1993,7 +1993,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Build level (technology).
     */
-    SliderClass techlevel(
+    Slider techlevel(
         kButtonTech,
         base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8},
         game::SliderStyle::kGauge);
@@ -2007,10 +2007,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Starting credits.
     */
-    SliderClass creditbtn(kButtonCredits,
-                          base::Rect{housebtn.x() + housebtn.width() + 15,
-                                     techlevel.y() + 20, 100, 8},
-                          game::SliderStyle::kGauge);
+    Slider creditbtn(kButtonCredits,
+                     base::Rect{housebtn.x() + housebtn.width() + 15,
+                                techlevel.y() + 20, 100, 8},
+                     game::SliderStyle::kGauge);
     creditbtn.SetMaximum(201);
 
     char staticcreditbuff[15];
@@ -2021,10 +2021,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Maximum unit/infantry slider.
     */
-    SliderClass maxunit(kButtonMaxunit,
-                        base::Rect{housebtn.x() + housebtn.width() + 15,
-                                   creditbtn.y() + 20, 100, 8},
-                        game::SliderStyle::kGauge);
+    Slider maxunit(kButtonMaxunit,
+                   base::Rect{housebtn.x() + housebtn.width() + 15,
+                              creditbtn.y() + 20, 100, 8},
+                   game::SliderStyle::kGauge);
     maxunit.SetMaximum(501);
 
     char staticmaxunitbuff[15];
@@ -2051,11 +2051,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Smartness lider.
     */
-    SliderClass smarties(
-        kButtonSmarties,
-        base::Rect{sourcebtn.x(), sourcebtn.y() + sourcebtn.height() + 15, 35,
-                   8},
-        game::SliderStyle::kGauge);
+    Slider smarties(kButtonSmarties,
+                    base::Rect{sourcebtn.x(),
+                               sourcebtn.y() + sourcebtn.height() + 15, 35, 8},
+                    game::SliderStyle::kGauge);
     smarties.SetMaximum(TheRules().MaxIQ + 1);
 
     char staticsmartiesbuff[15];

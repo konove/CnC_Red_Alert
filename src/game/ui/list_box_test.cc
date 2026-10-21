@@ -492,7 +492,7 @@ TEST_F(ListTest, MovingTheSliderMovesTheView) {
   GadgetList gadgets;
   gadgets.Add(list);
   auto& slider =
-      dynamic_cast<SliderClass<ListTestSkin>&>(*base::At(gadgets.gadgets(), 3));
+      dynamic_cast<Slider<ListTestSkin>&>(*base::At(gadgets.gadgets(), 3));
   KeyNumber key = engine::window::KN_NONE;
 
   slider.SetValue(2);

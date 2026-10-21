@@ -64,9 +64,9 @@ class Gauge : public Control {
                 true),
         is_horizontal_(region.width() > region.height()) {
     // Set the range directly. SetMaximum and SetValue are virtual --
-    // SliderClass overrides both to recalculate the thumb -- so a constructor
+    // Slider overrides both to recalculate the thumb -- so a constructor
     // cannot reach the override, and they would compare against
-    // uninitialised members here anyway. SliderClass's own constructor calls
+    // uninitialised members here anyway. Slider's own constructor calls
     // Set_Thumb_Size, which does the recalc.
   }
 
@@ -122,7 +122,7 @@ class Gauge : public Control {
   [[nodiscard]] int maximum() const { return maximum_; }
 
   // Whether the bar is filled with Skin::Gauge_Fill_Color() up to the value.
-  // A SliderClass clears it, being drawn by its thumb alone.
+  // A Slider clears it, being drawn by its thumb alone.
   void set_colorized(const bool colorized) { colorized_ = colorized; }
 
   // Draws the sunken bar, its fill and the thumb.

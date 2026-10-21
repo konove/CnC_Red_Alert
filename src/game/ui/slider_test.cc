@@ -1,4 +1,4 @@
-// Tests for SliderClass: where a press grabs the thumb or pages towards it.
+// Tests for Slider: where a press grabs the thumb or pages towards it.
 
 #include "game/ui/slider.h"
 
@@ -67,8 +67,8 @@ class SliderTest : public testing::Test {
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 64};
-  SliderClass<SliderTestSkin> slider_{5, base::Rect{10, 10, 102, 8},
-                                      SliderStyle::kSunkenBar};
+  Slider<SliderTestSkin> slider_{5, base::Rect{10, 10, 102, 8},
+                                 SliderStyle::kSunkenBar};
   GadgetList gadgets_;
 };
 

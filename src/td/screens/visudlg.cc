@@ -107,7 +107,7 @@ void VisualControlsClass::Process() {
   */
   int selection = 0;
   TextButtonClass* buttons[kNumOfButtons];
-  SliderClass* buttonsliders[kNumOfButtons];
+  Slider* buttonsliders[kNumOfButtons];
 
   PixelView& view = TheScreen().visible_view();
 
@@ -136,10 +136,10 @@ void VisualControlsClass::Process() {
   /*
   **	Brightness (value) control.
   */
-  SliderClass brightness(kButtonBrightness,
-                         base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
-                                    slider_width, slider_height},
-                         game::SliderStyle::kGauge);
+  Slider brightness(kButtonBrightness,
+                    base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
+                               slider_width, slider_height},
+                    game::SliderStyle::kGauge);
   brightness.Set_Thumb_Size(40);
   brightness.SetValue(TheOptions().Get_Brightness());
   gadgets.Add(brightness);
@@ -147,10 +147,10 @@ void VisualControlsClass::Process() {
   /*
   **	Color (saturation) control.
   */
-  SliderClass color(kButtonColor,
-                    base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
-                               slider_width, slider_height},
-                    game::SliderStyle::kGauge);
+  Slider color(kButtonColor,
+               base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
+                          slider_width, slider_height},
+               game::SliderStyle::kGauge);
   color.Set_Thumb_Size(40);
   color.SetValue(TheOptions().Get_Color());
   gadgets.Add(color);
@@ -158,10 +158,10 @@ void VisualControlsClass::Process() {
   /*
   **	Contrast control.
   */
-  SliderClass contrast(kButtonContrast,
-                       base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
-                                  slider_width, slider_height},
-                       game::SliderStyle::kGauge);
+  Slider contrast(kButtonContrast,
+                  base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
+                             slider_width, slider_height},
+                  game::SliderStyle::kGauge);
   contrast.Set_Thumb_Size(40);
   contrast.SetValue(TheOptions().Get_Contrast());
   gadgets.Add(contrast);
@@ -169,10 +169,10 @@ void VisualControlsClass::Process() {
   /*
   **	Tint (hue) control.
   */
-  SliderClass tint(kButtonTint,
-                   base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
-                              slider_width, slider_height},
-                   game::SliderStyle::kGauge);
+  Slider tint(kButtonTint,
+              base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
+                         slider_width, slider_height},
+              game::SliderStyle::kGauge);
   tint.Set_Thumb_Size(40);
   tint.SetValue(TheOptions().Get_Tint());
   gadgets.Add(tint);

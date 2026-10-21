@@ -1,4 +1,4 @@
-// File: SliderClass, game::SliderClass drawn Red Alert's way.
+// File: Slider, game::Slider drawn Red Alert's way.
 
 #ifndef CNC_RED_ALERT_RA_UI_SLIDER_H_
 #define CNC_RED_ALERT_RA_UI_SLIDER_H_
@@ -8,7 +8,7 @@
 
 namespace ra {
 
-using SliderClass = game::SliderClass<UiSkin>;
+using Slider = game::Slider<UiSkin>;
 
 }  // namespace ra
 

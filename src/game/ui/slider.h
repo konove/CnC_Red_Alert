@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// SliderClass, a scroll bar: the bar beside a list box, and the volume, speed
+// Slider, a scroll bar: the bar beside a list box, and the volume, speed
 // and difficulty sliders of the options and setup dialogs.
 
 #ifndef CNC_RED_ALERT_GAME_UI_SLIDER_H_
@@ -51,20 +51,20 @@ enum class SliderStyle {
 // drags it.
 //
 // Example (a list of 40 lines showing 10):
-//   SliderClass bar(kBarId, base::Rect{x, y, 8, height},
+//   Slider bar(kBarId, base::Rect{x, y, 8, height},
 //                   SliderStyle::kSunkenBar);
 //   bar.SetMaximum(40);
 //   bar.Set_Thumb_Size(10);
 //   bar.SetValue(top_line);
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class SliderClass final : public Gauge<Skin> {
+class Slider final : public Gauge<Skin> {
   using Base = Gauge<Skin>;
 
  public:
   // A slider reported as ButtonKey(`id`) over `region`, as a Gauge lies
   // along it, running from 0 to 255 with a thumb one value long.
-  SliderClass(int id, const base::Rect& region, SliderStyle style)
+  Slider(int id, const base::Rect& region, SliderStyle style)
       : Base(id, region), style_(style) {
     Set_Thumb_Size(1);
     Recalc_Thumb();
@@ -73,11 +73,11 @@ class SliderClass final : public Gauge<Skin> {
     // repeat that.
     this->set_colorized(false);
   }
-  ~SliderClass() override = default;
-  SliderClass(const SliderClass&) = delete;
-  SliderClass& operator=(const SliderClass&) = delete;
-  SliderClass(SliderClass&&) = delete;
-  SliderClass& operator=(SliderClass&&) = delete;
+  ~Slider() override = default;
+  Slider(const Slider&) = delete;
+  Slider& operator=(const Slider&) = delete;
+  Slider(Slider&&) = delete;
+  Slider& operator=(Slider&&) = delete;
 
   // Sets how many values the thumb covers, held between 1 and the maximum,
   // and redraws the slider. Does not move the value back if the larger thumb
