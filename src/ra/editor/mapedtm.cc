@@ -76,7 +76,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
 
 namespace ra {

@@ -85,7 +85,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/gauge.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wolapiob.h"
 
 #define RESPONSE_TIMEOUT (int64_t{60} * 60)

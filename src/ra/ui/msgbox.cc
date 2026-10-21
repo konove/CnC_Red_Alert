@@ -64,7 +64,7 @@
 #include "ra/startup/game_state.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 
 namespace ra {
 

@@ -44,7 +44,7 @@
 #include "ra/ui/gauge.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/downloaddefs.h"
 #include "ra/wol/rawolapi.h"
 #include "ra/wol/wolapi.h"

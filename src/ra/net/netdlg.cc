@@ -216,7 +216,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/msglist.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"

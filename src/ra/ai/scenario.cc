@@ -173,7 +173,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/msglist.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {

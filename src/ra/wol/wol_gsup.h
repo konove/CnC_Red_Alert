@@ -41,7 +41,7 @@
 #include "ra/ui/gauge.h"
 #include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wolapiob.h"
 
 class PixelView;

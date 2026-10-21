@@ -36,7 +36,7 @@
 #include "ra/startup/game_state.h"
 #include "ra/ui/bigcheck.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"

@@ -81,7 +81,7 @@
 #include "ra/startup/version.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {

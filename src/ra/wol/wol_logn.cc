@@ -51,7 +51,7 @@
 #include "ra/ui/edit_field.h"
 #include "ra/ui/iconlist.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/textbtn.h"
+#include "ra/ui/text_button.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/passedit.h"
 #include "ra/wol/rawolapi.h"
