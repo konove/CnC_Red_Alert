@@ -16,26 +16,8 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TEXTBTN.H 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TEXTBTN.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// TextButtonClass, the dialogs' buttons that show a line of text: "OK",
+// "Cancel", the main menu's choices.
 
 #ifndef CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
 #define CNC_RED_ALERT_GAME_UI_TEXTBTN_H_
@@ -50,18 +32,31 @@
 
 namespace game {
 
-// A raised box with a centered caption that presses down when clicked. A
-// width or height of -1 sizes the button to its text.
+// A Button drawn as a raised box with a centered caption, which presses down
+// while clicked; the skin chooses the box and the text's look for each state.
+// A width or height of -1 sizes the button to its text, 4 pixels wider on
+// each side and a pixel taller above and below. The text is not copied: a
+// string must outlive the button, or be replaced with Set_Text() first.
+//
+// Example:
+//   TextButtonClass ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+//                      base::Point{x, y});
+//   buttons.Add(ok);
+//   ...
+//   if (buttons.Input(view).key == ButtonKey(kButtonOk)) Accept();
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class TextButtonClass final : public Button {
  public:
+  // A button with ID 0, no place and no text: 0 by 0 pixels, so it is never
+  // clicked until it is given them.
   TextButtonClass()
       : Button(0, base::Rect{}),
         String(nullptr),
         TextFont(Skin::kButtonDefaultFont),
         PrintFlags(Skin::kButtonDefaultFlags) {}
-  // A button with its top left corner at `position`, `w` by `h` pixels; -1 for
+  // A button reported as ButtonKey(`id`), showing `text` in `font` with
+  // `style`, its top left corner at `position` and `w` by `h` pixels; -1 for
   // either fits it to the text.
   TextButtonClass(int id, const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND,
                   Skin::Font font, Skin::PrintFlags style, base::Point position,
@@ -72,6 +67,8 @@ class TextButtonClass final : public Button {
         PrintFlags(style) {
     Size_To_Text(w, h);
   }
+  // As above, showing string-table text number `text`; the "no text" number
+  // leaves the button blank, and as wide as an empty caption.
   TextButtonClass(int id, int text, Skin::Font font, Skin::PrintFlags style,
                   base::Point position, int w = -1, int h = -1)
       : Button(id, base::Rect{position.x(), position.y(), w, h}),
@@ -82,7 +79,9 @@ class TextButtonClass final : public Button {
     Size_To_Text(w, h);
   }
 
-  // Shows `text`, resizing the button to it when `resize`.
+  // Shows `text` (nullptr for none) and redraws the button, resizing it to
+  // fit the text when `resize`, as a -1 constructor size does. The text is not
+  // copied.
   void Set_Text(const char* text, bool resize = false) {
     String = text;
     FlagToRedraw();
@@ -97,32 +96,38 @@ class TextButtonClass final : public Button {
       Set_Text(Skin::Text_String(text), resize);
     }
   }
+  // Prints the text in `font` with `style` from now on. Neither resizes nor
+  // redraws the button.
   void Set_Style(Skin::Font font, Skin::PrintFlags style) {
     TextFont = font;
     PrintFlags = style;
   }
 
  protected:
+  // Draws the box, then the text on it.
   void Draw(PixelView& view) override {
     Draw_Background(view);
     Draw_Text(view, String);
   }
 
+  // Draws the box for the button's state: raised, pressed or disabled.
   void Draw_Background(PixelView& view) {
     Skin::Draw_Button_Box(view, x(), y(), width(), height(), TextFont,
                           PrintFlags, disabled(), is_pressed());
   }
+  // Prints `text` centered on the button, a pixel below its top edge, in the
+  // look of its state; prints nothing while the button has no text.
   void Draw_Text(PixelView& view, const char* text) {
     if (String) {
+      // The skin prints centered on x, which is a pixel left of the middle.
       Skin::Print_Button_Text(view, text, x() + (width() / 2) - 1, y() + 1,
                               TextFont, PrintFlags, disabled(), is_pressed(),
                               is_on());
     }
   }
 
-  /*
-  **	This points to a constant string that is used for the button's text.
-  */
+  // The text the button shows, owned by the caller (a string-table entry or
+  // a buffer that outlives the button); nullptr for none.
   const char* String;
 
   // The font and the print flags the button's text renders with.
