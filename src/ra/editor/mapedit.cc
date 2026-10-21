@@ -131,7 +131,7 @@
 #include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
-#include "ra/ui/txtlabel.h"
+#include "ra/ui/text_label.h"
 
 namespace ra {
 

@@ -105,7 +105,7 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
 #include "ra/core/defines.h"
-#include "ra/ui/txtlabel.h"
+#include "ra/ui/text_label.h"
 
 namespace ra {
 
