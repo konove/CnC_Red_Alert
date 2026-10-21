@@ -93,7 +93,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/edit_field.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/textbtn.h"
 

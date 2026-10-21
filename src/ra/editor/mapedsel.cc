@@ -71,7 +71,7 @@
 #include "ra/objects/techno.h"
 #include "ra/objects/type.h"
 #include "ra/ui/direction_dial.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 
 namespace ra {
 

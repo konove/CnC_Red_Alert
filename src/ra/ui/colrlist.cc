@@ -55,7 +55,7 @@
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 
 namespace ra {
 

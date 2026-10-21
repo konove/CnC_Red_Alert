@@ -69,7 +69,7 @@
 #include "ra/objects/type.h"
 #include "ra/ui/direction_dial.h"
 #include "ra/ui/gauge.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 #include "ra/ui/textbtn.h"
 #include "ra/ui/txtlabel.h"
 

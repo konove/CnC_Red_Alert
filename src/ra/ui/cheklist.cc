@@ -65,7 +65,7 @@
 #include "ra/core/defines.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 
 namespace ra {
 

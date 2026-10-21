@@ -3,7 +3,7 @@
 
 #include "ra/core/defines.h"
 #include "ra/net/session.h"
-#include "ra/ui/list.h"
+#include "ra/ui/list_box.h"
 
 namespace ra {
 
