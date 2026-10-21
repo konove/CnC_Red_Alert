@@ -16,26 +16,8 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/SLIDER.H 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : SLIDER.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 01/15/95 *
- *                                                                                             *
- *                  Last Update : January 15, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// SliderClass, a scroll bar: the bar beside a list box, and the volume, speed
+// and difficulty sliders of the options and setup dialogs.
 
 #ifndef CNC_RED_ALERT_GAME_UI_SLIDER_H_
 #define CNC_RED_ALERT_GAME_UI_SLIDER_H_
@@ -53,25 +35,43 @@
 
 namespace game {
 
-// How a slider is drawn.
+// How a slider is drawn. Both styles draw the same picture, a sunken bar with
+// a raised thumb: a slider is never colorized, so the gauge style's fill does
+// not show, and no slider hides its thumb. Before the stand-alone slider lost
+// its plus and minus buttons the style also chose whether it had them.
 enum class SliderStyle {
-  kGauge,      // Like a Gauge: a filled body up to the thumb.
-  kSunkenBar,  // A sunken bar with a raised thumb on it, as in a list box.
+  kGauge,      // Drawn through Gauge::Draw().
+  kSunkenBar,  // Drawn by the slider itself, as in a list box.
 };
 
-// A gauge whose thumb covers a range of the value: a scroll bar.
+// A Gauge whose thumb stands for a range of values rather than a point: a
+// scroll bar, its thumb as long as the part of a list in view. The value is
+// where the thumb starts, from 0 to the maximum less the thumb size, so a
+// thumb at the far end covers the last values. A press on the bar off the
+// thumb moves it one thumb's length towards the press; a press on the thumb
+// drags it.
+//
+// Example (a list of 40 lines showing 10):
+//   SliderClass bar(kBarId, base::Rect{x, y, 8, height},
+//                   SliderStyle::kSunkenBar);
+//   bar.SetMaximum(40);
+//   bar.Set_Thumb_Size(10);
+//   bar.SetValue(top_line);
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class SliderClass final : public Gauge<Skin> {
   using Base = Gauge<Skin>;
 
  public:
+  // A slider reported as ButtonKey(`id`) over `region`, as a Gauge lies
+  // along it, running from 0 to 255 with a thumb one value long.
   SliderClass(int id, const base::Rect& region, SliderStyle style)
       : Base(id, region), style_(style) {
     Set_Thumb_Size(1);
     Recalc_Thumb();
 
-    // Gauges have at least 2 colors, but sliders should only have one.
+    // The thumb alone shows where a slider is; a fill up to it would only
+    // repeat that.
     this->set_colorized(false);
   }
   ~SliderClass() override = default;
@@ -80,6 +80,10 @@ class SliderClass final : public Gauge<Skin> {
   SliderClass(SliderClass&&) = delete;
   SliderClass& operator=(SliderClass&&) = delete;
 
+  // Sets how many values the thumb covers, held between 1 and the maximum,
+  // and redraws the slider. Does not move the value back if the larger thumb
+  // now runs past the end; the thumb is drawn pulled back, and the next
+  // SetValue() clamps the value.
   void Set_Thumb_Size(int value) {
     Thumb = std::min(value, this->maximum());
     Thumb = std::max(Thumb, 1);
@@ -87,6 +91,9 @@ class SliderClass final : public Gauge<Skin> {
     Recalc_Thumb();
   }
 
+  // As Gauge::SetMaximum(), and resizes the thumb to the new range. The thumb
+  // size is not clamped to a smaller maximum: set the maximum first, then the
+  // thumb size, as every caller does.
   bool SetMaximum(int maximum) override {
     if (Base::SetMaximum(maximum)) {
       Recalc_Thumb();
@@ -95,6 +102,8 @@ class SliderClass final : public Gauge<Skin> {
     return false;
   }
 
+  // As Gauge::SetValue(), except that the value stops one thumb size short of
+  // the maximum, so the thumb never runs past the end of the bar.
   bool SetValue(int value) override {
     value = std::min(value, this->maximum() - Thumb);
     if (Base::SetValue(value)) {
@@ -104,21 +113,25 @@ class SliderClass final : public Gauge<Skin> {
     return false;
   }
 
-  // Moves the value one thumb's length up or down.
+  // Moves the value one thumb's length (a page of a list) towards 0 when `up`,
+  // else towards the maximum. Returns whether the value changed.
   bool Bump(bool up) {
     return SetValue(up ? this->value() - Thumb : this->value() + Thumb);
   }
 
-  // Moves the value one unit up or down.
+  // Moves the value one unit (a line of a list) towards 0 when `up`, else
+  // towards the maximum. Returns whether the value changed.
   bool Step(bool up) {
     return SetValue(up ? this->value() - 1 : this->value() + 1);
   }
 
+  // A press anywhere on the drawn thumb grabs it.
   int ThumbLengthPixels() override { return ThumbSize; }
 
  protected:
+  // Draws the sunken bar and the thumb on it.
   void Draw(PixelView& view) override {
-    // A sunken bar draws a thumb instead of a gauge body.
+    // The gauge style draws the same through Gauge::Draw(); see SliderStyle.
     if (style_ != SliderStyle::kSunkenBar) {
       Base::Draw(view);
       return;
@@ -128,29 +141,27 @@ class SliderClass final : public Gauge<Skin> {
     DrawThumb(view);
   }
 
-  /*
-  **	This is the logical size of the thumb. This value is used when drawing
-  **	the thumb imagery. It is also the amount that is bumped when the
-  **	Bump() function is called.  (This value is in application units.)
-  */
+  // How many values the thumb covers, in the caller's units (lines of a
+  // list): what Bump() moves by, and what the drawn length is scaled from.
   int Thumb = 0;
 
-  /*
-  **	This is the current thumb pixel size and starting offset from beginning
-  **	of slider region.  (These values are in pixels.)
-  */
+  // The drawn thumb's length and its start from the slider's near edge (left
+  // or top), in pixels; Recalc_Thumb() keeps them in step with the value. The
+  // length is at least 4 pixels however many values the bar holds.
   int ThumbSize = 0;
-  int ThumbStart = 0;  // x or y position for the thumb
+  int ThumbStart = 0;
 
   bool Action(Gadget::InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
-    // Handle the mouse click in a special way. If the click was not on the
-    // thumb, then jump the thumb position one "step" in the appropriate
-    // direction. Otherwise, let normal processing take place -- the slider
-    // then "sticks" and the thumb moves according to mouse position.
+    // A press off the thumb pages towards it, like a scroll bar's track;
+    // a press on the thumb goes to Gauge::Action(), which captures the mouse
+    // and drags the thumb from then on.
     if (base::Any(flags & Gadget::InputFlags::kLeftPress)) {
-      int mouse = 0;  // Mouse pixel position.
-      int edge = 0;   // Edge of slider.
+      // TODO: The press is judged by where the mouse is now, not where the
+      // click happened (`event_position`, which placed it on this gadget):
+      // a mouse that moved since can turn a page into a grab or the reverse.
+      int mouse = 0;  // Along the slider's axis, in screen pixels.
+      int edge = 0;   // The slider's near edge, along the same axis.
       if (this->is_horizontal()) {
         mouse = TheMouse().x();
         edge = this->x();
@@ -158,11 +169,16 @@ class SliderClass final : public Gauge<Skin> {
         mouse = TheMouse().y();
         edge = this->y();
       }
+      // TODO: ThumbStart counts from the slider's edge, not from inside its
+      // border, so this shifts the test one pixel past the drawn thumb: a
+      // press on its first pixel pages up, and one on the pixel after its end
+      // grabs it.
       edge += 1;
 
-      // Clicking outside the thumb: invoke parent's Action to process flags
-      // etc, but turn off the event & return true so processing stops at this
-      // button.
+      // Off the thumb: page, and run Gauge::Action() with no events only so
+      // that a peer (a list box) re-syncs from the new value. The slider's
+      // key is not reported here; the release that follows on the bar
+      // reports it. The event stops at this gadget either way.
       if (mouse < edge + ThumbStart) {
         Bump(true);
         Base::Action(Gadget::InputFlags::kNone, key, event_position);
@@ -175,6 +191,8 @@ class SliderClass final : public Gauge<Skin> {
         key = engine::window::KN_NONE;
         return true;
       }
+      // On the thumb: the press only starts the drag. The held frames and
+      // the release report the key.
       Base::Action(flags, key, event_position);
       key = engine::window::KN_NONE;
       return true;
@@ -182,6 +200,8 @@ class SliderClass final : public Gauge<Skin> {
     return Base::Action(flags, key, event_position);
   }
 
+  // Draws the raised thumb ThumbSize pixels long at ThumbStart, across the
+  // slider's breadth.
   void DrawThumb(PixelView& view) override {
     if (this->is_horizontal()) {
       Skin::Draw_Gauge_Box(view, this->x() + ThumbStart, this->y(), ThumbSize,
@@ -195,6 +215,9 @@ class SliderClass final : public Gauge<Skin> {
  private:
   SliderStyle style_;
 
+  // Scales the thumb size and the value to pixels along the slider. The
+  // thumb is pulled back to end on the slider's far edge when rounding (or
+  // the 4-pixel minimum) would carry it past.
   void Recalc_Thumb() {
     const int length = this->is_horizontal() ? this->width() : this->height();
     const int size = Skin::Scale(length, Thumb, this->maximum());
