@@ -24,11 +24,12 @@
 
 #include <algorithm>
 
+#include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
-#include "game/ui/control.h"
+#include "game/ui/gadget.h"
 #include "game/ui/gauge.h"
 #include "game/ui/widget_skin.h"
 
