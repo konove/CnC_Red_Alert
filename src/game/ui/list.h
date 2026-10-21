@@ -116,15 +116,12 @@ class ListBox : public Control {
       List.emplace_back(text);
       FlagToRedraw();
 
-      // Add scroll gadget if the list gets too large to display all of the
-      // items at the same time.
-      if (Count() > LineCount) {
-        ShowScrollBar();
-      }
-
-      // Tell the slider that there is one more entry in the list.
+      // Tell a shown slider that there is one more line, or show it once the
+      // lines no longer fit; ShowScrollBar() sets its range.
       if (IsScrollActive) {
         ScrollGadget.SetMaximum(Count());
+      } else if (Count() > LineCount) {
+        ShowScrollBar();
       }
     }
     return Count() - 1;
@@ -270,10 +267,7 @@ class ListBox : public Control {
     // after a removed one.
     // TODO: Removing a line above the selection moves the selection to the
     // line below it; IconListClass::RemoveItem() shifts it back itself.
-    if (SelectedIndex >= Count()) {
-      SelectedIndex--;
-      SelectedIndex = std::max(SelectedIndex, 0);
-    }
+    SelectedIndex = std::max(0, std::min(SelectedIndex, Count() - 1));
 
     // Keep the view full: with fewer lines below the top one than the box
     // holds, scroll up, which takes it back to the top once the scroll bar
@@ -334,12 +328,13 @@ class ListBox : public Control {
   }
   // Selects the first line equal to `text`, ignoring case.
   void SelectItem(const char* text) {
-    if (text && Count() > 0) {
-      for (int index = 0; index < Count(); index++) {
-        if (absl::EqualsIgnoreCase(List.at(base::ToSize(index)), text)) {
-          SelectItem(index);
-          break;
-        }
+    if (text == nullptr) {
+      return;
+    }
+    for (int index = 0; index < Count(); index++) {
+      if (absl::EqualsIgnoreCase(List.at(base::ToSize(index)), text)) {
+        SelectItem(index);
+        return;
       }
     }
   }
@@ -395,14 +390,12 @@ class ListBox : public Control {
   void Draw(PixelView& view) override {
     Skin::Draw_List_Box(view, x(), y(), width(), height());
 
-    if (Count() > 0) {
-      for (int row = 0; row < LineCount; row++) {
-        const int line = CurrentTopIndex + row;
-        if (Count() > line) {
-          // Prints the text and handles right edge clipping and tabs.
-          DrawItem(view, line, x() + 1, y() + (LineHeight * row) + 1,
-                   width() - 2, line == SelectedIndex);
-        }
+    for (int row = 0; row < LineCount; row++) {
+      const int line = CurrentTopIndex + row;
+      if (Count() > line) {
+        // Prints the text and handles right edge clipping and tabs.
+        DrawItem(view, line, x() + 1, y() + (LineHeight * row) + 1, width() - 2,
+                 line == SelectedIndex);
       }
     }
   }
@@ -440,11 +433,7 @@ class ListBox : public Control {
       // The rows under the last whole line belong to it, not to the hidden
       // line below the view.
       const int row = std::min(offset_pixels / LineHeight, LineCount - 1);
-      SelectedIndex = CurrentTopIndex + row;
-      SelectedIndex = std::min(SelectedIndex, Count() - 1);
-      if (SelectedIndex == -1) {
-        SelectedIndex = 0;
-      }
+      SelectedIndex = std::max(0, std::min(CurrentTopIndex + row, Count() - 1));
     }
     return Control::Action(flags, key, event_position);
   }
