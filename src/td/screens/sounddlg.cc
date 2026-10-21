@@ -294,12 +294,12 @@ void SoundControlsClass::Process() {
   /*
   **	Set the initial values of the sliders.
   */
-  music.Set_Maximum(255);
+  music.SetMaximum(255);
   music.Set_Thumb_Size(16);
-  music.Set_Value(TheOptions().ScoreVolume);
-  sound.Set_Maximum(255);
+  music.SetValue(TheOptions().ScoreVolume);
+  sound.SetMaximum(255);
   sound.Set_Thumb_Size(16);
-  sound.Set_Value(TheOptions().Volume);
+  sound.SetValue(TheOptions().Volume);
 
   /*
   **	Set up the window.  Window x-coords are in bytes not pixels.
@@ -414,14 +414,14 @@ void SoundControlsClass::Process() {
       **	Control music volume.
       */
       case engine::window::ButtonKey(kSliderMusic):
-        TheOptions().Set_Score_Volume(music.Get_Value());
+        TheOptions().Set_Score_Volume(music.value());
         break;
 
       /*
       **	Control sound volume.
       */
       case engine::window::ButtonKey(kSliderSound):
-        TheOptions().Set_Sound_Volume(sound.Get_Value(), true);
+        TheOptions().Set_Sound_Volume(sound.value(), true);
         break;
 
       case engine::window::ButtonKey(kButtonListbox):

@@ -243,7 +243,7 @@ int TListClass<T>::Add_Item(T text) {
   **	Tell the slider that there is one more entry in the list.
   */
   if (IsScrollActive) {
-    ScrollGadget.Set_Maximum(static_cast<int>(std::ssize(List)));
+    ScrollGadget.SetMaximum(static_cast<int>(std::ssize(List)));
   }
   //	}
   return (static_cast<int>(std::ssize(List)) - 1);
@@ -266,7 +266,7 @@ void TListClass<T>::Remove_Index(int index) {
     **	Tell the slider that there is one less entry in the list.
     */
     if (IsScrollActive) {
-      ScrollGadget.Set_Maximum(static_cast<int>(std::ssize(List)));
+      ScrollGadget.SetMaximum(static_cast<int>(std::ssize(List)));
     }
 
     /*
@@ -364,7 +364,7 @@ void TListClass<T>::Draw(PixelView& view) {
 template <class T>
 void TListClass<T>::Bump(bool up) {
   if (IsScrollActive && ScrollGadget.Step(up)) {
-    CurrentTopIndex = ScrollGadget.Get_Value();
+    CurrentTopIndex = ScrollGadget.value();
     FlagToRedraw();
   }
 }
@@ -372,7 +372,7 @@ void TListClass<T>::Bump(bool up) {
 template <class T>
 void TListClass<T>::Step(bool up) {
   if (IsScrollActive && ScrollGadget.Step(up)) {
-    CurrentTopIndex = ScrollGadget.Get_Value();
+    CurrentTopIndex = ScrollGadget.value();
     FlagToRedraw();
   }
 }
@@ -409,7 +409,7 @@ void TListClass<T>::OnPeerAction(InputFlags flags,
   **	according to the slider setting.
   */
   if (&sender == &ScrollGadget) {
-    Set_View_Index(ScrollGadget.Get_Value());
+    Set_View_Index(ScrollGadget.value());
   }
 }
 
@@ -421,7 +421,7 @@ bool TListClass<T>::Set_View_Index(int index) {
     CurrentTopIndex = index;
     FlagToRedraw();
     if (IsScrollActive) {
-      ScrollGadget.Set_Value(CurrentTopIndex);
+      ScrollGadget.SetValue(CurrentTopIndex);
     }
     return true;
   }
@@ -469,9 +469,9 @@ bool TListClass<T>::Add_Scroll_Bar() {
     **	Inform the slider of the size of the window and the current view
     *position.
     */
-    ScrollGadget.Set_Maximum(static_cast<int>(std::ssize(List)));
+    ScrollGadget.SetMaximum(static_cast<int>(std::ssize(List)));
     ScrollGadget.Set_Thumb_Size(LineCount);
-    ScrollGadget.Set_Value(CurrentTopIndex);
+    ScrollGadget.SetValue(CurrentTopIndex);
 
     /*
     **	Return with success flag.

@@ -1682,25 +1682,25 @@ static int Net_Join_Dialog() {
   //........................................................................
   // Option gauges
   //........................................................................
-  countgauge.Use_Thumb(false);
-  countgauge.Set_Maximum(
+  countgauge.set_has_thumb(false);
+  countgauge.SetMaximum(
       base::At(SessionClass::CountMax, TheSession().Options.Bases) -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.Set_Value(
+  countgauge.SetValue(
       TheSession().Options.UnitCount -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
 
-  levelgauge.Use_Thumb(false);
-  levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  levelgauge.Set_Value(TheWorld().build_level() - 1);
+  levelgauge.set_has_thumb(false);
+  levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  levelgauge.SetValue(TheWorld().build_level() - 1);
 
-  creditsgauge.Use_Thumb(false);
-  creditsgauge.Set_Maximum(TheRules().MPMaxMoney);
-  creditsgauge.Set_Value(TheSession().Options.Credits);
+  creditsgauge.set_has_thumb(false);
+  creditsgauge.SetMaximum(TheRules().MPMaxMoney);
+  creditsgauge.SetValue(TheSession().Options.Credits);
 
-  aiplayersgauge.Use_Thumb(false);
-  aiplayersgauge.Set_Maximum(TheSession().Options.AIPlayers);
-  aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+  aiplayersgauge.set_has_thumb(false);
+  aiplayersgauge.SetMaximum(TheSession().Options.AIPlayers);
+  aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
 
   TheSession().Messages.Init(
       d_message1_x + 2, d_message1_y + 2, 14, MAX_MESSAGE_LENGTH, d_txt6_h,
@@ -1881,12 +1881,12 @@ static int Net_Join_Dialog() {
       //	Redraw buttons
       //..................................................................
       if (display >= REDRAW_BUTTONS) {
-        aiplayersgauge.Set_Maximum(
+        aiplayersgauge.SetMaximum(
             TheRules().MaxPlayers -
             static_cast<int>(TheSession().Players.Count()));
         if (TheSession().Options.AIPlayers >
             TheRules().MaxPlayers - TheSession().Players.Count()) {
-          aiplayersgauge.Set_Value(
+          aiplayersgauge.SetValue(
               TheRules().MaxPlayers -
               static_cast<int>(TheSession().Players.Count()));
         }
@@ -2683,21 +2683,20 @@ static int Net_Join_Dialog() {
       //.....................................................................
       //	If the game options have changed, print them.
       //.....................................................................
-      countgauge.Set_Maximum(
+      countgauge.SetMaximum(
           base::At(SessionClass::CountMax, TheSession().Options.Bases) -
           base::At(SessionClass::CountMin, TheSession().Options.Bases));
-      countgauge.Set_Value(
+      countgauge.SetValue(
           TheSession().Options.UnitCount -
           base::At(SessionClass::CountMin, TheSession().Options.Bases));
-      levelgauge.Set_Value(TheWorld().build_level() - 1);
-      creditsgauge.Set_Value(TheSession().Options.Credits);
+      levelgauge.SetValue(TheWorld().build_level() - 1);
+      creditsgauge.SetValue(TheSession().Options.Credits);
       if (TheSession().Options.AIPlayers >
           TheRules().MaxPlayers - TheSession().Players.Count()) {
-        aiplayersgauge.Set_Value(
-            TheRules().MaxPlayers -
-            static_cast<int>(TheSession().Players.Count()));
+        aiplayersgauge.SetValue(TheRules().MaxPlayers -
+                                static_cast<int>(TheSession().Players.Count()));
       } else {
-        aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+        aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
       }
       optionlist.Check_Item(0, TheSession().Options.Bases != 0);
       optionlist.Check_Item(1, TheSession().Options.Tiberium != 0);
@@ -2723,14 +2722,12 @@ static int Net_Join_Dialog() {
       //.....................................................................
       display = REDRAW_MESSAGE;
     } else if (event == EV_NEW_PLAYER || event == EV_PLAYER_SIGNOFF) {
-      aiplayersgauge.Set_Maximum(
-          TheRules().MaxPlayers -
-          static_cast<int>(TheSession().Players.Count()));
+      aiplayersgauge.SetMaximum(TheRules().MaxPlayers -
+                                static_cast<int>(TheSession().Players.Count()));
       if (TheSession().Options.AIPlayers >
           TheRules().MaxPlayers - TheSession().Players.Count()) {
-        aiplayersgauge.Set_Value(
-            TheRules().MaxPlayers -
-            static_cast<int>(TheSession().Players.Count()));
+        aiplayersgauge.SetValue(TheRules().MaxPlayers -
+                                static_cast<int>(TheSession().Players.Count()));
       }
     } else if (event == EV_GAME_SIGNOFF) {
       //.....................................................................
@@ -4410,18 +4407,18 @@ static int Net_New_Dialog() {
   optionlist.Check_Item(3, TheSpecialFlags().capture_the_flag);
   optionlist.Check_Item(4, TheSpecialFlags().shadow_grows);
 
-  countgauge.Set_Maximum(
+  countgauge.SetMaximum(
       base::At(SessionClass::CountMax, TheSession().Options.Bases) -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.Set_Value(
+  countgauge.SetValue(
       TheSession().Options.UnitCount -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
 
-  levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  levelgauge.Set_Value(TheWorld().build_level() - 1);
+  levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  levelgauge.SetValue(TheWorld().build_level() - 1);
 
-  creditsgauge.Set_Maximum(TheRules().MPMaxMoney);
-  creditsgauge.Set_Value(TheSession().Options.Credits);
+  creditsgauge.SetMaximum(TheRules().MPMaxMoney);
+  creditsgauge.SetValue(TheSession().Options.Credits);
 
   //------------------------------------------------------------------------
   //	Init other scenario parameters
@@ -4542,9 +4539,9 @@ static int Net_New_Dialog() {
   //
   // Now init the max range of the AI players slider.
   //
-  aiplayersgauge.Set_Maximum(TheRules().MaxPlayers -
-                             static_cast<int>(TheSession().Players.Count()));
-  aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+  aiplayersgauge.SetMaximum(TheRules().MaxPlayers -
+                            static_cast<int>(TheSession().Players.Count()));
+  aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
 
   //------------------------------------------------------------------------
   //	Processing loop
@@ -4718,7 +4715,7 @@ static int Net_New_Dialog() {
       //..................................................................
       case engine::window::ButtonKey(kButtonCount):
         TheSession().Options.UnitCount =
-            countgauge.Get_Value() +
+            countgauge.value() +
             base::At(SessionClass::CountMin, TheSession().Options.Bases);
         transmit = 1;
         display = REDRAW_PARMS;
@@ -4729,7 +4726,7 @@ static int Net_New_Dialog() {
       //..................................................................
       case engine::window::ButtonKey(kButtonLevel):
         TheWorld().build_level() =
-            std::min(levelgauge.Get_Value() + 1, MPLAYER_BUILD_LEVEL_MAX);
+            std::min(levelgauge.value() + 1, MPLAYER_BUILD_LEVEL_MAX);
         transmit = 1;
         display = REDRAW_PARMS;
         break;
@@ -4739,7 +4736,7 @@ static int Net_New_Dialog() {
       // Round the credits to the nearest 500.
       //..................................................................
       case engine::window::ButtonKey(kButtonCredits):
-        TheSession().Options.Credits = creditsgauge.Get_Value();
+        TheSession().Options.Credits = creditsgauge.value();
         TheSession().Options.Credits =
             (TheSession().Options.Credits + 250) / 500 * 500;
         transmit = 1;
@@ -4750,13 +4747,13 @@ static int Net_New_Dialog() {
       //	User adjusts # of AI players
       //..................................................................
       case engine::window::ButtonKey(kButtonAiplayers):
-        TheSession().Options.AIPlayers = aiplayersgauge.Get_Value();
+        TheSession().Options.AIPlayers = aiplayersgauge.value();
         if (TheSession().Options.AIPlayers + TheSession().Players.Count() >
             TheRules().MaxPlayers) {  // if it's pegged, max it out
           TheSession().Options.AIPlayers =
               TheRules().MaxPlayers -
               static_cast<int>(TheSession().Players.Count());
-          aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+          aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
         }
         transmit = 1;
         display = REDRAW_PARMS;
@@ -4795,10 +4792,10 @@ static int Net_New_Dialog() {
                         static_cast<uint32_t>(SessionClass::CountMax[0] -
                                               SessionClass::CountMin[0])));
           }
-          countgauge.Set_Maximum(
+          countgauge.SetMaximum(
               base::At(SessionClass::CountMax, TheSession().Options.Bases) -
               base::At(SessionClass::CountMin, TheSession().Options.Bases));
-          countgauge.Set_Value(
+          countgauge.SetValue(
               TheSession().Options.UnitCount -
               base::At(SessionClass::CountMin, TheSession().Options.Bases));
         }
@@ -5021,16 +5018,15 @@ static int Net_New_Dialog() {
     whahoppa = Get_NewGame_Responses(&playerlist, color_used);
     if (whahoppa == EV_NEW_PLAYER) {
       ok_timer = engine::platform::SystemTicks();
-      aiplayersgauge.Set_Maximum(
-          TheRules().MaxPlayers -
-          static_cast<int>(TheSession().Players.Count()));
-      TheSession().Options.AIPlayers = aiplayersgauge.Get_Value();
+      aiplayersgauge.SetMaximum(TheRules().MaxPlayers -
+                                static_cast<int>(TheSession().Players.Count()));
+      TheSession().Options.AIPlayers = aiplayersgauge.value();
       if (TheSession().Options.AIPlayers + TheSession().Players.Count() >
           TheRules().MaxPlayers) {  // if it's pegged, max it out
         TheSession().Options.AIPlayers =
             TheRules().MaxPlayers -
             static_cast<int>(TheSession().Players.Count());
-        aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+        aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
       }
       // All scenarios now allowable for download,
       // regardless of if CS scen. or 126x126 scen.
@@ -5039,16 +5035,15 @@ static int Net_New_Dialog() {
     } else if (whahoppa == EV_MESSAGE) {
       display = REDRAW_MESSAGE;
     } else if (whahoppa == EV_PLAYER_SIGNOFF) {
-      aiplayersgauge.Set_Maximum(
-          TheRules().MaxPlayers -
-          static_cast<int>(TheSession().Players.Count()));
-      TheSession().Options.AIPlayers = aiplayersgauge.Get_Value();
+      aiplayersgauge.SetMaximum(TheRules().MaxPlayers -
+                                static_cast<int>(TheSession().Players.Count()));
+      TheSession().Options.AIPlayers = aiplayersgauge.value();
       if (TheSession().Options.AIPlayers + TheSession().Players.Count() >
           TheRules().MaxPlayers) {  // if it's pegged, max it out
         TheSession().Options.AIPlayers =
             TheRules().MaxPlayers -
             static_cast<int>(TheSession().Players.Count());
-        aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+        aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
         display = REDRAW_PARMS;
       }
       transmit = 1;

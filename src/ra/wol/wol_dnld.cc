@@ -116,7 +116,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
 
   Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
                                                    d_progress_w, d_progress_h});
-  progress_meter.Use_Thumb(false);
+  progress_meter.set_has_thumb(false);
 
   StaticButtonClass StatTitle(
       0, szTitle, kTextFont, TPF_CENTER | kTextFlags,
@@ -155,8 +155,8 @@ bool WOL_Download_Dialog(IDownload* pDownload,
   commands.Add(StatTime);
   commands.Add(StatStatus);
 
-  progress_meter.Set_Maximum(100);  // Max is 100%
-  progress_meter.Set_Value(0);      // Current is 0%
+  progress_meter.SetMaximum(100);  // Max is 100%
+  progress_meter.SetValue(0);      // Current is 0%
 
   do {
     /*
@@ -232,8 +232,8 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       }
       if (pDownloadSink->bFlagProgressUpdate) {
         pDownloadSink->bFlagProgressUpdate = false;
-        progress_meter.Set_Value((pDownloadSink->iBytesRead * 100) /
-                                 pDownloadSink->iTotalSize);
+        progress_meter.SetValue((pDownloadSink->iBytesRead * 100) /
+                                pDownloadSink->iTotalSize);
         StatBytes.Set_Text(
             base::FormatRuntime(
                 TXT_WOL_DOWNLOADBYTES, pDownloadSink->iBytesRead,

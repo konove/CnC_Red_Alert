@@ -148,11 +148,11 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
                                     d_gaugeplayers_w, d_gaugeplayers_h});
 
   if (pWO->bEgg8Player) {
-    PlayerCountGauge.Set_Maximum(6);
+    PlayerCountGauge.SetMaximum(6);
   } else {
-    PlayerCountGauge.Set_Maximum(2);
+    PlayerCountGauge.SetMaximum(2);
   }
-  PlayerCountGauge.Set_Value(cgiReturn.iPlayerMax - 2);
+  PlayerCountGauge.SetValue(cgiReturn.iPlayerMax - 2);
 
   BigCheckBoxClass TournamentCheck(kCheckTournament,
                                    base::Rect{d_checktourn_x, d_checktourn_y,
@@ -282,12 +282,12 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
         break;
 
       case engine::window::ButtonKey(kGaugePlayercount):
-        if (PlayerCountGauge.Get_Value() != 0 && cgiReturn.bTournament) {
+        if (PlayerCountGauge.value() != 0 && cgiReturn.bTournament) {
           WWMessageBox().Process(TXT_WOL_TOURNAMENTPLAYERLIMIT);
-          PlayerCountGauge.Set_Value(0);
+          PlayerCountGauge.SetValue(0);
           display = true;
         }
-        cgiReturn.iPlayerMax = PlayerCountGauge.Get_Value() + 2;
+        cgiReturn.iPlayerMax = PlayerCountGauge.value() + 2;
         PlayerCountStatic.Set_Text(
             base::FormatRuntime(TXT_WOL_CG_PLAYERS, cgiReturn.iPlayerMax)
                 .c_str());
@@ -297,7 +297,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
       case engine::window::ButtonKey(kCheckTournament):
         cgiReturn.bTournament = TournamentCheck.is_on();
         if (cgiReturn.bTournament) {
-          PlayerCountGauge.Set_Value(0);
+          PlayerCountGauge.SetValue(0);
           //					PlayerCountGauge.Disable();
           cgiReturn.iPlayerMax = 2;
           PlayerCountStatic.Set_Text(

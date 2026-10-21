@@ -407,7 +407,7 @@ void MapEditClass::Popup_Controls() {
     case RTTI_INFANTRYTYPE:
     case RTTI_AIRCRAFTTYPE:
       MissionList->Set_Selected_Index(mission_index);
-      HealthGauge->Set_Value(strength);
+      HealthGauge->SetValue(strength);
       absl::SNPrintF(HealthBuf, sizeof(HealthBuf), "%d",
                      base::At(TheWorld().current_object(), 0)->Strength);
       FacingDial->Set_Direction(techno->PrimaryFacing.current());
@@ -422,7 +422,7 @@ void MapEditClass::Popup_Controls() {
       break;
 
     case RTTI_BUILDINGTYPE:
-      HealthGauge->Set_Value(strength);
+      HealthGauge->SetValue(strength);
       absl::SNPrintF(HealthBuf, sizeof(HealthBuf), "%d",
                      base::At(TheWorld().current_object(), 0)->Strength);
       Add_A_Button(*HealthGauge);

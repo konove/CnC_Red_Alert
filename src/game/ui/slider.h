@@ -87,17 +87,17 @@ class SliderClass final : public Gauge<Skin> {
     Recalc_Thumb();
   }
 
-  bool Set_Maximum(int value) override {
-    if (Base::Set_Maximum(value)) {
+  bool SetMaximum(int maximum) override {
+    if (Base::SetMaximum(maximum)) {
       Recalc_Thumb();
       return true;
     }
     return false;
   }
 
-  bool Set_Value(int value) override {
+  bool SetValue(int value) override {
     value = std::min(value, this->MaxValue - Thumb);
-    if (Base::Set_Value(value)) {
+    if (Base::SetValue(value)) {
       Recalc_Thumb();
       return true;
     }
@@ -106,15 +106,15 @@ class SliderClass final : public Gauge<Skin> {
 
   // Moves the value one thumb's length up or down.
   bool Bump(bool up) {
-    return Set_Value(up ? this->CurValue - Thumb : this->CurValue + Thumb);
+    return SetValue(up ? this->CurValue - Thumb : this->CurValue + Thumb);
   }
 
   // Moves the value one unit up or down.
   bool Step(bool up) {
-    return Set_Value(up ? this->CurValue - 1 : this->CurValue + 1);
+    return SetValue(up ? this->CurValue - 1 : this->CurValue + 1);
   }
 
-  int Thumb_Pixels() override { return ThumbSize; }
+  int ThumbLengthPixels() override { return ThumbSize; }
 
  protected:
   void Draw(PixelView& view) override {
@@ -125,7 +125,7 @@ class SliderClass final : public Gauge<Skin> {
     }
     Skin::Draw_Gauge_Box(view, this->x(), this->y(), this->width(),
                          this->height(), false);
-    Draw_Thumb(view);
+    DrawThumb(view);
   }
 
   /*
@@ -182,7 +182,7 @@ class SliderClass final : public Gauge<Skin> {
     return Base::Action(flags, key, event_position);
   }
 
-  void Draw_Thumb(PixelView& view) override {
+  void DrawThumb(PixelView& view) override {
     if (this->IsHorizontal) {
       Skin::Draw_Gauge_Box(view, this->x() + ThumbStart, this->y(), ThumbSize,
                            this->height(), true);

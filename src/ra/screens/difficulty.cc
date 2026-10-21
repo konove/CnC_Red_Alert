@@ -127,8 +127,8 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   SliderClass slider(
       kSliderId, base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight},
       game::SliderStyle::kSunkenBar);
-  slider.Set_Maximum(stops);
-  slider.Set_Value(stops / 2);
+  slider.SetMaximum(stops);
+  slider.SetValue(stops / 2);
   game::GadgetList gadgets;
   gadgets.Add(ok_button);
   gadgets.Add(slider);
@@ -159,9 +159,8 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   }
 
   // The coarse slider's stops are spread over the whole scale.
-  return DifficultyForLevel(slider.Get_Value() * (TheRules().IsFineDifficulty
-                                                      ? 1
-                                                      : kCoarseLevelStep));
+  return DifficultyForLevel(
+      slider.value() * (TheRules().IsFineDifficulty ? 1 : kCoarseLevelStep));
 }
 
 }  // namespace ra

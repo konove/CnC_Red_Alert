@@ -141,7 +141,7 @@ void VisualControlsClass::Process() {
                                     slider_width, slider_height},
                          game::SliderStyle::kGauge);
   brightness.Set_Thumb_Size(40);
-  brightness.Set_Value(TheOptions().Get_Brightness());
+  brightness.SetValue(TheOptions().Get_Brightness());
   gadgets.Add(brightness);
 
   /*
@@ -152,7 +152,7 @@ void VisualControlsClass::Process() {
                                slider_width, slider_height},
                     game::SliderStyle::kGauge);
   color.Set_Thumb_Size(40);
-  color.Set_Value(TheOptions().Get_Color());
+  color.SetValue(TheOptions().Get_Color());
   gadgets.Add(color);
 
   /*
@@ -163,7 +163,7 @@ void VisualControlsClass::Process() {
                                   slider_width, slider_height},
                        game::SliderStyle::kGauge);
   contrast.Set_Thumb_Size(40);
-  contrast.Set_Value(TheOptions().Get_Contrast());
+  contrast.SetValue(TheOptions().Get_Contrast());
   gadgets.Add(contrast);
 
   /*
@@ -174,7 +174,7 @@ void VisualControlsClass::Process() {
                               slider_width, slider_height},
                    game::SliderStyle::kGauge);
   tint.Set_Thumb_Size(40);
-  tint.Set_Value(TheOptions().Get_Tint());
+  tint.SetValue(TheOptions().Get_Tint());
   gadgets.Add(tint);
 
   /*
@@ -271,19 +271,19 @@ void VisualControlsClass::Process() {
     const engine::window::KeyNumber input = gadgets.Input(view).key;
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonBrightness):
-        TheOptions().Set_Brightness(brightness.Get_Value());
+        TheOptions().Set_Brightness(brightness.value());
         break;
 
       case engine::window::ButtonKey(kButtonColor):
-        TheOptions().Set_Color(color.Get_Value());
+        TheOptions().Set_Color(color.value());
         break;
 
       case engine::window::ButtonKey(kButtonContrast):
-        TheOptions().Set_Contrast(contrast.Get_Value());
+        TheOptions().Set_Contrast(contrast.value());
         break;
 
       case engine::window::ButtonKey(kButtonTint):
-        TheOptions().Set_Tint(tint.Get_Value());
+        TheOptions().Set_Tint(tint.value());
         break;
 
       case engine::window::ButtonKey(kButtonReset):
@@ -302,19 +302,19 @@ void VisualControlsClass::Process() {
           base::At(buttonsliders, curbutton)->Bump(true);
           switch (curbutton) {
             case kButtonBrightness - kButtonBase:
-              TheOptions().Set_Brightness(brightness.Get_Value());
+              TheOptions().Set_Brightness(brightness.value());
               break;
 
             case kButtonColor - kButtonBase:
-              TheOptions().Set_Color(color.Get_Value());
+              TheOptions().Set_Color(color.value());
               break;
 
             case kButtonContrast - kButtonBase:
-              TheOptions().Set_Contrast(contrast.Get_Value());
+              TheOptions().Set_Contrast(contrast.value());
               break;
 
             case kButtonTint - kButtonBase:
-              TheOptions().Set_Tint(tint.Get_Value());
+              TheOptions().Set_Tint(tint.value());
               break;
             default:
               break;
@@ -338,19 +338,19 @@ void VisualControlsClass::Process() {
           base::At(buttonsliders, curbutton)->Bump(false);
           switch (curbutton) {
             case kButtonBrightness - kButtonBase:
-              TheOptions().Set_Brightness(brightness.Get_Value());
+              TheOptions().Set_Brightness(brightness.value());
               break;
 
             case kButtonColor - kButtonBase:
-              TheOptions().Set_Color(color.Get_Value());
+              TheOptions().Set_Color(color.value());
               break;
 
             case kButtonContrast - kButtonBase:
-              TheOptions().Set_Contrast(contrast.Get_Value());
+              TheOptions().Set_Contrast(contrast.value());
               break;
 
             case kButtonTint - kButtonBase:
-              TheOptions().Set_Tint(tint.Get_Value());
+              TheOptions().Set_Tint(tint.value());
               break;
             default:
               break;
@@ -427,10 +427,10 @@ void VisualControlsClass::Process() {
     if (pressed) {
       switch (selection) {
         case kButtonReset:
-          brightness.Set_Value(128);
-          contrast.Set_Value(128);
-          color.Set_Value(128);
-          tint.Set_Value(128);
+          brightness.SetValue(128);
+          contrast.SetValue(128);
+          color.SetValue(128);
+          tint.SetValue(128);
 
           TheOptions().Set_Brightness(128);
           TheOptions().Set_Contrast(128);

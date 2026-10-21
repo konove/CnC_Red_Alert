@@ -3199,13 +3199,13 @@ static int Net_New_Dialog() {
   credit_edt.SetBuffer(credbuf, CREDITSBUF_MAX);
   int old_cred = TheSession().credits();  // old value in credits buffer
 
-  levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  levelgauge.Set_Value(TheWorld().build_level() - 1);
+  levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  levelgauge.SetValue(TheWorld().build_level() - 1);
 
-  countgauge.Set_Maximum(
+  countgauge.SetMaximum(
       base::At(TheSession().unit_count_max(), TheSession().bases()) -
       base::At(TheSession().unit_count_min(), TheSession().bases()));
-  countgauge.Set_Value(
+  countgauge.SetValue(
       TheSession().unit_count() -
       base::At(TheSession().unit_count_min(), TheSession().bases()));
 
@@ -3417,7 +3417,7 @@ static int Net_New_Dialog() {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonCount):
         TheSession().unit_count() =
-            countgauge.Get_Value() +
+            countgauge.value() +
             base::At(TheSession().unit_count_min(), TheSession().bases());
 
         game::TheMouse().Hide();
@@ -3437,7 +3437,7 @@ static int Net_New_Dialog() {
       ------------------------------------------------------------------*/
       case engine::window::ButtonKey(kButtonLevel):
         TheWorld().build_level() =
-            std::min(levelgauge.Get_Value() + 1, MPLAYER_BUILD_LEVEL_MAX);
+            std::min(levelgauge.value() + 1, MPLAYER_BUILD_LEVEL_MAX);
 
         game::TheMouse().Hide();
         view.FillRect(base::Rect{d_level_x + d_level_w + (2 * factor),
@@ -3502,10 +3502,10 @@ static int Net_New_Dialog() {
               base::At(TheSession().unit_count_min(), 1);
         }
         TheSession().credits() = base::ParseIntegerOr<int>(credbuf, 0);
-        countgauge.Set_Maximum(
+        countgauge.SetMaximum(
             base::At(TheSession().unit_count_max(), TheSession().bases()) -
             base::At(TheSession().unit_count_min(), TheSession().bases()));
-        countgauge.Set_Value(
+        countgauge.SetValue(
             TheSession().unit_count() -
             base::At(TheSession().unit_count_min(), TheSession().bases()));
         transmit = 1;

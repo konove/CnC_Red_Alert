@@ -227,17 +227,17 @@ void GameControlsClass::Process() {
   **	Init button states
   **	For sliders, the thumb ranges from 0 - (maxval-1), so to convert the
   **	thumb value to a real-world value:
-  **		val = (std::max - slider.Get_Value()) - 1;
+  **		val = (std::max - slider.value()) - 1;
   **	and,
-  **		slider.Set_Value(-(val + 1 - std::max));
+  **		slider.SetValue(-(val + 1 - std::max));
   */
-  gspeed_btn.Set_Maximum(OptionsClass::kMaxSpeedSetting);  // varies from 0 - 7
+  gspeed_btn.SetMaximum(OptionsClass::kMaxSpeedSetting);  // varies from 0 - 7
   gspeed_btn.Set_Thumb_Size(1);
-  gspeed_btn.Set_Value(OptionsClass::kMaxSpeedSetting - 1 - gamespeed);
+  gspeed_btn.SetValue(OptionsClass::kMaxSpeedSetting - 1 - gamespeed);
 
-  scrate_btn.Set_Maximum(OptionsClass::kMaxScrollSetting);  // varies from 0 - 7
+  scrate_btn.SetMaximum(OptionsClass::kMaxScrollSetting);  // varies from 0 - 7
   scrate_btn.Set_Thumb_Size(1);
-  scrate_btn.Set_Value(OptionsClass::kMaxScrollSetting - 1 - scrollrate);
+  scrate_btn.SetValue(OptionsClass::kMaxScrollSetting - 1 - scrollrate);
 
   /*
   **	Fill array of button ptrs.
@@ -443,16 +443,15 @@ void GameControlsClass::Process() {
       *executed.
       */
       if (gamespeed !=
-          OptionsClass::kMaxSpeedSetting - 1 - gspeed_btn.Get_Value()) {
-        gamespeed = OptionsClass::kMaxSpeedSetting - 1 - gspeed_btn.Get_Value();
+          OptionsClass::kMaxSpeedSetting - 1 - gspeed_btn.value()) {
+        gamespeed = OptionsClass::kMaxSpeedSetting - 1 - gspeed_btn.value();
         TheNetwork().out_list().Add(
             EventClass(EventClass::GAMESPEED, gamespeed));
       }
 
       if (scrollrate !=
-          OptionsClass::kMaxScrollSetting - 1 - scrate_btn.Get_Value()) {
-        scrollrate =
-            OptionsClass::kMaxScrollSetting - 1 - scrate_btn.Get_Value();
+          OptionsClass::kMaxScrollSetting - 1 - scrate_btn.value()) {
+        scrollrate = OptionsClass::kMaxScrollSetting - 1 - scrate_btn.value();
         TheOptions().ScrollRate = scrollrate;
       }
       process = false;

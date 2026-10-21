@@ -2872,11 +2872,11 @@ int Com_Scenario_Dialog(bool skirmish) {
                  d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16},
       game::SliderStyle::kSunkenBar);
   if (TheRules().IsFineDifficulty) {
-    difficulty.Set_Maximum(5);
-    difficulty.Set_Value(2);
+    difficulty.SetMaximum(5);
+    difficulty.SetValue(2);
   } else {
-    difficulty.Set_Maximum(3);
-    difficulty.Set_Value(1);
+    difficulty.SetMaximum(3);
+    difficulty.SetValue(1);
   }
 
   /*
@@ -2987,22 +2987,22 @@ int Com_Scenario_Dialog(bool skirmish) {
     optionlist.Check_Item(4, TheSpecialFlags().capture_the_flag);
   }
 
-  countgauge.Set_Maximum(
+  countgauge.SetMaximum(
       base::At(SessionClass::CountMax, TheSession().Options.Bases) -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.Set_Value(
+  countgauge.SetValue(
       TheSession().Options.UnitCount -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
 
-  levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  levelgauge.Set_Value(TheWorld().build_level() - 1);
+  levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  levelgauge.SetValue(TheWorld().build_level() - 1);
 
-  creditsgauge.Set_Maximum(TheRules().MPMaxMoney);
-  creditsgauge.Set_Value(TheSession().Options.Credits);
+  creditsgauge.SetMaximum(TheRules().MPMaxMoney);
+  creditsgauge.SetValue(TheSession().Options.Credits);
 
   const int maxp = TheRules().MaxPlayers - 2;
   //	int maxp = Rule.MaxPlayers - (skirmish ? 1 : 2);
-  aiplayersgauge.Set_Maximum(maxp);
+  aiplayersgauge.SetMaximum(maxp);
 
   if (skirmish) {
     TheSession().Options.AIPlayers =
@@ -3012,7 +3012,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         std::min(TheSession().Options.AIPlayers, 6);
   }
 
-  aiplayersgauge.Set_Value(TheSession().Options.AIPlayers - (skirmish ? 1 : 0));
+  aiplayersgauge.SetValue(TheSession().Options.AIPlayers - (skirmish ? 1 : 0));
 
   /*........................................................................
   Init other scenario parameters
@@ -3415,7 +3415,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         ------------------------------------------------------------------*/
         case engine::window::ButtonKey(kButtonCount):
           TheSession().Options.UnitCount =
-              countgauge.Get_Value() +
+              countgauge.value() +
               base::At(SessionClass::CountMin, TheSession().Options.Bases);
           display = std::max(display, REDRAW_PARMS);
           if (housebtn.IsDropped) {
@@ -3430,7 +3430,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         ------------------------------------------------------------------*/
         case engine::window::ButtonKey(kButtonLevel):
           TheWorld().build_level() =
-              std::min(levelgauge.Get_Value() + 1, MPLAYER_BUILD_LEVEL_MAX);
+              std::min(levelgauge.value() + 1, MPLAYER_BUILD_LEVEL_MAX);
           display = std::max(display, REDRAW_PARMS);
           if (housebtn.IsDropped) {
             housebtn.Collapse();
@@ -3443,7 +3443,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         User adjusts max # units
         ------------------------------------------------------------------*/
         case engine::window::ButtonKey(kButtonCredits):
-          TheSession().Options.Credits = creditsgauge.Get_Value();
+          TheSession().Options.Credits = creditsgauge.value();
           TheSession().Options.Credits =
               (TheSession().Options.Credits + 250) / 500 * 500;
           display = std::max(display, REDRAW_PARMS);
@@ -3458,7 +3458,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         //	User adjusts # of AI players
         //..................................................................
         case engine::window::ButtonKey(kButtonAiplayers): {
-          TheSession().Options.AIPlayers = aiplayersgauge.Get_Value();
+          TheSession().Options.AIPlayers = aiplayersgauge.value();
           int humans = 2;  // Two humans.
           if (skirmish) {
             TheSession().Options.AIPlayers +=
@@ -3467,14 +3467,14 @@ int Com_Scenario_Dialog(bool skirmish) {
                                              //						if
             //(Session.Options.AIPlayers == 0) {
             // Session.Options.AIPlayers = 1;
-            // aiplayersgauge.Set_Value(0);
+            // aiplayersgauge.SetValue(0);
             //						}
           }
           if (TheSession().Options.AIPlayers + humans >=
               TheRules().MaxPlayers) {  // if it's pegged, max it out
             TheSession().Options.AIPlayers = TheRules().MaxPlayers - humans;
-            aiplayersgauge.Set_Value(TheSession().Options.AIPlayers -
-                                     (skirmish ? 1 : 0));
+            aiplayersgauge.SetValue(TheSession().Options.AIPlayers -
+                                    (skirmish ? 1 : 0));
           }
           transmit = true;
           display = std::max(display, REDRAW_PARMS);
@@ -3523,10 +3523,10 @@ int Com_Scenario_Dialog(bool skirmish) {
                           static_cast<uint32_t>(SessionClass::CountMax[0] -
                                                 SessionClass::CountMin[0])));
             }
-            countgauge.Set_Maximum(
+            countgauge.SetMaximum(
                 base::At(SessionClass::CountMax, TheSession().Options.Bases) -
                 base::At(SessionClass::CountMin, TheSession().Options.Bases));
-            countgauge.Set_Value(
+            countgauge.SetValue(
                 TheSession().Options.UnitCount -
                 base::At(SessionClass::CountMin, TheSession().Options.Bases));
           }
@@ -4117,7 +4117,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       */
       if (skirmish) {
         const int diff =
-            difficulty.Get_Value() * (TheRules().IsFineDifficulty ? 1 : 2);
+            difficulty.value() * (TheRules().IsFineDifficulty ? 1 : 2);
         switch (diff) {
           case 0:
             TheScenario().CDifficulty = DifficultyLevel::kHard;
@@ -4856,25 +4856,25 @@ int Com_Show_Scenario_Dialog() {
   //........................................................................
   // Option gauges
   //........................................................................
-  countgauge.Use_Thumb(false);
-  countgauge.Set_Maximum(
+  countgauge.set_has_thumb(false);
+  countgauge.SetMaximum(
       base::At(SessionClass::CountMax, TheSession().Options.Bases) -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.Set_Value(
+  countgauge.SetValue(
       TheSession().Options.UnitCount -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
 
-  levelgauge.Use_Thumb(false);
-  levelgauge.Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  levelgauge.Set_Value(TheWorld().build_level() - 1);
+  levelgauge.set_has_thumb(false);
+  levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  levelgauge.SetValue(TheWorld().build_level() - 1);
 
-  creditsgauge.Use_Thumb(false);
-  creditsgauge.Set_Maximum(TheRules().MPMaxMoney);
-  creditsgauge.Set_Value(TheSession().Options.Credits);
+  creditsgauge.set_has_thumb(false);
+  creditsgauge.SetMaximum(TheRules().MPMaxMoney);
+  creditsgauge.SetValue(TheSession().Options.Credits);
 
-  aiplayersgauge.Use_Thumb(false);
-  aiplayersgauge.Set_Maximum(TheRules().MaxPlayers - 2);
-  aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+  aiplayersgauge.set_has_thumb(false);
+  aiplayersgauge.SetMaximum(TheRules().MaxPlayers - 2);
+  aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
 
   transmit = true;
   first = true;
@@ -5547,15 +5547,15 @@ int Com_Show_Scenario_Dialog() {
             //.........................................................
             // Adjust the gauges
             //.........................................................
-            countgauge.Set_Maximum(
+            countgauge.SetMaximum(
                 base::At(SessionClass::CountMax, TheSession().Options.Bases) -
                 base::At(SessionClass::CountMin, TheSession().Options.Bases));
-            countgauge.Set_Value(
+            countgauge.SetValue(
                 TheSession().Options.UnitCount -
                 base::At(SessionClass::CountMin, TheSession().Options.Bases));
-            levelgauge.Set_Value(TheWorld().build_level() - 1);
-            creditsgauge.Set_Value(TheSession().Options.Credits);
-            aiplayersgauge.Set_Value(TheSession().Options.AIPlayers);
+            levelgauge.SetValue(TheWorld().build_level() - 1);
+            creditsgauge.SetValue(TheSession().Options.Credits);
+            aiplayersgauge.SetValue(TheSession().Options.AIPlayers);
 
             //.........................................................
             // Update the options list box

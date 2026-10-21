@@ -255,10 +255,10 @@ void MapEditClass::One_Time() {
   HealthGauge = std::make_unique<TriColorGauge>(
       kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
-  HealthGauge->Use_Thumb(true);
-  HealthGauge->Set_Maximum(0x100);
-  HealthGauge->Set_Red_Limit(0x3f - 1);
-  HealthGauge->Set_Yellow_Limit(0x7f - 1);
+  HealthGauge->set_has_thumb(true);
+  HealthGauge->SetMaximum(0x100);
+  HealthGauge->SetRedLimit(0x3f - 1);
+  HealthGauge->SetYellowLimit(0x7f - 1);
 
   /*........................................................................
   The health text label
@@ -290,8 +290,8 @@ void MapEditClass::One_Time() {
   BaseLabel = std::make_unique<TextLabelClass>(
       base_caption, kPopupBaseX - 3, kPopupBaseY, kCcGreen,
       FontType::k6PointGradient, TPF_RIGHT | TPF_NOSHADOW | TPF_USE_GRAD_PAL);
-  BaseGauge->Set_Maximum(100);
-  BaseGauge->Set_Value(BasePercent);
+  BaseGauge->SetMaximum(100);
+  BaseGauge->SetValue(BasePercent);
 }
 
 /***********************************************************************************************
@@ -348,7 +348,7 @@ void MapEditClass::Read_INI(const engine::file::IniFile& ini) {
   MouseClass::Read_INI(ini);
 
   BasePercent = ini.GetInt("Basic", "Percent", 0);
-  BaseGauge->Set_Value(BasePercent);
+  BaseGauge->SetValue(BasePercent);
 }
 
 /***************************************************************************
@@ -1322,7 +1322,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         */
         int strength = base::FixedToCardinal(
             base::At(TheWorld().current_object(), 0)->Class_Of().MaxStrength,
-            HealthGauge->Get_Value());
+            HealthGauge->value());
 
         /*
         ........................... Clip to 1 ...........................
@@ -1385,8 +1385,8 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     Object-Editing button: Facing
     ---------------------------------------------------------------------*/
     case engine::window::ButtonKey(kPopupBasepercent):
-      if (BaseGauge->Get_Value() != BasePercent) {
-        BasePercent = BaseGauge->Get_Value();
+      if (BaseGauge->value() != BasePercent) {
+        BasePercent = BaseGauge->value();
         Build_Base_To(BasePercent);
         TheScreen().hidden_page().view().Clear();
         Flag_To_Redraw(true);

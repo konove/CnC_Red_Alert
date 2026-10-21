@@ -123,7 +123,7 @@ class ListClass : public Control {
 
       // Tell the slider that there is one more entry in the list.
       if (IsScrollActive) {
-        ScrollGadget.Set_Maximum(Count());
+        ScrollGadget.SetMaximum(Count());
       }
     }
     return Count() - 1;
@@ -166,15 +166,15 @@ class ListClass : public Control {
 
     // Inform the slider of the size of the window and the current view
     // position.
-    ScrollGadget.Set_Maximum(Count());
+    ScrollGadget.SetMaximum(Count());
     ScrollGadget.Set_Thumb_Size(LineCount);
-    ScrollGadget.Set_Value(CurrentTopIndex);
+    ScrollGadget.SetValue(CurrentTopIndex);
     return true;
   }
 
   virtual void Bump(bool up) {
     if (IsScrollActive && ScrollGadget.Step(up)) {
-      CurrentTopIndex = ScrollGadget.Get_Value();
+      CurrentTopIndex = ScrollGadget.value();
       FlagToRedraw();
     }
   }
@@ -232,7 +232,7 @@ class ListClass : public Control {
     // The slider has changed, so reflect the current list position according
     // to the slider setting.
     if (&sender == &ScrollGadget) {
-      Set_View_Index(ScrollGadget.Get_Value());
+      Set_View_Index(ScrollGadget.value());
     }
   }
 
@@ -261,7 +261,7 @@ class ListClass : public Control {
 
     // Tell the slider that there is one less entry in the list.
     if (IsScrollActive) {
-      ScrollGadget.Set_Maximum(Count());
+      ScrollGadget.SetMaximum(Count());
     }
 
     // If we just removed the selected entry, select the previous one.
@@ -346,7 +346,7 @@ class ListClass : public Control {
       CurrentTopIndex = index;
       FlagToRedraw();
       if (IsScrollActive) {
-        ScrollGadget.Set_Value(CurrentTopIndex);
+        ScrollGadget.SetValue(CurrentTopIndex);
       }
       return true;
     }
@@ -355,7 +355,7 @@ class ListClass : public Control {
 
   virtual void Step(bool up) {
     if (IsScrollActive && ScrollGadget.Step(up)) {
-      CurrentTopIndex = ScrollGadget.Get_Value();
+      CurrentTopIndex = ScrollGadget.value();
       FlagToRedraw();
     }
   }

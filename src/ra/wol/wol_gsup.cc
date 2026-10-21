@@ -785,8 +785,8 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
   //
   // Now init the max range of the AI players slider.
   //
-  //	pGaugeAIPlayers->Set_Maximum(Rule.MaxPlayers-Session.Players.Count());
-  //	pGaugeAIPlayers->Set_Value(Session.Options.AIPlayers);
+  //	pGaugeAIPlayers->SetMaximum(Rule.MaxPlayers-Session.Players.Count());
+  //	pGaugeAIPlayers->SetValue(Session.Options.AIPlayers);
 
   PlaySoundEffect(WOLSOUND_ENTERGAME);
 
@@ -1507,7 +1507,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       //..................................................................
       case engine::window::ButtonKey(kButtonCount):
         TheSession().Options.UnitCount =
-            pGaugeCount->Get_Value() +
+            pGaugeCount->value() +
             base::At(SessionClass::CountMin, TheSession().Options.Bases);
         display = std::max(display, REDRAW_PARMS);
         PlaySoundEffect(VOC_OPTIONS_CHANGED);
@@ -1517,7 +1517,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       //	User adjusts build level
       //..................................................................
       case engine::window::ButtonKey(kButtonLevel):
-        TheWorld().build_level() = pGaugeLevel->Get_Value() + 1;
+        TheWorld().build_level() = pGaugeLevel->value() + 1;
         TheWorld().build_level() =
             std::min(TheWorld().build_level(),
                      MPLAYER_BUILD_LEVEL_MAX);  // if it's pegged, max it out
@@ -1531,7 +1531,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       // Round the credits to the nearest 500.
       //..................................................................
       case engine::window::ButtonKey(kButtonCredits):
-        TheSession().Options.Credits = pGaugeCredits->Get_Value();
+        TheSession().Options.Credits = pGaugeCredits->value();
         TheSession().Options.Credits =
             ((TheSession().Options.Credits + 250) / 500) * 500;
         display = std::max(display, REDRAW_PARMS);
@@ -1542,7 +1542,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       //	User adjusts # of AI players
       //..................................................................
       case engine::window::ButtonKey(kButtonAiplayers):
-        TheSession().Options.AIPlayers = pGaugeAIPlayers->Get_Value();
+        TheSession().Options.AIPlayers = pGaugeAIPlayers->value();
         //				if
         //(Session.Options.AIPlayers+Session.Players.Count() >
         // Rule.MaxPlayers) {	// if it's pegged, max it out
@@ -1550,7 +1550,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
             TheRules().MaxPlayers) {  // if it's pegged, max it out
           TheSession().Options.AIPlayers =
               TheRules().MaxPlayers - pWO->GameInfoCurrent.iPlayerMax;
-          pGaugeAIPlayers->Set_Value(TheSession().Options.AIPlayers);
+          pGaugeAIPlayers->SetValue(TheSession().Options.AIPlayers);
         }
         display = std::max(display, REDRAW_PARMS);
         PlaySoundEffect(VOC_OPTIONS_CHANGED);
@@ -1591,10 +1591,10 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
                 static_cast<uint32_t>(base::At(SessionClass::CountMax, 0) -
                                       base::At(SessionClass::CountMin, 0))));
           }
-          pGaugeCount->Set_Maximum(
+          pGaugeCount->SetMaximum(
               base::At(SessionClass::CountMax, TheSession().Options.Bases) -
               base::At(SessionClass::CountMin, TheSession().Options.Bases));
-          pGaugeCount->Set_Value(
+          pGaugeCount->SetValue(
               TheSession().Options.UnitCount -
               base::At(SessionClass::CountMin, TheSession().Options.Bases));
         }
@@ -1751,28 +1751,28 @@ void WOL_GameSetupDialog::SetSpecialControlStates() {
   pCheckListOptions->Check_Item(
       5, bSlowUnitBuildRate);  //	Ugh. Use of "Special" global.
 
-  pGaugeCount->Set_Maximum(
+  pGaugeCount->SetMaximum(
       base::At(SessionClass::CountMax, TheSession().Options.Bases) -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  pGaugeCount->Set_Value(
+  pGaugeCount->SetValue(
       TheSession().Options.UnitCount -
       base::At(SessionClass::CountMin, TheSession().Options.Bases));
 
-  pGaugeLevel->Set_Maximum(MPLAYER_BUILD_LEVEL_MAX - 1);
-  pGaugeLevel->Set_Value(TheWorld().build_level() - 1);
+  pGaugeLevel->SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
+  pGaugeLevel->SetValue(TheWorld().build_level() - 1);
 
-  pGaugeCredits->Set_Maximum(TheRules().MPMaxMoney);
-  pGaugeCredits->Set_Value(TheSession().Options.Credits);
+  pGaugeCredits->SetMaximum(TheRules().MPMaxMoney);
+  pGaugeCredits->SetValue(TheSession().Options.Credits);
 
   if (pWO->GameInfoCurrent.bTournament) {
-    pGaugeAIPlayers->Set_Maximum(0);
+    pGaugeAIPlayers->SetMaximum(0);
   } else {
     //	Note dependency of AIPlayers on number of human players.
-    //	pGaugeAIPlayers->Set_Maximum(Rule.MaxPlayers-Session.Players.Count());
-    pGaugeAIPlayers->Set_Maximum(TheRules().MaxPlayers -
-                                 pWO->GameInfoCurrent.iPlayerMax);
+    //	pGaugeAIPlayers->SetMaximum(Rule.MaxPlayers-Session.Players.Count());
+    pGaugeAIPlayers->SetMaximum(TheRules().MaxPlayers -
+                                pWO->GameInfoCurrent.iPlayerMax);
   }
-  pGaugeAIPlayers->Set_Value(TheSession().Options.AIPlayers);
+  pGaugeAIPlayers->SetValue(TheSession().Options.AIPlayers);
 
   if (bAftermathUnits) {
     pCheckAftermathUnits->TurnOn();

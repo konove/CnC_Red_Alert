@@ -1997,7 +1997,7 @@ int MapEditClass::Load_Scenario() {
         kButtonTech,
         base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8},
         game::SliderStyle::kGauge);
-    techlevel.Set_Maximum(16);
+    techlevel.SetMaximum(16);
 
     char statictechbuff[15];
     StaticButtonClass techstatic(
@@ -2011,7 +2011,7 @@ int MapEditClass::Load_Scenario() {
                           base::Rect{housebtn.x() + housebtn.width() + 15,
                                      techlevel.y() + 20, 100, 8},
                           game::SliderStyle::kGauge);
-    creditbtn.Set_Maximum(201);
+    creditbtn.SetMaximum(201);
 
     char staticcreditbuff[15];
     StaticButtonClass creditstatic(
@@ -2025,7 +2025,7 @@ int MapEditClass::Load_Scenario() {
                         base::Rect{housebtn.x() + housebtn.width() + 15,
                                    creditbtn.y() + 20, 100, 8},
                         game::SliderStyle::kGauge);
-    maxunit.Set_Maximum(501);
+    maxunit.SetMaximum(501);
 
     char staticmaxunitbuff[15];
     StaticButtonClass maxunitstatic(
@@ -2056,7 +2056,7 @@ int MapEditClass::Load_Scenario() {
         base::Rect{sourcebtn.x(), sourcebtn.y() + sourcebtn.height() + 15, 35,
                    8},
         game::SliderStyle::kGauge);
-    smarties.Set_Maximum(TheRules().MaxIQ + 1);
+    smarties.SetMaximum(TheRules().MaxIQ + 1);
 
     char staticsmartiesbuff[15];
     StaticButtonClass smartiesstatic(
@@ -2165,16 +2165,15 @@ int MapEditClass::Load_Scenario() {
       */
       if (housechange) {
         const HouseStaticClass* hstatic = &hdata.at(newhouse);
-        creditbtn.Set_Value(
-            static_cast<int>(hstatic->InitialCredits / 100));
-        techlevel.Set_Value(hstatic->TechLevel);
+        creditbtn.SetValue(static_cast<int>(hstatic->InitialCredits / 100));
+        techlevel.SetValue(hstatic->TechLevel);
         sourcebtn.Set_Selected_Index(static_cast<int>(hstatic->Edge));
-        maxunit.Set_Value(hstatic->MaxUnit + hstatic->MaxInfantry);
+        maxunit.SetValue(hstatic->MaxUnit + hstatic->MaxInfantry);
         for (const HousesType h : magic_enum::enum_values<HousesType>()) {
           allies.Check_Item(static_cast<int>(h),
                             (hstatic->Allies & base::Bit<uint32_t>(h)) != 0);
         }
-        smarties.Set_Value(hstatic->IQ);
+        smarties.SetValue(hstatic->IQ);
 
         house = newhouse;
         housechange = false;
@@ -2263,22 +2262,22 @@ int MapEditClass::Load_Scenario() {
         game::TheMouse().Hide();
 
         absl::SNPrintF(statictechbuff, sizeof(statictechbuff), "%2d",
-                       techlevel.Get_Value());
+                       techlevel.value());
         techstatic.Set_Text(statictechbuff);
         techstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticcreditbuff, sizeof(staticcreditbuff), "$%-7d",
-                       creditbtn.Get_Value() * 100);
+                       creditbtn.value() * 100);
         creditstatic.Set_Text(staticcreditbuff);
         creditstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticmaxunitbuff, sizeof(staticmaxunitbuff), "%4d",
-                       maxunit.Get_Value());
+                       maxunit.value());
         maxunitstatic.Set_Text(staticmaxunitbuff);
         maxunitstatic.DrawIfNeeded(view);
 
         absl::SNPrintF(staticsmartiesbuff, sizeof(staticsmartiesbuff), "%2d",
-                       smarties.Get_Value());
+                       smarties.value());
         smartiesstatic.Set_Text(staticsmartiesbuff);
         smartiesstatic.DrawIfNeeded(view);
 
@@ -2375,13 +2374,12 @@ int MapEditClass::Load_Scenario() {
         HouseStaticClass* hstatic = &hdata.at(house);
 
         TheWorld().base().set_house(HousesType(basebtn.Current_Index()));
-        hstatic->InitialCredits =
-            static_cast<int64_t>(creditbtn.Get_Value()) * 100;
+        hstatic->InitialCredits = static_cast<int64_t>(creditbtn.value()) * 100;
         hstatic->Edge = SourceType(sourcebtn.Current_Index());
-        hstatic->TechLevel = techlevel.Get_Value();
-        hstatic->MaxUnit = maxunit.Get_Value() / 2;
-        hstatic->MaxInfantry = maxunit.Get_Value() / 2;
-        hstatic->IQ = smarties.Get_Value();
+        hstatic->TechLevel = techlevel.value();
+        hstatic->MaxUnit = maxunit.value() / 2;
+        hstatic->MaxInfantry = maxunit.value() / 2;
+        hstatic->IQ = smarties.value();
         for (const HousesType h : magic_enum::enum_values<HousesType>()) {
           if (allies.Is_Checked(static_cast<int>(h))) {
             hstatic->Allies |= base::Bit<uint32_t>(h);

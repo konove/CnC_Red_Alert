@@ -43,10 +43,10 @@ namespace game {
 //
 // Example:
 //   Gauge progress(kProgressId, base::Rect{x, y, width, height});
-//   progress.Use_Thumb(false);
-//   progress.Set_Maximum(100);
+//   progress.set_has_thumb(false);
+//   progress.SetMaximum(100);
 //   ...
-//   progress.Set_Value(percent_done);
+//   progress.SetValue(percent_done);
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
 class Gauge : public Control {
@@ -61,7 +61,7 @@ class Gauge : public Control {
                     InputFlags::kLeftRelease,
                 true),
         IsHorizontal(region.width() > region.height()) {
-    // Set the range directly. Set_Maximum and Set_Value are virtual --
+    // Set the range directly. SetMaximum and SetValue are virtual --
     // SliderClass overrides both to recalculate the thumb -- so a constructor
     // cannot reach the override, and they would compare against
     // uninitialised members here anyway. SliderClass's own constructor calls
@@ -69,10 +69,10 @@ class Gauge : public Control {
   }
 
   // Sets the value the full bar stands for, and returns whether it changed.
-  // The current value is not clamped to it; the next Set_Value() is.
-  virtual bool Set_Maximum(int value) {
-    if (value != MaxValue) {
-      MaxValue = value;
+  // The current value is not clamped to it; the next SetValue() is.
+  virtual bool SetMaximum(int maximum) {
+    if (maximum != MaxValue) {
+      MaxValue = maximum;
       FlagToRedraw();
       return true;
     }
@@ -81,7 +81,7 @@ class Gauge : public Control {
 
   // Sets the value, held between 0 and the maximum, and returns whether it
   // changed. A change redraws the gauge.
-  virtual bool Set_Value(int value) {
+  virtual bool SetValue(int value) {
     value = Bound(value, 0, MaxValue);
     if (value != CurValue) {
       CurValue = value;
@@ -91,15 +91,15 @@ class Gauge : public Control {
     return false;
   }
 
-  [[nodiscard]] virtual int Get_Value() const { return CurValue; }
+  [[nodiscard]] virtual int value() const { return CurValue; }
 
   // Shows the thumb, or hides it and makes the gauge display-only: without a
   // thumb it ignores the mouse. The change shows at the next redraw.
-  virtual void Use_Thumb(bool value) { HasThumb = value; }
+  virtual void set_has_thumb(bool has_thumb) { HasThumb = has_thumb; }
 
   // How far right of (or below) the thumb's start a press still grabs the
   // thumb rather than jumping it to the mouse, in pixels.
-  virtual int Thumb_Pixels() { return Skin::kGaugeThumbPixels; }
+  virtual int ThumbLengthPixels() { return Skin::kGaugeThumbPixels; }
 
   // Whether the bar is filled with Skin::Gauge_Fill_Color() up to the value.
   // A SliderClass clears it, being drawn by its thumb alone.
@@ -114,29 +114,30 @@ class Gauge : public Control {
       // The last filled pixel. At a value whose scaled length is 0 it is the
       // bar's own edge, which FillRect would paint (it orders the corners
       // itself), so the fill is skipped.
-      const int middle = Value_To_Pixel(CurValue);
+      const int fill_end = ValueToPixel(CurValue);
       const engine::gfx::PaletteIndex color = Skin::Gauge_Fill_Color();
       if (IsHorizontal) {
-        if (middle >= x() + 1) {
-          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1, middle,
+        if (fill_end >= x() + 1) {
+          view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1, fill_end,
                                                 y() + height() - 2),
                         color);
         }
       } else {
-        if (middle >= y() + 1) {
+        if (fill_end >= y() + 1) {
           view.FillRect(base::Rect::FromCorners(x() + 1, y() + 1,
-                                                x() + width() - 2, middle),
+                                                x() + width() - 2, fill_end),
                         color);
         }
       }
     }
 
     if (HasThumb) {
-      Draw_Thumb(view);
+      DrawThumb(view);
     }
   }
 
-  // Whether the thumb is drawn and the gauge takes the mouse; see Use_Thumb().
+  // Whether the thumb is drawn and the gauge takes the mouse; see
+  // set_has_thumb().
   bool HasThumb{true};
 
   // Whether the bar runs left to right rather than top to bottom; fixed by
@@ -144,7 +145,7 @@ class Gauge : public Control {
   bool IsHorizontal;
 
   // The value of the full bar and the current one, in the caller's units;
-  // 0 <= CurValue <= MaxValue after any Set_Value().
+  // 0 <= CurValue <= MaxValue after any SetValue().
   int MaxValue{255};
   int CurValue{0};
 
@@ -152,22 +153,22 @@ class Gauge : public Control {
   // so that dragging keeps the thumb at the same offset under the mouse
   // instead of jumping its start to the pointer. 0 when the press missed the
   // thumb.
-  int ClickDiff{0};
+  int grab_offset_{0};
 
   // Draws a 4-pixel raised thumb starting at the value's pixel. Near the end
   // of the bar it is pulled back so that it ends on the bar's far edge, and it
   // never starts before the bar.
-  virtual void Draw_Thumb(PixelView& view) {
-    int thumb = Value_To_Pixel(CurValue);
-    if (thumb + 4 > Value_To_Pixel(MaxValue)) {
-      thumb = Value_To_Pixel(MaxValue) - 2;
+  virtual void DrawThumb(PixelView& view) {
+    int thumb_start = ValueToPixel(CurValue);
+    if (thumb_start + 4 > ValueToPixel(MaxValue)) {
+      thumb_start = ValueToPixel(MaxValue) - 2;
     }
-    const int start = IsHorizontal ? x() : y();
-    thumb = thumb < start ? start : thumb;
+    const int bar_start = IsHorizontal ? x() : y();
+    thumb_start = thumb_start < bar_start ? bar_start : thumb_start;
     if (IsHorizontal) {
-      Skin::Draw_Gauge_Box(view, thumb, y(), 4, height(), true);
+      Skin::Draw_Gauge_Box(view, thumb_start, y(), 4, height(), true);
     } else {
-      Skin::Draw_Gauge_Box(view, x(), thumb, width(), 4, true);
+      Skin::Draw_Gauge_Box(view, x(), thumb_start, width(), 4, true);
     }
   }
 
@@ -190,39 +191,41 @@ class Gauge : public Control {
     // captured. A button held down from a press elsewhere is ignored.
     if (base::Any(flags & InputFlags::kLeftPress) ||
         (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
-      // On the press, remember where on the thumb it landed (ClickDiff), so
+      // On the press, remember where on the thumb it landed (grab_offset_), so
       // that the drag carries the thumb rather than snapping it to the mouse.
       if (base::Any(flags & InputFlags::kLeftPress)) {
-        const int curpix = Value_To_Pixel(CurValue);
-        const int clickpix = IsHorizontal ? TheMouse().x() : TheMouse().y();
+        const int thumb_start = ValueToPixel(CurValue);
+        const int press = IsHorizontal ? TheMouse().x() : TheMouse().y();
 
-        if (clickpix > curpix && clickpix - curpix < Thumb_Pixels()) {
-          ClickDiff = clickpix - curpix;
+        if (press > thumb_start && press - thumb_start < ThumbLengthPixels()) {
+          grab_offset_ = press - thumb_start;
         } else {
-          ClickDiff = 0;
+          grab_offset_ = 0;
         }
 
-        int testval = Pixel_To_Value(IsHorizontal ? TheMouse().x() - ClickDiff
-                                                  : TheMouse().y() - ClickDiff);
+        int grabbed_value =
+            PixelToValue(IsHorizontal ? TheMouse().x() - grab_offset_
+                                      : TheMouse().y() - grab_offset_);
 
-        // Pixel_To_Value() is not the inverse of Value_To_Pixel() (it reads
+        // PixelToValue() is not the inverse of ValueToPixel() (it reads
         // a pixel one further on, and both round down), so the offset can map
         // to a smaller value than the current one. Shrink it until it maps
         // back to at least CurValue, so the press alone does not move the
         // thumb back.
-        while (testval < CurValue && ClickDiff > 0) {
-          ClickDiff--;
-          testval = Pixel_To_Value(IsHorizontal ? TheMouse().x() - ClickDiff
-                                                : TheMouse().y() - ClickDiff);
+        while (grabbed_value < CurValue && grab_offset_ > 0) {
+          grab_offset_--;
+          grabbed_value =
+              PixelToValue(IsHorizontal ? TheMouse().x() - grab_offset_
+                                        : TheMouse().y() - grab_offset_);
         }
       }
 
       // An unchanged value still tells the peer (a list's scroll bar
       // re-syncs the list from it), but the event ends here without the
       // gauge's ID.
-      if (!Set_Value(Pixel_To_Value(IsHorizontal
-                                        ? TheMouse().x() - ClickDiff
-                                        : TheMouse().y() - ClickDiff))) {
+      if (!SetValue(PixelToValue(IsHorizontal
+                                     ? TheMouse().x() - grab_offset_
+                                     : TheMouse().y() - grab_offset_))) {
         NotifyPeer(InputFlags::kNone, key);
         key = engine::window::KN_NONE;
         return true;
@@ -239,35 +242,35 @@ class Gauge : public Control {
   // The value a mouse at screen coordinate `pixel` (x for a horizontal gauge,
   // y for a vertical one) sets: 0 up to the first pixel inside the bar,
   // MaxValue from its far edge on, scaled down in between.
-  virtual int Pixel_To_Value(int pixel) {
-    int maximum = 0;
+  virtual int PixelToValue(int pixel) {
+    int inside_length = 0;
     if (IsHorizontal) {
       pixel -= x() + 1;
-      maximum = width();
+      inside_length = width();
     } else {
       pixel -= y() + 1;
-      maximum = height();
+      inside_length = height();
     }
-    maximum -= 2;
-    pixel = Bound(pixel, 0, maximum);
-    return Skin::Scale(MaxValue, pixel, maximum);
+    inside_length -= 2;
+    pixel = Bound(pixel, 0, inside_length);
+    return Skin::Scale(MaxValue, pixel, inside_length);
   }
 
   // The screen coordinate of the last pixel the fill covers at `value`: the
   // bar's near edge at 0 (nothing filled), its last inside pixel at MaxValue.
   // The thumb starts there.
-  virtual int Value_To_Pixel(int value) {
-    int maximum = 0;
-    int start = 0;
+  virtual int ValueToPixel(int value) {
+    int inside_length = 0;
+    int bar_start = 0;
     if (IsHorizontal) {
-      maximum = width();
-      start = x();
+      inside_length = width();
+      bar_start = x();
     } else {
-      maximum = height();
-      start = y();
+      inside_length = height();
+      bar_start = y();
     }
-    maximum -= 2;
-    return start + Skin::Scale(maximum, value, MaxValue);
+    inside_length -= 2;
+    return bar_start + Skin::Scale(inside_length, value, MaxValue);
   }
 
   // `original` held between `minval` and `maxval`, minval winning if they
@@ -290,9 +293,9 @@ class Gauge : public Control {
 //
 // Example (the scenario editor's health bar, 256 at full strength):
 //   TriColorGauge health(kHealthId, base::Rect{x, y, width, height});
-//   health.Set_Maximum(0x100);
-//   health.Set_Red_Limit(0x3f - 1);
-//   health.Set_Yellow_Limit(0x7f - 1);
+//   health.SetMaximum(0x100);
+//   health.SetRedLimit(0x3f - 1);
+//   health.SetYellowLimit(0x7f - 1);
 template <WidgetSkin Skin>
 class TriColorGauge : public Gauge<Skin> {
   using Base = Gauge<Skin>;
@@ -301,10 +304,10 @@ class TriColorGauge : public Gauge<Skin> {
   TriColorGauge(int id, const base::Rect& region) : Base(id, region) {}
 
   // Sets the last value drawn red, and returns false (changing nothing) unless
-  // 0 <= value < the maximum. Does not check it against the yellow limit.
-  virtual bool Set_Red_Limit(int value) {
-    if (value >= 0 && value < this->MaxValue) {
-      RedLimit = value;
+  // 0 <= limit < the maximum. Does not check it against the yellow limit.
+  virtual bool SetRedLimit(int limit) {
+    if (limit >= 0 && limit < this->MaxValue) {
+      red_limit_ = limit;
       this->FlagToRedraw();
       return true;
     }
@@ -312,10 +315,10 @@ class TriColorGauge : public Gauge<Skin> {
   }
 
   // Sets the last value drawn yellow, under the same rule as
-  // Set_Red_Limit(). It should not be below the red limit.
-  virtual bool Set_Yellow_Limit(int value) {
-    if (value >= 0 && value < this->MaxValue) {
-      YellowLimit = value;
+  // SetRedLimit(). It should not be below the red limit.
+  virtual bool SetYellowLimit(int limit) {
+    if (limit >= 0 && limit < this->MaxValue) {
+      yellow_limit_ = limit;
       this->FlagToRedraw();
       return true;
     }
@@ -334,73 +337,76 @@ class TriColorGauge : public Gauge<Skin> {
 
     // The last pixel of each band. A later band starts on the previous band's
     // last pixel, so they overlap by one.
-    const int red = this->Value_To_Pixel(RedLimit);
-    const int yellow = this->Value_To_Pixel(YellowLimit);
-    const int middle = this->Value_To_Pixel(this->CurValue);
-    const int cur = this->CurValue;
+    const int red_end = this->ValueToPixel(red_limit_);
+    const int yellow_end = this->ValueToPixel(yellow_limit_);
+    const int fill_end = this->ValueToPixel(this->CurValue);
+    const int current_value = this->CurValue;
 
-    // A value too small to cover a pixel puts `middle` on the bar's near
+    // A value too small to cover a pixel puts `fill_end` on the bar's near
     // edge, which FillRect would paint (it orders the corners itself), so
     // nothing is filled then.
-    const int first = this->IsHorizontal ? x + 1 : y + 1;
-    if (middle >= first) {
-      if (cur <= RedLimit) {
+    const int first_inside = this->IsHorizontal ? x + 1 : y + 1;
+    if (fill_end >= first_inside) {
+      if (current_value <= red_limit_) {
         if (this->IsHorizontal) {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, middle, y + height - 2),
+              base::Rect::FromCorners(x + 1, y + 1, fill_end, y + height - 2),
               kPink);
         } else {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, middle),
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, fill_end),
               kPink);
         }
-      } else if (cur > RedLimit && cur <= YellowLimit) {
+      } else if (current_value > red_limit_ && current_value <= yellow_limit_) {
         if (this->IsHorizontal) {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2),
+              base::Rect::FromCorners(x + 1, y + 1, red_end, y + height - 2),
               kPink);
           view.FillRect(
-              base::Rect::FromCorners(red, y + 1, middle, y + height - 2),
+              base::Rect::FromCorners(red_end, y + 1, fill_end, y + height - 2),
               kYellow);
         } else {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red), kPink);
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red_end),
+              kPink);
           view.FillRect(
-              base::Rect::FromCorners(x + 1, red, x + width - 2, middle),
+              base::Rect::FromCorners(x + 1, red_end, x + width - 2, fill_end),
               kYellow);
         }
-      } else if (cur > YellowLimit && cur <= this->MaxValue) {
+      } else if (current_value > yellow_limit_ &&
+                 current_value <= this->MaxValue) {
         if (this->IsHorizontal) {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, red, y + height - 2),
+              base::Rect::FromCorners(x + 1, y + 1, red_end, y + height - 2),
               kPink);
-          view.FillRect(
-              base::Rect::FromCorners(red, y + 1, yellow, y + height - 2),
-              kYellow);
-          view.FillRect(
-              base::Rect::FromCorners(yellow, y + 1, middle, y + height - 2),
-              kGreen);
+          view.FillRect(base::Rect::FromCorners(red_end, y + 1, yellow_end,
+                                                y + height - 2),
+                        kYellow);
+          view.FillRect(base::Rect::FromCorners(yellow_end, y + 1, fill_end,
+                                                y + height - 2),
+                        kGreen);
         } else {
           view.FillRect(
-              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red), kPink);
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, red, x + width - 2, yellow),
-              kYellow);
-          view.FillRect(
-              base::Rect::FromCorners(x + 1, yellow, x + width - 2, middle),
-              kGreen);
+              base::Rect::FromCorners(x + 1, y + 1, x + width - 2, red_end),
+              kPink);
+          view.FillRect(base::Rect::FromCorners(x + 1, red_end, x + width - 2,
+                                                yellow_end),
+                        kYellow);
+          view.FillRect(base::Rect::FromCorners(x + 1, yellow_end,
+                                                x + width - 2, fill_end),
+                        kGreen);
         }
       }
     }
 
     if (this->HasThumb) {
-      this->Draw_Thumb(view);
+      this->DrawThumb(view);
     }
   }
 
   // The last values drawn red and yellow; 0 until set.
-  int RedLimit{0};
-  int YellowLimit{0};
+  int red_limit_{0};
+  int yellow_limit_{0};
 };
 // NOLINTEND(portability-template-virtual-member-function)
 

@@ -365,8 +365,8 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
   game::GadgetList commands;
   commands.Add(cancelbtn);  // button list
 
-  progress_meter.Set_Maximum(100);  // Max is 100%
-  progress_meter.Set_Value(0);      // Current is 0%
+  progress_meter.SetMaximum(100);  // Max is 100%
+  progress_meter.SetValue(0);      // Current is 0%
 
   /*
   ** Wait for all the blocks to arrive
@@ -425,7 +425,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
 
         update_time++;
         if (update_time > 7) {
-          progress_meter.Set_Value(total_length * 100 / file_length);
+          progress_meter.SetValue(total_length * 100 / file_length);
           display = REDRAW_PROGRESS;
           update_time = 0;
         }
@@ -433,7 +433,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
         if (total_length >= file_length) {
           process = false;
           return_code = true;
-          progress_meter.Set_Value(100);
+          progress_meter.SetValue(100);
           progress_meter.DrawIfNeeded(view, true);
         }
       }
@@ -454,7 +454,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
 
         update_time++;
         if (update_time > 7) {
-          progress_meter.Set_Value(total_length * 100 / file_length);
+          progress_meter.SetValue(total_length * 100 / file_length);
           display = REDRAW_PROGRESS;
           update_time = 0;
         }
@@ -462,7 +462,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
         if (total_length >= file_length) {
           process = false;
           return_code = true;
-          progress_meter.Set_Value(100);
+          progress_meter.SetValue(100);
           progress_meter.DrawIfNeeded(view, true);
         }
       }
@@ -687,8 +687,8 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   game::GadgetList commands;
   commands.Add(cancelbtn);  // button list
 
-  progress_meter.Set_Maximum(100);  // Max is 100%
-  progress_meter.Set_Value(0);      // Current is 0%
+  progress_meter.SetMaximum(100);  // Max is 100%
+  progress_meter.SetValue(0);      // Current is 0%
 
   int block_number = 0;
 
@@ -754,7 +754,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
 
           update_time++;
           if (update_time > 7) {
-            progress_meter.Set_Value(block_number * 100 / total_blocks);
+            progress_meter.SetValue(block_number * 100 / total_blocks);
             display = REDRAW_PROGRESS;
             update_time = 0;
           }
@@ -763,7 +763,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
         if (TheNetwork().null_modem().Num_Send() == 0) {
           process = false;
           return_code = true;
-          progress_meter.Set_Value(100);
+          progress_meter.SetValue(100);
           progress_meter.DrawIfNeeded(view, true);
         }
       }
@@ -795,7 +795,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
 
           update_time++;
           if (update_time > 7) {
-            progress_meter.Set_Value(block_number * 100 / total_blocks);
+            progress_meter.SetValue(block_number * 100 / total_blocks);
             display = REDRAW_PROGRESS;
             update_time = 0;
           }
@@ -804,7 +804,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
         if (TheNetwork().ipx().Global_Num_Send() == 0) {
           process = false;
           return_code = true;
-          progress_meter.Set_Value(100);
+          progress_meter.SetValue(100);
           progress_meter.DrawIfNeeded(view, true);
         }
       }
