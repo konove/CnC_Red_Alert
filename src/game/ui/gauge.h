@@ -291,8 +291,6 @@ class Gauge : public Control {
 //   health.SetYellowLimit(0x7f - 1);
 template <WidgetSkin Skin>
 class TriColorGauge : public Gauge<Skin> {
-  using Base = Gauge<Skin>;
-
  public:
   TriColorGauge(int id, const base::Rect& region) : Base(id, region) {}
 
@@ -345,6 +343,8 @@ class TriColorGauge : public Gauge<Skin> {
   }
 
  private:
+  using Base = Gauge<Skin>;
+
   // The last values drawn red and yellow; 0 until set.
   int red_limit_{0};
   int yellow_limit_{0};
