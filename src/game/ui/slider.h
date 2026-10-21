@@ -30,7 +30,6 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gauge.h"
-#include "game/ui/input.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {
@@ -157,16 +156,14 @@ class SliderClass final : public Gauge<Skin> {
     // a press on the thumb goes to Gauge::Action(), which captures the mouse
     // and drags the thumb from then on.
     if (base::Any(flags & Gadget::InputFlags::kLeftPress)) {
-      // TODO: The press is judged by where the mouse is now, not where the
-      // click happened (`event_position`, which placed it on this gadget):
-      // a mouse that moved since can turn a page into a grab or the reverse.
+      // Where the click happened, not where the mouse is by now.
       int mouse = 0;  // Along the slider's axis, in screen pixels.
       int edge = 0;   // The slider's near edge, along the same axis.
       if (this->is_horizontal()) {
-        mouse = TheMouse().x();
+        mouse = event_position.x();
         edge = this->x();
       } else {
-        mouse = TheMouse().y();
+        mouse = event_position.y();
         edge = this->y();
       }
       // TODO: ThumbStart counts from the slider's edge, not from inside its
