@@ -29,7 +29,6 @@
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/button.h"
-#include "game/ui/control.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {
@@ -53,9 +52,9 @@ class TextButton final : public Button {
   // A button reported as ButtonKey(`id`), showing `text` in `font` with
   // `print_flags`, its top left corner at `position` and `width` by `height`
   // pixels; -1 for either fits it to the text.
-  TextButton(int id, std::string_view text, Skin::Font font,
-             Skin::PrintFlags print_flags, base::Point position, int width = -1,
-             int height = -1)
+  TextButton(const int id, const std::string_view text, Skin::Font font,
+             Skin::PrintFlags print_flags, const base::Point position,
+             const int width = -1, const int height = -1)
       : Button(id, base::Rect{position.x(), position.y(), width, height}),
         text_(text),
         font_(font),
@@ -69,14 +68,15 @@ class TextButton final : public Button {
   }
   // As above, showing string-table text number `text_id`; the "no text"
   // number leaves the button blank, and as wide as an empty caption.
-  TextButton(int id, int text_id, Skin::Font font, Skin::PrintFlags print_flags,
-             base::Point position, int width = -1, int height = -1)
+  TextButton(int id, const int text_id, Skin::Font font,
+             Skin::PrintFlags print_flags, base::Point position, int width = -1,
+             int height = -1)
       : TextButton(id, TextFor(text_id), font, print_flags, position, width,
                    height) {}
 
   // Shows a copy of `text` (empty for none) and redraws the button, resizing
   // it to fit the text when `resize`, as a -1 constructor size does.
-  void SetText(std::string_view text, bool resize = false) {
+  void SetText(const std::string_view text, const bool resize = false) {
     text_ = text;
     FlagToRedraw();
     if (resize) {
@@ -86,7 +86,7 @@ class TextButton final : public Button {
   }
   // Shows text number `text_id`; the game's "no text" number changes
   // nothing, and a number the text table lacks shows no text.
-  void SetText(int text_id, bool resize = false) {
+  void SetText(int text_id, const bool resize = false) {
     if (text_id != Skin::kTextNone) {
       SetText(TextFor(text_id), resize);
     }

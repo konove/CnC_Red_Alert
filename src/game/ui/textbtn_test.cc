@@ -14,6 +14,7 @@
 #include "gtest/gtest.h"
 
 namespace game {
+namespace {
 
 // What the test skin below records of a text button's box and caption.
 enum class TextButtonFont { kSmall, kLarge };
@@ -35,6 +36,8 @@ struct TextButtonCaption {
   bool pressed = false;
   bool on = false;
 };
+
+}  // namespace
 
 // Measures text in a 6-pixel fixed font 7 pixels high, looks up three text
 // numbers (1 and 2, and 9 which the table lacks), draws nothing, and records
@@ -80,16 +83,24 @@ struct TextButtonTestSkin {
                               const int width, const int height,
                               const Font font, const PrintFlags flags,
                               const bool disabled, const bool pressed) {
-    box = TextButtonBox{base::Rect{x, y, width, height}, font, flags, disabled,
-                        pressed};
+    box = TextButtonBox{.region = base::Rect{x, y, width, height},
+                        .font = font,
+                        .flags = flags,
+                        .disabled = disabled,
+                        .pressed = pressed};
   }
   static void Print_Button_Text(PixelView& /*view*/, const char* text,
                                 const int x, const int y, const Font font,
                                 const PrintFlags flags, const bool disabled,
                                 const bool pressed, const bool on) {
     ++caption_count;
-    caption = TextButtonCaption{text,     base::Point{x, y}, font, flags,
-                                disabled, pressed,           on};
+    caption = TextButtonCaption{.text = text,
+                                .position = base::Point{x, y},
+                                .font = font,
+                                .flags = flags,
+                                .disabled = disabled,
+                                .pressed = pressed,
+                                .on = on};
   }
 };
 
