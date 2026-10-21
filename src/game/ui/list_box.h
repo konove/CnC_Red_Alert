@@ -42,7 +42,7 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/shapebtn.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/slider.h"
 #include "game/ui/widget_skin.h"
 

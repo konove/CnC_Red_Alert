@@ -1,7 +1,7 @@
 // Tests for ShapeButton: the size its shape file gives it, and which frame of
 // that file it draws for each state.
 
-#include "game/ui/shapebtn.h"
+#include "game/ui/shape_button.h"
 
 #include <array>
 #include <cstddef>

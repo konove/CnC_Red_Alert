@@ -20,8 +20,8 @@
 // sidebar's repair, sell and map buttons, the scroll arrows of the lists and
 // the sidebar strips, and the Westwood Online lobby's icon buttons.
 
-#ifndef CNC_RED_ALERT_GAME_UI_SHAPEBTN_H_
-#define CNC_RED_ALERT_GAME_UI_SHAPEBTN_H_
+#ifndef CNC_RED_ALERT_GAME_UI_SHAPE_BUTTON_H_
+#define CNC_RED_ALERT_GAME_UI_SHAPE_BUTTON_H_
 
 #include <cstddef>
 #include <span>
@@ -125,4 +125,4 @@ class ShapeButton final : public Button {
 
 }  // namespace game
 
-#endif  // CNC_RED_ALERT_GAME_UI_SHAPEBTN_H_
+#endif  // CNC_RED_ALERT_GAME_UI_SHAPE_BUTTON_H_
