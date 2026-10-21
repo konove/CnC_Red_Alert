@@ -66,15 +66,13 @@ class ShapeButton final : public Button {
   }
 
   // Draws the button from shape file `shapes` from now on, and makes the button
-  // as big as its frames. Empty `shapes` leaves the button undrawn but keeps
-  // the size it had. Does not flag a redraw; the callers that swap shapes on a
-  // shown button redraw the whole screen.
+  // as big as its frames: 0 by 0 pixels, undrawn and never clicked, when
+  // `shapes` is empty. Does not flag a redraw; the callers that swap shapes on
+  // a shown button redraw the whole screen.
   void SetShapes(std::span<const std::byte> shapes) {
     shapes_ = shapes;
-    if (!shapes_.empty()) {
-      set_width(engine::gfx::KeyframeWidth(shapes_));
-      set_height(engine::gfx::KeyframeHeight(shapes_));
-    }
+    set_width(engine::gfx::KeyframeWidth(shapes));
+    set_height(engine::gfx::KeyframeHeight(shapes));
   }
 
   // The frames of the shape file the button shows when it does not reflect
