@@ -54,9 +54,6 @@ namespace game {
 template <WidgetSkin Skin>
 class ShapeButton final : public Button {
  public:
-  // A button with ID 0, no place and no shape: it draws nothing and, being 0
-  // by 0 pixels, is never clicked until it gets them.
-  ShapeButton() noexcept : Button(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), SetShapes()): the sidebar's buttons are static, built
   // before the game data is loaded.
