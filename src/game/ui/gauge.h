@@ -23,6 +23,8 @@
 #ifndef CNC_RED_ALERT_GAME_UI_GAUGE_H_
 #define CNC_RED_ALERT_GAME_UI_GAUGE_H_
 
+#include <algorithm>
+
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
@@ -82,7 +84,7 @@ class Gauge : public Control {
   // Sets the value, held between 0 and the maximum, and returns whether it
   // changed. A change redraws the gauge.
   virtual bool SetValue(int value) {
-    value = Bound(value, 0, MaxValue);
+    value = std::max(0, std::min(value, MaxValue));
     if (value != CurValue) {
       CurValue = value;
       FlagToRedraw();
@@ -252,7 +254,7 @@ class Gauge : public Control {
       inside_length = height();
     }
     inside_length -= 2;
-    pixel = Bound(pixel, 0, inside_length);
+    pixel = std::max(0, std::min(pixel, inside_length));
     return Skin::Scale(MaxValue, pixel, inside_length);
   }
 
@@ -271,18 +273,6 @@ class Gauge : public Control {
     }
     inside_length -= 2;
     return bar_start + Skin::Scale(inside_length, value, MaxValue);
-  }
-
-  // `original` held between `minval` and `maxval`, minval winning if they
-  // cross.
-  static int Bound(int original, int minval, int maxval) {
-    if (original < minval) {
-      return minval;
-    }
-    if (original > maxval) {
-      return maxval;
-    }
-    return original;
   }
 };
 
