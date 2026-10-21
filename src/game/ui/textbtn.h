@@ -91,12 +91,6 @@ class TextButton final : public Button {
       SetText(text != nullptr ? text : "", resize);
     }
   }
-  // Prints the text in `font` with `style` from now on. Neither resizes nor
-  // redraws the button.
-  void Set_Style(Skin::Font font, Skin::PrintFlags style) {
-    font_ = font;
-    print_flags_ = style;
-  }
 
  protected:
   // Draws the box, then the text on it.
