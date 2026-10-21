@@ -13,6 +13,7 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/standard_colors.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -74,6 +75,16 @@ TEST_F(GaugeTest, TriColorGaugeAtZeroLeavesItsEdgeAlone) {
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(view_.GetPixel(10, 11), engine::gfx::PaletteIndex{0});
   EXPECT_EQ(view_.GetPixel(11, 11), engine::gfx::PaletteIndex{0});
+}
+
+// With both limits at 0, the red and yellow bands end on the bar's edge;
+// only the green band is drawn, from the first pixel inside.
+TEST_F(GaugeTest, TriColorBandsThatCoverNoPixelLeaveTheEdgeAlone) {
+  TriColorGauge<GaugeTestSkin> gauge(kId, base::Rect{10, 10, 40, 8});
+  gauge.SetValue(100);
+  gauge.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(view_.GetPixel(10, 11), engine::gfx::PaletteIndex{0});
+  EXPECT_EQ(view_.GetPixel(11, 11), kGreen);
 }
 
 // A press is placed where it happened: by the time the list reads it, the

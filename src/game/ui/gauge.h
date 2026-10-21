@@ -117,13 +117,8 @@ class Gauge : public Control {
     Skin::Draw_Gauge_Box(view, x(), y(), width(), height(), false);
 
     if (IsColorized) {
-      // The last filled pixel. At a value whose scaled length is 0 it is the
-      // bar's own edge, which FillRect would paint (it orders the corners
-      // itself), so the fill is skipped.
-      const int fill_end = ValueToPixel(CurValue);
-      if (fill_end > BarStart()) {
-        FillBand(view, BarStart() + 1, fill_end, Skin::Gauge_Fill_Color());
-      }
+      FillBand(view, BarStart(), ValueToPixel(CurValue),
+               Skin::Gauge_Fill_Color());
     }
 
     if (HasThumb) {
@@ -254,9 +249,16 @@ class Gauge : public Control {
   }
 
   // Fills the inside of the bar across its breadth, from `from` to `to`
-  // along its axis, both inclusive.
+  // along its axis, both inclusive. A band that starts on the bar's near edge
+  // starts inside it instead, and one that then ends before it starts (a
+  // value or limit too small to cover a pixel) is not drawn: FillRect would
+  // order the corners and paint the edge.
   void FillBand(PixelView& view, int from, int to,
                 engine::gfx::PaletteIndex color) {
+    from = std::max(from, BarStart() + 1);
+    if (to < from) {
+      return;
+    }
     if (IsHorizontal) {
       view.FillRect(
           base::Rect::FromCorners(from, y() + 1, to, y() + height() - 2),
@@ -317,21 +319,15 @@ class TriColorGauge : public Gauge<Skin> {
     const int yellow_end = this->ValueToPixel(yellow_limit_);
     const int fill_end = this->ValueToPixel(this->CurValue);
 
-    // A value too small to cover a pixel puts `fill_end` on the bar's near
-    // edge, which FillRect would paint (it orders the corners itself), so
-    // nothing is filled then.
-    if (fill_end > this->BarStart()) {
-      const int first_inside = this->BarStart() + 1;
-      if (this->CurValue <= red_limit_) {
-        this->FillBand(view, first_inside, fill_end, kPink);
-      } else if (this->CurValue <= yellow_limit_) {
-        this->FillBand(view, first_inside, red_end, kPink);
-        this->FillBand(view, red_end, fill_end, kYellow);
-      } else if (this->CurValue <= this->MaxValue) {
-        this->FillBand(view, first_inside, red_end, kPink);
-        this->FillBand(view, red_end, yellow_end, kYellow);
-        this->FillBand(view, yellow_end, fill_end, kGreen);
-      }
+    if (this->CurValue <= red_limit_) {
+      this->FillBand(view, this->BarStart(), fill_end, kPink);
+    } else if (this->CurValue <= yellow_limit_) {
+      this->FillBand(view, this->BarStart(), red_end, kPink);
+      this->FillBand(view, red_end, fill_end, kYellow);
+    } else if (this->CurValue <= this->MaxValue) {
+      this->FillBand(view, this->BarStart(), red_end, kPink);
+      this->FillBand(view, red_end, yellow_end, kYellow);
+      this->FillBand(view, yellow_end, fill_end, kGreen);
     }
 
     if (this->HasThumb) {
