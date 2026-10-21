@@ -41,7 +41,6 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/shapebtn.h"
 #include "game/ui/slider.h"
 #include "game/ui/widget_skin.h"
@@ -422,13 +421,11 @@ class ListClass : public Control {
     }
   }
 
-  // A press selects the line under the mouse; Up and Down move the selection
-  // a line. Both report the list's ID. A release is swallowed, and other keys
-  // are left to the gadgets after the list.
-  // TODO: The press reads TheMouse() instead of `event_position`, so in a
-  // busy frame it selects the line under wherever the mouse has got to. A
-  // press in the rows under the last whole line selects the line below the
-  // view, which is not shown.
+  // A press selects the line at `event_position`; Up and Down move the
+  // selection a line. Both report the list's ID. A release is swallowed, and
+  // other keys are left to the gadgets after the list.
+  // TODO: A press in the rows under the last whole line selects the line
+  // below the view, which is not shown.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override {
     using engine::window::KN_DOWN;
@@ -455,7 +452,7 @@ class ListClass : public Control {
         flags &= ~InputFlags::kKeyboard;
       }
     } else {
-      int index = TheMouse().y() - (y() + 1);
+      int index = event_position.y() - (y() + 1);
       index = index / LineHeight;
       SelectedIndex = CurrentTopIndex + index;
       SelectedIndex = std::min(SelectedIndex, Count() - 1);
