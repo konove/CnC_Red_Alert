@@ -76,8 +76,6 @@ class ShapeButton final : public Button {
       set_height(engine::gfx::KeyframeHeight(shapes_));
     }
   }
-  // The shape file the button draws from; empty when it has none.
-  std::span<const std::byte> shapes() { return shapes_; }
 
   // The frames of the shape file the button shows when it does not reflect
   // its on/off state: raised, pressed, and disabled.

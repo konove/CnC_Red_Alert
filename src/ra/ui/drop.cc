@@ -165,9 +165,8 @@ void DropListClass::Collapse() {
 
 void DropListClass::SetPosition(const base::Point position) {
   EditField::SetPosition(position);
-  List.SetPosition(base::Point{
-      position.x(),
-      position.y() + engine::gfx::KeyframeHeight(DropButton.shapes())});
+  List.SetPosition(
+      base::Point{position.x(), position.y() + DropButton.height()});
   DropButton.SetPosition(base::Point{position.x() + width(), position.y()});
 }
 
