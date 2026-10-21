@@ -66,10 +66,11 @@ class ShapeButton final : public Button {
   // A button reported as ButtonKey(`id`) that gets its place and shape later
   // (SetPosition(), SetShapes()): the sidebar's buttons are static, built
   // before the game data is loaded.
-  explicit ShapeButton(int id) noexcept : Button(id, base::Rect{}) {}
+  explicit ShapeButton(const int id) noexcept : Button(id, base::Rect{}) {}
   // A button reported as ButtonKey(`id`), with its top left corner at
   // `position`, in screen pixels, and as big as the frames of `shapes`.
-  ShapeButton(int id, std::span<const std::byte> shapes, base::Point position)
+  ShapeButton(const int id, const std::span<const std::byte> shapes,
+              const base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
     SetShapes(shapes);
   }
@@ -78,7 +79,7 @@ class ShapeButton final : public Button {
   // as big as its frames: 0 by 0 pixels, undrawn and never clicked, when
   // `shapes` is empty. Does not flag a redraw; the callers that swap shapes on
   // a shown button redraw the whole screen.
-  void SetShapes(std::span<const std::byte> shapes) {
+  void SetShapes(const std::span<const std::byte> shapes) {
     shapes_ = shapes;
     set_width(engine::gfx::KeyframeWidth(shapes));
     set_height(engine::gfx::KeyframeHeight(shapes));
