@@ -345,19 +345,19 @@ void SidebarClass::Init_IO() {
     Repair.ShowRaised();
     Repair.set_toggles(true);
     Repair.ReflectButtonState = true;
-    Repair.Set_Shape(MixArchive::RetrieveData("REPAIR.SHP"));
+    Repair.SetShapes(MixArchive::RetrieveData("REPAIR.SHP"));
 
     Upgrade.set_sticky(true);
     Upgrade.SetPosition(base::Point{0x21f, 0x96});
     Upgrade.ShowRaised();
     Upgrade.set_toggles(true);
     Upgrade.ReflectButtonState = true;
-    Upgrade.Set_Shape(MixArchive::RetrieveData("SELL.SHP"));
+    Upgrade.SetShapes(MixArchive::RetrieveData("SELL.SHP"));
 
     Zoom.set_sticky(true);
     Zoom.SetPosition(base::Point{0x24c, 0x96});
     Zoom.ShowRaised();
-    Zoom.Set_Shape(MixArchive::RetrieveData("MAP.SHP"));
+    Zoom.SetShapes(MixArchive::RetrieveData("MAP.SHP"));
 
     if ((IsRadarActive && Is_Zoomable()) || TheSession().Type != GAME_NORMAL) {
       Zoom.Enable();
@@ -1121,14 +1121,14 @@ void SidebarClass::StripClass::Init_IO(int id) {
   base::At(UpButton, ID)
       .SetPosition(base::Point{X + (kUpXOffset * 2), Y + (kUpYOffset * 2) - 1});
 
-  base::At(UpButton, ID).Set_Shape(MixArchive::RetrieveData("STRIPUP.SHP"));
+  base::At(UpButton, ID).SetShapes(MixArchive::RetrieveData("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
   base::At(DownButton, ID)
       .SetPosition(
           base::Point{X + (kDownXOffset * 2), Y + (kDownYOffset * 2) - 1});
 
-  base::At(DownButton, ID).Set_Shape(MixArchive::RetrieveData("STRIPDN.SHP"));
+  base::At(DownButton, ID).SetShapes(MixArchive::RetrieveData("STRIPDN.SHP"));
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);

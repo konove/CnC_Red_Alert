@@ -346,12 +346,12 @@ void SidebarClass::Init_IO() {
 
     Repair.ReflectButtonState = true;
 #ifdef FRENCH
-    Repair.Set_Shape(Hires_Retrieve("REPAIRF.SHP"));
+    Repair.SetShapes(Hires_Retrieve("REPAIRF.SHP"));
 #else
 #ifdef GERMAN
-    Repair.Set_Shape(Hires_Retrieve("REPAIRG.SHP"));
+    Repair.SetShapes(Hires_Retrieve("REPAIRG.SHP"));
 #else
-    Repair.Set_Shape(Hires_Retrieve("REPAIR.SHP"));
+    Repair.SetShapes(Hires_Retrieve("REPAIR.SHP"));
 #endif
 #endif
 
@@ -362,12 +362,12 @@ void SidebarClass::Init_IO() {
 
     Upgrade.ReflectButtonState = true;
 #ifdef FRENCH
-    Upgrade.Set_Shape(Hires_Retrieve("SELLF.SHP"));
+    Upgrade.SetShapes(Hires_Retrieve("SELLF.SHP"));
 #else
 #ifdef GERMAN
-    Upgrade.Set_Shape(Hires_Retrieve("SELLG.SHP"));
+    Upgrade.SetShapes(Hires_Retrieve("SELLG.SHP"));
 #else
-    Upgrade.Set_Shape(Hires_Retrieve("SELL.SHP"));
+    Upgrade.SetShapes(Hires_Retrieve("SELL.SHP"));
 #endif
 #endif
 
@@ -376,12 +376,12 @@ void SidebarClass::Init_IO() {
     Zoom.ShowRaised();
 
 #ifdef FRENCH
-    Zoom.Set_Shape(Hires_Retrieve("MAPF.SHP"));
+    Zoom.SetShapes(Hires_Retrieve("MAPF.SHP"));
 #else
 #ifdef GERMAN
-    Zoom.Set_Shape(Hires_Retrieve("MAPG.SHP"));
+    Zoom.SetShapes(Hires_Retrieve("MAPG.SHP"));
 #else
-    Zoom.Set_Shape(Hires_Retrieve("MAP.SHP"));
+    Zoom.SetShapes(Hires_Retrieve("MAP.SHP"));
 #endif
 #endif
 
@@ -1149,7 +1149,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
       .SetPosition(base::Point{X + ButtonSpacingOffset + 1,
                                Y + (kMaxVisible * ObjectHeight) - 1});
 
-  base::At(UpButton, ID).Set_Shape(Hires_Retrieve("STRIPUP.SHP"));
+  base::At(UpButton, ID).SetShapes(Hires_Retrieve("STRIPUP.SHP"));
 
   base::At(DownButton, ID).set_sticky(true);
   base::At(DownButton, ID)
@@ -1158,7 +1158,7 @@ void SidebarClass::StripClass::Init_IO(int id) {
                                    ButtonSpacingOffset - 2,
                                Y + (kMaxVisible * ObjectHeight) - 1});
 
-  base::At(DownButton, ID).Set_Shape(Hires_Retrieve("STRIPDN.SHP"));
+  base::At(DownButton, ID).SetShapes(Hires_Retrieve("STRIPDN.SHP"));
 
   for (int index = 0; index < kMaxVisible; index++) {
     SelectClass& g = base::At(base::At(SelectButton, ID), index);

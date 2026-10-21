@@ -167,7 +167,7 @@ void DropListClass::SetPosition(const base::Point position) {
   EditField::SetPosition(position);
   List.SetPosition(base::Point{
       position.x(),
-      position.y() + engine::gfx::KeyframeHeight(DropButton.Get_Shape_Data())});
+      position.y() + engine::gfx::KeyframeHeight(DropButton.shapes())});
   DropButton.SetPosition(base::Point{position.x() + width(), position.y()});
 }
 

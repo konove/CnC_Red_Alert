@@ -35,14 +35,14 @@
 
 namespace game {
 
-// A Button whose looks come from a shape file: frame kUpShape when raised,
-// kDownShape while pressed and kDisabledShape while disabled. With
+// A Button whose looks come from a shape file: frame kUpFrame when raised,
+// kDownFrame while pressed and kDisabledFrame while disabled. With
 // ReflectButtonState set it shows its on/off state instead, frame 0 when off
 // and 1 when on, which is how the sidebar's repair and sell buttons stay lit
 // while their mode is active. The button is as big as the shape's frames, and
 // it draws them through `Skin::Draw_Shape(view, shapes, frame, x, y)`, the way
 // the game draws its interface shapes. The shape file is not copied: it must
-// outlive the button, or be replaced with Set_Shape() first.
+// outlive the button, or be replaced with SetShapes() first.
 //
 // Example:
 //   ShapeButton play(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
@@ -58,63 +58,63 @@ class ShapeButton final : public Button {
   // by 0 pixels, is never clicked until it gets them.
   ShapeButton() noexcept : Button(0, base::Rect{}) {}
   // A button reported as ButtonKey(`id`) that gets its place and shape later
-  // (SetPosition(), Set_Shape()): the sidebar's buttons are static, built
+  // (SetPosition(), SetShapes()): the sidebar's buttons are static, built
   // before the game data is loaded.
   explicit ShapeButton(int id) noexcept : Button(id, base::Rect{}) {}
   // A button reported as ButtonKey(`id`), with its top left corner at
   // `position`, in screen pixels, and as big as the frames of `shapes`.
   ShapeButton(int id, std::span<const std::byte> shapes, base::Point position)
       : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
-    Set_Shape(shapes);
+    SetShapes(shapes);
   }
 
-  // Draws the button from shape file `data` from now on, and makes the button
-  // as big as its frames. Empty `data` leaves the button undrawn but keeps the
-  // size it had. Does not flag a redraw; the callers that swap shapes on a
+  // Draws the button from shape file `shapes` from now on, and makes the button
+  // as big as its frames. Empty `shapes` leaves the button undrawn but keeps
+  // the size it had. Does not flag a redraw; the callers that swap shapes on a
   // shown button redraw the whole screen.
-  void Set_Shape(std::span<const std::byte> data) {
-    ShapeData = data;
-    if (!ShapeData.empty()) {
-      set_width(engine::gfx::KeyframeWidth(ShapeData));
-      set_height(engine::gfx::KeyframeHeight(ShapeData));
+  void SetShapes(std::span<const std::byte> shapes) {
+    shapes_ = shapes;
+    if (!shapes_.empty()) {
+      set_width(engine::gfx::KeyframeWidth(shapes_));
+      set_height(engine::gfx::KeyframeHeight(shapes_));
     }
   }
   // The shape file the button draws from; empty when it has none.
-  std::span<const std::byte> Get_Shape_Data() { return ShapeData; }
+  std::span<const std::byte> shapes() { return shapes_; }
 
   // The frames of the shape file the button shows when it does not reflect
   // its on/off state: raised, pressed, and disabled.
-  static constexpr int kUpShape = 0;
-  static constexpr int kDownShape = kUpShape + 1;
-  static constexpr int kDisabledShape = kDownShape + 1;
+  static constexpr int kUpFrame = 0;
+  static constexpr int kDownFrame = kUpFrame + 1;
+  static constexpr int kDisabledFrame = kDownFrame + 1;
 
   // Show the on/off state (frame 0 or 1) rather than raised or pressed. A
-  // disabled button still shows kDisabledShape.
+  // disabled button still shows kDisabledFrame.
   bool ReflectButtonState = false;
 
  protected:
   // Draws the frame for the button's state at its top left corner; draws
   // nothing without a shape file.
   void Draw(PixelView& view) override {
-    if (ShapeData.empty()) {
+    if (shapes_.empty()) {
       return;
     }
     // Disabled wins over the other states, so a disabled button never looks
     // pressed or lit.
-    int shapenum = 0;
+    int frame = 0;
     if (disabled()) {
-      shapenum = kDisabledShape;
+      frame = kDisabledFrame;
     } else if (!ReflectButtonState) {
-      shapenum = is_pressed() ? kDownShape : kUpShape;
+      frame = is_pressed() ? kDownFrame : kUpFrame;
     } else {
-      shapenum = is_on();
+      frame = is_on();
     }
-    Skin::Draw_Shape(view, ShapeData, shapenum, x(), y());
+    Skin::Draw_Shape(view, shapes_, frame, x(), y());
   }
 
   // The shape file holding the button's frames, at the indices above; a view
   // of data the caller keeps alive. Empty when the button has no shape.
-  std::span<const std::byte> ShapeData;
+  std::span<const std::byte> shapes_;
 };
 // NOLINTEND(portability-template-virtual-member-function)
 

@@ -778,8 +778,8 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
           userlistTitle.SetPosition(base::Point{
               userlistTitle.x(), chanlist.y() + chanlist.height() + 2});
           //	Set buttons.
-          ExpandChanBtn.Set_Shape(pShpUnexpand);
-          ExpandUserBtn.Set_Shape(pShpExpand);
+          ExpandChanBtn.SetShapes(pShpUnexpand);
+          ExpandUserBtn.SetShapes(pShpExpand);
         } else {
           //	Show userlist.
           if (userlist.list() == nullptr) {
@@ -793,8 +793,8 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
           userlistTitle.SetPosition(
               base::Point{userlistTitle.x(), userlist.y() - 16 + 4});
           //	Set buttons.
-          ExpandChanBtn.Set_Shape(pShpExpand);
-          ExpandUserBtn.Set_Shape(pShpExpand);
+          ExpandChanBtn.SetShapes(pShpExpand);
+          ExpandUserBtn.SetShapes(pShpExpand);
         }
         //	Move rank buttons.
         RankRABtn.SetPosition(base::Point{RankRABtn.x(), ExpandUserBtn.y()});
@@ -813,16 +813,16 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
             commands.AddAfter(userlist, ExpandUserBtn);
           }
           //	Set buttons.
-          ExpandChanBtn.Set_Shape(pShpExpand);
-          ExpandUserBtn.Set_Shape(pShpUnexpand);
+          ExpandChanBtn.SetShapes(pShpExpand);
+          ExpandUserBtn.SetShapes(pShpUnexpand);
         } else {
           //	Show chanlist.
           if (chanlist.list() == nullptr) {
             commands.AddAfter(chanlist, ExpandChanBtn);
           }
           //	Set buttons.
-          ExpandChanBtn.Set_Shape(pShpExpand);
-          ExpandUserBtn.Set_Shape(pShpExpand);
+          ExpandChanBtn.SetShapes(pShpExpand);
+          ExpandUserBtn.SetShapes(pShpExpand);
         }
         //	Move userlist expand button.
         ExpandUserBtn.SetPosition(
