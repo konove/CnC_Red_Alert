@@ -40,16 +40,18 @@ namespace game {
 template <WidgetSkin Skin>
 class TextLabel : public Gadget {
  public:
-  // A label at (`x`, `y`) showing `txt` in `color` and `font` with `style`.
+  // A label at (`x`, `y`) showing `text` in `color` and `font` with
+  // `print_flags`.
   // Red Alert's colour is a scheme the label points at, Tiberian Dawn's a
   // palette index, which cannot be marked lifetimebound.
   // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
-  TextLabel(const char* txt ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
-            Skin::TextColor color, Skin::Font font, Skin::PrintFlags style)
+  TextLabel(const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
+            Skin::TextColor color, Skin::Font font,
+            Skin::PrintFlags print_flags)
       : Gadget(base::Rect{x, y, 1, 1}, InputFlags::kNone, false),
         TextFont(font),
-        Style(style),
-        Text(txt),
+        Style(print_flags),
+        Text(text),
         Color(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
