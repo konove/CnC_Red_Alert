@@ -64,7 +64,7 @@ class TestGauge : public Gauge<GaugeTestSkin> {
   explicit TestGauge(const base::Rect& region = base::Rect{10, 10, 102, 8},
                      const int maximum = 100)
       : Gauge(kId, region) {
-    SetMaximum(maximum);
+    Gauge::SetMaximum(maximum);
   }
   using Gauge::Action;
   using Gauge::set_colorized;
@@ -87,7 +87,7 @@ class Peer : public Gadget {
 class TestTriColorGauge : public TriColorGauge<GaugeTestSkin> {
  public:
   TestTriColorGauge() : TriColorGauge(kId, base::Rect{10, 10, 102, 8}) {
-    SetMaximum(100);
+    TriColorGauge::SetMaximum(100);
     SetRedLimit(20);
     SetYellowLimit(60);
   }
@@ -109,7 +109,9 @@ class GaugeTest : public testing::Test {
   }
 
   // The colour of the bar's middle row at `x`.
-  PaletteIndex RowAt(const int x) { return view_.GetPixel(x, 14); }
+  [[nodiscard]] PaletteIndex RowAt(const int x) const {
+    return view_.GetPixel(x, 14);
+  }
 
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};

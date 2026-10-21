@@ -25,6 +25,7 @@
 
 #include <algorithm>
 
+#include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
@@ -56,7 +57,7 @@ class Gauge : public Control {
   // pixels, running from 0 to 255 and starting at 0, with a thumb. It lies
   // along the longer side of `region`: vertical when the region is square.
   // It is sticky, so a drag that leaves the bar keeps moving the thumb.
-  Gauge(int id, const base::Rect& region)
+  Gauge(const int id, const base::Rect& region)
       : Control(id, region,
                 InputFlags::kLeftHeld | InputFlags::kLeftPress |
                     InputFlags::kLeftRelease,
@@ -71,7 +72,7 @@ class Gauge : public Control {
 
   // Sets the value the full bar stands for, and returns whether it changed.
   // The current value is not clamped to it; the next SetValue() is.
-  virtual bool SetMaximum(int maximum) {
+  virtual bool SetMaximum(const int maximum) {
     if (maximum != maximum_) {
       maximum_ = maximum;
       FlagToRedraw();
@@ -98,7 +99,7 @@ class Gauge : public Control {
 
   // Shows the thumb, or hides it and makes the gauge display-only: without a
   // thumb it ignores the mouse. The change shows at the next redraw.
-  void set_has_thumb(bool has_thumb) { has_thumb_ = has_thumb; }
+  void set_has_thumb(const bool has_thumb) { has_thumb_ = has_thumb; }
 
   // How far right of (or below) the thumb's start a press still grabs the
   // thumb rather than jumping it to the mouse, in pixels.
@@ -122,7 +123,7 @@ class Gauge : public Control {
 
   // Whether the bar is filled with Skin::Gauge_Fill_Color() up to the value.
   // A SliderClass clears it, being drawn by its thumb alone.
-  void set_colorized(bool colorized) { colorized_ = colorized; }
+  void set_colorized(const bool colorized) { colorized_ = colorized; }
 
   // Draws the sunken bar, its fill and the thumb.
   void Draw(PixelView& view) override {
@@ -163,7 +164,7 @@ class Gauge : public Control {
   // leaves the value alone notifies the peer only and swallows the event; a
   // release reports the ID. Without a thumb the gauge ignores everything.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
-              base::Point event_position) override {
+              const base::Point event_position) override {
     if (!has_thumb_) {
       return false;
     }
@@ -219,7 +220,7 @@ class Gauge : public Control {
   // The value a mouse at screen coordinate `pixel` (x for a horizontal gauge,
   // y for a vertical one) sets: 0 up to the first pixel inside the bar,
   // maximum_ from its far edge on, scaled down in between.
-  int PixelToValue(int pixel) {
+  [[nodiscard]] int PixelToValue(const int pixel) const {
     const int inside_length = InsideLength();
     // 0 wins when a bar too short for its border crosses the bounds.
     const int offset =
@@ -230,7 +231,7 @@ class Gauge : public Control {
   // The screen coordinate of the last pixel the fill covers at `value`: the
   // bar's near edge at 0 (nothing filled), its last inside pixel at maximum_.
   // The thumb starts there.
-  int ValueToPixel(int value) {
+  [[nodiscard]] int ValueToPixel(const int value) const {
     return BarStart() + Skin::Scale(InsideLength(), value, maximum_);
   }
 
@@ -247,8 +248,8 @@ class Gauge : public Control {
   // starts inside it instead, and one that then ends before it starts (a
   // value or limit too small to cover a pixel) is not drawn: FillRect would
   // order the corners and paint the edge.
-  void FillBand(PixelView& view, int from, int to,
-                engine::gfx::PaletteIndex color) {
+  void FillBand(PixelView& view, int from, const int to,
+                const engine::gfx::PaletteIndex color) const {
     from = std::max(from, BarStart() + 1);
     if (to < from) {
       return;
@@ -292,7 +293,7 @@ class Gauge : public Control {
 template <WidgetSkin Skin>
 class TriColorGauge : public Gauge<Skin> {
  public:
-  TriColorGauge(int id, const base::Rect& region) : Base(id, region) {}
+  TriColorGauge(const int id, const base::Rect& region) : Base(id, region) {}
 
   // Sets the last value drawn red, unless `limit` is outside 0 <= limit < the
   // maximum, which leaves it unchanged. Does not check it against the yellow
