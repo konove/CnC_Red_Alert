@@ -86,6 +86,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/gauge.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wolapiob.h"
 
 #define RESPONSE_TIMEOUT (int64_t{60} * 60)
@@ -309,8 +310,9 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
                        config::kIsEnglish ? d_cancel_w : -1,
                        config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
-                                                   d_progress_w, d_progress_h});
+  Gauge progress_meter(
+      kUiSkin, kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,
@@ -576,8 +578,9 @@ bool Send_Remote_File(const char* file_name, int gametype) {
                        config::kIsEnglish ? d_cancel_w : -1,
                        config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
-                                                   d_progress_w, d_progress_h});
+  Gauge progress_meter(
+      kUiSkin, kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 
   enum class RedrawType {
     REDRAW_NONE = 0,

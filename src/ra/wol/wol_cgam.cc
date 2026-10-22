@@ -46,6 +46,7 @@
 #include "ra/ui/seditdlg.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"
@@ -142,7 +143,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   StaticButtonClass PlayerCountStatic(
       0, "               ", kTextFont, kTextFlags,
       base::Point{d_gaugeplayers_x, d_gaugeplayers_y - 16});
-  Gauge PlayerCountGauge(kGaugePlayercount,
+  Gauge PlayerCountGauge(kUiSkin, kGaugePlayercount,
                          base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
                                     d_gaugeplayers_w, d_gaugeplayers_h});
 

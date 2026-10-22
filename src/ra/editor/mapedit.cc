@@ -233,7 +233,7 @@ void MapEditClass::One_Time() {
   **	The health bar
   */
   HealthGauge = std::make_unique<TriColorGauge>(
-      kPopupHealthgauge,
+      kUiSkin, kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->SetMaximum(0x100);
   HealthGauge->SetLimits(0x3f - 1, 0x7f - 1);
@@ -270,7 +270,7 @@ void MapEditClass::One_Time() {
   **	The base percent-built slider & its label
   */
   BaseGauge = std::make_unique<Gauge>(
-      kPopupBasepercent,
+      kUiSkin, kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
   BaseLabel = std::make_unique<TextLabel>(
       kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, Get_Color_Scheme(),

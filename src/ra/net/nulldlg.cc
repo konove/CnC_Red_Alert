@@ -144,6 +144,7 @@
 #include "ra/ui/slider.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 
 namespace ra {
@@ -2787,7 +2788,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                        kTextFont, kTextFlags,
                        MixArchive::RetrieveData("BTN-UP.SHP"),
                        MixArchive::RetrieveData("BTN-DN.SHP"));
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
   char staticcountbuff[35];
@@ -2795,7 +2796,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   char staticlevelbuff[35];
@@ -2803,8 +2804,9 @@ int Com_Scenario_Dialog(bool skirmish) {
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                d_credits_w, d_credits_h});
+  Gauge creditsgauge(
+      kUiSkin, kButtonCredits,
+      base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
 
   char staticcreditsbuff[35];
   StaticButtonClass staticcredits(
@@ -2812,7 +2814,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
   Gauge aiplayersgauge(
-      kButtonAiplayers,
+      kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
 
   char staticaibuff[35];
@@ -2834,7 +2836,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                        d_cancel_h);
 
   Slider difficulty(
-      kButtonDifficulty,
+      kUiSkin, kButtonDifficulty,
       base::Rect{d_name_x,
                  optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
                  d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16});
@@ -4708,29 +4710,30 @@ int Com_Show_Scenario_Dialog() {
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
   char staticcountbuff[35];
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
   char staticlevelbuff[35];
   StaticButtonClass staticlevel(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                d_credits_w, d_credits_h});
+  Gauge creditsgauge(
+      kUiSkin, kButtonCredits,
+      base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
   char staticcreditsbuff[35];
   StaticButtonClass staticcredits(
       0, "         ", kTextFont, kTextFlags,
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
   Gauge aiplayersgauge(
-      kButtonAiPlayers,
+      kUiSkin, kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   char staticaibuff[35];
   StaticButtonClass staticai(

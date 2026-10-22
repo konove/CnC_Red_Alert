@@ -85,7 +85,7 @@ class ListBox : public Control {
         visible_line_count_((region.height() - 1) / line_height_),
         up_button_(Skin::Instance(), 0, up_shapes, base::Point{}),
         down_button_(Skin::Instance(), 0, down_shapes, base::Point{}),
-        slider_(0, base::Rect{}) {
+        slider_(Skin::Instance(), 0, base::Rect{}) {
     // The scroll bar is laid out now, but joins a gadget list only when
     // ShowScrollBar() shows it. Its gadgets tell the list box when they are
     // touched, so that it scrolls under their control.
@@ -457,8 +457,7 @@ class ListBox : public Control {
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return up_button_;
   }
-  [[nodiscard]] const Slider<Skin>& slider() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  [[nodiscard]] const Slider& slider() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return slider_;
   }
   // Sets the selection without redrawing or scrolling it into view.
@@ -522,7 +521,7 @@ class ListBox : public Control {
   bool scroll_bar_shown_{false};
   ShapeButton up_button_;
   ShapeButton down_button_;
-  Slider<Skin> slider_;
+  Slider slider_;
 
   // The selected line, drawn highlighted; 0 when the list is empty.
   int selected_index_{0};

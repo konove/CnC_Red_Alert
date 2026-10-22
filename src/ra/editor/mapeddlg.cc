@@ -1996,7 +1996,7 @@ int MapEditClass::Load_Scenario() {
     **	Build level (technology).
     */
     Slider techlevel(
-        kButtonTech,
+        kUiSkin, kButtonTech,
         base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8});
     techlevel.SetMaximum(16);
 
@@ -2008,7 +2008,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Starting credits.
     */
-    Slider creditbtn(kButtonCredits,
+    Slider creditbtn(kUiSkin, kButtonCredits,
                      base::Rect{housebtn.x() + housebtn.width() + 15,
                                 techlevel.y() + 20, 100, 8});
     creditbtn.SetMaximum(201);
@@ -2021,7 +2021,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Maximum unit/infantry slider.
     */
-    Slider maxunit(kButtonMaxunit,
+    Slider maxunit(kUiSkin, kButtonMaxunit,
                    base::Rect{housebtn.x() + housebtn.width() + 15,
                               creditbtn.y() + 20, 100, 8});
     maxunit.SetMaximum(501);
@@ -2050,7 +2050,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Smartness lider.
     */
-    Slider smarties(kButtonSmarties,
+    Slider smarties(kUiSkin, kButtonSmarties,
                     base::Rect{sourcebtn.x(),
                                sourcebtn.y() + sourcebtn.height() + 15, 35, 8});
     smarties.SetMaximum(TheRules().MaxIQ + 1);

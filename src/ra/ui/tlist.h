@@ -178,7 +178,7 @@ TListClass<T>::TListClass(int id, const base::Rect& region, FontType font,
       UpGadget(kUiSkin, 0, up, base::Point{region.right(), region.y()}),
       DownGadget(kUiSkin, 0, down,
                  base::Point{region.right(), region.bottom()}),
-      ScrollGadget(0,
+      ScrollGadget(kUiSkin, 0,
                    base::Rect{region.right(), region.y(), 0, region.height()}) {
   /*
   **	Set preliminary values for the slider related gadgets. They don't

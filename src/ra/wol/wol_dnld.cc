@@ -45,6 +45,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/downloaddefs.h"
 #include "ra/wol/rawolapi.h"
 #include "ra/wol/wolapi.h"
@@ -114,8 +115,9 @@ bool WOL_Download_Dialog(IDownload* pDownload,
                        config::kIsEnglish ? d_cancel_w : -1,
                        config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(kButtonProgress, base::Rect{d_progress_x, d_progress_y,
-                                                   d_progress_w, d_progress_h});
+  Gauge progress_meter(
+      kUiSkin, kButtonProgress,
+      base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
   progress_meter.set_has_thumb(false);
 
   StaticButtonClass StatTitle(

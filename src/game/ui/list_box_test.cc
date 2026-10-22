@@ -55,7 +55,6 @@ struct ListTestSkin {
   // The skin the list box's scroll arrows are drawn by.
   static const WidgetSkin& Instance() { return arrow_skin; }
   static inline const FakeWidgetSkin arrow_skin{};
-  static constexpr int kGaugeThumbPixels = 4;
   // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
   static inline std::vector<DrawnLine> drawn{};
   static int Text_Height(Font /*font*/, PrintFlags /*flags*/) { return 11; }
@@ -496,8 +495,7 @@ TEST_F(ListTest, MovingTheSliderMovesTheView) {
   list.Fill(8);
   GadgetList gadgets;
   gadgets.Add(list);
-  auto& slider =
-      dynamic_cast<Slider<ListTestSkin>&>(*base::At(gadgets.gadgets(), 3));
+  auto& slider = dynamic_cast<Slider&>(*base::At(gadgets.gadgets(), 3));
   KeyNumber key = engine::window::KN_NONE;
 
   slider.SetValue(2);

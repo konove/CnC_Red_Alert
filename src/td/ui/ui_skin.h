@@ -54,20 +54,6 @@ class UiSkin final : public game::WidgetSkin {
                                 int y, Font font, PrintFlags flags,
                                 bool disabled, bool pressed, bool on);
 
-  // A gauge's thumb width for hit tests, in pixels (the thumb drawn is 4).
-  static constexpr int kGaugeThumbPixels = 8;
-
-  // `amount` scaled by numerator/denominator in the game's gauge
-  // fixed-point arithmetic.
-  static int Gauge_Scale(int amount, int numerator, int denominator);
-
-  // Draws a gauge's body (sunken) or thumb (raised).
-  static void Draw_Gauge_Box(PixelView& view, int x, int y, int width,
-                             int height, bool raised);
-
-  // The colour a gauge fills up to its value with.
-  static engine::gfx::PaletteIndex Gauge_Fill_Color();
-
   // The font style `font` and `flags` select.
   static FontStyle Font_Style_For(Font font, PrintFlags flags);
 

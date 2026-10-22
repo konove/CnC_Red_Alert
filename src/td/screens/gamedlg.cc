@@ -67,6 +67,7 @@
 #include "td/ui/msgbox.h"
 #include "td/ui/slider.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -152,10 +153,10 @@ void GameControlsClass::Process() {
   **	Buttons
   */
 
-  Slider gspeed_btn(kButtonSpeed,
+  Slider gspeed_btn(kUiSkin, kButtonSpeed,
                     base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
 
-  Slider scrate_btn(kButtonScrollrate,
+  Slider scrate_btn(kUiSkin, kButtonScrollrate,
                     base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
 
   TextButton visual_btn(

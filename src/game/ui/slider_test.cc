@@ -2,12 +2,14 @@
 
 #include "game/ui/slider.h"
 
+#include <ranges>
+
 #include "base/installed.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/fake_widget_skin.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/gauge_test_util.h"
 #include "game/ui/input.h"
 #include "gtest/gtest.h"
 
@@ -34,10 +36,24 @@ class SliderTest : public testing::Test {
     return gadgets_.Input(page_.view()).key;
   }
 
+  // The last sunken box (the body) and raised box (the thumb) the skin was
+  // asked to draw; empty if none was.
+  [[nodiscard]] base::Rect Body() const { return LastBox(false); }
+  [[nodiscard]] base::Rect ThumbBox() const { return LastBox(true); }
+  [[nodiscard]] base::Rect LastBox(const bool raised) const {
+    for (const auto& call : std::views::reverse(skin_.gauge_box_calls)) {
+      if (call.raised == raised) {
+        return call.box;
+      }
+    }
+    return {};
+  }
+
+  FakeWidgetSkin skin_;
   Input input_{48, 48};
   base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 64};
-  Slider<GaugeTestSkin> slider_{5, base::Rect{10, 10, 102, 8}};
+  Slider slider_{skin_, 5, base::Rect{10, 10, 102, 8}};
   GadgetList gadgets_;
 };
 
@@ -80,12 +96,12 @@ TEST_F(SliderTest, TheReleaseAfterAPageReportsTheSlider) {
 }
 
 TEST_F(SliderTest, DrawsTheThumbAtItsValue) {
-  GaugeTestSkin::thumb = {};
+  skin_.gauge_box_calls.clear();
   slider_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::body, (base::Rect{10, 10, 102, 8}));
+  EXPECT_EQ(Body(), (base::Rect{10, 10, 102, 8}));
   // 102 pixels for 100 values: the thumb of 10 is 10 pixels long and starts
   // 51 pixels in at 50.
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{61, 10, 10, 8}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{61, 10, 10, 8}));
 }
 
 TEST_F(SliderTest, TheValueStopsOneThumbShortOfTheMaximum) {
@@ -94,7 +110,7 @@ TEST_F(SliderTest, TheValueStopsOneThumbShortOfTheMaximum) {
   EXPECT_EQ(slider_.value(), 90);
   // The thumb then ends on the far edge.
   slider_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{101, 10, 10, 8}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{101, 10, 10, 8}));
 }
 
 TEST_F(SliderTest, PageMovesAThumbsLength) {
@@ -149,7 +165,7 @@ TEST_F(SliderTest, SetMaximumHoldsTheThumbSizeUnderIt) {
   slider_.SetMaximum(5);
   EXPECT_EQ(slider_.value(), 0);
   slider_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{10, 10, 102, 8}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{10, 10, 102, 8}));
 
   slider_.SetMaximum(100);
   EXPECT_TRUE(slider_.Page(false));
@@ -169,7 +185,7 @@ TEST_F(SliderTest, TheThumbIsAtLeastFourPixelsLong) {
   slider_.SetThumbSize(1);
   slider_.SetValue(999);
   slider_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{108, 10, 4, 8}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{108, 10, 4, 8}));
 }
 
 // At 999 of 1000 the thumb is drawn pulled back over x = 108 to 111, before
@@ -191,7 +207,7 @@ TEST_F(SliderTest, APressOnAPulledBackThumbGrabsIt) {
 TEST_F(SliderTest, LaysTheThumbOutForTheSizeWhenDrawn) {
   slider_.set_width(52);
   slider_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{36, 10, 5, 8}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{36, 10, 5, 8}));
 }
 
 // A slider taller than it is wide runs top to bottom.
@@ -204,12 +220,12 @@ class VerticalSliderTest : public SliderTest {
     gadgets_.Add(vertical_);
   }
 
-  Slider<GaugeTestSkin> vertical_{6, base::Rect{0, 0, 8, 102}};
+  Slider vertical_{skin_, 6, base::Rect{0, 0, 8, 102}};
 };
 
 TEST_F(VerticalSliderTest, DrawsTheThumbDownTheBar) {
   vertical_.DrawIfNeeded(page_.view(), true);
-  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{0, 51, 8, 10}));
+  EXPECT_EQ(ThumbBox(), (base::Rect{0, 51, 8, 10}));
 }
 
 TEST_F(VerticalSliderTest, JudgesAPressByItsHeight) {

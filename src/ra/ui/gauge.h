@@ -5,12 +5,11 @@
 #define CNC_RED_ALERT_RA_UI_GAUGE_H_
 
 #include "game/ui/gauge.h"  // IWYU pragma: export
-#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-using Gauge = game::Gauge<UiSkin>;
-using TriColorGauge = game::TriColorGauge<UiSkin>;
+using game::Gauge;
+using game::TriColorGauge;
 
 }  // namespace ra
 

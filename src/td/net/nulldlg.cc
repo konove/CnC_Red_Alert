@@ -121,6 +121,7 @@
 #include "td/ui/msgbox.h"
 #include "td/ui/msglist.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -3288,10 +3289,10 @@ int Com_Scenario_Dialog() {
                        FontType::k6PointGradient,
                        TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   TextButton basesbtn(kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,

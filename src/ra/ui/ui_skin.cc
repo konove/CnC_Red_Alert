@@ -77,22 +77,6 @@ void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
       .Print(text, {x, y});
 }
 
-int UiSkin::Gauge_Scale(const int amount, const int numerator,
-                        const int denominator) {
-  return amount * Fixed(numerator, denominator);
-}
-
-void UiSkin::Draw_Gauge_Box(PixelView& view, const int x, const int y,
-                            const int width, const int height,
-                            const bool raised) {
-  Draw_Box(view, x, y, width, height, raised ? BOXSTYLE_RAISED : BOXSTYLE_DOWN,
-           true);
-}
-
-engine::gfx::PaletteIndex UiSkin::Gauge_Fill_Color() {
-  return engine::gfx::PaletteIndex{Get_Color_Scheme()->Bright};
-}
-
 FontStyle UiSkin::Font_Style_For(const Font font, const PrintFlags flags) {
   return TextFontStyle(font, flags);
 }
@@ -155,7 +139,9 @@ static_assert(std::is_trivially_destructible_v<UiSkin>,
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
 
 game::WidgetMetrics UiSkin::Metrics() const {
-  return {.gauge_thumb_pixels = kGaugeThumbPixels,
+  // A press up to 4 pixels past the thumb's start grabs it (the thumb
+  // drawn is 4).
+  return {.gauge_thumb_pixels = 4,
           .edit_height_pad = kEditHeightPad,
           .list_out_of_range_selects_first = kListOutOfRangeSelectsFirst};
 }
@@ -199,16 +185,17 @@ void UiSkin::PrintButtonText(PixelView& view, const std::string_view text,
 
 int UiSkin::Scale(const int amount, const int numerator,
                   const int denominator) const {
-  return Gauge_Scale(amount, numerator, denominator);
+  return amount * Fixed(numerator, denominator);
 }
 
 void UiSkin::DrawGaugeBox(PixelView& view, const base::Rect& box,
                           const bool raised) const {
-  Draw_Gauge_Box(view, box.x(), box.y(), box.width(), box.height(), raised);
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(),
+           raised ? BOXSTYLE_RAISED : BOXSTYLE_DOWN, true);
 }
 
 engine::gfx::PaletteIndex UiSkin::GaugeFillColor() const {
-  return Gauge_Fill_Color();
+  return engine::gfx::PaletteIndex{Get_Color_Scheme()->Bright};
 }
 
 TextPrintType UiSkin::EditFlags(const TextPrintType flags) const {

@@ -67,6 +67,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -154,7 +155,7 @@ void VisualControlsClass::Process() {
   /*
   **	Brightness (value) control.
   */
-  Slider brightness(kButtonBrightness,
+  Slider brightness(kUiSkin, kButtonBrightness,
                     base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
                                slider_width, slider_height});
   brightness.SetThumbSize(40);
@@ -164,7 +165,7 @@ void VisualControlsClass::Process() {
   /*
   **	Color (saturation) control.
   */
-  Slider color(kButtonColor,
+  Slider color(kUiSkin, kButtonColor,
                base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
                           slider_width, slider_height});
   color.SetThumbSize(40);
@@ -174,7 +175,7 @@ void VisualControlsClass::Process() {
   /*
   **	Contrast control.
   */
-  Slider contrast(kButtonContrast,
+  Slider contrast(kUiSkin, kButtonContrast,
                   base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
                              slider_width, slider_height});
   contrast.SetThumbSize(40);
@@ -184,7 +185,7 @@ void VisualControlsClass::Process() {
   /*
   **	Tint (hue) control.
   */
-  Slider tint(kButtonTint,
+  Slider tint(kUiSkin, kButtonTint,
               base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
                          slider_width, slider_height});
   tint.SetThumbSize(40);

@@ -42,6 +42,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -124,7 +125,7 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   // stops; either way the slider starts in the middle, on normal.
   const int stops =
       TheRules().IsFineDifficulty ? kDifficultyLevels : kCoarseDifficultyStops;
-  Slider slider(kSliderId,
+  Slider slider(kUiSkin, kSliderId,
                 base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight});
   slider.SetMaximum(stops);
   slider.SetValue(stops / 2);

@@ -217,6 +217,7 @@
 #include "ra/ui/msglist.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"
@@ -1593,14 +1594,15 @@ static int Net_Join_Dialog() {
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
   TextButton newbtn(kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
                     base::Point{d_new_x, d_new_y}, d_new_w);
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
-  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                d_credits_w, d_credits_h});
+  Gauge creditsgauge(
+      kUiSkin, kButtonCredits,
+      base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
   Gauge aiplayersgauge(
-      kButtonAiPlayers,
+      kUiSkin, kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(
       kButtonOptions,
@@ -4308,14 +4310,15 @@ static int Net_New_Dialog() {
                        MixArchive::RetrieveData("BTN-DN.SHP"));
   TextButton rejectbtn(kButtonReject, TXT_REJECT, kButtonFont, kButtonFlags,
                        base::Point{d_reject_x, d_reject_y});
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
-  Gauge creditsgauge(kButtonCredits, base::Rect{d_credits_x, d_credits_y,
-                                                d_credits_w, d_credits_h});
+  Gauge creditsgauge(
+      kUiSkin, kButtonCredits,
+      base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
   Gauge aiplayersgauge(
-      kButtonAiplayers,
+      kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(
       kButtonOptions,

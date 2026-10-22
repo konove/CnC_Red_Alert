@@ -71,6 +71,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"
@@ -184,9 +185,9 @@ void GameControlsClass::Process() {
   **	Buttons
   */
 
-  Slider gspeed_btn(kButtonSpeed,
+  Slider gspeed_btn(kUiSkin, kButtonSpeed,
                     base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
-  Slider scrate_btn(kButtonScrollrate,
+  Slider scrate_btn(kUiSkin, kButtonScrollrate,
                     base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
   TextButton visual_btn(kButtonVisual, TXT_VISUAL_CONTROLS, kButtonFont,
                         kButtonFlags, base::Point{d_visual_x, d_visual_y},

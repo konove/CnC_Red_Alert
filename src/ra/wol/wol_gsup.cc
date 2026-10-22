@@ -395,14 +395,16 @@ void WOL_GameSetupDialog::Initialize() {
   //	TextButton rejectbtn( BUTTON_REJECT, TXT_REJECT, kTpfButton,
   // d_reject_x, d_reject_y );
   pGaugeCount = std::make_unique<Gauge>(
-      kButtonCount, base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+      kUiSkin, kButtonCount,
+      base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
   pGaugeLevel = std::make_unique<Gauge>(
-      kButtonLevel, base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+      kUiSkin, kButtonLevel,
+      base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
   pGaugeCredits = std::make_unique<Gauge>(
-      kButtonCredits,
+      kUiSkin, kButtonCredits,
       base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
   pGaugeAIPlayers = std::make_unique<Gauge>(
-      kButtonAiplayers,
+      kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   pCheckListOptions = std::make_unique<CheckListClass>(
       kButtonParams,

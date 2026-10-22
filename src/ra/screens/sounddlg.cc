@@ -224,14 +224,14 @@ void SoundControlsClass::Process() {
   /*
   **	Music volume slider.
   */
-  Slider music(kSliderMusic,
+  Slider music(kUiSkin, kSliderMusic,
                base::Rect{option_x + mslider_x, option_y + mslider_y, mslider_w,
                           mslider_height});
 
   /*
   **	Sound volume slider.
   */
-  Slider sound(kSliderSound,
+  Slider sound(kUiSkin, kSliderSound,
                base::Rect{option_x + fxslider_x, option_y + fxslider_y,
                           fxslider_w, fxslider_height});
 

@@ -4,11 +4,10 @@
 #define CNC_RED_ALERT_TD_UI_SLIDER_H_
 
 #include "game/ui/slider.h"  // IWYU pragma: export
-#include "td/ui/ui_skin.h"
 
 namespace td {
 
-using Slider = game::Slider<UiSkin>;
+using game::Slider;
 
 }  // namespace td
 

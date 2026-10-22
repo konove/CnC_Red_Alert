@@ -195,6 +195,7 @@
 
 #ifdef _WIN32
 #include "td/startup/ccdde.h"
+#include "td/ui/ui_skin.h"
 #endif
 
 namespace td {
@@ -3077,10 +3078,10 @@ static int Net_New_Dialog() {
                        d_reject_h);
   // #endif
 
-  Gauge countgauge(kButtonCount,
+  Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
-  Gauge levelgauge(kButtonLevel,
+  Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   TextButton basesbtn(kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,
