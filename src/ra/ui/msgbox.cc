@@ -43,6 +43,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <string_view>
 #include <vector>
 
 #include "base/array.h"
@@ -104,15 +105,10 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   bool display = true;  // display level
   int realval[5] = {};
 
-  if (b1txt != nullptr && *b1txt == '\0') {
-    b1txt = nullptr;
-  }
-  if (b2txt != nullptr && *b2txt == '\0') {
-    b2txt = nullptr;
-  }
-  if (b3txt != nullptr && *b3txt == '\0') {
-    b3txt = nullptr;
-  }
+  // A missing or empty button text means no such button.
+  const std::string_view button1_text = b1txt != nullptr ? b1txt : "";
+  const std::string_view button2_text = b2txt != nullptr ? b2txt : "";
+  const std::string_view button3_text = b3txt != nullptr ? b3txt : "";
 
   PixelView& view = TheScreen().visible_view();
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
@@ -124,18 +120,18 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   int bwidth = 0;
   int bheight = 0;  // button width and height
   int numbuttons = 0;
-  if (b1txt != nullptr) {
+  if (!button1_text.empty()) {
     /*
     **	Build the button list.
     */
     bheight = FontLineHeight(font) + 4;
-    bwidth = std::max(StringPixelWidth(font, b1txt) + 16, 30 * 2);
+    bwidth = std::max(StringPixelWidth(font, button1_text) + 16, 30 * 2);
 
-    if (b2txt != nullptr) {
+    if (!button2_text.empty()) {
       numbuttons = 2;
-      bwidth = std::max(StringPixelWidth(font, b2txt) + 16, bwidth);
+      bwidth = std::max(StringPixelWidth(font, button2_text) + 16, bwidth);
 
-      if (b3txt != nullptr) {
+      if (!button3_text.empty()) {
         numbuttons = 3;
       }
 
@@ -180,7 +176,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   */
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
   TextButton button1(
-      BUTTON_1, b1txt != nullptr ? b1txt : "", kButtonFont, kButtonFlags,
+      BUTTON_1, button1_text, kButtonFont, kButtonFlags,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
                   y + height - (bheight + 30)},
       bwidth);
@@ -189,15 +185,15 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   **	Center button.
   */
   TextButton button2(
-      BUTTON_2, b2txt != nullptr ? b2txt : "", kButtonFont, kButtonFlags,
+      BUTTON_2, button2_text, kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
       bwidth);
 
   /*
   **	Right button.
   */
-  TextButton button3(BUTTON_3, b3txt != nullptr ? b3txt : "", kButtonFont,
-                     kButtonFlags, base::Point{0, y + height - (bheight + 30)});
+  TextButton button3(BUTTON_3, button3_text, kButtonFont, kButtonFlags,
+                     base::Point{0, y + height - (bheight + 30)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

@@ -1249,9 +1249,10 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   int realval[5];
   int morebutton = 3;  // which button says "more": 2 or 3?
 
-  const char* b1txt = TextString(left_btn);
-  const char* b2txt = TextString(right_btn);
-  const char* b3txt = [] {
+  // A button with an empty text is not shown.
+  std::string_view b1txt = TextString(left_btn);
+  std::string_view b2txt = TextString(right_btn);
+  std::string_view b3txt = [] {
     if (config::kIsFrench) {
       return "SUITE";
     }
@@ -1267,41 +1268,22 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
   // If the message fits on one page, hide the "MORE" button.
   if (msg.size() < kMaxCharsPerPage) {
-    b3txt = "";
+    b3txt = {};
   }
 
-  /*
-  ** If there's no text for button one, zero it out.
-  */
-  if (*b1txt == '\0') {
+  // With no text for button one, button two's text moves to it.
+  if (b1txt.empty()) {
     b1txt = b2txt;
-    b2txt = "";
+    b2txt = {};
     left_btn_text_id = right_btn;  // Button 1 now shows right_btn's text.
-    if (*b1txt == '\0') {
-      b1txt = nullptr;
-    }
   }
 
-  /*
-  ** If there's no text for button two, zero it out.  However, if there
-  ** is text for button three, move its text (always "MORE") to button two,
-  ** and set the morebutton flag to point to button two.  Then, clear out
-  ** button 3.
-  */
-  if (*b2txt == '\0') {
-    b2txt = nullptr;
-    if (*b3txt != '\0') {
-      b2txt = b3txt;
-      b3txt = "";
-      morebutton = 1;
-    }
-  }
-
-  /*
-  ** If there's no text for button three, zero it out.
-  */
-  if (*b3txt == '\0') {
-    b3txt = nullptr;
+  // With no text for button two, button three's text (always "MORE") moves
+  // to it, and so does the "more" role.
+  if (b2txt.empty() && !b3txt.empty()) {
+    b2txt = b3txt;
+    b3txt = {};
+    morebutton = 1;
   }
 
   PixelView& view = TheScreen().visible_view();
@@ -1318,24 +1300,24 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   int bwidth = 0;               // button width and height
   int bheight = 0;
   int numbuttons = 0;
-  if (b1txt) {
-    b1char = static_cast<char>(toupper(*b1txt));
+  if (!b1txt.empty()) {
+    b1char = static_cast<char>(toupper(b1txt.front()));
 
     /*
     **	Build the button list.
     */
     bheight = FontLineHeight(font) + 2;
     bwidth = std::max(StringPixelWidth(font, b1txt) + 8, 80);
-    if (b2txt) {
+    if (!b2txt.empty()) {
       numbuttons = 2;
-      b2char = static_cast<char>(toupper(*b2txt));
+      b2char = static_cast<char>(toupper(b2txt.front()));
       bwidth = std::max(StringPixelWidth(font, b2txt) + 8, bwidth);
       //			b1x = x + 10;
       //// left side
 
-      if (b3txt) {
+      if (!b3txt.empty()) {
         numbuttons = 3;
-        b3char = static_cast<char>(toupper(*b3txt));
+        b3char = static_cast<char>(toupper(b3txt.front()));
         bwidth = std::max(StringPixelWidth(font, b3txt) + 8, bwidth);
       }
 
@@ -1374,18 +1356,18 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   *(or none) may *	actually be added to the button list.
   */
   TextButton button1(
-      kButton1, b1txt != nullptr ? b1txt : "", kButtonFont, kButtonFlags,
+      kButton1, b1txt, kButtonFont, kButtonFlags,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10),
                   y + height - (bheight + 5)},
       bwidth);
 
   TextButton button2(
-      kButton2, b2txt != nullptr ? b2txt : "", kButtonFont, kButtonFlags,
+      kButton2, b2txt, kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 10), y + height - (bheight + 5)},
       bwidth);
 
-  TextButton button3(kButton3, b3txt != nullptr ? b3txt : "", kButtonFont,
-                     kButtonFlags, base::Point{0, y + height - (bheight + 5)});
+  TextButton button3(kButton3, b3txt, kButtonFont, kButtonFlags,
+                     base::Point{0, y + height - (bheight + 5)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 
@@ -1558,16 +1540,17 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
         // Check 'input' to see if it's the 1st char of button text
         default:
-          if (b1char ==
-              toupper(engine::window::KeyBuffer::ToAscii(KeyCode(input)))) {
+          if (!b1txt.empty() &&
+              b1char ==
+                  toupper(engine::window::KeyBuffer::ToAscii(KeyCode(input)))) {
             selection = kButton1;
             pressed = true;
-          } else if (b2txt != nullptr &&
+          } else if (!b2txt.empty() &&
                      b2char == toupper(engine::window::KeyBuffer::ToAscii(
                                    KeyCode(input)))) {
             selection = kButton2;
             pressed = true;
-          } else if (b3txt != nullptr &&
+          } else if (!b3txt.empty() &&
                      b3char == toupper(engine::window::KeyBuffer::ToAscii(
                                    KeyCode(input)))) {
             selection = kButton3;

@@ -46,6 +46,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include "base/array.h"
@@ -119,15 +120,10 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
 
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
-  if (b1txt && *b1txt == '\0') {
-    b1txt = nullptr;
-  }
-  if (b2txt && *b2txt == '\0') {
-    b2txt = nullptr;
-  }
-  if (b3txt && *b3txt == '\0') {
-    b3txt = nullptr;
-  }
+  // A missing or empty button text means no such button.
+  const std::string_view button1_text = b1txt != nullptr ? b1txt : "";
+  const std::string_view button2_text = b2txt != nullptr ? b2txt : "";
+  const std::string_view button3_text = b3txt != nullptr ? b3txt : "";
 
   PixelView& view = TheScreen().visible_view();
 
@@ -139,20 +135,20 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   int bwidth = 0;   // button width
   int bheight = 0;  // button height
   int numbuttons = 0;
-  if (b1txt) {
+  if (!button1_text.empty()) {
     /*
     **	Build the button list.
     */
     bheight = FontLineHeight(font) + (2 * factor);
-    bwidth = std::max<int>(StringPixelWidth(font, b1txt) + (8 * factor),
+    bwidth = std::max<int>(StringPixelWidth(font, button1_text) + (8 * factor),
                            30 * factor);
 
-    if (b2txt) {
+    if (!button2_text.empty()) {
       numbuttons = 2;
-      bwidth =
-          std::max<int>(StringPixelWidth(font, b2txt) + (8 * factor), bwidth);
+      bwidth = std::max<int>(
+          StringPixelWidth(font, button2_text) + (8 * factor), bwidth);
 
-      if (b3txt) {
+      if (!button3_text.empty()) {
         numbuttons = 3;
       }
 
@@ -191,20 +187,20 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   *(or none) may *	actually be added to the button list.
   */
   TextButton button1(
-      BUTTON_1, b1txt != nullptr ? b1txt : "", FontType::k6PointGradient,
+      BUTTON_1, button1_text, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
                   y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButton button2(BUTTON_2, b2txt != nullptr ? b2txt : "",
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  TextButton button2(BUTTON_2, button2_text, FontType::k6PointGradient,
+                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{x + width - (bwidth + (10 * factor)),
                                  y + height - (bheight + (5 * factor))},
                      bwidth);
 
-  TextButton button3(BUTTON_3, b3txt != nullptr ? b3txt : "",
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  TextButton button3(BUTTON_3, button3_text, FontType::k6PointGradient,
+                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
@@ -392,22 +388,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           pressed = true;
           break;
 
-        /*
-        **	Check 'input' to see if it's the 1st char of button text
-        */
         default:
-#ifdef NEVER
-          if (b1char == toupper(engine::window::KeyBuffer::ToAscii(
-                            (engine::window::KeyNumber)(input & 0xFF)))) {
-            selection = BUTTON_1;
-            pressed = true;
-          } else if (b2txt != NULL &&
-                     b2char == toupper(engine::window::KeyBuffer::ToAscii((
-                                   engine::window::KeyNumber)(input & 0xFF)))) {
-            selection = BUTTON_2;
-            pressed = true;
-          }
-#endif
           break;
       }
 
