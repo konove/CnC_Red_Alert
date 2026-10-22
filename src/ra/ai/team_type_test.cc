@@ -601,6 +601,20 @@ TEST_F(TeamTypeTest, DestroyTeamsDeletesItsOwnTeamsOnly) {
   EXPECT_EQ(TheObjectHeaps().team().ActiveAt(0), kept);
 }
 
+TEST_F(TeamTypeTest, DeletingATeamTypeDeletesItsTeams) {
+  team_type_->ReadIniEntry("tanks", SovietEntry(0, 1));
+  auto* const gone = base::NewPooled<TeamType>();
+  gone->ReadIniEntry("boats", SovietEntry(0, 2));
+  const TeamClass* const kept = team_type_->CreateTeam();
+  ASSERT_NE(gone->CreateTeam(), nullptr);
+  ASSERT_NE(gone->CreateTeam(), nullptr);
+
+  base::DeletePooled(gone);
+
+  ASSERT_EQ(TheObjectHeaps().team().Count(), 1);
+  EXPECT_EQ(TheObjectHeaps().team().ActiveAt(0), kept);
+}
+
 TEST_F(TeamTypeTest, AHouseAtPeaceIsOfferedATeamTypeThatIsNotAutocreate) {
   team_type_->ReadIniEntry("auto", SovietEntry(4, 1));
   auto* const plain = base::NewPooled<TeamType>();

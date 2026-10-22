@@ -182,7 +182,10 @@ TeamType::TeamType()
                         TheObjectHeaps().team_type().SlotIndexOf(this),
                         TXT_NONE, "") {}
 
-TeamType::~TeamType() = default;
+// A team cannot outlive its type: it reads the type's missions and members
+// every frame, so the editor deleting a type or a house going away would
+// otherwise leave the teams pointing at a freed slot.
+TeamType::~TeamType() { DestroyTeams(); }
 
 void* TeamType::operator new(std::size_t /*unused*/) noexcept {
   void* ptr = TheObjectHeaps().team_type().Allocate();

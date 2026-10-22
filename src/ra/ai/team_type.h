@@ -164,6 +164,7 @@ class TeamType : public AbstractTypeClass {
   TeamType& operator=(const TeamType&) = delete;
   TeamType(TeamType&&) = delete;
   TeamType& operator=(TeamType&&) = delete;
+  // Deletes the teams made from this type along with it.
   ~TeamType() override;
 
   // Allocates from the team type heap. Returns nullptr when the heap is full;
