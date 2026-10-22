@@ -69,8 +69,7 @@ FontStyle UiSkin::FontStyleFor(const game::FontId font,
 }
 
 void UiSkin::DrawButtonBox(PixelView& view, const base::Rect& box,
-                           const game::FontId /*font*/,
-                           const TextPrintType /*flags*/, const bool disabled,
+                           const game::FontId /*font*/, const bool disabled,
                            const bool pressed) const {
   const BoxStyleEnum style = [&] {
     if (disabled) {

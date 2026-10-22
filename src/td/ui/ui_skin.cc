@@ -64,8 +64,7 @@ FontStyle UiSkin::FontStyleFor(const game::FontId font,
 }
 
 void UiSkin::DrawButtonBox(PixelView& view, const base::Rect& box,
-                           const game::FontId font,
-                           const TextPrintType /*flags*/, const bool disabled,
+                           const game::FontId font, const bool disabled,
                            const bool pressed) const {
   const BoxStyleEnum style = [&] {
     if (font.As<FontType>() == FontType::k6PointGradient) {
@@ -152,7 +151,7 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
         focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
 
     const TextPrinter printer(
-        view, {game::IndexOf(color), game::kTransparentBlack, font_type,
+        view, {game::PaletteIndexOf(color), game::kTransparentBlack, font_type,
                flags | state});
     printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
 
@@ -209,7 +208,7 @@ void UiSkin::PrintLabel(PixelView& view, const std::string_view text,
                         const base::Point at, const game::TextColor color,
                         const game::FontId font,
                         const TextPrintType flags) const {
-  TextPrinter(view, {game::IndexOf(color), game::kTransparentBlack,
+  TextPrinter(view, {game::PaletteIndexOf(color), game::kTransparentBlack,
                      font.As<FontType>(), flags})
       .Print(text, at);
 }
@@ -218,7 +217,7 @@ void UiSkin::PrintClipped(PixelView& view, const std::string_view text,
                           const base::Point at, const game::TextColor color,
                           const game::FontId font, const TextPrintType flags,
                           const int width) const {
-  TextPrinter(view, {game::IndexOf(color), game::kTransparentBlack,
+  TextPrinter(view, {game::PaletteIndexOf(color), game::kTransparentBlack,
                      font.As<FontType>(), flags})
       .PrintClipped(text, at, width);
 }

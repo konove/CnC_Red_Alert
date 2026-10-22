@@ -83,7 +83,6 @@ class FakeWidgetSkin final : public WidgetSkin {
   struct ButtonBoxCall {
     base::Rect box;
     FontId font;
-    TextPrintType flags;
     bool disabled;
     bool pressed;
   };
@@ -144,12 +143,16 @@ class FakeWidgetSkin final : public WidgetSkin {
     bool on;
   };
 
-  // Builds a skin whose Metrics() are `metrics`, by default Red Alert's, and
-  // that measures text by `text`.
+  // Red Alert's metrics, the default of the constructor.
+  static constexpr WidgetMetrics kRedAlertMetrics{
+      .gauge_thumb_pixels = 4,
+      .edit_height_pad = 1,
+      .list_out_of_range_selects_first = true};
+
+  // Builds a skin whose Metrics() are `metrics`, by default
+  // kRedAlertMetrics, and that measures text by `text`.
   explicit constexpr FakeWidgetSkin(
-      const WidgetMetrics metrics = {.gauge_thumb_pixels = 4,
-                                     .edit_height_pad = 1,
-                                     .list_out_of_range_selects_first = true},
+      const WidgetMetrics metrics = kRedAlertMetrics,
       const FakeTextMetrics text = {}) noexcept
       : metrics_(metrics), text_metrics_(text) {}
 
@@ -194,11 +197,10 @@ class FakeWidgetSkin final : public WidgetSkin {
   }
 
   void DrawButtonBox(PixelView& /*view*/, const base::Rect& box,
-                     const FontId font, const TextPrintType flags,
-                     const bool disabled, const bool pressed) const override {
+                     const FontId font, const bool disabled,
+                     const bool pressed) const override {
     button_box_calls.push_back({.box = box,
                                 .font = font,
-                                .flags = flags,
                                 .disabled = disabled,
                                 .pressed = pressed});
   }

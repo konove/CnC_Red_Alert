@@ -239,7 +239,7 @@ MessageLabel* MessageListClass::Add_Message(char* txt,
     */
     if ((!txtlabel->segments()) &&
         ((std::string_view(txtlabel->text()) == txt) &&
-         game::IndexOf(txtlabel->color()) == color &&
+         game::PaletteIndexOf(txtlabel->color()) == color &&
          txtlabel->font() == font && txtlabel->print_flags() == style)) {
       return txtlabel;
     }
@@ -255,7 +255,7 @@ MessageLabel* MessageListClass::Add_Message(char* txt,
     position = magic_number - MESSAGE_HEAD_MAGIC_NUMBER;
     for (game::Gadget* const gadget : MessageList.gadgets()) {
       txtlabel = dynamic_cast<MessageLabel*>(gadget);
-      if (game::IndexOf(txtlabel->color()) == color &&
+      if (game::PaletteIndexOf(txtlabel->color()) == color &&
           txtlabel->font() == font && txtlabel->print_flags() == style &&
           txtlabel->crc() == crc) {
         const std::string_view current(txtlabel->text());

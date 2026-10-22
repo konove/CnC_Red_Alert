@@ -57,12 +57,14 @@ TEST(FakeWidgetSkinTest, AnswersTheTextQueries) {
   EXPECT_EQ(
       skin.EditFlags(TextPrintType::TPF_CENTER | TextPrintType::TPF_NOSHADOW),
       TextPrintType::TPF_NOSHADOW);
-  EXPECT_EQ(IndexOf(skin.EditDefaultColor()), engine::gfx::PaletteIndex{4});
+  EXPECT_EQ(PaletteIndexOf(skin.EditDefaultColor()),
+            engine::gfx::PaletteIndex{4});
   EXPECT_EQ(skin.GaugeFillColor(), engine::gfx::PaletteIndex{9});
 }
 
 TEST(FakeWidgetSkinTest, MeasuresTextByTheMetricsItWasBuiltWith) {
-  const FakeWidgetSkin fake({}, {.char_width = 8, .line_height = 9});
+  const FakeWidgetSkin fake(FakeWidgetSkin::kRedAlertMetrics,
+                            {.char_width = 8, .line_height = 9});
   const WidgetSkin& skin = fake;
   EXPECT_EQ(skin.TextWidth(FakeFont::kLarge, TextPrintType::TPF_NONE, "abc"),
             24);
@@ -108,7 +110,7 @@ TEST(FakeWidgetSkinTest, RecordsEveryCallInOrder) {
   const FakeWidgetSkin::LabelCall& clipped = fake.clipped_calls.back();
   EXPECT_EQ(clipped.text, "clipped");
   EXPECT_EQ(clipped.at, (base::Point{3, 4}));
-  EXPECT_EQ(IndexOf(clipped.color), engine::gfx::PaletteIndex{12});
+  EXPECT_EQ(PaletteIndexOf(clipped.color), engine::gfx::PaletteIndex{12});
   EXPECT_EQ(clipped.font, FakeFont::kLarge);
   EXPECT_EQ(clipped.flags, TextPrintType::TPF_RIGHT);
   EXPECT_EQ(clipped.width, 40);

@@ -67,7 +67,7 @@ void TextButton::SetText(const std::string_view text, const bool resize) {
 
 void TextButton::SetText(const int text_id, const bool resize) {
   if (text_id != WidgetSkin::kTextNone) {
-    SetText(TextFor(*skin_, text_id), resize);
+    SetText(TextFor(skin(), text_id), resize);
   }
 }
 
@@ -77,14 +77,13 @@ void TextButton::Draw(PixelView& view) {
 }
 
 void TextButton::DrawBox(PixelView& view) const {
-  skin_->DrawButtonBox(view, region(), font_, print_flags_, disabled(),
-                       is_pressed());
+  skin().DrawButtonBox(view, region(), font_, disabled(), is_pressed());
 }
 
 void TextButton::DrawCaption(PixelView& view) const {
   if (!text_.empty()) {
     // The skin prints centered on x, which is a pixel left of the middle.
-    skin_->PrintButtonText(view, text_,
+    skin().PrintButtonText(view, text_,
                            base::Point{x() + (width() / 2) - 1, y() + 1}, font_,
                            print_flags_, disabled(), is_pressed(), is_on());
   }
@@ -100,11 +99,11 @@ std::string_view TextButton::TextFor(const WidgetSkin& skin,
 }
 
 int TextButton::FittedWidth() const {
-  return skin_->TextWidth(font_, print_flags_, text_) + 8;
+  return skin().TextWidth(font_, print_flags_, text_) + 8;
 }
 
 int TextButton::FittedHeight() const {
-  return skin_->TextHeight(font_, print_flags_) + 2;
+  return skin().TextHeight(font_, print_flags_) + 2;
 }
 
 }  // namespace game

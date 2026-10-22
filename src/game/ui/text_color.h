@@ -49,7 +49,7 @@ inline const RemapControlType& SchemeOf(const TextColor& color) {
 }
 
 // Returns the palette index in `color`. CHECK-fails if it holds a scheme.
-inline engine::gfx::PaletteIndex IndexOf(const TextColor& color) {
+inline engine::gfx::PaletteIndex PaletteIndexOf(const TextColor& color) {
   const auto* index = std::get_if<engine::gfx::PaletteIndex>(&color);
   CHECK(index != nullptr);
   return *index;

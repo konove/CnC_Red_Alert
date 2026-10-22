@@ -127,6 +127,7 @@ class EditField : public Control {
   [[nodiscard]] TextPrintType print_flags() const { return print_flags_; }
   [[nodiscard]] TextColor color() const { return color_; }
 
+  // The skin that draws the field and measures its text.
   [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
 
   // A left press takes the focus and reports no ID. A key while focused goes

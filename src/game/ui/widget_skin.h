@@ -86,7 +86,7 @@ class WidgetSkin {
   // Draws a text button's box, and its caption centered at `at`, in its
   // state.
   virtual void DrawButtonBox(PixelView& view, const base::Rect& box,
-                             FontId font, TextPrintType flags, bool disabled,
+                             FontId font, bool disabled,
                              bool pressed) const = 0;
   virtual void PrintButtonText(PixelView& view, std::string_view text,
                                base::Point at, FontId font, TextPrintType flags,

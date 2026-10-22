@@ -90,10 +90,10 @@ class ShapeButton final : public Button {
   // nothing without a shape file.
   void Draw(PixelView& view) override;
 
+ private:
   // The skin that draws the frames.
   [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
 
- private:
   // The frame for the button's state. Disabled wins over the other states, so
   // a disabled button never looks pressed or lit.
   [[nodiscard]] int Frame() const;

@@ -66,6 +66,7 @@ class TextLabel : public Gadget {
   // width. A nullptr text prints nothing.
   void Draw(PixelView& view) override;
 
+  // The skin that prints the label.
   [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
 
  private:

@@ -27,9 +27,7 @@ constexpr base::Point kPosition{30, 40};
 
 // A skin that measures text in a 6-pixel fixed font 7 pixels high.
 FakeWidgetSkin SmallSkin() {
-  return FakeWidgetSkin({.gauge_thumb_pixels = 4,
-                         .edit_height_pad = 1,
-                         .list_out_of_range_selects_first = true},
+  return FakeWidgetSkin(FakeWidgetSkin::kRedAlertMetrics,
                         {.char_width = 6, .line_height = 7});
 }
 
@@ -57,9 +55,7 @@ TEST_F(TextButtonTest, FitsItsTextWhenGivenNoSize) {
 
 // The size comes from the skin that measures the text.
 TEST_F(TextButtonTest, FitsTheTextTheSkinMeasures) {
-  const FakeWidgetSkin large({.gauge_thumb_pixels = 4,
-                              .edit_height_pad = 1,
-                              .list_out_of_range_selects_first = true},
+  const FakeWidgetSkin large(FakeWidgetSkin::kRedAlertMetrics,
                              {.char_width = 8, .line_height = 9});
   const TextButton button(large, kId, "OK", Font::kLarge, kNone, kPosition);
   EXPECT_EQ(button.region(), (base::Rect{30, 40, (2 * 8) + 8, 9 + 2}));
@@ -157,7 +153,6 @@ TEST_F(TextButtonTest, DrawsItsBoxAndCentersItsCaption) {
   const FakeWidgetSkin::ButtonBoxCall& box = skin_.button_box_calls.back();
   EXPECT_EQ(box.box, (base::Rect{30, 40, 40, 12}));
   EXPECT_EQ(box.font, FontId{Font::kLarge});
-  EXPECT_EQ(box.flags, kShadow);
   EXPECT_FALSE(box.disabled);
   EXPECT_FALSE(box.pressed);
 

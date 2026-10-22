@@ -91,6 +91,9 @@ class TextButton final : public Button {
   [[nodiscard]] int FittedWidth() const;
   [[nodiscard]] int FittedHeight() const;
 
+  // The skin that draws the box and the caption and measures the text.
+  [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
+
   const WidgetSkin* skin_;  // Never null.
 
   // The text the button shows; empty for none.

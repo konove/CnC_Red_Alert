@@ -22,6 +22,8 @@ inline constexpr bool kIsFontEnum<TestFont> = true;
 namespace {
 
 static_assert(!std::is_convertible_v<Other, FontId>);
+// TextButton and ListBox overload on an int text id and a FontId.
+static_assert(!std::is_convertible_v<int, FontId>);
 static_assert(std::is_convertible_v<TestFont, FontId>);
 
 TEST(FontIdTest, ReturnsTheEnumeratorItWasBuiltFrom) {

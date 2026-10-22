@@ -1,5 +1,5 @@
 // Tests for TextColor: the two alternatives, the conversion from a mutable
-// scheme pointer and the checks of SchemeOf and IndexOf.
+// scheme pointer and the checks of SchemeOf and PaletteIndexOf.
 
 #include "game/ui/text_color.h"
 
@@ -10,8 +10,8 @@ namespace game {
 
 using engine::gfx::PaletteIndex;
 
-TEST(TextColorTest, IndexOfReturnsThePaletteIndex) {
-  EXPECT_EQ(IndexOf(TextColor{PaletteIndex{12}}), PaletteIndex{12});
+TEST(TextColorTest, PaletteIndexOfReturnsThePaletteIndex) {
+  EXPECT_EQ(PaletteIndexOf(TextColor{PaletteIndex{12}}), PaletteIndex{12});
 }
 
 TEST(TextColorTest, SchemeOfReturnsTheScheme) {
@@ -25,11 +25,11 @@ TEST(TextColorTest, MutableSchemePointerConverts) {
   EXPECT_EQ(&SchemeOf(color), &scheme);
 }
 
-TEST(TextColorDeathTest, IndexOfASchemeDies) {
+TEST(TextColorDeathTest, PaletteIndexOfASchemeDies) {
   const RemapControlType scheme{};
   // GoogleTest's death-test macro formats subprocess diagnostics with libc.
   // NOLINTBEGIN(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
-  EXPECT_DEATH((void)IndexOf(TextColor{&scheme}), "Check failed");
+  EXPECT_DEATH((void)PaletteIndexOf(TextColor{&scheme}), "Check failed");
   // NOLINTEND(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
 }
 

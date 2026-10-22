@@ -37,8 +37,7 @@ class UiSkin final : public game::WidgetSkin {
   [[nodiscard]] FontStyle FontStyleFor(game::FontId font,
                                        TextPrintType flags) const override;
   void DrawButtonBox(PixelView& view, const base::Rect& box, game::FontId font,
-                     TextPrintType flags, bool disabled,
-                     bool pressed) const override;
+                     bool disabled, bool pressed) const override;
   void PrintButtonText(PixelView& view, std::string_view text, base::Point at,
                        game::FontId font, TextPrintType flags, bool disabled,
                        bool pressed, bool on) const override;
