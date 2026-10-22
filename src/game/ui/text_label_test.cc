@@ -38,9 +38,6 @@ struct TextLabelTestSkin {
   using TextColor = int;
   using Font = TextLabelFont;
   using PrintFlags = TextLabelPrintFlags;
-  struct LabelData {
-    int timeout = 0;
-  };
 
   // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
   static inline int print_count = 0;
@@ -144,13 +141,6 @@ TEST_F(TextLabelTest, FollowsANewTextAndColour) {
   const TextLabelPrint& printed = Draw();
   EXPECT_EQ(printed.text, "Other");
   EXPECT_EQ(printed.color, 7);
-}
-
-TEST_F(TextLabelTest, KeepsTheGamesLabelData) {
-  EXPECT_EQ(label_.label_data().timeout, 0);
-  label_.label_data().timeout = 90;
-  const TestLabel& label = label_;
-  EXPECT_EQ(label.label_data().timeout, 90);
 }
 
 }  // namespace

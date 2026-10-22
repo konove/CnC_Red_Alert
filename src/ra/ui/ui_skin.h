@@ -24,13 +24,6 @@ struct UiSkin {
   using Font = FontType;
   using PrintFlags = TextPrintType;  // Style flags only.
 
-  // The fields the message list keeps on each TextLabel: when the
-  // message times out (0 = never) and its ID.
-  struct LabelData {
-    int64_t UserData1{0};
-    int32_t UserData2{0};
-  };
-
   // Draws frame `frame` of `shapes` at (x, y) in the main window.
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);

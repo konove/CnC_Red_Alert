@@ -76,6 +76,13 @@
 
 namespace td {
 
+MessageLabel::MessageLabel(const char* text, const int x, const int y,
+                           const engine::gfx::PaletteIndex color,
+                           const FontType font, const TextPrintType print_flags)
+    : TextLabel(text, x, y, color, font, print_flags) {}
+
+MessageLabel::~MessageLabel() = default;
+
 using enum engine::window::KeyNumber;
 
 char MessageListClass::MessageBuffers[MAX_NUM_MESSAGES]
@@ -122,8 +129,8 @@ MessageListClass::MessageListClass() {
  *=========================================================================*/
 MessageListClass::~MessageListClass() { Init(0, 0, 0, 0, 0); }
 
-void MessageListClass::Destroy_Label(const TextLabel* label) {
-  std::erase_if(Labels, [label](const std::unique_ptr<TextLabel>& owned) {
+void MessageListClass::Destroy_Label(const MessageLabel* label) {
+  std::erase_if(Labels, [label](const std::unique_ptr<MessageLabel>& owned) {
     return owned.get() == label;
   });
 }
@@ -154,7 +161,7 @@ void MessageListClass::Init(int x, int y, int max_msg, int maxchars,
   while (!MessageList.empty()) {
     game::Gadget* const gadget = MessageList.gadgets().front();
     MessageList.Remove(*gadget);
-    Destroy_Label(dynamic_cast<const TextLabel*>(gadget));
+    Destroy_Label(dynamic_cast<const MessageLabel*>(gadget));
   }
 
   /*------------------------------------------------------------------------
@@ -190,16 +197,16 @@ void MessageListClass::Init(int x, int y, int max_msg, int maxchars,
  *      timeout      # of ticks the thing is supposed to last (-1 = forever)*
  *                                                                         *
  * OUTPUT:                                                                 *
- *      ptr to new TextLabel object.                                  *
+ *      ptr to new MessageLabel object.                                  *
  *                                                                         *
  * WARNINGS:                                                               *
- * The TextLabel's text buffer is free'd when the class is free'd,    *
+ * The MessageLabel's text buffer is free'd when the class is free'd,    *
  * so never pass it a static buffer.                                       *
  *                                                                         *
  * HISTORY:                                                                *
  *   05/05/1995 BRR : Created.                                             *
  *=========================================================================*/
-std::span<char> MessageListClass::Text_Storage(const TextLabel& label) {
+std::span<char> MessageListClass::Text_Storage(const MessageLabel& label) {
   for (auto& buffer : MessageBuffers) {
     if (label.text() == buffer) {
       return buffer;
@@ -208,12 +215,12 @@ std::span<char> MessageListClass::Text_Storage(const TextLabel& label) {
   return {};
 }
 
-TextLabel* MessageListClass::Add_Message(char* txt,
-                                         engine::gfx::PaletteIndex color,
-                                         FontType font, TextPrintType style,
-                                         int timeout, uint16_t magic_number,
-                                         uint16_t crc) {
-  TextLabel* txtlabel = nullptr;
+MessageLabel* MessageListClass::Add_Message(char* txt,
+                                            engine::gfx::PaletteIndex color,
+                                            FontType font, TextPrintType style,
+                                            int timeout, uint16_t magic_number,
+                                            uint16_t crc) {
+  MessageLabel* txtlabel = nullptr;
   int y = 0;
   int position = 0;
 
@@ -222,11 +229,11 @@ TextLabel* MessageListClass::Add_Message(char* txt,
   a resend of a packet, so sometimes two identical messages appear in a row.)
   ------------------------------------------------------------------------*/
   for (game::Gadget* const gadget : MessageList.gadgets()) {
-    txtlabel = dynamic_cast<TextLabel*>(gadget);
+    txtlabel = dynamic_cast<MessageLabel*>(gadget);
     /*
     ** Dont check for duplicates in multi-segment strings
     */
-    if ((!txtlabel->label_data().Segments) &&
+    if ((!txtlabel->segments()) &&
         ((std::string_view(txtlabel->text()) == txt) &&
          txtlabel->color() == color && txtlabel->font() == font &&
          txtlabel->print_flags() == style)) {
@@ -243,10 +250,9 @@ TextLabel* MessageListClass::Add_Message(char* txt,
       magic_number < MESSAGE_HEAD_MAGIC_NUMBER + MAX_MESSAGE_SEGMENTS) {
     position = magic_number - MESSAGE_HEAD_MAGIC_NUMBER;
     for (game::Gadget* const gadget : MessageList.gadgets()) {
-      txtlabel = dynamic_cast<TextLabel*>(gadget);
+      txtlabel = dynamic_cast<MessageLabel*>(gadget);
       if (txtlabel->color() == color && txtlabel->font() == font &&
-          txtlabel->print_flags() == style &&
-          txtlabel->label_data().CRC == crc) {
+          txtlabel->print_flags() == style && txtlabel->crc() == crc) {
         const std::string_view current(txtlabel->text());
         const std::string_view incoming(txt);
         const auto current_colon = current.find(':');
@@ -261,8 +267,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
           ** If this message segment hasnt already come through then add it to
           *the existing text
           */
-          if ((txtlabel->label_data().Segments &
-               base::Bit<uint8_t>(position)) == 0) {
+          if ((txtlabel->segments() & base::Bit<uint8_t>(position)) == 0) {
             /*
             ** Search for the ':' to find the actual message after the players
             *name
@@ -283,7 +288,8 @@ TextLabel* MessageListClass::Add_Message(char* txt,
               /*
               ** Flag this string segment as complete
               */
-              txtlabel->label_data().Segments |= base::Bit<uint8_t>(position);
+              txtlabel->set_segments(static_cast<uint8_t>(
+                  txtlabel->segments() | base::Bit<uint8_t>(position)));
               return txtlabel;
             }
           } else {
@@ -318,7 +324,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
     if (top == gadgets.end()) {
       return nullptr;
     }
-    txtlabel = dynamic_cast<TextLabel*>(*top);
+    txtlabel = dynamic_cast<MessageLabel*>(*top);
 
     /*.....................................................................
     Remove this message from the list; mark its buffer as being available.
@@ -350,11 +356,11 @@ TextLabel* MessageListClass::Add_Message(char* txt,
   /*------------------------------------------------------------------------
   Create the message
   ------------------------------------------------------------------------*/
-  auto label = std::make_unique<TextLabel>(txt, x, y, color, font, style);
+  auto label = std::make_unique<MessageLabel>(txt, x, y, color, font, style);
   if (timeout == -1) {
-    label->label_data().UserData = 0;
+    label->set_expires_at(0);
   } else {
-    label->label_data().UserData = engine::platform::SystemTicks() + timeout;
+    label->set_expires_at(engine::platform::SystemTicks() + timeout);
   }
 
   /*------------------------------------------------------------------------
@@ -362,8 +368,8 @@ TextLabel* MessageListClass::Add_Message(char* txt,
   message.
   ------------------------------------------------------------------------*/
   int found = 0;
-  label->label_data().Segments = 0;
-  label->label_data().CRC = crc;
+  label->set_segments(0);
+  label->set_crc(crc);
 
   for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
     if (base::At(BufferAvail, i)) {
@@ -404,7 +410,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
                                     1) = '\0';
         }
         position = magic_number - MESSAGE_HEAD_MAGIC_NUMBER;
-        label->label_data().Segments = base::Bit<uint8_t>(position);
+        label->set_segments(base::Bit<uint8_t>(position));
       }
 
       label->set_text(base::At(MessageBuffers, i));
@@ -435,7 +441,7 @@ TextLabel* MessageListClass::Add_Message(char* txt,
  *      width			width of editbox in pixels *
  *                                                                         *
  * OUTPUT:                                                                 *
- *      ptr to new TextLabel                                          *
+ *      ptr to new MessageLabel                                          *
  *                                                                         *
  * WARNINGS:                                                               *
  *      none.                                                              *
@@ -443,9 +449,9 @@ TextLabel* MessageListClass::Add_Message(char* txt,
  * HISTORY:                                                                *
  *   05/22/1995 BRR : Created.                                             *
  *=========================================================================*/
-TextLabel* MessageListClass::Add_Edit(engine::gfx::PaletteIndex color,
-                                      FontType font, TextPrintType style,
-                                      char* to, int width) {
+MessageLabel* MessageListClass::Add_Edit(engine::gfx::PaletteIndex color,
+                                         FontType font, TextPrintType style,
+                                         char* to, int width) {
   /*------------------------------------------------------------------------
   Do nothing if we're already in "edit" mode
   ------------------------------------------------------------------------*/
@@ -524,12 +530,12 @@ int MessageListClass::Manage() {
   const auto current = MessageList.gadgets();
   const std::vector<game::Gadget*> gadgets(current.begin(), current.end());
   for (game::Gadget* const gadget : gadgets) {
-    auto* const txtlabel = dynamic_cast<TextLabel*>(gadget);
+    auto* const txtlabel = dynamic_cast<MessageLabel*>(gadget);
     /*.....................................................................
     If this message's time is up, remove it from the list
     .....................................................................*/
-    if (txtlabel->label_data().UserData != 0 &&
-        engine::platform::SystemTicks() > txtlabel->label_data().UserData) {
+    if (txtlabel->expires_at() != 0 &&
+        engine::platform::SystemTicks() > txtlabel->expires_at()) {
       /*..................................................................
       If we're about to delete the edit message, clear our edit message
       values.
@@ -615,7 +621,7 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
       ESC = abort message
       ------------------------------------------------------------------*/
       case '\x1b':
-        EditLabel->label_data().UserData = 1;  // force it to be removed
+        EditLabel->set_expires_at(1);  // force it to be removed
         input = KN_NONE;
         break;
 
@@ -623,7 +629,7 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
       RETURN = send the message
       ------------------------------------------------------------------*/
       case '\r':
-        EditLabel->label_data().UserData = 1;  // force it to be removed
+        EditLabel->set_expires_at(1);  // force it to be removed
         retcode = 3;
         input = KN_NONE;
         break;
@@ -734,7 +740,7 @@ int MessageListClass::Num_Messages() {
  *=========================================================================*/
 void MessageListClass::Set_Width(int width) {
   for (game::Gadget* const gadget : MessageList.gadgets()) {
-    dynamic_cast<TextLabel*>(gadget)->set_clip_width(width);
+    dynamic_cast<MessageLabel*>(gadget)->set_clip_width(width);
   }
 }
 

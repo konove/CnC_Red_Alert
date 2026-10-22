@@ -34,11 +34,10 @@ namespace game {
 // A Gadget that draws a line of text at its top left corner and takes no
 // input. Its region is 1 by 1 pixels: no mouse event is meant for it. The text
 // is not copied: the message list points the label at one of its own buffers
-// and edits the text there. label_data() holds the fields the message list
-// keeps on each label.
+// and edits the text there.
 // NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
 template <WidgetSkin Skin>
-class TextLabel final : public Gadget {
+class TextLabel : public Gadget {
  public:
   // A label at (`x`, `y`) showing `text` in `color` and `font` with
   // `print_flags`.
@@ -54,15 +53,6 @@ class TextLabel final : public Gadget {
         text_(text),
         color_(color) {}
   // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
-
-  // The game's own bookkeeping for this label (its timeout, id or segments).
-  Skin::LabelData& label_data() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return label_data_;
-  }
-  [[nodiscard]] const Skin::LabelData& label_data() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return label_data_;
-  }
 
   // How the text is printed. The message list compares them to tell whether
   // a new message continues an old one.
@@ -101,9 +91,6 @@ class TextLabel final : public Gadget {
   Skin::TextColor color_;
   // The width the text is clipped to, in pixels; -1 prints it whole.
   int clip_width_{-1};
-
-  // See label_data().
-  Skin::LabelData label_data_;
 };
 // NOLINTEND(portability-template-virtual-member-function)
 

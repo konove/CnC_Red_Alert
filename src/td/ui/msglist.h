@@ -44,7 +44,7 @@
  ** is pressed.
  **
  *																									*
- * The UserData field in the TextLabel tells what the timeout for * each
+ * The UserData field in the MessageLabel tells what the timeout for * each
  *message is (0 = none).
  ** When a message's timeout expires, it's deleted.  When a new message * is
  *added, the top message is deleted if MPlayerMaxMessages is exceeded.	*
@@ -69,6 +69,38 @@
 
 namespace td {
 
+// A TextLabel with the fields the message list keeps on each message.
+// expires_at is the SystemTicks() value after which the list removes the
+// message; 0 means never. segments has one bit set for each segment of a
+// multi-packet message received so far, and crc identifies the message those
+// segments belong to.
+class MessageLabel final : public TextLabel {
+ public:
+  // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
+  // so the class has an out-of-line virtual function to put its vtable in.
+  MessageLabel(const char* text, int x, int y, engine::gfx::PaletteIndex color,
+               FontType font, TextPrintType print_flags);
+  ~MessageLabel() override;
+  MessageLabel(const MessageLabel&) = delete;
+  MessageLabel& operator=(const MessageLabel&) = delete;
+  MessageLabel(MessageLabel&&) = delete;
+  MessageLabel& operator=(MessageLabel&&) = delete;
+
+  [[nodiscard]] int64_t expires_at() const { return expires_at_; }
+  void set_expires_at(const int64_t expires_at) { expires_at_ = expires_at; }
+
+  [[nodiscard]] uint8_t segments() const { return segments_; }
+  void set_segments(const uint8_t segments) { segments_ = segments; }
+
+  [[nodiscard]] uint16_t crc() const { return crc_; }
+  void set_crc(const uint16_t crc) { crc_ = crc; }
+
+ private:
+  int64_t expires_at_{0};
+  uint8_t segments_{0};
+  uint16_t crc_{0};
+};
+
 /*
 **	Class declaration
 */
@@ -88,15 +120,15 @@ class MessageListClass {
   **	Initialization
   */
   void Init(int x, int y, int max_msg, int maxchars, int height);
-  TextLabel* Add_Message(char* txt, engine::gfx::PaletteIndex color,
-                         FontType font, TextPrintType style, int timeout,
-                         uint16_t magic_number, uint16_t crc);
+  MessageLabel* Add_Message(char* txt, engine::gfx::PaletteIndex color,
+                            FontType font, TextPrintType style, int timeout,
+                            uint16_t magic_number, uint16_t crc);
 
   /*
   **	Message-editing routines
   */
-  TextLabel* Add_Edit(engine::gfx::PaletteIndex color, FontType font,
-                      TextPrintType style, char* to, int width);
+  MessageLabel* Add_Edit(engine::gfx::PaletteIndex color, FontType font,
+                         TextPrintType style, char* to, int width);
   char* Get_Edit_Buf();
 
   /*
@@ -110,17 +142,17 @@ class MessageListClass {
 
  private:
   // Destroys `label`, which the caller has already unlinked from MessageList.
-  void Destroy_Label(const TextLabel* label);
+  void Destroy_Label(const MessageLabel* label);
 
   game::GadgetList MessageList;  // list of messages
   // Owns every label linked into MessageList.
-  std::vector<std::unique_ptr<TextLabel>> Labels;
+  std::vector<std::unique_ptr<MessageLabel>> Labels;
   int MessageX{0};                       // x-coord of upper-left
   int MessageY{0};                       // y-coord of upper-left
   int MaxMessages{0};                    // max messages allowed
   int MaxChars{0};                       // max allowed chars per message
   int Height{0};                         // height in pixels
-  TextLabel* EditLabel{nullptr};         // ptr to current edit label
+  MessageLabel* EditLabel{nullptr};      // ptr to current edit label
   std::span<char> EditBuf;               // ptr to current edit buffer
   int EditCurPos{0};                     // current edit position
   int EditInitPos{0};                    // initial edit position
@@ -131,7 +163,7 @@ class MessageListClass {
   ** both the message, and for the "To" prefix on edited messages, or
   ** the "From:" prefix on received messages.
   */
-  static std::span<char> Text_Storage(const TextLabel& label);
+  static std::span<char> Text_Storage(const MessageLabel& label);
   static char MessageBuffers[MAX_NUM_MESSAGES][MAX_MESSAGE_LENGTH + 30];
   static char BufferAvail[MAX_NUM_MESSAGES];
 };
