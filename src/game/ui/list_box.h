@@ -63,8 +63,9 @@ namespace game {
 //   gadgets.Add(list);
 //   ...
 //   if (input == ButtonKey(kListId)) side = list.selected_index();
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class ListBox : public Control {
  public:
   // A list box reported as ButtonKey(`id`) over `region`, the scroll bar's

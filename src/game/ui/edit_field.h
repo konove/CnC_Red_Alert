@@ -66,8 +66,9 @@ struct EditStyle {
 //   EditField name_edit(kNameId, name, sizeof(name), font, flags,
 //                       base::Point{x, y}, width, -1, EditField::kAlpha);
 //   buttons.Add(name_edit);
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class EditField : public Control {
  public:
   using EditStyle = game::EditStyle;
@@ -110,7 +111,7 @@ class EditField : public Control {
     Gadget::FlagToRedraw();
 
     if (height == -1) {
-      set_height(FontMaxHeight(Skin::FontStyleFor(font_, print_flags_)) +
+      set_height(FontMaxHeight(Skin::Font_Style_For(font_, print_flags_)) +
                  Skin::kEditHeightPad);
     }
   }
@@ -240,7 +241,7 @@ class EditField : public Control {
 
       default: {
         // The box keeps a pixel of border on each side free.
-        const FontStyle font = Skin::FontStyleFor(font_, print_flags_);
+        const FontStyle font = Skin::Font_Style_For(font_, print_flags_);
         if (StringPixelWidth(font, buffer_.data()) +
                 CharPixelWidth(font, character) >=
             width() - 2) {

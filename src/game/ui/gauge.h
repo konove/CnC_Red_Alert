@@ -42,8 +42,8 @@ namespace game {
 // A horizontal or vertical bar showing a value from 0 to its maximum, filled
 // up to the value from the left or the top, with a thumb at the value that the
 // player drags. Without the thumb it only displays, as a progress meter. The
-// value moves in whole units, scaled to pixels through Skin::Scale(), so a
-// range wider than the bar has values no pixel reaches.
+// value moves in whole units, scaled to pixels through Skin::Gauge_Scale(), so
+// a range wider than the bar has values no pixel reaches.
 //
 // Example:
 //   Gauge progress(kProgressId, base::Rect{x, y, width, height});
@@ -51,8 +51,9 @@ namespace game {
 //   progress.SetMaximum(100);
 //   ...
 //   progress.SetValue(percent_done);
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class Gauge : public Control {
  public:
   // A gauge reported as ButtonKey(`id`) over `region` of the screen, in
@@ -255,7 +256,7 @@ class Gauge : public Control {
   // 0 up to the bar's near edge, maximum_ from its last inside pixel on.
   [[nodiscard]] int PixelToValue(const int pixel) const {
     // ValueToPixel() never decreases, so search it rather than invert the
-    // skin's Scale(), whose rounding differs between the games.
+    // skin's Gauge_Scale(), whose rounding differs between the games.
     const auto values = std::views::iota(0, std::max(maximum_, 0));
     const auto first_reaching = std::ranges::partition_point(
         values,
@@ -269,7 +270,7 @@ class Gauge : public Control {
   // bar's near edge at 0 (nothing filled), its last inside pixel at maximum_.
   // The thumb starts there.
   [[nodiscard]] int ValueToPixel(const int value) const {
-    return BarStart() + Skin::Scale(InsideLength(), value, maximum_);
+    return BarStart() + Skin::Gauge_Scale(InsideLength(), value, maximum_);
   }
 
   // The bar's near edge along its axis: its left edge, or its top.
@@ -325,7 +326,7 @@ class Gauge : public Control {
 //   TriColorGauge health(kHealthId, base::Rect{x, y, width, height});
 //   health.SetMaximum(0x100);
 //   health.SetLimits(0x3f - 1, 0x7f - 1);
-template <WidgetSkin Skin>
+template <StaticWidgetSkin Skin>
 class TriColorGauge : public Gauge<Skin> {
  public:
   TriColorGauge(const int id, const base::Rect& region) : Base(id, region) {}

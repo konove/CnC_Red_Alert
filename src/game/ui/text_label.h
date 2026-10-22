@@ -35,8 +35,9 @@ namespace game {
 // input. Its region is 1 by 1 pixels: no mouse event is meant for it. The text
 // is not copied: the message list points the label at one of its own buffers
 // and edits the text there.
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class TextLabel : public Gadget {
  public:
   // A label at (`x`, `y`) showing `text` in `color` and `font` with

@@ -42,8 +42,8 @@ struct DrawnLine {
 // Lines 10 pixels high (the font's 11 less one), out-of-range selections
 // ignored as in Tiberian Dawn; records the lines it draws and nothing else.
 // Outside the anonymous namespace: with internal linkage, clang reports the
-// functions only the WidgetSkin concept and the templates' virtuals name as
-// never emitted.
+// functions only the StaticWidgetSkin concept and the templates' virtuals name
+// as never emitted.
 struct ListTestSkin {
   enum class Font { kOnly };
   enum class PrintFlags { kNone };
@@ -74,8 +74,8 @@ struct ListTestSkin {
   }
   static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
                          int /*frame*/, int /*x*/, int /*y*/) {}
-  static int Scale(const int amount, const int numerator,
-                   const int denominator) {
+  static int Gauge_Scale(const int amount, const int numerator,
+                         const int denominator) {
     return denominator == 0 ? 0 : amount * numerator / denominator;
   }
   static void Draw_Gauge_Box(PixelView& /*view*/, int /*x*/, int /*y*/,

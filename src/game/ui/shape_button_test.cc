@@ -19,7 +19,8 @@ namespace game {
 // Draws nothing, but records the last frame it was asked to draw and counts
 // the calls.
 // Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
+// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
+// emitted.
 struct ShapeButtonTestSkin {
   // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
   static inline int draw_count = 0;

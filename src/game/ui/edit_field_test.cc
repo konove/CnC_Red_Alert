@@ -28,7 +28,8 @@ namespace game {
 // skin strips TPF_CENTER. Its fonts have no glyphs, so every text is 0 pixels
 // wide and FontMaxHeight() is 0. Draws nothing.
 // Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
+// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
+// emitted.
 struct EditTestSkin {
   using TextColor = int;
   using Font = int;
@@ -46,7 +47,7 @@ struct EditTestSkin {
   static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
                          int /*frame*/, int /*x*/, int /*y*/) {}
   static PrintFlags Edit_Flags(const PrintFlags flags) { return flags / 2 * 2; }
-  static FontStyle FontStyleFor(const Font font, const PrintFlags flags) {
+  static FontStyle Font_Style_For(const Font font, const PrintFlags flags) {
     last_font = font;
     last_flags = flags;
     return {};

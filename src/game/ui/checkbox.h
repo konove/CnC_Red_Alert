@@ -39,8 +39,9 @@ namespace game {
 //   buttons.Add(box);
 //   ...
 //   options.speed_build = box.is_on();
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class CheckBox : public Button {
  public:
   // The box's width and height, in pixels.

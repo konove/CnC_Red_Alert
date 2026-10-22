@@ -50,8 +50,9 @@ namespace game {
 //   buttons.Add(play);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonPlay)) StartTheme();
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class ShapeButton final : public Button {
  public:
   // The frames of the shape file the button shows when it does not reflect

@@ -45,8 +45,9 @@ namespace game {
 //   buttons.Add(ok);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonOk)) Accept();
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class TextButton final : public Button {
  public:
   // A button reported as ButtonKey(`id`), showing `text` in `font` with

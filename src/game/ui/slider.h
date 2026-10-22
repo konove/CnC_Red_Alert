@@ -42,8 +42,9 @@ namespace game {
 //   bar.SetMaximum(40);
 //   bar.SetThumbSize(10);
 //   bar.SetValue(top_line);
-// NOLINTBEGIN(portability-template-virtual-member-function): see WidgetSkin.
-template <WidgetSkin Skin>
+// NOLINTBEGIN(portability-template-virtual-member-function): see
+// StaticWidgetSkin.
+template <StaticWidgetSkin Skin>
 class Slider final : public Gauge<Skin> {
  public:
   // A slider reported as ButtonKey(`id`) over `region`, as a Gauge lies
@@ -124,8 +125,8 @@ class Slider final : public Gauge<Skin> {
   // The drawn thumb's length: the thumb size scaled to pixels, at least 4
   // however many values the bar holds.
   [[nodiscard]] int ThumbPixels() const {
-    return std::max(Skin::Scale(LengthPixels(), ThumbSize(), this->maximum()),
-                    4);
+    return std::max(
+        Skin::Gauge_Scale(LengthPixels(), ThumbSize(), this->maximum()), 4);
   }
 
   // Where the drawn thumb starts, from the slider's near edge (left or top),
@@ -133,7 +134,7 @@ class Slider final : public Gauge<Skin> {
   // edge when rounding (or the 4-pixel minimum) would carry it past.
   [[nodiscard]] int ThumbStartPixels() const {
     const int length = LengthPixels();
-    return std::min(Skin::Scale(length, this->value(), this->maximum()),
+    return std::min(Skin::Gauge_Scale(length, this->value(), this->maximum()),
                     length - ThumbPixels());
   }
 

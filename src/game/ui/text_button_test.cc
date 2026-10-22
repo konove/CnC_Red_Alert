@@ -43,7 +43,8 @@ struct TextButtonCaption {
 // numbers (1 and 2, and 9 which the table lacks), draws nothing, and records
 // the last box and caption it was asked to draw.
 // Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
+// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
+// emitted.
 struct TextButtonTestSkin {
   using Font = TextButtonFont;
   using PrintFlags = TextButtonPrintFlags;

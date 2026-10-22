@@ -33,7 +33,8 @@ struct TextLabelPrint {
 
 // Draws nothing, but records the last label it was asked to print.
 // Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the WidgetSkin concept names, as never emitted.
+// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
+// emitted.
 struct TextLabelTestSkin {
   using TextColor = int;
   using Font = TextLabelFont;

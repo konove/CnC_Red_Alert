@@ -1,4 +1,4 @@
-// File: UiSkin, how Red Alert draws the game::*<Skin> widgets.
+// File: UiSkin, how Red Alert draws the shared widgets.
 
 #ifndef CNC_RED_ALERT_RA_UI_UI_SKIN_H_
 #define CNC_RED_ALERT_RA_UI_UI_SKIN_H_
@@ -9,27 +9,32 @@
 #include <span>
 #include <string_view>
 
+#include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/font_id.h"
+#include "game/ui/text_color.h"
+#include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 
 namespace ra {
 
-// The drawing the shared widgets leave to the game, as static functions the
-// widget templates call.
-struct UiSkin {
+// The drawing the shared widgets leave to the game: the WidgetSkin overrides
+// the widgets call through kUiSkin and, until every widget has moved onto the
+// interface, the static functions the widget templates call. The overrides
+// forward to the static functions.
+class UiSkin final : public game::WidgetSkin {
+ public:
   // What a text widget's colour is: a remap scheme.
-  using TextColor = RemapControlType*;
+  using TextColor = const RemapControlType*;
   using Font = FontType;
   using PrintFlags = TextPrintType;  // Style flags only.
 
   // Draws frame `frame` of `shapes` at (x, y) in the main window.
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);
-
-  // The string-table number for "no text".
-  static constexpr int kTextNone = 0;  // TXT_NONE
 
   // Looks up text number `id`.
   static const char* Text_String(int id);
@@ -51,7 +56,7 @@ struct UiSkin {
 
   // `amount` scaled by numerator/denominator in the game's gauge
   // fixed-point arithmetic.
-  static int Scale(int amount, int numerator, int denominator);
+  static int Gauge_Scale(int amount, int numerator, int denominator);
 
   // Draws a gauge's body (sunken) or thumb (raised).
   static void Draw_Gauge_Box(PixelView& view, int x, int y, int width,
@@ -61,7 +66,7 @@ struct UiSkin {
   static engine::gfx::PaletteIndex Gauge_Fill_Color();
 
   // The font style `font` and `flags` select.
-  static FontStyle FontStyleFor(Font font, PrintFlags flags);
+  static FontStyle Font_Style_For(Font font, PrintFlags flags);
 
   // An edit field's height above its font's tallest glyph.
   static constexpr int kEditHeightPad = 1;
@@ -105,7 +110,53 @@ struct UiSkin {
   // Draws a check box's frame and fill, ticked when `on`.
   static void Draw_Check_Box(PixelView& view, int x, int y, int width,
                              int height, bool on);
+
+  // game::WidgetSkin, forwarding to the static functions above.
+  [[nodiscard]] game::WidgetMetrics Metrics() const override;
+  void DrawShape(PixelView& view, std::span<const std::byte> shapes, int frame,
+                 int x, int y) const override;
+  [[nodiscard]] const char* TextString(int id) const override;
+  [[nodiscard]] int TextWidth(game::FontId font, TextPrintType flags,
+                              std::string_view text) const override;
+  [[nodiscard]] int TextHeight(game::FontId font,
+                               TextPrintType flags) const override;
+  [[nodiscard]] FontStyle FontStyleFor(game::FontId font,
+                                       TextPrintType flags) const override;
+  void DrawButtonBox(PixelView& view, const base::Rect& box, game::FontId font,
+                     TextPrintType flags, bool disabled,
+                     bool pressed) const override;
+  void PrintButtonText(PixelView& view, std::string_view text, base::Point at,
+                       game::FontId font, TextPrintType flags, bool disabled,
+                       bool pressed, bool on) const override;
+  [[nodiscard]] int Scale(int amount, int numerator,
+                          int denominator) const override;
+  void DrawGaugeBox(PixelView& view, const base::Rect& box,
+                    bool raised) const override;
+  [[nodiscard]] engine::gfx::PaletteIndex GaugeFillColor() const override;
+  [[nodiscard]] TextPrintType EditFlags(TextPrintType flags) const override;
+  [[nodiscard]] game::TextColor EditDefaultColor() const override;
+  void DrawEditBox(PixelView& view, const base::Rect& box) const override;
+  void DrawEditText(PixelView& view, std::string_view text, base::Point at,
+                    int width, game::TextColor color, game::FontId font,
+                    TextPrintType flags, bool focused,
+                    int max_length) const override;
+  void DrawListBox(PixelView& view, const base::Rect& box) const override;
+  void DrawListEntry(PixelView& view, std::string_view text,
+                     const base::Rect& line, game::FontId font,
+                     TextPrintType flags, bool selected,
+                     std::span<const int> tabs) const override;
+  void PrintLabel(PixelView& view, std::string_view text, base::Point at,
+                  game::TextColor color, game::FontId font,
+                  TextPrintType flags) const override;
+  void PrintClipped(PixelView& view, std::string_view text, base::Point at,
+                    game::TextColor color, game::FontId font,
+                    TextPrintType flags, int width) const override;
+  void DrawCheckBox(PixelView& view, const base::Rect& box,
+                    bool on) const override;
 };
+
+// The skin every widget the game builds draws through.
+inline constexpr UiSkin kUiSkin{};
 
 }  // namespace ra
 
