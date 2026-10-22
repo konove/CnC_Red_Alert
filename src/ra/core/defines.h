@@ -51,6 +51,7 @@
 #include "engine/gfx/palette_index.h"
 #include "game/sim/direction.h"
 #include "game/sim/enums.h"
+#include "game/ui/font_id.h"
 #include "game/ui/text_print_type.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/core/cell.h"        // IWYU pragma: export
@@ -2048,6 +2049,13 @@ enum class FontType {
   kType,   // The typewriter font of the tooltips.
   kVcr,    // The font of the movie playback controls.
 };
+
+}  // namespace ra
+
+template <>
+inline constexpr bool game::kIsFontEnum<ra::FontType> = true;
+
+namespace ra {
 
 using game::TextPrintType;
 using enum game::TextPrintType;

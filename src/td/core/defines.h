@@ -56,6 +56,7 @@
 #include "engine/gfx/palette_index.h"
 #include "game/sim/direction.h"
 #include "game/sim/enums.h"
+#include "game/ui/font_id.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_print_type.h"
 #include "magic_enum/magic_enum.hpp"
@@ -1643,6 +1644,13 @@ enum class FontType {
   kScore,  // The font of the score screen.
   kVcr,    // The font of the movie playback controls.
 };
+
+}  // namespace td
+
+template <>
+inline constexpr bool game::kIsFontEnum<td::FontType> = true;
+
+namespace td {
 
 using game::TextPrintType;
 using enum game::TextPrintType;
