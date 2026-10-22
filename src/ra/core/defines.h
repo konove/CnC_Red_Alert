@@ -52,6 +52,7 @@
 #include "game/sim/direction.h"
 #include "game/sim/enums.h"
 #include "game/ui/font_id.h"
+#include "game/ui/text_color.h"
 #include "game/ui/text_print_type.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/core/cell.h"        // IWYU pragma: export
@@ -2551,28 +2552,7 @@ enum class SourceType {
 };
 using enum SourceType;
 
-/****************************************************************************
-**	This entry defines a complete color scheme, with the player's remap
-*table,
-** the font remap table, and a color scheme for dialog boxes and buttons.
-*/
-struct RemapControlType {
-  engine::gfx::PaletteIndex BrightColor;  // Highlight (bright) color index.
-  engine::gfx::PaletteIndex Color;        // Normal color index.
-  unsigned char RemapTable[256]{};        // Actual remap table.
-  unsigned char FontRemap[16]{};          // Remap table for gradient font.
-  engine::gfx::PaletteIndex
-      Shadow;  // Color of shadowed edge of a raised button.
-  engine::gfx::PaletteIndex Background;  // Background fill color for buttons.
-  engine::gfx::PaletteIndex
-      Corners;  // Transition color between shadow and highlight.
-  engine::gfx::PaletteIndex Highlight;  // Bright edge of raised button.
-  engine::gfx::PaletteIndex Box;        // Color for dialog box border.
-  engine::gfx::PaletteIndex Bright;     // Color used for highlighted text.
-  engine::gfx::PaletteIndex
-      Underline;                  // Color for underlining dialog box titles.
-  engine::gfx::PaletteIndex Bar;  // Selected entry list box background color.
-};
+using game::RemapControlType;
 
 /****************************************************************************
 **	Each type of terrain has certain characteristics. These are indicated
