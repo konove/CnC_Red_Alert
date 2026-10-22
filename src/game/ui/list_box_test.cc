@@ -59,12 +59,12 @@ struct ListTestSkin {
   }
   static void Draw_List_Box(PixelView& /*view*/, int /*x*/, int /*y*/,
                             int /*width*/, int /*height*/) {}
-  static void Draw_List_Entry(PixelView& /*view*/, const char* text,
+  static void Draw_List_Entry(PixelView& /*view*/, const std::string_view text,
                               const int x, const int y, const int width,
                               const int line_height, Font /*font*/,
                               PrintFlags /*flags*/, const bool selected,
                               const std::span<const int> tabs) {
-    drawn.push_back({.text = text,
+    drawn.push_back({.text = std::string(text),
                      .x = x,
                      .y = y,
                      .width = width,

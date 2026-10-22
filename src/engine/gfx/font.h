@@ -30,6 +30,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 #include "absl/base/attributes.h"
 #include "base/buffer.h"
@@ -195,6 +196,7 @@ int CharPixelWidth(const FontStyle& style, char character);
 // '\n' is measured as a glyph, although PixelView::Print() breaks the line on
 // it. Every glyph counts style.x_spacing after it, the last one on a line
 // included, as Print() advances.
+int StringPixelWidth(const FontStyle& style, std::string_view text);
 int StringPixelWidth(const FontStyle& style, const char* text);
 
 #endif  // CNC_RED_ALERT_ENGINE_GFX_FONT_H_

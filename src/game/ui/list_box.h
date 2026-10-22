@@ -413,9 +413,8 @@ class ListBox : public Control {
   // their per-item state.
   virtual void DrawItem(PixelView& view, const int index, int x, int y,
                         int width, bool selected) {
-    Skin::Draw_List_Entry(view, items_.at(base::ToSize(index)).c_str(), x, y,
-                          width, line_height_, font_, print_flags_, selected,
-                          tabs_);
+    Skin::Draw_List_Entry(view, items_.at(base::ToSize(index)), x, y, width,
+                          line_height_, font_, print_flags_, selected, tabs_);
   }
 
   // The scroll bar follows the list box into a list and out of it.

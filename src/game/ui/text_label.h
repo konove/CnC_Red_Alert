@@ -81,8 +81,11 @@ class TextLabel final : public Gadget {
 
  protected:
   // Prints the text at the label's top left corner, clipped to the clip
-  // width.
+  // width. A nullptr text prints nothing.
   void Draw(PixelView& view) override {
+    if (text_ == nullptr) {
+      return;
+    }
     if (clip_width_ == -1) {
       Skin::Print_Label(view, text_, x(), y(), color_, font_, print_flags_);
     } else {

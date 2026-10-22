@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <span>
 #include <string>
+#include <string_view>
 
 #include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -49,22 +50,23 @@ struct TextLabelTestSkin {
   static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
                          int /*frame*/, int /*x*/, int /*y*/) {}
 
-  static void Print_Label(PixelView& /*view*/, const char* text, const int x,
-                          const int y, const TextColor color, const Font font,
-                          const PrintFlags flags) {
+  static void Print_Label(PixelView& /*view*/, const std::string_view text,
+                          const int x, const int y, const TextColor color,
+                          const Font font, const PrintFlags flags) {
     ++print_count;
-    printed = TextLabelPrint{.text = text,
+    printed = TextLabelPrint{.text = std::string(text),
                              .position = base::Point{x, y},
                              .color = color,
                              .font = font,
                              .flags = flags,
                              .clip_width = -1};
   }
-  static void Print_Clipped(PixelView& /*view*/, const char* text, const int x,
-                            const int y, const TextColor color, const Font font,
-                            const PrintFlags flags, const int width) {
+  static void Print_Clipped(PixelView& /*view*/, const std::string_view text,
+                            const int x, const int y, const TextColor color,
+                            const Font font, const PrintFlags flags,
+                            const int width) {
     ++print_count;
-    printed = TextLabelPrint{.text = text,
+    printed = TextLabelPrint{.text = std::string(text),
                              .position = base::Point{x, y},
                              .color = color,
                              .font = font,

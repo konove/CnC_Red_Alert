@@ -1695,8 +1695,7 @@ void ScoreClass::Print_Minutes(Presentation& show, const FontStyle& font,
   } else {
     str = base::FormatRuntime(Text_String(TXT_SCORE_TIMEFORMAT2), minutes);
   }
-  show.text_page().view().Print(font, str.c_str(), 550, 18,
-                                game::kTransparentBlack,
+  show.text_page().view().Print(font, str, 550, 18, game::kTransparentBlack,
                                 game::kTransparentBlack);
 }
 
@@ -1729,8 +1728,8 @@ void ScoreClass::Count_Up_Print(Presentation& show, const FontStyle& font,
 
   show.text_page().view().FillRect(
       base::Rect{xpos * 2, ypos * 2, width * 2, 7 * 2}, game::kBlack);
-  show.text_page().view().Print(font, text.c_str(), xpos * 2, ypos * 2,
-                                game::kWhite, game::kTransparentBlack);
+  show.text_page().view().Print(font, text, xpos * 2, ypos * 2, game::kWhite,
+                                game::kTransparentBlack);
 
   // TextPrintBuffer->Blit(*TextPrintBuffer, xpos * 2, ypos * 2,
   // 0, 0, width * 2, 8 * 2); TextPrintBuffer->Print(destbuf, 0,

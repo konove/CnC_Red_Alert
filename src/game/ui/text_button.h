@@ -110,9 +110,9 @@ class TextButton final : public Button {
   void DrawCaption(PixelView& view) {
     if (!text_.empty()) {
       // The skin prints centered on x, which is a pixel left of the middle.
-      Skin::Print_Button_Text(view, text_.c_str(), x() + (width() / 2) - 1,
-                              y() + 1, font_, print_flags_, disabled(),
-                              is_pressed(), is_on());
+      Skin::Print_Button_Text(view, text_, x() + (width() / 2) - 1, y() + 1,
+                              font_, print_flags_, disabled(), is_pressed(),
+                              is_on());
     }
   }
 
@@ -129,7 +129,7 @@ class TextButton final : public Button {
   // The size that fits the text: 4 pixels beside it on each side, and one
   // above and below a line.
   [[nodiscard]] int FittedWidth() const {
-    return Skin::Text_Width(font_, print_flags_, text_.c_str()) + 8;
+    return Skin::Text_Width(font_, print_flags_, text_) + 8;
   }
   [[nodiscard]] int FittedHeight() const {
     return Skin::Text_Height(font_, print_flags_) + 2;

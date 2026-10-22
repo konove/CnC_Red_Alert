@@ -2,7 +2,7 @@
 // changes, and how PrintClipped() cuts and tabs.
 
 #include <algorithm>
-#include <string>
+#include <string_view>
 
 #include "absl/base/attributes.h"
 #include "engine/gfx/font.h"
@@ -113,12 +113,18 @@ TEST_F(TextPrinterTest, ATextIsPrintedAsItIs) {
   EXPECT_EQ(ExtentOf(kGreen).count, printed);
 }
 
-TEST_F(TextPrinterTest, AStringPrintsLikeItsCharacters) {
-  Printer().Print(std::string("AB"), {10, 3});
+// A view prints its own characters only, with no NUL after them.
+TEST_F(TextPrinterTest, AViewPrintsOnlyItsCharacters) {
+  Printer().Print("AB", {10, 3});
+  const int printed = ExtentOf(kGreen).count;
+  ASSERT_GT(printed, 0);
 
+  page_.view().Clear();
+  Printer().Print(std::string_view("ABCD").substr(0, 2), {10, 3});
   const Extent text = ExtentOf(kGreen);
   EXPECT_EQ(text.left, 10);
   EXPECT_EQ(text.top, 3);
+  EXPECT_EQ(text.count, printed);
 }
 
 TEST_F(TextPrinterTest, ATextNumberPrintsTheTableText) {

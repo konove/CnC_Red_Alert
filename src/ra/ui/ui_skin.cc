@@ -32,7 +32,7 @@ void UiSkin::Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
 const char* UiSkin::Text_String(const int id) { return ra::TextString(id); }
 
 int UiSkin::Text_Width(const Font font, const PrintFlags flags,
-                       const char* text) {
+                       const std::string_view text) {
   return StringPixelWidth(TextFontStyle(font, flags), text);
 }
 
@@ -53,8 +53,8 @@ void UiSkin::Draw_Button_Box(PixelView& view, const int x, const int y,
   Draw_Box(view, x, y, width, height, style, true);
 }
 
-void UiSkin::Print_Button_Text(PixelView& view, const char* text, const int x,
-                               const int y, const Font font,
+void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
+                               const int x, const int y, const Font font,
                                const PrintFlags flags, const bool disabled,
                                const bool pressed, const bool on) {
   const TextPrintType state = [&] {
@@ -100,10 +100,11 @@ void UiSkin::Draw_Edit_Box(PixelView& view, const int x, const int y,
   Draw_Box(view, x, y, width, height, BOXSTYLE_BOX, true);
 }
 
-void UiSkin::Draw_Edit_Text(PixelView& view, const char* text, const int x,
-                            const int y, const int width, TextColor color,
-                            const Font font, const PrintFlags flags,
-                            const bool focused, const int max_length) {
+void UiSkin::Draw_Edit_Text(PixelView& view, const std::string_view text,
+                            const int x, const int y, const int width,
+                            TextColor color, const Font font,
+                            const PrintFlags flags, const bool focused,
+                            const int max_length) {
   const TextPrintType state =
       focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
 
@@ -112,7 +113,7 @@ void UiSkin::Draw_Edit_Text(PixelView& view, const char* text, const int x,
   printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
 
   const FontStyle style = TextFontStyle(font, flags | state);
-  if (focused && std::cmp_less(std::string_view(text).size(), max_length) &&
+  if (focused && std::cmp_less(text.size(), max_length) &&
       StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
           width - 2) {
     printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
@@ -125,8 +126,8 @@ void UiSkin::Draw_List_Box(PixelView& view, const int x, const int y,
   Draw_Box(view, x, y, width, height, BOXSTYLE_BOX, true);
 }
 
-void UiSkin::Draw_List_Entry(PixelView& view, const char* text, const int x,
-                             const int y, const int width,
+void UiSkin::Draw_List_Entry(PixelView& view, const std::string_view text,
+                             const int x, const int y, const int width,
                              const int line_height, const Font font,
                              PrintFlags flags, const bool selected,
                              std::span<const int> tabs) {
@@ -141,16 +142,17 @@ void UiSkin::Draw_List_Entry(PixelView& view, const char* text, const int x,
       .PrintClipped(text, {x, y}, width, tabs);
 }
 
-void UiSkin::Print_Label(PixelView& view, const char* text, const int x,
-                         const int y, TextColor color, const Font font,
-                         const PrintFlags style) {
+void UiSkin::Print_Label(PixelView& view, const std::string_view text,
+                         const int x, const int y, TextColor color,
+                         const Font font, const PrintFlags style) {
   TextPrinter(view, {color, game::kTransparentBlack, font, style})
       .Print(text, {x, y});
 }
 
-void UiSkin::Print_Clipped(PixelView& view, const char* text, const int x,
-                           const int y, TextColor color, const Font font,
-                           const PrintFlags style, const int width) {
+void UiSkin::Print_Clipped(PixelView& view, const std::string_view text,
+                           const int x, const int y, TextColor color,
+                           const Font font, const PrintFlags style,
+                           const int width) {
   TextPrinter(view, {color, game::kTransparentBlack, font, style})
       .PrintClipped(text, {x, y}, width);
 }

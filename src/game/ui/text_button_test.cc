@@ -71,9 +71,8 @@ struct TextButtonTestSkin {
     }
   }
   static int Text_Width(const Font font, PrintFlags /*flags*/,
-                        const char* text) {
-    return static_cast<int>(std::string_view(text).size()) *
-           (font == Font::kLarge ? 8 : 6);
+                        const std::string_view text) {
+    return static_cast<int>(text.size()) * (font == Font::kLarge ? 8 : 6);
   }
   static int Text_Height(const Font font, PrintFlags /*flags*/) {
     return font == Font::kLarge ? 9 : 7;
@@ -89,12 +88,13 @@ struct TextButtonTestSkin {
                         .disabled = disabled,
                         .pressed = pressed};
   }
-  static void Print_Button_Text(PixelView& /*view*/, const char* text,
-                                const int x, const int y, const Font font,
+  static void Print_Button_Text(PixelView& /*view*/,
+                                const std::string_view text, const int x,
+                                const int y, const Font font,
                                 const PrintFlags flags, const bool disabled,
                                 const bool pressed, const bool on) {
     ++caption_count;
-    caption = TextButtonCaption{.text = text,
+    caption = TextButtonCaption{.text = std::string(text),
                                 .position = base::Point{x, y},
                                 .font = font,
                                 .flags = flags,

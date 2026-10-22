@@ -56,7 +56,7 @@ struct EditTestSkin {
                             const int width, const int height) {
     drawn_box = base::Rect{x, y, width, height};
   }
-  static void Draw_Edit_Text(PixelView& /*view*/, const char* text,
+  static void Draw_Edit_Text(PixelView& /*view*/, const std::string_view text,
                              const int /*x*/, const int /*y*/,
                              const int /*width*/, const TextColor color,
                              const Font /*font*/, const PrintFlags /*flags*/,

@@ -630,8 +630,9 @@ void PixelView::ScaleLocked(PixelView& dest, int src_x, int src_y, int dst_x,
   }
 }
 
-void PixelView::Print(const FontStyle& style, const char* text, const int x,
-                      const int y, const engine::gfx::PaletteIndex fore_color,
+void PixelView::Print(const FontStyle& style, const std::string_view text,
+                      const int x, const int y,
+                      const engine::gfx::PaletteIndex fore_color,
                       const engine::gfx::PaletteIndex back_color) {
   if (Lock()) {
     PrintLocked(style, text, x, y, fore_color, back_color);
@@ -642,14 +643,15 @@ void PixelView::Print(const FontStyle& style, const char* text, const int x,
 void PixelView::Print(const FontStyle& style, const int value, const int x,
                       const int y, const engine::gfx::PaletteIndex fore_color,
                       const engine::gfx::PaletteIndex back_color) {
-  Print(style, absl::StrCat(value).c_str(), x, y, fore_color, back_color);
+  Print(style, absl::StrCat(value), x, y, fore_color, back_color);
 }
 
-void PixelView::PrintLocked(const FontStyle& style, const char* text, int x,
-                            int y, const engine::gfx::PaletteIndex fore_color,
+void PixelView::PrintLocked(const FontStyle& style, const std::string_view text,
+                            int x, int y,
+                            const engine::gfx::PaletteIndex fore_color,
                             const engine::gfx::PaletteIndex back_color) {
   const FontView& font = style.font;
-  if (!text || font.data().empty()) {
+  if (font.data().empty()) {
     return;
   }
   // Only the bottom is checked per line below; a line starting above the top
@@ -682,7 +684,7 @@ void PixelView::PrintLocked(const FontStyle& style, const char* text, int x,
     }
   };
 
-  for (const char character : std::string_view(text)) {
+  for (const char character : text) {
     // Unsigned so characters >= 128 index the metric tables correctly.
     const auto ch = static_cast<uint8_t>(character);
     if (ch == '\0') {

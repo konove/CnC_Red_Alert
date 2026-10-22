@@ -303,9 +303,9 @@ void ScoreScaleClass::Update() {
     if (Stage) {
       TheScreen().hidden_view().FillRect(base::Rect{0, 0, 15, 15},
                                          game::kTransparentBlack);
-      TheScreen().hidden_view().Print(
-          ScoreFontStyle(Palette), std::string(Text()).c_str(), 0, 0,
-          game::kTransparentBlack, game::kTransparentBlack);
+      TheScreen().hidden_view().Print(ScoreFontStyle(Palette), Text(), 0, 0,
+                                      game::kTransparentBlack,
+                                      game::kTransparentBlack);
       TheScreen().hidden_view().Scale(TheScreen().visible_view(), 0, 0,
                                       base::At(_destx, Stage) * 2, YPos, 10, 12,
                                       base::At(_destw, Stage) * 2,
@@ -314,9 +314,9 @@ void ScoreScaleClass::Update() {
     } else {
       // Zoom finished: print the letter at its final size, free the slot (which
       // Input_Name() is waiting on) and self-destruct.
-      TheScreen().hidden_view().Print(
-          ScoreFontStyle(Palette), std::string(Text()).c_str(), XPos, YPos,
-          game::kTransparentBlack, game::kTransparentBlack);
+      TheScreen().hidden_view().Print(ScoreFontStyle(Palette), Text(), XPos,
+                                      YPos, game::kTransparentBlack,
+                                      game::kTransparentBlack);
       TheScreen().hidden_view().BlitTo(TheScreen().visible_view(),
                                        base::Rect{XPos, YPos, 12, 12}, XPos,
                                        YPos);
@@ -929,8 +929,8 @@ void ScoreClass::Print_Minutes(int minutes,
   } else {
     text = base::FormatRuntime(TextString(TXT_SCORE_TIMEFORMAT2), minutes);
   }
-  TheScreen().visible_view().Print(ScoreFontStyle(palette), text.c_str(), 550,
-                                   18, game::kTransparentBlack,
+  TheScreen().visible_view().Print(ScoreFontStyle(palette), text, 550, 18,
+                                   game::kTransparentBlack,
                                    game::kTransparentBlack);
 }
 
@@ -939,8 +939,8 @@ void ScoreClass::Count_Up_Print(const char* str, int percent, int maxval,
                                 const std::span<const uint8_t> palette) {
   const std::string text =
       base::FormatRuntime(str, percent <= maxval ? percent : maxval);
-  TheScreen().visible_view().Print(ScoreFontStyle(palette), text.c_str(),
-                                   xpos * 2, ypos * 2, game::kTransparentBlack,
+  TheScreen().visible_view().Print(ScoreFontStyle(palette), text, xpos * 2,
+                                   ypos * 2, game::kTransparentBlack,
                                    game::kBlack);
 }
 

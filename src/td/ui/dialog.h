@@ -2,7 +2,7 @@
 #define CNC_RED_ALERT_TD_UI_DIALOG_H_
 
 #include <span>
-#include <string>
+#include <string_view>
 
 #include "absl/base/attributes.h"
 #include "base/point.h"
@@ -70,14 +70,17 @@ class TextPrinter {
   // and TPF_RIGHT make `at.x` the middle or the right edge of the text. Format
   // beforehand: absl::StrFormat() for a literal, base::FormatRuntime() for a
   // text from the string table.
+  void Print(std::string_view text, base::Point at) const;
   void Print(const char* text, base::Point at) const;
-  void Print(const std::string& text, base::Point at) const;
   // Same, with the text looked up by string-table number; TXT_NONE prints
   // nothing.
   void Print(int text, base::Point at) const;
   // Prints `text` cut off `width` pixels right of `at`: a list box's row. A
   // tab in the text moves on to the next of `tabs`, which are pixel offsets
-  // from `at.x`, or to the next multiple of 50 when there are none.
+  // from `at.x`, or to the next multiple of 50 when there are none. A nullptr
+  // text prints nothing.
+  void PrintClipped(std::string_view text, base::Point at, int width,
+                    std::span<const int> tabs = {}) const;
   void PrintClipped(const char* text, base::Point at, int width,
                     std::span<const int> tabs = {}) const;
 

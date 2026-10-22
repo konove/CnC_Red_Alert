@@ -65,7 +65,6 @@
 #include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -546,23 +545,14 @@ TextPrinter TextPrinter::With(const TextPrintType flags) const {
   return printer;
 }
 
-void TextPrinter::Print(const std::string& text, const base::Point at) const {
-  Print(text.c_str(), at);
-}
-
-void TextPrinter::Print(const int text, const base::Point at) const {
-  if (text != TXT_NONE) {
-    Print(Text_String(text), at);
-  }
-}
-
-void TextPrinter::Print(const char* text, const base::Point at) const {
-  if (text == nullptr || *text == '\0') {
+void TextPrinter::Print(const std::string_view text,
+                        const base::Point at) const {
+  if (text.empty()) {
     return;
   }
   // Bytes of 0xff are not for display.
   std::string filtered;
-  for (const char character : std::string_view(text)) {
+  for (const char character : text) {
     if (static_cast<unsigned char>(character) != 0xff) {
       filtered.push_back(character);
     }
@@ -572,11 +562,11 @@ void TextPrinter::Print(const char* text, const base::Point at) const {
   int x = at.x();
   switch (style.flag & (TPF_CENTER | TPF_RIGHT)) {
     case TPF_CENTER:
-      x -= StringPixelWidth(style.font_style, filtered.c_str()) / 2;
+      x -= StringPixelWidth(style.font_style, filtered) / 2;
       break;
 
     case TPF_RIGHT:
-      x -= StringPixelWidth(style.font_style, filtered.c_str());
+      x -= StringPixelWidth(style.font_style, filtered);
       break;
 
     case TextPrintType::TPF_NONE:
@@ -593,40 +583,45 @@ void TextPrinter::Print(const char* text, const base::Point at) const {
 
   if (x < TheScreen().visible_view().width() &&
       at.y() < TheScreen().visible_view().height()) {
-    view_->Print(style.font_style, filtered.c_str(), x, at.y(), style_.fore,
+    view_->Print(style.font_style, filtered, x, at.y(), style_.fore,
                  style_.back);
   }
 }
 
-void TextPrinter::PrintClipped(const char* text, const base::Point at,
+void TextPrinter::Print(const char* text, const base::Point at) const {
+  if (text != nullptr) {
+    Print(std::string_view(text), at);
+  }
+}
+
+void TextPrinter::Print(const int text, const base::Point at) const {
+  if (text != TXT_NONE) {
+    Print(Text_String(text), at);
+  }
+}
+
+void TextPrinter::PrintClipped(std::string_view text, const base::Point at,
                                const int width,
                                std::span<const int> tabs) const {
-  if (text == nullptr) {
-    return;
-  }
-  char buffer[512];
-  base::SafeCopy(buffer, text);
   const FontStyle font = TextFontStyle(style_.font, style_.flags);
-  std::span<char> source(buffer);
   int offset = 0;
-  while (offset < width && !source.empty() && source.front() != '\0') {
-    const auto text_view = std::string_view(source.data());
-    const auto tab = text_view.find('\t');
-    const auto count = tab == std::string_view::npos ? text_view.size() : tab;
+  while (offset < width && !text.empty()) {
+    // The text up to the next tab, printed as far as it fits.
+    const auto tab = text.find('\t');
+    const std::string_view segment = text.substr(0, tab);
     int line_width = 0;
     size_t visible = 0;
-    while (visible < count) {
-      const int next = CharPixelWidth(font, base::At(source, visible));
+    for (const char character : segment) {
+      const int next = CharPixelWidth(font, character);
       if (offset + line_width + next >= width) {
         break;
       }
       line_width += next;
       ++visible;
     }
-    base::At(source, visible) = '\0';
-    Print(source.data(), {at.x() + offset, at.y()});
+    Print(segment.substr(0, visible), {at.x() + offset, at.y()});
     offset += line_width;
-    if (visible < count || tab == std::string_view::npos) {
+    if (visible < segment.size() || tab == std::string_view::npos) {
       break;
     }
     if (!tabs.empty()) {
@@ -637,7 +632,15 @@ void TextPrinter::PrintClipped(const char* text, const base::Point at,
     } else {
       offset = (offset + (1 / 50) + 1) * 50;
     }
-    source = source.subspan(tab + 1);
+    text = text.substr(tab + 1);
+  }
+}
+
+void TextPrinter::PrintClipped(const char* text, const base::Point at,
+                               const int width,
+                               const std::span<const int> tabs) const {
+  if (text != nullptr) {
+    PrintClipped(std::string_view(text), at, width, tabs);
   }
 }
 

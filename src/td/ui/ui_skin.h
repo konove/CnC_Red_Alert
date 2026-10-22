@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 #include "engine/gfx/font.h"
 #include "engine/gfx/palette_index.h"
@@ -42,16 +43,16 @@ struct UiSkin {
   static const char* Text_String(int id);
 
   // The width of `text` and the line height in `font` with `flags`.
-  static int Text_Width(Font font, PrintFlags flags, const char* text);
+  static int Text_Width(Font font, PrintFlags flags, std::string_view text);
   static int Text_Height(Font font, PrintFlags flags);
 
   // Draws a text button's box and its caption centered at x, in its state.
   static void Draw_Button_Box(PixelView& view, int x, int y, int width,
                               int height, Font font, PrintFlags flags,
                               bool disabled, bool pressed);
-  static void Print_Button_Text(PixelView& view, const char* text, int x, int y,
-                                Font font, PrintFlags flags, bool disabled,
-                                bool pressed, bool on);
+  static void Print_Button_Text(PixelView& view, std::string_view text, int x,
+                                int y, Font font, PrintFlags flags,
+                                bool disabled, bool pressed, bool on);
 
   // A gauge's thumb width for hit tests, in pixels (the thumb drawn is 4).
   static constexpr int kGaugeThumbPixels = 8;
@@ -81,8 +82,8 @@ struct UiSkin {
   // it has the focus and room for another character.
   static void Draw_Edit_Box(PixelView& view, int x, int y, int width,
                             int height);
-  static void Draw_Edit_Text(PixelView& view, const char* text, int x, int y,
-                             int width, TextColor color, Font font,
+  static void Draw_Edit_Text(PixelView& view, std::string_view text, int x,
+                             int y, int width, TextColor color, Font font,
                              PrintFlags flags, bool focused, int max_length);
 
   // Whether selecting a line past either end of a list selects its first
@@ -93,16 +94,16 @@ struct UiSkin {
   // highlighted when `selected`.
   static void Draw_List_Box(PixelView& view, int x, int y, int width,
                             int height);
-  static void Draw_List_Entry(PixelView& view, const char* text, int x, int y,
-                              int width, int line_height, Font font,
+  static void Draw_List_Entry(PixelView& view, std::string_view text, int x,
+                              int y, int width, int line_height, Font font,
                               PrintFlags flags, bool selected,
                               std::span<const int> tabs);
 
   // Prints a text label, unclipped or clipped to `width` pixels.
-  static void Print_Label(PixelView& view, const char* text, int x, int y,
+  static void Print_Label(PixelView& view, std::string_view text, int x, int y,
                           TextColor color, Font font, PrintFlags style);
-  static void Print_Clipped(PixelView& view, const char* text, int x, int y,
-                            TextColor color, Font font, PrintFlags style,
+  static void Print_Clipped(PixelView& view, std::string_view text, int x,
+                            int y, TextColor color, Font font, PrintFlags style,
                             int width);
 
   // Draws a check box's frame and fill, ticked when `on`.
