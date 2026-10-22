@@ -389,8 +389,8 @@ void WOL_GameSetupDialog::Initialize() {
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 300);
 
   pEditSend = std::make_unique<EditField>(
-      kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH, kTextFont, kTextFlags,
-      base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
+      kUiSkin, kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH, kTextFont,
+      kTextFlags, base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
 
   //	TextButton rejectbtn( BUTTON_REJECT, TXT_REJECT, kTpfButton,
   // d_reject_x, d_reject_y );
@@ -475,8 +475,8 @@ void WOL_GameSetupDialog::Initialize() {
       base::Point{d_aiplayers_x + d_aiplayers_w + 4, d_aiplayers_y});
 
   pDropListHouse = std::make_unique<DropListClass>(
-      kButtonHouse, szHouseBuffer, sizeof(szHouseBuffer), kTextFont, kTextFlags,
-      base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
+      kUiSkin, kButtonHouse, szHouseBuffer, sizeof(szHouseBuffer), kTextFont,
+      kTextFlags, base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
       MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 

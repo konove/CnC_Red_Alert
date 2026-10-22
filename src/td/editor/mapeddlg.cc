@@ -114,6 +114,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -550,8 +551,8 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  EditField editbtn(kButtonScenario, scen_buf, 5, FontType::k6PointGradient,
-                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField editbtn(kUiSkin, kButtonScenario, scen_buf, 5,
+                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{kScenX, kScenY}, kScenW, kScenH,
                     EditField::kNumeric);
 
@@ -1614,23 +1615,23 @@ int MapEditClass::Scenario_Dialog() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  EditField leveledt(kTeditGdicred, level_buf, 4, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField leveledt(kUiSkin, kTeditGdicred, level_buf, 4,
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kLevelX, kLevelY}, kLevelW, kLevelH,
                      EditField::kNumeric);
 
-  EditField gdicred(kTeditGdicred, gdicred_buf, 8, FontType::k6PointGradient,
-                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField gdicred(kUiSkin, kTeditGdicred, gdicred_buf, 8,
+                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{kGdicredX, kGdicredY}, kGdicredW, kGdicredH,
                     EditField::kNumeric);
 
-  EditField nodcred(kTeditNodcred, nodcred_buf, 8, FontType::k6PointGradient,
-                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField nodcred(kUiSkin, kTeditNodcred, nodcred_buf, 8,
+                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{kNodcredX, kNodcredY}, kNodcredW, kNodcredH,
                     EditField::kNumeric);
 
-  EditField neutcred(kTeditNeutcred, neutcred_buf, 8, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField neutcred(kUiSkin, kTeditNeutcred, neutcred_buf, 8,
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kNeutcredX, kNeutcredY}, kNeutcredW,
                      kNeutcredH, EditField::kNumeric);
 
@@ -2639,12 +2640,12 @@ int MapEditClass::Edit_Trigger() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  EditField name_edt(kNameEdit, namebuf, 5, FontType::k6PointGradient,
+  EditField name_edt(kUiSkin, kNameEdit, namebuf, 5, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kNameX, kNameY}, kNameW, kNameH,
                      EditField::kAlphanumeric);
 
-  EditField data_edt(kDataEdit, databuf, 8, FontType::k6PointGradient,
+  EditField data_edt(kUiSkin, kDataEdit, databuf, 8, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kDataX, kDataY}, kDataW, kDataH,
                      EditField::kAlphanumeric);

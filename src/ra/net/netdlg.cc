@@ -1560,7 +1560,7 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // button list
 
-  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
+  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
                      kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
                      d_name_h, EditField::kAlphanumeric);
 
@@ -1570,8 +1570,8 @@ static int Net_Join_Dialog() {
   TextButton nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w);
 #else
-  DropListClass housebtn(kButtonHouse, housetext, sizeof(housetext), kTextFont,
-                         kTextFlags,
+  DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
+                         kTextFont, kTextFlags,
                          base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));

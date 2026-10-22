@@ -48,6 +48,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/edit_field.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/woledit.h"
 
 namespace ra {
@@ -185,12 +186,12 @@ const char* SimpleEditDlgClass::Show() {
   }
 
   WOLEditClass EditBox(
-      kButtonEdit, szEdit,
+      kUiSkin, kButtonEdit, szEdit,
       std::min(static_cast<int>(sizeof(szEdit)), iEditCharsAccept),
       FontType::k6PointGradient, TPF_NOSHADOW,
       base::Rect{d_edit_x, d_edit_y, d_edit_w, -1}, EditField::kAlphanumeric);
   WOLEditClass EditBox2(
-      kButtonEdit2, szEdit2,
+      kUiSkin, kButtonEdit2, szEdit2,
       std::min(static_cast<int>(sizeof(szEdit2)), iEditCharsAccept2),
       FontType::k6PointGradient, TPF_NOSHADOW,
       base::Rect{d_edit2_x, d_edit2_y, d_edit2_w, -1},

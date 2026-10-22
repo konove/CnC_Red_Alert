@@ -12,6 +12,7 @@
 #include "ra/assets/assets.h"
 #include "ra/assets/palettes.h"
 #include "ra/core/defines.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -36,7 +37,8 @@ class DropListClassTest : public testing::Test {
   base::Installed<Palettes>::Scope palettes_scope_{palettes_};
   char text_[16] = {};
   // No arrow shapes: the tests never draw.
-  DropListClass drop_{1,
+  DropListClass drop_{kUiSkin,
+                      1,
                       text_,
                       sizeof(text_),
                       FontType::k6Point,
@@ -92,7 +94,8 @@ TEST_F(DropListClassTest, ExpandingOutsideAGadgetListDoesNothing) {
 
 TEST_F(DropListClassTest, ExpandingATypedListOutsideAGadgetListDoesNothing) {
   char text[16] = {};
-  TDropListClass<Item*> typed{2,
+  TDropListClass<Item*> typed{kUiSkin,
+                              2,
                               text,
                               sizeof(text),
                               FontType::k6Point,
@@ -144,7 +147,8 @@ TEST_F(DropListClassTest, LeavingAGadgetListDropsTheKeyboardFocus) {
 
 TEST_F(DropListClassTest, LeavingAGadgetListDropsATypedListsKeyboardFocus) {
   char text[16] = {};
-  TDropListClass<Item*> typed{2,
+  TDropListClass<Item*> typed{kUiSkin,
+                              2,
                               text,
                               sizeof(text),
                               FontType::k6Point,
@@ -185,7 +189,8 @@ TEST_F(DropListClassTest, EnablingOrDisablingWithoutTheFocusKeepsTheListOpen) {
 
 TEST_F(DropListClassTest, ATypedListStaysOpenUnlessItLosesTheFocus) {
   char text[16] = {};
-  TDropListClass<Item*> typed{2,
+  TDropListClass<Item*> typed{kUiSkin,
+                              2,
                               text,
                               sizeof(text),
                               FontType::k6Point,

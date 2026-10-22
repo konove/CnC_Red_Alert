@@ -30,6 +30,9 @@
 
 #include "base/point.h"
 #include "base/rect.h"
+#include "game/ui/text_print_type.h"
+#include "game/ui/widget_skin.h"
+#include "ra/core/defines.h"
 #include "ra/ui/edit_field.h"
 
 namespace ra {
@@ -40,9 +43,10 @@ namespace ra {
 
 class WOLEditClass : public EditField {
  public:
-  WOLEditClass(int id, std::span<char> text, int max_len, FontType font,
-               TextPrintType flags, const base::Rect& region, EditStyle style)
-      : EditField(id, text, max_len, font, flags,
+  WOLEditClass(const game::WidgetSkin& skin, int id, std::span<char> text,
+               int max_len, FontType font, TextPrintType flags,
+               const base::Rect& region, EditStyle style)
+      : EditField(skin, id, text, max_len, font, flags,
                   base::Point{region.x(), region.y()}, region.width(),
                   region.height(), style) {}
 

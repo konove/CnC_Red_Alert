@@ -627,7 +627,7 @@ int MapEditClass::Load_Scenario() {
     **	Buttons
     */
     game::GadgetList commands;  // the button list
-    EditField editbtn(kButtonScenario, scen_buf, 5, FontType::kEditor,
+    EditField editbtn(kUiSkin, kButtonScenario, scen_buf, 5, FontType::kEditor,
                       TPF_NOSHADOW, base::Point{kDScenX, kDScenY}, kDScenW,
                       kDScenH, EditField::kAlphanumeric);
 
@@ -1730,8 +1730,9 @@ int MapEditClass::Load_Scenario() {
     */
     char theatertext[45] = "";
     DropListClass theaterbtn(
-        kListTheater, theatertext, sizeof(theatertext) - 1, FontType::kEditor,
-        TPF_NOSHADOW, base::Rect{kDDialogX + 30, kDDialogY + 30, 65, 8 * 5},
+        kUiSkin, kListTheater, theatertext, sizeof(theatertext) - 1,
+        FontType::kEditor, TPF_NOSHADOW,
+        base::Rect{kDDialogX + 30, kDDialogY + 30, 65, 8 * 5},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const TheaterType t : magic_enum::enum_values<TheaterType>()) {
@@ -1742,8 +1743,8 @@ int MapEditClass::Load_Scenario() {
     char description[kDescripMax] = "";
     base::SafeCopy(description, TheScenario().Description);
     EditField desc(
-        kButtonDescription, description, sizeof(description), FontType::kEditor,
-        TPF_NOSHADOW,
+        kUiSkin, kButtonDescription, description, sizeof(description),
+        FontType::kEditor, TPF_NOSHADOW,
         base::Point{theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y()},
         160);
 
@@ -1876,7 +1877,7 @@ int MapEditClass::Load_Scenario() {
     */
     char introtext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass intro(
-        kButtonIntro, introtext, sizeof(introtext), FontType::kEditor,
+        kUiSkin, kButtonIntro, introtext, sizeof(introtext), FontType::kEditor,
         TPF_NOSHADOW,
         base::Rect{theaterbtn.x(), theaterbtn.y() + theaterbtn.height() + 24,
                    50, 7 * 10},
@@ -1893,8 +1894,8 @@ int MapEditClass::Load_Scenario() {
     */
     char brieftext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass briefing(
-        kButtonBriefing, brieftext, sizeof(brieftext), FontType::kEditor,
-        TPF_NOSHADOW,
+        kUiSkin, kButtonBriefing, brieftext, sizeof(brieftext),
+        FontType::kEditor, TPF_NOSHADOW,
         base::Rect{intro.x() + intro.width() + 10, intro.y(), 50, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
@@ -1905,7 +1906,7 @@ int MapEditClass::Load_Scenario() {
     briefing.Set_Selected_Index(static_cast<int>(TheScenario().BriefMovie) + 1);
 
     char actiontext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass action(kButtonAction, actiontext, sizeof(actiontext),
+    DropListClass action(kUiSkin, kButtonAction, actiontext, sizeof(actiontext),
                          FontType::kEditor, TPF_NOSHADOW,
                          base::Rect{briefing.x() + briefing.width() + 10,
                                     briefing.y(), 50, 7 * 10},
@@ -1919,7 +1920,8 @@ int MapEditClass::Load_Scenario() {
 
     char wintext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass win(
-        kButtonWin, wintext, sizeof(wintext), FontType::kEditor, TPF_NOSHADOW,
+        kUiSkin, kButtonWin, wintext, sizeof(wintext), FontType::kEditor,
+        TPF_NOSHADOW,
         base::Rect{action.x() + action.width() + 10, action.y(), 50, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
@@ -1931,7 +1933,7 @@ int MapEditClass::Load_Scenario() {
 
     char losetext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass lose(
-        kButtonLose, losetext, sizeof(losetext), FontType::kEditor,
+        kUiSkin, kButtonLose, losetext, sizeof(losetext), FontType::kEditor,
         TPF_NOSHADOW,
         base::Rect{win.x() + win.width() + 10, win.y(), 50, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
@@ -1960,7 +1962,7 @@ int MapEditClass::Load_Scenario() {
     */
     char basetext[35];
     DropListClass basebtn(
-        kButtonBase, basetext, sizeof(basetext), FontType::kEditor,
+        kUiSkin, kButtonBase, basetext, sizeof(basetext), FontType::kEditor,
         TPF_NOSHADOW, base::Rect{kDDialogX + 30, kDDialogY + 80, 65, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
@@ -1976,7 +1978,7 @@ int MapEditClass::Load_Scenario() {
     */
     char themetext[65];
     DropListClass themebtn(
-        kButtonTheme, themetext, sizeof(themetext), FontType::kEditor,
+        kUiSkin, kButtonTheme, themetext, sizeof(themetext), FontType::kEditor,
         TPF_NOSHADOW,
         base::Rect{basebtn.x() + basebtn.width() + 30, basebtn.y(), 85, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),

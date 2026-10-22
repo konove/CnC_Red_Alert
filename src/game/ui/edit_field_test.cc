@@ -4,7 +4,6 @@
 
 #include "game/ui/edit_field.h"
 
-#include <cstddef>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -14,60 +13,18 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
-#include "engine/gfx/font.h"
+#include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/fake_widget_skin.h"
+#include "game/ui/font_id.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/text_color.h"
+#include "game/ui/text_print_type.h"
 #include "gtest/gtest.h"
 
 namespace game {
-
-// Records the font and flags an edit field measures its text with, and what
-// it was last asked to draw; strips flag 1 in Edit_Flags() the way Red Alert's
-// skin strips TPF_CENTER. Its fonts have no glyphs, so every text is 0 pixels
-// wide and FontMaxHeight() is 0. Draws nothing.
-// Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
-// emitted.
-struct EditTestSkin {
-  using TextColor = int;
-  using Font = int;
-  using PrintFlags = int;
-  static constexpr int kEditHeightPad = 1;
-  // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
-  static inline Font last_font = -1;
-  static inline PrintFlags last_flags = -1;
-  static inline base::Rect drawn_box{};
-  static inline std::string drawn_text;
-  static inline TextColor drawn_color = -1;
-  static inline bool drawn_focused = false;
-  static inline int drawn_max_length = -1;
-  // NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
-  static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
-                         int /*frame*/, int /*x*/, int /*y*/) {}
-  static PrintFlags Edit_Flags(const PrintFlags flags) { return flags / 2 * 2; }
-  static FontStyle Font_Style_For(const Font font, const PrintFlags flags) {
-    last_font = font;
-    last_flags = flags;
-    return {};
-  }
-  static TextColor Edit_Default_Color() { return 4; }
-  static void Draw_Edit_Box(PixelView& /*view*/, const int x, const int y,
-                            const int width, const int height) {
-    drawn_box = base::Rect{x, y, width, height};
-  }
-  static void Draw_Edit_Text(PixelView& /*view*/, const std::string_view text,
-                             const int /*x*/, const int /*y*/,
-                             const int /*width*/, const TextColor color,
-                             const Font /*font*/, const PrintFlags /*flags*/,
-                             const bool focused, const int max_length) {
-    drawn_text = text;
-    drawn_color = color;
-    drawn_focused = focused;
-    drawn_max_length = max_length;
-  }
-};
 
 namespace {
 
@@ -84,9 +41,20 @@ using InputFlags = Gadget::InputFlags;
 
 constexpr int kId = 3;
 
+// The default colour of FakeWidgetSkin's edit fields, and another.
+const TextColor kDefaultColor = engine::gfx::PaletteIndex{4};
+const TextColor kOtherColor = engine::gfx::PaletteIndex{9};
+
+// TPF_CENTER and TPF_RIGHT: the first is dropped by FakeWidgetSkin's
+// EditFlags(), the second kept.
+constexpr TextPrintType kFlags =
+    TextPrintType::TPF_CENTER | TextPrintType::TPF_RIGHT;
+constexpr TextPrintType kKeptFlags = TextPrintType::TPF_RIGHT;
+constexpr FontId kFont = FakeFont::kLarge;
+
 // Exposes Action(), which Gadget::Input() calls, the key handling Action()
 // hands typed characters to, and what the subclasses read.
-class TestEdit : public EditField<EditTestSkin> {
+class TestEdit : public EditField {
  public:
   using EditField::Action;
   using EditField::color;
@@ -128,33 +96,55 @@ class EditFieldTest : public testing::Test {
   base::Installed<Input>::Scope input_scope_{input_};
   PixelView view_;
   char text_[8] = "ab";
-  TestEdit edit_{kId,           text_,
-                 sizeof(text_), /*font=*/7,
-                 /*flags=*/3,   base::Point{10, 20},
+  FakeWidgetSkin skin_;
+  TestEdit edit_{skin_,
+                 kId,
+                 text_,
+                 sizeof(text_),
+                 kFont,
+                 kFlags,
+                 base::Point{10, 20},
                  /*width=*/100,
                  /*height=*/9};
 };
 
 TEST_F(EditFieldTest, KeepsItsFontAndTheSkinsEditFlags) {
-  EXPECT_EQ(edit_.font(), 7);
-  EXPECT_EQ(edit_.print_flags(), 2);
-  EXPECT_EQ(edit_.color(), 4);
+  EXPECT_EQ(edit_.font(), kFont);
+  EXPECT_EQ(edit_.print_flags(), kKeptFlags);
+  EXPECT_EQ(edit_.color(), kDefaultColor);
+  ASSERT_EQ(skin_.edit_flags_calls.size(), 1U);
+  EXPECT_EQ(skin_.edit_flags_calls.back(), kFlags);
 }
 
 TEST_F(EditFieldTest, MeasuresItsHeightWithItsFontWhenNoneIsGiven) {
   char text[8] = "abc";
-  const TestEdit edit(1, text, sizeof(text), /*font=*/7, /*flags=*/3,
+  const TestEdit edit(skin_, 1, text, sizeof(text), kFont, kFlags,
                       base::Point{0, 0}, /*width=*/100);
-  EXPECT_EQ(EditTestSkin::last_font, 7);
-  EXPECT_EQ(EditTestSkin::last_flags, 2);
+  ASSERT_FALSE(skin_.font_style_calls.empty());
+  EXPECT_EQ(skin_.font_style_calls.back().font, kFont);
+  EXPECT_EQ(skin_.font_style_calls.back().flags, kKeptFlags);
   // FontMaxHeight() of a font with no glyphs, plus the skin's padding.
   EXPECT_EQ(edit.height(), 1);
   EXPECT_EQ(edit_.height(), 9);
 }
 
+// Tiberian Dawn pads its edit fields 2 pixels to Red Alert's 1.
+TEST_F(EditFieldTest, TheSkinsHeightPadSetsTheDefaultHeight) {
+  char text[8] = "abc";
+  const FakeWidgetSkin padded({.gauge_thumb_pixels = 4,
+                               .edit_height_pad = 2,
+                               .list_out_of_range_selects_first = true});
+  const TestEdit tall(padded, 1, text, sizeof(text), kFont, kFlags,
+                      base::Point{0, 0}, /*width=*/100);
+  const TestEdit normal(skin_, 1, text, sizeof(text), kFont, kFlags,
+                        base::Point{0, 0}, /*width=*/100);
+  EXPECT_EQ(tall.height(), normal.height() + 1);
+}
+
 TEST_F(EditFieldTest, UsesOnlyCapacityBytesOfTheBufferAndTerminatesThem) {
   char text[8] = "abcdef";
-  const TestEdit edit(1, text, /*capacity=*/4, 0, 0, base::Point{0, 0}, 100);
+  const TestEdit edit(skin_, 1, text, /*capacity=*/4, kFont, kKeptFlags,
+                      base::Point{0, 0}, 100);
   EXPECT_EQ(edit.text(), "abc");
   EXPECT_EQ(edit.max_length(), 3);
   EXPECT_EQ(edit.buffer().size(), 4U);
@@ -163,17 +153,20 @@ TEST_F(EditFieldTest, UsesOnlyCapacityBytesOfTheBufferAndTerminatesThem) {
 
 TEST_F(EditFieldTest, ACapacityPastTheBufferIsCutToTheBuffer) {
   char text[4] = "abc";
-  const TestEdit edit(1, text, /*capacity=*/50, 0, 0, base::Point{0, 0}, 100);
+  const TestEdit edit(skin_, 1, text, /*capacity=*/50, kFont, kKeptFlags,
+                      base::Point{0, 0}, 100);
   EXPECT_EQ(edit.max_length(), 3);
   EXPECT_EQ(edit.text(), "abc");
 }
 
 TEST_F(EditFieldTest, RefusesAnEmptyBufferOrNoCapacity) {
   char text[4] = "abc";
-  EXPECT_THROW(TestEdit(1, std::span<char>{}, 4, 0, 0, base::Point{0, 0}, 100),
+  EXPECT_THROW(TestEdit(skin_, 1, std::span<char>{}, 4, kFont, kKeptFlags,
+                        base::Point{0, 0}, 100),
                std::invalid_argument);
-  EXPECT_THROW(TestEdit(1, text, 0, 0, 0, base::Point{0, 0}, 100),
-               std::invalid_argument);
+  EXPECT_THROW(
+      TestEdit(skin_, 1, text, 0, kFont, kKeptFlags, base::Point{0, 0}, 100),
+      std::invalid_argument);
   EXPECT_THROW(edit_.SetBuffer(text, 0), std::invalid_argument);
 }
 
@@ -184,18 +177,26 @@ TEST_F(EditFieldTest, SetBufferEditsTheNewBufferAndRedraws) {
   EXPECT_EQ(edit_.text(), "he");
   EXPECT_EQ(edit_.max_length(), 2);
   EXPECT_TRUE(edit_.DrawIfNeeded(view_));
-  EXPECT_EQ(EditTestSkin::drawn_text, "he");
+  ASSERT_FALSE(skin_.edit_text_calls.empty());
+  EXPECT_EQ(skin_.edit_text_calls.back().text, "he");
 }
 
 TEST_F(EditFieldTest, DrawsItsBoxAndTextWithTheFocusAndMaxLength) {
-  edit_.set_color(9);
+  edit_.set_color(kOtherColor);
   edit_.SetFocus();
   edit_.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_EQ(EditTestSkin::drawn_box, (base::Rect{10, 20, 100, 9}));
-  EXPECT_EQ(EditTestSkin::drawn_text, "ab");
-  EXPECT_EQ(EditTestSkin::drawn_color, 9);
-  EXPECT_TRUE(EditTestSkin::drawn_focused);
-  EXPECT_EQ(EditTestSkin::drawn_max_length, 7);
+  ASSERT_EQ(skin_.edit_box_calls.size(), 1U);
+  EXPECT_EQ(skin_.edit_box_calls.back(), (base::Rect{10, 20, 100, 9}));
+  ASSERT_EQ(skin_.edit_text_calls.size(), 1U);
+  const FakeWidgetSkin::EditTextCall& drawn = skin_.edit_text_calls.back();
+  EXPECT_EQ(drawn.text, "ab");
+  EXPECT_EQ(drawn.at, (base::Point{10, 20}));
+  EXPECT_EQ(drawn.width, 100);
+  EXPECT_EQ(drawn.color, kOtherColor);
+  EXPECT_EQ(drawn.font, kFont);
+  EXPECT_EQ(drawn.flags, kKeptFlags);
+  EXPECT_TRUE(drawn.focused);
+  EXPECT_EQ(drawn.max_length, 7);
 }
 
 TEST_F(EditFieldTest, ALeftPressTakesTheFocusAndReportsNothing) {
@@ -272,39 +273,40 @@ TEST_F(EditFieldTest, StopsWhenAnotherCharacterWouldNotFitTheBox) {
   // The box keeps a pixel free on each side, so a box 2 wide has no room
   // even for this skin's 0-pixel characters.
   char text[8] = "";
-  TestEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, /*width=*/2);
+  TestEdit edit(skin_, 1, text, sizeof(text), kFont, kKeptFlags,
+                base::Point{0, 0}, /*width=*/2);
   Type(edit, "a");
   EXPECT_EQ(edit.text(), "");
 }
 
 TEST_F(EditFieldTest, ASpaceIsAcceptedInAnyStyleButNotFirst) {
   char text[8] = "";
-  TestEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 9,
-                TestEdit::kNumeric);
+  TestEdit edit(skin_, 1, text, sizeof(text), kFont, kKeptFlags,
+                base::Point{0, 0}, 100, 9, TestEdit::kNumeric);
   Type(edit, " 1 1");
   EXPECT_EQ(edit.text(), "1 1");
 }
 
 TEST_F(EditFieldTest, NumericFieldsTakeOnlyDigits) {
   char text[8] = "";
-  TestEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 9,
-                TestEdit::kNumeric);
+  TestEdit edit(skin_, 1, text, sizeof(text), kFont, kKeptFlags,
+                base::Point{0, 0}, 100, 9, TestEdit::kNumeric);
   Type(edit, "a,1");
   EXPECT_EQ(edit.text(), "1");
 }
 
 TEST_F(EditFieldTest, AlphaFieldsTakeOnlyLetters) {
   char text[8] = "";
-  TestEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 9,
-                TestEdit::kAlpha);
+  TestEdit edit(skin_, 1, text, sizeof(text), kFont, kKeptFlags,
+                base::Point{0, 0}, 100, 9, TestEdit::kAlpha);
   Type(edit, "1,a");
   EXPECT_EQ(edit.text(), "a");
 }
 
 TEST_F(EditFieldTest, AlphanumericFieldsAlsoTakePunctuation) {
   char text[8] = "";
-  TestEdit edit(1, text, sizeof(text), 0, 0, base::Point{0, 0}, 100, 9,
-                TestEdit::kAlphanumeric);
+  TestEdit edit(skin_, 1, text, sizeof(text), kFont, kKeptFlags,
+                base::Point{0, 0}, 100, 9, TestEdit::kAlphanumeric);
   Type(edit, "a,1");
   EXPECT_EQ(edit.text(), "a,1");
 }

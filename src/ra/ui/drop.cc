@@ -54,24 +54,24 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/edit_field.h"
-#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-DropListClass::DropListClass(int id, std::span<char> text, int max_len,
-                             FontType font, TextPrintType flags,
-                             const base::Rect& region,
+DropListClass::DropListClass(const game::WidgetSkin& skin, int id,
+                             std::span<char> text, int max_len, FontType font,
+                             TextPrintType flags, const base::Rect& region,
                              std::span<const std::byte> up,
                              std::span<const std::byte> down)
-    : EditField(id, text, max_len, font, flags,
+    : EditField(skin, id, text, max_len, font, flags,
                 base::Point{region.x(), region.y()}, region.width(), 18,
                 kAlphanumeric),
 
       ListHeight(region.height()),
-      DropButton(kUiSkin, 0, down, base::Point{region.right(), region.y()}),
+      DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
       List(
           0,
           base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),

@@ -6,6 +6,9 @@
 #include <span>
 
 #include "base/rect.h"
+#include "game/ui/text_print_type.h"
+#include "game/ui/widget_skin.h"
+#include "ra/core/defines.h"
 #include "ra/ui/edit_field.h"
 #include "ra/wol/woledit.h"
 
@@ -22,13 +25,14 @@ namespace ra {
 // freshly typed password (false).
 //
 // Example:
-//   PassEditClass pass(id, buffer, sizeof(buffer), flags, x, y, w, -1);
-//   pass.bClearOnNextSetFocus = LoadSavedPassword(buffer);
+//   PassEditClass pass(kUiSkin, id, buffer, sizeof(buffer), flags, x, y, w,
+//   -1); pass.bClearOnNextSetFocus = LoadSavedPassword(buffer);
 class PassEditClass : public WOLEditClass {
  public:
-  PassEditClass(int id, std::span<char> text, int max_len, FontType font,
-                TextPrintType flags, const base::Rect& region, EditStyle style)
-      : WOLEditClass(id, text, max_len, font, flags, region, style) {}
+  PassEditClass(const game::WidgetSkin& skin, int id, std::span<char> text,
+                int max_len, FontType font, TextPrintType flags,
+                const base::Rect& region, EditStyle style)
+      : WOLEditClass(skin, id, text, max_len, font, flags, region, style) {}
 
   // True while the buffer holds a saved password rather than a typed one.
   // Cleared by the first SetFocus(), which also empties the buffer.

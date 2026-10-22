@@ -96,6 +96,7 @@
 #include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -247,7 +248,7 @@ bool LoadOptionsClass::Process() {
                   MixArchive::RetrieveData("BTN-UP.SHP"),
                   MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  EditField editbtn(kButtonEdit, game_descr, sizeof(game_descr) - 4,
+  EditField editbtn(kUiSkin, kButtonEdit, game_descr, sizeof(game_descr) - 4,
                     FontType::k6PointGradient, TPF_NOSHADOW,
                     base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
                     EditField::kAlphanumeric);

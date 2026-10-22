@@ -91,53 +91,6 @@ void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
       .Print(text, {x, y});
 }
 
-FontStyle UiSkin::Font_Style_For(const Font font, const PrintFlags flags) {
-  return TextFontStyle(font, flags);
-}
-
-UiSkin::PrintFlags UiSkin::Edit_Flags(const PrintFlags flags) { return flags; }
-
-UiSkin::TextColor UiSkin::Edit_Default_Color() { return kCcGreen; }
-
-void UiSkin::Draw_Edit_Box(PixelView& view, const int x, const int y,
-                           const int width, const int height) {
-  Draw_Box(view, x, y, width, height, BOXSTYLE_GREEN_BOX, true);
-}
-
-void UiSkin::Draw_Edit_Text(PixelView& view, const std::string_view text,
-                            const int x, const int y, const int width,
-                            TextColor color, const Font font,
-                            const PrintFlags flags, const bool focused,
-                            const int max_length) {
-  const FontStyle style = TextFontStyle(font, flags);
-  if (font == FontType::k6PointGradient) {
-    const TextPrintType state =
-        focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
-
-    const TextPrinter printer(
-        view, {color, game::kTransparentBlack, font, flags | state});
-    printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
-
-    if (focused && std::cmp_less(text.size(), max_length) &&
-        StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
-            width - 2) {
-      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
-                           -1);
-    }
-  } else {
-    const TextPrinter printer(view, {focused ? game::kBlue : game::kWhite,
-                                     game::kTransparentBlack, font, flags});
-    printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
-
-    if (focused && std::cmp_less(text.size(), max_length) &&
-        StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
-            width - 2) {
-      // `focused` holds here, so the printer is the blue one.
-      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
-                           -1);
-    }
-  }
-}
 
 void UiSkin::Draw_List_Box(PixelView& view, const int x, const int y,
                            const int width, const int height) {
@@ -174,7 +127,7 @@ game::WidgetMetrics UiSkin::Metrics() const {
   // A press up to 8 pixels past the thumb's start grabs it (the thumb
   // drawn is 4).
   return {.gauge_thumb_pixels = 8,
-          .edit_height_pad = kEditHeightPad,
+          .edit_height_pad = 2,  // Pixels above the font's tallest glyph.
           .list_out_of_range_selects_first = kListOutOfRangeSelectsFirst};
 }
 
@@ -197,7 +150,7 @@ int UiSkin::TextHeight(const game::FontId font,
 
 FontStyle UiSkin::FontStyleFor(const game::FontId font,
                                const TextPrintType flags) const {
-  return Font_Style_For(font.As<FontType>(), flags);
+  return TextFontStyle(font.As<FontType>(), flags);
 }
 
 void UiSkin::DrawButtonBox(PixelView& view, const base::Rect& box,
@@ -232,15 +185,14 @@ engine::gfx::PaletteIndex UiSkin::GaugeFillColor() const {
 }
 
 TextPrintType UiSkin::EditFlags(const TextPrintType flags) const {
-  return Edit_Flags(flags);
+  return flags;
 }
 
-game::TextColor UiSkin::EditDefaultColor() const {
-  return Edit_Default_Color();
-}
+game::TextColor UiSkin::EditDefaultColor() const { return kCcGreen; }
 
 void UiSkin::DrawEditBox(PixelView& view, const base::Rect& box) const {
-  Draw_Edit_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(),
+           BOXSTYLE_GREEN_BOX, true);
 }
 
 void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
@@ -248,8 +200,39 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
                           const game::TextColor color, const game::FontId font,
                           const TextPrintType flags, const bool focused,
                           const int max_length) const {
-  Draw_Edit_Text(view, text, at.x(), at.y(), width, game::IndexOf(color),
-                 font.As<FontType>(), flags, focused, max_length);
+  const auto font_type = font.As<FontType>();
+  const int x = at.x();
+  const int y = at.y();
+  const FontStyle style = TextFontStyle(font_type, flags);
+  if (font_type == FontType::k6PointGradient) {
+    const TextPrintType state =
+        focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
+
+    const TextPrinter printer(
+        view, {game::IndexOf(color), game::kTransparentBlack, font_type,
+               flags | state});
+    printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
+
+    if (focused && std::cmp_less(text.size(), max_length) &&
+        StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
+            width - 2) {
+      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
+                           -1);
+    }
+  } else {
+    const TextPrinter printer(
+        view, {focused ? game::kBlue : game::kWhite, game::kTransparentBlack,
+               font_type, flags});
+    printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
+
+    if (focused && std::cmp_less(text.size(), max_length) &&
+        StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
+            width - 2) {
+      // `focused` holds here, so the printer is the blue one.
+      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
+                           -1);
+    }
+  }
 }
 
 void UiSkin::DrawListBox(PixelView& view, const base::Rect& box) const {

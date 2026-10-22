@@ -1934,7 +1934,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditField port_edt(kButtonPort, portbuf, PORTBUF_MAX,
+  EditField port_edt(kUiSkin, kButtonPort, portbuf, PORTBUF_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
                      EditField::kAlphanumeric);
@@ -1958,7 +1958,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       down_button);
 #endif  // EDIT_IRQ
 
-  EditField baud_edt(kButtonBaud, baudbuf, BAUDBUF_MAX,
+  EditField baud_edt(kUiSkin, kButtonBaud, baudbuf, BAUDBUF_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
                      EditField::kNumeric);
@@ -1969,10 +1969,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  EditField initstr_edt(
-      kButtonInitstr, initstrbuf, INITSTRBUF_MAX, FontType::k6PointGradient,
-      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_initstr_x, d_initstr_y},
-      d_initstr_w, d_initstr_h, EditField::kAlphanumeric);
+  EditField initstr_edt(kUiSkin, kButtonInitstr, initstrbuf, INITSTRBUF_MAX,
+                        FontType::k6PointGradient,
+                        TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                        base::Point{d_initstr_x, d_initstr_y}, d_initstr_w,
+                        d_initstr_h, EditField::kAlphanumeric);
 
   ListBox initstrlist(kButtonInitstrlist,
                       base::Rect{d_initstrlist_x, d_initstrlist_y,
@@ -1997,10 +1998,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       base::Point{d_delete_x, d_delete_y}, d_delete_w, d_delete_h);
   // #endif
 
-  EditField cwaitstr_edt(
-      kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX, FontType::k6PointGradient,
-      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_cwaitstr_x, d_cwaitstr_y},
-      d_cwaitstr_w, d_cwaitstr_h, EditField::kAlphanumeric);
+  EditField cwaitstr_edt(kUiSkin, kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
+                         FontType::k6PointGradient,
+                         TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
+                         d_cwaitstr_h, EditField::kAlphanumeric);
 
   ListBox cwaitstrlist(kButtonCwaitstrlist,
                        base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
@@ -3265,7 +3267,7 @@ int Com_Scenario_Dialog() {
   Buttons
   ........................................................................*/
 
-  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
+  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
@@ -3278,10 +3280,11 @@ int Com_Scenario_Dialog() {
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
-  EditField credit_edt(
-      kButtonCredits, credbuf, CREDITSBUF_MAX, FontType::k6PointGradient,
-      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_credits_x, d_credits_y},
-      d_credits_w, d_credits_h, EditField::kAlphanumeric);
+  EditField credit_edt(kUiSkin, kButtonCredits, credbuf, CREDITSBUF_MAX,
+                       FontType::k6PointGradient,
+                       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                       base::Point{d_credits_x, d_credits_y}, d_credits_w,
+                       d_credits_h, EditField::kAlphanumeric);
 
   ListBox scenariolist(kButtonScenariolist,
                        base::Rect{d_scenariolist_x, d_scenariolist_y,
@@ -4696,7 +4699,7 @@ int Com_Show_Scenario_Dialog() {
   Buttons
   ........................................................................*/
 
-  EditField name_edt(kButtonName, namebuf, MPLAYER_NAME_MAX,
+  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
                      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
@@ -5868,8 +5871,9 @@ static int Phone_Dialog() {
                        d_cancel_h);
   // #endif
 
-  EditField numedit(kButtonNumedit, phone_num, PhoneEntryClass::kPhoneMaxNum,
-                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField numedit(kUiSkin, kButtonNumedit, phone_num,
+                    PhoneEntryClass::kPhoneMaxNum, FontType::k6PointGradient,
+                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
                     d_numedit_h, EditField::kAlphanumeric);
 
@@ -6435,13 +6439,15 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   Buttons
   ........................................................................*/
 
-  EditField nameedit(kButtonName, namebuf, PhoneEntryClass::kPhoneMaxName,
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField nameedit(kUiSkin, kButtonName, namebuf,
+                     PhoneEntryClass::kPhoneMaxName, FontType::k6PointGradient,
+                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
 
-  EditField numedit(kButtonNumber, numbuf, PhoneEntryClass::kPhoneMaxNum,
-                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField numedit(kUiSkin, kButtonNumber, numbuf,
+                    PhoneEntryClass::kPhoneMaxNum, FontType::k6PointGradient,
+                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_number_x, d_number_y}, d_number_w, d_number_h,
                     EditField::kAlphanumeric);
 

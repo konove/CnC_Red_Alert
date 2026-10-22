@@ -4,11 +4,10 @@
 #define CNC_RED_ALERT_RA_UI_EDIT_FIELD_H_
 
 #include "game/ui/edit_field.h"  // IWYU pragma: export
-#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-using EditField = game::EditField<UiSkin>;
+using game::EditField;
 
 }  // namespace ra
 

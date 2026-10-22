@@ -88,6 +88,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -767,28 +768,28 @@ int MapEditClass::Edit_Team() {
   /*........................................................................
   Buttons:
   ........................................................................*/
-  EditField name_edt(kButtonName, name_buf, 8, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField name_edt(kUiSkin, kButtonName, name_buf, 8,
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kNameX, kNameY}, kNameW, kNameH,
                      EditField::kAlphanumeric);
 
-  EditField recr_edt(kButtonRecruit, recr_buf, 3, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField recr_edt(kUiSkin, kButtonRecruit, recr_buf, 3,
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kPriorityX, kPriorityY}, kPriorityW,
                      kPriorityH, EditField::kNumeric);
 
-  EditField maxnum_edt(kButtonMaxnum, maxnum_buf, 3, FontType::k6PointGradient,
-                       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kMaxnumX, kMaxnumY}, kMaxnumW, kMaxnumH,
-                       EditField::kNumeric);
+  EditField maxnum_edt(
+      kUiSkin, kButtonMaxnum, maxnum_buf, 3, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kMaxnumX, kMaxnumY},
+      kMaxnumW, kMaxnumH, EditField::kNumeric);
 
   EditField initnum_edt(
-      kButtonInitnum, initnum_buf, 3, FontType::k6PointGradient,
+      kUiSkin, kButtonInitnum, initnum_buf, 3, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kInitnumX, kInitnumY},
       kInitnumW, kInitnumH, EditField::kNumeric);
 
-  EditField fear_edt(kButtonFear, fear_buf, 3, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField fear_edt(kUiSkin, kButtonFear, fear_buf, 3,
+                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kFearX, kFearY}, kFearW, kFearH,
                      EditField::kNumeric);
 
@@ -883,7 +884,7 @@ int MapEditClass::Edit_Team() {
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{kDelX, kDelY}, kDelW, kDelH);
 
-  EditField arg_edt(kButtonArg, arg_buf, 4, FontType::k6PointGradient,
+  EditField arg_edt(kUiSkin, kButtonArg, arg_buf, 4, FontType::k6PointGradient,
                     TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kArgX, kArgY},
                     kArgW, kArgH, EditField::kAlphanumeric);
 

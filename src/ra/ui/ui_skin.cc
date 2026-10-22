@@ -77,41 +77,6 @@ void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
       .Print(text, {x, y});
 }
 
-FontStyle UiSkin::Font_Style_For(const Font font, const PrintFlags flags) {
-  return TextFontStyle(font, flags);
-}
-
-UiSkin::PrintFlags UiSkin::Edit_Flags(const PrintFlags flags) {
-  return flags & ~TPF_CENTER;
-}
-
-UiSkin::TextColor UiSkin::Edit_Default_Color() { return Get_Color_Scheme(); }
-
-void UiSkin::Draw_Edit_Box(PixelView& view, const int x, const int y,
-                           const int width, const int height) {
-  Draw_Box(view, x, y, width, height, BOXSTYLE_BOX, true);
-}
-
-void UiSkin::Draw_Edit_Text(PixelView& view, const std::string_view text,
-                            const int x, const int y, const int width,
-                            TextColor color, const Font font,
-                            const PrintFlags flags, const bool focused,
-                            const int max_length) {
-  const TextPrintType state =
-      focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
-
-  const TextPrinter printer(
-      view, {color, game::kTransparentBlack, font, flags | state});
-  printer.PrintClipped(text, {x + 1, y + 1}, width - 2);
-
-  const FontStyle style = TextFontStyle(font, flags | state);
-  if (focused && std::cmp_less(text.size(), max_length) &&
-      StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
-          width - 2) {
-    printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
-                         -1);
-  }
-}
 
 void UiSkin::Draw_List_Box(PixelView& view, const int x, const int y,
                            const int width, const int height) {
@@ -142,7 +107,7 @@ game::WidgetMetrics UiSkin::Metrics() const {
   // A press up to 4 pixels past the thumb's start grabs it (the thumb
   // drawn is 4).
   return {.gauge_thumb_pixels = 4,
-          .edit_height_pad = kEditHeightPad,
+          .edit_height_pad = 1,  // Pixels above the font's tallest glyph.
           .list_out_of_range_selects_first = kListOutOfRangeSelectsFirst};
 }
 
@@ -165,7 +130,7 @@ int UiSkin::TextHeight(const game::FontId font,
 
 FontStyle UiSkin::FontStyleFor(const game::FontId font,
                                const TextPrintType flags) const {
-  return Font_Style_For(font.As<FontType>(), flags);
+  return TextFontStyle(font.As<FontType>(), flags);
 }
 
 void UiSkin::DrawButtonBox(PixelView& view, const base::Rect& box,
@@ -199,15 +164,15 @@ engine::gfx::PaletteIndex UiSkin::GaugeFillColor() const {
 }
 
 TextPrintType UiSkin::EditFlags(const TextPrintType flags) const {
-  return Edit_Flags(flags);
+  // Red Alert draws the text left-aligned whatever the caller asked for.
+  return flags & ~TPF_CENTER;
 }
 
-game::TextColor UiSkin::EditDefaultColor() const {
-  return Edit_Default_Color();
-}
+game::TextColor UiSkin::EditDefaultColor() const { return Get_Color_Scheme(); }
 
 void UiSkin::DrawEditBox(PixelView& view, const base::Rect& box) const {
-  Draw_Edit_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(), BOXSTYLE_BOX,
+           true);
 }
 
 void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
@@ -215,8 +180,21 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
                           const game::TextColor color, const game::FontId font,
                           const TextPrintType flags, const bool focused,
                           const int max_length) const {
-  Draw_Edit_Text(view, text, at.x(), at.y(), width, &game::SchemeOf(color),
-                 font.As<FontType>(), flags, focused, max_length);
+  const TextPrintType state =
+      focused ? TPF_BRIGHT_COLOR : static_cast<TextPrintType>(0);
+
+  const TextPrinter printer(view,
+                            {&game::SchemeOf(color), game::kTransparentBlack,
+                             font.As<FontType>(), flags | state});
+  printer.PrintClipped(text, {at.x() + 1, at.y() + 1}, width - 2);
+
+  const FontStyle style = TextFontStyle(font.As<FontType>(), flags | state);
+  if (focused && std::cmp_less(text.size(), max_length) &&
+      StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
+          width - 2) {
+    printer.PrintClipped(
+        "_", {at.x() + 1 + StringPixelWidth(style, text), at.y() + 1}, -1);
+  }
 }
 
 void UiSkin::DrawListBox(PixelView& view, const base::Rect& box) const {

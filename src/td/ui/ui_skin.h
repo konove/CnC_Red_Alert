@@ -54,24 +54,6 @@ class UiSkin final : public game::WidgetSkin {
                                 int y, Font font, PrintFlags flags,
                                 bool disabled, bool pressed, bool on);
 
-  // The font style `font` and `flags` select.
-  static FontStyle Font_Style_For(Font font, PrintFlags flags);
-
-  // An edit field's height above its font's tallest glyph.
-  static constexpr int kEditHeightPad = 2;
-
-  // The flags and colour an edit field draws its text with.
-  static PrintFlags Edit_Flags(PrintFlags flags);
-  static TextColor Edit_Default_Color();
-
-  // Draws an edit field's box, and its text with the cursor after it while
-  // it has the focus and room for another character.
-  static void Draw_Edit_Box(PixelView& view, int x, int y, int width,
-                            int height);
-  static void Draw_Edit_Text(PixelView& view, std::string_view text, int x,
-                             int y, int width, TextColor color, Font font,
-                             PrintFlags flags, bool focused, int max_length);
-
   // Whether selecting a line past either end of a list selects its first
   // line (else the selection stays).
   static constexpr bool kListOutOfRangeSelectsFirst = false;

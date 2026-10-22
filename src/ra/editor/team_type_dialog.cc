@@ -136,7 +136,7 @@ bool TeamType::Edit() {
 
   // Team name edit field.
   char name_text[10];
-  EditField name_edit(kButtonName, name_text, sizeof(name_text),
+  EditField name_edit(kUiSkin, kButtonName, name_text, sizeof(name_text),
                       FontType::kEditor, TPF_NOSHADOW,
                       base::Point{kNameX, kNameY}, kEditWidth, 9,
                       EditField::kAlphanumeric);
@@ -146,7 +146,7 @@ bool TeamType::Edit() {
   // House ownership of this team.
   char house_text[25] = "";
   DropListClass house_drop(
-      kButtonHouse, house_text, sizeof(house_text), FontType::kEditor,
+      kUiSkin, kButtonHouse, house_text, sizeof(house_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Rect{name_edit.x() + name_edit.width() + kFieldSpacingX,
                  name_edit.y(), 55, 8 * 5},
@@ -162,8 +162,8 @@ bool TeamType::Edit() {
   // Recruit priority for this team.
   char priority_text[4];
   EditField priority_edit(
-      kButtonRecruit, priority_text, sizeof(priority_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonRecruit, priority_text, sizeof(priority_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Point{house_drop.x() + house_drop.width() + 5 + kFieldSpacingX,
                   house_drop.y()},
       kEditWidth, 9, EditField::kNumeric);
@@ -173,7 +173,7 @@ bool TeamType::Edit() {
   // Maximum allowed for this team type.
   char max_text[4];
   EditField max_edit(
-      kButtonMaxnum, max_text, sizeof(max_text), FontType::kEditor,
+      kUiSkin, kButtonMaxnum, max_text, sizeof(max_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{priority_edit.x() + priority_edit.width() + kFieldSpacingX,
                   priority_edit.y()},
@@ -184,8 +184,8 @@ bool TeamType::Edit() {
   // Initial number for this team type.
   char initial_text[4];
   EditField initial_edit(
-      kButtonInitnum, initial_text, sizeof(initial_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonInitnum, initial_text, sizeof(initial_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Point{max_edit.x() + max_edit.width() + kFieldSpacingX,
                   max_edit.y()},
       kEditWidth, 9, EditField::kNumeric);
@@ -196,8 +196,8 @@ bool TeamType::Edit() {
   // empty for none.
   char origin_text[4];
   EditField origin_edit(
-      kButtonOrigin, origin_text, sizeof(origin_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonOrigin, origin_text, sizeof(origin_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Point{initial_edit.x() + initial_edit.width() + kFieldSpacingX,
                   initial_edit.y()},
       20, 9, EditField::kAlpha);
@@ -214,8 +214,8 @@ bool TeamType::Edit() {
   // Entry 0 is "<NONE>", so a trigger type's entry is its heap position + 1.
   char trigger_text[25] = "";
   DropListClass trigger_drop(
-      kButtonTrigger, trigger_text, sizeof(trigger_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonTrigger, trigger_text, sizeof(trigger_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Rect{kDialogX + kDialogW - 95, members_button.y(), 60, 8 * 5},
       up_shape, down_shape);
   trigger_drop.Add_Item("<NONE>");
@@ -278,8 +278,8 @@ bool TeamType::Edit() {
   // the "work mission" that Append, Insert and Replace put into the script.
   char mission_text[45];
   DropListClass mission_drop(
-      kButtonMission1, mission_text, sizeof(mission_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonMission1, mission_text, sizeof(mission_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Rect{reinforce_check.x(), reinforce_check.y() + 15, 170, 8 * 8},
       up_shape, down_shape);
   for (const TeamMissionType mission :
@@ -295,16 +295,16 @@ bool TeamType::Edit() {
   // missions.
   char argument_text[6] = {};
   EditField argument_edit(
-      kButtonArg, argument_text, sizeof(argument_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonArg, argument_text, sizeof(argument_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Point{mission_drop.x() + mission_drop.width() + 15,
                   mission_drop.y()},
       60, -1, EditField::kAlphanumeric);
 
   char quarry_text[55];
   DropListClass quarry_drop(
-      kButtonQuarry, quarry_text, sizeof(quarry_text), FontType::kEditor,
-      TPF_NOSHADOW,
+      kUiSkin, kButtonQuarry, quarry_text, sizeof(quarry_text),
+      FontType::kEditor, TPF_NOSHADOW,
       base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
                  100, 5 * 8},
       up_shape, down_shape);
@@ -316,7 +316,7 @@ bool TeamType::Edit() {
 
   char formation_text[55];
   DropListClass formation_drop(
-      kButtonFormation, formation_text, sizeof(formation_text),
+      kUiSkin, kButtonFormation, formation_text, sizeof(formation_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
                  100, 5 * 8},
@@ -329,7 +329,7 @@ bool TeamType::Edit() {
 
   char unit_mission_text[55];
   DropListClass unit_mission_drop(
-      kButtonMission, unit_mission_text, sizeof(unit_mission_text),
+      kUiSkin, kButtonMission, unit_mission_text, sizeof(unit_mission_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
                  100, 5 * 8},

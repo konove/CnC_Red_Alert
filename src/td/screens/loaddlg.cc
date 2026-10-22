@@ -93,6 +93,7 @@
 #include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -256,8 +257,8 @@ bool LoadOptionsClass::Process() {
       kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
-  EditField editbtn(kButtonEdit, game_descr, 40, FontType::k6PointGradient,
-                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  EditField editbtn(kUiSkin, kButtonEdit, game_descr, 40,
+                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
                     EditField::kAlphanumeric);
 
