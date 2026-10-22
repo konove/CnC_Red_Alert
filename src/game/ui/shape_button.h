@@ -45,8 +45,8 @@ namespace game {
 //
 // Example:
 //   ShapeButton play(kUiSkin, kButtonPlay,
-//                    MixArchive::RetrieveData("BTN-PL.SHP"), base::Point{x,
-//                    y});
+//                    MixArchive::RetrieveData("BTN-PL.SHP"),
+//                    base::Point{x, y});
 //   buttons.Add(play);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonPlay)) StartTheme();
