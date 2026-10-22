@@ -205,7 +205,7 @@ bool TeamType::Edit() {
   commands.AddAfter(origin_edit, name_edit);
 
   // Button that opens the members dialog.
-  TextButton members_button(kButtonMembers, "Members", kEButtonFont,
+  TextButton members_button(kUiSkin, kButtonMembers, "Members", kEButtonFont,
                             kEButtonFlags,
                             base::Point{name_edit.x(), name_edit.y() + 12}, 50);
   commands.AddAfter(members_button, name_edit);
@@ -357,28 +357,28 @@ bool TeamType::Edit() {
 
   // Mission editing command buttons.
   TextButton append_button(
-      kButtonAdd, "Append", kEButtonFont, kEButtonFlags,
+      kUiSkin, kButtonAdd, "Append", kEButtonFont, kEButtonFlags,
       base::Point{kNameX, mission_drop.y() + mission_drop.height() + 1}, 50);
   commands.AddAfter(append_button, name_edit);
 
   TextButton insert_button(
-      kButtonInsert, "Insert", kEButtonFont, kEButtonFlags,
+      kUiSkin, kButtonInsert, "Insert", kEButtonFont, kEButtonFlags,
       base::Point{append_button.x(), append_button.y() + 10}, 50);
   commands.AddAfter(insert_button, name_edit);
 
   TextButton delete_button(
-      kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
+      kUiSkin, kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
       base::Point{insert_button.x(), insert_button.y() + 10}, 50);
   commands.AddAfter(delete_button, name_edit);
 
   TextButton replace_button(
-      kButtonReplace, "Replace", kEButtonFont, kEButtonFlags,
+      kUiSkin, kButtonReplace, "Replace", kEButtonFont, kEButtonFlags,
       base::Point{delete_button.x(), delete_button.y() + 10}, 50);
   commands.AddAfter(replace_button, name_edit);
 
-  TextButton ok_button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+  TextButton ok_button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
                        base::Point{kOkX, kOkY}, kOkW, kOkH);
-  TextButton cancel_button(kButtonCancel, TXT_CANCEL, kEButtonFont,
+  TextButton cancel_button(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
                            kEButtonFlags, base::Point{kCancelX, kCancelY},
                            kCancelW, kCancelH);
 

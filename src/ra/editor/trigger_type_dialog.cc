@@ -951,23 +951,24 @@ bool TriggerType::Edit() {
   // `event_style` is the one showing.
   MultiStyle event_style = event_control;
   TextButton event_control_button(
-      kEventControlButton, TXT_TRIGGER_JUST_EVENT, kEButtonFont, kEButtonFlags,
-      base::Point{event1_list.x(), event1_list.y() + 11}, 100, 9);
+      kUiSkin, kEventControlButton, TXT_TRIGGER_JUST_EVENT, kEButtonFont,
+      kEButtonFlags, base::Point{event1_list.x(), event1_list.y() + 11}, 100,
+      9);
 
   // This button toggles the second action. Linked events always have one, so
   // the button is hidden then and `has_second_action` is not consulted.
   bool has_second_action = action_control != MULTI_ONLY;
   TextButton action_control_button(
-      kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
+      kUiSkin, kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
       kEButtonFlags, base::Point{action1_list.x(), action1_list.y() + 11}, 100,
       9);
 
   // Create the ubiquitous OK and Cancel buttons.
-  TextButton ok_button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+  TextButton ok_button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
                        base::Point{kDialogX + 35, kDialogY + kDialogH - 30}, 45,
                        9);
   TextButton cancel_button(
-      kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
+      kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
       base::Point{kDialogX + kDialogW - 80, kDialogY + kDialogH - 30}, 45, 9);
 
   PixelView& view = TheScreen().visible_view();

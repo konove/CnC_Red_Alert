@@ -175,14 +175,15 @@ const char* SimpleEditDlgClass::Show() {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kButtonOk, szOkButton, kButtonFont, kButtonFlags,
+  TextButton OkBtn(kUiSkin, kButtonOk, szOkButton, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w);
-  TextButton CancelBtn(kButtonCancel, szCancelButton, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton CancelBtn(kUiSkin, kButtonCancel, szCancelButton, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
   std::optional<TextButton> MiddleBtn;
   if (bHasMiddle) {
-    MiddleBtn.emplace(kButtonMiddle, szMiddleButton, kButtonFont, kButtonFlags,
-                      base::Point{d_mid_x, d_mid_y}, d_mid_w);
+    MiddleBtn.emplace(kUiSkin, kButtonMiddle, szMiddleButton, kButtonFont,
+                      kButtonFlags, base::Point{d_mid_x, d_mid_y}, d_mid_w);
   }
 
   WOLEditClass EditBox(

@@ -416,7 +416,7 @@ void WOL_GameSetupDialog::Initialize() {
   // d_ok_y, 60*2 ); 	TextButton loadbtn(kButtonLoad,
   // TXT_LOAD_BUTTON, kTpfButton, d_load_x, d_load_y, 60*2);
   pTextBtnCancel = std::make_unique<TextButton>(
-      kButtonCancel, TXT_WOL_CANCELGAME, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonCancel, TXT_WOL_CANCELGAME, kButtonFont, kButtonFlags,
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
   pTTipCancel = std::make_unique<ToolTipClass>(
       pTextBtnCancel.get(), TXT_WOL_TTIP_CANCELGAME,
@@ -424,22 +424,22 @@ void WOL_GameSetupDialog::Initialize() {
 
   if (bHost) {
     pTextBtnAcceptStart = std::make_unique<TextButton>(
-        kButtonAcceptstart, TXT_WOL_STARTBUTTON, kButtonFont, kButtonFlags,
-        base::Point{d_accept_x, d_accept_y}, d_accept_w);
+        kUiSkin, kButtonAcceptstart, TXT_WOL_STARTBUTTON, kButtonFont,
+        kButtonFlags, base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
         pTextBtnAcceptStart.get(), TXT_WOL_TTIP_START,
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   } else {
     pTextBtnAcceptStart = std::make_unique<TextButton>(
-        kButtonAcceptstart, TXT_WOL_ACCEPTBUTTON, kButtonFont, kButtonFlags,
-        base::Point{d_accept_x, d_accept_y}, d_accept_w);
+        kUiSkin, kButtonAcceptstart, TXT_WOL_ACCEPTBUTTON, kButtonFont,
+        kButtonFlags, base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
         pTextBtnAcceptStart.get(), TXT_WOL_TTIP_ACCEPT,
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   }
 
   pTextBtnAction = std::make_unique<TextButton>(
-      kButtonAction, TXT_WOL_ACTION, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonAction, TXT_WOL_ACTION, kButtonFont, kButtonFlags,
       base::Point{d_action_x, d_action_y}, d_action_w);
   pTTipAction = std::make_unique<ToolTipClass>(
       pTextBtnAction.get(), TXT_WOL_TTIP_ACTION, d_action_x + (d_action_w / 2),

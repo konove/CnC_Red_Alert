@@ -31,65 +31,6 @@ void UiSkin::Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                 engine::gfx::ShapeFlags::kNone);
 }
 
-const char* UiSkin::Text_String(const int id) { return td::Text_String(id); }
-
-int UiSkin::Text_Width(const Font font, const PrintFlags flags,
-                       const std::string_view text) {
-  return StringPixelWidth(TextFontStyle(font, flags), text);
-}
-
-int UiSkin::Text_Height(const Font font, const PrintFlags flags) {
-  return FontLineHeight(TextFontStyle(font, flags));
-}
-
-void UiSkin::Draw_Button_Box(PixelView& view, const int x, const int y,
-                             const int width, const int height, const Font font,
-                             PrintFlags /*flags*/, const bool disabled,
-                             const bool pressed) {
-  const BoxStyleEnum style = [&] {
-    if (font == FontType::k6PointGradient) {
-      if (disabled) {
-        return BOXSTYLE_GREEN_DIS_RAISED;
-      }
-      return pressed ? BOXSTYLE_GREEN_DOWN : BOXSTYLE_GREEN_RAISED;
-    }
-    if (disabled) {
-      return BOXSTYLE_DIS_RAISED;
-    }
-    return pressed ? BOXSTYLE_DOWN : BOXSTYLE_RAISED;
-  }();
-  Draw_Box(view, x, y, width, height, style, true);
-}
-
-void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
-                               const int x, const int y, const Font font,
-                               const PrintFlags flags, const bool disabled,
-                               const bool pressed, const bool on) {
-  if (font == FontType::k6PointGradient) {
-    const TextPrintType state = [&] {
-      if (disabled) {
-        return static_cast<TextPrintType>(0);
-      }
-      return pressed || on ? TPF_USE_GRAD_PAL | TPF_BRIGHT_COLOR
-                           : TPF_USE_GRAD_PAL | TPF_MEDIUM_COLOR;
-    }();
-    TextPrinter(view, {kCcGreen, game::kTransparentBlack, font,
-                       flags | state | TPF_CENTER})
-        .Print(text, {x, y});
-    return;
-  }
-  engine::gfx::PaletteIndex color = game::kWhite;
-  if (disabled) {
-    color = game::kLightGrey;
-  } else if (pressed) {
-    color = base::Any(flags & TPF_NOSHADOW) ? game::kGrey : game::kLightGrey;
-  }
-  TextPrinter(view, {on ? game::kRed : color, game::kTransparentBlack, font,
-                     flags | TPF_CENTER})
-      .Print(text, {x, y});
-}
-
-
 static_assert(std::is_trivially_destructible_v<UiSkin>,
               "kUiSkin must be constant-initialized");
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
@@ -108,16 +49,18 @@ void UiSkin::DrawShape(PixelView& view, const std::span<const std::byte> shapes,
   Draw_Shape(view, shapes, frame, x, y);
 }
 
-const char* UiSkin::TextString(const int id) const { return Text_String(id); }
+const char* UiSkin::TextString(const int id) const {
+  return td::Text_String(id);
+}
 
 int UiSkin::TextWidth(const game::FontId font, const TextPrintType flags,
                       const std::string_view text) const {
-  return Text_Width(font.As<FontType>(), flags, text);
+  return StringPixelWidth(TextFontStyle(font.As<FontType>(), flags), text);
 }
 
 int UiSkin::TextHeight(const game::FontId font,
                        const TextPrintType flags) const {
-  return Text_Height(font.As<FontType>(), flags);
+  return FontLineHeight(TextFontStyle(font.As<FontType>(), flags));
 }
 
 FontStyle UiSkin::FontStyleFor(const game::FontId font,
@@ -126,18 +69,51 @@ FontStyle UiSkin::FontStyleFor(const game::FontId font,
 }
 
 void UiSkin::DrawButtonBox(PixelView& view, const base::Rect& box,
-                           const game::FontId font, const TextPrintType flags,
-                           const bool disabled, const bool pressed) const {
-  Draw_Button_Box(view, box.x(), box.y(), box.width(), box.height(),
-                  font.As<FontType>(), flags, disabled, pressed);
+                           const game::FontId font,
+                           const TextPrintType /*flags*/, const bool disabled,
+                           const bool pressed) const {
+  const BoxStyleEnum style = [&] {
+    if (font.As<FontType>() == FontType::k6PointGradient) {
+      if (disabled) {
+        return BOXSTYLE_GREEN_DIS_RAISED;
+      }
+      return pressed ? BOXSTYLE_GREEN_DOWN : BOXSTYLE_GREEN_RAISED;
+    }
+    if (disabled) {
+      return BOXSTYLE_DIS_RAISED;
+    }
+    return pressed ? BOXSTYLE_DOWN : BOXSTYLE_RAISED;
+  }();
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(), style, true);
 }
 
 void UiSkin::PrintButtonText(PixelView& view, const std::string_view text,
-                             const base::Point at, const game::FontId font,
+                             const base::Point at, const game::FontId font_id,
                              const TextPrintType flags, const bool disabled,
                              const bool pressed, const bool on) const {
-  Print_Button_Text(view, text, at.x(), at.y(), font.As<FontType>(), flags,
-                    disabled, pressed, on);
+  const auto font = font_id.As<FontType>();
+  if (font == FontType::k6PointGradient) {
+    const TextPrintType state = [&] {
+      if (disabled) {
+        return static_cast<TextPrintType>(0);
+      }
+      return pressed || on ? TPF_USE_GRAD_PAL | TPF_BRIGHT_COLOR
+                           : TPF_USE_GRAD_PAL | TPF_MEDIUM_COLOR;
+    }();
+    TextPrinter(view, {kCcGreen, game::kTransparentBlack, font,
+                       flags | state | TPF_CENTER})
+        .Print(text, at);
+    return;
+  }
+  engine::gfx::PaletteIndex color = game::kWhite;
+  if (disabled) {
+    color = game::kLightGrey;
+  } else if (pressed) {
+    color = base::Any(flags & TPF_NOSHADOW) ? game::kGrey : game::kLightGrey;
+  }
+  TextPrinter(view, {on ? game::kRed : color, game::kTransparentBlack, font,
+                     flags | TPF_CENTER})
+      .Print(text, at);
 }
 
 int UiSkin::Scale(const int amount, const int numerator,

@@ -237,10 +237,11 @@ bool LoadOptionsClass::Process() {
       break;
   }
 
-  TextButton button(btn_id, btn_txt, kButtonFont, kButtonFlags,
+  TextButton button(kUiSkin, btn_id, btn_txt, kButtonFont, kButtonFlags,
                     base::Point{d_button_x, d_button_y}, d_button_w);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
 
   ListBox listbtn(kUiSkin, kButtonList,
                   base::Rect{d_list_x, d_list_y, d_list_w, list_ht},

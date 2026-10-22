@@ -78,6 +78,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -268,13 +269,14 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
       TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-  TextButton editbtn(kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
+  TextButton editbtn(kUiSkin, kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
                      base::Point{kEditX, kEditY}, kEditW);
-  TextButton newbtn(kButtonNew, "New", kEButtonFont, kEButtonFlags,
+  TextButton newbtn(kUiSkin, kButtonNew, "New", kEButtonFont, kEButtonFlags,
                     base::Point{kNewX, kNewY}, kNewW);
-  TextButton deletebtn(kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
-                       base::Point{kDeleteX, kDeleteY}, kDeleteW);
-  TextButton okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+  TextButton deletebtn(kUiSkin, kButtonDelete, "Delete", kEButtonFont,
+                       kEButtonFlags, base::Point{kDeleteX, kDeleteY},
+                       kDeleteW);
+  TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
                    base::Point{kOkX, kOkY}, kOkW);
 
   /*
@@ -555,10 +557,10 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
   **	Buttons.
   */
 
-  TextButton okbtn(kButtonOk, TXT_OK, FontType::kEditor,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::kEditor,
                    TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY}, kOkW,
                    kOkH);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::kEditor,
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, FontType::kEditor,
                        TPF_CENTER | TPF_NOSHADOW,
                        base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 

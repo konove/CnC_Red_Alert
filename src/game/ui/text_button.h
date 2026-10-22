@@ -25,125 +25,81 @@
 #include <string>
 #include <string_view>
 
+#include "absl/base/attributes.h"
 #include "base/point.h"
-#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/button.h"
+#include "game/ui/font_id.h"
+#include "game/ui/text_print_type.h"
 #include "game/ui/widget_skin.h"
 
 namespace game {
 
 // A Button drawn as a raised box with a centered caption, which presses down
-// while clicked; the skin chooses the box and the text's look for each state.
-// A width or height of -1 sizes the button to its text, 4 pixels wider on
-// each side and a pixel taller above and below. The button keeps its own copy
-// of the text: a caller that changes what it shows calls SetText().
+// while clicked; its skin chooses the box and the text's look for each
+// state. A width or height of -1 sizes the button to its text, 4 pixels wider
+// on each side and a pixel taller above and below. The button keeps its own
+// copy of the text: a caller that changes what it shows calls SetText().
 //
 // Example:
-//   TextButton ok(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+//   TextButton ok(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
 //                 base::Point{x, y});
 //   buttons.Add(ok);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonOk)) Accept();
-// NOLINTBEGIN(portability-template-virtual-member-function): see
-// StaticWidgetSkin.
-template <StaticWidgetSkin Skin>
 class TextButton final : public Button {
  public:
-  // A button reported as ButtonKey(`id`), showing `text` in `font` with
-  // `print_flags`, its top left corner at `position` and `width` by `height`
-  // pixels; -1 for either fits it to the text.
-  TextButton(const int id, const std::string_view text, Skin::Font font,
-             Skin::PrintFlags print_flags, const base::Point position,
-             const int width = -1, const int height = -1)
-      : Button(id, base::Rect{position.x(), position.y(), width, height}),
-        text_(text),
-        font_(font),
-        print_flags_(print_flags) {
-    if (width == -1) {
-      set_width(FittedWidth());
-    }
-    if (height == -1) {
-      set_height(FittedHeight());
-    }
-  }
+  // A button drawn by `skin`, which must outlive it, reported as
+  // ButtonKey(`id`), showing `text` in `font` with `print_flags`, its top left
+  // corner at `position` and `width` by `height` pixels; -1 for either fits
+  // it to the text.
+  TextButton(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+             std::string_view text, FontId font, TextPrintType print_flags,
+             base::Point position, int width = -1, int height = -1);
   // As above, showing string-table text number `text_id`; the "no text"
   // number leaves the button blank, and as wide as an empty caption.
-  TextButton(int id, const int text_id, Skin::Font font,
-             Skin::PrintFlags print_flags, base::Point position, int width = -1,
-             int height = -1)
-      : TextButton(id, TextFor(text_id), font, print_flags, position, width,
-                   height) {}
+  // The analysis cannot follow the skin through the delegated constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  TextButton(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+             int text_id, FontId font, TextPrintType print_flags,
+             base::Point position, int width = -1, int height = -1);
 
   // Shows a copy of `text` (empty for none) and redraws the button, resizing
   // it to fit the text when `resize`, as a -1 constructor size does.
-  void SetText(const std::string_view text, const bool resize = false) {
-    text_ = text;
-    FlagToRedraw();
-    if (resize) {
-      set_width(FittedWidth());
-      set_height(FittedHeight());
-    }
-  }
+  void SetText(std::string_view text, bool resize = false);
   // Shows text number `text_id`; the game's "no text" number changes
   // nothing, and a number the text table lacks shows no text.
-  void SetText(int text_id, const bool resize = false) {
-    if (text_id != Skin::kTextNone) {
-      SetText(TextFor(text_id), resize);
-    }
-  }
+  void SetText(int text_id, bool resize = false);
 
  protected:
   // Draws the box, then the text on it.
-  void Draw(PixelView& view) override {
-    DrawBox(view);
-    DrawCaption(view);
-  }
+  void Draw(PixelView& view) override;
 
  private:
   // Draws the box for the button's state: raised, pressed or disabled.
-  void DrawBox(PixelView& view) {
-    Skin::Draw_Button_Box(view, x(), y(), width(), height(), font_,
-                          print_flags_, disabled(), is_pressed());
-  }
+  void DrawBox(PixelView& view) const;
   // Prints the text centered on the button, a pixel below its top edge, in
   // the look of its state; prints nothing while the button has no text.
-  void DrawCaption(PixelView& view) {
-    if (!text_.empty()) {
-      // The skin prints centered on x, which is a pixel left of the middle.
-      Skin::Print_Button_Text(view, text_, x() + (width() / 2) - 1, y() + 1,
-                              font_, print_flags_, disabled(), is_pressed(),
-                              is_on());
-    }
-  }
+  void DrawCaption(PixelView& view) const;
 
-  // Text number `text_id`; empty for the "no text" number and for a number
-  // the text table lacks.
-  static std::string_view TextFor(int text_id) {
-    if (text_id == Skin::kTextNone) {
-      return {};
-    }
-    const char* const text = Skin::Text_String(text_id);
-    return text != nullptr ? text : std::string_view{};
-  }
+  // Text number `text_id` in `skin`; empty for the "no text" number and for a
+  // number the text table lacks.
+  static std::string_view TextFor(const WidgetSkin& skin, int text_id);
 
   // The size that fits the text: 4 pixels beside it on each side, and one
   // above and below a line.
-  [[nodiscard]] int FittedWidth() const {
-    return Skin::Text_Width(font_, print_flags_, text_) + 8;
-  }
-  [[nodiscard]] int FittedHeight() const {
-    return Skin::Text_Height(font_, print_flags_) + 2;
-  }
+  [[nodiscard]] int FittedWidth() const;
+  [[nodiscard]] int FittedHeight() const;
+
+  const WidgetSkin* skin_;  // Never null.
 
   // The text the button shows; empty for none.
   std::string text_;
 
   // The font and the print flags the button's text renders with.
-  Skin::Font font_;
-  Skin::PrintFlags print_flags_;
+  FontId font_;
+  TextPrintType print_flags_;
 };
-// NOLINTEND(portability-template-virtual-member-function)
 
 }  // namespace game
 

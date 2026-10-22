@@ -36,20 +36,6 @@ class UiSkin final : public game::WidgetSkin {
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);
 
-  // Looks up text number `id`.
-  static const char* Text_String(int id);
-
-  // The width of `text` and the line height in `font` with `flags`.
-  static int Text_Width(Font font, PrintFlags flags, std::string_view text);
-  static int Text_Height(Font font, PrintFlags flags);
-
-  // Draws a text button's box and its caption centered at x, in its state.
-  static void Draw_Button_Box(PixelView& view, int x, int y, int width,
-                              int height, Font font, PrintFlags flags,
-                              bool disabled, bool pressed);
-  static void Print_Button_Text(PixelView& view, std::string_view text, int x,
-                                int y, Font font, PrintFlags flags,
-                                bool disabled, bool pressed, bool on);
 
   // The tab stops, in pixels, of the scenario editor's lists of a name and
   // the details after it (trigger types, trigger events and actions, team

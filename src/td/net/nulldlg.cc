@@ -323,7 +323,7 @@ int Test_Null_Modem() {
   const int y = ((200 * factor) - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
           x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
@@ -682,7 +682,7 @@ static int Reconnect_Null_Modem() {
   const int y = (200 - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
           x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) + 8)) /
@@ -1029,32 +1029,33 @@ GameType Select_Serial_Dialog() {
   Buttons
   ........................................................................*/
 
-  TextButton dialbtn(kButtonDial, TXT_DIAL_MODEM, FontType::k6PointGradient,
+  TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL_MODEM,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
 
   TextButton answerbtn(
-      kButtonAnswer, TXT_ANSWER_MODEM, FontType::k6PointGradient,
+      kUiSkin, kButtonAnswer, TXT_ANSWER_MODEM, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_answer_x, d_answer_y}, d_answer_w, d_answer_h);
 
   TextButton nullmodembtn(
-      kButtonNullmodem, TXT_NULL_MODEM, FontType::k6PointGradient,
+      kUiSkin, kButtonNullmodem, TXT_NULL_MODEM, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_nullmodem_x, d_nullmodem_y}, d_nullmodem_w, d_nullmodem_h);
 
   TextButton settingsbtn(
-      kButtonSettings, TXT_SETTINGS, FontType::k6PointGradient,
+      kUiSkin, kButtonSettings, TXT_SETTINGS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_settings_x, d_settings_y}, d_settings_w, d_settings_h);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       // #if (GERMAN | FRENCH)
-                       //		d_cancel_x, d_cancel_y);
-                       // #else
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
   /*........................................................................
@@ -1476,30 +1477,31 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   ** Create the buttons
   */
   TextButton compressionbutton(
-      kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
+      kUiSkin, kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_compression_x, d_compression_y}, d_compression_w,
       d_compression_h);
 
   TextButton errorcorrectionbutton(
-      kButtonErrorCorrection, settings->ErrorCorrection ? TXT_ON : TXT_OFF,
-      FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      kUiSkin, kButtonErrorCorrection,
+      settings->ErrorCorrection ? TXT_ON : TXT_OFF, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_errorcorrection_x, d_errorcorrection_y},
       d_errorcorrection_w, d_errorcorrection_h);
 
   TextButton hardwareflowcontrolbutton(
-      kButtonHardwareFlowControl,
+      kUiSkin, kButtonHardwareFlowControl,
       settings->HardwareFlowControl ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_hardwareflowcontrol_x, d_hardwareflowcontrol_y},
       d_hardwareflowcontrol_w, d_hardwareflowcontrol_h);
 
   TextButton defaultbutton(
-      kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
+      kUiSkin, kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
 
-  TextButton okbutton(kButtonOk, TXT_OK, FontType::k6PointGradient,
+  TextButton okbutton(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
@@ -1981,7 +1983,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                       FontType::k6PointGradient,
                       TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
-  TextButton addbtn(kButtonAdd, TXT_ADD, FontType::k6PointGradient,
+  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     // #ifdef FRENCH
                     //		d_add_x, d_add_y);
@@ -1990,7 +1992,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   // #endif
 
   TextButton deletebtn(
-      kButtonDelete, TXT_DELETE_BUTTON, FontType::k6PointGradient,
+      kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #ifdef FRENCH
       //		d_delete_x, d_delete_y);
@@ -2010,15 +2012,18 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                        FontType::k6PointGradient,
                        TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
 
-  TextButton tonebtn(kButtonTone, TXT_TONE_BUTTON, FontType::k6PointGradient,
+  TextButton tonebtn(kUiSkin, kButtonTone, TXT_TONE_BUTTON,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_tone_x, d_tone_y}, d_tone_w, d_tone_h);
 
-  TextButton pulsebtn(kButtonPulse, TXT_PULSE_BUTTON, FontType::k6PointGradient,
+  TextButton pulsebtn(kUiSkin, kButtonPulse, TXT_PULSE_BUTTON,
+                      FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{d_pulse_x, d_pulse_y}, d_pulse_w, d_pulse_h);
 
-  TextButton savebtn(kButtonSave, TXT_SAVE_BUTTON, FontType::k6PointGradient,
+  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      // #if (GERMAN | FRENCH)
                      //		d_save_x, d_save_y);
@@ -2026,17 +2031,17 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      base::Point{d_save_x, d_save_y}, d_save_w, d_save_h);
   // #endif
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       // #if (GERMAN | FRENCH)
-                       //		d_cancel_x, d_cancel_y);
-                       // #else
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
   TextButton advancedbutton(
-      kButtonAdvanced, TXT_ADVANCED, FontType::k6PointGradient,
+      kUiSkin, kButtonAdvanced, TXT_ADVANCED, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_advanced_x, d_advanced_y}, d_advanced_w, d_advanced_h);
 
@@ -3272,11 +3277,11 @@ int Com_Scenario_Dialog() {
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
 
-  TextButton gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
+  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
 
-  TextButton nodbtn(kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
+  TextButton nodbtn(kUiSkin, kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
@@ -3298,39 +3303,41 @@ int Com_Scenario_Dialog() {
   Gauge levelgauge(kUiSkin, kButtonLevel,
                    base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
-  TextButton basesbtn(kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,
+  TextButton basesbtn(kUiSkin, kButtonBases, TXT_BASES_OFF,
+                      FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{d_bases_x, d_bases_y}, d_bases_w, d_bases_h);
 
   TextButton tiberiumbtn(
-      kButtonTiberium, TXT_TIBERIUM_OFF, FontType::k6PointGradient,
+      kUiSkin, kButtonTiberium, TXT_TIBERIUM_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_tiberium_x, d_tiberium_y}, d_tiberium_w, d_tiberium_h);
 
   TextButton goodiesbtn(
-      kButtonGoodies, TXT_CRATES_OFF, FontType::k6PointGradient,
+      kUiSkin, kButtonGoodies, TXT_CRATES_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_goodies_x, d_goodies_y}, d_goodies_w, d_goodies_h);
 
   TextButton ghostsbtn(
-      kButtonGhosts, TXT_AI_PLAYERS_OFF, FontType::k6PointGradient,
+      kUiSkin, kButtonGhosts, TXT_AI_PLAYERS_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_ghosts_x, d_ghosts_y}, d_ghosts_w, d_ghosts_h);
 
-  TextButton okbtn(kButtonOk, TXT_OK, FontType::k6PointGradient,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       // #if (GERMAN | FRENCH)
-                       //		d_cancel_x, d_cancel_y);
-                       // #else
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
-  TextButton sendbtn(kButtonSend, TXT_SEND_MESSAGE, FontType::k6PointGradient,
+  TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      // #if (GERMAN | FRENCH)
                      //		d_send_x, d_send_y);
@@ -4704,24 +4711,25 @@ int Com_Show_Scenario_Dialog() {
                      base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
                      EditField::kAlphanumeric);
 
-  TextButton gdibtn(kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
+  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
 
-  TextButton nodbtn(kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
+  TextButton nodbtn(kUiSkin, kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       // #if (GERMAN | FRENCH)
-                       //		d_cancel_x, d_cancel_y);
-                       // #else
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
-  TextButton sendbtn(kButtonSend, TXT_SEND_MESSAGE, FontType::k6PointGradient,
+  TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      // #if (GERMAN | FRENCH)
                      //		d_send_x, d_send_y);
@@ -5835,7 +5843,7 @@ static int Phone_Dialog() {
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  TextButton addbtn(kButtonAdd, TXT_ADD, FontType::k6PointGradient,
+  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                     // #ifdef FRENCH
                     //		d_add_x-4, d_add_y);
@@ -5843,12 +5851,12 @@ static int Phone_Dialog() {
                     base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
   // #endif
 
-  TextButton editbtn(kButtonEdit, TXT_EDIT, FontType::k6PointGradient,
+  TextButton editbtn(kUiSkin, kButtonEdit, TXT_EDIT, FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_edit_x, d_edit_y}, d_edit_w, d_edit_h);
 
   TextButton deletebtn(
-      kButtonDelete, TXT_DELETE_BUTTON, FontType::k6PointGradient,
+      kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #ifdef FRENCH
       //		d_delete_x, d_delete_y);
@@ -5857,18 +5865,18 @@ static int Phone_Dialog() {
   // #endif
 
   TextButton dialbtn(
-      kButtonDial, TXT_DIAL, FontType::k6PointGradient,
+      kUiSkin, kButtonDial, TXT_DIAL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       /* ###Change collision detected! C:\PROJECTS\CODE\NULLDLG.CPP... */
       base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       // #if (GERMAN | FRENCH)
-                       //		d_cancel_x, d_cancel_y);
-                       // #else
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      // #if (GERMAN | FRENCH)
+      //		d_cancel_x, d_cancel_y);
+      // #else
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
   EditField numedit(kUiSkin, kButtonNumedit, phone_num,
@@ -6452,23 +6460,24 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
                     EditField::kAlphanumeric);
 
   TextButton defaultbtn(
-      kButtonDefault, TXT_DEFAULT_SETTINGS, FontType::k6PointGradient,
+      kUiSkin, kButtonDefault, TXT_DEFAULT_SETTINGS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
 
   TextButton custombtn(
-      kButtonCustom, TXT_CUSTOM_SETTINGS, FontType::k6PointGradient,
+      kUiSkin, kButtonCustom, TXT_CUSTOM_SETTINGS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_custom_x, d_custom_y}, d_custom_w, d_custom_h);
 
-  TextButton savebtn(kButtonSave, TXT_SAVE_BUTTON, FontType::k6PointGradient,
+  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{d_save_x, d_save_y}, d_save_w, d_save_h);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
 
   /*
   ------------------------- Build the button list --------------------------

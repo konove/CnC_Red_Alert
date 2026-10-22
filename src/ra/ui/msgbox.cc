@@ -66,6 +66,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -176,7 +177,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   */
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
   TextButton button1(
-      BUTTON_1, button1_text, kButtonFont, kButtonFlags,
+      kUiSkin, BUTTON_1, button1_text, kButtonFont, kButtonFlags,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
                   y + height - (bheight + 30)},
       bwidth);
@@ -185,14 +186,14 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   **	Center button.
   */
   TextButton button2(
-      BUTTON_2, button2_text, kButtonFont, kButtonFlags,
+      kUiSkin, BUTTON_2, button2_text, kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
       bwidth);
 
   /*
   **	Right button.
   */
-  TextButton button3(BUTTON_3, button3_text, kButtonFont, kButtonFlags,
+  TextButton button3(kUiSkin, BUTTON_3, button3_text, kButtonFont, kButtonFlags,
                      base::Point{0, y + height - (bheight + 30)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});

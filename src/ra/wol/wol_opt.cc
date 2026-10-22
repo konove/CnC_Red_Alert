@@ -37,6 +37,7 @@
 #include "ra/ui/bigcheck.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"
@@ -101,7 +102,7 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton OkBtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w);
 
   BigCheckBoxClass FindCheck(kCheckFind,

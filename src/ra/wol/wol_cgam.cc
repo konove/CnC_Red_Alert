@@ -135,10 +135,11 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton OkBtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w);
-  TextButton CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
 
   StaticButtonClass PlayerCountStatic(
       0, "               ", kTextFont, kTextFlags,

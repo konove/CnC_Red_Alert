@@ -76,6 +76,7 @@
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -657,7 +658,7 @@ int Main_Menu(int timeout) {
   if (expansions) {
     ystep -= 4;
   }
-  TextButton expandbtn(kButtonExpand, TXT_NEW_MISSIONS,
+  TextButton expandbtn(kUiSkin, kButtonExpand, TXT_NEW_MISSIONS,
                        FontType::k6PointGradient,
                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                        base::Point{kStartX, starty}, kStartW, kStartH);
@@ -665,14 +666,14 @@ int Main_Menu(int timeout) {
     starty += ystep;
   }
 
-  TextButton startbtn(kButtonStart, TXT_START_NEW_GAME,
+  TextButton startbtn(kUiSkin, kButtonStart, TXT_START_NEW_GAME,
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kStartX, starty}, kStartW, kStartH);
   starty += ystep;
 
 #ifdef BONUS_MISSIONS
-  TextButton bonusbtn(kButtonBonus, TXT_BONUS_MISSIONS,
+  TextButton bonusbtn(kUiSkin, kButtonBonus, TXT_BONUS_MISSIONS,
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kBonusX, starty}, kBonusW, kBonusH);
@@ -680,36 +681,39 @@ int Main_Menu(int timeout) {
 #endif  // BONUS_MISSIONS
 
   TextButton internetbutton(
-      kButtonInternet, TXT_INTERNET, FontType::k6PointGradient,
+      kUiSkin, kButtonInternet, TXT_INTERNET, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kInternetX, starty}, kInternetW, kInternetH);
   starty += ystep;
 
-  TextButton loadbtn(kButtonLoad, TXT_LOAD_MISSION, FontType::k6PointGradient,
+  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_MISSION,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kLoadX, starty}, kLoadW, kLoadH);
   starty += ystep;
 #else
 
-  TextButton startbtn(kButtonStart, TXT_START_NEW_GAME,
+  TextButton startbtn(kUiSkin, kButtonStart, TXT_START_NEW_GAME,
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kStartX, kStartY}, kStartW, kStartH);
 
-  TextButton loadbtn(kButtonLoad, TXT_LOAD_MISSION, FontType::k6PointGradient,
+  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_MISSION,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{kLoadX, kLoadY}, kLoadW, kLoadH);
 
 #endif
 
 #ifdef DEMO
-  TextButton multibtn(kButtonMulti, TXT_ORDER_INFO, FontType::k6PointGradient,
+  TextButton multibtn(kUiSkin, kButtonMulti, TXT_ORDER_INFO,
+                      FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
 #else
 
 #ifdef NEWMENU
-  TextButton multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
+  TextButton multibtn(kUiSkin, kButtonMulti, TXT_MULTIPLAYER_GAME,
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kMultiX, starty}, kMultiW, kMultiH);
@@ -720,7 +724,7 @@ int Main_Menu(int timeout) {
   //	D_INTERNET_X, starty, D_INTERNET_W, D_INTERNET_H);
   // starty += ystep;
 #else
-  TextButton multibtn(kButtonMulti, TXT_MULTIPLAYER_GAME,
+  TextButton multibtn(kUiSkin, kButtonMulti, TXT_MULTIPLAYER_GAME,
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kMultiX, kMultiY}, kMultiW, kMultiH);
@@ -729,16 +733,17 @@ int Main_Menu(int timeout) {
 
 #ifdef NEWMENU
 #ifdef DEMO
-  TextButton introbtn(kButtonIntro, TXT_JUST_INTRO,
+  TextButton introbtn(kUiSkin, kButtonIntro, TXT_JUST_INTRO,
 #else   // DEMO
-  TextButton introbtn(kButtonIntro, TXT_INTRO,
+  TextButton introbtn(kUiSkin, kButtonIntro, TXT_INTRO,
 #endif  // DEMO
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kIntroX, starty}, kIntroW, kIntroH);
   starty += ystep;
 
-  TextButton exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
+  TextButton exitbtn(kUiSkin, kButtonExit, TXT_EXIT_GAME,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
                      // D_EXIT_X, starty);
@@ -750,15 +755,16 @@ int Main_Menu(int timeout) {
 #else
 
 #ifdef DEMO
-  TextButton introbtn(kButtonIntro, TXT_JUST_INTRO,
+  TextButton introbtn(kUiSkin, kButtonIntro, TXT_JUST_INTRO,
 #else   // DEMO
-  TextButton introbtn(kButtonIntro, TXT_INTRO,
+  TextButton introbtn(kUiSkin, kButtonIntro, TXT_INTRO,
 #endif  // DEMO
                       FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{kIntroX, kIntroY}, kIntroW, kIntroH);
 
-  TextButton exitbtn(kButtonExit, TXT_EXIT_GAME, FontType::k6PointGradient,
+  TextButton exitbtn(kUiSkin, kButtonExit, TXT_EXIT_GAME,
+                     FontType::k6PointGradient,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #if (defined(GERMAN) || defined(FRENCH))
                      // D_EXIT_X, D_EXIT_Y);

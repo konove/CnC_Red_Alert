@@ -65,6 +65,7 @@
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -114,12 +115,12 @@ bool ConfirmationClass::Process(const char* string) {
       std::max<int>(StringPixelWidth(font, Text_String(TXT_YES)) + 8, 30);
 
   TextButton yesbtn(
-      kButtonYes, TXT_YES, FontType::k6PointGradient,
+      kUiSkin, kButtonYes, TXT_YES, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (10 * factor), y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButton nobtn(kButtonNo, TXT_NO, FontType::k6PointGradient,
+  TextButton nobtn(kUiSkin, kButtonNo, TXT_NO, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                    base::Point{x + width - (bwidth + (10 * factor)),
                                y + height - (bheight + (5 * factor))},

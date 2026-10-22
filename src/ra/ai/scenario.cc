@@ -174,6 +174,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/msglist.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {
@@ -1356,17 +1357,17 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   *(or none) may *	actually be added to the button list.
   */
   TextButton button1(
-      kButton1, b1txt, kButtonFont, kButtonFlags,
+      kUiSkin, kButton1, b1txt, kButtonFont, kButtonFlags,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10),
                   y + height - (bheight + 5)},
       bwidth);
 
   TextButton button2(
-      kButton2, b2txt, kButtonFont, kButtonFlags,
+      kUiSkin, kButton2, b2txt, kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 10), y + height - (bheight + 5)},
       bwidth);
 
-  TextButton button3(kButton3, b3txt, kButtonFont, kButtonFlags,
+  TextButton button3(kUiSkin, kButton3, b3txt, kButtonFont, kButtonFlags,
                      base::Point{0, y + height - (bheight + 5)});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});

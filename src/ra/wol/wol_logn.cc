@@ -158,11 +158,12 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton ConnectBtn(kButtonConnect, TXT_WOL_CONNECT, kButtonFont,
+  TextButton ConnectBtn(kUiSkin, kButtonConnect, TXT_WOL_CONNECT, kButtonFont,
                         kButtonFlags, base::Point{d_connect_x, d_connect_y},
                         d_connect_w);
-  TextButton CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
 
   IconListClass NickList(kUiSkin, kListboxNicks,
                          base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},
@@ -191,7 +192,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       base::Rect{d_save_x, d_save_y, iSaveTextWidth, d_save_h},
       TXT_WOL_SAVELOGIN, FontType::k6PointGradient, TPF_NOSHADOW, true);
 
-  TextButton DeleteBtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
+  TextButton DeleteBtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
                        kButtonFlags, base::Point{d_delete_x, d_delete_y},
                        d_delete_w);
 

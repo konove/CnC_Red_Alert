@@ -72,9 +72,9 @@ void RunSpecialOptionsDialog() {
   // queues is executed.
   SpecialFlags edited_flags = TheSpecialFlags();
 
-  TextButton ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
                        base::Point{kOkButtonX, kButtonY});
-  TextButton cancel_button(kCancelButtonId, TXT_CANCEL, kButtonFont,
+  TextButton cancel_button(kUiSkin, kCancelButtonId, TXT_CANCEL, kButtonFont,
                            kButtonFlags, base::Point{kCancelButtonX, kButtonY});
   game::GadgetList gadgets;
   gadgets.Add(ok_button);

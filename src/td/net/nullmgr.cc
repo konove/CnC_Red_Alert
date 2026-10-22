@@ -100,6 +100,7 @@
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -611,7 +612,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   const int y = (view.height() - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
           x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
@@ -845,7 +846,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   int y = (view.height() - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
           x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +

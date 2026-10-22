@@ -1565,9 +1565,9 @@ static int Net_Join_Dialog() {
                      d_name_h, EditField::kAlphanumeric);
 
 #ifdef OLDWAY
-  TextButton gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
+  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
                     base::Point{d_gdi_x, d_gdi_y}, d_gdi_w);
-  TextButton nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
+  TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w);
 #else
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
@@ -1588,11 +1588,12 @@ static int Net_Join_Dialog() {
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton joinbtn(kButtonJoin, TXT_JOIN, kButtonFont, kButtonFlags,
+  TextButton joinbtn(kUiSkin, kButtonJoin, TXT_JOIN, kButtonFont, kButtonFlags,
                      base::Point{d_join_x, d_join_y}, d_join_w);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
-  TextButton newbtn(kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
+  TextButton newbtn(kUiSkin, kButtonNew, TXT_NEW, kButtonFont, kButtonFlags,
                     base::Point{d_new_x, d_new_y}, d_new_w);
   Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
@@ -4308,8 +4309,8 @@ static int Net_New_Dialog() {
                        kTextFont, kTextFlags,
                        MixArchive::RetrieveData("BTN-UP.SHP"),
                        MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton rejectbtn(kButtonReject, TXT_REJECT, kButtonFont, kButtonFlags,
-                       base::Point{d_reject_x, d_reject_y});
+  TextButton rejectbtn(kUiSkin, kButtonReject, TXT_REJECT, kButtonFont,
+                       kButtonFlags, base::Point{d_reject_x, d_reject_y});
   Gauge countgauge(kUiSkin, kButtonCount,
                    base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
   Gauge levelgauge(kUiSkin, kButtonLevel,
@@ -4325,12 +4326,12 @@ static int Net_New_Dialog() {
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, 120);
-  TextButton loadbtn(kButtonLoad, TXT_LOAD_BUTTON, kButtonFont, kButtonFlags,
-                     base::Point{d_load_x, d_load_y}, 120);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, 120);
+  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
+                     kButtonFlags, base::Point{d_load_x, d_load_y}, 120);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y}, 120);
 
   StaticButtonClass staticunit(
       0, "    ", kTextFont, kTextFlags,

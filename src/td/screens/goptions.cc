@@ -93,6 +93,7 @@
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -194,8 +195,9 @@ void GameOptionsClass::Process() {
     TextButton* const g =
         text_buttons
             .emplace_back(std::make_unique<TextButton>(
-                static_cast<unsigned>(base::At(_constants, index).ID), text,
-                FontType::k6PointGradient, TPF_NOSHADOW, base::Point{0, y}))
+                kUiSkin, static_cast<unsigned>(base::At(_constants, index).ID),
+                text, FontType::k6PointGradient, TPF_NOSHADOW,
+                base::Point{0, y}))
             .get();
 
     maxwidth = std::max(g->width(), maxwidth);

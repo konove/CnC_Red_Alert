@@ -115,12 +115,13 @@ void VisualControlsClass::Process() {
   /*
   **	Create Buttons.  Button coords are in pixels, but are window-relative.
   */
-  TextButton optionsbtn(kButtonOptions, TXT_GAME_CONTROLS,
+  TextButton optionsbtn(kUiSkin, kButtonOptions, TXT_GAME_CONTROLS,
                         FontType::k6PointGradient, TPF_NOSHADOW,
                         base::Point{0, button_y});
 
-  TextButton resetbtn(kButtonReset, TXT_RESET_MENU, FontType::k6PointGradient,
-                      TPF_NOSHADOW, base::Point{0, button_y});
+  TextButton resetbtn(kUiSkin, kButtonReset, TXT_RESET_MENU,
+                      FontType::k6PointGradient, TPF_NOSHADOW,
+                      base::Point{0, button_y});
 
   /*
   **	Centers options button.

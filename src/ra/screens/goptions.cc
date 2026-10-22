@@ -84,6 +84,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {
@@ -198,7 +199,7 @@ void GameOptionsClass::Process() {
           if (!TheScenario().bOtherProposesDraw) {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButton>(
-                        kButtonDraw, TXT_WOL_RETRACT_DRAW, kButtonFont,
+                        kUiSkin, kButtonDraw, TXT_WOL_RETRACT_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
           } else {
@@ -208,13 +209,13 @@ void GameOptionsClass::Process() {
           if (!TheScenario().bOtherProposesDraw) {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButton>(
-                        kButtonDraw, TXT_WOL_PROPOSE_DRAW, kButtonFont,
+                        kUiSkin, kButtonDraw, TXT_WOL_PROPOSE_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
           } else {
             g = owned_buttons
                     .emplace_back(std::make_unique<TextButton>(
-                        kButtonDraw, TXT_WOL_ACCEPT_DRAW, kButtonFont,
+                        kUiSkin, kButtonDraw, TXT_WOL_ACCEPT_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
           }
@@ -225,6 +226,7 @@ void GameOptionsClass::Process() {
     } else {
       g = owned_buttons
               .emplace_back(std::make_unique<TextButton>(
+                  kUiSkin,
                   static_cast<unsigned>(base::At(_constants, index).ID), text,
                   kButtonFont, kButtonFlags, base::Point{0, y}))
               .get();

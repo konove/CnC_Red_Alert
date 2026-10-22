@@ -160,16 +160,17 @@ void GameControlsClass::Process() {
                     base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
 
   TextButton visual_btn(
-      kButtonVisual, TXT_VISUAL_CONTROLS, FontType::k6PointGradient,
+      kUiSkin, kButtonVisual, TXT_VISUAL_CONTROLS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_visual_x, d_visual_y}, d_visual_w, d_visual_h);
 
-  TextButton sound_btn(kButtonSound, TXT_SOUND_CONTROLS,
+  TextButton sound_btn(kUiSkin, kButtonSound, TXT_SOUND_CONTROLS,
                        FontType::k6PointGradient,
                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                        base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
 
-  TextButton okbtn(kButtonOk, TXT_OPTIONS_MENU, FontType::k6PointGradient,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OPTIONS_MENU,
+                   FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                    base::Point{d_ok_x, d_ok_y});
   okbtn.SetPosition(base::Point{

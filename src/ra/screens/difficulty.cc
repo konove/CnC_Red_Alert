@@ -118,7 +118,7 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   Format_Window_String(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
                        prompt, kPromptWrapWidth, text_width, text_height);
 
-  TextButton ok_button(kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
                        base::Point{kButtonX, kButtonY}, kButtonWidth);
 
   // Every level when the rules ask for fine difficulty, otherwise the coarse

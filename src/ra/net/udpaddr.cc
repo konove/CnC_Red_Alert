@@ -121,11 +121,11 @@ bool Get_Broadcast_Addresses() {
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  TextButton okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
 
   ip_address_list.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 

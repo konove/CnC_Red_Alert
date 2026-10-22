@@ -378,10 +378,10 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 {
   game::GadgetList buttons;
 
-  TextButton ok(200, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton ok(kUiSkin, 200, TXT_OK, kButtonFont, kButtonFlags,
                 base::Point{kOptionX + 40, kOptionY + kOptionHeight - 50});
   TextButton cancel(
-      201, TXT_CANCEL, kButtonFont, kButtonFlags,
+      kUiSkin, 201, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{kOptionX + kOptionWidth - 85, kOptionY + kOptionHeight - 50});
 
   EListClass list(kUiSkin, 202,

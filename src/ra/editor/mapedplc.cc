@@ -265,38 +265,42 @@ int MapEditClass::Placement_Dialog() {
     housebtn.AddItem(HouseTypeClass::As_Reference(each_house).IniName);
   }
 
-  TextButton nextbtn(kButtonNext, TXT_RIGHT, kEButtonFont, kEButtonFlags,
-                     base::Point{kRightX, kRightY}, kRightW, kRightH);
-  TextButton prevbtn(kButtonPrev, TXT_LEFT, kEButtonFont, kEButtonFlags,
-                     base::Point{kLeftX, kLeftY}, kLeftW, kLeftH);
-  TextButton okbtn(kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+  TextButton nextbtn(kUiSkin, kButtonNext, TXT_RIGHT, kEButtonFont,
+                     kEButtonFlags, base::Point{kRightX, kRightY}, kRightW,
+                     kRightH);
+  TextButton prevbtn(kUiSkin, kButtonPrev, TXT_LEFT, kEButtonFont,
+                     kEButtonFlags, base::Point{kLeftX, kLeftY}, kLeftW,
+                     kLeftH);
+  TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
                    base::Point{kOkX, kOkY}, kOkW, kOkH);
-  TextButton cancelbtn(kButtonCancel, "Cancel", kEButtonFont, kEButtonFlags,
-                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
-  TextButton templatebtn(kButtonTemplate, "Template", kEButtonFont,
+  TextButton cancelbtn(kUiSkin, kButtonCancel, "Cancel", kEButtonFont,
+                       kEButtonFlags, base::Point{kCancelX, kCancelY}, kCancelW,
+                       kCancelH);
+  TextButton templatebtn(kUiSkin, kButtonTemplate, "Template", kEButtonFont,
                          kEButtonFlags, base::Point{kTemplateX, kTemplateY},
                          kTemplateW, kTemplateH);
-  TextButton overlaybtn(kButtonOverlay, "Overlay", kEButtonFont, kEButtonFlags,
-                        base::Point{kOverlayX, kOverlayY}, kOverlayW,
-                        kOverlayH);
-  TextButton smudgebtn(kButtonSmudge, "Smudge", kEButtonFont, kEButtonFlags,
-                       base::Point{kSmudgeX, kSmudgeY}, kSmudgeW, kSmudgeH);
-  TextButton terrainbtn(kButtonTerrain, "Terrain", kEButtonFont, kEButtonFlags,
-                        base::Point{kTerrainX, kTerrainY}, kTerrainW,
-                        kTerrainH);
-  TextButton unitbtn(kButtonUnit, "Unit", kEButtonFont, kEButtonFlags,
+  TextButton overlaybtn(kUiSkin, kButtonOverlay, "Overlay", kEButtonFont,
+                        kEButtonFlags, base::Point{kOverlayX, kOverlayY},
+                        kOverlayW, kOverlayH);
+  TextButton smudgebtn(kUiSkin, kButtonSmudge, "Smudge", kEButtonFont,
+                       kEButtonFlags, base::Point{kSmudgeX, kSmudgeY}, kSmudgeW,
+                       kSmudgeH);
+  TextButton terrainbtn(kUiSkin, kButtonTerrain, "Terrain", kEButtonFont,
+                        kEButtonFlags, base::Point{kTerrainX, kTerrainY},
+                        kTerrainW, kTerrainH);
+  TextButton unitbtn(kUiSkin, kButtonUnit, "Unit", kEButtonFont, kEButtonFlags,
                      base::Point{kUnitX, kUnitY}, kUnitW, kUnitH);
-  TextButton infantrybtn(kButtonInfantry, "Infantry", kEButtonFont,
+  TextButton infantrybtn(kUiSkin, kButtonInfantry, "Infantry", kEButtonFont,
                          kEButtonFlags, base::Point{kInfantryX, kInfantryY},
                          kInfantryW, kInfantryH);
-  TextButton aircraftbtn(kButtonAircraft, "Ships", kEButtonFont, kEButtonFlags,
-                         base::Point{kAircraftX, kAircraftY}, kAircraftW,
-                         kAircraftH);
-  TextButton buildingbtn(kButtonBuilding, "Building", kEButtonFont,
+  TextButton aircraftbtn(kUiSkin, kButtonAircraft, "Ships", kEButtonFont,
+                         kEButtonFlags, base::Point{kAircraftX, kAircraftY},
+                         kAircraftW, kAircraftH);
+  TextButton buildingbtn(kUiSkin, kButtonBuilding, "Building", kEButtonFont,
                          kEButtonFlags, base::Point{kBuildingX, kBuildingY},
                          kBuildingW, kBuildingH);
-  TextButton airbtn(kButtonAir, "Aircraft", kEButtonFont, kEButtonFlags,
-                    base::Point{kAirX, kAirY}, kAirW, kAirH);
+  TextButton airbtn(kUiSkin, kButtonAir, "Aircraft", kEButtonFont,
+                    kEButtonFlags, base::Point{kAirX, kAirY}, kAirW, kAirH);
 
   /*
   **	Initialize addable objects list; we must do this every time in case one

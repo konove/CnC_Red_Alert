@@ -250,11 +250,11 @@ void MapEditClass::One_Time() {
   /*
   **	Building attribute buttons.
   */
-  Sellable = std::make_unique<TextButton>(kPopupSellable, TXT_SELLABLE,
+  Sellable = std::make_unique<TextButton>(kUiSkin, kPopupSellable, TXT_SELLABLE,
                                           kEButtonFont, kEButtonFlags,
                                           base::Point{320 - 65, 200 - 25}, 60);
   Rebuildable = std::make_unique<TextButton>(
-      kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags,
+      kUiSkin, kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags,
       base::Point{320 - 65, 200 - 15}, 60);
 
   /*
@@ -1977,10 +1977,11 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton button(kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+  TextButton button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
                     base::Point{kButtonX, kButtonY}, kButtonW);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
-                       base::Point{kCancelX, kCancelY}, kCancelW);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
+                       kEButtonFlags, base::Point{kCancelX, kCancelY},
+                       kCancelW);
   EditField editbtn(kUiSkin, kButtonEdit, wayptname, 3, FontType::kEditor,
                     TPF_NOSHADOW, base::Point{kEditX, kEditY}, kEditW, -1,
                     EditField::kAlphanumeric);

@@ -351,7 +351,7 @@ int Test_Null_Modem() {
   const int y = (TheScreen().visible_view().height() - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
                2),
@@ -663,7 +663,7 @@ static int Reconnect_Null_Modem() {
   const int y = (TheScreen().visible_view().height() - height) / 2;
 
   TextButton cancelbtn(
-      kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
                2),
@@ -985,20 +985,21 @@ GameType Select_Serial_Dialog() {
   ** Buttons
   */
 
-  TextButton dialbtn(kButtonDial, TXT_DIAL_MODEM, kButtonFont, kButtonFlags,
-                     base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
-  TextButton answerbtn(kButtonAnswer, TXT_ANSWER_MODEM, kButtonFont,
+  TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL_MODEM, kButtonFont,
+                     kButtonFlags, base::Point{d_dial_x, d_dial_y}, d_dial_w,
+                     d_dial_h);
+  TextButton answerbtn(kUiSkin, kButtonAnswer, TXT_ANSWER_MODEM, kButtonFont,
                        kButtonFlags, base::Point{d_answer_x, d_answer_y},
                        d_answer_w, d_answer_h);
   TextButton nullmodembtn(
-      kButtonNullmodem, TXT_NULL_MODEM, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonNullmodem, TXT_NULL_MODEM, kButtonFont, kButtonFlags,
       base::Point{d_nullmodem_x, d_nullmodem_y}, d_nullmodem_w, d_nullmodem_h);
-  TextButton settingsbtn(kButtonSettings, TXT_SETTINGS, kButtonFont,
+  TextButton settingsbtn(kUiSkin, kButtonSettings, TXT_SETTINGS, kButtonFont,
                          kButtonFlags, base::Point{d_settings_x, d_settings_y},
                          d_settings_w, d_settings_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -1388,30 +1389,31 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   ** Create the buttons
   */
   TextButton compressionbutton(
-      kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
+      kUiSkin, kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_compression_x, d_compression_y}, d_compression_w,
       d_compression_h);
 
   TextButton errorcorrectionbutton(
-      kButtonErrorCorrection, settings->ErrorCorrection ? TXT_ON : TXT_OFF,
-      FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      kUiSkin, kButtonErrorCorrection,
+      settings->ErrorCorrection ? TXT_ON : TXT_OFF, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_errorcorrection_x, d_errorcorrection_y},
       d_errorcorrection_w, d_errorcorrection_h);
 
   TextButton hardwareflowcontrolbutton(
-      kButtonHardwareFlowControl,
+      kUiSkin, kButtonHardwareFlowControl,
       settings->HardwareFlowControl ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_hardwareflowcontrol_x, d_hardwareflowcontrol_y},
       d_hardwareflowcontrol_w, d_hardwareflowcontrol_h);
 
   TextButton defaultbutton(
-      kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
+      kUiSkin, kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
 
-  TextButton okbutton(kButtonOk, TXT_OK, FontType::k6PointGradient,
+  TextButton okbutton(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                       base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
@@ -1781,9 +1783,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                       kTextFont, kTextFlags,
                       MixArchive::RetrieveData("BTN-UP.SHP"),
                       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton addbtn(kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
+  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
                     base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
-  TextButton deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
+  TextButton deletebtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
                        kButtonFlags, base::Point{d_delete_x, d_delete_y},
                        d_delete_w, d_delete_h);
   EditField cwaitstr_edt(kUiSkin, kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
@@ -1796,17 +1798,20 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                        kTextFont, kTextFlags,
                        MixArchive::RetrieveData("BTN-UP.SHP"),
                        MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton tonebtn(kButtonTone, TXT_TONE_BUTTON, kButtonFont, kButtonFlags,
-                     base::Point{d_tone_x, d_tone_y}, d_tone_w, d_tone_h);
-  TextButton pulsebtn(kButtonPulse, TXT_PULSE_BUTTON, kButtonFont, kButtonFlags,
-                      base::Point{d_pulse_x, d_pulse_y}, d_pulse_w, d_pulse_h);
-  TextButton savebtn(kButtonSave, TXT_SAVE_BUTTON, kButtonFont, kButtonFlags,
-                     base::Point{d_save_x, d_save_y}, d_save_w, d_save_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton tonebtn(kUiSkin, kButtonTone, TXT_TONE_BUTTON, kButtonFont,
+                     kButtonFlags, base::Point{d_tone_x, d_tone_y}, d_tone_w,
+                     d_tone_h);
+  TextButton pulsebtn(kUiSkin, kButtonPulse, TXT_PULSE_BUTTON, kButtonFont,
+                      kButtonFlags, base::Point{d_pulse_x, d_pulse_y},
+                      d_pulse_w, d_pulse_h);
+  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
+                     kButtonFlags, base::Point{d_save_x, d_save_y}, d_save_w,
+                     d_save_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
   TextButton advancedbutton(
-      kButtonAdvanced, TXT_ADVANCED, kButtonFont, kButtonFlags,
+      kUiSkin, kButtonAdvanced, TXT_ADVANCED, kButtonFont, kButtonFlags,
       base::Point{d_advanced_x, d_advanced_y}, d_advanced_w, d_advanced_h);
   /*
   ** Various Inits
@@ -2765,9 +2770,9 @@ int Com_Scenario_Dialog(bool skirmish) {
                      d_name_h, EditField::kAlphanumeric);
 
 #ifdef OLDWAY
-  TextButton gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
+  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
                     base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
-  TextButton nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
+  TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 #else
   char housetext[25] = "";
@@ -2828,13 +2833,14 @@ int Com_Scenario_Dialog(bool skirmish) {
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
-  TextButton loadbtn(kButtonLoad, TXT_LOAD_BUTTON, kButtonFont, kButtonFlags,
-                     base::Point{d_load_x, d_load_y}, d_load_w, d_load_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
+                     kButtonFlags, base::Point{d_load_x, d_load_y}, d_load_w,
+                     d_load_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
 
   Slider difficulty(
       kUiSkin, kButtonDifficulty,
@@ -4685,9 +4691,9 @@ int Com_Show_Scenario_Dialog() {
                      kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
                      d_name_h, EditField::kAlphanumeric);
 #ifdef OLDWAY
-  TextButton gdibtn(kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
+  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
                     base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
-  TextButton nodbtn(kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
+  TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 #else   // OLDWAY
   char housetext[25] = "";
@@ -4697,8 +4703,9 @@ int Com_Show_Scenario_Dialog() {
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif  // OLDWAY
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w);
   ListBox gamelist(
       kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
@@ -6200,18 +6207,18 @@ static int Phone_Dialog() {
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton addbtn(kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
+  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
                     base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
-  TextButton editbtn(kButtonEdit, TXT_EDIT, kButtonFont, kButtonFlags,
+  TextButton editbtn(kUiSkin, kButtonEdit, TXT_EDIT, kButtonFont, kButtonFlags,
                      base::Point{d_edit_x, d_edit_y}, d_edit_w, d_edit_h);
-  TextButton deletebtn(kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
+  TextButton deletebtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
                        kButtonFlags, base::Point{d_delete_x, d_delete_y},
                        d_delete_w, d_delete_h);
-  TextButton dialbtn(kButtonDial, TXT_DIAL, kButtonFont, kButtonFlags,
+  TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL, kButtonFont, kButtonFlags,
                      base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
   EditField numedit(kUiSkin, kButtonNumedit, phone_num,
                     PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
                     base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
@@ -6734,17 +6741,18 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
                     PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
                     base::Point{d_number_x, d_number_y}, d_number_w, d_number_h,
                     EditField::kAlphanumeric);
-  TextButton defaultbtn(kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont,
-                        kButtonFlags, base::Point{d_default_x, d_default_y},
-                        d_default_w, d_default_h);
-  TextButton custombtn(kButtonCustom, TXT_CUSTOM_SETTINGS, kButtonFont,
+  TextButton defaultbtn(
+      kUiSkin, kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont, kButtonFlags,
+      base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
+  TextButton custombtn(kUiSkin, kButtonCustom, TXT_CUSTOM_SETTINGS, kButtonFont,
                        kButtonFlags, base::Point{d_custom_x, d_custom_y},
                        d_custom_w, d_custom_h);
-  TextButton savebtn(kButtonSave, TXT_SAVE_BUTTON, kButtonFont, kButtonFlags,
-                     base::Point{d_save_x, d_save_y}, d_save_w, d_save_h);
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
+                     kButtonFlags, base::Point{d_save_x, d_save_y}, d_save_w,
+                     d_save_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
 
   /*
   ------------------------- Build the button list --------------------------

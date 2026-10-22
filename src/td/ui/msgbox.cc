@@ -69,6 +69,7 @@
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -187,19 +188,19 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   *(or none) may *	actually be added to the button list.
   */
   TextButton button1(
-      BUTTON_1, button1_text, FontType::k6PointGradient,
+      kUiSkin, BUTTON_1, button1_text, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
                   y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButton button2(BUTTON_2, button2_text, FontType::k6PointGradient,
+  TextButton button2(kUiSkin, BUTTON_2, button2_text, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{x + width - (bwidth + (10 * factor)),
                                  y + height - (bheight + (5 * factor))},
                      bwidth);
 
-  TextButton button3(BUTTON_3, button3_text, FontType::k6PointGradient,
+  TextButton button3(kUiSkin, BUTTON_3, button3_text, FontType::k6PointGradient,
                      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                      base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(

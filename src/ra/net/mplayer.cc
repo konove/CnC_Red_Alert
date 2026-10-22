@@ -76,6 +76,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/list_box.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {
@@ -184,20 +185,20 @@ GameType Select_MPlayer_Game() {
   //		return( Select_Serial_Dialog() );
   //	}
 
-  TextButton modemserialbtn(kButtonModemserial, TXT_MODEM_SERIAL, kButtonFont,
-                            kButtonFlags,
+  TextButton modemserialbtn(kUiSkin, kButtonModemserial, TXT_MODEM_SERIAL,
+                            kButtonFont, kButtonFlags,
                             base::Point{d_modemserial_x, d_modemserial_y},
                             d_modemserial_w, d_modemserial_h);
 
-  TextButton skirmishbtn(kButtonSkirmish, TXT_SKIRMISH, kButtonFont,
+  TextButton skirmishbtn(kUiSkin, kButtonSkirmish, TXT_SKIRMISH, kButtonFont,
                          kButtonFlags, base::Point{d_skirmish_x, d_skirmish_y},
                          d_skirmish_w, d_skirmish_h);
 
-  TextButton ipxbtn(kButtonIpx, TXT_NETWORK, kButtonFont, kButtonFlags,
+  TextButton ipxbtn(kUiSkin, kButtonIpx, TXT_NETWORK, kButtonFont, kButtonFlags,
                     base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
 
   //	ajw
-  TextButton wolbtn(kButtonWol, TXT_WOL_INTERNETBUTTON, kButtonFont,
+  TextButton wolbtn(kUiSkin, kButtonWol, TXT_WOL_INTERNETBUTTON, kButtonFont,
                     kButtonFlags, base::Point{d_wol_x, d_wol_y}, d_wol_w,
                     d_wol_h);
 
@@ -206,9 +207,9 @@ GameType Select_MPlayer_Game() {
     d_dialog_h -= d_cancel_h;
   }
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w,
-                       d_cancel_h);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                       d_cancel_w, d_cancel_h);
 
   //------------------------------------------------------------------------
   //	Initialize
@@ -523,11 +524,12 @@ int Surrender_Dialog(const char* text) {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // the button list
 
-  TextButton okbtn(kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
                    base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
 
-  TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-                       base::Point{kDCancelX, kDCancelY}, kDCancelW, kDCancelH);
+  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                       kButtonFlags, base::Point{kDCancelX, kDCancelY},
+                       kDCancelW, kDCancelH);
 
   TextButton* buttons[2];
   int curbutton = 0;
@@ -706,10 +708,10 @@ int Abort_Dialog() {
   //------------------------------------------------------------------------
   game::GadgetList commands;  // the button list
 
-  TextButton yesbtn(kButtonYes, TXT_YES, kButtonFont, kButtonFlags,
+  TextButton yesbtn(kUiSkin, kButtonYes, TXT_YES, kButtonFont, kButtonFlags,
                     base::Point{kDYesX, kDYesY}, kDYesW, kDYesH);
 
-  TextButton nobtn(kButtonNo, TXT_NO, kButtonFont, kButtonFlags,
+  TextButton nobtn(kUiSkin, kButtonNo, TXT_NO, kButtonFont, kButtonFlags,
                    base::Point{kDNoX, kDNoY}, kDNoW, kDNoH);
 
   TextButton* buttons[2];

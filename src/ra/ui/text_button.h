@@ -4,11 +4,10 @@
 #define CNC_RED_ALERT_RA_UI_TEXT_BUTTON_H_
 
 #include "game/ui/text_button.h"  // IWYU pragma: export
-#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-using TextButton = game::TextButton<UiSkin>;
+using game::TextButton;
 
 }  // namespace ra
 
