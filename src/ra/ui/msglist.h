@@ -104,9 +104,9 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/text_label.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/text_label.h"
 
 namespace ra {
 
@@ -141,7 +141,7 @@ namespace ra {
 // message; 0 means never. message_id is the sender's ID, which Get_Label() and
 // Get_Message() look a message up by. It is not named id() because that would
 // override Gadget::id(), which GadgetList::Input() reports.
-class MessageLabel final : public TextLabel {
+class MessageLabel final : public game::TextLabel {
  public:
   // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
   // so the class has an out-of-line virtual function to put its vtable in.

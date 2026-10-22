@@ -71,10 +71,10 @@
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
 #include "game/ui/text_color.h"
+#include "game/ui/text_label.h"
 #include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/ui/dialog.h"
-#include "td/ui/text_label.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -83,7 +83,7 @@ MessageLabel::MessageLabel(const game::WidgetSkin& skin, const char* text,
                            const int x, const int y,
                            const engine::gfx::PaletteIndex color,
                            const FontType font, const TextPrintType print_flags)
-    : TextLabel(skin, text, x, y, color, font, print_flags) {}
+    : game::TextLabel(skin, text, x, y, color, font, print_flags) {}
 
 MessageLabel::~MessageLabel() = default;
 

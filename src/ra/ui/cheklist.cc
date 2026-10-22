@@ -61,12 +61,12 @@
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
@@ -75,10 +75,10 @@ CheckListClass::CheckListClass(const game::WidgetSkin& skin, int id,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(skin, id, region, font, flags, up, down) {}
+    : game::ListBox(skin, id, region, font, flags, up, down) {}
 
 int CheckListClass::AddItem(const char* text) {
-  const int index = ListBox::AddItem(text);
+  const int index = game::ListBox::AddItem(text);
   // ListBox adds nothing for a null text; size to what it actually holds.
   Checked.resize(items().size(), false);
   return index;
@@ -87,7 +87,7 @@ int CheckListClass::AddItem(const char* text) {
 void CheckListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     Checked.erase(Checked.begin() + index);
-    ListBox::RemoveItem(index);
+    game::ListBox::RemoveItem(index);
   }
 }
 
@@ -115,7 +115,7 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   /*
   **	Invoke parents Action first, so it can set the SelectedIndex if needed.
   */
-  const bool rc = ListBox::Action(flags, key, event_position);
+  const bool rc = game::ListBox::Action(flags, key, event_position);
 
   /*
   **	Now, if this event was a left-press, toggle the checked state of the

@@ -50,13 +50,13 @@
 #include "base/array.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
@@ -83,7 +83,7 @@ ColorListClass::ColorListClass(const game::WidgetSkin& skin, int id,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(skin, id, region, font, flags, up, down) {}
+    : game::ListBox(skin, id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * ColorListClass::~ColorListClass -- Class destructor                     *
@@ -127,7 +127,7 @@ int ColorListClass::Add_Item(const char* text, RemapControlType* color) {
     return Count() - 1;
   }
   Colors.push_back(color);
-  return ListBox::AddItem(text);
+  return game::ListBox::AddItem(text);
 }
 
 /***************************************************************************
@@ -169,7 +169,7 @@ int ColorListClass::Add_Item(int text, RemapControlType* color) {
 void ColorListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     Colors.erase(Colors.begin() + index);
-    ListBox::RemoveItem(index);
+    game::ListBox::RemoveItem(index);
   }
 }
 

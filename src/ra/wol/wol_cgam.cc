@@ -32,7 +32,9 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/installation.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
@@ -41,11 +43,9 @@
 #include "ra/startup/conquer.h"
 #include "ra/ui/bigcheck.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/gauge.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/seditdlg.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
@@ -135,18 +135,18 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w);
-  TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w);
+  game::TextButton OkBtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                         base::Point{d_ok_x, d_ok_y}, d_ok_w);
+  game::TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w);
 
   StaticButtonClass PlayerCountStatic(
       0, "               ", kTextFont, kTextFlags,
       base::Point{d_gaugeplayers_x, d_gaugeplayers_y - 16});
-  Gauge PlayerCountGauge(kUiSkin, kGaugePlayercount,
-                         base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
-                                    d_gaugeplayers_w, d_gaugeplayers_h});
+  game::Gauge PlayerCountGauge(kUiSkin, kGaugePlayercount,
+                               base::Rect{d_gaugeplayers_x, d_gaugeplayers_y,
+                                          d_gaugeplayers_w, d_gaugeplayers_h});
 
   if (pWO->bEgg8Player) {
     PlayerCountGauge.SetMaximum(6);

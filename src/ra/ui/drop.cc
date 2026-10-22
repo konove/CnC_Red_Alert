@@ -52,12 +52,12 @@
 #include "engine/gfx/font.h"
 #include "engine/gfx/keyframe.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit_field.h"
 
 namespace ra {
 
@@ -66,9 +66,9 @@ DropListClass::DropListClass(const game::WidgetSkin& skin, int id,
                              TextPrintType flags, const base::Rect& region,
                              std::span<const std::byte> up,
                              std::span<const std::byte> down)
-    : EditField(skin, id, text, max_len, font, flags,
-                base::Point{region.x(), region.y()}, region.width(), 18,
-                kAlphanumeric),
+    : game::EditField(skin, id, text, max_len, font, flags,
+                      base::Point{region.x(), region.y()}, region.width(), 18,
+                      kAlphanumeric),
 
       ListHeight(region.height()),
       DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
@@ -109,7 +109,7 @@ void DropListClass::ClearFocus() {
   if (HasFocus()) {
     Collapse();
   }
-  EditField::ClearFocus();
+  game::EditField::ClearFocus();
 }
 
 void DropListClass::OnPeerAction(InputFlags flags,
@@ -165,7 +165,7 @@ void DropListClass::Collapse() {
 }
 
 void DropListClass::SetPosition(const base::Point position) {
-  EditField::SetPosition(position);
+  game::EditField::SetPosition(position);
   List.SetPosition(
       base::Point{position.x(), position.y() + DropButton.height()});
   DropButton.SetPosition(base::Point{position.x() + width(), position.y()});
@@ -186,7 +186,7 @@ void DropListClass::FlagToRedraw() {
   if (IsDropped) {
     List.FlagToRedraw();
   }
-  EditField::FlagToRedraw();
+  game::EditField::FlagToRedraw();
 }
 
 }  // namespace ra

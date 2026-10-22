@@ -53,17 +53,17 @@
 #include "engine/gfx/keyframe.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/list_box.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/list_box.h"
-#include "ra/ui/shape_button.h"
 #include "ra/ui/tlist.h"
 
 namespace ra {
 
-class DropListClass : public EditField {
+class DropListClass : public game::EditField {
  public:
   // An edit field across the top of `region` with the drop button at its
   // right; the list drops down below it, as high as `region`.
@@ -124,16 +124,16 @@ class DropListClass : public EditField {
   /*
   **	Drop down button.
   */
-  ShapeButton DropButton;
+  game::ShapeButton DropButton;
 
   /*
   **	List object when it is expanded.
   */
-  ListBox List;
+  game::ListBox List;
 };
 
 template <class T>
-class TDropListClass : public EditField {
+class TDropListClass : public game::EditField {
  public:
   // Laid out as DropListClass is.
   TDropListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
@@ -200,7 +200,7 @@ class TDropListClass : public EditField {
   /*
   **	Drop down button.
   */
-  ShapeButton DropButton;
+  game::ShapeButton DropButton;
 
   /*
   **	List object when it is expanded.
@@ -214,9 +214,9 @@ TDropListClass<T>::TDropListClass(
     std::span<char> text, int max_len, FontType font, TextPrintType flags,
     const base::Rect& region, std::span<const std::byte> up,
     std::span<const std::byte> down)
-    : EditField(skin, id, text, max_len, font, flags,
-                base::Point{region.x(), region.y()}, region.width(), 9,
-                kAlphanumeric),
+    : game::EditField(skin, id, text, max_len, font, flags,
+                      base::Point{region.x(), region.y()}, region.width(), 9,
+                      kAlphanumeric),
 
       ListHeight(region.height()),
       DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
@@ -265,7 +265,7 @@ void TDropListClass<T>::ClearFocus() {
   if (HasFocus()) {
     Collapse();
   }
-  EditField::ClearFocus();
+  game::EditField::ClearFocus();
 }
 
 template <class T>
@@ -327,7 +327,7 @@ void TDropListClass<T>::Collapse() {
 
 template <class T>
 void TDropListClass<T>::SetPosition(const base::Point position) {
-  EditField::SetPosition(position);
+  game::EditField::SetPosition(position);
   List.SetPosition(
       base::Point{position.x(), position.y() + DropButton.height()});
   DropButton.SetPosition(base::Point{position.x() + width(), position.y()});

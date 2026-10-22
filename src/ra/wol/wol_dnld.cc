@@ -31,7 +31,9 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
@@ -41,10 +43,8 @@
 #include "ra/startup/conquer.h"
 #include "ra/startup/init.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/gauge.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/downloaddefs.h"
 #include "ra/wol/rawolapi.h"
@@ -107,7 +107,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
   /*
   ** Buttons
   */
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so
@@ -115,7 +115,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(
+  game::Gauge progress_meter(
       kUiSkin, kButtonProgress,
       base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
   progress_meter.set_has_thumb(false);

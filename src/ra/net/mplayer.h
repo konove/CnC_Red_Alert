@@ -1,14 +1,14 @@
 #ifndef CNC_RED_ALERT_RA_NET_MPLAYER_H_
 #define CNC_RED_ALERT_RA_NET_MPLAYER_H_
 
+#include "game/ui/list_box.h"
 #include "ra/core/defines.h"
 #include "ra/net/session.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
 GameType Select_MPlayer_Game();
-void Clear_Listbox(ListBox* list);
+void Clear_Listbox(game::ListBox* list);
 void Computer_Message();
 int Surrender_Dialog(int text);
 // Stalemate games.

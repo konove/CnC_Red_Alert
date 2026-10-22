@@ -116,6 +116,7 @@
 #include "game/core/object_heap.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
 #include "td/assets/assets.h"
 #include "td/assets/audio.h"
@@ -141,7 +142,6 @@
 #include "td/objects/type.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/shape_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -173,15 +173,17 @@ constexpr int kButtonZoom = 105;
 ** Sidebar buttons
 */
 SidebarClass::SBGadgetClass SidebarClass::Background;
-ShapeButton SidebarClass::Repair(kUiSkin, kButtonRepair);
-ShapeButton SidebarClass::Upgrade(kUiSkin, kButtonUpgrade);
-ShapeButton SidebarClass::Zoom(kUiSkin, kButtonZoom);
+game::ShapeButton SidebarClass::Repair(kUiSkin, kButtonRepair);
+game::ShapeButton SidebarClass::Upgrade(kUiSkin, kButtonUpgrade);
+game::ShapeButton SidebarClass::Zoom(kUiSkin, kButtonZoom);
 // One button per strip, StripClass::Init_IO(id) taking the one at `id`.
 static_assert(SidebarClass::kColumns == 2);
-ShapeButton SidebarClass::StripClass::UpButton[kColumns] = {
-    ShapeButton(kUiSkin, kButtonUp), ShapeButton(kUiSkin, kButtonUp + 1)};
-ShapeButton SidebarClass::StripClass::DownButton[kColumns] = {
-    ShapeButton(kUiSkin, kButtonDown), ShapeButton(kUiSkin, kButtonDown + 1)};
+game::ShapeButton SidebarClass::StripClass::UpButton[kColumns] = {
+    game::ShapeButton(kUiSkin, kButtonUp),
+    game::ShapeButton(kUiSkin, kButtonUp + 1)};
+game::ShapeButton SidebarClass::StripClass::DownButton[kColumns] = {
+    game::ShapeButton(kUiSkin, kButtonDown),
+    game::ShapeButton(kUiSkin, kButtonDown + 1)};
 SidebarClass::StripClass::SelectClass
     SidebarClass::StripClass::SelectButton[kColumns][kMaxVisible];
 

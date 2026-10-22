@@ -74,6 +74,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/ai/prebuilt_base.h"
 #include "td/ai/trigger.h"
 #include "td/assets/screen.h"
@@ -91,7 +92,6 @@
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -307,87 +307,94 @@ int MapEditClass::Placement_Dialog() {
   Buttons
   ........................................................................*/
 
-  TextButton gdibtn(kUiSkin, kButtonGdi, "GDI", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
+  game::TextButton gdibtn(kUiSkin, kButtonGdi, "GDI", FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
 
-  TextButton nodbtn(kUiSkin, kButtonNod, "NOD", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kNodX, kNodY}, kNodW, kNodH);
+  game::TextButton nodbtn(kUiSkin, kButtonNod, "NOD", FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kNodX, kNodY}, kNodW, kNodH);
 
-  TextButton neutbtn(kUiSkin, kButtonNeutral, "Neutral",
-                     FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kNeutralX, kNeutralY}, kNeutralW, kNeutralH);
+  game::TextButton neutbtn(
+      kUiSkin, kButtonNeutral, "Neutral", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kNeutralX, kNeutralY}, kNeutralW, kNeutralH);
 
-  TextButton multi1btn(kUiSkin, kButtonMulti1, "M1", FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kMulti1X, kMulti1Y}, kMulti1W, kMulti1H);
+  game::TextButton multi1btn(
+      kUiSkin, kButtonMulti1, "M1", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kMulti1X, kMulti1Y}, kMulti1W, kMulti1H);
 
-  TextButton multi2btn(kUiSkin, kButtonMulti2, "M2", FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kMulti2X, kMulti2Y}, kMulti2W, kMulti2H);
+  game::TextButton multi2btn(
+      kUiSkin, kButtonMulti2, "M2", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kMulti2X, kMulti2Y}, kMulti2W, kMulti2H);
 
-  TextButton multi3btn(kUiSkin, kButtonMulti3, "M3", FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kMulti3X, kMulti3Y}, kMulti3W, kMulti3H);
+  game::TextButton multi3btn(
+      kUiSkin, kButtonMulti3, "M3", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kMulti3X, kMulti3Y}, kMulti3W, kMulti3H);
 
-  TextButton multi4btn(kUiSkin, kButtonMulti4, "M4", FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kMulti4X, kMulti4Y}, kMulti4W, kMulti4H);
+  game::TextButton multi4btn(
+      kUiSkin, kButtonMulti4, "M4", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kMulti4X, kMulti4Y}, kMulti4W, kMulti4H);
 
-  TextButton nextbtn(kUiSkin, kButtonNext, TXT_RIGHT, FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kRightX, kRightY}, kRightW, kRightH);
+  game::TextButton nextbtn(kUiSkin, kButtonNext, TXT_RIGHT,
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{kRightX, kRightY}, kRightW, kRightH);
 
-  TextButton prevbtn(kUiSkin, kButtonPrev, TXT_LEFT, FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kLeftX, kLeftY}, kLeftW, kLeftH);
+  game::TextButton prevbtn(kUiSkin, kButtonPrev, TXT_LEFT,
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{kLeftX, kLeftY}, kLeftW, kLeftH);
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{kOkX, kOkY}, kOkW, kOkH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  game::TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
-  TextButton templatebtn(
+  game::TextButton templatebtn(
       kUiSkin, kButtonTemplate, "Template", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kTemplateX, kTemplateY}, kTemplateW, kTemplateH);
 
-  TextButton overlaybtn(
+  game::TextButton overlaybtn(
       kUiSkin, kButtonOverlay, "Overlay", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kOverlayX, kOverlayY}, kOverlayW, kOverlayH);
 
-  TextButton smudgebtn(kUiSkin, kButtonSmudge, "Smudge",
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kSmudgeX, kSmudgeY}, kSmudgeW, kSmudgeH);
+  game::TextButton smudgebtn(
+      kUiSkin, kButtonSmudge, "Smudge", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kSmudgeX, kSmudgeY}, kSmudgeW, kSmudgeH);
 
-  TextButton terrainbtn(
+  game::TextButton terrainbtn(
       kUiSkin, kButtonTerrain, "Terrain", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kTerrainX, kTerrainY}, kTerrainW, kTerrainH);
 
-  TextButton unitbtn(kUiSkin, kButtonUnit, "Unit", FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kUnitX, kUnitY}, kUnitW, kUnitH);
+  game::TextButton unitbtn(kUiSkin, kButtonUnit, "Unit",
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{kUnitX, kUnitY}, kUnitW, kUnitH);
 
-  TextButton infantrybtn(
+  game::TextButton infantrybtn(
       kUiSkin, kButtonInfantry, "Infantry", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kInfantryX, kInfantryY}, kInfantryW, kInfantryH);
 
-  TextButton aircraftbtn(
+  game::TextButton aircraftbtn(
       kUiSkin, kButtonAircraft, "Aircraft", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kAircraftX, kAircraftY}, kAircraftW, kAircraftH);
 
-  TextButton buildingbtn(
+  game::TextButton buildingbtn(
       kUiSkin, kButtonBuilding, "Building", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kBuildingX, kBuildingY}, kBuildingW, kBuildingH);
@@ -1757,7 +1764,7 @@ void MapEditClass::Set_House_Buttons(HousesType house,
     **	Compute the desired button ID; get a pointer to the button
     */
     const int id = static_cast<int>(h) + base_id;
-    auto* btn = dynamic_cast<TextButton*>(buttons.Extract(id));
+    auto* btn = dynamic_cast<game::TextButton*>(buttons.Extract(id));
     if (btn) {
       /*
       **	If this house value is the desired one, turn the button on;

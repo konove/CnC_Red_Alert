@@ -63,9 +63,9 @@
 
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/text_label.h"
 #include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
-#include "td/ui/text_label.h"
 
 namespace td {
 
@@ -74,7 +74,7 @@ namespace td {
 // message; 0 means never. segments has one bit set for each segment of a
 // multi-packet message received so far, and crc identifies the message those
 // segments belong to.
-class MessageLabel final : public TextLabel {
+class MessageLabel final : public game::TextLabel {
  public:
   // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
   // so the class has an out-of-line virtual function to put its vtable in.

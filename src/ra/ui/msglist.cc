@@ -81,13 +81,13 @@
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_color.h"
+#include "game/ui/text_label.h"
 #include "game/ui/widget_skin.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/text_label.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -96,7 +96,7 @@ MessageLabel::MessageLabel(const game::WidgetSkin& skin, const char* text,
                            const int x, const int y,
                            RemapControlType* const color, const FontType font,
                            const TextPrintType print_flags)
-    : TextLabel(skin, text, x, y, color, font, print_flags) {}
+    : game::TextLabel(skin, text, x, y, color, font, print_flags) {}
 
 MessageLabel::~MessageLabel() = default;
 

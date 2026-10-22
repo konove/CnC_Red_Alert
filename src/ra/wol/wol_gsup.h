@@ -35,13 +35,13 @@
 #include <vector>
 
 #include "absl/base/attributes.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
+#include "game/ui/shape_button.h"
+#include "game/ui/slider.h"
+#include "game/ui/text_button.h"
 #include "ra/net/session.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/gauge.h"
-#include "ra/ui/shape_button.h"
-#include "ra/ui/slider.h"
-#include "ra/ui/text_button.h"
 #include "ra/wol/wolapiob.h"
 
 class PixelView;
@@ -261,16 +261,16 @@ class WOL_GameSetupDialog {
   std::unique_ptr<IconListClass> pILScens;
   std::unique_ptr<IconListClass> pILDisc;
   char szSendBuffer[MAXCHATSENDLENGTH]{};
-  std::unique_ptr<EditField> pEditSend;
-  std::unique_ptr<Gauge> pGaugeCount;
-  std::unique_ptr<Gauge> pGaugeLevel;
-  std::unique_ptr<Gauge> pGaugeCredits;
-  std::unique_ptr<Gauge> pGaugeAIPlayers;
+  std::unique_ptr<game::EditField> pEditSend;
+  std::unique_ptr<game::Gauge> pGaugeCount;
+  std::unique_ptr<game::Gauge> pGaugeLevel;
+  std::unique_ptr<game::Gauge> pGaugeCredits;
+  std::unique_ptr<game::Gauge> pGaugeAIPlayers;
   std::unique_ptr<CheckListClass> pCheckListOptions;
-  TextButton* pTextBtnOk = nullptr;
-  std::unique_ptr<TextButton> pTextBtnCancel;
-  std::unique_ptr<TextButton> pTextBtnAcceptStart;
-  std::unique_ptr<TextButton> pTextBtnAction;
+  game::TextButton* pTextBtnOk = nullptr;
+  std::unique_ptr<game::TextButton> pTextBtnCancel;
+  std::unique_ptr<game::TextButton> pTextBtnAcceptStart;
+  std::unique_ptr<game::TextButton> pTextBtnAction;
   StaticButtonClass* pStaticDescrip{nullptr};
   std::unique_ptr<StaticButtonClass> pStaticUnit;
   std::unique_ptr<StaticButtonClass> pStaticLevel;
@@ -279,10 +279,10 @@ class WOL_GameSetupDialog {
   char szHouseBuffer[25]{};  // buffer for house droplist
   std::unique_ptr<DropListClass> pDropListHouse;
   std::unique_ptr<BigCheckBoxClass> pCheckAftermathUnits;
-  std::unique_ptr<ShapeButton> pShpBtnScenarioRA;
-  std::unique_ptr<ShapeButton> pShpBtnScenarioCS;
-  std::unique_ptr<ShapeButton> pShpBtnScenarioAM;
-  std::unique_ptr<ShapeButton> pShpBtnScenarioUser;
+  std::unique_ptr<game::ShapeButton> pShpBtnScenarioRA;
+  std::unique_ptr<game::ShapeButton> pShpBtnScenarioCS;
+  std::unique_ptr<game::ShapeButton> pShpBtnScenarioAM;
+  std::unique_ptr<game::ShapeButton> pShpBtnScenarioUser;
 
   std::unique_ptr<ToolTipClass> pTTipAcceptStart;
   std::unique_ptr<ToolTipClass> pTTipCancel;

@@ -157,10 +157,14 @@
 #include "engine/platform/timer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/palette.h"
 #include "td/assets/palettes.h"
 #include "td/assets/screen.h"
@@ -186,12 +190,8 @@
 #include "td/startup/winstub.h"
 #include "td/ui/colrlist.h"
 #include "td/ui/dialog.h"
-#include "td/ui/edit_field.h"
-#include "td/ui/gauge.h"
-#include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
 #include "td/ui/msglist.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 #ifdef _WIN32
@@ -243,13 +243,14 @@ constexpr size_t kGameListItemSize = MPLAYER_NAME_MAX + 9;
 ******************************** Prototypes *********************************
 */
 static int Net_Join_Dialog();
-static void Clear_Game_List(ListBox* gamelist);
-static void Clear_Player_List(ListBox* playerlist);
+static void Clear_Game_List(game::ListBox* gamelist);
+static void Clear_Player_List(game::ListBox* playerlist);
 static bool Request_To_Join(const char* playername, int join_index,
-                            ListBox* playerlist, HousesType house, int color);
+                            game::ListBox* playerlist, HousesType house,
+                            int color);
 static void Send_Join_Queries(int curgame, int gamenow, int playernow);
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListBox* gamelist,
+                                        game::ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index);
 static int Net_New_Dialog();
@@ -977,20 +978,23 @@ static int Net_Join_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditField::kAlphanumeric);
+  game::EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
+                           FontType::k6PointGradient,
+                           TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
+                           game::EditField::kAlphanumeric);
 
-  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_G_D_I, FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
+  game::TextButton gdibtn(kUiSkin, kButtonGdi, TXT_G_D_I,
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
 
-  TextButton nodbtn(kUiSkin, kButtonNod, TXT_N_O_D, FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
+  game::TextButton nodbtn(kUiSkin, kButtonNod, TXT_N_O_D,
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
-  ListBox gamelist(
+  game::ListBox gamelist(
       kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
@@ -1003,15 +1007,16 @@ static int Net_Join_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  TextButton joinbtn(kUiSkin, kButtonJoin, TXT_JOIN, FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+  game::TextButton joinbtn(kUiSkin, kButtonJoin, TXT_JOIN,
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
 #ifdef FRENCH
-                     base::Point{d_join_x, d_join_y});
+                           base::Point{d_join_x, d_join_y});
 #else
-                     base::Point{d_join_x, d_join_y}, d_join_w, d_join_h);
+                           base::Point{d_join_x, d_join_y}, d_join_w, d_join_h);
 #endif
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)
@@ -1020,17 +1025,18 @@ static int Net_Join_Dialog() {
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
-  TextButton newbtn(kUiSkin, kButtonNew, TXT_NEW, FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{d_new_x, d_new_y}, d_new_w, d_new_h);
+  game::TextButton newbtn(kUiSkin, kButtonNew, TXT_NEW,
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{d_new_x, d_new_y}, d_new_w, d_new_h);
 
-  TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
-                     FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     // #if (GERMAN | FRENCH)
-                     //		d_send_x, d_send_y);
-                     // #else
-                     base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
+  game::TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           // #if (GERMAN | FRENCH)
+                           //		d_send_x, d_send_y);
+                           // #else
+                           base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
   // #endif
 
   playerlist.set_tabs(tabs);
@@ -2040,7 +2046,7 @@ static int Net_Join_Dialog() {
  *                                                                         *
  * HISTORY:                                                                *
  *=========================================================================*/
-static void Clear_Game_List(ListBox* gamelist) {
+static void Clear_Game_List(game::ListBox* gamelist) {
   /*------------------------------------------------------------------------
   Clear the list box
   ------------------------------------------------------------------------*/
@@ -2074,7 +2080,7 @@ static void Clear_Game_List(ListBox* gamelist) {
  *                                                                         *
  * HISTORY:                                                                *
  *=========================================================================*/
-static void Clear_Player_List(ListBox* playerlist) {
+static void Clear_Player_List(game::ListBox* playerlist) {
   /*------------------------------------------------------------------------
   Clear the list box
   ------------------------------------------------------------------------*/
@@ -2113,7 +2119,7 @@ static void Clear_Player_List(ListBox* playerlist) {
  * HISTORY:                                                                *
  *=========================================================================*/
 static bool Request_To_Join(const char* playername, int join_index,
-                            ListBox* /*playerlist*/, HousesType house,
+                            game::ListBox* /*playerlist*/, HousesType house,
                             int color) {
   /*
   --------------------------- Validate join_index --------------------------
@@ -2334,7 +2340,7 @@ static void Send_Join_Queries(int curgame, int gamenow, int playernow) {
  * HISTORY: * 02/14/1995 BR : Created. * 04/15/1995 BRR : Created. *
  *=============================================================================================*/
 static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
-                                        ListBox* gamelist,
+                                        game::ListBox* gamelist,
                                         ColorListClass* playerlist,
                                         int join_index) {
   char item[kGameListItemSize];  // general-purpose string
@@ -3059,19 +3065,20 @@ static int Net_New_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  ListBox scenariolist(kUiSkin, kButtonScenariolist,
-                       base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                  d_scenariolist_w, d_scenariolist_h},
-                       FontType::k6PointGradient,
-                       TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button, down_button);
+  game::ListBox scenariolist(kUiSkin, kButtonScenariolist,
+                             base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                        d_scenariolist_w, d_scenariolist_h},
+                             FontType::k6PointGradient,
+                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
+                             down_button);
 
-  EditField credit_edt(kUiSkin, kButtonCredits, credbuf, CREDITSBUF_MAX,
-                       FontType::k6PointGradient,
-                       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{d_credits_x, d_credits_y}, d_credits_w,
-                       d_credits_h, EditField::kAlphanumeric);
+  game::EditField credit_edt(kUiSkin, kButtonCredits, credbuf, CREDITSBUF_MAX,
+                             FontType::k6PointGradient,
+                             TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                             base::Point{d_credits_x, d_credits_y}, d_credits_w,
+                             d_credits_h, game::EditField::kAlphanumeric);
 
-  TextButton rejectbtn(
+  game::TextButton rejectbtn(
       kUiSkin, kButtonReject, TXT_REJECT, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)
@@ -3080,37 +3087,39 @@ static int Net_New_Dialog() {
       base::Point{d_reject_x, d_reject_y}, d_reject_w, d_reject_h);
   // #endif
 
-  Gauge countgauge(kUiSkin, kButtonCount,
-                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  game::Gauge countgauge(
+      kUiSkin, kButtonCount,
+      base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
-  Gauge levelgauge(kUiSkin, kButtonLevel,
-                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  game::Gauge levelgauge(
+      kUiSkin, kButtonLevel,
+      base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
-  TextButton basesbtn(kUiSkin, kButtonBases, TXT_BASES_OFF,
-                      FontType::k6PointGradient,
-                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                      base::Point{d_bases_x, d_bases_y}, d_bases_w, d_bases_h);
+  game::TextButton basesbtn(
+      kUiSkin, kButtonBases, TXT_BASES_OFF, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_bases_x, d_bases_y}, d_bases_w, d_bases_h);
 
-  TextButton tiberiumbtn(
+  game::TextButton tiberiumbtn(
       kUiSkin, kButtonTiberium, TXT_TIBERIUM_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_tiberium_x, d_tiberium_y}, d_tiberium_w, d_tiberium_h);
 
-  TextButton goodiesbtn(
+  game::TextButton goodiesbtn(
       kUiSkin, kButtonGoodies, TXT_CRATES_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_goodies_x, d_goodies_y}, d_goodies_w, d_goodies_h);
 
-  TextButton ghostsbtn(
+  game::TextButton ghostsbtn(
       kUiSkin, kButtonGhosts, TXT_AI_PLAYERS_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_ghosts_x, d_ghosts_y}, d_ghosts_w, d_ghosts_h);
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)
@@ -3119,13 +3128,13 @@ static int Net_New_Dialog() {
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
   // #endif
 
-  TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
-                     FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     // #if (GERMAN | FRENCH)
-                     //		d_send_x, d_send_y);
-                     // #else
-                     base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
+  game::TextButton sendbtn(kUiSkin, kButtonSend, TXT_SEND_MESSAGE,
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           // #if (GERMAN | FRENCH)
+                           //		d_send_x, d_send_y);
+                           // #else
+                           base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
   // #endif
 
   /*
@@ -4593,7 +4602,7 @@ static int Net_Fake_New_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)
@@ -5203,13 +5212,13 @@ static int Net_Fake_Join_Dialog() {
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  ListBox gamelist(
+  game::ListBox gamelist(
       kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)

@@ -64,6 +64,10 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
+#include "game/ui/list_box.h"
+#include "game/ui/text_button.h"
+#include "game/ui/text_label.h"
 #include "td/ai/team_type.h"
 #include "td/ai/trigger.h"
 #include "td/core/defines.h"
@@ -71,10 +75,6 @@
 #include "td/objects/object.h"
 #include "td/objects/type.h"
 #include "td/ui/dial8.h"
-#include "td/ui/gauge.h"
-#include "td/ui/list_box.h"
-#include "td/ui/text_button.h"
-#include "td/ui/text_label.h"
 
 namespace engine::file {
 class IniFile;
@@ -282,7 +282,7 @@ class MapEditClass : public MouseClass {
   int Team_Members(HousesType house);
   static void Build_Mission_List(
       int missioncount, const TeamMission (&missions)[TeamType::kMaxMissions],
-      char (&missionbuf)[TeamType::kMaxMissions][20], ListBox* list);
+      char (&missionbuf)[TeamType::kMaxMissions][20], game::ListBox* list);
 
   /*
   --------------------------- Private Interface ----------------------------
@@ -357,21 +357,21 @@ class MapEditClass : public MouseClass {
   Variables for supporting the object-editing controls at screen bottom
   .....................................................................*/
   // Built by One_Time(); null before it runs.
-  std::unique_ptr<TextButton> GDIButton;
-  std::unique_ptr<TextButton> NODButton;
-  std::unique_ptr<TextButton> NeutralButton;
-  std::unique_ptr<TextButton> Multi1Button;
-  std::unique_ptr<TextButton> Multi2Button;
-  std::unique_ptr<TextButton> Multi3Button;
-  std::unique_ptr<TextButton> Multi4Button;
-  std::unique_ptr<ListBox> MissionList;
-  std::unique_ptr<TriColorGauge> HealthGauge;
+  std::unique_ptr<game::TextButton> GDIButton;
+  std::unique_ptr<game::TextButton> NODButton;
+  std::unique_ptr<game::TextButton> NeutralButton;
+  std::unique_ptr<game::TextButton> Multi1Button;
+  std::unique_ptr<game::TextButton> Multi2Button;
+  std::unique_ptr<game::TextButton> Multi3Button;
+  std::unique_ptr<game::TextButton> Multi4Button;
+  std::unique_ptr<game::ListBox> MissionList;
+  std::unique_ptr<game::TriColorGauge> HealthGauge;
   std::unique_ptr<Dial8Class> FacingDial;
   std::unique_ptr<game::Control> MapArea;
-  std::unique_ptr<TextLabel> HealthText;
+  std::unique_ptr<game::TextLabel> HealthText;
   static char HealthBuf[20];
-  std::unique_ptr<Gauge> BaseGauge;
-  std::unique_ptr<TextLabel> BaseLabel;
+  std::unique_ptr<game::Gauge> BaseGauge;
+  std::unique_ptr<game::TextLabel> BaseLabel;
   static constexpr std::array MapEditMissions = {
       MISSION_GUARD,  MISSION_STICKY, MISSION_HARVEST, MISSION_GUARD_AREA,
       MISSION_RETURN, MISSION_AMBUSH, MISSION_HUNT,    MISSION_SLEEP,

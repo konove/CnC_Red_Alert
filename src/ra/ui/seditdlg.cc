@@ -34,10 +34,12 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
@@ -46,8 +48,6 @@
 #include "ra/startup/game_state.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/woledit.h"
 
@@ -175,12 +175,12 @@ const char* SimpleEditDlgClass::Show() {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kUiSkin, kButtonOk, szOkButton, kButtonFont, kButtonFlags,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w);
-  TextButton CancelBtn(kUiSkin, kButtonCancel, szCancelButton, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w);
-  std::optional<TextButton> MiddleBtn;
+  game::TextButton OkBtn(kUiSkin, kButtonOk, szOkButton, kButtonFont,
+                         kButtonFlags, base::Point{d_ok_x, d_ok_y}, d_ok_w);
+  game::TextButton CancelBtn(kUiSkin, kButtonCancel, szCancelButton,
+                             kButtonFont, kButtonFlags,
+                             base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  std::optional<game::TextButton> MiddleBtn;
   if (bHasMiddle) {
     MiddleBtn.emplace(kUiSkin, kButtonMiddle, szMiddleButton, kButtonFont,
                       kButtonFlags, base::Point{d_mid_x, d_mid_y}, d_mid_w);
@@ -190,13 +190,14 @@ const char* SimpleEditDlgClass::Show() {
       kUiSkin, kButtonEdit, szEdit,
       std::min(static_cast<int>(sizeof(szEdit)), iEditCharsAccept),
       FontType::k6PointGradient, TPF_NOSHADOW,
-      base::Rect{d_edit_x, d_edit_y, d_edit_w, -1}, EditField::kAlphanumeric);
+      base::Rect{d_edit_x, d_edit_y, d_edit_w, -1},
+      game::EditField::kAlphanumeric);
   WOLEditClass EditBox2(
       kUiSkin, kButtonEdit2, szEdit2,
       std::min(static_cast<int>(sizeof(szEdit2)), iEditCharsAccept2),
       FontType::k6PointGradient, TPF_NOSHADOW,
       base::Rect{d_edit2_x, d_edit2_y, d_edit2_w, -1},
-      EditField::kAlphanumeric);
+      game::EditField::kAlphanumeric);
 
   /*
   **	Initialize.

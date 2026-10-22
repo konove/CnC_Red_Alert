@@ -104,6 +104,7 @@
 #include "game/core/cell_size.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/audio.h"
@@ -129,7 +130,6 @@
 #include "ra/objects/terrain.h"
 #include "ra/objects/type.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/shape_button.h"
 
 namespace ra {
 

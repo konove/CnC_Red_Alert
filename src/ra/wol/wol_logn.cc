@@ -34,10 +34,12 @@
 #include "engine/platform/win32/win32_types.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
@@ -48,10 +50,8 @@
 #include "ra/ui/bigcheck.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit_field.h"
 #include "ra/ui/iconlist.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/passedit.h"
@@ -158,12 +158,12 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton ConnectBtn(kUiSkin, kButtonConnect, TXT_WOL_CONNECT, kButtonFont,
-                        kButtonFlags, base::Point{d_connect_x, d_connect_y},
-                        d_connect_w);
-  TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w);
+  game::TextButton ConnectBtn(
+      kUiSkin, kButtonConnect, TXT_WOL_CONNECT, kButtonFont, kButtonFlags,
+      base::Point{d_connect_x, d_connect_y}, d_connect_w);
+  game::TextButton CancelBtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w);
 
   IconListClass NickList(kUiSkin, kListboxNicks,
                          base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},
@@ -171,15 +171,17 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"), true, 1, 0);
 
-  WOLEditClass NameEdit(
-      kUiSkin, kEditboxName, szNameBuffer, sizeof(szNameBuffer),
-      FontType::k6PointGradient, TPF_NOSHADOW,
-      base::Rect{d_name_x, d_name_y, d_name_w, -1}, EditField::kAlphanumeric);
+  WOLEditClass NameEdit(kUiSkin, kEditboxName, szNameBuffer,
+                        sizeof(szNameBuffer), FontType::k6PointGradient,
+                        TPF_NOSHADOW,
+                        base::Rect{d_name_x, d_name_y, d_name_w, -1},
+                        game::EditField::kAlphanumeric);
 
-  PassEditClass PassEdit(
-      kUiSkin, kEditboxPass, szPassBuffer, sizeof(szPassBuffer),
-      FontType::k6PointGradient, TPF_NOSHADOW,
-      base::Rect{d_pass_x, d_pass_y, d_pass_w, -1}, EditField::kAlphanumeric);
+  PassEditClass PassEdit(kUiSkin, kEditboxPass, szPassBuffer,
+                         sizeof(szPassBuffer), FontType::k6PointGradient,
+                         TPF_NOSHADOW,
+                         base::Rect{d_pass_x, d_pass_y, d_pass_w, -1},
+                         game::EditField::kAlphanumeric);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -192,9 +194,9 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       base::Rect{d_save_x, d_save_y, iSaveTextWidth, d_save_h},
       TXT_WOL_SAVELOGIN, FontType::k6PointGradient, TPF_NOSHADOW, true);
 
-  TextButton DeleteBtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                       kButtonFlags, base::Point{d_delete_x, d_delete_y},
-                       d_delete_w);
+  game::TextButton DeleteBtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON,
+                             kButtonFont, kButtonFlags,
+                             base::Point{d_delete_x, d_delete_y}, d_delete_w);
 
   //	Get saved nickname/passwords from the registry.
   if (ReadSavedNicks(pWO, NickList, szNameBuffer, szPassBuffer)) {

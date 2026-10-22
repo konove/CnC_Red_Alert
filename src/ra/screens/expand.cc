@@ -65,7 +65,9 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "game/ui/widget_skin.h"
 #include "ra/ai/scenario.h"
 #include "ra/assets/installation.h"
@@ -81,8 +83,6 @@
 #include "ra/startup/init.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list_box.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
@@ -283,18 +283,18 @@ struct EObjectClass {
 
 // List box of expansion scenarios. Each line is an EObjectClass (scenario
 // number, side and description) kept alongside the line's text.
-class EListClass : public ListBox {
+class EListClass : public game::ListBox {
  public:
   // The analysis cannot follow the skin through the base-class constructor.
   // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
   EListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
              const base::Rect& region, FontType font, TextPrintType flags,
              std::span<const std::byte> up, std::span<const std::byte> down)
-      : ListBox(skin, id, region, font, flags, up, down) {}
+      : game::ListBox(skin, id, region, font, flags, up, down) {}
   // Appends a copy of `obj`, returning its index.
   int Add_Object(const EObjectClass& obj) {
     Objects.push_back(obj);
-    return ListBox::AddItem(obj.Name);
+    return game::ListBox::AddItem(obj.Name);
   }
   [[nodiscard]] const EObjectClass& Get_Object(int index) const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -308,7 +308,7 @@ class EListClass : public ListBox {
   void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Objects.erase(Objects.begin() + index);
-      ListBox::RemoveItem(index);
+      game::ListBox::RemoveItem(index);
     }
   }
 
@@ -378,9 +378,10 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 {
   game::GadgetList buttons;
 
-  TextButton ok(kUiSkin, 200, TXT_OK, kButtonFont, kButtonFlags,
-                base::Point{kOptionX + 40, kOptionY + kOptionHeight - 50});
-  TextButton cancel(
+  game::TextButton ok(
+      kUiSkin, 200, TXT_OK, kButtonFont, kButtonFlags,
+      base::Point{kOptionX + 40, kOptionY + kOptionHeight - 50});
+  game::TextButton cancel(
       kUiSkin, 201, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{kOptionX + kOptionWidth - 85, kOptionY + kOptionHeight - 50});
 

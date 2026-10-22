@@ -41,10 +41,13 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/object_heap.h"
+#include "game/ui/checkbox.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/scenario.h"
 #include "ra/ai/team_type.h"
@@ -63,12 +66,9 @@
 #include "ra/objects/mission.h"
 #include "ra/objects/type.h"
 #include "ra/startup/conquer.h"
-#include "ra/ui/checkbox.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
 #include "ra/ui/ui_skin.h"
 
@@ -136,10 +136,10 @@ bool TeamType::Edit() {
 
   // Team name edit field.
   char name_text[10];
-  EditField name_edit(kUiSkin, kButtonName, name_text, sizeof(name_text),
-                      FontType::kEditor, TPF_NOSHADOW,
-                      base::Point{kNameX, kNameY}, kEditWidth, 9,
-                      EditField::kAlphanumeric);
+  game::EditField name_edit(kUiSkin, kButtonName, name_text, sizeof(name_text),
+                            FontType::kEditor, TPF_NOSHADOW,
+                            base::Point{kNameX, kNameY}, kEditWidth, 9,
+                            game::EditField::kAlphanumeric);
   base::SafeCopy(name_text, IniName);
   commands.Add(name_edit);
 
@@ -161,53 +161,53 @@ bool TeamType::Edit() {
 
   // Recruit priority for this team.
   char priority_text[4];
-  EditField priority_edit(
+  game::EditField priority_edit(
       kUiSkin, kButtonRecruit, priority_text, sizeof(priority_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Point{house_drop.x() + house_drop.width() + 5 + kFieldSpacingX,
                   house_drop.y()},
-      kEditWidth, 9, EditField::kNumeric);
+      kEditWidth, 9, game::EditField::kNumeric);
   absl::SNPrintF(priority_text, sizeof(priority_text), "%d", recruit_priority_);
   commands.AddAfter(priority_edit, name_edit);
 
   // Maximum allowed for this team type.
   char max_text[4];
-  EditField max_edit(
+  game::EditField max_edit(
       kUiSkin, kButtonMaxnum, max_text, sizeof(max_text), FontType::kEditor,
       TPF_NOSHADOW,
       base::Point{priority_edit.x() + priority_edit.width() + kFieldSpacingX,
                   priority_edit.y()},
-      kEditWidth, 9, EditField::kNumeric);
+      kEditWidth, 9, game::EditField::kNumeric);
   absl::SNPrintF(max_text, sizeof(max_text), "%d", max_teams_);
   commands.AddAfter(max_edit, name_edit);
 
   // Initial number for this team type.
   char initial_text[4];
-  EditField initial_edit(
+  game::EditField initial_edit(
       kUiSkin, kButtonInitnum, initial_text, sizeof(initial_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Point{max_edit.x() + max_edit.width() + kFieldSpacingX,
                   max_edit.y()},
-      kEditWidth, 9, EditField::kNumeric);
+      kEditWidth, 9, game::EditField::kNumeric);
   absl::SNPrintF(initial_text, sizeof(initial_text), "%d", initial_count_);
   commands.AddAfter(initial_edit, name_edit);
 
   // Waypoint to create or reinforce this team at, as the editor's letters;
   // empty for none.
   char origin_text[4];
-  EditField origin_edit(
+  game::EditField origin_edit(
       kUiSkin, kButtonOrigin, origin_text, sizeof(origin_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Point{initial_edit.x() + initial_edit.width() + kFieldSpacingX,
                   initial_edit.y()},
-      20, 9, EditField::kAlpha);
+      20, 9, game::EditField::kAlpha);
   base::SafeCopy(origin_text, origin_ != -1 ? WaypointLetters(origin_) : "");
   commands.AddAfter(origin_edit, name_edit);
 
   // Button that opens the members dialog.
-  TextButton members_button(kUiSkin, kButtonMembers, "Members", kEButtonFont,
-                            kEButtonFlags,
-                            base::Point{name_edit.x(), name_edit.y() + 12}, 50);
+  game::TextButton members_button(
+      kUiSkin, kButtonMembers, "Members", kEButtonFont, kEButtonFlags,
+      base::Point{name_edit.x(), name_edit.y() + 12}, 50);
   commands.AddAfter(members_button, name_edit);
 
   // Trigger to assign to each member of this team (when object joins team).
@@ -231,7 +231,7 @@ bool TeamType::Edit() {
   }
   commands.AddAfter(trigger_drop, name_edit);
 
-  const auto set_check = [](CheckBox& box, const bool on) {
+  const auto set_check = [](game::CheckBox& box, const bool on) {
     if (on) {
       box.TurnOn();
     } else {
@@ -240,34 +240,34 @@ bool TeamType::Edit() {
   };
 
   // Roundabout travel logic attribute for this team.
-  CheckBox roundabout_check(kUiSkin, kButtonRoundabout,
-                            base::Point{kCheckX, kCheckY});
+  game::CheckBox roundabout_check(kUiSkin, kButtonRoundabout,
+                                  base::Point{kCheckX, kCheckY});
   set_check(roundabout_check, is_roundabout_);
   commands.AddAfter(roundabout_check, name_edit);
 
   // Suicide travel to target attribute.
-  CheckBox suicide_check(
+  game::CheckBox suicide_check(
       kUiSkin, kButtonSuicide,
       base::Point{kCheckX, roundabout_check.y() + kCheckSpacingY});
   set_check(suicide_check, is_suicide_);
   commands.AddAfter(suicide_check, name_edit);
 
   // Autocreate attribute for this team.
-  CheckBox autocreate_check(
+  game::CheckBox autocreate_check(
       kUiSkin, kButtonAuto,
       base::Point{kCheckX, suicide_check.y() + kCheckSpacingY});
   set_check(autocreate_check, is_autocreate_);
   commands.AddAfter(autocreate_check, name_edit);
 
   // Prebuild team members attribute for this team.
-  CheckBox prebuilt_check(
+  game::CheckBox prebuilt_check(
       kUiSkin, kButtonPrebuilt,
       base::Point{kCheckX, autocreate_check.y() + kCheckSpacingY});
   set_check(prebuilt_check, is_prebuilt_);
   commands.AddAfter(prebuilt_check, name_edit);
 
   // Reinforce this team in progress attribute.
-  CheckBox reinforce_check(
+  game::CheckBox reinforce_check(
       kUiSkin, kButtonReinforce,
       base::Point{kCheckX, prebuilt_check.y() + kCheckSpacingY});
   set_check(reinforce_check, is_reinforceable_);
@@ -294,12 +294,12 @@ bool TeamType::Edit() {
   // field for a number or waypoint, or a list of quarries, formations or unit
   // missions.
   char argument_text[6] = {};
-  EditField argument_edit(
+  game::EditField argument_edit(
       kUiSkin, kButtonArg, argument_text, sizeof(argument_text),
       FontType::kEditor, TPF_NOSHADOW,
       base::Point{mission_drop.x() + mission_drop.width() + 15,
                   mission_drop.y()},
-      60, -1, EditField::kAlphanumeric);
+      60, -1, game::EditField::kAlphanumeric);
 
   char quarry_text[55];
   DropListClass quarry_drop(
@@ -356,31 +356,32 @@ bool TeamType::Edit() {
   commands.Add(script_list);
 
   // Mission editing command buttons.
-  TextButton append_button(
+  game::TextButton append_button(
       kUiSkin, kButtonAdd, "Append", kEButtonFont, kEButtonFlags,
       base::Point{kNameX, mission_drop.y() + mission_drop.height() + 1}, 50);
   commands.AddAfter(append_button, name_edit);
 
-  TextButton insert_button(
+  game::TextButton insert_button(
       kUiSkin, kButtonInsert, "Insert", kEButtonFont, kEButtonFlags,
       base::Point{append_button.x(), append_button.y() + 10}, 50);
   commands.AddAfter(insert_button, name_edit);
 
-  TextButton delete_button(
+  game::TextButton delete_button(
       kUiSkin, kButtonDelete, "Delete", kEButtonFont, kEButtonFlags,
       base::Point{insert_button.x(), insert_button.y() + 10}, 50);
   commands.AddAfter(delete_button, name_edit);
 
-  TextButton replace_button(
+  game::TextButton replace_button(
       kUiSkin, kButtonReplace, "Replace", kEButtonFont, kEButtonFlags,
       base::Point{delete_button.x(), delete_button.y() + 10}, 50);
   commands.AddAfter(replace_button, name_edit);
 
-  TextButton ok_button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                       base::Point{kOkX, kOkY}, kOkW, kOkH);
-  TextButton cancel_button(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
-                           kEButtonFlags, base::Point{kCancelX, kCancelY},
-                           kCancelW, kCancelH);
+  game::TextButton ok_button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                             kEButtonFlags, base::Point{kOkX, kOkY}, kOkW,
+                             kOkH);
+  game::TextButton cancel_button(
+      kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
+      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   // Returns the work mission: the mission selected in mission_drop with the
   // argument its control holds.

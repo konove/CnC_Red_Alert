@@ -82,6 +82,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/core/rand.h"
@@ -103,7 +104,6 @@
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msglist.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -190,7 +190,7 @@ GameType Select_MPlayer_Game() {
   ........................................................................*/
   GameType retval = GAME_NORMAL;  // return value
   int selection = 0;
-  TextButton* buttons[kNumOfButtons];
+  game::TextButton* buttons[kNumOfButtons];
 
   /*........................................................................
   Buttons
@@ -204,16 +204,17 @@ GameType Select_MPlayer_Game() {
     ipx_avail = true;
   }
 
-  TextButton modemserialbtn(kUiSkin, kButtonModemserial, TXT_MODEM_SERIAL,
-                            FontType::k6PointGradient,
-                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                            base::Point{d_modemserial_x, d_modemserial_y},
-                            d_modemserial_w, d_modemserial_h);
-  TextButton ipxbtn(kUiSkin, kButtonIpx, TXT_NETWORK, FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
+  game::TextButton modemserialbtn(kUiSkin, kButtonModemserial, TXT_MODEM_SERIAL,
+                                  FontType::k6PointGradient,
+                                  TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                                  base::Point{d_modemserial_x, d_modemserial_y},
+                                  d_modemserial_w, d_modemserial_h);
+  game::TextButton ipxbtn(kUiSkin, kButtonIpx, TXT_NETWORK,
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{d_ipx_x, d_ipx_y}, d_ipx_w, d_ipx_h);
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);
@@ -1103,11 +1104,11 @@ int Surrender_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w, d_cancel_h);

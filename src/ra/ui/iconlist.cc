@@ -59,6 +59,7 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/widget_skin.h"
 #include "ra/assets/dib.h"
@@ -67,7 +68,6 @@
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
@@ -130,7 +130,8 @@ IconListClass::IconListClass(const game::WidgetSkin& skin, int id,
                              TextPrintType flags, std::span<const std::byte> up,
                              std::span<const std::byte> down, bool wrap_text,
                              int iSelectionType, int iMaxItemsSaved)
-    : ListBox(skin, id, region, font, flags, up, down), bWrapText(wrap_text) {
+    : game::ListBox(skin, id, region, font, flags, up, down),
+      bWrapText(wrap_text) {
   //	Icons are the caller's: the list never owns what's on the other end of
   //	the pointer.
 
@@ -250,12 +251,12 @@ int IconListClass::Add_Item(
                   pvExtraDataPtr, pColorRemap, pIcon1, IconKind1, pIcon2,
                   IconKind2, pFixedIcon, FixedIconKind, iXFixedIcon,
                   iYFixedIcon, iFixedIconWidth);
-    return ListBox::AddItem(text);
+    return game::ListBox::AddItem(text);
   }
 
   //	(no text for new item)
   if (!pIcon0 && !pIcon1 && !pIcon2) {
-    return ListBox::AddItem(text);
+    return game::ListBox::AddItem(text);
   }
 
   //	Because we want the icon to show up, create a blank entry for the
@@ -270,7 +271,7 @@ int IconListClass::Add_Item(
     RemoveItem(0);
   }
   //	Create new string, essentially blank.
-  return ListBox::AddItem(" ");
+  return game::ListBox::AddItem(" ");
 }
 
 //***********************************************************************************************
@@ -296,7 +297,7 @@ int IconListClass::Add_Item_Detail(
                 pFixedIcon, FixedIconKind, iXFixedIcon, iYFixedIcon,
                 iFixedIconWidth);
   //	Create text entry.
-  return ListBox::AddItem(szToken);
+  return game::ListBox::AddItem(szToken);
 }
 
 //***********************************************************************************************
@@ -322,13 +323,15 @@ int IconListClass::Add_Item(
 }
 
 //***********************************************************************************************
-void IconListClass::RemoveItem(const char* text) { ListBox::RemoveItem(text); }
+void IconListClass::RemoveItem(const char* text) {
+  game::ListBox::RemoveItem(text);
+}
 
 //***********************************************************************************************
 void IconListClass::RemoveItem(int index) {
   if (index >= 0 && index < Count()) {
     ExtrasList.erase(std::next(ExtrasList.begin(), index));
-    ListBox::RemoveItem(index);
+    game::ListBox::RemoveItem(index);
 
     //	I should probably put this in ListBox::RemoveItem(), as it seems
     // clearly to be 	missing, but I want to only affect my own new code, to
@@ -403,15 +406,15 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
       case 0:
         //	Don't draw any items selected (even if they are, really, in
         // ListBox).
-        ListBox::DrawItem(view, index, xText, y, width, false);
+        game::ListBox::DrawItem(view, index, xText, y, width, false);
         break;
       case 1:
-        ListBox::DrawItem(view, index, xText, y, width, selected);
+        game::ListBox::DrawItem(view, index, xText, y, width, selected);
         break;
       case 2:
         //	Ignore 'selected' parameter. We use our own records.
-        ListBox::DrawItem(view, index, xText, y, width,
-                          pExtras->bMultiSelected);
+        game::ListBox::DrawItem(view, index, xText, y, width,
+                                pExtras->bMultiSelected);
         break;
       default:
         break;
@@ -509,7 +512,7 @@ bool IconListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
   }
 
-  return ListBox::Action(flags, key, event_position);
+  return game::ListBox::Action(flags, key, event_position);
 }
 
 //***********************************************************************************************
@@ -649,7 +652,7 @@ bool IconListClass::Set_Item(unsigned int index, const char* szText) {
   if (index >= items().size()) {
     return false;
   }
-  ListBox::SetItem(static_cast<int>(index), szText);
+  game::ListBox::SetItem(static_cast<int>(index), szText);
   return true;
 }
 

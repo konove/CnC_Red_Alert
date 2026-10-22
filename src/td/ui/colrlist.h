@@ -50,17 +50,17 @@
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
-#include "td/ui/list_box.h"
 
 namespace td {
 
 /***************************************************************************
 ** This class adds the ability for every list item to have a different color.
 */
-class ColorListClass : public ListBox {
+class ColorListClass : public game::ListBox {
  public:
   /*********************************************************************
   ** These enums are the ways a selected item can be drawn
@@ -92,7 +92,9 @@ class ColorListClass : public ListBox {
   int AddItem(int text) override { return Add_Item(text, game::kWhite); }
   virtual int Add_Item(const char* text, engine::gfx::PaletteIndex color);
   virtual int Add_Item(int text, engine::gfx::PaletteIndex color);
-  void RemoveItem(const char* text) override { ListBox::RemoveItem(text); }
+  void RemoveItem(const char* text) override {
+    game::ListBox::RemoveItem(text);
+  }
   void RemoveItem(int index) override;
 
   // Sets how the selected item is drawn. `color` is what the style draws

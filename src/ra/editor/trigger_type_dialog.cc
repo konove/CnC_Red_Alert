@@ -37,10 +37,12 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/object_heap.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/team_type.h"
 #include "ra/ai/trigger_action.h"
@@ -61,8 +63,6 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -303,22 +303,22 @@ bool TriggerType::Edit() {
   // letter, 'A' for 0 to 'Z' for 25, and from 26 on as two letters, "AA" for
   // 26 to "ZZ" for 701.
   char action1_waypoint_text[kWaypointSize] = "A";
-  EditField action1_waypoint_edit(
+  game::EditField action1_waypoint_edit(
       kUiSkin, kAction1Waypoint, action1_waypoint_text,
       sizeof(action1_waypoint_text), FontType::kEditor, TPF_NOSHADOW,
       base::Point{kAction1DataX, kAction1DataY}, kDataWidth, 9,
-      EditField::kAlpha);
+      game::EditField::kAlpha);
   if (ActionNeed(action1_record.type) == NeedType::kWaypoint) {
     base::SafeCopy(action1_waypoint_text,
                    WaypointLetters(action1_record.value));
   }
 
   char action2_waypoint_text[kWaypointSize] = "A";
-  EditField action2_waypoint_edit(
+  game::EditField action2_waypoint_edit(
       kUiSkin, kAction2Waypoint, action2_waypoint_text,
       sizeof(action2_waypoint_text), FontType::kEditor, TPF_NOSHADOW,
       base::Point{kAction2DataX, kAction2DataY}, kDataWidth, 9,
-      EditField::kAlpha);
+      game::EditField::kAlpha);
   if (ActionNeed(action2_record.type) == NeedType::kWaypoint) {
     base::SafeCopy(action2_waypoint_text,
                    WaypointLetters(action2_record.value));
@@ -326,10 +326,10 @@ bool TriggerType::Edit() {
 
   // Number fields, one per event and action.
   char event1_number_text[kNumberSize] = "";
-  EditField event1_number_edit(
+  game::EditField event1_number_edit(
       kUiSkin, kEvent1Number, event1_number_text, sizeof(event1_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
-      kDataWidth, 9, EditField::kNumeric);
+      kDataWidth, 9, game::EditField::kNumeric);
   if (const NeedType need = EventNeed(event1.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event1_number_text, sizeof(event1_number_text), "%d",
@@ -337,10 +337,10 @@ bool TriggerType::Edit() {
   }
 
   char event2_number_text[kNumberSize] = "";
-  EditField event2_number_edit(
+  game::EditField event2_number_edit(
       kUiSkin, kEvent2Number, event2_number_text, sizeof(event2_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
-      kDataWidth, 9, EditField::kNumeric);
+      kDataWidth, 9, game::EditField::kNumeric);
   if (const NeedType need = EventNeed(event2.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event2_number_text, sizeof(event2_number_text), "%d",
@@ -348,22 +348,22 @@ bool TriggerType::Edit() {
   }
 
   char action1_number_text[kNumberSize] = "";
-  EditField action1_number_edit(kUiSkin, kAction1Number, action1_number_text,
-                                sizeof(action1_number_text), FontType::kEditor,
-                                TPF_NOSHADOW,
-                                base::Point{kAction1DataX, kAction1DataY},
-                                kDataWidth, 9, EditField::kNumeric);
+  game::EditField action1_number_edit(
+      kUiSkin, kAction1Number, action1_number_text, sizeof(action1_number_text),
+      FontType::kEditor, TPF_NOSHADOW,
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, 9,
+      game::EditField::kNumeric);
   if (ActionNeed(action1_record.type) == NeedType::kNumber) {
     absl::SNPrintF(action1_number_text, sizeof(action1_number_text), "%d",
                    action1_record.value);
   }
 
   char action2_number_text[kNumberSize] = "";
-  EditField action2_number_edit(kUiSkin, kAction2Number, action2_number_text,
-                                sizeof(action2_number_text), FontType::kEditor,
-                                TPF_NOSHADOW,
-                                base::Point{kAction2DataX, kAction2DataY},
-                                kDataWidth, 9, EditField::kNumeric);
+  game::EditField action2_number_edit(
+      kUiSkin, kAction2Number, action2_number_text, sizeof(action2_number_text),
+      FontType::kEditor, TPF_NOSHADOW,
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, 9,
+      game::EditField::kNumeric);
   if (ActionNeed(action2_record.type) == NeedType::kNumber) {
     absl::SNPrintF(action2_number_text, sizeof(action2_number_text), "%d",
                    action2_record.value);
@@ -907,10 +907,10 @@ bool TriggerType::Edit() {
 
   // The trigger name: four characters, which is all Description() shows.
   char name_text[5] = "";
-  EditField name_edit(kUiSkin, kNameEdit, name_text, sizeof(name_text),
-                      FontType::kEditor, TPF_NOSHADOW,
-                      base::Point{kDialogX + 40, kDialogY + 30}, 40, 9,
-                      EditField::kAlphanumeric);
+  game::EditField name_edit(kUiSkin, kNameEdit, name_text, sizeof(name_text),
+                            FontType::kEditor, TPF_NOSHADOW,
+                            base::Point{kDialogX + 40, kDialogY + 30}, 40, 9,
+                            game::EditField::kAlphanumeric);
   base::SafeCopy(name_text, IniName);  // Name
 
   // The house that owns the trigger. The list cannot show "no house", so an
@@ -950,7 +950,7 @@ bool TriggerType::Edit() {
   // This button cycles through the four MultiStyle values for the events;
   // `event_style` is the one showing.
   MultiStyle event_style = event_control;
-  TextButton event_control_button(
+  game::TextButton event_control_button(
       kUiSkin, kEventControlButton, TXT_TRIGGER_JUST_EVENT, kEButtonFont,
       kEButtonFlags, base::Point{event1_list.x(), event1_list.y() + 11}, 100,
       9);
@@ -958,16 +958,16 @@ bool TriggerType::Edit() {
   // This button toggles the second action. Linked events always have one, so
   // the button is hidden then and `has_second_action` is not consulted.
   bool has_second_action = action_control != MULTI_ONLY;
-  TextButton action_control_button(
+  game::TextButton action_control_button(
       kUiSkin, kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
       kEButtonFlags, base::Point{action1_list.x(), action1_list.y() + 11}, 100,
       9);
 
   // Create the ubiquitous OK and Cancel buttons.
-  TextButton ok_button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                       base::Point{kDialogX + 35, kDialogY + kDialogH - 30}, 45,
-                       9);
-  TextButton cancel_button(
+  game::TextButton ok_button(
+      kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
+      base::Point{kDialogX + 35, kDialogY + kDialogH - 30}, 45, 9);
+  game::TextButton cancel_button(
       kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont, kEButtonFlags,
       base::Point{kDialogX + kDialogW - 80, kDialogY + kDialogH - 30}, 45, 9);
 

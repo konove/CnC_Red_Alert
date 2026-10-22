@@ -68,8 +68,10 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
@@ -84,8 +86,6 @@
 #include "ra/startup/init.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/gauge.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wolapiob.h"
 
@@ -302,7 +302,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
   // TextButton *buttons;
   // // button list
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so
@@ -310,7 +310,7 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(
+  game::Gauge progress_meter(
       kUiSkin, kButtonProgress,
       base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 
@@ -570,7 +570,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   // TextButton *buttons;
   // // button list
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // The German and French captions outgrow the button, so
@@ -578,7 +578,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
       base::Point{d_cancel_x, d_cancel_y}, config::kIsEnglish ? d_cancel_w : -1,
       config::kIsEnglish ? d_cancel_h : -1);
 
-  Gauge progress_meter(
+  game::Gauge progress_meter(
       kUiSkin, kButtonProgress,
       base::Rect{d_progress_x, d_progress_y, d_progress_w, d_progress_h});
 

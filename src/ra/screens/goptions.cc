@@ -58,6 +58,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/ai/scenario.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
@@ -83,7 +84,6 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
@@ -129,11 +129,11 @@ void GameOptionsClass::Process() {
   */
   game::GadgetList buttons;
   // Owns every gadget linked into `buttons`.
-  std::vector<std::unique_ptr<TextButton>> owned_buttons;
+  std::vector<std::unique_ptr<game::TextButton>> owned_buttons;
   int selection = 0;
   int curbutton = 7;
   int y = 0;
-  TextButton* buttonsel[std::size(_constants)];
+  game::TextButton* buttonsel[std::size(_constants)];
   static const int num_buttons = sizeof(_constants) / sizeof(_constants[0]);
 
   int num_players = 0;
@@ -190,7 +190,7 @@ void GameOptionsClass::Process() {
       y = OptionY + ButtonResumeY;
     }
 
-    TextButton* g = nullptr;
+    game::TextButton* g = nullptr;
     if (base::At(_constants, index).ID == kButtonDraw) {
       if (TheSession().Type != GAME_NORMAL &&
           TheSession().Type != GAME_SKIRMISH &&
@@ -198,7 +198,7 @@ void GameOptionsClass::Process() {
         if (TheScenario().bLocalProposesDraw) {
           if (!TheScenario().bOtherProposesDraw) {
             g = owned_buttons
-                    .emplace_back(std::make_unique<TextButton>(
+                    .emplace_back(std::make_unique<game::TextButton>(
                         kUiSkin, kButtonDraw, TXT_WOL_RETRACT_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
@@ -208,13 +208,13 @@ void GameOptionsClass::Process() {
         } else {
           if (!TheScenario().bOtherProposesDraw) {
             g = owned_buttons
-                    .emplace_back(std::make_unique<TextButton>(
+                    .emplace_back(std::make_unique<game::TextButton>(
                         kUiSkin, kButtonDraw, TXT_WOL_PROPOSE_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
           } else {
             g = owned_buttons
-                    .emplace_back(std::make_unique<TextButton>(
+                    .emplace_back(std::make_unique<game::TextButton>(
                         kUiSkin, kButtonDraw, TXT_WOL_ACCEPT_DRAW, kButtonFont,
                         kButtonFlags, base::Point{0, y}))
                     .get();
@@ -225,7 +225,7 @@ void GameOptionsClass::Process() {
       }
     } else {
       g = owned_buttons
-              .emplace_back(std::make_unique<TextButton>(
+              .emplace_back(std::make_unique<game::TextButton>(
                   kUiSkin,
                   static_cast<unsigned>(base::At(_constants, index).ID), text,
                   kButtonFont, kButtonFlags, base::Point{0, y}))
@@ -257,12 +257,12 @@ void GameOptionsClass::Process() {
     g->SetPosition(
         base::Point{OptionX + ((OptionWidth - g->width()) / 2), g->y()});
   }
-  TextButton* const resume = buttonsel[kButtonResume - 1];
+  game::TextButton* const resume = buttonsel[kButtonResume - 1];
   resume->set_width(180);
   resume->SetPosition(base::Point{OptionX + 34, resume->y()});
 
   if (TheSession().Type == GAME_NORMAL) {
-    TextButton* const restate = buttonsel[kButtonRestate - 1];
+    game::TextButton* const restate = buttonsel[kButtonRestate - 1];
     restate->set_width(180);
     restate->SetPosition(base::Point{
         OptionX + OptionWidth - (restate->width() + 34), restate->y()});

@@ -61,7 +61,11 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
+#include "game/ui/shape_button.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "game/ui/widget_skin.h"
 #include "td/assets/screen.h"
 #include "td/assets/theme.h"
@@ -70,24 +74,21 @@
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/list_box.h"
-#include "td/ui/shape_button.h"
-#include "td/ui/slider.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
 
 // The score list: each line is a track, with its theme kept alongside the
 // text.
-class MusicListClass : public ListBox {
+class MusicListClass : public game::ListBox {
  public:
   // The analysis cannot follow the skin through the base-class constructor.
   // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
   MusicListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
                  int id, const base::Rect& region)
-      : ListBox(skin, id, region, FontType::k6PointGradient, TPF_NOSHADOW,
-                Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP")) {}
+      : game::ListBox(skin, id, region, FontType::k6PointGradient, TPF_NOSHADOW,
+                      Hires_Retrieve("BTN-UP.SHP"),
+                      Hires_Retrieve("BTN-DN.SHP")) {}
   ~MusicListClass() override = default;
   MusicListClass(const MusicListClass&) = delete;
   MusicListClass& operator=(const MusicListClass&) = delete;
@@ -97,7 +98,7 @@ class MusicListClass : public ListBox {
   // Appends a line for `theme`, returning its index.
   int Add_Track(ThemeType theme, const char* text) {
     Themes.push_back(theme);
-    return ListBox::AddItem(text);
+    return game::ListBox::AddItem(text);
   }
   // The selected line's theme, or THEME_NONE when the list is empty.
   [[nodiscard]] ThemeType Current_Theme() const {
@@ -106,7 +107,7 @@ class MusicListClass : public ListBox {
   void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Themes.erase(Themes.begin() + index);
-      ListBox::RemoveItem(index);
+      game::ListBox::RemoveItem(index);
     }
   }
 
@@ -197,7 +198,7 @@ void SoundControlsClass::Process() {
   /*
   **	Return to options menu button.
   */
-  TextButton returnto(
+  game::TextButton returnto(
       kUiSkin, kButtonOptions, TXT_OPTIONS_MENU, FontType::k6PointGradient,
       TPF_NOSHADOW,
 #ifdef FRENCH
@@ -216,8 +217,9 @@ void SoundControlsClass::Process() {
   } else {
     base::SafeCopy(filename, "BTN-STH.SHP");
   }
-  ShapeButton stopbtn(kUiSkin, kButtonStop, MixArchive::RetrieveData(filename),
-                      base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
+  game::ShapeButton stopbtn(kUiSkin, kButtonStop,
+                            MixArchive::RetrieveData(filename),
+                            base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
 
   /*
   **	Start playing button.
@@ -228,36 +230,37 @@ void SoundControlsClass::Process() {
     base::SafeCopy(filename, "BTN-PLH.SHP");
   }
 
-  ShapeButton playbtn(kUiSkin, kButtonPlay, MixArchive::RetrieveData(filename),
-                      base::Point{Option_X + Play_X, Option_Y + Play_Y});
+  game::ShapeButton playbtn(kUiSkin, kButtonPlay,
+                            MixArchive::RetrieveData(filename),
+                            base::Point{Option_X + Play_X, Option_Y + Play_Y});
 
   /*
   **	Shuffle control.
   */
-  TextButton shufflebtn(
+  game::TextButton shufflebtn(
       kUiSkin, kButtonShuffle, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
       base::Point{Option_X + Shuffle_X, Option_Y + Shuffle_Y}, OnOff_Width);
 
   /*
   **	Repeat control.
   */
-  TextButton repeatbtn(
+  game::TextButton repeatbtn(
       kUiSkin, kButtonRepeat, TXT_OFF, FontType::k6PointGradient, TPF_NOSHADOW,
       base::Point{Option_X + Repeat_X, Option_Y + Repeat_Y}, OnOff_Width);
 
   /*
   **	Music volume slider.
   */
-  Slider music(kUiSkin, kSliderMusic,
-               base::Rect{Option_X + MSlider_X, Option_Y + MSlider_Y, MSlider_W,
-                          MSlider_Height});
+  game::Slider music(kUiSkin, kSliderMusic,
+                     base::Rect{Option_X + MSlider_X, Option_Y + MSlider_Y,
+                                MSlider_W, MSlider_Height});
 
   /*
   **	Sound volume slider.
   */
-  Slider sound(kUiSkin, kSliderSound,
-               base::Rect{Option_X + FXSlider_X, Option_Y + FXSlider_Y,
-                          FXSlider_W, FXSlider_Height});
+  game::Slider sound(kUiSkin, kSliderSound,
+                     base::Rect{Option_X + FXSlider_X, Option_Y + FXSlider_Y,
+                                FXSlider_W, FXSlider_Height});
 
   /*
   **	Causes left mouse clicks inside the dialog area, but not on any

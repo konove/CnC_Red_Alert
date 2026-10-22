@@ -39,10 +39,10 @@
 #include "absl/base/attributes.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/platform.h"
+#include "game/ui/shape_button.h"
 #include "ra/assets/dib.h"
 #include "ra/assets/winbits.h"
 #include "ra/ui/iconlist.h"
-#include "ra/ui/shape_button.h"
 #include "ra/wol/rawolapi.h"
 
 namespace ra {
@@ -360,16 +360,16 @@ class WolapiObject {
   std::span<const std::byte> pShpOptions;
   std::span<const std::byte> pShpLadder;
   std::span<const std::byte> pShpHelp;
-  std::unique_ptr<ShapeButton> pShpBtnDiscon;
-  std::unique_ptr<ShapeButton> pShpBtnLeave;
-  std::unique_ptr<ShapeButton> pShpBtnRefresh;
-  std::unique_ptr<ShapeButton> pShpBtnSquelch;
-  std::unique_ptr<ShapeButton> pShpBtnBan;
-  std::unique_ptr<ShapeButton> pShpBtnKick;
-  std::unique_ptr<ShapeButton> pShpBtnFindpage;
-  std::unique_ptr<ShapeButton> pShpBtnOptions;
-  std::unique_ptr<ShapeButton> pShpBtnLadder;
-  std::unique_ptr<ShapeButton> pShpBtnHelp;
+  std::unique_ptr<game::ShapeButton> pShpBtnDiscon;
+  std::unique_ptr<game::ShapeButton> pShpBtnLeave;
+  std::unique_ptr<game::ShapeButton> pShpBtnRefresh;
+  std::unique_ptr<game::ShapeButton> pShpBtnSquelch;
+  std::unique_ptr<game::ShapeButton> pShpBtnBan;
+  std::unique_ptr<game::ShapeButton> pShpBtnKick;
+  std::unique_ptr<game::ShapeButton> pShpBtnFindpage;
+  std::unique_ptr<game::ShapeButton> pShpBtnOptions;
+  std::unique_ptr<game::ShapeButton> pShpBtnLadder;
+  std::unique_ptr<game::ShapeButton> pShpBtnHelp;
   std::unique_ptr<ToolTipClass> pTTipDiscon;
   std::unique_ptr<ToolTipClass> pTTipLeave;
   std::unique_ptr<ToolTipClass> pTTipRefresh;

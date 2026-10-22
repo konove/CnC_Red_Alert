@@ -61,6 +61,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/team_type.h"
 #include "ra/assets/palettes.h"
@@ -76,7 +77,6 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
 #include "ra/ui/ui_skin.h"
 
@@ -269,15 +269,15 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
       TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-  TextButton editbtn(kUiSkin, kButtonEdit, "Edit", kEButtonFont, kEButtonFlags,
-                     base::Point{kEditX, kEditY}, kEditW);
-  TextButton newbtn(kUiSkin, kButtonNew, "New", kEButtonFont, kEButtonFlags,
-                    base::Point{kNewX, kNewY}, kNewW);
-  TextButton deletebtn(kUiSkin, kButtonDelete, "Delete", kEButtonFont,
-                       kEButtonFlags, base::Point{kDeleteX, kDeleteY},
-                       kDeleteW);
-  TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
-                   base::Point{kOkX, kOkY}, kOkW);
+  game::TextButton editbtn(kUiSkin, kButtonEdit, "Edit", kEButtonFont,
+                           kEButtonFlags, base::Point{kEditX, kEditY}, kEditW);
+  game::TextButton newbtn(kUiSkin, kButtonNew, "New", kEButtonFont,
+                          kEButtonFlags, base::Point{kNewX, kNewY}, kNewW);
+  game::TextButton deletebtn(kUiSkin, kButtonDelete, "Delete", kEButtonFont,
+                             kEButtonFlags, base::Point{kDeleteX, kDeleteY},
+                             kDeleteW);
+  game::TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+                         base::Point{kOkX, kOkY}, kOkW);
 
   /*
   **	Initialize
@@ -557,12 +557,13 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
   **	Buttons.
   */
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::kEditor,
-                   TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY}, kOkW,
-                   kOkH);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, FontType::kEditor,
-                       TPF_CENTER | TPF_NOSHADOW,
-                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::kEditor,
+                         TPF_CENTER | TPF_NOSHADOW, base::Point{kOkX, kOkY},
+                         kOkW, kOkH);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
+                             FontType::kEditor, TPF_CENTER | TPF_NOSHADOW,
+                             base::Point{kCancelX, kCancelY}, kCancelW,
+                             kCancelH);
 
   /*
   **	Fill in the ObjectTypeClass array with all available object type ptrs,

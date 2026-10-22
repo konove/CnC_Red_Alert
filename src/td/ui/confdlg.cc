@@ -57,6 +57,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/data/text.h"
@@ -64,7 +65,6 @@
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -91,7 +91,7 @@ bool ConfirmationClass::Process(const char* string) {
   int width = 0;
   int height = 0;
   int selection = 0;
-  TextButton* buttons[kNumOfButtons];
+  game::TextButton* buttons[kNumOfButtons];
 
   PixelView& view = TheScreen().visible_view();
 
@@ -114,17 +114,17 @@ bool ConfirmationClass::Process(const char* string) {
   const int bwidth =
       std::max<int>(StringPixelWidth(font, Text_String(TXT_YES)) + 8, 30);
 
-  TextButton yesbtn(
+  game::TextButton yesbtn(
       kUiSkin, kButtonYes, TXT_YES, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (10 * factor), y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButton nobtn(kUiSkin, kButtonNo, TXT_NO, FontType::k6PointGradient,
-                   TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{x + width - (bwidth + (10 * factor)),
-                               y + height - (bheight + (5 * factor))},
-                   bwidth);
+  game::TextButton nobtn(kUiSkin, kButtonNo, TXT_NO, FontType::k6PointGradient,
+                         TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{x + width - (bwidth + (10 * factor)),
+                                     y + height - (bheight + (5 * factor))},
+                         bwidth);
 
   game::GadgetList gadgets;
   gadgets.Add(yesbtn);

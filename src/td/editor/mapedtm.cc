@@ -69,10 +69,13 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/object_heap.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "td/ai/team_type.h"
 #include "td/assets/screen.h"
@@ -84,10 +87,7 @@
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/edit_field.h"
-#include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -291,27 +291,28 @@ int MapEditClass::Select_Team(const char* caption) {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  ListBox teamlist(kUiSkin, kTeamList,
-                   base::Rect{kListX, kListY, kListW, kListH},
-                   FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
+  game::ListBox teamlist(
+      kUiSkin, kTeamList, base::Rect{kListX, kListY, kListW, kListH},
+      FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  TextButton editbtn(kUiSkin, kButtonEdit, "Edit", FontType::k6PointGradient,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kEditX, kEditY}, kEditW, kEditH);
+  game::TextButton editbtn(kUiSkin, kButtonEdit, "Edit",
+                           FontType::k6PointGradient,
+                           TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{kEditX, kEditY}, kEditW, kEditH);
 
-  TextButton newbtn(kUiSkin, kButtonNew, "New", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kNewX, kNewY}, kNewW, kNewH);
+  game::TextButton newbtn(kUiSkin, kButtonNew, "New", FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kNewX, kNewY}, kNewW, kNewH);
 
-  TextButton deletebtn(kUiSkin, kButtonDelete, "Delete",
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kDeleteX, kDeleteY}, kDeleteW, kDeleteH);
+  game::TextButton deletebtn(
+      kUiSkin, kButtonDelete, "Delete", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kDeleteX, kDeleteY}, kDeleteW, kDeleteH);
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{kOkX, kOkY}, kOkW, kOkH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{kOkX, kOkY}, kOkW, kOkH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -770,140 +771,144 @@ int MapEditClass::Edit_Team() {
   /*........................................................................
   Buttons:
   ........................................................................*/
-  EditField name_edt(kUiSkin, kButtonName, name_buf, 8,
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kNameX, kNameY}, kNameW, kNameH,
-                     EditField::kAlphanumeric);
+  game::EditField name_edt(
+      kUiSkin, kButtonName, name_buf, 8, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kNameX, kNameY}, kNameW,
+      kNameH, game::EditField::kAlphanumeric);
 
-  EditField recr_edt(kUiSkin, kButtonRecruit, recr_buf, 3,
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kPriorityX, kPriorityY}, kPriorityW,
-                     kPriorityH, EditField::kNumeric);
+  game::EditField recr_edt(
+      kUiSkin, kButtonRecruit, recr_buf, 3, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kPriorityX, kPriorityY},
+      kPriorityW, kPriorityH, game::EditField::kNumeric);
 
-  EditField maxnum_edt(
+  game::EditField maxnum_edt(
       kUiSkin, kButtonMaxnum, maxnum_buf, 3, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kMaxnumX, kMaxnumY},
-      kMaxnumW, kMaxnumH, EditField::kNumeric);
+      kMaxnumW, kMaxnumH, game::EditField::kNumeric);
 
-  EditField initnum_edt(
+  game::EditField initnum_edt(
       kUiSkin, kButtonInitnum, initnum_buf, 3, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kInitnumX, kInitnumY},
-      kInitnumW, kInitnumH, EditField::kNumeric);
+      kInitnumW, kInitnumH, game::EditField::kNumeric);
 
-  EditField fear_edt(kUiSkin, kButtonFear, fear_buf, 3,
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{kFearX, kFearY}, kFearW, kFearH,
-                     EditField::kNumeric);
+  game::EditField fear_edt(
+      kUiSkin, kButtonFear, fear_buf, 3, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kFearX, kFearY}, kFearW,
+      kFearH, game::EditField::kNumeric);
 
-  TextButton gdibtn(kUiSkin, kButtonGdi, "GDI", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
+  game::TextButton gdibtn(kUiSkin, kButtonGdi, "GDI", FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kGdiX, kGdiY}, kGdiW, kGdiH);
 
-  TextButton nodbtn(kUiSkin, kButtonNod, "NOD", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kNodX, kNodY}, kNodW, kNodH);
+  game::TextButton nodbtn(kUiSkin, kButtonNod, "NOD", FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kNodX, kNodY}, kNodW, kNodH);
 
-  TextButton neubtn(kUiSkin, kButtonNeu, "NEUTRAL", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kNeuX, kNeuY}, kNeuW, kNeuH);
+  game::TextButton neubtn(kUiSkin, kButtonNeu, "NEUTRAL",
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kNeuX, kNeuY}, kNeuW, kNeuH);
 
-  const TextButton multi1btn(
+  const game::TextButton multi1btn(
       kUiSkin, kButtonMulti1, "M1", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMulti1X, kMulti1Y}, kMulti1W, kMulti1H);
 
-  const TextButton multi2btn(
+  const game::TextButton multi2btn(
       kUiSkin, kButtonMulti2, "M2", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMulti2X, kMulti2Y}, kMulti2W, kMulti2H);
 
-  const TextButton multi3btn(
+  const game::TextButton multi3btn(
       kUiSkin, kButtonMulti3, "M3", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMulti3X, kMulti3Y}, kMulti3W, kMulti3H);
 
-  const TextButton multi4btn(
+  const game::TextButton multi4btn(
       kUiSkin, kButtonMulti4, "M4", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMulti4X, kMulti4Y}, kMulti4W, kMulti4H);
 
-  TextButton roundbtn(
+  game::TextButton roundbtn(
       kUiSkin, kButtonRoundabout, "Roundabout", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kRoundaboutX, kRoundaboutY}, kRoundaboutW, kRoundaboutH);
 
-  TextButton learnbtn(
+  game::TextButton learnbtn(
       kUiSkin, kButtonLearning, "Learning", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kLearningX, kLearningY}, kLearningW, kLearningH);
 
-  TextButton suicidebtn(
+  game::TextButton suicidebtn(
       kUiSkin, kButtonSuicide, "Suicide", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kSuicideX, kSuicideY}, kSuicideW, kSuicideH);
 
-  TextButton autocreatebtn(
+  game::TextButton autocreatebtn(
       kUiSkin, kButtonAuto, "Autocreate", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kAutocreateX, kAutocreateY}, kAutocreateW, kAutocreateH);
 
-  TextButton mercbtn(
+  game::TextButton mercbtn(
       kUiSkin, kButtonMercenary, "Mercenary", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMercenaryX, kMercenaryY}, kMercenaryW, kMercenaryH);
 
-  TextButton prebuiltbtn(
+  game::TextButton prebuiltbtn(
       kUiSkin, kButtonPrebuilt, "Prebuild", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPrebuiltX, kPrebuiltY}, kPrebuiltW, kPrebuiltH);
 
-  TextButton reinforcebtn(
+  game::TextButton reinforcebtn(
       kUiSkin, kButtonReinforce, "Reinforce", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kReinforceX, kReinforceY}, kReinforceW, kReinforceH);
 
-  ListBox missionlist1(
+  game::ListBox missionlist1(
       kUiSkin, kButtonMission1,
       base::Rect{kMission1X, kMission1Y, kMission1W, kMission1H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  ListBox missionlist2(
+  game::ListBox missionlist2(
       kUiSkin, kButtonMission2,
       base::Rect{kMission2X, kMission2Y, kMission2W, kMission2H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
-  TextButton addbtn(kUiSkin, kButtonAdd, "Add >>", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kAddX, kAddY}, kAddW, kAddH);
+  game::TextButton addbtn(kUiSkin, kButtonAdd, "Add >>",
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kAddX, kAddY}, kAddW, kAddH);
 
-  TextButton insertbtn(kUiSkin, kButtonInsert, "Insert",
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kInsertX, kInsertY}, kInsertW, kInsertH);
+  game::TextButton insertbtn(
+      kUiSkin, kButtonInsert, "Insert", FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kInsertX, kInsertY}, kInsertW, kInsertH);
 
-  TextButton delbtn(kUiSkin, kButtonDel, "Delete", FontType::k6PointGradient,
-                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{kDelX, kDelY}, kDelW, kDelH);
+  game::TextButton delbtn(kUiSkin, kButtonDel, "Delete",
+                          FontType::k6PointGradient,
+                          TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                          base::Point{kDelX, kDelY}, kDelW, kDelH);
 
-  EditField arg_edt(kUiSkin, kButtonArg, arg_buf, 4, FontType::k6PointGradient,
-                    TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kArgX, kArgY},
-                    kArgW, kArgH, EditField::kAlphanumeric);
+  game::EditField arg_edt(
+      kUiSkin, kButtonArg, arg_buf, 4, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{kArgX, kArgY}, kArgW, kArgH,
+      game::EditField::kAlphanumeric);
 
-  TextButton membersbtn(
+  game::TextButton membersbtn(
       kUiSkin, kButtonMembers, "Members", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kMembersX, kMembersY}, kMembersW, kMembersH);
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{kOkX, kOkY}, kOkW, kOkH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  game::TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -1545,14 +1550,14 @@ int MapEditClass::Team_Members(HousesType house) {
   **	Buttons.
   */
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{kOkX, kOkY}, kOkW, kOkH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{kOkX, kOkY}, kOkW, kOkH);
 
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
+  game::TextButton cancelbtn(
+      kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{kCancelX, kCancelY}, kCancelW, kCancelH);
 
   /*
   **	Set up the team data arrays (ObjectTypeClass pointers & count)
@@ -1997,7 +2002,7 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
  *=========================================================================*/
 void MapEditClass::Build_Mission_List(
     int missioncount, const TeamMission (&missions)[TeamType::kMaxMissions],
-    char (&missionbuf)[TeamType::kMaxMissions][20], ListBox* list) {
+    char (&missionbuf)[TeamType::kMaxMissions][20], game::ListBox* list) {
   /*
   ** Start with an empty list
   */

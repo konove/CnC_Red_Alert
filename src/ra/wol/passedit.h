@@ -6,10 +6,10 @@
 #include <span>
 
 #include "base/rect.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/text_print_type.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/edit_field.h"
 #include "ra/wol/woledit.h"
 
 namespace ra {

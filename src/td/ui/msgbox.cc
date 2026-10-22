@@ -62,13 +62,13 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/data/text.h"
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -114,7 +114,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   int selection = 0;
   bool pressed = false;
   int curbutton = 0;
-  TextButton* buttons[3];
+  game::TextButton* buttons[3];
   std::vector<uint8_t> back;
   bool display = false;  // display level
   int realval[5];
@@ -187,22 +187,24 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   **	Initialize the button structures. All are initialized, even though one
   *(or none) may *	actually be added to the button list.
   */
-  TextButton button1(
+  game::TextButton button1(
       kUiSkin, BUTTON_1, button1_text, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10 * factor),
                   y + height - (bheight + (5 * factor))},
       bwidth);
 
-  TextButton button2(kUiSkin, BUTTON_2, button2_text, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{x + width - (bwidth + (10 * factor)),
-                                 y + height - (bheight + (5 * factor))},
-                     bwidth);
+  game::TextButton button2(kUiSkin, BUTTON_2, button2_text,
+                           FontType::k6PointGradient,
+                           TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                           base::Point{x + width - (bwidth + (10 * factor)),
+                                       y + height - (bheight + (5 * factor))},
+                           bwidth);
 
-  TextButton button3(kUiSkin, BUTTON_3, button3_text, FontType::k6PointGradient,
-                     TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{0, y + height - (bheight + (5 * factor))});
+  game::TextButton button3(
+      kUiSkin, BUTTON_3, button3_text, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{0, y + height - (bheight + (5 * factor))});
   button3.SetPosition(
       base::Point{x + ((width - button3.width()) / 2), button3.y()});
 

@@ -51,9 +51,9 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
+#include "game/ui/shape_button.h"
 #include "td/core/defines.h"
 #include "td/map/power.h"
-#include "td/ui/shape_button.h"
 
 class ArchiveReader;
 class ArchiveWriter;
@@ -322,8 +322,8 @@ class SidebarClass : public PowerClass {
     */
     static TheaterType LastTheater;
 
-    static ShapeButton UpButton[kColumns];
-    static ShapeButton DownButton[kColumns];
+    static game::ShapeButton UpButton[kColumns];
+    static game::ShapeButton DownButton[kColumns];
     static SelectClass SelectButton[kColumns][kMaxVisible];
 
     /*
@@ -360,9 +360,9 @@ class SidebarClass : public PowerClass {
   **	This is the button that is used to collapse and expand the sidebar.
   ** These buttons must be available to derived classes, for Save/Load.
   */
-  static ShapeButton Repair;
-  static ShapeButton Upgrade;
-  static ShapeButton Zoom;
+  static game::ShapeButton Repair;
+  static game::ShapeButton Upgrade;
+  static game::ShapeButton Zoom;
   static SBGadgetClass Background;
 
   /*

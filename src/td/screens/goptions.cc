@@ -68,6 +68,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/ai/scenario.h"
 #include "td/assets/palette.h"
 #include "td/assets/palettes.h"
@@ -92,7 +93,6 @@
 #include "td/ui/confdlg.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -154,13 +154,14 @@ void GameOptionsClass::Process() {
   game::GadgetList buttons;
   // Own every gadget linked into `buttons`: the dialog's text buttons, then
   // the two catch-all click regions behind them.
-  std::vector<std::unique_ptr<TextButton>> text_buttons;
+  std::vector<std::unique_ptr<game::TextButton>> text_buttons;
   std::vector<std::unique_ptr<game::Gadget>> gadgets;
   int selection = 0;
   bool pressed = false;
   int curbutton = 6;
   int y = 0;
-  TextButton* buttonsel[sizeof(_constants) / sizeof(base::At(_constants, 0))];
+  game::TextButton*
+      buttonsel[sizeof(_constants) / sizeof(base::At(_constants, 0))];
 
   PixelView& view = TheScreen().visible_view();
 
@@ -192,9 +193,9 @@ void GameOptionsClass::Process() {
       y = OptionY + ButtonResumeY;
     }
 
-    TextButton* const g =
+    game::TextButton* const g =
         text_buttons
-            .emplace_back(std::make_unique<TextButton>(
+            .emplace_back(std::make_unique<game::TextButton>(
                 kUiSkin, static_cast<unsigned>(base::At(_constants, index).ID),
                 text, FontType::k6PointGradient, TPF_NOSHADOW,
                 base::Point{0, y}))
@@ -222,11 +223,11 @@ void GameOptionsClass::Process() {
 #else
   base::At(buttonsel, kButtonResume - 1)->set_width(90 * resfactor);
 #endif
-  TextButton* const resume = base::At(buttonsel, kButtonResume - 1);
+  game::TextButton* const resume = base::At(buttonsel, kButtonResume - 1);
   resume->SetPosition(base::Point{OptionX + (5 * resfactor), resume->y()});
 
   if (TheSession().type() == GAME_NORMAL) {
-    TextButton* const restate = base::At(buttonsel, kButtonRestate - 1);
+    game::TextButton* const restate = base::At(buttonsel, kButtonRestate - 1);
     restate->set_width(90 * resfactor);
     restate->SetPosition(base::Point{
         OptionX + OptionWidth - (restate->width() + (5 * resfactor)),

@@ -33,6 +33,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
@@ -46,7 +47,6 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/colrlist.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -121,11 +121,11 @@ bool Get_Broadcast_Addresses() {
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                         base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
 
   ip_address_list.Set_Selected_Style(ColorListClass::SELECT_NORMAL);
 

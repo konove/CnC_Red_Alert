@@ -54,15 +54,15 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/net/session.h"
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/slider.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -107,21 +107,21 @@ void VisualControlsClass::Process() {
   **	Variables.
   */
   int selection = 0;
-  TextButton* buttons[kNumOfButtons];
-  Slider* buttonsliders[kNumOfButtons];
+  game::TextButton* buttons[kNumOfButtons];
+  game::Slider* buttonsliders[kNumOfButtons];
 
   PixelView& view = TheScreen().visible_view();
 
   /*
   **	Create Buttons.  Button coords are in pixels, but are window-relative.
   */
-  TextButton optionsbtn(kUiSkin, kButtonOptions, TXT_GAME_CONTROLS,
-                        FontType::k6PointGradient, TPF_NOSHADOW,
-                        base::Point{0, button_y});
+  game::TextButton optionsbtn(kUiSkin, kButtonOptions, TXT_GAME_CONTROLS,
+                              FontType::k6PointGradient, TPF_NOSHADOW,
+                              base::Point{0, button_y});
 
-  TextButton resetbtn(kUiSkin, kButtonReset, TXT_RESET_MENU,
-                      FontType::k6PointGradient, TPF_NOSHADOW,
-                      base::Point{0, button_y});
+  game::TextButton resetbtn(kUiSkin, kButtonReset, TXT_RESET_MENU,
+                            FontType::k6PointGradient, TPF_NOSHADOW,
+                            base::Point{0, button_y});
 
   /*
   **	Centers options button.
@@ -137,9 +137,10 @@ void VisualControlsClass::Process() {
   /*
   **	Brightness (value) control.
   */
-  Slider brightness(kUiSkin, kButtonBrightness,
-                    base::Rect{slider_x, slider_y + (slider_y_spacing * 0),
-                               slider_width, slider_height});
+  game::Slider brightness(
+      kUiSkin, kButtonBrightness,
+      base::Rect{slider_x, slider_y + (slider_y_spacing * 0), slider_width,
+                 slider_height});
   brightness.SetThumbSize(40);
   brightness.SetValue(TheOptions().Get_Brightness());
   gadgets.Add(brightness);
@@ -147,9 +148,9 @@ void VisualControlsClass::Process() {
   /*
   **	Color (saturation) control.
   */
-  Slider color(kUiSkin, kButtonColor,
-               base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
-                          slider_width, slider_height});
+  game::Slider color(kUiSkin, kButtonColor,
+                     base::Rect{slider_x, slider_y + (slider_y_spacing * 1),
+                                slider_width, slider_height});
   color.SetThumbSize(40);
   color.SetValue(TheOptions().Get_Color());
   gadgets.Add(color);
@@ -157,9 +158,9 @@ void VisualControlsClass::Process() {
   /*
   **	Contrast control.
   */
-  Slider contrast(kUiSkin, kButtonContrast,
-                  base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
-                             slider_width, slider_height});
+  game::Slider contrast(kUiSkin, kButtonContrast,
+                        base::Rect{slider_x, slider_y + (slider_y_spacing * 2),
+                                   slider_width, slider_height});
   contrast.SetThumbSize(40);
   contrast.SetValue(TheOptions().Get_Contrast());
   gadgets.Add(contrast);
@@ -167,9 +168,9 @@ void VisualControlsClass::Process() {
   /*
   **	Tint (hue) control.
   */
-  Slider tint(kUiSkin, kButtonTint,
-              base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
-                         slider_width, slider_height});
+  game::Slider tint(kUiSkin, kButtonTint,
+                    base::Rect{slider_x, slider_y + (slider_y_spacing * 3),
+                               slider_width, slider_height});
   tint.SetThumbSize(40);
   tint.SetValue(TheOptions().Get_Tint());
   gadgets.Add(tint);

@@ -30,10 +30,10 @@
 
 #include "base/point.h"
 #include "base/rect.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/text_print_type.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/edit_field.h"
 
 namespace ra {
 
@@ -41,14 +41,14 @@ namespace ra {
 // reads it. The login dialog uses it to move focus between its two edit boxes,
 // which EditField has no way to express on its own.
 
-class WOLEditClass : public EditField {
+class WOLEditClass : public game::EditField {
  public:
   WOLEditClass(const game::WidgetSkin& skin, int id, std::span<char> text,
                int max_len, FontType font, TextPrintType flags,
                const base::Rect& region, EditStyle style)
-      : EditField(skin, id, text, max_len, font, flags,
-                  base::Point{region.x(), region.y()}, region.width(),
-                  region.height(), style) {}
+      : game::EditField(skin, id, text, max_len, font, flags,
+                        base::Point{region.x(), region.y()}, region.width(),
+                        region.height(), style) {}
 
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,

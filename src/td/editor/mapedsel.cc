@@ -59,6 +59,7 @@
 #include "game/sim/enums.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "td/ai/prebuilt_base.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
@@ -73,7 +74,6 @@
 #include "td/objects/type.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dial8.h"
-#include "td/ui/list_box.h"
 
 namespace td {
 

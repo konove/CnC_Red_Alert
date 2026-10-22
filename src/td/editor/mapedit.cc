@@ -90,8 +90,12 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
+#include "game/ui/text_label.h"
 #include "td/ai/prebuilt_base.h"
 #include "td/ai/scenario.h"
 #include "td/assets/screen.h"
@@ -114,11 +118,7 @@
 #include "td/startup/startup.h"
 #include "td/ui/dial8.h"
 #include "td/ui/dialog.h"
-#include "td/ui/gauge.h"
-#include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
-#include "td/ui/text_label.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -200,38 +200,38 @@ void MapEditClass::One_Time() {
   /*........................................................................
   House buttons
   ........................................................................*/
-  GDIButton = std::make_unique<TextButton>(
+  GDIButton = std::make_unique<game::TextButton>(
       kUiSkin, kPopupGdi, "GDI", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupGdiX, kPopupGdiY}, kPopupGdiW, kPopupGdiH);
 
-  NODButton = std::make_unique<TextButton>(
+  NODButton = std::make_unique<game::TextButton>(
       kUiSkin, kPopupNod, "NOD", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupNodX, kPopupNodY}, kPopupNodW, kPopupNodH);
 
-  NeutralButton = std::make_unique<TextButton>(
+  NeutralButton = std::make_unique<game::TextButton>(
       kUiSkin, kPopupNeutral, "Neutral", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupNeutralX, kPopupNeutralY}, kPopupNeutralW,
       kPopupNeutralH);
 
-  Multi1Button = std::make_unique<TextButton>(
+  Multi1Button = std::make_unique<game::TextButton>(
       kUiSkin, kPopupMulti1, "M1", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti1X, kPopupMulti1Y}, kPopupMulti1W, kPopupMulti1H);
 
-  Multi2Button = std::make_unique<TextButton>(
+  Multi2Button = std::make_unique<game::TextButton>(
       kUiSkin, kPopupMulti2, "M2", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti2X, kPopupMulti2Y}, kPopupMulti2W, kPopupMulti2H);
 
-  Multi3Button = std::make_unique<TextButton>(
+  Multi3Button = std::make_unique<game::TextButton>(
       kUiSkin, kPopupMulti3, "M3", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti3X, kPopupMulti3Y}, kPopupMulti3W, kPopupMulti3H);
 
-  Multi4Button = std::make_unique<TextButton>(
+  Multi4Button = std::make_unique<game::TextButton>(
       kUiSkin, kPopupMulti4, "M4", FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{kPopupMulti4X, kPopupMulti4Y}, kPopupMulti4W, kPopupMulti4H);
@@ -239,7 +239,7 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The mission list box
   ........................................................................*/
-  MissionList = std::make_unique<ListBox>(
+  MissionList = std::make_unique<game::ListBox>(
       kUiSkin, kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},
@@ -253,7 +253,7 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The health bar
   ........................................................................*/
-  HealthGauge = std::make_unique<TriColorGauge>(
+  HealthGauge = std::make_unique<game::TriColorGauge>(
       kUiSkin, kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->SetMaximum(0x100);
@@ -263,7 +263,7 @@ void MapEditClass::One_Time() {
   The health text label
   ........................................................................*/
   base::At(HealthBuf, 0) = 0;
-  HealthText = std::make_unique<TextLabel>(
+  HealthText = std::make_unique<game::TextLabel>(
       kUiSkin, HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
       kPopupHealthY + kPopupHealthH + 1, kCcGreen, FontType::k6PointGradient,
       TPF_CENTER | TPF_FULLSHADOW | TPF_USE_GRAD_PAL);
@@ -280,10 +280,10 @@ void MapEditClass::One_Time() {
   /*........................................................................
   The base percent-built slider & its label
   ........................................................................*/
-  BaseGauge = std::make_unique<Gauge>(
+  BaseGauge = std::make_unique<game::Gauge>(
       kUiSkin, kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
-  BaseLabel = std::make_unique<TextLabel>(
+  BaseLabel = std::make_unique<game::TextLabel>(
       kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, kCcGreen,
       FontType::k6PointGradient, TPF_RIGHT | TPF_NOSHADOW | TPF_USE_GRAD_PAL);
   BaseGauge->SetMaximum(100);

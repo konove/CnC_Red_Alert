@@ -74,7 +74,9 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/prebuilt_base.h"
 #include "ra/ai/scenario.h"
@@ -96,9 +98,7 @@
 #include "ra/startup/conquer.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -257,50 +257,52 @@ int MapEditClass::Placement_Dialog() {
   **	Buttons
   */
 
-  ListBox housebtn(kUiSkin, kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
-                   FontType::kEditor, TPF_NOSHADOW,
-                   MixArchive::RetrieveData("EBTN-UP.SHP"),
-                   MixArchive::RetrieveData("EBTN-DN.SHP"));
+  game::ListBox housebtn(
+      kUiSkin, kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
+      FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
+      MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType each_house : magic_enum::enum_values<HousesType>()) {
     housebtn.AddItem(HouseTypeClass::As_Reference(each_house).IniName);
   }
 
-  TextButton nextbtn(kUiSkin, kButtonNext, TXT_RIGHT, kEButtonFont,
-                     kEButtonFlags, base::Point{kRightX, kRightY}, kRightW,
-                     kRightH);
-  TextButton prevbtn(kUiSkin, kButtonPrev, TXT_LEFT, kEButtonFont,
-                     kEButtonFlags, base::Point{kLeftX, kLeftY}, kLeftW,
-                     kLeftH);
-  TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
-                   base::Point{kOkX, kOkY}, kOkW, kOkH);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, "Cancel", kEButtonFont,
-                       kEButtonFlags, base::Point{kCancelX, kCancelY}, kCancelW,
-                       kCancelH);
-  TextButton templatebtn(kUiSkin, kButtonTemplate, "Template", kEButtonFont,
-                         kEButtonFlags, base::Point{kTemplateX, kTemplateY},
-                         kTemplateW, kTemplateH);
-  TextButton overlaybtn(kUiSkin, kButtonOverlay, "Overlay", kEButtonFont,
-                        kEButtonFlags, base::Point{kOverlayX, kOverlayY},
-                        kOverlayW, kOverlayH);
-  TextButton smudgebtn(kUiSkin, kButtonSmudge, "Smudge", kEButtonFont,
-                       kEButtonFlags, base::Point{kSmudgeX, kSmudgeY}, kSmudgeW,
-                       kSmudgeH);
-  TextButton terrainbtn(kUiSkin, kButtonTerrain, "Terrain", kEButtonFont,
-                        kEButtonFlags, base::Point{kTerrainX, kTerrainY},
-                        kTerrainW, kTerrainH);
-  TextButton unitbtn(kUiSkin, kButtonUnit, "Unit", kEButtonFont, kEButtonFlags,
-                     base::Point{kUnitX, kUnitY}, kUnitW, kUnitH);
-  TextButton infantrybtn(kUiSkin, kButtonInfantry, "Infantry", kEButtonFont,
-                         kEButtonFlags, base::Point{kInfantryX, kInfantryY},
-                         kInfantryW, kInfantryH);
-  TextButton aircraftbtn(kUiSkin, kButtonAircraft, "Ships", kEButtonFont,
-                         kEButtonFlags, base::Point{kAircraftX, kAircraftY},
-                         kAircraftW, kAircraftH);
-  TextButton buildingbtn(kUiSkin, kButtonBuilding, "Building", kEButtonFont,
-                         kEButtonFlags, base::Point{kBuildingX, kBuildingY},
-                         kBuildingW, kBuildingH);
-  TextButton airbtn(kUiSkin, kButtonAir, "Aircraft", kEButtonFont,
-                    kEButtonFlags, base::Point{kAirX, kAirY}, kAirW, kAirH);
+  game::TextButton nextbtn(kUiSkin, kButtonNext, TXT_RIGHT, kEButtonFont,
+                           kEButtonFlags, base::Point{kRightX, kRightY},
+                           kRightW, kRightH);
+  game::TextButton prevbtn(kUiSkin, kButtonPrev, TXT_LEFT, kEButtonFont,
+                           kEButtonFlags, base::Point{kLeftX, kLeftY}, kLeftW,
+                           kLeftH);
+  game::TextButton okbtn(kUiSkin, kButtonOk, "OK", kEButtonFont, kEButtonFlags,
+                         base::Point{kOkX, kOkY}, kOkW, kOkH);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, "Cancel", kEButtonFont,
+                             kEButtonFlags, base::Point{kCancelX, kCancelY},
+                             kCancelW, kCancelH);
+  game::TextButton templatebtn(
+      kUiSkin, kButtonTemplate, "Template", kEButtonFont, kEButtonFlags,
+      base::Point{kTemplateX, kTemplateY}, kTemplateW, kTemplateH);
+  game::TextButton overlaybtn(kUiSkin, kButtonOverlay, "Overlay", kEButtonFont,
+                              kEButtonFlags, base::Point{kOverlayX, kOverlayY},
+                              kOverlayW, kOverlayH);
+  game::TextButton smudgebtn(kUiSkin, kButtonSmudge, "Smudge", kEButtonFont,
+                             kEButtonFlags, base::Point{kSmudgeX, kSmudgeY},
+                             kSmudgeW, kSmudgeH);
+  game::TextButton terrainbtn(kUiSkin, kButtonTerrain, "Terrain", kEButtonFont,
+                              kEButtonFlags, base::Point{kTerrainX, kTerrainY},
+                              kTerrainW, kTerrainH);
+  game::TextButton unitbtn(kUiSkin, kButtonUnit, "Unit", kEButtonFont,
+                           kEButtonFlags, base::Point{kUnitX, kUnitY}, kUnitW,
+                           kUnitH);
+  game::TextButton infantrybtn(
+      kUiSkin, kButtonInfantry, "Infantry", kEButtonFont, kEButtonFlags,
+      base::Point{kInfantryX, kInfantryY}, kInfantryW, kInfantryH);
+  game::TextButton aircraftbtn(
+      kUiSkin, kButtonAircraft, "Ships", kEButtonFont, kEButtonFlags,
+      base::Point{kAircraftX, kAircraftY}, kAircraftW, kAircraftH);
+  game::TextButton buildingbtn(
+      kUiSkin, kButtonBuilding, "Building", kEButtonFont, kEButtonFlags,
+      base::Point{kBuildingX, kBuildingY}, kBuildingW, kBuildingH);
+  game::TextButton airbtn(kUiSkin, kButtonAir, "Aircraft", kEButtonFont,
+                          kEButtonFlags, base::Point{kAirX, kAirY}, kAirW,
+                          kAirH);
 
   /*
   **	Initialize addable objects list; we must do this every time in case one

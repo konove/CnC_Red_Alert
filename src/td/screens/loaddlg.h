@@ -48,8 +48,8 @@
 #include <memory>
 #include <vector>
 
+#include "game/ui/list_box.h"
 #include "td/core/defines.h"
-#include "td/ui/list_box.h"
 
 namespace td {
 
@@ -88,8 +88,8 @@ class LoadOptionsClass {
   /*
   ** Internal routines
   */
-  void Clear_List(ListBox* list);              // clears the list & game # array
-  void Fill_List(ListBox* list);               // fills the list & game # array
+  void Clear_List(game::ListBox* list);        // clears the list & game # array
+  void Fill_List(game::ListBox* list);         // fills the list & game # array
   static int Num_From_Ext(const char* fname);  // translates filename to file #
 
   /*

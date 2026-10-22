@@ -50,7 +50,9 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
@@ -69,8 +71,6 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/slider.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 #include "ra/wol/wolapiob.h"
@@ -177,7 +177,7 @@ void GameControlsClass::Process() {
   int selection = 0;
   bool pressed = false;
   int curbutton = 0;
-  TextButton* buttons[kButtonCount - kButtonFirst] = {};
+  game::TextButton* buttons[kButtonCount - kButtonFirst] = {};
 
   RemapControlType* scheme = Get_Color_Scheme();
 
@@ -185,24 +185,26 @@ void GameControlsClass::Process() {
   **	Buttons
   */
 
-  Slider gspeed_btn(kUiSkin, kButtonSpeed,
-                    base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
-  Slider scrate_btn(kUiSkin, kButtonScrollrate,
-                    base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
-  TextButton visual_btn(
+  game::Slider gspeed_btn(
+      kUiSkin, kButtonSpeed,
+      base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
+  game::Slider scrate_btn(
+      kUiSkin, kButtonScrollrate,
+      base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
+  game::TextButton visual_btn(
       kUiSkin, kButtonVisual, TXT_VISUAL_CONTROLS, kButtonFont, kButtonFlags,
       base::Point{d_visual_x, d_visual_y}, d_visual_w, d_visual_h);
-  TextButton sound_btn(kUiSkin, kButtonSound, TXT_SOUND_CONTROLS, kButtonFont,
-                       kButtonFlags, base::Point{d_sound_x, d_sound_y},
-                       d_sound_w, d_sound_h);
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OPTIONS_MENU, kButtonFont,
-                   kButtonFlags, base::Point{d_ok_x, d_ok_y});
+  game::TextButton sound_btn(
+      kUiSkin, kButtonSound, TXT_SOUND_CONTROLS, kButtonFont, kButtonFlags,
+      base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OPTIONS_MENU, kButtonFont,
+                         kButtonFlags, base::Point{d_ok_x, d_ok_y});
   okbtn.SetPosition(base::Point{
       (TheScreen().visible_view().width() - okbtn.width()) / 2, okbtn.y()});
 
-  TextButton wol_btn(kUiSkin, kButtonWolapi, TXT_WOL_OPTTITLE, kButtonFont,
-                     kButtonFlags, base::Point{d_wol_x, d_wol_y}, d_wol_w,
-                     d_wol_h);
+  game::TextButton wol_btn(kUiSkin, kButtonWolapi, TXT_WOL_OPTTITLE,
+                           kButtonFont, kButtonFlags,
+                           base::Point{d_wol_x, d_wol_y}, d_wol_w, d_wol_h);
 
   /*
   **	Various Inits.

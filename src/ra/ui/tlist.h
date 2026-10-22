@@ -26,12 +26,12 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/shape_button.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/shape_button.h"
-#include "ra/ui/slider.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -148,9 +148,9 @@ class TListClass final : public game::Control {
   *gadgets *	that it is composed of.
   */
   bool IsScrollActive : 1 {false};
-  ShapeButton UpGadget;
-  ShapeButton DownGadget;
-  Slider ScrollGadget;
+  game::ShapeButton UpGadget;
+  game::ShapeButton DownGadget;
+  game::Slider ScrollGadget;
 
   /*
   **	This is the currently selected index. It is highlighted.

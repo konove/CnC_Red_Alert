@@ -22,9 +22,11 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/checkbox.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/core/special_flags.h"
@@ -36,10 +38,8 @@
 #include "ra/net/network.h"
 #include "ra/net/session.h"
 #include "ra/startup/conquer.h"
-#include "ra/ui/checkbox.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -72,18 +72,19 @@ void RunSpecialOptionsDialog() {
   // queues is executed.
   SpecialFlags edited_flags = TheSpecialFlags();
 
-  TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
-                       base::Point{kOkButtonX, kButtonY});
-  TextButton cancel_button(kUiSkin, kCancelButtonId, TXT_CANCEL, kButtonFont,
-                           kButtonFlags, base::Point{kCancelButtonX, kButtonY});
+  game::TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont,
+                             kButtonFlags, base::Point{kOkButtonX, kButtonY});
+  game::TextButton cancel_button(kUiSkin, kCancelButtonId, TXT_CANCEL,
+                                 kButtonFont, kButtonFlags,
+                                 base::Point{kCancelButtonX, kButtonY});
   game::GadgetList gadgets;
   gadgets.Add(ok_button);
   gadgets.AddAfter(cancel_button, ok_button);
 
   // Speed build is the one flag the dialog offers. The box toggles itself
   // when clicked, so the flag is only read back from it on OK.
-  CheckBox speed_build_box(kUiSkin, kSpeedBuildBoxId,
-                           base::Point{kCheckBoxX, kCheckBoxY});
+  game::CheckBox speed_build_box(kUiSkin, kSpeedBuildBoxId,
+                                 base::Point{kCheckBoxX, kCheckBoxY});
   gadgets.AddAfter(speed_build_box, ok_button);
   if (edited_flags.speed_build) {
     speed_build_box.TurnOn();

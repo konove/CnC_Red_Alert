@@ -72,9 +72,12 @@
 #include "engine/platform/file_system.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/palette.h"
 #include "td/assets/palettes.h"
 #include "td/assets/screen.h"
@@ -89,10 +92,7 @@
 #include "td/startup/game_state.h"
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
-#include "td/ui/edit_field.h"
-#include "td/ui/list_box.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -245,22 +245,23 @@ bool LoadOptionsClass::Process() {
     }
   }
 
-  TextButton button(kUiSkin, btn_id, btn_txt, FontType::k6PointGradient,
-                    TPF_CENTER | TPF_NOSHADOW,
-                    base::Point{d_button_x, d_button_y}, d_button_w);
+  game::TextButton button(kUiSkin, btn_id, btn_txt, FontType::k6PointGradient,
+                          TPF_CENTER | TPF_NOSHADOW,
+                          base::Point{d_button_x, d_button_y}, d_button_w);
 
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
-                       FontType::k6PointGradient, TPF_CENTER | TPF_NOSHADOW,
-                       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL,
+                             FontType::k6PointGradient,
+                             TPF_CENTER | TPF_NOSHADOW,
+                             base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
-  ListBox listbtn(
+  game::ListBox listbtn(
       kUiSkin, kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
-  EditField editbtn(kUiSkin, kButtonEdit, game_descr, 40,
-                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                    base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
-                    EditField::kAlphanumeric);
+  game::EditField editbtn(
+      kUiSkin, kButtonEdit, game_descr, 40, FontType::k6PointGradient,
+      TPF_USE_GRAD_PAL | TPF_NOSHADOW, base::Point{d_edit_x, d_edit_y},
+      d_edit_w, -1, game::EditField::kAlphanumeric);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -529,7 +530,7 @@ bool LoadOptionsClass::Process() {
  *                                                                                             *
  * HISTORY: * 02/14/1995 BR : Created. *
  *=============================================================================================*/
-void LoadOptionsClass::Clear_List(ListBox* list) {
+void LoadOptionsClass::Clear_List(game::ListBox* list) {
   /*
   ** For every item in the list, free its buffer & remove it from the list.
   */
@@ -556,7 +557,7 @@ void LoadOptionsClass::Clear_List(ListBox* list) {
  * HISTORY: * 02/14/1995 BR : Created. * 06/25/1995 JLB : Shows which saved
  *games are "(old)".                                     *
  *=============================================================================================*/
-void LoadOptionsClass::Fill_List(ListBox* list) {
+void LoadOptionsClass::Fill_List(game::ListBox* list) {
   char descr[kDescripMax];
   unsigned scenario = 0;  // scenario #
   HousesType house = HOUSE_NONE;

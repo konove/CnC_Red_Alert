@@ -87,6 +87,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/data/text.h"
@@ -99,7 +100,6 @@
 #include "td/startup/winstub.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 #ifdef _WIN32
@@ -611,7 +611,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   const int x = (view.width() - width) / 2;
   const int y = (view.height() - height) / 2;
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
@@ -845,7 +845,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   int x = (view.width() - width) / 2;
   int y = (view.height() - height) / 2;
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{

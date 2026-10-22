@@ -46,8 +46,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "game/ui/list_box.h"
 #include "ra/core/defines.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
@@ -81,8 +81,8 @@ class LoadOptionsClass {
   /*
   ** Internal routines
   */
-  void Clear_List(ListBox* list);              // clears the list & game # array
-  void Fill_List(ListBox* list);               // fills the list & game # array
+  void Clear_List(game::ListBox* list);        // clears the list & game # array
+  void Fill_List(game::ListBox* list);         // fills the list & game # array
   static int Num_From_Ext(const char* fname);  // translates filename to file #
 
   /*

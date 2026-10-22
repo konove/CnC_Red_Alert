@@ -91,10 +91,15 @@
 #include "game/sim/direction.h"
 #include "game/sim/heading.h"
 #include "game/ui/control.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
+#include "game/ui/text_label.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/prebuilt_base.h"
 #include "ra/ai/scenario.h"
@@ -126,12 +131,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/direction_dial.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/gauge.h"
-#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
-#include "ra/ui/text_label.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -206,7 +206,7 @@ void MapEditClass::One_Time() {
   /*
   **	House buttons
   */
-  HouseList = std::make_unique<ListBox>(
+  HouseList = std::make_unique<game::ListBox>(
       kUiSkin, kPopupHouselist,
       base::Rect{kPopupHouseX, kPopupHouseY, kPopupHouseW, kPopupHouseH},
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
@@ -218,7 +218,7 @@ void MapEditClass::One_Time() {
   /*
   **	The mission list box
   */
-  MissionList = std::make_unique<ListBox>(
+  MissionList = std::make_unique<game::ListBox>(
       kUiSkin, kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},
@@ -232,7 +232,7 @@ void MapEditClass::One_Time() {
   /*
   **	The health bar
   */
-  HealthGauge = std::make_unique<TriColorGauge>(
+  HealthGauge = std::make_unique<game::TriColorGauge>(
       kUiSkin, kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->SetMaximum(0x100);
@@ -242,7 +242,7 @@ void MapEditClass::One_Time() {
   **	The health text label
   */
   HealthBuf[0] = 0;
-  HealthText = std::make_unique<TextLabel>(
+  HealthText = std::make_unique<game::TextLabel>(
       kUiSkin, HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
       kPopupHealthY + kPopupHealthH + 1, Get_Color_Scheme(), FontType::kEditor,
       TPF_CENTER | TPF_FULLSHADOW);
@@ -250,10 +250,10 @@ void MapEditClass::One_Time() {
   /*
   **	Building attribute buttons.
   */
-  Sellable = std::make_unique<TextButton>(kUiSkin, kPopupSellable, TXT_SELLABLE,
-                                          kEButtonFont, kEButtonFlags,
-                                          base::Point{320 - 65, 200 - 25}, 60);
-  Rebuildable = std::make_unique<TextButton>(
+  Sellable = std::make_unique<game::TextButton>(
+      kUiSkin, kPopupSellable, TXT_SELLABLE, kEButtonFont, kEButtonFlags,
+      base::Point{320 - 65, 200 - 25}, 60);
+  Rebuildable = std::make_unique<game::TextButton>(
       kUiSkin, kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags,
       base::Point{320 - 65, 200 - 15}, 60);
 
@@ -269,10 +269,10 @@ void MapEditClass::One_Time() {
   /*
   **	The base percent-built slider & its label
   */
-  BaseGauge = std::make_unique<Gauge>(
+  BaseGauge = std::make_unique<game::Gauge>(
       kUiSkin, kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
-  BaseLabel = std::make_unique<TextLabel>(
+  BaseLabel = std::make_unique<game::TextLabel>(
       kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, Get_Color_Scheme(),
       FontType::kEditor, TPF_RIGHT | TPF_NOSHADOW);
   BaseGauge->SetMaximum(100);
@@ -1200,7 +1200,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       **	selected index in the house list gadget.
       */
       house = HousesType(
-          dynamic_cast<const ListBox*>(Buttons.Extract(kPopupHouselist))
+          dynamic_cast<const game::ListBox*>(Buttons.Extract(kPopupHouselist))
               ->selected_index());
 
       /*
@@ -1977,14 +1977,15 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                    base::Point{kButtonX, kButtonY}, kButtonW);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
-                       kEButtonFlags, base::Point{kCancelX, kCancelY},
-                       kCancelW);
-  EditField editbtn(kUiSkin, kButtonEdit, wayptname, 3, FontType::kEditor,
-                    TPF_NOSHADOW, base::Point{kEditX, kEditY}, kEditW, -1,
-                    EditField::kAlphanumeric);
+  game::TextButton button(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                          kEButtonFlags, base::Point{kButtonX, kButtonY},
+                          kButtonW);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
+                             kEButtonFlags, base::Point{kCancelX, kCancelY},
+                             kCancelW);
+  game::EditField editbtn(kUiSkin, kButtonEdit, wayptname, 3, FontType::kEditor,
+                          TPF_NOSHADOW, base::Point{kEditX, kEditY}, kEditW, -1,
+                          game::EditField::kAlphanumeric);
 
   /*
   **	Initialize.

@@ -27,9 +27,11 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/checkbox.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/core/special_flags.h"
@@ -40,9 +42,7 @@
 #include "td/net/session.h"
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
-#include "td/ui/checkbox.h"
 #include "td/ui/dialog.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -134,22 +134,25 @@ void RunSpecialOptionsDialog() {
   // queues is executed.
   SpecialFlags edited_flags = TheSpecialFlags();
 
-  TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, FontType::k6PointGradient,
-                       TPF_NOSHADOW, base::Point{kOkButtonX, kButtonY});
-  TextButton cancel_button(kUiSkin, kCancelButtonId, TXT_CANCEL,
-                           FontType::k6PointGradient, TPF_NOSHADOW,
-                           base::Point{kCancelButtonX, kButtonY});
+  game::TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK,
+                             FontType::k6PointGradient, TPF_NOSHADOW,
+                             base::Point{kOkButtonX, kButtonY});
+  game::TextButton cancel_button(kUiSkin, kCancelButtonId, TXT_CANCEL,
+                                 FontType::k6PointGradient, TPF_NOSHADOW,
+                                 base::Point{kCancelButtonX, kButtonY});
   game::GadgetList gadgets;
   gadgets.Add(ok_button);
   gadgets.AddAfter(cancel_button, ok_button);
 
   // One check box per option, in kOptions order. A box toggles itself when
   // clicked, so the flags are only read back from the boxes on OK.
-  std::vector<std::unique_ptr<CheckBox>> check_boxes;
+  std::vector<std::unique_ptr<game::CheckBox>> check_boxes;
   for (int index = 0; index < std::ssize(kOptions); ++index) {
-    CheckBox& check_box = *check_boxes.emplace_back(std::make_unique<CheckBox>(
-        kUiSkin, kFirstCheckBoxId + index,
-        base::Point{kCheckBoxX, kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
+    game::CheckBox& check_box =
+        *check_boxes.emplace_back(std::make_unique<game::CheckBox>(
+            kUiSkin, kFirstCheckBoxId + index,
+            base::Point{kCheckBoxX,
+                        kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {
       check_box.TurnOn();
@@ -181,7 +184,7 @@ void RunSpecialOptionsDialog() {
       Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialogX, kDialogY, kDialogWidth);
 
       for (int index = 0; index < std::ssize(kOptions); ++index) {
-        const CheckBox& check_box = *check_boxes.at(base::ToSize(index));
+        const game::CheckBox& check_box = *check_boxes.at(base::ToSize(index));
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})

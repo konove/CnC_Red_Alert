@@ -65,7 +65,9 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "game/ui/widget_skin.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
@@ -78,8 +80,6 @@
 #include "td/startup/game_state.h"
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
-#include "td/ui/list_box.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -115,18 +115,18 @@ bool Expansion_Present() { return GameFileExists("EXPAND.DAT"); }
 
 // List box of expansion scenarios: each line's scenario number is kept
 // alongside its text.
-class EListClass : public ListBox {
+class EListClass : public game::ListBox {
  public:
   // The analysis cannot follow the skin through the base-class constructor.
   // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
   EListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
              const base::Rect& region, FontType font, TextPrintType flags,
              std::span<const std::byte> up, std::span<const std::byte> down)
-      : ListBox(skin, id, region, font, flags, up, down) {}
+      : game::ListBox(skin, id, region, font, flags, up, down) {}
   // Appends a line for `scenario`, returning its index.
   int Add_Scenario(int scenario, const std::string& text) {
     Scenarios.push_back(scenario);
-    return ListBox::AddItem(text.c_str());
+    return game::ListBox::AddItem(text.c_str());
   }
   // The selected line's scenario number. Only valid while the list is not
   // empty.
@@ -136,7 +136,7 @@ class EListClass : public ListBox {
   void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
       Scenarios.erase(Scenarios.begin() + index);
-      ListBox::RemoveItem(index);
+      game::ListBox::RemoveItem(index);
     }
   }
 
@@ -196,13 +196,14 @@ bool Expansion_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                base::Point{option_x + (25 * factor),
-                            option_y + option_height - (15 * factor)});
-  TextButton cancel(kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient,
-                    TPF_NOSHADOW,
-                    base::Point{option_x + option_width - (50 * factor),
-                                option_y + option_height - (15 * factor)});
+  game::TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient,
+                      TPF_NOSHADOW,
+                      base::Point{option_x + (25 * factor),
+                                  option_y + option_height - (15 * factor)});
+  game::TextButton cancel(
+      kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{option_x + option_width - (50 * factor),
+                  option_y + option_height - (15 * factor)});
   EListClass list(
       kUiSkin, 202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),
@@ -332,13 +333,14 @@ bool Bonus_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
-                base::Point{option_x + (25 * factor),
-                            option_y + option_height - (15 * factor)});
-  TextButton cancel(kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient,
-                    TPF_NOSHADOW,
-                    base::Point{option_x + option_width - (50 * factor),
-                                option_y + option_height - (15 * factor)});
+  game::TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient,
+                      TPF_NOSHADOW,
+                      base::Point{option_x + (25 * factor),
+                                  option_y + option_height - (15 * factor)});
+  game::TextButton cancel(
+      kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{option_x + option_width - (50 * factor),
+                  option_y + option_height - (15 * factor)});
   EListClass list(
       kUiSkin, 202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),

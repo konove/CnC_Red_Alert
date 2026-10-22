@@ -62,6 +62,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/compat.h"
 #include "ra/assets/installation.h"
 #include "ra/assets/palette.h"
@@ -81,7 +82,6 @@
 #include "ra/startup/version.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
@@ -596,7 +596,7 @@ int Main_Menu(int32_t /*unused*/) {
   const bool bExpansionAM = Expansion_AM_Present();
   int retval = 0;    // return value
   int curbutton = 0;
-  TextButton* buttons[7];
+  game::TextButton* buttons[7];
 
   /*
   **	Buttons
@@ -614,42 +614,42 @@ int Main_Menu(int32_t /*unused*/) {
     ystep = 26;
   }
 
-  TextButton expandbtnCS(kUiSkin, kButtonExpand, TXT_WOL_CS_MISSIONS,
-                         kButtonFont, kButtonFlags,
-                         base::Point{d_start_x, starty}, d_start_w, d_start_h);
+  game::TextButton expandbtnCS(
+      kUiSkin, kButtonExpand, TXT_WOL_CS_MISSIONS, kButtonFont, kButtonFlags,
+      base::Point{d_start_x, starty}, d_start_w, d_start_h);
   if (bExpansionCS) {
     starty += ystep;
   }
-  TextButton expandbtnAM(kUiSkin, kButtonExpandAm, TXT_WOL_AM_MISSIONS,
-                         kButtonFont, kButtonFlags,
-                         base::Point{d_start_x, starty}, d_start_w, d_start_h);
+  game::TextButton expandbtnAM(
+      kUiSkin, kButtonExpandAm, TXT_WOL_AM_MISSIONS, kButtonFont, kButtonFlags,
+      base::Point{d_start_x, starty}, d_start_w, d_start_h);
   if (bExpansionAM) {
     starty += ystep;
   }
 
-  TextButton startbtn(kUiSkin, kButtonStart, TXT_START_NEW_GAME, kButtonFont,
-                      kButtonFlags, base::Point{d_start_x, starty}, d_start_w,
-                      d_start_h);
+  game::TextButton startbtn(
+      kUiSkin, kButtonStart, TXT_START_NEW_GAME, kButtonFont, kButtonFlags,
+      base::Point{d_start_x, starty}, d_start_w, d_start_h);
   starty += ystep;
 
-  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_MISSION, kButtonFont,
-                     kButtonFlags, base::Point{d_load_x, starty}, d_load_w,
-                     d_load_h);
+  game::TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_MISSION, kButtonFont,
+                           kButtonFlags, base::Point{d_load_x, starty},
+                           d_load_w, d_load_h);
   starty += ystep;
 
-  TextButton multibtn(kUiSkin, kButtonMulti, TXT_MULTIPLAYER_GAME, kButtonFont,
-                      kButtonFlags, base::Point{d_multi_x, starty}, d_multi_w,
-                      d_multi_h);
+  game::TextButton multibtn(
+      kUiSkin, kButtonMulti, TXT_MULTIPLAYER_GAME, kButtonFont, kButtonFlags,
+      base::Point{d_multi_x, starty}, d_multi_w, d_multi_h);
   starty += ystep;
 
-  TextButton introbtn(kUiSkin, kButtonIntro, TXT_INTRO, kButtonFont,
-                      kButtonFlags, base::Point{d_intro_x, starty}, d_intro_w,
-                      d_intro_h);
+  game::TextButton introbtn(kUiSkin, kButtonIntro, TXT_INTRO, kButtonFont,
+                            kButtonFlags, base::Point{d_intro_x, starty},
+                            d_intro_w, d_intro_h);
   starty += ystep;
 
-  TextButton exitbtn(kUiSkin, kButtonExit, TXT_EXIT_GAME, kButtonFont,
-                     kButtonFlags, base::Point{d_exit_x, starty}, d_exit_w,
-                     d_exit_h);
+  game::TextButton exitbtn(kUiSkin, kButtonExit, TXT_EXIT_GAME, kButtonFont,
+                           kButtonFlags, base::Point{d_exit_x, starty},
+                           d_exit_w, d_exit_h);
 
   /*
   **	Initialize

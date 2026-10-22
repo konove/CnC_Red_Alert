@@ -36,9 +36,12 @@
 #include "engine/platform/win32/win32_com.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/shape_button.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/installation.h"
 #include "ra/assets/palettes.h"
@@ -49,13 +52,10 @@
 #include "ra/data/text_ids.h"
 #include "ra/startup/conquer.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit_field.h"
 #include "ra/ui/iconlist.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/seditdlg.h"
-#include "ra/ui/shape_button.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/tooltip.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/chatdefs.h"
@@ -239,7 +239,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_chatlist_x, d_chatlist_y, d_chatlist_w, d_chatlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 500);
-  ShapeButton ExpandChanBtn(
+  game::ShapeButton ExpandChanBtn(
       kUiSkin, kButtonExpandchannels, pShpExpand,
       base::Point{d_chanlist_x + d_chanlist_w - 17, d_chanlist_y - 14});
   IconListClass chanlist(
@@ -247,7 +247,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_chanlist_x, d_chanlist_y, d_chanlist_w, d_chanlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 1);
-  ShapeButton ExpandUserBtn(
+  game::ShapeButton ExpandUserBtn(
       kUiSkin, kButtonExpandusers, pShpExpand,
       base::Point{d_userlist_x + d_userlist_w - 17, d_userlist_y - 14});
   IconListClass userlist(
@@ -255,16 +255,18 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       base::Rect{d_userlist_x, d_userlist_y, d_userlist_w, d_userlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 2);
-  TextButton ActionBtn(kUiSkin, kButtonAction, TXT_WOL_ACTION, kButtonFont,
-                       kButtonFlags, base::Point{d_action_x, d_action_y},
-                       d_action_w);
-  TextButton CreateBtn(kUiSkin, kButtonCreate, TXT_WOL_NEWSOMETHING,
-                       kButtonFont, kButtonFlags,
-                       base::Point{d_create_x, d_create_y}, d_create_w);
-  TextButton JoinBtn(kUiSkin, kButtonJoin, TXT_WOL_JOIN, kButtonFont,
-                     kButtonFlags, base::Point{d_join_x, d_join_y}, d_join_w);
-  TextButton BackBtn(kUiSkin, kButtonBack, TXT_WOL_BACK, kButtonFont,
-                     kButtonFlags, base::Point{d_back_x, d_back_y}, d_back_w);
+  game::TextButton ActionBtn(kUiSkin, kButtonAction, TXT_WOL_ACTION,
+                             kButtonFont, kButtonFlags,
+                             base::Point{d_action_x, d_action_y}, d_action_w);
+  game::TextButton CreateBtn(kUiSkin, kButtonCreate, TXT_WOL_NEWSOMETHING,
+                             kButtonFont, kButtonFlags,
+                             base::Point{d_create_x, d_create_y}, d_create_w);
+  game::TextButton JoinBtn(kUiSkin, kButtonJoin, TXT_WOL_JOIN, kButtonFont,
+                           kButtonFlags, base::Point{d_join_x, d_join_y},
+                           d_join_w);
+  game::TextButton BackBtn(kUiSkin, kButtonBack, TXT_WOL_BACK, kButtonFont,
+                           kButtonFlags, base::Point{d_back_x, d_back_y},
+                           d_back_w);
   char* szRecordToStartWith = nullptr;
   if (pWO->bShowRankRA) {
     szRecordToStartWith = pWO->szMyRecord;
@@ -284,17 +286,17 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       d_userlist_w - 4 - (16 * 4), 12);
 
   char szSendBuffer[MAXCHATSENDLENGTH] = "";
-  EditField sendedit(kUiSkin, kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH,
-                     kTextFont, kTextFlags, base::Point{d_send_x, d_send_y},
-                     d_send_w, d_send_h);
+  game::EditField sendedit(kUiSkin, kButtonSendedit, szSendBuffer,
+                           MAXCHATSENDLENGTH, kTextFont, kTextFlags,
+                           base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
 
   const auto pShpRankRA = MixArchive::RetrieveData("rank_ra.shp");
   const auto pShpRankAM = MixArchive::RetrieveData("rank_am.shp");
-  ShapeButton RankRABtn(
+  game::ShapeButton RankRABtn(
       kUiSkin, kButtonRankra, pShpRankRA,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 4) + 1),
                   d_userlist_y - 14});
-  ShapeButton RankAMBtn(
+  game::ShapeButton RankAMBtn(
       kUiSkin, kButtonRankam, pShpRankAM,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 3) + 1),
                   d_userlist_y - 14});

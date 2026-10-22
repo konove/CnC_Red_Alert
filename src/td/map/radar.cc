@@ -103,6 +103,7 @@
 #include "game/sim/enums.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
 #include "td/assets/audio.h"
 #include "td/assets/screen.h"
@@ -129,7 +130,6 @@
 #include "td/startup/conquer.h"
 #include "td/startup/game_state.h"
 #include "td/ui/dialog.h"
-#include "td/ui/shape_button.h"
 
 namespace td {
 

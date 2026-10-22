@@ -51,16 +51,16 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/list_box.h"
 #include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
-#include "td/ui/list_box.h"
 
 namespace td {
 
 // A list box whose items each carry a check mark the user can toggle by
 // clicking. The mark is the item's first character: add items with a leading
 // space (kUncheckChar) and Check_Item swaps it for kCheckChar.
-class CheckListClass : public ListBox {
+class CheckListClass : public game::ListBox {
  public:
   /*---------------------------------------------------------------------
   Constructor/Destructor

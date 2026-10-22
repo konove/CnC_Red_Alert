@@ -72,9 +72,9 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/list_box.h"
 #include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
-#include "td/ui/list_box.h"
 
 namespace td {
 
@@ -83,7 +83,7 @@ CheckListClass::CheckListClass(const game::WidgetSkin& skin, int id,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(skin, id, region, font, flags, up, down) {}
+    : game::ListBox(skin, id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * CheckListClass::Check_Item -- [un]checks an items                       *
@@ -160,7 +160,7 @@ bool CheckListClass::Action(InputFlags flags, engine::window::KeyNumber& key,
   /*
   **	Invoke parents Action first, so it can set the SelectedIndex if needed.
   */
-  const bool rc = ListBox::Action(flags, key, event_position);
+  const bool rc = game::ListBox::Action(flags, key, event_position);
 
   /*
   **	Now, if this event was a left-press, toggle the checked state of the

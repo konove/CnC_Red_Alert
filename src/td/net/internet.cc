@@ -72,6 +72,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/palette.h"
 #include "td/assets/palettes.h"
 #include "td/assets/screen.h"
@@ -91,7 +92,6 @@
 #include "td/startup/init.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 #ifdef _WIN32
@@ -448,7 +448,7 @@ bool Do_The_Internet_Menu_Thang() {
   */
   // // button list
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       // #if (GERMAN | FRENCH)

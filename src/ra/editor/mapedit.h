@@ -62,16 +62,16 @@
 #include "game/sim/direction.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
+#include "game/ui/gauge.h"
+#include "game/ui/list_box.h"
+#include "game/ui/text_button.h"
+#include "game/ui/text_label.h"
 #include "ra/ai/team_type.h"
 #include "ra/core/defines.h"
 #include "ra/map/mouse.h"
 #include "ra/objects/object.h"
 #include "ra/objects/type.h"
 #include "ra/ui/direction_dial.h"
-#include "ra/ui/gauge.h"
-#include "ra/ui/list_box.h"
-#include "ra/ui/text_button.h"
-#include "ra/ui/text_label.h"
 
 namespace ra {
 
@@ -335,17 +335,17 @@ class MapEditClass : public MouseClass {
   **	Variables for supporting the object-editing controls at screen bottom
   */
   // Built by One_Time(); null before it runs.
-  std::unique_ptr<ListBox> HouseList;
-  std::unique_ptr<ListBox> MissionList;
-  std::unique_ptr<TriColorGauge> HealthGauge;
+  std::unique_ptr<game::ListBox> HouseList;
+  std::unique_ptr<game::ListBox> MissionList;
+  std::unique_ptr<game::TriColorGauge> HealthGauge;
   std::unique_ptr<DirectionDial> FacingDial;
   std::unique_ptr<game::Control> MapArea;
-  std::unique_ptr<TextLabel> HealthText;
-  std::unique_ptr<TextButton> Sellable;
-  std::unique_ptr<TextButton> Rebuildable;
+  std::unique_ptr<game::TextLabel> HealthText;
+  std::unique_ptr<game::TextButton> Sellable;
+  std::unique_ptr<game::TextButton> Rebuildable;
   static char HealthBuf[20];
-  std::unique_ptr<Gauge> BaseGauge;
-  std::unique_ptr<TextLabel> BaseLabel;
+  std::unique_ptr<game::Gauge> BaseGauge;
+  std::unique_ptr<game::TextLabel> BaseLabel;
   static constexpr std::array MapEditMissions = {
       MISSION_GUARD,   MISSION_STICKY,     MISSION_HARMLESS,
       MISSION_HARVEST, MISSION_GUARD_AREA, MISSION_RETURN,

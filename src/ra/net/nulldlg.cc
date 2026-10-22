@@ -93,10 +93,15 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/game_clock.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/scenario.h"
 #include "ra/assets/audio.h"
@@ -136,14 +141,9 @@
 #include "ra/ui/colrlist.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/gauge.h"
-#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/msglist.h"
-#include "ra/ui/slider.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/wol_main.h"
 
@@ -172,9 +172,10 @@ using enum engine::window::KeyNumber;
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
+static void Build_Init_String_Listbox(game::ListBox* list,
+                                      game::EditField* edit,
                                       std::span<char> buf, int* index);
-static void Build_Phone_Listbox(ListBox* list, EditField* edit,
+static void Build_Phone_Listbox(game::ListBox* list, game::EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
 static bool Dial_Modem(SerialSettingsType* settings, bool reconnect);
@@ -350,7 +351,7 @@ int Test_Null_Modem() {
   const int x = (TheScreen().visible_view().width() - width) / 2;
   const int y = (TheScreen().visible_view().height() - height) / 2;
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
@@ -662,7 +663,7 @@ static int Reconnect_Null_Modem() {
   const int x = (TheScreen().visible_view().width() - width) / 2;
   const int y = (TheScreen().visible_view().height() - height) / 2;
 
-  TextButton cancelbtn(
+  game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
           x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
@@ -976,7 +977,7 @@ GameType Select_Serial_Dialog() {
   GameType retval = GAME_NORMAL;  // return value
 
   int selection = 0;
-  TextButton* buttons[kNumOfButtons];
+  game::TextButton* buttons[kNumOfButtons];
 
   SerialSettingsType* settings = nullptr;
   bool selectsettings = false;
@@ -985,21 +986,21 @@ GameType Select_Serial_Dialog() {
   ** Buttons
   */
 
-  TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL_MODEM, kButtonFont,
-                     kButtonFlags, base::Point{d_dial_x, d_dial_y}, d_dial_w,
-                     d_dial_h);
-  TextButton answerbtn(kUiSkin, kButtonAnswer, TXT_ANSWER_MODEM, kButtonFont,
-                       kButtonFlags, base::Point{d_answer_x, d_answer_y},
-                       d_answer_w, d_answer_h);
-  TextButton nullmodembtn(
+  game::TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL_MODEM, kButtonFont,
+                           kButtonFlags, base::Point{d_dial_x, d_dial_y},
+                           d_dial_w, d_dial_h);
+  game::TextButton answerbtn(
+      kUiSkin, kButtonAnswer, TXT_ANSWER_MODEM, kButtonFont, kButtonFlags,
+      base::Point{d_answer_x, d_answer_y}, d_answer_w, d_answer_h);
+  game::TextButton nullmodembtn(
       kUiSkin, kButtonNullmodem, TXT_NULL_MODEM, kButtonFont, kButtonFlags,
       base::Point{d_nullmodem_x, d_nullmodem_y}, d_nullmodem_w, d_nullmodem_h);
-  TextButton settingsbtn(kUiSkin, kButtonSettings, TXT_SETTINGS, kButtonFont,
-                         kButtonFlags, base::Point{d_settings_x, d_settings_y},
-                         d_settings_w, d_settings_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
+  game::TextButton settingsbtn(
+      kUiSkin, kButtonSettings, TXT_SETTINGS, kButtonFont, kButtonFlags,
+      base::Point{d_settings_x, d_settings_y}, d_settings_w, d_settings_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
 
   PixelView& view = TheScreen().visible_view();
 
@@ -1388,34 +1389,35 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   /*
   ** Create the buttons
   */
-  TextButton compressionbutton(
+  game::TextButton compressionbutton(
       kUiSkin, kButtonCompression, settings->Compression ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_compression_x, d_compression_y}, d_compression_w,
       d_compression_h);
 
-  TextButton errorcorrectionbutton(
+  game::TextButton errorcorrectionbutton(
       kUiSkin, kButtonErrorCorrection,
       settings->ErrorCorrection ? TXT_ON : TXT_OFF, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_errorcorrection_x, d_errorcorrection_y},
       d_errorcorrection_w, d_errorcorrection_h);
 
-  TextButton hardwareflowcontrolbutton(
+  game::TextButton hardwareflowcontrolbutton(
       kUiSkin, kButtonHardwareFlowControl,
       settings->HardwareFlowControl ? TXT_ON : TXT_OFF,
       FontType::k6PointGradient, TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_hardwareflowcontrol_x, d_hardwareflowcontrol_y},
       d_hardwareflowcontrol_w, d_hardwareflowcontrol_h);
 
-  TextButton defaultbutton(
+  game::TextButton defaultbutton(
       kUiSkin, kButtonDefault, TXT_DEFAULT, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
 
-  TextButton okbutton(kUiSkin, kButtonOk, TXT_OK, FontType::k6PointGradient,
-                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                      base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  game::TextButton okbutton(kUiSkin, kButtonOk, TXT_OK,
+                            FontType::k6PointGradient,
+                            TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                            base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
 
   /*
   ** Misc. variables.
@@ -1755,62 +1757,65 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ** Buttons
   */
 
-  EditField port_edt(kUiSkin, kButtonPort, portbuf, PORTBUF_MAX, kTextFont,
-                     kTextFlags, base::Point{d_port_x, d_port_y}, d_port_w,
-                     d_port_h, EditField::kAlphanumeric);
+  game::EditField port_edt(kUiSkin, kButtonPort, portbuf, PORTBUF_MAX,
+                           kTextFont, kTextFlags,
+                           base::Point{d_port_x, d_port_y}, d_port_w, d_port_h,
+                           game::EditField::kAlphanumeric);
 
-  ListBox portlist(
+  game::ListBox portlist(
       kUiSkin, kButtonPortlist,
       base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  EditField baud_edt(kUiSkin, kButtonBaud, baudbuf, BAUDBUF_MAX, kTextFont,
-                     kTextFlags, base::Point{d_baud_x, d_baud_y}, d_baud_w,
-                     d_baud_h, EditField::kNumeric);
-  ListBox baudlist(
+  game::EditField baud_edt(kUiSkin, kButtonBaud, baudbuf, BAUDBUF_MAX,
+                           kTextFont, kTextFlags,
+                           base::Point{d_baud_x, d_baud_y}, d_baud_w, d_baud_h,
+                           game::EditField::kNumeric);
+  game::ListBox baudlist(
       kUiSkin, kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  EditField initstr_edt(kUiSkin, kButtonInitstr, initstrbuf, INITSTRBUF_MAX,
-                        kTextFont, kTextFlags,
-                        base::Point{d_initstr_x, d_initstr_y}, d_initstr_w,
-                        d_initstr_h, EditField::kAlphanumeric);
-  ListBox initstrlist(kUiSkin, kButtonInitstrlist,
-                      base::Rect{d_initstrlist_x, d_initstrlist_y,
-                                 d_initstrlist_w, d_initstrlist_h},
-                      kTextFont, kTextFlags,
-                      MixArchive::RetrieveData("BTN-UP.SHP"),
-                      MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
-                    base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
-  TextButton deletebtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                       kButtonFlags, base::Point{d_delete_x, d_delete_y},
-                       d_delete_w, d_delete_h);
-  EditField cwaitstr_edt(kUiSkin, kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX,
-                         kTextFont, kTextFlags,
-                         base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
-                         d_cwaitstr_h, EditField::kAlphanumeric);
-  ListBox cwaitstrlist(kUiSkin, kButtonCwaitstrlist,
-                       base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
-                                  d_cwaitstrlist_w, d_cwaitstrlist_h},
-                       kTextFont, kTextFlags,
-                       MixArchive::RetrieveData("BTN-UP.SHP"),
-                       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton tonebtn(kUiSkin, kButtonTone, TXT_TONE_BUTTON, kButtonFont,
-                     kButtonFlags, base::Point{d_tone_x, d_tone_y}, d_tone_w,
-                     d_tone_h);
-  TextButton pulsebtn(kUiSkin, kButtonPulse, TXT_PULSE_BUTTON, kButtonFont,
-                      kButtonFlags, base::Point{d_pulse_x, d_pulse_y},
-                      d_pulse_w, d_pulse_h);
-  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
-                     kButtonFlags, base::Point{d_save_x, d_save_y}, d_save_w,
-                     d_save_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
-  TextButton advancedbutton(
+  game::EditField initstr_edt(
+      kUiSkin, kButtonInitstr, initstrbuf, INITSTRBUF_MAX, kTextFont,
+      kTextFlags, base::Point{d_initstr_x, d_initstr_y}, d_initstr_w,
+      d_initstr_h, game::EditField::kAlphanumeric);
+  game::ListBox initstrlist(kUiSkin, kButtonInitstrlist,
+                            base::Rect{d_initstrlist_x, d_initstrlist_y,
+                                       d_initstrlist_w, d_initstrlist_h},
+                            kTextFont, kTextFlags,
+                            MixArchive::RetrieveData("BTN-UP.SHP"),
+                            MixArchive::RetrieveData("BTN-DN.SHP"));
+  game::TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont,
+                          kButtonFlags, base::Point{d_add_x, d_add_y}, d_add_w,
+                          d_add_h);
+  game::TextButton deletebtn(
+      kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont, kButtonFlags,
+      base::Point{d_delete_x, d_delete_y}, d_delete_w, d_delete_h);
+  game::EditField cwaitstr_edt(
+      kUiSkin, kButtonCwaitstr, cwaitstrbuf, CWAITSTRBUF_MAX, kTextFont,
+      kTextFlags, base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
+      d_cwaitstr_h, game::EditField::kAlphanumeric);
+  game::ListBox cwaitstrlist(kUiSkin, kButtonCwaitstrlist,
+                             base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
+                                        d_cwaitstrlist_w, d_cwaitstrlist_h},
+                             kTextFont, kTextFlags,
+                             MixArchive::RetrieveData("BTN-UP.SHP"),
+                             MixArchive::RetrieveData("BTN-DN.SHP"));
+  game::TextButton tonebtn(kUiSkin, kButtonTone, TXT_TONE_BUTTON, kButtonFont,
+                           kButtonFlags, base::Point{d_tone_x, d_tone_y},
+                           d_tone_w, d_tone_h);
+  game::TextButton pulsebtn(
+      kUiSkin, kButtonPulse, TXT_PULSE_BUTTON, kButtonFont, kButtonFlags,
+      base::Point{d_pulse_x, d_pulse_y}, d_pulse_w, d_pulse_h);
+  game::TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
+                           kButtonFlags, base::Point{d_save_x, d_save_y},
+                           d_save_w, d_save_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
+  game::TextButton advancedbutton(
       kUiSkin, kButtonAdvanced, TXT_ADVANCED, kButtonFont, kButtonFlags,
       base::Point{d_advanced_x, d_advanced_y}, d_advanced_w, d_advanced_h);
   /*
@@ -2490,7 +2495,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(ListBox* list, EditField* edit,
+static void Build_Init_String_Listbox(game::ListBox* list,
+                                      game::EditField* edit,
                                       std::span<char> buf, int* index) {
   int curidx = *index;
 
@@ -2765,15 +2771,18 @@ int Com_Scenario_Dialog(bool skirmish) {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
-                     kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
-                     d_name_h, EditField::kAlphanumeric);
+  game::EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
+                           kTextFont, kTextFlags,
+                           base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
+                           game::EditField::kAlphanumeric);
 
 #ifdef OLDWAY
-  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
-                    base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
-  TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
-                    base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
+  game::TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont,
+                          kButtonFlags, base::Point{d_gdi_x, d_gdi_y}, d_gdi_w,
+                          d_gdi_h);
+  game::TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont,
+                          kButtonFlags, base::Point{d_nod_x, d_nod_y}, d_nod_w,
+                          d_nod_h);
 #else
   char housetext[25] = "";
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
@@ -2788,29 +2797,31 @@ int Com_Scenario_Dialog(bool skirmish) {
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListBox scenariolist(kUiSkin, kButtonScenariolist,
-                       base::Rect{d_scenariolist_x, d_scenariolist_y,
-                                  d_scenariolist_w, d_scenariolist_h},
-                       kTextFont, kTextFlags,
-                       MixArchive::RetrieveData("BTN-UP.SHP"),
-                       MixArchive::RetrieveData("BTN-DN.SHP"));
-  Gauge countgauge(kUiSkin, kButtonCount,
-                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  game::ListBox scenariolist(kUiSkin, kButtonScenariolist,
+                             base::Rect{d_scenariolist_x, d_scenariolist_y,
+                                        d_scenariolist_w, d_scenariolist_h},
+                             kTextFont, kTextFlags,
+                             MixArchive::RetrieveData("BTN-UP.SHP"),
+                             MixArchive::RetrieveData("BTN-DN.SHP"));
+  game::Gauge countgauge(
+      kUiSkin, kButtonCount,
+      base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
 
   char staticcountbuff[35];
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  Gauge levelgauge(kUiSkin, kButtonLevel,
-                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  game::Gauge levelgauge(
+      kUiSkin, kButtonLevel,
+      base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
 
   char staticlevelbuff[35];
   StaticButtonClass staticlevel(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  Gauge creditsgauge(
+  game::Gauge creditsgauge(
       kUiSkin, kButtonCredits,
       base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
 
@@ -2819,7 +2830,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       0, "         ", kTextFont, kTextFlags,
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
-  Gauge aiplayersgauge(
+  game::Gauge aiplayersgauge(
       kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
 
@@ -2833,16 +2844,16 @@ int Com_Scenario_Dialog(bool skirmish) {
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
-                   base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
-  TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
-                     kButtonFlags, base::Point{d_load_x, d_load_y}, d_load_w,
-                     d_load_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kButtonFont, kButtonFlags,
+                         base::Point{d_ok_x, d_ok_y}, d_ok_w, d_ok_h);
+  game::TextButton loadbtn(kUiSkin, kButtonLoad, TXT_LOAD_BUTTON, kButtonFont,
+                           kButtonFlags, base::Point{d_load_x, d_load_y},
+                           d_load_w, d_load_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
 
-  Slider difficulty(
+  game::Slider difficulty(
       kUiSkin, kButtonDifficulty,
       base::Rect{d_name_x,
                  optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
@@ -4687,14 +4698,17 @@ int Com_Show_Scenario_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX, kTextFont,
-                     kTextFlags, base::Point{d_name_x, d_name_y}, d_name_w,
-                     d_name_h, EditField::kAlphanumeric);
+  game::EditField name_edt(kUiSkin, kButtonName, namebuf, MPLAYER_NAME_MAX,
+                           kTextFont, kTextFlags,
+                           base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
+                           game::EditField::kAlphanumeric);
 #ifdef OLDWAY
-  TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont, kButtonFlags,
-                    base::Point{d_gdi_x, d_gdi_y}, d_gdi_w, d_gdi_h);
-  TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont, kButtonFlags,
-                    base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
+  game::TextButton gdibtn(kUiSkin, kButtonGdi, TXT_ALLIES, kButtonFont,
+                          kButtonFlags, base::Point{d_gdi_x, d_gdi_y}, d_gdi_w,
+                          d_gdi_h);
+  game::TextButton nodbtn(kUiSkin, kButtonNod, TXT_SOVIET, kButtonFont,
+                          kButtonFlags, base::Point{d_nod_x, d_nod_y}, d_nod_w,
+                          d_nod_h);
 #else   // OLDWAY
   char housetext[25] = "";
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
@@ -4703,10 +4717,10 @@ int Com_Show_Scenario_Dialog() {
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif  // OLDWAY
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w);
-  ListBox gamelist(
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w);
+  game::ListBox gamelist(
       kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -4718,21 +4732,23 @@ int Com_Show_Scenario_Dialog() {
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  Gauge countgauge(kUiSkin, kButtonCount,
-                   base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
+  game::Gauge countgauge(
+      kUiSkin, kButtonCount,
+      base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
   char staticcountbuff[35];
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 6, d_count_y});
 
-  Gauge levelgauge(kUiSkin, kButtonLevel,
-                   base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
+  game::Gauge levelgauge(
+      kUiSkin, kButtonLevel,
+      base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
   char staticlevelbuff[35];
   StaticButtonClass staticlevel(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_level_x + d_level_w + 6, d_level_y});
 
-  Gauge creditsgauge(
+  game::Gauge creditsgauge(
       kUiSkin, kButtonCredits,
       base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
   char staticcreditsbuff[35];
@@ -4740,7 +4756,7 @@ int Com_Show_Scenario_Dialog() {
       0, "         ", kTextFont, kTextFlags,
       base::Point{d_credits_x + d_credits_w + 6, d_credits_y});
 
-  Gauge aiplayersgauge(
+  game::Gauge aiplayersgauge(
       kUiSkin, kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   char staticaibuff[35];
@@ -6202,27 +6218,30 @@ static int Phone_Dialog() {
   Buttons
   ........................................................................*/
 
-  ListBox phonelist(
+  game::ListBox phonelist(
       kUiSkin, kButtonPhonelist,
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont, kButtonFlags,
-                    base::Point{d_add_x, d_add_y}, d_add_w, d_add_h);
-  TextButton editbtn(kUiSkin, kButtonEdit, TXT_EDIT, kButtonFont, kButtonFlags,
-                     base::Point{d_edit_x, d_edit_y}, d_edit_w, d_edit_h);
-  TextButton deletebtn(kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont,
-                       kButtonFlags, base::Point{d_delete_x, d_delete_y},
-                       d_delete_w, d_delete_h);
-  TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL, kButtonFont, kButtonFlags,
-                     base::Point{d_dial_x, d_dial_y}, d_dial_w, d_dial_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
-  EditField numedit(kUiSkin, kButtonNumedit, phone_num,
-                    PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
-                    base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
-                    d_numedit_h, EditField::kAlphanumeric);
+  game::TextButton addbtn(kUiSkin, kButtonAdd, TXT_ADD, kButtonFont,
+                          kButtonFlags, base::Point{d_add_x, d_add_y}, d_add_w,
+                          d_add_h);
+  game::TextButton editbtn(kUiSkin, kButtonEdit, TXT_EDIT, kButtonFont,
+                           kButtonFlags, base::Point{d_edit_x, d_edit_y},
+                           d_edit_w, d_edit_h);
+  game::TextButton deletebtn(
+      kUiSkin, kButtonDelete, TXT_DELETE_BUTTON, kButtonFont, kButtonFlags,
+      base::Point{d_delete_x, d_delete_y}, d_delete_w, d_delete_h);
+  game::TextButton dialbtn(kUiSkin, kButtonDial, TXT_DIAL, kButtonFont,
+                           kButtonFlags, base::Point{d_dial_x, d_dial_y},
+                           d_dial_w, d_dial_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
+  game::EditField numedit(kUiSkin, kButtonNumedit, phone_num,
+                          PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
+                          base::Point{d_numedit_x, d_numedit_y}, d_numedit_w,
+                          d_numedit_h, game::EditField::kAlphanumeric);
 
   /*
   ------------------------- Build the button list --------------------------
@@ -6553,7 +6572,7 @@ static int Phone_Dialog() {
  * HISTORY:                                                                *
  *   04/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Build_Phone_Listbox(ListBox* list, EditField* edit,
+static void Build_Phone_Listbox(game::ListBox* list, game::EditField* edit,
                                 std::span<char> buf) {
   char item[80];
   char phonename[21];
@@ -6733,26 +6752,26 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   Buttons
   ........................................................................*/
 
-  EditField nameedit(kUiSkin, kButtonName, namebuf,
-                     PhoneEntryClass::PHONE_MAX_NAME, kTextFont, kTextFlags,
-                     base::Point{d_name_x, d_name_y}, d_name_w, d_name_h,
-                     EditField::kAlphanumeric);
-  EditField numedit(kUiSkin, kButtonNumber, numbuf,
-                    PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
-                    base::Point{d_number_x, d_number_y}, d_number_w, d_number_h,
-                    EditField::kAlphanumeric);
-  TextButton defaultbtn(
+  game::EditField nameedit(kUiSkin, kButtonName, namebuf,
+                           PhoneEntryClass::PHONE_MAX_NAME, kTextFont,
+                           kTextFlags, base::Point{d_name_x, d_name_y},
+                           d_name_w, d_name_h, game::EditField::kAlphanumeric);
+  game::EditField numedit(kUiSkin, kButtonNumber, numbuf,
+                          PhoneEntryClass::PHONE_MAX_NUM, kTextFont, kTextFlags,
+                          base::Point{d_number_x, d_number_y}, d_number_w,
+                          d_number_h, game::EditField::kAlphanumeric);
+  game::TextButton defaultbtn(
       kUiSkin, kButtonDefault, TXT_DEFAULT_SETTINGS, kButtonFont, kButtonFlags,
       base::Point{d_default_x, d_default_y}, d_default_w, d_default_h);
-  TextButton custombtn(kUiSkin, kButtonCustom, TXT_CUSTOM_SETTINGS, kButtonFont,
-                       kButtonFlags, base::Point{d_custom_x, d_custom_y},
-                       d_custom_w, d_custom_h);
-  TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
-                     kButtonFlags, base::Point{d_save_x, d_save_y}, d_save_w,
-                     d_save_h);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w, d_cancel_h);
+  game::TextButton custombtn(
+      kUiSkin, kButtonCustom, TXT_CUSTOM_SETTINGS, kButtonFont, kButtonFlags,
+      base::Point{d_custom_x, d_custom_y}, d_custom_w, d_custom_h);
+  game::TextButton savebtn(kUiSkin, kButtonSave, TXT_SAVE_BUTTON, kButtonFont,
+                           kButtonFlags, base::Point{d_save_x, d_save_y},
+                           d_save_w, d_save_h);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w, d_cancel_h);
 
   /*
   ------------------------- Build the button list --------------------------

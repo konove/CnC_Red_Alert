@@ -51,7 +51,9 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/data/options.h"
@@ -65,8 +67,6 @@
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
 #include "td/ui/msgbox.h"
-#include "td/ui/slider.h"
-#include "td/ui/text_button.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {
@@ -147,32 +147,34 @@ void GameControlsClass::Process() {
   int selection = 0;
   bool pressed = false;
   int curbutton = 0;
-  TextButton* buttons[kButtonCount - kButtonFirst];
+  game::TextButton* buttons[kButtonCount - kButtonFirst];
 
   /*
   **	Buttons
   */
 
-  Slider gspeed_btn(kUiSkin, kButtonSpeed,
-                    base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
+  game::Slider gspeed_btn(
+      kUiSkin, kButtonSpeed,
+      base::Rect{d_speed_x, d_speed_y, d_speed_w, d_speed_h});
 
-  Slider scrate_btn(kUiSkin, kButtonScrollrate,
-                    base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
+  game::Slider scrate_btn(
+      kUiSkin, kButtonScrollrate,
+      base::Rect{d_scroll_x, d_scroll_y, d_scroll_w, d_scroll_h});
 
-  TextButton visual_btn(
+  game::TextButton visual_btn(
       kUiSkin, kButtonVisual, TXT_VISUAL_CONTROLS, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{d_visual_x, d_visual_y}, d_visual_w, d_visual_h);
 
-  TextButton sound_btn(kUiSkin, kButtonSound, TXT_SOUND_CONTROLS,
-                       FontType::k6PointGradient,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                       base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
+  game::TextButton sound_btn(
+      kUiSkin, kButtonSound, TXT_SOUND_CONTROLS, FontType::k6PointGradient,
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+      base::Point{d_sound_x, d_sound_y}, d_sound_w, d_sound_h);
 
-  TextButton okbtn(kUiSkin, kButtonOk, TXT_OPTIONS_MENU,
-                   FontType::k6PointGradient,
-                   TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                   base::Point{d_ok_x, d_ok_y});
+  game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OPTIONS_MENU,
+                         FontType::k6PointGradient,
+                         TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
+                         base::Point{d_ok_x, d_ok_y});
   okbtn.SetPosition(base::Point{
       (TheScreen().visible_view().width() - okbtn.width()) / 2, okbtn.y()});
 

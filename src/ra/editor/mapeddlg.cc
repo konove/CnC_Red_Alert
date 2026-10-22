@@ -73,10 +73,15 @@
 #include "engine/window/keyboard.h"
 #include "game/core/object_heap.h"
 #include "game/sim/enums.h"
+#include "game/ui/checkbox.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/prebuilt_base.h"
 #include "ra/ai/scenario.h"
@@ -103,17 +108,12 @@
 #include "ra/objects/tracker.h"
 #include "ra/objects/type.h"
 #include "ra/startup/conquer.h"
-#include "ra/ui/checkbox.h"
 #include "ra/ui/cheklist.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/slider.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
 #include "ra/ui/ui_skin.h"
 
@@ -627,42 +627,48 @@ int MapEditClass::Load_Scenario() {
     **	Buttons
     */
     game::GadgetList commands;  // the button list
-    EditField editbtn(kUiSkin, kButtonScenario, scen_buf, 5, FontType::kEditor,
-                      TPF_NOSHADOW, base::Point{kDScenX, kDScenY}, kDScenW,
-                      kDScenH, EditField::kAlphanumeric);
+    game::EditField editbtn(kUiSkin, kButtonScenario, scen_buf, 5,
+                            FontType::kEditor, TPF_NOSHADOW,
+                            base::Point{kDScenX, kDScenY}, kDScenW, kDScenH,
+                            game::EditField::kAlphanumeric);
 
-    TextButton varabtn(kUiSkin, kButtonVarA, "A", kEButtonFont, kEButtonFlags,
-                       base::Point{kDVaraX, kDVaraY}, kDVaraW, kDVaraH);
-    TextButton varbbtn(kUiSkin, kButtonVarB, "B", kEButtonFont, kEButtonFlags,
-                       base::Point{kDVarbX, kDVarbY}, kDVarbW, kDVarbH);
-    TextButton varcbtn(kUiSkin, kButtonVarC, "C", kEButtonFont, kEButtonFlags,
-                       base::Point{kDVarcX, kDVarcY}, kDVarcW, kDVarcH);
-    TextButton vardbtn(kUiSkin, kButtonVarD, "D", kEButtonFont, kEButtonFlags,
-                       base::Point{kDVardX, kDVardY}, kDVardW, kDVardH);
-    TextButton gdibtn(kUiSkin, kButtonGdi, "North (Spain)", kEButtonFont,
-                      kEButtonFlags, base::Point{kDGdiX, kDGdiY}, kDGdiW,
-                      kDGdiH);
-    TextButton nodbtn(kUiSkin, kButtonNod, "South (Greece)", kEButtonFont,
-                      kEButtonFlags, base::Point{kDNodX, kDNodY}, kDNodW,
-                      kDNodH);
-    TextButton neubtn(kUiSkin, kButtonNeutral,
-                      HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
-                      kEButtonFont, kEButtonFlags, base::Point{kDNeuX, kDNeuY},
-                      kDNeuW, kDNeuH);
-    TextButton playermbtn(kUiSkin, kButtonMplayer, "Multiplayer", kEButtonFont,
-                          kEButtonFlags, base::Point{kDMplayerX, kDMplayerY},
-                          kDMplayerW, kDMplayerH);
-    TextButton eastbtn(kUiSkin, kButtonEast, "East", kEButtonFont,
-                       kEButtonFlags, base::Point{kDEastX, kDEastY}, kDEastW,
-                       kDEastH);
-    TextButton westbtn(kUiSkin, kButtonWest, "West", kEButtonFont,
-                       kEButtonFlags, base::Point{kDWestX, kDWestY}, kDWestW,
-                       kDWestH);
-    TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
-    TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
-                         kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                         kDCancelW, kDCancelH);
+    game::TextButton varabtn(kUiSkin, kButtonVarA, "A", kEButtonFont,
+                             kEButtonFlags, base::Point{kDVaraX, kDVaraY},
+                             kDVaraW, kDVaraH);
+    game::TextButton varbbtn(kUiSkin, kButtonVarB, "B", kEButtonFont,
+                             kEButtonFlags, base::Point{kDVarbX, kDVarbY},
+                             kDVarbW, kDVarbH);
+    game::TextButton varcbtn(kUiSkin, kButtonVarC, "C", kEButtonFont,
+                             kEButtonFlags, base::Point{kDVarcX, kDVarcY},
+                             kDVarcW, kDVarcH);
+    game::TextButton vardbtn(kUiSkin, kButtonVarD, "D", kEButtonFont,
+                             kEButtonFlags, base::Point{kDVardX, kDVardY},
+                             kDVardW, kDVardH);
+    game::TextButton gdibtn(kUiSkin, kButtonGdi, "North (Spain)", kEButtonFont,
+                            kEButtonFlags, base::Point{kDGdiX, kDGdiY}, kDGdiW,
+                            kDGdiH);
+    game::TextButton nodbtn(kUiSkin, kButtonNod, "South (Greece)", kEButtonFont,
+                            kEButtonFlags, base::Point{kDNodX, kDNodY}, kDNodW,
+                            kDNodH);
+    game::TextButton neubtn(kUiSkin, kButtonNeutral,
+                            HouseTypeClass::As_Reference(HOUSE_USSR).IniName,
+                            kEButtonFont, kEButtonFlags,
+                            base::Point{kDNeuX, kDNeuY}, kDNeuW, kDNeuH);
+    game::TextButton playermbtn(
+        kUiSkin, kButtonMplayer, "Multiplayer", kEButtonFont, kEButtonFlags,
+        base::Point{kDMplayerX, kDMplayerY}, kDMplayerW, kDMplayerH);
+    game::TextButton eastbtn(kUiSkin, kButtonEast, "East", kEButtonFont,
+                             kEButtonFlags, base::Point{kDEastX, kDEastY},
+                             kDEastW, kDEastH);
+    game::TextButton westbtn(kUiSkin, kButtonWest, "West", kEButtonFont,
+                             kEButtonFlags, base::Point{kDWestX, kDWestY},
+                             kDWestW, kDWestH);
+    game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                           kEButtonFlags, base::Point{kDOkX, kDOkY}, kDOkW,
+                           kDOkH);
+    game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
+                               kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                               kDCancelW, kDCancelH);
 
     /*
     **	Initialize
@@ -1110,12 +1116,13 @@ int MapEditClass::Load_Scenario() {
     */
     game::GadgetList commands;
 
-    TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                           kEButtonFlags, base::Point{kDOkX, kDOkY}, kDOkW,
+                           kDOkH);
 
-    TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
-                         kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                         kDCancelW, kDCancelH);
+    game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
+                               kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                               kDCancelW, kDCancelH);
 
     PixelView& view = TheScreen().visible_view();
 
@@ -1746,7 +1753,7 @@ int MapEditClass::Load_Scenario() {
 
     char description[kDescripMax] = "";
     base::SafeCopy(description, TheScenario().Description);
-    EditField desc(
+    game::EditField desc(
         kUiSkin, kButtonDescription, description, sizeof(description),
         FontType::kEditor, TPF_NOSHADOW,
         base::Point{theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y()},
@@ -1756,9 +1763,10 @@ int MapEditClass::Load_Scenario() {
     **	Button that tells if this scenario should inherit buildings from the
     *previous.
     */
-    CheckBox inherit(kUiSkin, kButtonInherit,
-                     base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
-                                 theaterbtn.y()});
+    game::CheckBox inherit(
+        kUiSkin, kButtonInherit,
+        base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
+                    theaterbtn.y()});
     if (TheScenario().IsToInherit) {
       inherit.TurnOn();
     } else {
@@ -1768,8 +1776,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Records scenario disposition into holding slot.
     */
-    CheckBox record(kUiSkin, kButtonRecord,
-                    base::Point{inherit.x(), inherit.y() + 8});
+    game::CheckBox record(kUiSkin, kButtonRecord,
+                          base::Point{inherit.x(), inherit.y() + 8});
     if (TheScenario().IsToCarryOver) {
       record.TurnOn();
     } else {
@@ -1779,8 +1787,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Should Tanya/civilian be automatically evacuated?
     */
-    CheckBox tanya(kUiSkin, kButtonEvac,
-                   base::Point{record.x(), record.y() + 8});
+    game::CheckBox tanya(kUiSkin, kButtonEvac,
+                         base::Point{record.x(), record.y() + 8});
     if (TheScenario().IsTanyaEvac) {
       tanya.TurnOn();
     } else {
@@ -1790,8 +1798,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	End of game with with scenario?
     */
-    CheckBox endofgame(kUiSkin, kButtonEndofgame,
-                       base::Point{tanya.x(), tanya.y() + 8});
+    game::CheckBox endofgame(kUiSkin, kButtonEndofgame,
+                             base::Point{tanya.x(), tanya.y() + 8});
     if (TheScenario().IsEndOfGame) {
       endofgame.TurnOn();
     } else {
@@ -1801,8 +1809,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Timer inherit logic.
     */
-    CheckBox timercarry(kUiSkin, kButtonTimer,
-                        base::Point{endofgame.x(), endofgame.y() + 8});
+    game::CheckBox timercarry(kUiSkin, kButtonTimer,
+                              base::Point{endofgame.x(), endofgame.y() + 8});
     if (TheScenario().IsInheritTimer) {
       timercarry.TurnOn();
     } else {
@@ -1812,8 +1820,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Disable spy plane option?
     */
-    CheckBox nospyplane(kUiSkin, kButtonNospyplane,
-                        base::Point{timercarry.x(), timercarry.y() + 8});
+    game::CheckBox nospyplane(kUiSkin, kButtonNospyplane,
+                              base::Point{timercarry.x(), timercarry.y() + 8});
     if (TheScenario().IsNoSpyPlane) {
       nospyplane.TurnOn();
     } else {
@@ -1823,8 +1831,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Skip the score screen?
     */
-    CheckBox skipscore(kUiSkin, kButtonSkipscore,
-                       base::Point{nospyplane.x(), nospyplane.y() + 8});
+    game::CheckBox skipscore(kUiSkin, kButtonSkipscore,
+                             base::Point{nospyplane.x(), nospyplane.y() + 8});
     if (TheScenario().IsSkipScore) {
       skipscore.TurnOn();
     } else {
@@ -1835,8 +1843,8 @@ int MapEditClass::Load_Scenario() {
     **	Skip the map selection screen for next mission. Presume goes to
     **	variation "B"?
     */
-    CheckBox nomapsel(kUiSkin, kButtonNomapsel,
-                      base::Point{skipscore.x(), skipscore.y() + 8});
+    game::CheckBox nomapsel(kUiSkin, kButtonNomapsel,
+                            base::Point{skipscore.x(), skipscore.y() + 8});
     if (TheScenario().IsNoMapSel) {
       nomapsel.TurnOn();
     } else {
@@ -1846,8 +1854,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Return to main menu after mission completes?
     */
-    CheckBox onetime(kUiSkin, kButtonOnetime,
-                     base::Point{nomapsel.x(), nomapsel.y() + 8});
+    game::CheckBox onetime(kUiSkin, kButtonOnetime,
+                           base::Point{nomapsel.x(), nomapsel.y() + 8});
     if (TheScenario().IsOneTimeOnly) {
       onetime.TurnOn();
     } else {
@@ -1857,8 +1865,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Trucks carry a wood crate?
     */
-    CheckBox truckcrate(kUiSkin, kButtonTruckcrate,
-                        base::Point{onetime.x(), onetime.y() + 8});
+    game::CheckBox truckcrate(kUiSkin, kButtonTruckcrate,
+                              base::Point{onetime.x(), onetime.y() + 8});
     if (TheScenario().IsTruckCrate) {
       truckcrate.TurnOn();
     } else {
@@ -1868,8 +1876,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Transfer credits into tiberium storage at scenario start?
     */
-    CheckBox moneytib(kUiSkin, kButtonMoneytib,
-                      base::Point{truckcrate.x(), truckcrate.y() + 8});
+    game::CheckBox moneytib(kUiSkin, kButtonMoneytib,
+                            base::Point{truckcrate.x(), truckcrate.y() + 8});
     if (TheScenario().IsMoneyTiberium) {
       moneytib.TurnOn();
     } else {
@@ -1951,11 +1959,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	House choice list.
     */
-    ListBox housebtn(kUiSkin, kButtonHouse,
-                     base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
-                     FontType::kEditor, TPF_NOSHADOW,
-                     MixArchive::RetrieveData("EBTN-UP.SHP"),
-                     MixArchive::RetrieveData("EBTN-DN.SHP"));
+    game::ListBox housebtn(
+        kUiSkin, kButtonHouse,
+        base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
+        FontType::kEditor, TPF_NOSHADOW,
+        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       housebtn.AddItem(HouseTypeClass::As_Reference(h).IniName);
     }
@@ -2001,7 +2010,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Build level (technology).
     */
-    Slider techlevel(
+    game::Slider techlevel(
         kUiSkin, kButtonTech,
         base::Rect{housebtn.x() + housebtn.width() + 15, housebtn.y(), 100, 8});
     techlevel.SetMaximum(16);
@@ -2014,9 +2023,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Starting credits.
     */
-    Slider creditbtn(kUiSkin, kButtonCredits,
-                     base::Rect{housebtn.x() + housebtn.width() + 15,
-                                techlevel.y() + 20, 100, 8});
+    game::Slider creditbtn(kUiSkin, kButtonCredits,
+                           base::Rect{housebtn.x() + housebtn.width() + 15,
+                                      techlevel.y() + 20, 100, 8});
     creditbtn.SetMaximum(201);
 
     char staticcreditbuff[15];
@@ -2027,9 +2036,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Maximum unit/infantry slider.
     */
-    Slider maxunit(kUiSkin, kButtonMaxunit,
-                   base::Rect{housebtn.x() + housebtn.width() + 15,
-                              creditbtn.y() + 20, 100, 8});
+    game::Slider maxunit(kUiSkin, kButtonMaxunit,
+                         base::Rect{housebtn.x() + housebtn.width() + 15,
+                                    creditbtn.y() + 20, 100, 8});
     maxunit.SetMaximum(501);
 
     char staticmaxunitbuff[15];
@@ -2040,12 +2049,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Source of ground delivery reinforcements.
     */
-    ListBox sourcebtn(kUiSkin, kButtonSource,
-                      base::Rect{housebtn.x() + housebtn.width() + 15,
-                                 maxunit.y() + 20, 100, 7 * 4},
-                      FontType::kEditor, TPF_NOSHADOW,
-                      MixArchive::RetrieveData("EBTN-UP.SHP"),
-                      MixArchive::RetrieveData("EBTN-DN.SHP"));
+    game::ListBox sourcebtn(kUiSkin, kButtonSource,
+                            base::Rect{housebtn.x() + housebtn.width() + 15,
+                                       maxunit.y() + 20, 100, 7 * 4},
+                            FontType::kEditor, TPF_NOSHADOW,
+                            MixArchive::RetrieveData("EBTN-UP.SHP"),
+                            MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const SourceType source : magic_enum::enum_values<SourceType>()) {
       if (source > SOURCE_WEST) {
         break;
@@ -2056,9 +2065,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Smartness lider.
     */
-    Slider smarties(kUiSkin, kButtonSmarties,
-                    base::Rect{sourcebtn.x(),
-                               sourcebtn.y() + sourcebtn.height() + 15, 35, 8});
+    game::Slider smarties(
+        kUiSkin, kButtonSmarties,
+        base::Rect{sourcebtn.x(), sourcebtn.y() + sourcebtn.height() + 15, 35,
+                   8});
     smarties.SetMaximum(TheRules().MaxIQ + 1);
 
     char staticsmartiesbuff[15];
@@ -2103,11 +2113,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Create the ubiquitous "ok" and "cancel" buttons.
     */
-    TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
-    TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
-                         kEButtonFlags, base::Point{kDCancelX, kDCancelY},
-                         kDCancelW, kDCancelH);
+    game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                           kEButtonFlags, base::Point{kDOkX, kDOkY}, kDOkW,
+                           kDOkH);
+    game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kEButtonFont,
+                               kEButtonFlags, base::Point{kDCancelX, kDCancelY},
+                               kDCancelW, kDCancelH);
 
     /*
     **	Create the list
@@ -2711,16 +2722,18 @@ int MapEditClass::Load_Scenario() {
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-    TextButton editbtn(kUiSkin, kButtonEdit, "Edit", kEButtonFont,
-                       kEButtonFlags, base::Point{kDEditX, kDEditY}, kDEditW,
-                       kDEditH);
-    TextButton newbtn(kUiSkin, kButtonNew, "New", kEButtonFont, kEButtonFlags,
-                      base::Point{kDNewX, kDNewY}, kDNewW, kDNewH);
-    TextButton deletebtn(kUiSkin, kButtonDelete, "Delete", kEButtonFont,
-                         kEButtonFlags, base::Point{kDDeleteX, kDDeleteY},
-                         kDDeleteW, kDDeleteH);
-    TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont, kEButtonFlags,
-                     base::Point{kDOkX, kDOkY}, kDOkW, kDOkH);
+    game::TextButton editbtn(kUiSkin, kButtonEdit, "Edit", kEButtonFont,
+                             kEButtonFlags, base::Point{kDEditX, kDEditY},
+                             kDEditW, kDEditH);
+    game::TextButton newbtn(kUiSkin, kButtonNew, "New", kEButtonFont,
+                            kEButtonFlags, base::Point{kDNewX, kDNewY}, kDNewW,
+                            kDNewH);
+    game::TextButton deletebtn(kUiSkin, kButtonDelete, "Delete", kEButtonFont,
+                               kEButtonFlags, base::Point{kDDeleteX, kDDeleteY},
+                               kDDeleteW, kDDeleteH);
+    game::TextButton okbtn(kUiSkin, kButtonOk, TXT_OK, kEButtonFont,
+                           kEButtonFlags, base::Point{kDOkX, kDOkY}, kDOkW,
+                           kDOkH);
 
     PixelView& view = TheScreen().visible_view();
 

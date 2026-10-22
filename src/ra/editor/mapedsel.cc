@@ -57,6 +57,7 @@
 #include "game/core/cell_size.h"
 #include "game/sim/enums.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "ra/ai/prebuilt_base.h"
 #include "ra/assets/screen.h"
 #include "ra/core/coord.h"
@@ -71,7 +72,6 @@
 #include "ra/objects/techno.h"
 #include "ra/objects/type.h"
 #include "ra/ui/direction_dial.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 

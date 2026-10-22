@@ -42,9 +42,9 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/list_box.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
@@ -127,7 +127,7 @@ inline int ItemExtraDataAsInt(const void* data) {
 // adds one line per resulting row, an icon-only item gets a blank line so
 // the icon still shows, and `iMaxItemsSaved` (0: unlimited) caps the line
 // count by dropping the oldest line. Without it each Add_Item is one line.
-class IconListClass : public ListBox {
+class IconListClass : public game::ListBox {
  public:
   // The analysis cannot follow the skin through the base-class constructor.
   // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)

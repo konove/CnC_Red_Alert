@@ -52,16 +52,16 @@
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/list_box.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/list_box.h"
 
 namespace ra {
 
 // A list box whose items each carry a check mark the user can toggle by
 // clicking. The checked state lives next to the text, not in it: Item()
 // returns the item's text alone, and DrawItem() prepends the glyph.
-class CheckListClass : public ListBox {
+class CheckListClass : public game::ListBox {
  public:
   /*
   **	Constructor/Destructor
@@ -78,10 +78,12 @@ class CheckListClass : public ListBox {
   CheckListClass(CheckListClass&&) = delete;
   CheckListClass& operator=(CheckListClass&&) = delete;
 
-  int AddItem(int text) override { return ListBox::AddItem(text); }
+  int AddItem(int text) override { return game::ListBox::AddItem(text); }
   // Adds an unchecked item.
   int AddItem(const char* text) override;
-  void RemoveItem(const char* text) override { ListBox::RemoveItem(text); }
+  void RemoveItem(const char* text) override {
+    game::ListBox::RemoveItem(text);
+  }
   void RemoveItem(int index) override;
 
   /*

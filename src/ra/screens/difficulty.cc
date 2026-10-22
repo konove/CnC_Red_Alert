@@ -31,7 +31,9 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/data/rules.h"
@@ -40,8 +42,6 @@
 #include "ra/startup/conquer.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/slider.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -118,15 +118,17 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   Format_Window_String(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
                        prompt, kPromptWrapWidth, text_width, text_height);
 
-  TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont, kButtonFlags,
-                       base::Point{kButtonX, kButtonY}, kButtonWidth);
+  game::TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont,
+                             kButtonFlags, base::Point{kButtonX, kButtonY},
+                             kButtonWidth);
 
   // Every level when the rules ask for fine difficulty, otherwise the coarse
   // stops; either way the slider starts in the middle, on normal.
   const int stops =
       TheRules().IsFineDifficulty ? kDifficultyLevels : kCoarseDifficultyStops;
-  Slider slider(kUiSkin, kSliderId,
-                base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight});
+  game::Slider slider(
+      kUiSkin, kSliderId,
+      base::Rect{kSliderX, kSliderY, kSliderWidth, kSliderHeight});
   slider.SetMaximum(stops);
   slider.SetValue(stops / 2);
   game::GadgetList gadgets;

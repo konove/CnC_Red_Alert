@@ -53,10 +53,14 @@
 #include "engine/platform/timer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
+#include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/audio.h"
 #include "ra/assets/dib.h"
@@ -88,13 +92,9 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/gauge.h"
 #include "ra/ui/iconlist.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/shape_button.h"
 #include "ra/ui/statbtn.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/tooltip.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/chatdefs.h"
@@ -389,22 +389,22 @@ void WOL_GameSetupDialog::Initialize() {
       TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 300);
 
-  pEditSend = std::make_unique<EditField>(
+  pEditSend = std::make_unique<game::EditField>(
       kUiSkin, kButtonSendedit, szSendBuffer, MAXCHATSENDLENGTH, kTextFont,
       kTextFlags, base::Point{d_send_x, d_send_y}, d_send_w, d_send_h);
 
   //	TextButton rejectbtn( BUTTON_REJECT, TXT_REJECT, kTpfButton,
   // d_reject_x, d_reject_y );
-  pGaugeCount = std::make_unique<Gauge>(
+  pGaugeCount = std::make_unique<game::Gauge>(
       kUiSkin, kButtonCount,
       base::Rect{d_count_x, d_count_y, d_count_w, d_count_h});
-  pGaugeLevel = std::make_unique<Gauge>(
+  pGaugeLevel = std::make_unique<game::Gauge>(
       kUiSkin, kButtonLevel,
       base::Rect{d_level_x, d_level_y, d_level_w, d_level_h});
-  pGaugeCredits = std::make_unique<Gauge>(
+  pGaugeCredits = std::make_unique<game::Gauge>(
       kUiSkin, kButtonCredits,
       base::Rect{d_credits_x, d_credits_y, d_credits_w, d_credits_h});
-  pGaugeAIPlayers = std::make_unique<Gauge>(
+  pGaugeAIPlayers = std::make_unique<game::Gauge>(
       kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   pCheckListOptions = std::make_unique<CheckListClass>(
@@ -415,7 +415,7 @@ void WOL_GameSetupDialog::Initialize() {
   //	pTextBtnOk = new TextButton( BUTTON_OK, TXT_OK, kTpfButton, d_ok_x,
   // d_ok_y, 60*2 ); 	TextButton loadbtn(kButtonLoad,
   // TXT_LOAD_BUTTON, kTpfButton, d_load_x, d_load_y, 60*2);
-  pTextBtnCancel = std::make_unique<TextButton>(
+  pTextBtnCancel = std::make_unique<game::TextButton>(
       kUiSkin, kButtonCancel, TXT_WOL_CANCELGAME, kButtonFont, kButtonFlags,
       base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
   pTTipCancel = std::make_unique<ToolTipClass>(
@@ -423,14 +423,14 @@ void WOL_GameSetupDialog::Initialize() {
       d_cancel_x + (d_cancel_w / 2), d_cancel_y - 6);
 
   if (bHost) {
-    pTextBtnAcceptStart = std::make_unique<TextButton>(
+    pTextBtnAcceptStart = std::make_unique<game::TextButton>(
         kUiSkin, kButtonAcceptstart, TXT_WOL_STARTBUTTON, kButtonFont,
         kButtonFlags, base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
         pTextBtnAcceptStart.get(), TXT_WOL_TTIP_START,
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   } else {
-    pTextBtnAcceptStart = std::make_unique<TextButton>(
+    pTextBtnAcceptStart = std::make_unique<game::TextButton>(
         kUiSkin, kButtonAcceptstart, TXT_WOL_ACCEPTBUTTON, kButtonFont,
         kButtonFlags, base::Point{d_accept_x, d_accept_y}, d_accept_w);
     pTTipAcceptStart = std::make_unique<ToolTipClass>(
@@ -438,7 +438,7 @@ void WOL_GameSetupDialog::Initialize() {
         d_accept_x + (d_accept_w / 2), d_accept_y - 6);
   }
 
-  pTextBtnAction = std::make_unique<TextButton>(
+  pTextBtnAction = std::make_unique<game::TextButton>(
       kUiSkin, kButtonAction, TXT_WOL_ACTION, kButtonFont, kButtonFlags,
       base::Point{d_action_x, d_action_y}, d_action_w);
   pTTipAction = std::make_unique<ToolTipClass>(
@@ -503,13 +503,13 @@ void WOL_GameSetupDialog::Initialize() {
   bSlowUnitBuildRate = true;
 
 #define TABSPACING 38
-  pShpBtnScenarioRA = std::make_unique<ShapeButton>(
+  pShpBtnScenarioRA = std::make_unique<game::ShapeButton>(
       kUiSkin, kButtonScenarioRa, MixArchive::RetrieveData("tabra.shp"),
       base::Point{d_scenariolist_x, d_scenariolist_y - d_tab_h});
-  pShpBtnScenarioCS = std::make_unique<ShapeButton>(
+  pShpBtnScenarioCS = std::make_unique<game::ShapeButton>(
       kUiSkin, kButtonScenarioCs, MixArchive::RetrieveData("tabcs.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
-  pShpBtnScenarioAM = std::make_unique<ShapeButton>(
+  pShpBtnScenarioAM = std::make_unique<game::ShapeButton>(
       kUiSkin, kButtonScenarioAm, MixArchive::RetrieveData("tabam.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
 
@@ -524,7 +524,7 @@ void WOL_GameSetupDialog::Initialize() {
     iScenarioUserTabPos = d_scenariolist_x + TABSPACING;
   }
 
-  pShpBtnScenarioUser = std::make_unique<ShapeButton>(
+  pShpBtnScenarioUser = std::make_unique<game::ShapeButton>(
       kUiSkin, kButtonScenarioUser, MixArchive::RetrieveData("tabus.shp"),
       base::Point{iScenarioUserTabPos, d_scenariolist_y - d_tab_h});
 

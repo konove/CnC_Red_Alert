@@ -74,10 +74,13 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button.h"
+#include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_button.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
@@ -92,10 +95,7 @@
 #include "ra/startup/conquer.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/edit_field.h"
-#include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
-#include "ra/ui/text_button.h"
 #include "ra/ui/ui_skin.h"
 
 namespace ra {
@@ -237,22 +237,22 @@ bool LoadOptionsClass::Process() {
       break;
   }
 
-  TextButton button(kUiSkin, btn_id, btn_txt, kButtonFont, kButtonFlags,
-                    base::Point{d_button_x, d_button_y}, d_button_w);
-  TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
-                       kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
-                       d_cancel_w);
+  game::TextButton button(kUiSkin, btn_id, btn_txt, kButtonFont, kButtonFlags,
+                          base::Point{d_button_x, d_button_y}, d_button_w);
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, base::Point{d_cancel_x, d_cancel_y},
+                             d_cancel_w);
 
-  ListBox listbtn(kUiSkin, kButtonList,
-                  base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
-                  FontType::k6PointGradient, TPF_NOSHADOW,
-                  MixArchive::RetrieveData("BTN-UP.SHP"),
-                  MixArchive::RetrieveData("BTN-DN.SHP"));
+  game::ListBox listbtn(kUiSkin, kButtonList,
+                        base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
+                        FontType::k6PointGradient, TPF_NOSHADOW,
+                        MixArchive::RetrieveData("BTN-UP.SHP"),
+                        MixArchive::RetrieveData("BTN-DN.SHP"));
 
-  EditField editbtn(kUiSkin, kButtonEdit, game_descr, sizeof(game_descr) - 4,
-                    FontType::k6PointGradient, TPF_NOSHADOW,
-                    base::Point{d_edit_x, d_edit_y}, d_edit_w, -1,
-                    EditField::kAlphanumeric);
+  game::EditField editbtn(kUiSkin, kButtonEdit, game_descr,
+                          sizeof(game_descr) - 4, FontType::k6PointGradient,
+                          TPF_NOSHADOW, base::Point{d_edit_x, d_edit_y},
+                          d_edit_w, -1, game::EditField::kAlphanumeric);
 
   /*
   **	Initialize.
@@ -586,7 +586,7 @@ bool LoadOptionsClass::Process() {
  *                                                                                             *
  * HISTORY: * 02/14/1995 BR : Created. *
  *=============================================================================================*/
-void LoadOptionsClass::Clear_List(ListBox* list) {
+void LoadOptionsClass::Clear_List(game::ListBox* list) {
   /*
   ** For every item in the list, free its buffer & remove it from the list.
   */
@@ -613,7 +613,7 @@ void LoadOptionsClass::Clear_List(ListBox* list) {
  * HISTORY: * 02/14/1995 BR : Created. * 06/25/1995 JLB : Shows which saved
  *games are "(old)".                                     *
  *=============================================================================================*/
-void LoadOptionsClass::Fill_List(ListBox* list) {
+void LoadOptionsClass::Fill_List(game::ListBox* list) {
   char descr[kDescripMax + 32];
   unsigned scenario = 0;  // scenario #
   HousesType house = HOUSE_NONE;
