@@ -289,14 +289,16 @@ void SoundControlsClass::Process() {
   }
   repeatbtn.SetText(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
 
-  /*
-  **	Set the initial values of the sliders.
-  */
-  music.SetMaximum(255);
-  music.SetThumbSize(16);
+  // Set the initial values of the sliders. A slider's value stops one thumb
+  // size short of its maximum, so the maximum leaves room for the thumb past
+  // full volume, which is 255.
+  constexpr int kFullVolume = 255;
+  constexpr int kVolumeThumbSize = 16;
+  music.SetMaximum(kFullVolume + kVolumeThumbSize);
+  music.SetThumbSize(kVolumeThumbSize);
   music.SetValue(TheOptions().ScoreVolume);
-  sound.SetMaximum(255);
-  sound.SetThumbSize(16);
+  sound.SetMaximum(kFullVolume + kVolumeThumbSize);
+  sound.SetThumbSize(kVolumeThumbSize);
   sound.SetValue(TheOptions().Volume);
 
   /*

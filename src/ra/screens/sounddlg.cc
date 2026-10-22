@@ -269,15 +269,17 @@ void SoundControlsClass::Process() {
   }
   repeatbtn.SetText(repeatbtn.is_on() ? TXT_ON : TXT_OFF);
 
-  /*
-  **	Set the initial values of the sliders.
-  */
-  music.SetMaximum(255);
-  music.SetThumbSize(16);
-  music.SetValue(TheOptions().ScoreVolume * 256);
-  sound.SetMaximum(255);
-  sound.SetThumbSize(16);
-  sound.SetValue(TheOptions().Volume * 256);
+  // Set the initial values of the sliders. A slider's value stops one thumb
+  // size short of its maximum, so the maximum leaves room for the thumb past
+  // full volume, a Fixed of 1 in 256ths.
+  constexpr int kFullVolume = 256;
+  constexpr int kVolumeThumbSize = 16;
+  music.SetMaximum(kFullVolume + kVolumeThumbSize);
+  music.SetThumbSize(kVolumeThumbSize);
+  music.SetValue(TheOptions().ScoreVolume * kFullVolume);
+  sound.SetMaximum(kFullVolume + kVolumeThumbSize);
+  sound.SetThumbSize(kVolumeThumbSize);
+  sound.SetValue(TheOptions().Volume * kFullVolume);
 
   /*
   **	Set up the window.  Window x-coords are in bytes not pixels.
@@ -392,7 +394,7 @@ void SoundControlsClass::Process() {
       **	Control music volume.
       */
       case engine::window::ButtonKey(kSliderMusic):
-        TheOptions().Set_Score_Volume(Fixed(music.value(), 256), true);
+        TheOptions().Set_Score_Volume(Fixed(music.value(), kFullVolume), true);
         if (TheSession().Type != GAME_NORMAL) {
           TheOptions().MultiScoreVolume = TheOptions().ScoreVolume;
         }
@@ -402,7 +404,7 @@ void SoundControlsClass::Process() {
       **	Control sound volume.
       */
       case engine::window::ButtonKey(kSliderSound):
-        TheOptions().Set_Sound_Volume(Fixed(sound.value(), 256), true);
+        TheOptions().Set_Sound_Volume(Fixed(sound.value(), kFullVolume), true);
         break;
 
       case engine::window::ButtonKey(kButtonListbox):
