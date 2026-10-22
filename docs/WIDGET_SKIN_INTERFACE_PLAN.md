@@ -1,5 +1,23 @@
 # Widget Skin Interface Implementation Plan
 
+**Status: complete (2026-10-22)**, cdb4bf5d..91098b56.
+
+**Deviations from the text below:**
+
+- Red Alert's `MessageLabel` names its id accessor `message_id()`; `id()` would override
+  `Gadget::id()`, which `GadgetList::Input()` reports.
+- `FakeWidgetSkin` is checked `constinit`, but its recording vectors are mutable, so it is not
+  trivially destructible.
+- The alias headers became `using game::X;` declarations before they were deleted.
+- The `Draw_Shape` statics were deleted in Task 12, not Task 7.
+- Task 12 landed as three commits.
+- The legacy statics `Scale` and `FontStyleFor` were renamed `Gauge_Scale` and `Font_Style_For`
+  during the migration.
+- A final fix wave tidied the interface: `DrawButtonBox` lost the print flags neither game read,
+  `game::IndexOf` became `PaletteIndexOf` (it clashed with `base::IndexOf`), every widget reads its
+  skin through one `skin()` accessor, and `FakeWidgetSkin::kRedAlertMetrics` is the fake's default
+  metrics.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use
 > checkbox (`- [ ]`) syntax for tracking.
