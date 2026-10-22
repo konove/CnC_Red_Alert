@@ -70,16 +70,20 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/text_color.h"
+#include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/ui/dialog.h"
 #include "td/ui/text_label.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
-MessageLabel::MessageLabel(const char* text, const int x, const int y,
+MessageLabel::MessageLabel(const game::WidgetSkin& skin, const char* text,
+                           const int x, const int y,
                            const engine::gfx::PaletteIndex color,
                            const FontType font, const TextPrintType print_flags)
-    : TextLabel(text, x, y, color, font, print_flags) {}
+    : TextLabel(skin, text, x, y, color, font, print_flags) {}
 
 MessageLabel::~MessageLabel() = default;
 
@@ -235,8 +239,8 @@ MessageLabel* MessageListClass::Add_Message(char* txt,
     */
     if ((!txtlabel->segments()) &&
         ((std::string_view(txtlabel->text()) == txt) &&
-         txtlabel->color() == color && txtlabel->font() == font &&
-         txtlabel->print_flags() == style)) {
+         game::IndexOf(txtlabel->color()) == color &&
+         txtlabel->font() == font && txtlabel->print_flags() == style)) {
       return txtlabel;
     }
   }
@@ -251,8 +255,9 @@ MessageLabel* MessageListClass::Add_Message(char* txt,
     position = magic_number - MESSAGE_HEAD_MAGIC_NUMBER;
     for (game::Gadget* const gadget : MessageList.gadgets()) {
       txtlabel = dynamic_cast<MessageLabel*>(gadget);
-      if (txtlabel->color() == color && txtlabel->font() == font &&
-          txtlabel->print_flags() == style && txtlabel->crc() == crc) {
+      if (game::IndexOf(txtlabel->color()) == color &&
+          txtlabel->font() == font && txtlabel->print_flags() == style &&
+          txtlabel->crc() == crc) {
         const std::string_view current(txtlabel->text());
         const std::string_view incoming(txt);
         const auto current_colon = current.find(':');
@@ -356,7 +361,8 @@ MessageLabel* MessageListClass::Add_Message(char* txt,
   /*------------------------------------------------------------------------
   Create the message
   ------------------------------------------------------------------------*/
-  auto label = std::make_unique<MessageLabel>(txt, x, y, color, font, style);
+  auto label =
+      std::make_unique<MessageLabel>(kUiSkin, txt, x, y, color, font, style);
   if (timeout == -1) {
     label->set_expires_at(0);
   } else {
@@ -663,9 +669,10 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
           ** Verify that the additional character would not overrun the on
           *screen edit box.
           */
-          const int width = StringPixelWidth(
-              TextFontStyle(EditLabel->font(), EditLabel->print_flags()),
-              EditBuf.data());
+          const int width =
+              StringPixelWidth(TextFontStyle(EditLabel->font().As<FontType>(),
+                                             EditLabel->print_flags()),
+                               EditBuf.data());
           if (width >= Width) {
             --EditCurPos;
             base::At(EditBuf, base::ToSize(EditCurPos)) = 0;

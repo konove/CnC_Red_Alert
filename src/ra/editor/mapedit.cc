@@ -132,6 +132,7 @@
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/text_label.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -242,7 +243,7 @@ void MapEditClass::One_Time() {
   */
   HealthBuf[0] = 0;
   HealthText = std::make_unique<TextLabel>(
-      HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
+      kUiSkin, HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
       kPopupHealthY + kPopupHealthH + 1, Get_Color_Scheme(), FontType::kEditor,
       TPF_CENTER | TPF_FULLSHADOW);
 
@@ -271,9 +272,9 @@ void MapEditClass::One_Time() {
   BaseGauge = std::make_unique<Gauge>(
       kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
-  BaseLabel = std::make_unique<TextLabel>("Base:", kPopupBaseX - 3, kPopupBaseY,
-                                          Get_Color_Scheme(), FontType::kEditor,
-                                          TPF_RIGHT | TPF_NOSHADOW);
+  BaseLabel = std::make_unique<TextLabel>(
+      kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, Get_Color_Scheme(),
+      FontType::kEditor, TPF_RIGHT | TPF_NOSHADOW);
   BaseGauge->SetMaximum(100);
   BaseGauge->SetValue(TheScenario().Percent);
 }

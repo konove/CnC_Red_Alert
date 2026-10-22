@@ -119,6 +119,7 @@
 #include "td/ui/msgbox.h"
 #include "td/ui/text_button.h"
 #include "td/ui/text_label.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -263,7 +264,7 @@ void MapEditClass::One_Time() {
   ........................................................................*/
   base::At(HealthBuf, 0) = 0;
   HealthText = std::make_unique<TextLabel>(
-      HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
+      kUiSkin, HealthBuf, kPopupHealthX + (kPopupHealthW / 2),
       kPopupHealthY + kPopupHealthH + 1, kCcGreen, FontType::k6PointGradient,
       TPF_CENTER | TPF_FULLSHADOW | TPF_USE_GRAD_PAL);
 
@@ -283,7 +284,7 @@ void MapEditClass::One_Time() {
       kPopupBasepercent,
       base::Rect{kPopupBaseX, kPopupBaseY, kPopupBaseW, kPopupBaseH});
   BaseLabel = std::make_unique<TextLabel>(
-      "Base:", kPopupBaseX - 3, kPopupBaseY, kCcGreen,
+      kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, kCcGreen,
       FontType::k6PointGradient, TPF_RIGHT | TPF_NOSHADOW | TPF_USE_GRAD_PAL);
   BaseGauge->SetMaximum(100);
   BaseGauge->SetValue(BasePercent);

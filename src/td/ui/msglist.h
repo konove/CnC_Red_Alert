@@ -44,8 +44,7 @@
  ** is pressed.
  **
  *																									*
- * The UserData field in the MessageLabel tells what the timeout for * each
- *message is (0 = none).
+ * MessageLabel::expires_at() tells when each message times out (0 = * none).
  ** When a message's timeout expires, it's deleted.  When a new message * is
  *added, the top message is deleted if MPlayerMaxMessages is exceeded.	*
  *                                                                         *
@@ -64,6 +63,7 @@
 
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/ui/text_label.h"
 
@@ -78,8 +78,9 @@ class MessageLabel final : public TextLabel {
  public:
   // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
   // so the class has an out-of-line virtual function to put its vtable in.
-  MessageLabel(const char* text, int x, int y, engine::gfx::PaletteIndex color,
-               FontType font, TextPrintType print_flags);
+  MessageLabel(const game::WidgetSkin& skin, const char* text, int x, int y,
+               engine::gfx::PaletteIndex color, FontType font,
+               TextPrintType print_flags);
   ~MessageLabel() override;
   MessageLabel(const MessageLabel&) = delete;
   MessageLabel& operator=(const MessageLabel&) = delete;

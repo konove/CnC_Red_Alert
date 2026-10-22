@@ -104,13 +104,6 @@ class UiSkin final : public game::WidgetSkin {
   // missions).
   static constexpr std::array<int, 2> kEditorListTabStops = {13, 40};
 
-  // Prints a text label, unclipped or clipped to `width` pixels.
-  static void Print_Label(PixelView& view, std::string_view text, int x, int y,
-                          TextColor color, Font font, PrintFlags style);
-  static void Print_Clipped(PixelView& view, std::string_view text, int x,
-                            int y, TextColor color, Font font, PrintFlags style,
-                            int width);
-
   // game::WidgetSkin, forwarding to the static functions above (DrawCheckBox
   // draws itself).
   [[nodiscard]] game::WidgetMetrics Metrics() const override;

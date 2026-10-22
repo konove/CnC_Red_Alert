@@ -150,21 +150,6 @@ void UiSkin::Draw_List_Entry(PixelView& view, const std::string_view text,
       .PrintClipped(text, {x, y}, width, tabs);
 }
 
-void UiSkin::Print_Label(PixelView& view, const std::string_view text,
-                         const int x, const int y, TextColor color,
-                         const Font font, const PrintFlags style) {
-  TextPrinter(view, {color, game::kTransparentBlack, font, style})
-      .Print(text, {x, y});
-}
-
-void UiSkin::Print_Clipped(PixelView& view, const std::string_view text,
-                           const int x, const int y, TextColor color,
-                           const Font font, const PrintFlags style,
-                           const int width) {
-  TextPrinter(view, {color, game::kTransparentBlack, font, style})
-      .PrintClipped(text, {x, y}, width);
-}
-
 static_assert(std::is_trivially_destructible_v<UiSkin>,
               "kUiSkin must be constant-initialized");
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
@@ -263,16 +248,18 @@ void UiSkin::PrintLabel(PixelView& view, const std::string_view text,
                         const base::Point at, const game::TextColor color,
                         const game::FontId font,
                         const TextPrintType flags) const {
-  Print_Label(view, text, at.x(), at.y(), &game::SchemeOf(color),
-              font.As<FontType>(), flags);
+  TextPrinter(view, {&game::SchemeOf(color), game::kTransparentBlack,
+                     font.As<FontType>(), flags})
+      .Print(text, at);
 }
 
 void UiSkin::PrintClipped(PixelView& view, const std::string_view text,
                           const base::Point at, const game::TextColor color,
                           const game::FontId font, const TextPrintType flags,
                           const int width) const {
-  Print_Clipped(view, text, at.x(), at.y(), &game::SchemeOf(color),
-                font.As<FontType>(), flags, width);
+  TextPrinter(view, {&game::SchemeOf(color), game::kTransparentBlack,
+                     font.As<FontType>(), flags})
+      .PrintClipped(text, at, width);
 }
 
 void UiSkin::DrawCheckBox(PixelView& view, const base::Rect& box,

@@ -80,19 +80,23 @@
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/text_color.h"
+#include "game/ui/widget_skin.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/text_label.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-MessageLabel::MessageLabel(const char* text, const int x, const int y,
+MessageLabel::MessageLabel(const game::WidgetSkin& skin, const char* text,
+                           const int x, const int y,
                            RemapControlType* const color, const FontType font,
                            const TextPrintType print_flags)
-    : TextLabel(text, x, y, color, font, print_flags) {}
+    : TextLabel(skin, text, x, y, color, font, print_flags) {}
 
 MessageLabel::~MessageLabel() = default;
 
@@ -438,7 +442,7 @@ MessageLabel* MessageListClass::Add_Message(const char* name, int id,
   // buffer, never on the local copy.
   txtlabel = Labels
                  .emplace_back(std::make_unique<MessageLabel>(
-                     base::At(MessageBuffers, i), MessageX, MessageY,
+                     kUiSkin, base::At(MessageBuffers, i), MessageX, MessageY,
                      &ThePalettes().color_remaps().at(color), font, style))
                  .get();
   if (timeout == -1) {
@@ -622,7 +626,8 @@ int MessageListClass::Concat_Message(const char* name, int id, const char* txt,
     // We need to trim the message if there is no room to draw it
     //---------------------------------------------------------------------
     std::vector<char> concat_test(base::ToSize(MaxChars + 1));
-    const FontStyle font = TextFontStyle(tlabel->font(), tlabel->print_flags());
+    const FontStyle font =
+        TextFontStyle(tlabel->font().As<FontType>(), tlabel->print_flags());
     const int name_width = StringPixelWidth(font, tlabel->text()) -
                            StringPixelWidth(font, msg.data());
 
@@ -784,8 +789,8 @@ MessageLabel* MessageListClass::Add_Edit(PlayerColorType color, FontType font,
   OverflowBuf[0] = 0;
   EditCurPos = EditInitPos = static_cast<int>(std::string_view(to).size());
   EditLabel = std::make_unique<MessageLabel>(
-      EditBuf, EditX, EditY, &ThePalettes().color_remaps().at(color), font,
-      style);
+      kUiSkin, EditBuf, EditX, EditY, &ThePalettes().color_remaps().at(color),
+      font, style);
 
   Width = width;
 
@@ -1058,9 +1063,10 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
             ** Verify that the additional character would not overrun the on
             *screen edit box.
             */
-            const int width = StringPixelWidth(
-                TextFontStyle(EditLabel->font(), EditLabel->print_flags()),
-                EditBuf);
+            const int width =
+                StringPixelWidth(TextFontStyle(EditLabel->font().As<FontType>(),
+                                               EditLabel->print_flags()),
+                                 EditBuf);
             if (width >= Width - 10) {
               overflowed = true;
               EditCurPos--;
@@ -1125,14 +1131,15 @@ void MessageListClass::Draw(PixelView& view) {
     if (CursorChar && EditCurPos - EditInitPos < MaxChars - 1 &&
         EditLabel->HasFocus()) {
       txt[0] = CursorChar;
-      TextPrinter(view, {EditLabel->color(), game::kTransparentBlack,
-                         EditLabel->font(), EditLabel->print_flags()})
-          .Print(txt,
-                 {EditLabel->x() +
-                      StringPixelWidth(TextFontStyle(EditLabel->font(),
-                                                     EditLabel->print_flags()),
-                                       EditLabel->text()),
-                  EditLabel->y()});
+      TextPrinter(view,
+                  {&game::SchemeOf(EditLabel->color()), game::kTransparentBlack,
+                   EditLabel->font().As<FontType>(), EditLabel->print_flags()})
+          .Print(txt, {EditLabel->x() +
+                           StringPixelWidth(
+                               TextFontStyle(EditLabel->font().As<FontType>(),
+                                             EditLabel->print_flags()),
+                               EditLabel->text()),
+                       EditLabel->y()});
     }
 
     if (TheScreen().IsVisible(&view)) {
