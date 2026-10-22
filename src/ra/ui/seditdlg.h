@@ -45,6 +45,9 @@ class SimpleEditDlgClass {
                        //	Unless SetButtons() is used, value will be
                        // TXT_OK or TXT_CANCEL string values.
 
+  // Sets the buttons' texts, which must outlive the dialog: Show() returns
+  // one of these pointers. `szOk` and `szCancel` must not be nullptr; a
+  // nullptr `szMiddle` shows no middle button.
   void SetButtons(const char* szOk, const char* szCancel,
                   const char* szMiddle = nullptr);
 

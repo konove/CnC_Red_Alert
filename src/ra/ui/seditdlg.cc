@@ -25,7 +25,9 @@
 #include "ra/ui/seditdlg.h"
 
 #include <algorithm>
+#include <optional>
 
+#include "absl/log/check.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/font.h"
@@ -75,6 +77,7 @@ SimpleEditDlgClass::~SimpleEditDlgClass() = default;
 //***********************************************************************************************
 void SimpleEditDlgClass::SetButtons(const char* szOk, const char* szCancel,
                                     const char* szMiddle /*= NULL*/) {
+  CHECK(szOk != nullptr && szCancel != nullptr);
   szOkButton = szOk;
   szCancelButton = szCancel;
   szMiddleButton = szMiddle;
@@ -144,8 +147,7 @@ const char* SimpleEditDlgClass::Show() {
   const int d_cancel_y = d_ok_y;
 
   //	The middle button, when there is one, sits between the other two, which
-  //	move further apart to make room. MiddleBtn is built either way, so its
-  //	geometry has to be defined either way.
+  //	move further apart to make room.
   const bool bHasMiddle = szMiddleButton != nullptr;
   const int d_ok_x = d_dialog_cx - d_ok_w - (bHasMiddle ? 60 : 20);
   const int d_cancel_x = d_dialog_cx + (bHasMiddle ? 60 : 20);
@@ -172,16 +174,15 @@ const char* SimpleEditDlgClass::Show() {
   */
   game::GadgetList commands;  // the button list
 
-  TextButton OkBtn(kButtonOk, szOkButton != nullptr ? szOkButton : "",
-                   kButtonFont, kButtonFlags, base::Point{d_ok_x, d_ok_y},
-                   d_ok_w);
-  TextButton CancelBtn(kButtonCancel,
-                       szCancelButton != nullptr ? szCancelButton : "",
-                       kButtonFont, kButtonFlags,
+  TextButton OkBtn(kButtonOk, szOkButton, kButtonFont, kButtonFlags,
+                   base::Point{d_ok_x, d_ok_y}, d_ok_w);
+  TextButton CancelBtn(kButtonCancel, szCancelButton, kButtonFont, kButtonFlags,
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
-  TextButton MiddleBtn(
-      kButtonMiddle, szMiddleButton != nullptr ? szMiddleButton : "",
-      kButtonFont, kButtonFlags, base::Point{d_mid_x, d_mid_y}, d_mid_w);
+  std::optional<TextButton> MiddleBtn;
+  if (bHasMiddle) {
+    MiddleBtn.emplace(kButtonMiddle, szMiddleButton, kButtonFont, kButtonFlags,
+                      base::Point{d_mid_x, d_mid_y}, d_mid_w);
+  }
 
   WOLEditClass EditBox(
       kButtonEdit, szEdit,
@@ -205,8 +206,8 @@ const char* SimpleEditDlgClass::Show() {
   */
   commands.Add(OkBtn);
   commands.Add(CancelBtn);
-  if (szMiddleButton) {
-    commands.Add(MiddleBtn);
+  if (MiddleBtn) {
+    commands.Add(*MiddleBtn);
   }
   commands.Add(EditBox);
   if (!szPrompt2.empty()) {
@@ -308,9 +309,9 @@ const char* SimpleEditDlgClass::Show() {
       OkBtn.CancelRedraw();
       CancelBtn.Disable();
       CancelBtn.CancelRedraw();
-      if (szMiddleButton) {
-        MiddleBtn.Disable();
-        MiddleBtn.CancelRedraw();
+      if (MiddleBtn) {
+        MiddleBtn->Disable();
+        MiddleBtn->CancelRedraw();
       }
     }
 
