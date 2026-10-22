@@ -3,51 +3,43 @@
 
 #include "game/ui/checkbox.h"
 
-#include <cstddef>
-#include <span>
+#include <type_traits>
 
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button.h"
+#include "game/ui/fake_widget_skin.h"
 #include "game/ui/gadget.h"
+#include "game/ui/widget_skin.h"
 #include "gtest/gtest.h"
 
 namespace game {
-
-// Draws nothing, but records the box it was last asked to draw.
-// Outside the anonymous namespace: with internal linkage, clang reports
-// Draw_Shape(), which only the StaticWidgetSkin concept names, as never
-// emitted.
-struct CheckBoxTestSkin {
-  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-  static inline base::Rect drawn_region{};
-  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-  static inline bool drawn_on = false;
-  static void Draw_Shape(PixelView& /*view*/, std::span<const std::byte> /*s*/,
-                         int /*frame*/, int /*x*/, int /*y*/) {}
-  static void Draw_Check_Box(PixelView& /*view*/, const int x, const int y,
-                             const int width, const int height, const bool on) {
-    drawn_region = base::Rect{x, y, width, height};
-    drawn_on = on;
-  }
-};
-
 namespace {
 
 constexpr int kId = 7;
 
 // Exposes Action(), which Gadget::Input() calls.
-class TestCheckBox : public CheckBox<CheckBoxTestSkin> {
+class TestCheckBox : public CheckBox {
  public:
-  TestCheckBox() : CheckBox(kId, base::Point{10, 10}) {}
+  explicit TestCheckBox(const WidgetSkin& skin)
+      : CheckBox(skin, kId, base::Point{10, 10}) {}
   using CheckBox::Action;
 };
 
+// The widget holds a pointer to its skin, not a reference, so that it keeps
+// the copy and move operations it had before it drew through the interface:
+// none, as for every Button.
+static_assert(!std::is_copy_constructible_v<CheckBox>);
+static_assert(!std::is_move_constructible_v<CheckBox>);
+static_assert(!std::is_copy_assignable_v<CheckBox>);
+static_assert(!std::is_move_assignable_v<CheckBox>);
+
 class CheckBoxTest : public testing::Test {
  protected:
-  TestCheckBox box_;
+  FakeWidgetSkin skin_;
+  TestCheckBox box_{skin_};
   PixelView view_;
 };
 
@@ -58,16 +50,19 @@ TEST_F(CheckBoxTest, TheBoxIsASevenPixelSquareAtItsPosition) {
 
 TEST_F(CheckBoxTest, DrawsItsRegionTickedOnlyWhileOn) {
   box_.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_EQ(CheckBoxTestSkin::drawn_region, box_.region());
-  EXPECT_FALSE(CheckBoxTestSkin::drawn_on);
+  ASSERT_EQ(skin_.check_box_calls.size(), 1);
+  EXPECT_EQ(skin_.check_box_calls.back().box, box_.region());
+  EXPECT_FALSE(skin_.check_box_calls.back().on);
 
   box_.TurnOn();
   box_.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_TRUE(CheckBoxTestSkin::drawn_on);
+  ASSERT_EQ(skin_.check_box_calls.size(), 2);
+  EXPECT_TRUE(skin_.check_box_calls.back().on);
 
   box_.TurnOff();
   box_.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_FALSE(CheckBoxTestSkin::drawn_on);
+  ASSERT_EQ(skin_.check_box_calls.size(), 3);
+  EXPECT_FALSE(skin_.check_box_calls.back().on);
 }
 
 TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {

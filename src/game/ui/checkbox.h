@@ -22,6 +22,7 @@
 #ifndef CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
 #define CNC_RED_ALERT_GAME_UI_CHECKBOX_H_
 
+#include "absl/base/attributes.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -34,34 +35,32 @@ namespace game {
 // the box's ID comes back. The skin draws it ticked or not.
 //
 // Example:
-//   CheckBox box(kSpeedBuildBoxId, base::Point{x, y});
+//   CheckBox box(kUiSkin, kSpeedBuildBoxId, base::Point{x, y});
 //   if (options.speed_build) box.TurnOn();
 //   buttons.Add(box);
 //   ...
 //   options.speed_build = box.is_on();
-// NOLINTBEGIN(portability-template-virtual-member-function): see
-// StaticWidgetSkin.
-template <StaticWidgetSkin Skin>
 class CheckBox : public Button {
  public:
   // The box's width and height, in pixels.
   static constexpr int kSidePixels = 7;
 
-  // A check box reported as ButtonKey(`id`), with its top-left corner at
-  // `position`, in screen pixels. It starts unticked.
-  CheckBox(const int id, const base::Point position)
-      : Button(id, base::Rect{position.x(), position.y(), kSidePixels,
-                              kSidePixels}) {
-    set_toggles(true);
-  }
+  // A check box drawn by `skin`, which must outlive it, reported as
+  // ButtonKey(`id`), with its top-left corner at `position`, in screen pixels.
+  // It starts unticked.
+  CheckBox(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+           base::Point position);
 
  protected:
-  // Draws the box through Skin::Draw_Check_Box(), ticked while is_on().
-  void Draw(PixelView& view) override {
-    Skin::Draw_Check_Box(view, x(), y(), width(), height(), is_on());
-  }
+  // Draws the box ticked while is_on().
+  void Draw(PixelView& view) override;
+
+  // The skin that draws the box.
+  [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
+
+ private:
+  const WidgetSkin* skin_;  // Never null.
 };
-// NOLINTEND(portability-template-virtual-member-function)
 
 }  // namespace game
 

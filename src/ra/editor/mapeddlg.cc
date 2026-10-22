@@ -115,6 +115,7 @@
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -1750,7 +1751,7 @@ int MapEditClass::Load_Scenario() {
     **	Button that tells if this scenario should inherit buildings from the
     *previous.
     */
-    CheckBox inherit(kButtonInherit,
+    CheckBox inherit(kUiSkin, kButtonInherit,
                      base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
                                  theaterbtn.y()});
     if (TheScenario().IsToInherit) {
@@ -1762,7 +1763,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Records scenario disposition into holding slot.
     */
-    CheckBox record(kButtonRecord, base::Point{inherit.x(), inherit.y() + 8});
+    CheckBox record(kUiSkin, kButtonRecord,
+                    base::Point{inherit.x(), inherit.y() + 8});
     if (TheScenario().IsToCarryOver) {
       record.TurnOn();
     } else {
@@ -1772,7 +1774,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Should Tanya/civilian be automatically evacuated?
     */
-    CheckBox tanya(kButtonEvac, base::Point{record.x(), record.y() + 8});
+    CheckBox tanya(kUiSkin, kButtonEvac,
+                   base::Point{record.x(), record.y() + 8});
     if (TheScenario().IsTanyaEvac) {
       tanya.TurnOn();
     } else {
@@ -1782,7 +1785,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	End of game with with scenario?
     */
-    CheckBox endofgame(kButtonEndofgame, base::Point{tanya.x(), tanya.y() + 8});
+    CheckBox endofgame(kUiSkin, kButtonEndofgame,
+                       base::Point{tanya.x(), tanya.y() + 8});
     if (TheScenario().IsEndOfGame) {
       endofgame.TurnOn();
     } else {
@@ -1792,7 +1796,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Timer inherit logic.
     */
-    CheckBox timercarry(kButtonTimer,
+    CheckBox timercarry(kUiSkin, kButtonTimer,
                         base::Point{endofgame.x(), endofgame.y() + 8});
     if (TheScenario().IsInheritTimer) {
       timercarry.TurnOn();
@@ -1803,7 +1807,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Disable spy plane option?
     */
-    CheckBox nospyplane(kButtonNospyplane,
+    CheckBox nospyplane(kUiSkin, kButtonNospyplane,
                         base::Point{timercarry.x(), timercarry.y() + 8});
     if (TheScenario().IsNoSpyPlane) {
       nospyplane.TurnOn();
@@ -1814,7 +1818,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Skip the score screen?
     */
-    CheckBox skipscore(kButtonSkipscore,
+    CheckBox skipscore(kUiSkin, kButtonSkipscore,
                        base::Point{nospyplane.x(), nospyplane.y() + 8});
     if (TheScenario().IsSkipScore) {
       skipscore.TurnOn();
@@ -1826,7 +1830,7 @@ int MapEditClass::Load_Scenario() {
     **	Skip the map selection screen for next mission. Presume goes to
     **	variation "B"?
     */
-    CheckBox nomapsel(kButtonNomapsel,
+    CheckBox nomapsel(kUiSkin, kButtonNomapsel,
                       base::Point{skipscore.x(), skipscore.y() + 8});
     if (TheScenario().IsNoMapSel) {
       nomapsel.TurnOn();
@@ -1837,7 +1841,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Return to main menu after mission completes?
     */
-    CheckBox onetime(kButtonOnetime,
+    CheckBox onetime(kUiSkin, kButtonOnetime,
                      base::Point{nomapsel.x(), nomapsel.y() + 8});
     if (TheScenario().IsOneTimeOnly) {
       onetime.TurnOn();
@@ -1848,7 +1852,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Trucks carry a wood crate?
     */
-    CheckBox truckcrate(kButtonTruckcrate,
+    CheckBox truckcrate(kUiSkin, kButtonTruckcrate,
                         base::Point{onetime.x(), onetime.y() + 8});
     if (TheScenario().IsTruckCrate) {
       truckcrate.TurnOn();
@@ -1859,7 +1863,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Transfer credits into tiberium storage at scenario start?
     */
-    CheckBox moneytib(kButtonMoneytib,
+    CheckBox moneytib(kUiSkin, kButtonMoneytib,
                       base::Point{truckcrate.x(), truckcrate.y() + 8});
     if (TheScenario().IsMoneyTiberium) {
       moneytib.TurnOn();

@@ -163,16 +163,6 @@ void UiSkin::Print_Clipped(PixelView& view, const std::string_view text,
       .PrintClipped(text, {x, y}, width);
 }
 
-void UiSkin::Draw_Check_Box(PixelView& view, const int x, const int y,
-                            const int width, const int height, const bool on) {
-  Draw_Box(view, x, y, width, height, BOXSTYLE_DOWN, false);
-  view.FillRect(base::Rect{x + 1, y + 1, width - 2, height - 2}, DKGREY);
-  if (on) {
-    view.FillRect(base::Rect{x + 1, y + 1, width - 2, height - 2},
-                  game::kLightGreen);
-  }
-}
-
 static_assert(std::is_trivially_destructible_v<UiSkin>,
               "kUiSkin must be constant-initialized");
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
@@ -285,7 +275,14 @@ void UiSkin::PrintClipped(PixelView& view, const std::string_view text,
 
 void UiSkin::DrawCheckBox(PixelView& view, const base::Rect& box,
                           const bool on) const {
-  Draw_Check_Box(view, box.x(), box.y(), box.width(), box.height(), on);
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(), BOXSTYLE_DOWN,
+           false);
+  const base::Rect inner{box.x() + 1, box.y() + 1, box.width() - 2,
+                         box.height() - 2};
+  view.FillRect(inner, DKGREY);
+  if (on) {
+    view.FillRect(inner, game::kLightGreen);
+  }
 }
 
 }  // namespace ra

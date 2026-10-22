@@ -70,6 +70,7 @@
 #include "ra/ui/edit_field.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/tlist.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -239,33 +240,35 @@ bool TeamType::Edit() {
   };
 
   // Roundabout travel logic attribute for this team.
-  CheckBox roundabout_check(kButtonRoundabout, base::Point{kCheckX, kCheckY});
+  CheckBox roundabout_check(kUiSkin, kButtonRoundabout,
+                            base::Point{kCheckX, kCheckY});
   set_check(roundabout_check, is_roundabout_);
   commands.AddAfter(roundabout_check, name_edit);
 
   // Suicide travel to target attribute.
   CheckBox suicide_check(
-      kButtonSuicide,
+      kUiSkin, kButtonSuicide,
       base::Point{kCheckX, roundabout_check.y() + kCheckSpacingY});
   set_check(suicide_check, is_suicide_);
   commands.AddAfter(suicide_check, name_edit);
 
   // Autocreate attribute for this team.
   CheckBox autocreate_check(
-      kButtonAuto, base::Point{kCheckX, suicide_check.y() + kCheckSpacingY});
+      kUiSkin, kButtonAuto,
+      base::Point{kCheckX, suicide_check.y() + kCheckSpacingY});
   set_check(autocreate_check, is_autocreate_);
   commands.AddAfter(autocreate_check, name_edit);
 
   // Prebuild team members attribute for this team.
   CheckBox prebuilt_check(
-      kButtonPrebuilt,
+      kUiSkin, kButtonPrebuilt,
       base::Point{kCheckX, autocreate_check.y() + kCheckSpacingY});
   set_check(prebuilt_check, is_prebuilt_);
   commands.AddAfter(prebuilt_check, name_edit);
 
   // Reinforce this team in progress attribute.
   CheckBox reinforce_check(
-      kButtonReinforce,
+      kUiSkin, kButtonReinforce,
       base::Point{kCheckX, prebuilt_check.y() + kCheckSpacingY});
   set_check(reinforce_check, is_reinforceable_);
   commands.AddAfter(reinforce_check, name_edit);

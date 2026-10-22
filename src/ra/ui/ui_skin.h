@@ -107,11 +107,8 @@ class UiSkin final : public game::WidgetSkin {
                             int y, TextColor color, Font font, PrintFlags style,
                             int width);
 
-  // Draws a check box's frame and fill, ticked when `on`.
-  static void Draw_Check_Box(PixelView& view, int x, int y, int width,
-                             int height, bool on);
-
-  // game::WidgetSkin, forwarding to the static functions above.
+  // game::WidgetSkin, forwarding to the static functions above (DrawCheckBox
+  // draws itself).
   [[nodiscard]] game::WidgetMetrics Metrics() const override;
   void DrawShape(PixelView& view, std::span<const std::byte> shapes, int frame,
                  int x, int y) const override;

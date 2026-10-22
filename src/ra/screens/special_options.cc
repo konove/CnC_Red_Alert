@@ -40,6 +40,7 @@
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -81,7 +82,7 @@ void RunSpecialOptionsDialog() {
 
   // Speed build is the one flag the dialog offers. The box toggles itself
   // when clicked, so the flag is only read back from it on OK.
-  CheckBox speed_build_box(kSpeedBuildBoxId,
+  CheckBox speed_build_box(kUiSkin, kSpeedBuildBoxId,
                            base::Point{kCheckBoxX, kCheckBoxY});
   gadgets.AddAfter(speed_build_box, ok_button);
   if (edited_flags.speed_build) {

@@ -43,6 +43,7 @@
 #include "td/ui/checkbox.h"
 #include "td/ui/dialog.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -147,7 +148,7 @@ void RunSpecialOptionsDialog() {
   std::vector<std::unique_ptr<CheckBox>> check_boxes;
   for (int index = 0; index < std::ssize(kOptions); ++index) {
     CheckBox& check_box = *check_boxes.emplace_back(std::make_unique<CheckBox>(
-        kFirstCheckBoxId + index,
+        kUiSkin, kFirstCheckBoxId + index,
         base::Point{kCheckBoxX, kFirstCheckBoxY + (index * kCheckBoxSpacing)}));
     gadgets.AddAfter(check_box, ok_button);
     if (kOptions.at(base::ToSize(index)).get(edited_flags)) {
