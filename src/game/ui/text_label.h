@@ -42,13 +42,9 @@ class TextLabel : public Gadget {
  public:
   // A label drawn by `skin`, which must outlive it, at (`x`, `y`) showing
   // `text` in `color` and `font` with `print_flags`.
-  // Red Alert's colour is a scheme the label points at, which cannot be marked
-  // lifetimebound.
-  // NOLINTBEGIN(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
   TextLabel(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
             const char* text ABSL_ATTRIBUTE_LIFETIME_BOUND, int x, int y,
             TextColor color, FontId font, TextPrintType print_flags);
-  // NOLINTEND(clang-diagnostic-lifetime-safety-intra-tu-constructor-suggestions)
 
   // How the text is printed. The message list compares them to tell whether
   // a new message continues an old one.

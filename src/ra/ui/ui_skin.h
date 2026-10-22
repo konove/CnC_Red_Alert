@@ -21,29 +21,17 @@
 
 namespace ra {
 
-// The drawing the shared widgets leave to the game: the WidgetSkin overrides
-// the widgets call through kUiSkin and, until every widget has moved onto the
-// interface, the static functions the widget templates call. The overrides
-// forward to the static functions.
+// How the game draws the shared widgets: the game::WidgetSkin overrides, which
+// the widgets call through kUiSkin for the text, the boxes and the metrics
+// that differ between the games.
 class UiSkin final : public game::WidgetSkin {
  public:
-  // What a text widget's colour is: a remap scheme.
-  using TextColor = const RemapControlType*;
-  using Font = FontType;
-  using PrintFlags = TextPrintType;  // Style flags only.
-
-  // Draws frame `frame` of `shapes` at (x, y) in the main window.
-  static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
-                         int frame, int x, int y);
-
-
   // The tab stops, in pixels, of the scenario editor's lists of a name and
   // the details after it (trigger types, trigger events and actions, team
   // missions).
   static constexpr std::array<int, 2> kEditorListTabStops = {13, 40};
 
-  // game::WidgetSkin, forwarding to the static functions above (DrawCheckBox
-  // draws itself).
+  // game::WidgetSkin.
   [[nodiscard]] game::WidgetMetrics Metrics() const override;
   void DrawShape(PixelView& view, std::span<const std::byte> shapes, int frame,
                  int x, int y) const override;

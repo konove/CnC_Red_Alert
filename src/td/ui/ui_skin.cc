@@ -25,12 +25,6 @@
 
 namespace td {
 
-void UiSkin::Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
-                        const int frame, const int x, const int y) {
-  CC_Draw_Shape(view, shapes, frame, x, y, WINDOW_MAIN,
-                engine::gfx::ShapeFlags::kNone);
-}
-
 static_assert(std::is_trivially_destructible_v<UiSkin>,
               "kUiSkin must be constant-initialized");
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
@@ -40,13 +34,14 @@ game::WidgetMetrics UiSkin::Metrics() const {
   // drawn is 4).
   return {.gauge_thumb_pixels = 8,
           .edit_height_pad = 2,  // Pixels above the font's tallest glyph.
-          .list_out_of_range_selects_first =
-              false};  // An out-of-range pick keeps the selection.
+          // An out-of-range selection is ignored: the old one stays.
+          .list_out_of_range_selects_first = false};
 }
 
 void UiSkin::DrawShape(PixelView& view, const std::span<const std::byte> shapes,
                        const int frame, const int x, const int y) const {
-  Draw_Shape(view, shapes, frame, x, y);
+  CC_Draw_Shape(view, shapes, frame, x, y, WINDOW_MAIN,
+                engine::gfx::ShapeFlags::kNone);
 }
 
 const char* UiSkin::TextString(const int id) const {

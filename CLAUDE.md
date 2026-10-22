@@ -205,9 +205,10 @@ game/        → The code both games share, in namespace game::, above the engin
                simulation enums (ArmorType, MoveType, BStateType, ...),
                TypeTally, TargetFlash, Door, StageCounter (target `game_sim`)
                [depends: game_core]
-  ui/        → Input, GadgetList, the gadget base classes, the widgets as templates over each
-               game's UiSkin (ra/ui/ui_skin.h, td/ui/ui_skin.h), aliased per game, and the names of
-               the sixteen standard palette colors (target `game_ui`)
+  ui/        → Input, GadgetList, the gadget base classes, the widgets, which draw
+               through the WidgetSkin interface each game's UiSkin (ra/ui/ui_skin.h,
+               td/ui/ui_skin.h) implements, and the names of the sixteen standard palette colors
+               (target `game_ui`)
                [depends: game_core]
 rust/        → engine_rs, the engine kernels written in Rust (LCW, XOR delta, the sound and VQ
                decoders, SHA-1, Blowfish, the public-key step), linked through the cxx bridge in
