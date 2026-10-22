@@ -67,7 +67,9 @@ class WidgetSkin {
   virtual void DrawShape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y) const = 0;
 
-  // Looks up text number `id`. Returns nullptr if there is none.
+  // Looks up text number `id`. Returns nullptr if there is none. The games'
+  // text comes from their string tables and lives as long as the program; a
+  // caller that keeps it past the skin's life should copy it.
   [[nodiscard]] virtual const char* TextString(int id) const = 0;
 
   // The width of `text` and the line height in `font` with `flags`.
