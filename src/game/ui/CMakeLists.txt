@@ -22,8 +22,8 @@ target_sources(game_ui PUBLIC
 )
 
 target_link_libraries(game_ui
-        PUBLIC game_core engine_window base absl::any_invocable absl::core_headers
-        PRIVATE absl::check absl::no_destructor
+        PUBLIC game_core engine_window base absl::any_invocable absl::check absl::core_headers
+        PRIVATE absl::no_destructor
 )
 
 # Tests

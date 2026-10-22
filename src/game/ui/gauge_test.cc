@@ -60,9 +60,9 @@ class TestTriColorGauge : public TriColorGauge<GaugeTestSkin> {
  public:
   TestTriColorGauge() : TriColorGauge(kId, base::Rect{10, 10, 102, 8}) {
     TriColorGauge::SetMaximum(100);
-    SetRedLimit(20);
-    SetYellowLimit(60);
+    SetLimits(20, 60);
   }
+  using TriColorGauge::set_colorized;
 };
 
 class GaugeTest : public testing::Test {
@@ -113,7 +113,7 @@ TEST_F(GaugeTest, SetValueHoldsTheValueInRangeAndReportsAChange) {
   EXPECT_FALSE(gauge.IsToRedraw());
 }
 
-TEST_F(GaugeTest, SetMaximumReportsAChangeButLeavesTheValue) {
+TEST_F(GaugeTest, SetMaximumReportsAChangeAndPullsTheValueUnderIt) {
   TestGauge gauge;
   gauge.SetValue(80);
   gauge.CancelRedraw();
@@ -121,7 +121,7 @@ TEST_F(GaugeTest, SetMaximumReportsAChangeButLeavesTheValue) {
   EXPECT_FALSE(gauge.IsToRedraw());
   EXPECT_TRUE(gauge.SetMaximum(50));
   EXPECT_TRUE(gauge.IsToRedraw());
-  EXPECT_EQ(gauge.value(), 80);
+  EXPECT_EQ(gauge.value(), 50);
 }
 
 TEST_F(GaugeTest, FillsTheInsideUpToTheValuesPixel) {
@@ -167,15 +167,25 @@ TEST_F(GaugeTest, TheThumbStartsOnTheValuesPixel) {
 }
 
 // At 98 the thumb would start on x = 108 and end past the bar; it is pulled
-// back to end on the far border.
+// back to end on the far border, x = 111. At 97 it already ends there.
 TEST_F(GaugeTest, NearTheEndTheThumbIsPulledBackOntoTheBar) {
   TestGauge gauge;
+  gauge.SetValue(97);
+  gauge.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{107, 10, 4, 8}));
   gauge.SetValue(98);
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{108, 10, 4, 8}));
   gauge.SetValue(100);
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{108, 10, 4, 8}));
+}
+
+TEST_F(GaugeTest, OnABarShorterThanTheThumbTheThumbStartsOnTheNearBorder) {
+  TestGauge gauge(base::Rect{10, 10, 3, 2}, 10);
+  gauge.SetValue(10);
+  gauge.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{10, 10, 4, 2}));
 }
 
 TEST_F(GaugeTest, VerticalThumbStartsAtTheValueWhateverTheLeftEdge) {
@@ -199,26 +209,60 @@ TEST_F(GaugeTest, WithoutAThumbTheGaugeDrawsNoneAndIgnoresTheMouse) {
 }
 
 // A press is placed where it happened: by the time the list reads it, the
-// mouse may have moved on.
+// mouse may have moved on. The fill then ends on the pixel pressed.
 TEST_F(GaugeTest, PressSetsTheValueWhereThePressHappened) {
   TestGauge gauge;
   TheMouse().RecordPosition(80, 12);
   EXPECT_EQ(Act(gauge, InputFlags::kLeftPress, base::Point{30, 12}),
             ButtonKey(kId));
-  EXPECT_EQ(gauge.value(), 19);
+  EXPECT_EQ(gauge.value(), 20);
   EXPECT_TRUE(gauge.HoldsMouse());
 }
 
 TEST_F(GaugeTest, AVerticalGaugeTakesThePressAlongItsHeight) {
   TestGauge gauge(base::Rect{10, 10, 8, 42}, 40);
   Act(gauge, InputFlags::kLeftPress, base::Point{60, 31});
-  EXPECT_EQ(gauge.value(), 20);
+  EXPECT_EQ(gauge.value(), 21);
 }
 
-// The thumb at 50 starts on x = 60. A press two pixels into it grabs it there
-// (the offset shrinks by one, to where it maps back to 50), so the press moves
-// nothing: the peer hears of it, but the key the list carried is swallowed. A
-// drag then carries the thumb at that offset.
+// With fewer values than pixels, a press between two values' pixels sets the
+// first value whose fill covers it: 11 of 30 ends on x = 46, 10 on x = 43.
+TEST_F(GaugeTest, APressBetweenValuesSetsTheFirstThatReachesIt) {
+  TestGauge gauge(base::Rect{10, 10, 102, 8}, 30);
+  Act(gauge, InputFlags::kLeftPress, base::Point{45, 12});
+  EXPECT_EQ(gauge.value(), 11);
+}
+
+TEST_F(GaugeTest, APressPastTheBarSetsTheMaximumAndBeforeItZero) {
+  TestGauge gauge;
+  Act(gauge, InputFlags::kLeftPress, base::Point{120, 12});
+  EXPECT_EQ(gauge.value(), 100);
+  // Already at the maximum, a drag further past the bar changes nothing.
+  EXPECT_EQ(Act(gauge, InputFlags::kLeftHeld, base::Point{125, 12}),
+            engine::window::KN_NONE);
+  Act(gauge, InputFlags::kLeftPress, base::Point{5, 12});
+  EXPECT_EQ(gauge.value(), 0);
+}
+
+// With 1000 values over 100 pixels, 505 shares x = 60 with 500 to 509.
+// Grabbing the thumb leaves it at 505 rather than snapping it to 500, and a
+// drag moves it to the first value of the pixel the thumb reaches.
+TEST_F(GaugeTest, GrabbingTheThumbLeavesAValueThatSharesItsPixel) {
+  TestGauge gauge(base::Rect{10, 10, 102, 8}, 1000);
+  gauge.SetValue(505);
+  EXPECT_EQ(Act(gauge, InputFlags::kLeftPress, base::Point{61, 12}),
+            engine::window::KN_NONE);
+  EXPECT_EQ(gauge.value(), 505);
+  EXPECT_EQ(Act(gauge, InputFlags::kLeftHeld, base::Point{61, 12}),
+            engine::window::KN_NONE);
+  EXPECT_EQ(gauge.value(), 505);
+  Act(gauge, InputFlags::kLeftHeld, base::Point{71, 12});
+  EXPECT_EQ(gauge.value(), 600);
+}
+
+// The thumb at 50 starts on x = 60. A press two pixels into it grabs it there,
+// so the press moves nothing: the peer hears of it, but the key the list
+// carried is swallowed. A drag then carries the thumb at that offset.
 TEST_F(GaugeTest, APressOnTheThumbGrabsItAndADragCarriesIt) {
   TestGauge gauge;
   Peer peer;
@@ -242,19 +286,19 @@ TEST_F(GaugeTest, APressOnTheThumbGrabsItAndADragCarriesIt) {
 }
 
 // Past the thumb's hit length the press is not on the thumb: the value jumps
-// to the pixel before it.
+// to the pixel pressed.
 TEST_F(GaugeTest, APressPastTheThumbMovesTheValueToIt) {
   TestGauge gauge;
   gauge.SetValue(50);
   Act(gauge, InputFlags::kLeftPress, base::Point{64, 12});
-  EXPECT_EQ(gauge.value(), 53);
+  EXPECT_EQ(gauge.value(), 54);
 }
 
 TEST_F(GaugeTest, APressBeforeTheThumbMovesTheValueBackToIt) {
   TestGauge gauge;
   gauge.SetValue(50);
   Act(gauge, InputFlags::kLeftPress, base::Point{40, 12});
-  EXPECT_EQ(gauge.value(), 29);
+  EXPECT_EQ(gauge.value(), 30);
 }
 
 TEST_F(GaugeTest, AButtonHeldSinceAPressElsewhereIsIgnored) {
@@ -311,38 +355,48 @@ TEST_F(GaugeTest, TriColorGaugeInTheGreenHasAllThreeBands) {
   EXPECT_EQ(RowAt(95), kBlank);
 }
 
-// SetMaximum() does not clamp the value; a value past the new maximum would
-// fill past the bar, so nothing is filled.
-TEST_F(GaugeTest, TriColorGaugeAboveItsMaximumFillsNothing) {
+// Lowering the maximum pulls the value down to it, which fills the whole bar.
+TEST_F(GaugeTest, TriColorGaugeBelowItsOldValueFillsToTheEnd) {
   TestTriColorGauge gauge;
   gauge.SetValue(80);
   gauge.SetMaximum(70);
+  EXPECT_EQ(gauge.value(), 70);
   gauge.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_EQ(RowAt(11), kBlank);
+  EXPECT_EQ(RowAt(11), kPink);
+  EXPECT_EQ(RowAt(110), kGreen);
 }
 
-TEST_F(GaugeTest, TriColorLimitsOutsideTheRangeAreIgnored) {
+TEST_F(GaugeTest, AnUncolorizedTriColorGaugeDrawsNoBands) {
   TestTriColorGauge gauge;
-  gauge.SetRedLimit(-1);
-  gauge.SetRedLimit(100);
-  gauge.SetYellowLimit(-1);
-  gauge.SetYellowLimit(100);
+  gauge.set_colorized(false);
+  gauge.SetValue(80);
+  gauge.DrawIfNeeded(view_, /*forced=*/true);
+  EXPECT_EQ(RowAt(20), kBlank);
+  EXPECT_EQ(RowAt(80), kBlank);
+}
+
+TEST_F(GaugeTest, TriColorLimitsMustBeOrderedAndInRange) {
+  TestTriColorGauge gauge;
+  // GoogleTest's death-test macro formats subprocess diagnostics with libc.
+  // NOLINTBEGIN(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
+  EXPECT_DEATH(gauge.SetLimits(-1, 60), "Check failed");
+  EXPECT_DEATH(gauge.SetLimits(70, 60), "Check failed");
+  EXPECT_DEATH(gauge.SetLimits(20, 100), "Check failed");
+  // NOLINTEND(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
+  gauge.SetLimits(30, 30);
   gauge.SetValue(40);
   gauge.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_EQ(RowAt(29), kPink);
-  EXPECT_EQ(RowAt(31), kYellow);
+  EXPECT_EQ(RowAt(39), kPink);
+  EXPECT_EQ(RowAt(41), kGreen);
 }
 
-TEST_F(GaugeTest, TriColorGaugeDrawsItsBodyRaisedWhileDisabled) {
+TEST_F(GaugeTest, TriColorGaugeDrawsItsBodySunkenEvenWhileDisabled) {
   TestTriColorGauge gauge;
   gauge.set_has_thumb(false);
+  gauge.Disable();
   gauge.DrawIfNeeded(view_, /*forced=*/true);
   EXPECT_EQ(GaugeTestSkin::body, gauge.region());
   EXPECT_EQ(GaugeTestSkin::thumb, base::Rect{});
-
-  gauge.Disable();
-  gauge.DrawIfNeeded(view_, /*forced=*/true);
-  EXPECT_EQ(GaugeTestSkin::thumb, gauge.region());
 }
 
 TEST_F(GaugeTest, TriColorGaugeDrawsItsThumb) {

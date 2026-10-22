@@ -256,8 +256,7 @@ void MapEditClass::One_Time() {
       kPopupHealthgauge,
       base::Rect{kPopupHealthX, kPopupHealthY, kPopupHealthW, kPopupHealthH});
   HealthGauge->SetMaximum(0x100);
-  HealthGauge->SetRedLimit(0x3f - 1);
-  HealthGauge->SetYellowLimit(0x7f - 1);
+  HealthGauge->SetLimits(0x3f - 1, 0x7f - 1);
 
   /*........................................................................
   The health text label
