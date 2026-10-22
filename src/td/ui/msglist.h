@@ -44,9 +44,10 @@
  ** is pressed.
  **
  *																									*
- * MessageLabel::expires_at() tells when each message times out (0 = * none).
- ** When a message's timeout expires, it's deleted.  When a new message * is
- *added, the top message is deleted if MPlayerMaxMessages is exceeded.	*
+ * MessageLabel::expires_at() tells when each message times out (0 means
+ * never).
+ * When a message's timeout expires, it's deleted.  When a new message is
+ * added, the top message is deleted if MPlayerMaxMessages is exceeded.
  *                                                                         *
  * The Edit-able message is never deleted until ESC or RETURN is pressed.
  **
@@ -61,6 +62,7 @@
 #include <span>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/text_label.h"
@@ -78,9 +80,11 @@ class MessageLabel final : public game::TextLabel {
  public:
   // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
   // so the class has an out-of-line virtual function to put its vtable in.
-  MessageLabel(const game::WidgetSkin& skin, const char* text, int x, int y,
-               engine::gfx::PaletteIndex color, FontType font,
-               TextPrintType print_flags);
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  MessageLabel(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+               const char* text, int x, int y, engine::gfx::PaletteIndex color,
+               FontType font, TextPrintType print_flags);
   ~MessageLabel() override;
   MessageLabel(const MessageLabel&) = delete;
   MessageLabel& operator=(const MessageLabel&) = delete;

@@ -4,7 +4,6 @@
 #define CNC_RED_ALERT_TD_UI_UI_SKIN_H_
 
 #include <cstddef>
-#include <cstdint>
 #include <span>
 #include <string_view>
 

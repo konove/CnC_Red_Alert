@@ -94,8 +94,8 @@ namespace ra {
 
 MessageLabel::MessageLabel(const game::WidgetSkin& skin, const char* text,
                            const int x, const int y,
-                           RemapControlType* const color, const FontType font,
-                           const TextPrintType print_flags)
+                           const RemapControlType* const color,
+                           const FontType font, const TextPrintType print_flags)
     : game::TextLabel(skin, text, x, y, color, font, print_flags) {}
 
 MessageLabel::~MessageLabel() = default;

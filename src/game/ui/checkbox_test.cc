@@ -28,9 +28,9 @@ class TestCheckBox : public CheckBox {
   using CheckBox::Action;
 };
 
-// The widget holds a pointer to its skin, not a reference, so that it keeps
-// the copy and move operations it had before it drew through the interface:
-// none, as for every Button.
+// Gadget deletes all four copy and move operations. The widget keeps its skin
+// in a pointer (the style guide forbids reference members), so these pin that
+// the pointer member leaves the deletion as it was.
 static_assert(!std::is_copy_constructible_v<CheckBox>);
 static_assert(!std::is_move_constructible_v<CheckBox>);
 static_assert(!std::is_copy_assignable_v<CheckBox>);

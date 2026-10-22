@@ -28,6 +28,7 @@
 
 #include <span>
 
+#include "absl/base/attributes.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "game/ui/edit_field.h"
@@ -43,9 +44,11 @@ namespace ra {
 
 class WOLEditClass : public game::EditField {
  public:
-  WOLEditClass(const game::WidgetSkin& skin, int id, std::span<char> text,
-               int max_len, FontType font, TextPrintType flags,
-               const base::Rect& region, EditStyle style)
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  WOLEditClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+               int id, std::span<char> text, int max_len, FontType font,
+               TextPrintType flags, const base::Rect& region, EditStyle style)
       : game::EditField(skin, id, text, max_len, font, flags,
                         base::Point{region.x(), region.y()}, region.width(),
                         region.height(), style) {}

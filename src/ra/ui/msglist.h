@@ -40,11 +40,11 @@
  **
  * 																								*
  *	Displaying a message:
- ** Call Add_Message(); the buffer you pass in is copied into a static * buffer
- *in this class.  Each message is given a timeout; after this		* time,
- * the message is removed from the displayed list.
- *		* Each message also has a 2-byte ID, which can be used to
- * identify the sender.
+ * Call Add_Message(); the buffer you pass in is copied into a static buffer
+ * in this class.  Each message is given a timeout; after this time, the
+ * message is removed from the displayed list.
+ *
+ * Each message also has an ID, which can be used to identify the sender.
  *																									*
  * Editing a message:
  ** Call Add_Edit(), giving it the color & style to print in.  An
@@ -81,10 +81,10 @@
  ** is pressed.
  **
  *																									*
- * MessageLabel::expires_at() tells when each message times out (0 = *
+ * MessageLabel::expires_at() tells when each message times out (0 means
  * never); MessageLabel::message_id() is the text message ID.
- ** When a message's timeout expires, it's deleted.  When a new message * is
- *added, the top message is deleted if MPlayerMaxMessages is exceeded.	*
+ * When a message's timeout expires, it's deleted.  When a new message is
+ * added, the top message is deleted if MPlayerMaxMessages is exceeded.
  *                                                                         *
  * The Edit-able message is never deleted until ESC or RETURN is pressed.
  **
@@ -145,9 +145,11 @@ class MessageLabel final : public game::TextLabel {
  public:
   // Takes TextLabel's arguments. Defined in msglist.cc, with the destructor,
   // so the class has an out-of-line virtual function to put its vtable in.
-  MessageLabel(const game::WidgetSkin& skin, const char* text, int x, int y,
-               RemapControlType* color, FontType font,
-               TextPrintType print_flags);
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  MessageLabel(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+               const char* text, int x, int y, const RemapControlType* color,
+               FontType font, TextPrintType print_flags);
   ~MessageLabel() override;
   MessageLabel(const MessageLabel&) = delete;
   MessageLabel& operator=(const MessageLabel&) = delete;

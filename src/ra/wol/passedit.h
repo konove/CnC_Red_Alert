@@ -5,6 +5,7 @@
 
 #include <span>
 
+#include "absl/base/attributes.h"
 #include "base/rect.h"
 #include "game/ui/edit_field.h"
 #include "game/ui/text_print_type.h"
@@ -25,13 +26,16 @@ namespace ra {
 // freshly typed password (false).
 //
 // Example:
-//   PassEditClass pass(kUiSkin, id, buffer, sizeof(buffer), flags, x, y, w,
-//   -1); pass.bClearOnNextSetFocus = LoadSavedPassword(buffer);
+//   PassEditClass pass(kUiSkin, id, buffer, sizeof(buffer), font, flags,
+//                      region, style);
+//   pass.bClearOnNextSetFocus = LoadSavedPassword(buffer);
 class PassEditClass : public WOLEditClass {
  public:
-  PassEditClass(const game::WidgetSkin& skin, int id, std::span<char> text,
-                int max_len, FontType font, TextPrintType flags,
-                const base::Rect& region, EditStyle style)
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  PassEditClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                int id, std::span<char> text, int max_len, FontType font,
+                TextPrintType flags, const base::Rect& region, EditStyle style)
       : WOLEditClass(skin, id, text, max_len, font, flags, region, style) {}
 
   // True while the buffer holds a saved password rather than a typed one.
