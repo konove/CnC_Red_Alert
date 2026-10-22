@@ -29,6 +29,8 @@
 
 namespace ra {
 
+const game::WidgetSkin& UiSkin::Instance() { return kUiSkin; }
+
 void UiSkin::Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                         const int frame, const int x, const int y) {
   CC_Draw_Shape(view, shapes, frame, x, y, WINDOW_MAIN,

@@ -57,6 +57,7 @@
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/edit_field.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -70,7 +71,7 @@ DropListClass::DropListClass(int id, std::span<char> text, int max_len,
                 kAlphanumeric),
 
       ListHeight(region.height()),
-      DropButton(0, down, base::Point{region.right(), region.y()}),
+      DropButton(kUiSkin, 0, down, base::Point{region.right(), region.y()}),
       List(
           0,
           base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),

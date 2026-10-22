@@ -74,6 +74,7 @@
 #include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -193,13 +194,15 @@ void SoundControlsClass::Process() {
   /*
   **	Stop playing button.
   */
-  ShapeButton stopbtn(kButtonStop, MixArchive::RetrieveData("BTN-ST.SHP"),
+  ShapeButton stopbtn(kUiSkin, kButtonStop,
+                      MixArchive::RetrieveData("BTN-ST.SHP"),
                       base::Point{option_x + stop_x, option_y + stop_y});
 
   /*
   **	Start playing button.
   */
-  ShapeButton playbtn(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
+  ShapeButton playbtn(kUiSkin, kButtonPlay,
+                      MixArchive::RetrieveData("BTN-PL.SHP"),
                       base::Point{option_x + play_x, option_y + play_y});
 
   /*

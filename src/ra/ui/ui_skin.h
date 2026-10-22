@@ -32,6 +32,10 @@ class UiSkin final : public game::WidgetSkin {
   using Font = FontType;
   using PrintFlags = TextPrintType;  // Style flags only.
 
+  // kUiSkin as a WidgetSkin, for the widget templates not yet moved onto the
+  // interface that build widgets which have (ListBox, for its scroll arrows).
+  static const game::WidgetSkin& Instance();
+
   // Draws frame `frame` of `shapes` at (x, y) in the main window.
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);

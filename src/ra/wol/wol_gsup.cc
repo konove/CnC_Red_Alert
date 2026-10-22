@@ -96,6 +96,7 @@
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/tooltip.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/rawolapi.h"
 #include "ra/wol/wol_main.h"
@@ -500,13 +501,13 @@ void WOL_GameSetupDialog::Initialize() {
 
 #define TABSPACING 38
   pShpBtnScenarioRA = std::make_unique<ShapeButton>(
-      kButtonScenarioRa, MixArchive::RetrieveData("tabra.shp"),
+      kUiSkin, kButtonScenarioRa, MixArchive::RetrieveData("tabra.shp"),
       base::Point{d_scenariolist_x, d_scenariolist_y - d_tab_h});
   pShpBtnScenarioCS = std::make_unique<ShapeButton>(
-      kButtonScenarioCs, MixArchive::RetrieveData("tabcs.shp"),
+      kUiSkin, kButtonScenarioCs, MixArchive::RetrieveData("tabcs.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
   pShpBtnScenarioAM = std::make_unique<ShapeButton>(
-      kButtonScenarioAm, MixArchive::RetrieveData("tabam.shp"),
+      kUiSkin, kButtonScenarioAm, MixArchive::RetrieveData("tabam.shp"),
       base::Point{d_scenariolist_x + TABSPACING, d_scenariolist_y - d_tab_h});
 
   int iScenarioUserTabPos = 0;
@@ -521,7 +522,7 @@ void WOL_GameSetupDialog::Initialize() {
   }
 
   pShpBtnScenarioUser = std::make_unique<ShapeButton>(
-      kButtonScenarioUser, MixArchive::RetrieveData("tabus.shp"),
+      kUiSkin, kButtonScenarioUser, MixArchive::RetrieveData("tabus.shp"),
       base::Point{iScenarioUserTabPos, d_scenariolist_y - d_tab_h});
 
   //	Change draw behavior of tab buttons.

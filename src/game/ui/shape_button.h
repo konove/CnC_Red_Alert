@@ -26,9 +26,8 @@
 #include <cstddef>
 #include <span>
 
+#include "absl/base/attributes.h"
 #include "base/point.h"
-#include "base/rect.h"
-#include "engine/gfx/keyframe.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/button.h"
 #include "game/ui/widget_skin.h"
@@ -40,19 +39,17 @@ namespace game {
 // set_shows_on_state(true) it shows its on/off state instead, frame kOffFrame
 // or kOnFrame, which is how the sidebar's repair and sell buttons stay lit
 // while their mode is active. The button is as big as the shape's frames, and
-// it draws them through `Skin::Draw_Shape(view, shapes, frame, x, y)`, the way
-// the game draws its interface shapes. The shape file is not copied: it must
-// outlive the button, or be replaced with SetShapes() first.
+// it draws them through its skin's DrawShape(), the way the game draws its
+// interface shapes. The shape file is not copied: it must outlive the button,
+// or be replaced with SetShapes() first.
 //
 // Example:
-//   ShapeButton play(kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
-//                    base::Point{x, y});
+//   ShapeButton play(kUiSkin, kButtonPlay,
+//                    MixArchive::RetrieveData("BTN-PL.SHP"), base::Point{x,
+//                    y});
 //   buttons.Add(play);
 //   ...
 //   if (buttons.Input(view).key == ButtonKey(kButtonPlay)) StartTheme();
-// NOLINTBEGIN(portability-template-virtual-member-function): see
-// StaticWidgetSkin.
-template <StaticWidgetSkin Skin>
 class ShapeButton final : public Button {
  public:
   // The frames of the shape file the button shows when it does not reflect
@@ -64,27 +61,23 @@ class ShapeButton final : public Button {
   static constexpr int kOffFrame = 0;
   static constexpr int kOnFrame = 1;
 
-  // A button reported as ButtonKey(`id`) that gets its place and shape later
-  // (SetPosition(), SetShapes()): the sidebar's buttons are static, built
-  // before the game data is loaded.
-  explicit ShapeButton(const int id) noexcept : Button(id, base::Rect{}) {}
-  // A button reported as ButtonKey(`id`), with its top left corner at
-  // `position`, in screen pixels, and as big as the frames of `shapes`.
-  ShapeButton(const int id, const std::span<const std::byte> shapes,
-              const base::Point position)
-      : Button(id, base::Rect{position.x(), position.y(), 0, 0}) {
-    SetShapes(shapes);
-  }
+  // A button drawn by `skin`, which must outlive it, reported as
+  // ButtonKey(`id`), that gets its place and shape later (SetPosition(),
+  // SetShapes()): the sidebar's buttons are static, built before the game data
+  // is loaded, so `skin` must be constant-initialized too.
+  explicit ShapeButton(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                       int id) noexcept;
+  // A button drawn by `skin`, which must outlive it, reported as
+  // ButtonKey(`id`), with its top left corner at `position`, in screen
+  // pixels, and as big as the frames of `shapes`.
+  ShapeButton(const WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+              std::span<const std::byte> shapes, base::Point position);
 
   // Draws the button from shape file `shapes` from now on, and makes the button
   // as big as its frames: 0 by 0 pixels, undrawn and never clicked, when
   // `shapes` is empty. Does not flag a redraw; the callers that swap shapes on
   // a shown button redraw the whole screen.
-  void SetShapes(const std::span<const std::byte> shapes) {
-    shapes_ = shapes;
-    set_width(engine::gfx::KeyframeWidth(shapes));
-    set_height(engine::gfx::KeyframeHeight(shapes));
-  }
+  void SetShapes(std::span<const std::byte> shapes);
 
   // Has the button show its on/off state (kOffFrame or kOnFrame) rather than
   // raised or pressed. A disabled button still shows kDisabledFrame.
@@ -95,25 +88,17 @@ class ShapeButton final : public Button {
  protected:
   // Draws the frame for the button's state at its top left corner; draws
   // nothing without a shape file.
-  void Draw(PixelView& view) override {
-    if (shapes_.empty()) {
-      return;
-    }
-    Skin::Draw_Shape(view, shapes_, Frame(), x(), y());
-  }
+  void Draw(PixelView& view) override;
+
+  // The skin that draws the frames.
+  [[nodiscard]] const WidgetSkin& skin() const { return *skin_; }
 
  private:
   // The frame for the button's state. Disabled wins over the other states, so
   // a disabled button never looks pressed or lit.
-  [[nodiscard]] int Frame() const {
-    if (disabled()) {
-      return kDisabledFrame;
-    }
-    if (shows_on_state_) {
-      return is_on() ? kOnFrame : kOffFrame;
-    }
-    return is_pressed() ? kDownFrame : kUpFrame;
-  }
+  [[nodiscard]] int Frame() const;
+
+  const WidgetSkin* skin_;  // Never null.
 
   // See set_shows_on_state().
   bool shows_on_state_ = false;
@@ -122,7 +107,6 @@ class ShapeButton final : public Button {
   // of data the caller keeps alive. Empty when the button has no shape.
   std::span<const std::byte> shapes_;
 };
-// NOLINTEND(portability-template-virtual-member-function)
 
 }  // namespace game
 

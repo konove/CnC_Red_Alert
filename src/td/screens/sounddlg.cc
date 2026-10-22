@@ -72,6 +72,7 @@
 #include "td/ui/shape_button.h"
 #include "td/ui/slider.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -209,7 +210,7 @@ void SoundControlsClass::Process() {
   } else {
     base::SafeCopy(filename, "BTN-STH.SHP");
   }
-  ShapeButton stopbtn(kButtonStop, MixArchive::RetrieveData(filename),
+  ShapeButton stopbtn(kUiSkin, kButtonStop, MixArchive::RetrieveData(filename),
                       base::Point{Option_X + Stop_X, Option_Y + Stop_Y});
 
   /*
@@ -221,7 +222,7 @@ void SoundControlsClass::Process() {
     base::SafeCopy(filename, "BTN-PLH.SHP");
   }
 
-  ShapeButton playbtn(kButtonPlay, MixArchive::RetrieveData(filename),
+  ShapeButton playbtn(kUiSkin, kButtonPlay, MixArchive::RetrieveData(filename),
                       base::Point{Option_X + Play_X, Option_Y + Play_Y});
 
   /*

@@ -59,6 +59,7 @@
 #include "ra/ui/list_box.h"
 #include "ra/ui/shape_button.h"
 #include "ra/ui/tlist.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -216,7 +217,7 @@ TDropListClass<T>::TDropListClass(int id, std::span<char> text, int max_len,
                 kAlphanumeric),
 
       ListHeight(region.height()),
-      DropButton(0, down, base::Point{region.right(), region.y()}),
+      DropButton(kUiSkin, 0, down, base::Point{region.right(), region.y()}),
       List(
           0,
           base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),

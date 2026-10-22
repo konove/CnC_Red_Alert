@@ -20,10 +20,12 @@
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/fake_widget_skin.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/slider.h"
+#include "game/ui/widget_skin.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -50,6 +52,9 @@ struct ListTestSkin {
   static constexpr int kTextNone = -1;
   static constexpr int kTextSeven = 7;
   static constexpr bool kListOutOfRangeSelectsFirst = false;
+  // The skin the list box's scroll arrows are drawn by.
+  static const WidgetSkin& Instance() { return arrow_skin; }
+  static inline const FakeWidgetSkin arrow_skin{};
   static constexpr int kGaugeThumbPixels = 4;
   // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
   static inline std::vector<DrawnLine> drawn{};

@@ -32,6 +32,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/shape_button.h"
 #include "ra/ui/slider.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -174,8 +175,9 @@ TListClass<T>::TListClass(int id, const base::Rect& region, FontType font,
       TextFlags(flags),
       LineHeight(FontLineHeight(TextFontStyle(font, flags)) - 1),
       LineCount((region.height() - 1) / LineHeight),
-      UpGadget(0, up, base::Point{region.right(), region.y()}),
-      DownGadget(0, down, base::Point{region.right(), region.bottom()}),
+      UpGadget(kUiSkin, 0, up, base::Point{region.right(), region.y()}),
+      DownGadget(kUiSkin, 0, down,
+                 base::Point{region.right(), region.bottom()}),
       ScrollGadget(0,
                    base::Rect{region.right(), region.y(), 0, region.height()}) {
   /*

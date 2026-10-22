@@ -57,6 +57,7 @@
 #include "ra/ui/statbtn.h"
 #include "ra/ui/text_button.h"
 #include "ra/ui/tooltip.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/rawolapi.h"
 #include "ra/wol/wol_main.h"
@@ -239,7 +240,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 500);
   ShapeButton ExpandChanBtn(
-      kButtonExpandchannels, pShpExpand,
+      kUiSkin, kButtonExpandchannels, pShpExpand,
       base::Point{d_chanlist_x + d_chanlist_w - 17, d_chanlist_y - 14});
   IconListClass chanlist(
       kButtonChanlist,
@@ -247,7 +248,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 1);
   ShapeButton ExpandUserBtn(
-      kButtonExpandusers, pShpExpand,
+      kUiSkin, kButtonExpandusers, pShpExpand,
       base::Point{d_userlist_x + d_userlist_w - 17, d_userlist_y - 14});
   IconListClass userlist(
       kButtonUserlist,
@@ -289,11 +290,11 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   const auto pShpRankRA = MixArchive::RetrieveData("rank_ra.shp");
   const auto pShpRankAM = MixArchive::RetrieveData("rank_am.shp");
   ShapeButton RankRABtn(
-      kButtonRankra, pShpRankRA,
+      kUiSkin, kButtonRankra, pShpRankRA,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 4) + 1),
                   d_userlist_y - 14});
   ShapeButton RankAMBtn(
-      kButtonRankam, pShpRankAM,
+      kUiSkin, kButtonRankam, pShpRankAM,
       base::Point{d_userlist_x + d_userlist_w - ((16 * 3) + 1),
                   d_userlist_y - 14});
   //	Change draw behavior of toggle buttons.
