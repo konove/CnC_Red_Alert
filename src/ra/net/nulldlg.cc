@@ -1758,7 +1758,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      d_port_h, EditField::kAlphanumeric);
 
   ListBox portlist(
-      kButtonPortlist,
+      kUiSkin, kButtonPortlist,
       base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -1767,7 +1767,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      kTextFlags, base::Point{d_baud_x, d_baud_y}, d_baud_w,
                      d_baud_h, EditField::kNumeric);
   ListBox baudlist(
-      kButtonBaudlist,
+      kUiSkin, kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -1775,7 +1775,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                         kTextFont, kTextFlags,
                         base::Point{d_initstr_x, d_initstr_y}, d_initstr_w,
                         d_initstr_h, EditField::kAlphanumeric);
-  ListBox initstrlist(kButtonInitstrlist,
+  ListBox initstrlist(kUiSkin, kButtonInitstrlist,
                       base::Rect{d_initstrlist_x, d_initstrlist_y,
                                  d_initstrlist_w, d_initstrlist_h},
                       kTextFont, kTextFlags,
@@ -1790,7 +1790,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                          kTextFont, kTextFlags,
                          base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
                          d_cwaitstr_h, EditField::kAlphanumeric);
-  ListBox cwaitstrlist(kButtonCwaitstrlist,
+  ListBox cwaitstrlist(kUiSkin, kButtonCwaitstrlist,
                        base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
                                   d_cwaitstrlist_w, d_cwaitstrlist_h},
                        kTextFont, kTextFlags,
@@ -2777,13 +2777,13 @@ int Com_Scenario_Dialog(bool skirmish) {
                          MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListBox scenariolist(kButtonScenariolist,
+  ListBox scenariolist(kUiSkin, kButtonScenariolist,
                        base::Rect{d_scenariolist_x, d_scenariolist_y,
                                   d_scenariolist_w, d_scenariolist_h},
                        kTextFont, kTextFlags,
@@ -2824,7 +2824,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       base::Point{d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y});
 
   CheckListClass optionlist(
-      kButtonOptions,
+      kUiSkin, kButtonOptions,
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -4700,11 +4700,11 @@ int Com_Show_Scenario_Dialog() {
   TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
   ListBox gamelist(
-      kButtonGamelist,
+      kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             kTextFont, kTextFlags,
@@ -4742,7 +4742,7 @@ int Com_Show_Scenario_Dialog() {
       base::Point{d_aiplayers_x + d_aiplayers_w + 6, d_aiplayers_y});
 
   CheckListClass optionlist(
-      kButtonOptions,
+      kUiSkin, kButtonOptions,
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -6196,7 +6196,7 @@ static int Phone_Dialog() {
   ........................................................................*/
 
   ListBox phonelist(
-      kButtonPhonelist,
+      kUiSkin, kButtonPhonelist,
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));

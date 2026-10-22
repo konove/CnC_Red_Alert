@@ -1578,11 +1578,11 @@ static int Net_Join_Dialog() {
 #endif
 
   ListBox gamelist(
-      kButtonGamelist,
+      kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             kTextFont, kTextFlags,
@@ -1605,7 +1605,7 @@ static int Net_Join_Dialog() {
       kUiSkin, kButtonAiPlayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(
-      kButtonOptions,
+      kUiSkin, kButtonOptions,
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -4296,13 +4296,13 @@ static int Net_New_Dialog() {
   // Buttons
   //------------------------------------------------------------------------
 
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             kTextFont, kTextFlags,
                             MixArchive::RetrieveData("BTN-UP.SHP"),
                             MixArchive::RetrieveData("BTN-DN.SHP"));
-  ListBox scenariolist(kButtonScenariolist,
+  ListBox scenariolist(kUiSkin, kButtonScenariolist,
                        base::Rect{d_scenariolist_x, d_scenariolist_y,
                                   d_scenariolist_w, d_scenariolist_h},
                        kTextFont, kTextFlags,
@@ -4321,7 +4321,7 @@ static int Net_New_Dialog() {
       kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   CheckListClass optionlist(
-      kButtonOptions,
+      kUiSkin, kButtonOptions,
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));

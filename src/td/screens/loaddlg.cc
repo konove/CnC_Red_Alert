@@ -254,7 +254,7 @@ bool LoadOptionsClass::Process() {
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
   ListBox listbtn(
-      kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
+      kUiSkin, kButtonList, base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
   EditField editbtn(kUiSkin, kButtonEdit, game_descr, 40,

@@ -172,8 +172,9 @@ void TeamMission::Draw_It(PixelView& view, const int index, const int x,
                           const bool selected, const FontType font,
                           const TextPrintType flags) const {
   // Description() writes no tab, so the stops do not matter.
-  UiSkin::Draw_List_Entry(view, Description(index), x, y, width, height, font,
-                          flags, selected, UiSkin::kEditorListTabStops);
+  kUiSkin.DrawListEntry(view, Description(index),
+                        base::Rect{x, y, width, height}, font, flags, selected,
+                        UiSkin::kEditorListTabStops);
 }
 
 TeamType::TeamType()
@@ -405,8 +406,8 @@ void TeamType::Draw_It(PixelView& view, int /*unused*/, const int x,
     // Pixel columns of Description()'s fields after the name: house, origin,
     // mission count, members.
     static constexpr int kTabStops[] = {35, 60, 80, 100};
-    UiSkin::Draw_List_Entry(view, Description(), x, y, width, height, font,
-                            flags, selected, kTabStops);
+    kUiSkin.DrawListEntry(view, Description(), base::Rect{x, y, width, height},
+                          font, flags, selected, kTabStops);
   }
 }
 

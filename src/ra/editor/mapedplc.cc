@@ -99,6 +99,7 @@
 #include "ra/ui/list_box.h"
 #include "ra/ui/msgbox.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -256,7 +257,7 @@ int MapEditClass::Placement_Dialog() {
   **	Buttons
   */
 
-  ListBox housebtn(kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
+  ListBox housebtn(kUiSkin, kButtonHouse, base::Rect{kGdiX, kGdiY, 60, 8 * 16},
                    FontType::kEditor, TPF_NOSHADOW,
                    MixArchive::RetrieveData("EBTN-UP.SHP"),
                    MixArchive::RetrieveData("EBTN-DN.SHP"));

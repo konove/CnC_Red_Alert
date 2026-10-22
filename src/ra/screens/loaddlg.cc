@@ -242,7 +242,7 @@ bool LoadOptionsClass::Process() {
   TextButton cancelbtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
-  ListBox listbtn(kButtonList,
+  ListBox listbtn(kUiSkin, kButtonList,
                   base::Rect{d_list_x, d_list_y, d_list_w, list_ht},
                   FontType::k6PointGradient, TPF_NOSHADOW,
                   MixArchive::RetrieveData("BTN-UP.SHP"),

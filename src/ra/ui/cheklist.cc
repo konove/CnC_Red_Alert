@@ -62,6 +62,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
@@ -69,11 +70,12 @@
 
 namespace ra {
 
-CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
+CheckListClass::CheckListClass(const game::WidgetSkin& skin, int id,
+                               const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(id, region, font, flags, up, down) {}
+    : ListBox(skin, id, region, font, flags, up, down) {}
 
 int CheckListClass::AddItem(const char* text) {
   const int index = ListBox::AddItem(text);
@@ -149,7 +151,8 @@ void CheckListClass::DrawItem(PixelView& view, int index, int x, int y,
     }
   }
 
-  TextPrinter(view, {scheme, game::kTransparentBlack, font(), flags})
+  TextPrinter(view,
+              {scheme, game::kTransparentBlack, font().As<FontType>(), flags})
       .PrintClipped(buffer, {x, y}, width, tabs());
 }
 

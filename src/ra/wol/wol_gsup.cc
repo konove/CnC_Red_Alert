@@ -368,7 +368,7 @@ void WOL_GameSetupDialog::Initialize() {
   pToolTip->next = pWO->pTTipHelp.get();
 
   pILPlayers = std::make_unique<IconListClass>(
-      kButtonPlayerlist,
+      kUiSkin, kButtonPlayerlist,
       base::Rect{d_playerlist_x, d_playerlist_y, d_playerlist_w,
                  d_playerlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
@@ -378,14 +378,15 @@ void WOL_GameSetupDialog::Initialize() {
   // MixArchive::RetrieveData("BTN-UP.SHP"),
   // MixArchive::RetrieveData("BTN-DN.SHP"));
   pILScens = std::make_unique<IconListClass>(
-      kButtonScenariolist,
+      kUiSkin, kButtonScenariolist,
       base::Rect{d_scenariolist_x, d_scenariolist_y, d_scenariolist_w,
                  d_scenariolist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 1);
   pILDisc = std::make_unique<IconListClass>(
-      kButtonDisclist, base::Rect{d_disc_x, d_disc_y, d_disc_w, d_disc_h},
-      FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
+      kUiSkin, kButtonDisclist,
+      base::Rect{d_disc_x, d_disc_y, d_disc_w, d_disc_h}, FontType::kType,
+      TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 300);
 
   pEditSend = std::make_unique<EditField>(
@@ -407,7 +408,7 @@ void WOL_GameSetupDialog::Initialize() {
       kUiSkin, kButtonAiplayers,
       base::Rect{d_aiplayers_x, d_aiplayers_y, d_aiplayers_w, d_aiplayers_h});
   pCheckListOptions = std::make_unique<CheckListClass>(
-      kButtonParams,
+      kUiSkin, kButtonParams,
       base::Rect{d_options_x, d_options_y, d_options_w, d_options_h}, kTextFont,
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));

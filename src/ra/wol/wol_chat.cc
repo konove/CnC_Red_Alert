@@ -235,7 +235,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   const auto pShpUnexpand = MixArchive::RetrieveData("unexp.shp");
 
   IconListClass chatlist(
-      kButtonChatlist,
+      kUiSkin, kButtonChatlist,
       base::Rect{d_chatlist_x, d_chatlist_y, d_chatlist_w, d_chatlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 0, 500);
@@ -243,7 +243,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       kUiSkin, kButtonExpandchannels, pShpExpand,
       base::Point{d_chanlist_x + d_chanlist_w - 17, d_chanlist_y - 14});
   IconListClass chanlist(
-      kButtonChanlist,
+      kUiSkin, kButtonChanlist,
       base::Rect{d_chanlist_x, d_chanlist_y, d_chanlist_w, d_chanlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 1);
@@ -251,7 +251,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
       kUiSkin, kButtonExpandusers, pShpExpand,
       base::Point{d_userlist_x + d_userlist_w - 17, d_userlist_y - 14});
   IconListClass userlist(
-      kButtonUserlist,
+      kUiSkin, kButtonUserlist,
       base::Rect{d_userlist_x, d_userlist_y, d_userlist_w, d_userlist_h},
       FontType::kType, TPF_NONE, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"), true, 2);

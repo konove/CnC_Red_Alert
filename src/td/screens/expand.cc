@@ -47,6 +47,7 @@
 #include <string_view>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "base/array.h"
 #include "base/flags.h"
 #include "base/numeric.h"
@@ -65,6 +66,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/core/jshell.h"
@@ -78,6 +80,7 @@
 #include "td/ui/dialog.h"
 #include "td/ui/list_box.h"
 #include "td/ui/text_button.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -114,10 +117,12 @@ bool Expansion_Present() { return GameFileExists("EXPAND.DAT"); }
 // alongside its text.
 class EListClass : public ListBox {
  public:
-  EListClass(int id, const base::Rect& region, FontType font,
-             TextPrintType flags, std::span<const std::byte> up,
-             std::span<const std::byte> down)
-      : ListBox(id, region, font, flags, up, down) {}
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  EListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+             const base::Rect& region, FontType font, TextPrintType flags,
+             std::span<const std::byte> up, std::span<const std::byte> down)
+      : ListBox(skin, id, region, font, flags, up, down) {}
   // Appends a line for `scenario`, returning its index.
   int Add_Scenario(int scenario, const std::string& text) {
     Scenarios.push_back(scenario);
@@ -158,12 +163,14 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
       }
     }
 
-    TextPrinter(view, {kCcGreen, game::kTransparentBlack, font(), flags})
+    TextPrinter(
+        view, {kCcGreen, game::kTransparentBlack, font().As<FontType>(), flags})
         .PrintClipped(Item(index), {x, y}, width, tabs());
 
   } else {
-    TextPrinter(view, {selected ? game::kBlue : game::kWhite,
-                       game::kTransparentBlack, font(), print_flags()})
+    TextPrinter(view,
+                {selected ? game::kBlue : game::kWhite, game::kTransparentBlack,
+                 font().As<FontType>(), print_flags()})
         .PrintClipped(Item(index), {x, y}, width, tabs());
   }
 }
@@ -196,7 +203,7 @@ bool Expansion_Dialog() {
                     base::Point{option_x + option_width - (50 * factor),
                                 option_y + option_height - (15 * factor)});
   EListClass list(
-      202,
+      kUiSkin, 202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),
                  option_width - (20 * factor), option_height - (40 * factor)},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
@@ -331,7 +338,7 @@ bool Bonus_Dialog() {
                     base::Point{option_x + option_width - (50 * factor),
                                 option_y + option_height - (15 * factor)});
   EListClass list(
-      202,
+      kUiSkin, 202,
       base::Rect{option_x + (10 * factor), option_y + (20 * factor),
                  option_width - (20 * factor), option_height - (40 * factor)},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);

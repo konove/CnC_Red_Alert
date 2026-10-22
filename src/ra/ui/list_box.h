@@ -4,11 +4,10 @@
 #define CNC_RED_ALERT_RA_UI_LIST_BOX_H_
 
 #include "game/ui/list_box.h"  // IWYU pragma: export
-#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
-using ListBox = game::ListBox<UiSkin>;
+using game::ListBox;
 
 }  // namespace ra
 

@@ -266,8 +266,8 @@ void TriggerType::Draw_It(PixelView& view, int /*unused*/, const int x,
     return;
   }
   // Description() puts a tab after the name.
-  UiSkin::Draw_List_Entry(view, Description(), x, y, width, height, font, flags,
-                          selected, UiSkin::kEditorListTabStops);
+  kUiSkin.DrawListEntry(view, Description(), base::Rect{x, y, width, height},
+                        font, flags, selected, UiSkin::kEditorListTabStops);
 }
 
 void TriggerType::DestroyAll() {

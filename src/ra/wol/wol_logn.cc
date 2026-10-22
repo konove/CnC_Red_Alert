@@ -164,7 +164,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   TextButton CancelBtn(kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
                        base::Point{d_cancel_x, d_cancel_y}, d_cancel_w);
 
-  IconListClass NickList(kListboxNicks,
+  IconListClass NickList(kUiSkin, kListboxNicks,
                          base::Rect{d_list_x, d_list_y, d_list_w, d_list_h},
                          FontType::k6PointGradient, TPF_NOSHADOW,
                          MixArchive::RetrieveData("BTN-UP.SHP"),

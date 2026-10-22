@@ -47,10 +47,12 @@
 #include <span>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/ui/list_box.h"
 
@@ -64,7 +66,10 @@ class CheckListClass : public ListBox {
   /*
   **	Constructor/Destructor
   */
-  CheckListClass(int id, const base::Rect& region, FontType font,
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  CheckListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                 int id, const base::Rect& region, FontType font,
                  TextPrintType flags, std::span<const std::byte> up,
                  std::span<const std::byte> down);
   ~CheckListClass() override = default;

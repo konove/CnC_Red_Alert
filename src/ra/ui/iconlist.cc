@@ -60,6 +60,7 @@
 #include "engine/window/keyboard.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "ra/assets/dib.h"
 #include "ra/assets/shape_draw.h"
 #include "ra/assets/winbits.h"
@@ -124,11 +125,12 @@ static int Format_Window_String_New(const FontStyle& font, const char* string,
                                     std::span<char> output, int iExtraChars);
 
 //***********************************************************************************************
-IconListClass::IconListClass(int id, const base::Rect& region, FontType font,
+IconListClass::IconListClass(const game::WidgetSkin& skin, int id,
+                             const base::Rect& region, FontType font,
                              TextPrintType flags, std::span<const std::byte> up,
                              std::span<const std::byte> down, bool wrap_text,
                              int iSelectionType, int iMaxItemsSaved)
-    : ListBox(id, region, font, flags, up, down), bWrapText(wrap_text) {
+    : ListBox(skin, id, region, font, flags, up, down), bWrapText(wrap_text) {
   //	Icons are the caller's: the list never owns what's on the other end of
   //	the pointer.
 
@@ -210,9 +212,9 @@ int IconListClass::Add_Item(
             scroll_bar_shown() ? width() : width() - up_button().width();
         //	This call will place '\r's in the string where line breaks
         // should occur.
-        Format_Window_String_New(TextFontStyle(font(), print_flags()), text,
-                                 iWidthToClipAt, iWidthMax, iHeight, szText,
-                                 50);
+        Format_Window_String_New(
+            TextFontStyle(font().As<FontType>(), print_flags()), text,
+            iWidthToClipAt, iWidthMax, iHeight, szText, 50);
       }
 
       //	Each break character causes a line to be added to list.
@@ -447,8 +449,8 @@ void IconListClass::DrawItem(PixelView& view, int index, int x, int y,
     //	Tabs hack. If there are icons, and a tab, push back the FIRST tab
     // appropriately. 	(Ignore others. This is a hack because having more than
     // one tab will now break this.)
-    const TextPrinter item(view,
-                           {pRemap, game::kTransparentBlack, font(), flags});
+    const TextPrinter item(
+        view, {pRemap, game::kTransparentBlack, font().As<FontType>(), flags});
     if (!tabs().empty()) {
       const int tab[] = {tabs().front() - (xText - x)};
       item.PrintClipped(Item(index), {xText, y}, width, tab);

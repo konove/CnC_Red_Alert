@@ -32,10 +32,6 @@ class UiSkin final : public game::WidgetSkin {
   using Font = FontType;
   using PrintFlags = TextPrintType;  // Style flags only.
 
-  // kUiSkin as a WidgetSkin, for the widget templates not yet moved onto the
-  // interface that build widgets which have (ListBox, for its scroll arrows).
-  static const game::WidgetSkin& Instance();
-
   // Draws frame `frame` of `shapes` at (x, y) in the main window.
   static void Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                          int frame, int x, int y);
@@ -55,18 +51,6 @@ class UiSkin final : public game::WidgetSkin {
                                 int y, Font font, PrintFlags flags,
                                 bool disabled, bool pressed, bool on);
 
-  // Whether selecting a line past either end of a list selects its first
-  // line (else the selection stays).
-  static constexpr bool kListOutOfRangeSelectsFirst = true;
-
-  // Draws a list box's frame, and one of its lines `line_height` high,
-  // highlighted when `selected`.
-  static void Draw_List_Box(PixelView& view, int x, int y, int width,
-                            int height);
-  static void Draw_List_Entry(PixelView& view, std::string_view text, int x,
-                              int y, int width, int line_height, Font font,
-                              PrintFlags flags, bool selected,
-                              std::span<const int> tabs);
   // The tab stops, in pixels, of the scenario editor's lists of a name and
   // the details after it (trigger types, trigger events and actions, team
   // missions).

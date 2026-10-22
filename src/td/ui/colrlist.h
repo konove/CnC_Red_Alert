@@ -46,10 +46,12 @@
 #include <span>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/ui/list_box.h"
 
@@ -72,7 +74,10 @@ class ColorListClass : public ListBox {
   };
   using enum SelectStyleType;
 
-  ColorListClass(int id, const base::Rect& region, FontType font,
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  ColorListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                 int id, const base::Rect& region, FontType font,
                  TextPrintType flags, std::span<const std::byte> up,
                  std::span<const std::byte> down);
   ~ColorListClass() override;

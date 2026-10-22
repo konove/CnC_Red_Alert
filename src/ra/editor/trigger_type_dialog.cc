@@ -101,8 +101,8 @@ class TriggerChoice {
                int height, bool selected, FontType font,
                TextPrintType flags) const {
     // The names hold no tabs, so the stops do not matter.
-    UiSkin::Draw_List_Entry(view, Description(), x, y, width, height, font,
-                            flags, selected, UiSkin::kEditorListTabStops);
+    kUiSkin.DrawListEntry(view, Description(), base::Rect{x, y, width, height},
+                          font, flags, selected, UiSkin::kEditorListTabStops);
   }
 
  private:

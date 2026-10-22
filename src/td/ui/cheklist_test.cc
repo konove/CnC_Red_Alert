@@ -11,6 +11,7 @@
 #include "gtest/gtest.h"
 #include "td/assets/assets.h"
 #include "td/core/defines.h"
+#include "td/ui/ui_skin.h"
 
 namespace td {
 
@@ -28,8 +29,8 @@ class InstalledAssetsTest : public testing::Test {
 class TdCheckListClassTest : public InstalledAssetsTest {};
 
 TEST_F(TdCheckListClassTest, CheckItemWritesTheGlyphIntoTheOwnedText) {
-  CheckListClass list(0, base::Rect{0, 0, 100, 60}, FontType::k6Point, TPF_NONE,
-                      {}, {});
+  CheckListClass list(kUiSkin, 0, base::Rect{0, 0, 100, 60}, FontType::k6Point,
+                      TPF_NONE, {}, {});
   const std::string source = " trigger";
   list.AddItem(source.c_str());
 

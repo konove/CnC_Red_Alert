@@ -25,8 +25,6 @@
 
 namespace td {
 
-const game::WidgetSkin& UiSkin::Instance() { return kUiSkin; }
-
 void UiSkin::Draw_Shape(PixelView& view, std::span<const std::byte> shapes,
                         const int frame, const int x, const int y) {
   CC_Draw_Shape(view, shapes, frame, x, y, WINDOW_MAIN,
@@ -92,33 +90,6 @@ void UiSkin::Print_Button_Text(PixelView& view, const std::string_view text,
 }
 
 
-void UiSkin::Draw_List_Box(PixelView& view, const int x, const int y,
-                           const int width, const int height) {
-  Draw_Box(view, x, y, width, height, BOXSTYLE_GREEN_BOX, true);
-}
-
-void UiSkin::Draw_List_Entry(PixelView& view, const std::string_view text,
-                             const int x, const int y, const int width,
-                             const int line_height, const Font font,
-                             PrintFlags flags, const bool selected,
-                             std::span<const int> tabs) {
-  if (font == FontType::k6PointGradient) {
-    TextPrintType state = flags;
-    if (selected) {
-      state = state | TPF_BRIGHT_COLOR;
-      view.FillRect(base::Rect{x, y, width, line_height}, kCcGreenShadow);
-    } else if (!base::Any(state & TPF_USE_GRAD_PAL)) {
-      state = state | TPF_MEDIUM_COLOR;
-    }
-    TextPrinter(view, {kCcGreen, game::kTransparentBlack, font, state})
-        .PrintClipped(text, {x, y}, width, tabs);
-  } else {
-    TextPrinter(view, {selected ? game::kBlue : game::kWhite,
-                       game::kTransparentBlack, font, flags})
-        .PrintClipped(text, {x, y}, width, tabs);
-  }
-}
-
 static_assert(std::is_trivially_destructible_v<UiSkin>,
               "kUiSkin must be constant-initialized");
 static_assert(game::WidgetSkin::kTextNone == TXT_NONE);
@@ -128,7 +99,8 @@ game::WidgetMetrics UiSkin::Metrics() const {
   // drawn is 4).
   return {.gauge_thumb_pixels = 8,
           .edit_height_pad = 2,  // Pixels above the font's tallest glyph.
-          .list_out_of_range_selects_first = kListOutOfRangeSelectsFirst};
+          .list_out_of_range_selects_first =
+              false};  // An out-of-range pick keeps the selection.
 }
 
 void UiSkin::DrawShape(PixelView& view, const std::span<const std::byte> shapes,
@@ -236,15 +208,30 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
 }
 
 void UiSkin::DrawListBox(PixelView& view, const base::Rect& box) const {
-  Draw_List_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Box(view, box.x(), box.y(), box.width(), box.height(),
+           BOXSTYLE_GREEN_BOX, true);
 }
 
 void UiSkin::DrawListEntry(PixelView& view, const std::string_view text,
                            const base::Rect& line, const game::FontId font,
                            const TextPrintType flags, const bool selected,
                            const std::span<const int> tabs) const {
-  Draw_List_Entry(view, text, line.x(), line.y(), line.width(), line.height(),
-                  font.As<FontType>(), flags, selected, tabs);
+  const auto type = font.As<FontType>();
+  if (type == FontType::k6PointGradient) {
+    TextPrintType state = flags;
+    if (selected) {
+      state = state | TPF_BRIGHT_COLOR;
+      view.FillRect(line, kCcGreenShadow);
+    } else if (!base::Any(state & TPF_USE_GRAD_PAL)) {
+      state = state | TPF_MEDIUM_COLOR;
+    }
+    TextPrinter(view, {kCcGreen, game::kTransparentBlack, type, state})
+        .PrintClipped(text, {line.x(), line.y()}, line.width(), tabs);
+  } else {
+    TextPrinter(view, {selected ? game::kBlue : game::kWhite,
+                       game::kTransparentBlack, type, flags})
+        .PrintClipped(text, {line.x(), line.y()}, line.width(), tabs);
+  }
 }
 
 void UiSkin::PrintLabel(PixelView& view, const std::string_view text,

@@ -72,16 +72,18 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/ui/list_box.h"
 
 namespace td {
 
-CheckListClass::CheckListClass(int id, const base::Rect& region, FontType font,
+CheckListClass::CheckListClass(const game::WidgetSkin& skin, int id,
+                               const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(id, region, font, flags, up, down) {}
+    : ListBox(skin, id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * CheckListClass::Check_Item -- [un]checks an items                       *

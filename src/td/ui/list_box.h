@@ -4,11 +4,10 @@
 #define CNC_RED_ALERT_TD_UI_LIST_BOX_H_
 
 #include "game/ui/list_box.h"  // IWYU pragma: export
-#include "td/ui/ui_skin.h"
 
 namespace td {
 
-using ListBox = game::ListBox<UiSkin>;
+using game::ListBox;
 
 }  // namespace td
 

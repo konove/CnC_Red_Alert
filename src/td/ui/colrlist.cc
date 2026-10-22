@@ -72,6 +72,7 @@
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "td/core/defines.h"
 #include "td/data/text.h"
 #include "td/startup/conquer.h"
@@ -80,11 +81,12 @@
 
 namespace td {
 
-ColorListClass::ColorListClass(int id, const base::Rect& region, FontType font,
+ColorListClass::ColorListClass(const game::WidgetSkin& skin, int id,
+                               const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(id, region, font, flags, up, down) {}
+    : ListBox(skin, id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * ColorListClass::~ColorListClass -- Class destructor                     *
@@ -215,9 +217,9 @@ void ColorListClass::Set_Selected_Style(
  *=========================================================================*/
 void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
                               int width, bool selected) {
-  const TextPrinter item(
-      view, {base::At(Colors, index), game::kTransparentBlack, font(),
-             print_flags()});
+  const TextPrinter item(view,
+                         {base::At(Colors, index), game::kTransparentBlack,
+                          font().As<FontType>(), print_flags()});
   /*
   ** Draw a non-selected item in its color
   */
@@ -232,8 +234,8 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
   const engine::gfx::PaletteIndex color =
       SelectColor.value_or(base::At(Colors, index));
 
-  const TextPrinter highlighted(
-      view, {color, game::kTransparentBlack, font(), print_flags()});
+  const TextPrinter highlighted(view, {color, game::kTransparentBlack,
+                                       font().As<FontType>(), print_flags()});
 
   switch (Style) {
     /*
@@ -288,14 +290,14 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
         view.FillRect(base::Rect{x, y, width, line_height()},
                       base::At(Colors, index));
         // Black text on the transparent color; the names only look swapped.
-        TextPrinter(view, {game::kBlack, game::kTransparentBlack, font(),
-                           print_flags()})
+        TextPrinter(view, {game::kBlack, game::kTransparentBlack,
+                           font().As<FontType>(), print_flags()})
             .PrintClipped(Item(index), {x, y}, width, tabs());
       } else {
         view.FillRect(base::Rect{x, y, width - 1, line_height() - 1},
                       base::At(Colors, index));
-        TextPrinter(view, {game::kLightGrey, game::kTransparentBlack, font(),
-                           print_flags()})
+        TextPrinter(view, {game::kLightGrey, game::kTransparentBlack,
+                           font().As<FontType>(), print_flags()})
             .PrintClipped(Item(index), {x, y}, width, tabs());
       }
       break;

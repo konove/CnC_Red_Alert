@@ -42,6 +42,8 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "game/ui/widget_skin.h"
+#include "ra/core/defines.h"
 #include "ra/ui/list_box.h"
 
 namespace ra {
@@ -127,7 +129,10 @@ inline int ItemExtraDataAsInt(const void* data) {
 // count by dropping the oldest line. Without it each Add_Item is one line.
 class IconListClass : public ListBox {
  public:
-  IconListClass(int id, const base::Rect& region, FontType font,
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  IconListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                int id, const base::Rect& region, FontType font,
                 TextPrintType flags, std::span<const std::byte> up,
                 std::span<const std::byte> down, bool wrap_text = false,
                 int iSelectionType = 1, int iMaxItemsSaved = 0);

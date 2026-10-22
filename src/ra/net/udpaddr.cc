@@ -47,6 +47,7 @@
 #include "ra/ui/colrlist.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 
@@ -114,7 +115,7 @@ bool Get_Broadcast_Addresses() {
 
   game::GadgetList commands;  // button list
   ColorListClass ip_address_list(
-      kButtonIplist,
+      kUiSkin, kButtonIplist,
       base::Rect{d_ip_address_list_x, d_ip_address_list_y, d_ip_address_list_w,
                  d_ip_address_list_h},
       kTextFont, kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),

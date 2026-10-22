@@ -291,7 +291,8 @@ int MapEditClass::Select_Team(const char* caption) {
   ........................................................................*/
   game::GadgetList commands;  // the button list
 
-  ListBox teamlist(kTeamList, base::Rect{kListX, kListY, kListW, kListH},
+  ListBox teamlist(kUiSkin, kTeamList,
+                   base::Rect{kListX, kListY, kListW, kListH},
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
                    Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
@@ -861,13 +862,13 @@ int MapEditClass::Edit_Team() {
       base::Point{kReinforceX, kReinforceY}, kReinforceW, kReinforceH);
 
   ListBox missionlist1(
-      kButtonMission1,
+      kUiSkin, kButtonMission1,
       base::Rect{kMission1X, kMission1Y, kMission1W, kMission1H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));
 
   ListBox missionlist2(
-      kButtonMission2,
+      kUiSkin, kButtonMission2,
       base::Rect{kMission2X, kMission2Y, kMission2W, kMission2H},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       Hires_Retrieve("BTN-UP.SHP"), Hires_Retrieve("BTN-DN.SHP"));

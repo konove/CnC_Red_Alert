@@ -66,6 +66,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "ra/ai/scenario.h"
 #include "ra/assets/installation.h"
 #include "ra/assets/palette.h"
@@ -82,6 +83,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/list_box.h"
 #include "ra/ui/text_button.h"
+#include "ra/ui/ui_skin.h"
 #include "ra/wol/wolstrng.h"
 
 namespace ra {
@@ -283,10 +285,12 @@ struct EObjectClass {
 // number, side and description) kept alongside the line's text.
 class EListClass : public ListBox {
  public:
-  EListClass(int id, const base::Rect& region, FontType font,
-             TextPrintType flags, std::span<const std::byte> up,
-             std::span<const std::byte> down)
-      : ListBox(id, region, font, flags, up, down) {}
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  EListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
+             const base::Rect& region, FontType font, TextPrintType flags,
+             std::span<const std::byte> up, std::span<const std::byte> down)
+      : ListBox(skin, id, region, font, flags, up, down) {}
   // Appends a copy of `obj`, returning its index.
   int Add_Object(const EObjectClass& obj) {
     Objects.push_back(obj);
@@ -364,8 +368,8 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
     }
   }
 
-  TextPrinter(view,
-              {scheme, game::kTransparentBlack, font(), flags & ~TPF_CENTER})
+  TextPrinter(view, {scheme, game::kTransparentBlack, font().As<FontType>(),
+                     flags & ~TPF_CENTER})
       .PrintClipped(buffer, {x + 100, y}, width, tabs());
 }
 
@@ -380,7 +384,7 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
       201, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{kOptionX + kOptionWidth - 85, kOptionY + kOptionHeight - 50});
 
-  EListClass list(202,
+  EListClass list(kUiSkin, 202,
                   base::Rect{kOptionX + 35, kOptionY + 30, kOptionWidth - 70,
                              kOptionHeight - 85},
                   kButtonFont, kButtonFlags,

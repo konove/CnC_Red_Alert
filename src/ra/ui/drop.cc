@@ -73,7 +73,7 @@ DropListClass::DropListClass(const game::WidgetSkin& skin, int id,
       ListHeight(region.height()),
       DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
       List(
-          0,
+          skin, 0,
           base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),
                      region.width() + engine::gfx::KeyframeWidth(down),
                      region.height()},

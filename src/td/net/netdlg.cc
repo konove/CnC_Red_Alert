@@ -991,12 +991,12 @@ static int Net_Join_Dialog() {
                     base::Point{d_nod_x, d_nod_y}, d_nod_w, d_nod_h);
 
   ListBox gamelist(
-      kButtonGamelist,
+      kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
 
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             FontType::k6PointGradient,
@@ -3051,14 +3051,14 @@ static int Net_New_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             FontType::k6PointGradient,
                             TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
                             down_button);
 
-  ListBox scenariolist(kButtonScenariolist,
+  ListBox scenariolist(kUiSkin, kButtonScenariolist,
                        base::Rect{d_scenariolist_x, d_scenariolist_y,
                                   d_scenariolist_w, d_scenariolist_h},
                        FontType::k6PointGradient,
@@ -4583,7 +4583,7 @@ static int Net_Fake_New_Dialog() {
   Buttons
   ........................................................................*/
 
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             FontType::k6PointGradient,
@@ -5193,7 +5193,7 @@ static int Net_Fake_Join_Dialog() {
   ........................................................................*/
   game::GadgetList commands;  // button list
 
-  ColorListClass playerlist(kButtonPlayerlist,
+  ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
                             base::Rect{d_playerlist_x, d_playerlist_y,
                                        d_playerlist_w, d_playerlist_h},
                             FontType::k6PointGradient,
@@ -5201,7 +5201,7 @@ static int Net_Fake_Join_Dialog() {
                             down_button);
 
   ListBox gamelist(
-      kButtonGamelist,
+      kUiSkin, kButtonGamelist,
       base::Rect{d_gamelist_x, d_gamelist_y, d_gamelist_w, d_gamelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);

@@ -207,7 +207,7 @@ void MapEditClass::One_Time() {
   **	House buttons
   */
   HouseList = std::make_unique<ListBox>(
-      kPopupHouselist,
+      kUiSkin, kPopupHouselist,
       base::Rect{kPopupHouseX, kPopupHouseY, kPopupHouseW, kPopupHouseH},
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
@@ -219,7 +219,7 @@ void MapEditClass::One_Time() {
   **	The mission list box
   */
   MissionList = std::make_unique<ListBox>(
-      kPopupMissionlist,
+      kUiSkin, kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},
       FontType::kEditor, TPF_NOSHADOW, MixArchive::RetrieveData("EBTN-UP.SHP"),

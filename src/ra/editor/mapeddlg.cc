@@ -1947,7 +1947,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	House choice list.
     */
-    ListBox housebtn(kButtonHouse,
+    ListBox housebtn(kUiSkin, kButtonHouse,
                      base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
                      FontType::kEditor, TPF_NOSHADOW,
                      MixArchive::RetrieveData("EBTN-UP.SHP"),
@@ -2036,7 +2036,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Source of ground delivery reinforcements.
     */
-    ListBox sourcebtn(kButtonSource,
+    ListBox sourcebtn(kUiSkin, kButtonSource,
                       base::Rect{housebtn.x() + housebtn.width() + 15,
                                  maxunit.y() + 20, 100, 7 * 4},
                       FontType::kEditor, TPF_NOSHADOW,
@@ -2065,7 +2065,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	List box of who is allied with whom.
     */
-    CheckListClass allies(kButtonAllies,
+    CheckListClass allies(kUiSkin, kButtonAllies,
                           base::Rect{techlevel.x() + techlevel.width() + 5,
                                      housebtn.y(), 65, 7 * 10},
                           FontType::kEditor, TPF_NOSHADOW,
@@ -2083,7 +2083,7 @@ int MapEditClass::Load_Scenario() {
     **	List box of who the player can control.
     */
     CheckListClass control(
-        kButtonControl,
+        kUiSkin, kButtonControl,
         base::Rect{allies.x() + allies.width() + 10, housebtn.y(), 65, 7 * 10},
         FontType::kEditor, TPF_NOSHADOW,
         MixArchive::RetrieveData("EBTN-UP.SHP"),

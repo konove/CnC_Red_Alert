@@ -51,6 +51,7 @@
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
@@ -77,11 +78,12 @@ namespace ra {
  *                                                                         *
  * HISTORY:          01/05/1995 MML : Created.                             *
  *=========================================================================*/
-ColorListClass::ColorListClass(int id, const base::Rect& region, FontType font,
+ColorListClass::ColorListClass(const game::WidgetSkin& skin, int id,
+                               const base::Rect& region, FontType font,
                                TextPrintType flags,
                                std::span<const std::byte> up,
                                std::span<const std::byte> down)
-    : ListBox(id, region, font, flags, up, down) {}
+    : ListBox(skin, id, region, font, flags, up, down) {}
 
 /***************************************************************************
  * ColorListClass::~ColorListClass -- Class destructor                     *
@@ -215,9 +217,9 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
                               int width, bool selected) {
   RemapControlType* color = nullptr;
 
-  const TextPrinter item(
-      view, {base::At(Colors, index), game::kTransparentBlack, font(),
-             print_flags()});
+  const TextPrinter item(view,
+                         {base::At(Colors, index), game::kTransparentBlack,
+                          font().As<FontType>(), print_flags()});
 
   /*
   ** Draw a non-selected item in its color
@@ -250,12 +252,13 @@ void ColorListClass::DrawItem(PixelView& view, int index, int x, int y,
     */
     case SELECT_HIGHLIGHT:
       if (font() == FontType::k6PointGradient) {
-        TextPrinter(view, {color, game::kTransparentBlack, font(),
-                           print_flags() | TPF_BRIGHT_COLOR})
+        TextPrinter(view,
+                    {color, game::kTransparentBlack, font().As<FontType>(),
+                     print_flags() | TPF_BRIGHT_COLOR})
             .PrintClipped(Item(index), {x, y}, width, tabs());
       } else {
-        TextPrinter(view,
-                    {color, game::kTransparentBlack, font(), print_flags()})
+        TextPrinter(view, {color, game::kTransparentBlack,
+                           font().As<FontType>(), print_flags()})
             .PrintClipped(Item(index), {x, y}, width, tabs());
       }
       break;

@@ -43,6 +43,7 @@
 #include <cstdio>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "absl/strings/str_format.h"
 #include "base/fixed.h"
 #include "base/flags.h"
@@ -58,6 +59,7 @@
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/widget_skin.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
@@ -82,8 +84,11 @@ namespace ra {
 // text.
 class MusicListClass : public ListBox {
  public:
-  MusicListClass(int id, const base::Rect& region)
-      : ListBox(id, region, FontType::k6PointGradient, TPF_NOSHADOW,
+  // The analysis cannot follow the skin through the base-class constructor.
+  // NOLINTNEXTLINE(clang-diagnostic-lifetime-safety-lifetimebound-violation)
+  MusicListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                 int id, const base::Rect& region)
+      : ListBox(skin, id, region, FontType::k6PointGradient, TPF_NOSHADOW,
                 MixArchive::RetrieveData("BTN-UP.SHP"),
                 MixArchive::RetrieveData("BTN-DN.SHP")) {}
   ~MusicListClass() override = default;
@@ -179,9 +184,9 @@ void SoundControlsClass::Process() {
   /*
   **	List box that holds the score text strings.
   */
-  MusicListClass listbox(
-      0, base::Rect{option_x + listbox_x, option_y + listbox_y, listbox_w,
-                    listbox_h});
+  MusicListClass listbox(kUiSkin, 0,
+                         base::Rect{option_x + listbox_x, option_y + listbox_y,
+                                    listbox_w, listbox_h});
 
   /*
   **	Return to options menu button.
@@ -501,14 +506,15 @@ void MusicListClass::DrawItem(PixelView& view, int index, int x, int y,
       }
     }
 
-    TextPrinter(view, {scheme, game::kTransparentBlack, font(), flags})
+    TextPrinter(view,
+                {scheme, game::kTransparentBlack, font().As<FontType>(), flags})
         .PrintClipped(Item(index), {x, y}, width, tabs());
 
   } else {
     TextPrinter(view,
                 {selected ? &ThePalettes().color_remaps().at(PCOLOR_DIALOG_BLUE)
                           : &ThePalettes().color_remaps().at(PCOLOR_GREY),
-                 game::kTransparentBlack, font(), print_flags()})
+                 game::kTransparentBlack, font().As<FontType>(), print_flags()})
         .PrintClipped(Item(index), {x, y}, width, tabs());
   }
 }

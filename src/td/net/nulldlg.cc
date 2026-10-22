@@ -1940,7 +1940,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      EditField::kAlphanumeric);
 
   ListBox portlist(
-      kButtonPortlist,
+      kUiSkin, kButtonPortlist,
       base::Rect{d_portlist_x, d_portlist_y, d_portlist_w, d_portlist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
@@ -1964,7 +1964,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                      EditField::kNumeric);
 
   ListBox baudlist(
-      kButtonBaudlist,
+      kUiSkin, kButtonBaudlist,
       base::Rect{d_baudlist_x, d_baudlist_y, d_baudlist_w, d_baudlist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);
@@ -1975,7 +1975,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                         base::Point{d_initstr_x, d_initstr_y}, d_initstr_w,
                         d_initstr_h, EditField::kAlphanumeric);
 
-  ListBox initstrlist(kButtonInitstrlist,
+  ListBox initstrlist(kUiSkin, kButtonInitstrlist,
                       base::Rect{d_initstrlist_x, d_initstrlist_y,
                                  d_initstrlist_w, d_initstrlist_h},
                       FontType::k6PointGradient,
@@ -2004,7 +2004,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                          base::Point{d_cwaitstr_x, d_cwaitstr_y}, d_cwaitstr_w,
                          d_cwaitstr_h, EditField::kAlphanumeric);
 
-  ListBox cwaitstrlist(kButtonCwaitstrlist,
+  ListBox cwaitstrlist(kUiSkin, kButtonCwaitstrlist,
                        base::Rect{d_cwaitstrlist_x, d_cwaitstrlist_y,
                                   d_cwaitstrlist_w, d_cwaitstrlist_h},
                        FontType::k6PointGradient,
@@ -3286,7 +3286,7 @@ int Com_Scenario_Dialog() {
                        base::Point{d_credits_x, d_credits_y}, d_credits_w,
                        d_credits_h, EditField::kAlphanumeric);
 
-  ListBox scenariolist(kButtonScenariolist,
+  ListBox scenariolist(kUiSkin, kButtonScenariolist,
                        base::Rect{d_scenariolist_x, d_scenariolist_y,
                                   d_scenariolist_w, d_scenariolist_h},
                        FontType::k6PointGradient,
@@ -5830,7 +5830,7 @@ static int Phone_Dialog() {
   }
 
   ListBox phonelist(
-      kButtonPhonelist,
+      kUiSkin, kButtonPhonelist,
       base::Rect{d_phonelist_x, d_phonelist_y, d_phonelist_w, d_phonelist_h},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW, up_button,
       down_button);

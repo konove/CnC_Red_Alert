@@ -240,7 +240,7 @@ void MapEditClass::One_Time() {
   The mission list box
   ........................................................................*/
   MissionList = std::make_unique<ListBox>(
-      kPopupMissionlist,
+      kUiSkin, kPopupMissionlist,
       base::Rect{kPopupMissionX, kPopupMissionY, kPopupMissionW,
                  kPopupMissionH},
       FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
