@@ -285,6 +285,19 @@ TEST_F(GaugeTest, APressOnTheThumbGrabsItAndADragCarriesIt) {
   EXPECT_FALSE(gauge.HoldsMouse());
 }
 
+// At 100 the thumb is drawn pulled back over x = 108 to 111, before the
+// value's pixel, 110. A press on it where it is drawn grabs it, rather than
+// moving the value to the pixel pressed.
+TEST_F(GaugeTest, APressOnAPulledBackThumbGrabsIt) {
+  TestGauge gauge;
+  gauge.SetValue(100);
+  Act(gauge, InputFlags::kLeftPress, base::Point{109, 12});
+  EXPECT_EQ(gauge.value(), 100);
+  EXPECT_TRUE(gauge.HoldsMouse());
+  Act(gauge, InputFlags::kLeftHeld, base::Point{99, 12});
+  EXPECT_EQ(gauge.value(), 90);
+}
+
 // Past the thumb's hit length the press is not on the thumb: the value jumps
 // to the pixel pressed.
 TEST_F(GaugeTest, APressPastTheThumbMovesTheValueToIt) {

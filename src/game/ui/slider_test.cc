@@ -135,6 +135,27 @@ TEST_F(SliderTest, TheThumbSizeIsHeldBetweenOneAndTheMaximum) {
   EXPECT_EQ(slider_.value(), 0);
 }
 
+// A larger thumb pulls the value back so that the thumb still ends by the
+// maximum.
+TEST_F(SliderTest, SetThumbSizePullsTheValueBack) {
+  slider_.SetValue(90);
+  slider_.SetThumbSize(20);
+  EXPECT_EQ(slider_.value(), 80);
+}
+
+// A smaller maximum holds the thumb size under it, and pulls the value back;
+// the thumb size asked for comes back with a larger maximum.
+TEST_F(SliderTest, SetMaximumHoldsTheThumbSizeUnderIt) {
+  slider_.SetMaximum(5);
+  EXPECT_EQ(slider_.value(), 0);
+  slider_.DrawIfNeeded(page_.view(), true);
+  EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{10, 10, 102, 8}));
+
+  slider_.SetMaximum(100);
+  EXPECT_TRUE(slider_.Page(false));
+  EXPECT_EQ(slider_.value(), 10);
+}
+
 TEST_F(SliderTest, SetThumbSizeRedraws) {
   slider_.CancelRedraw();
   slider_.SetThumbSize(20);
@@ -149,6 +170,19 @@ TEST_F(SliderTest, TheThumbIsAtLeastFourPixelsLong) {
   slider_.SetValue(999);
   slider_.DrawIfNeeded(page_.view(), true);
   EXPECT_EQ(GaugeTestSkin::thumb, (base::Rect{108, 10, 4, 8}));
+}
+
+// At 999 of 1000 the thumb is drawn pulled back over x = 108 to 111, before
+// the value's pixel, 109. A press on it where it is drawn grabs it, rather
+// than moving the value to the pixel pressed.
+TEST_F(SliderTest, APressOnAPulledBackThumbGrabsIt) {
+  slider_.SetMaximum(1000);
+  slider_.SetThumbSize(1);
+  slider_.SetValue(999);
+  TheMouse().RecordPosition(108, 14);
+  Press(108);
+  EXPECT_TRUE(slider_.HoldsMouse());
+  EXPECT_EQ(slider_.value(), 999);
 }
 
 // The thumb is laid out for the slider's size when it is drawn, so a slider

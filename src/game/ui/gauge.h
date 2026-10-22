@@ -64,13 +64,7 @@ class Gauge : public Control {
                 InputFlags::kLeftHeld | InputFlags::kLeftPress |
                     InputFlags::kLeftRelease,
                 true),
-        is_horizontal_(region.width() > region.height()) {
-    // Set the range directly. SetMaximum and SetValue are virtual --
-    // Slider overrides both to recalculate the thumb -- so a constructor
-    // cannot reach the override, and they would compare against
-    // uninitialised members here anyway. Slider's own constructor calls
-    // SetThumbSize, which does the recalc.
-  }
+        is_horizontal_(region.width() > region.height()) {}
 
   // Sets the value the full bar stands for, pulls the value back under it
   // through SetValue(), and returns whether the maximum changed.
@@ -104,13 +98,16 @@ class Gauge : public Control {
   // thumb it ignores the mouse. The change shows at the next redraw.
   void set_has_thumb(const bool has_thumb) { has_thumb_ = has_thumb; }
 
-  // How far right of (or below) the thumb's start a press still grabs the
-  // thumb rather than jumping it to the mouse, in pixels.
-  virtual int ThumbLengthPixels() { return Skin::kGaugeThumbPixels; }
-
  protected:
-  // The length of the thumb DrawThumb() draws, in pixels. What a press may hit
-  // is ThumbLengthPixels(), which the skin can make longer.
+  // Where the thumb lies along the bar, in screen pixels (x for a horizontal
+  // gauge, y for a vertical one).
+  struct ThumbSpan {
+    int start;        // its first pixel
+    int length;       // how many pixels it is drawn over
+    int grab_length;  // how many pixels from `start` a press grabs it
+  };
+
+  // The length of the thumb a Gauge draws, in pixels.
   static constexpr int kDrawnThumbPixels = 4;
 
   // Whether the thumb is drawn and the gauge takes the mouse; see
@@ -147,34 +144,78 @@ class Gauge : public Control {
     FillBand(view, BarStart(), ValueToPixel(value_), Skin::Gauge_Fill_Color());
   }
 
-  // Draws a raised thumb kDrawnThumbPixels long starting at the value's
-  // pixel, held on the bar: near its end the thumb is pulled back to end on
-  // the far border, and it never starts before the near one.
-  virtual void DrawThumb(PixelView& view) {
+  // The thumb that DrawThumb() draws and a press grabs. A Gauge's starts at
+  // the value's pixel, held on the bar: near its end the thumb is pulled back
+  // to end on the far border, and it never starts before the near one. It is
+  // drawn kDrawnThumbPixels long, and a press up to Skin::kGaugeThumbPixels
+  // from its start grabs it.
+  [[nodiscard]] virtual ThumbSpan Thumb() const {
     // The bar's full length is InsideLength() and its two border pixels. Not
     // std::clamp(): on a bar shorter than the thumb the bounds cross, and the
     // near border wins.
     const int last_start = BarStart() + InsideLength() + 2 - kDrawnThumbPixels;
-    const int thumb_start =
-        std::max(BarStart(), std::min(ValueToPixel(value_), last_start));
+    return {
+        .start =
+            std::max(BarStart(), std::min(ValueToPixel(value_), last_start)),
+        .length = kDrawnThumbPixels,
+        .grab_length = Skin::kGaugeThumbPixels,
+    };
+  }
+
+  // Acts on a press that missed the thumb, `toward_start` when it landed
+  // before it. Returns whether it handled the press; if not, as here, the
+  // press jumps the thumb to the mouse and drags it from there.
+  virtual bool PressOffThumb(bool /*toward_start*/) { return false; }
+
+  // Draws the raised Thumb() across the bar's breadth.
+  void DrawThumb(PixelView& view) const {
+    const ThumbSpan thumb = Thumb();
     if (is_horizontal_) {
-      Skin::Draw_Gauge_Box(view, thumb_start, y(), kDrawnThumbPixels, height(),
+      Skin::Draw_Gauge_Box(view, thumb.start, y(), thumb.length, height(),
                            true);
     } else {
-      Skin::Draw_Gauge_Box(view, x(), thumb_start, width(), kDrawnThumbPixels,
-                           true);
+      Skin::Draw_Gauge_Box(view, x(), thumb.start, width(), thumb.length, true);
     }
   }
 
   // Moves the value to `event_position` on a press, and on every held frame of
   // a drag that began on the gauge, reporting the gauge's ID
-  // (Control::Action()) when the value changed. A press or drag step that
-  // leaves the value alone notifies the peer only and swallows the event; a
-  // release reports the ID. Without a thumb the gauge ignores everything.
+  // (Control::Action()) when the value changed. A press on the Thumb() grabs
+  // it where it landed; one off it goes to PressOffThumb() first. A press or
+  // drag step that leaves the value alone notifies the peer only and swallows
+  // the event; a release reports the ID. Without a thumb the gauge ignores
+  // everything.
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               const base::Point event_position) override {
     if (!has_thumb_) {
       return false;
+    }
+
+    // Where the event happened along the bar: for a press, where the click
+    // was, not where the mouse is by now.
+    const int mouse = is_horizontal_ ? event_position.x() : event_position.y();
+    const bool pressed = base::Any(flags & InputFlags::kLeftPress);
+    if (pressed) {
+      const ThumbSpan thumb = Thumb();
+      const bool before_thumb = mouse < thumb.start;
+      if (!before_thumb && mouse < thumb.start + thumb.grab_length) {
+        // On the thumb: remember where the press landed from the value's
+        // pixel, which the drag maps back to a value, so that the drag
+        // carries the thumb rather than snapping it to the mouse, and the
+        // value stays until the mouse moves.
+        grab_offset_ = mouse - ValueToPixel(value_);
+      } else if (PressOffThumb(before_thumb)) {
+        // Handled without a drag. Run Control::Action() with no events only
+        // so that a peer (a list box) re-syncs from the new value; the
+        // gauge's key is not reported here, and the release that follows
+        // reports it.
+        UpdateMouseCapture(InputFlags::kNone);
+        Control::Action(InputFlags::kNone, key, event_position);
+        key = engine::window::KN_NONE;
+        return true;
+      } else {
+        grab_offset_ = 0;
+      }
     }
 
     // The branch below may clear the held bit or end without reaching
@@ -183,21 +224,7 @@ class Gauge : public Control {
 
     // A press starts a drag; a held button only continues one this gauge
     // captured. A button held down from a press elsewhere is ignored.
-    const bool pressed = base::Any(flags & InputFlags::kLeftPress);
     if (pressed || (base::Any(flags & InputFlags::kLeftHeld) && HoldsMouse())) {
-      // On the press, remember where on the thumb it landed (grab_offset_), so
-      // that the drag carries the thumb rather than snapping it to the mouse.
-      const int mouse =
-          is_horizontal_ ? event_position.x() : event_position.y();
-      if (pressed) {
-        const int thumb_start = ValueToPixel(value_);
-        if (mouse > thumb_start && mouse - thumb_start < ThumbLengthPixels()) {
-          grab_offset_ = mouse - thumb_start;
-        } else {
-          grab_offset_ = 0;
-        }
-      }
-
       // Where the thumb's start goes. When the range is wider than the bar,
       // several values share a pixel; while the thumb stays on the value's
       // pixel the value is left alone, so that grabbing the thumb does not
@@ -283,10 +310,10 @@ class Gauge : public Control {
   int maximum_{255};
   int value_{0};
 
-  // How far past the thumb's start the press that grabbed it was, in pixels,
-  // so that dragging keeps the thumb at the same offset under the mouse
-  // instead of jumping its start to the pointer. 0 when the press missed the
-  // thumb.
+  // How far past the value's pixel the press that grabbed the thumb was, in
+  // pixels, so that dragging keeps the thumb at the same offset under the
+  // mouse instead of jumping its start to the pointer. 0 when the press
+  // missed the thumb.
   int grab_offset_{0};
 };
 
