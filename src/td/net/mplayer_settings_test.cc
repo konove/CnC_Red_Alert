@@ -261,6 +261,24 @@ TEST_F(MultiPlayerSettingsTest, WritingAndReadingKeepsTheInitStringIndex) {
   EXPECT_EQ(InitString(2), "AT&K3");
 }
 
+// The list box shows the strings sorted, and the indexes the settings hold
+// still name the strings they named.
+TEST_F(MultiPlayerSettingsTest, TheDisplayOrderSortsWithoutMovingTheStrings) {
+  AddInitString("ATZ");
+  AddInitString("AT&F");
+  AddInitString("ATZ");
+  AddInitString("AT&K3");
+
+  EXPECT_EQ(InitStringDisplayOrder(), (std::vector<int>{1, 3, 0, 2}));
+  EXPECT_EQ(InitString(0), "ATZ");
+  EXPECT_EQ(InitString(1), "AT&F");
+  EXPECT_EQ(InitString(3), "AT&K3");
+}
+
+TEST_F(MultiPlayerSettingsTest, NoInitStringsHaveNoDisplayOrder) {
+  EXPECT_TRUE(InitStringDisplayOrder().empty());
+}
+
 // An entry with no value is not stored, and the readers' defaults for it are
 // what the old reader returned for the empty value it kept.
 TEST_F(MultiPlayerSettingsTest, EmptyTextsReadBackAsTheirDefaults) {

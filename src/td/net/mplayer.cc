@@ -55,6 +55,7 @@
 #include <cstring>
 #include <iterator>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <string>
@@ -67,6 +68,7 @@
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/enum_array.h"
+#include "base/numeric.h"
 #include "base/point.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
@@ -800,6 +802,19 @@ void WriteMultiPlayerSettings(engine::file::IniFile& ini) {
             phone.Settings.InitStringIndex, phone.Settings.CallWaitStringIndex,
             phone.Settings.CallWaitString));
   }
+}
+
+std::vector<int> InitStringDisplayOrder() {
+  const std::vector<std::unique_ptr<char[]>>& strings =
+      TheNetwork().init_strings();
+  std::vector<int> order(strings.size());
+  std::ranges::iota(order, 0);
+  // Stable, so that equal strings keep their order and the same one is shown
+  // selected each time the list is rebuilt.
+  std::ranges::stable_sort(order, {}, [&strings](const int index) {
+    return std::string_view(strings.at(base::ToSize(index)).get());
+  });
+  return order;
 }
 
 /***********************************************************************************************

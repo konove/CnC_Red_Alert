@@ -2,6 +2,7 @@
 #define CNC_RED_ALERT_TD_NET_MPLAYER_H_
 
 #include <cstdint>
+#include <vector>
 
 #include "td/core/defines.h"
 
@@ -33,6 +34,11 @@ void ReadMultiPlayerSettings(const engine::file::IniFile& ini);
 // its [SerialDefaults], [InitStrings] and [PhoneBook] sections.
 // Write_MultiPlayer_Settings() saves them to CONQUER.INI.
 void WriteMultiPlayerSettings(engine::file::IniFile& ini);
+
+// Returns the indexes of TheNetwork().init_strings() in alphabetical order of
+// their text, for a list box to show the strings in. The list itself keeps the
+// order CONQUER.INI gives it, which every InitStringIndex counts in.
+std::vector<int> InitStringDisplayOrder();
 void Read_Scenario_Descriptions();
 void Free_Scenario_Descriptions();
 void Computer_Message();
