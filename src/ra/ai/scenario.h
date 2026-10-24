@@ -340,17 +340,6 @@ void WriteScenarioIni(std::string_view file_name);
 // the file cannot be read.
 bool ReadScenarioIni(std::string_view file_name);
 
-// Gives each human player a multiplayer house in order of their colours, the
-// computer players the houses after them with a random free colour, and marks
-// the houses left over as defeated. Sets ThePlayer() to the local player's
-// house (player 0). Expects the session's player list and every house to
-// exist.
-void AssignHouses();
-
-// Places `object` on `cell` or the nearest free cell around it. Returns whether
-// it was placed.
-bool PlaceObjectNear(ObjectClass* object, Cell cell);
-
 }  // namespace ra
 
 #endif  // CNC_RED_ALERT_RA_AI_SCENARIO_H_
