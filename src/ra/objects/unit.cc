@@ -574,7 +574,7 @@ bool UnitClass::Edge_Of_World_AI() {
   if (mission_state().current() == MISSION_GUARD &&
       !TheMap().In_Radar(Cell::Containing(Coord)) && IsLocked) {
     if (Team != nullptr) {
-      Team->IsLeaveMap = true;
+      Team->NoteMemberLeftMap();
     }
     Stun();
     delete this;

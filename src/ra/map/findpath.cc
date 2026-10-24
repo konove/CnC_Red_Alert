@@ -463,8 +463,8 @@ PathType* FootClass::Find_Path(Cell dest, std::span<game::Facing> final_moves,
     return nullptr;
   }
 
-  if (Team && Team->Class->is_roundabout()) {
-    unit_threat = Team ? Team->Risk : Risk();
+  if (Team && Team->type()->is_roundabout()) {
+    unit_threat = Team ? Team->risk() : Risk();
     threat_stage = 0;
     threat = 0;
   } else {

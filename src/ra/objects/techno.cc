@@ -5527,7 +5527,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(const TechnoClass* source) const {
   *allow retaliation.
   */
   if (Is_Foot() && dynamic_cast<const FootClass*>(this)->Team != nullptr &&
-      dynamic_cast<const FootClass*>(this)->Team->Class->is_suicide()) {
+      dynamic_cast<const FootClass*>(this)->Team->type()->is_suicide()) {
     return false;
   }
 

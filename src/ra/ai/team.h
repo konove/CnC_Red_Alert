@@ -63,101 +63,6 @@ namespace ra {
 //   }
 class TeamInstance : public AbstractClass {
  public:
-  // The type this team was made from: its member list, script and flags.
-  TeamType* Class = nullptr;
-
-  // The house the team belongs to and recruits from.
-  HouseClass* House = nullptr;
-
-  // Starts the script whether or not the team is at full strength. Set by
-  // ForceActive(), for reinforcements, which arrive complete.
-  bool IsForcedActive : 1 = false;
-
-  // Set when the team first starts on its script, and never cleared. A team
-  // that has been active and has lost all its members deletes itself; one
-  // that never was keeps waiting for recruits.
-  bool IsHasBeen : 1 = false;
-
-  // True when the team has every member its type lists. A full strength team
-  // does not recruit.
-  bool IsFullStrength : 1 = false;
-
-  // True while the team is too weak to carry on with its script: below a
-  // third of its strength for a reinforceable team, or not yet started for
-  // the others. A moving team that drops under strength falls back to regroup
-  // and recruit.
-  bool IsUnderStrength : 1 = true;
-
-  // Set when the team crosses the under-strength line in either direction;
-  // while set, the members gather at Zone instead of following the script,
-  // and the flag clears once Regroup() reports them all there.
-  bool IsReforming : 1 = false;
-
-  // Always false. The original's check for members lagging behind on a move
-  // ran only while it was set, and nothing set it, so the check is gone. Kept
-  // because saves hold it.
-  bool IsLagging : 1 = false;
-
-  // Set whenever a member joins or leaves; AI() recounts the strength flags
-  // when it sees IsAltered and clears both. The houses' production planning
-  // reads JustAltered: it builds for a forming team only while the team has
-  // not changed since its last AI().
-  bool IsAltered : 1 = true;
-  bool JustAltered : 1 = false;
-
-  // True once the team is past forming and is working through its script.
-  // The change from forming to moving usually needs the team to give its
-  // members new orders.
-  bool IsMoving : 1 = false;
-
-  // Set when the current script line is done; the next AI() moves on to the
-  // next line, or deletes the team when there is none.
-  bool IsNextMission : 1 = true;
-
-  // Set by a member that leaves the map. When the team, now empty, deletes
-  // itself, it springs the logic triggers waiting for its type to leave.
-  bool IsLeaveMap : 1 = false;
-
-  // Set by SuspendTeams(): the team does nothing until SuspendTimer runs
-  // out.
-  bool Suspended : 1 = false;
-
-  // The team's center: the average position of the members that are playing
-  // (or, following friendlies, the friendly being followed). Members farther
-  // than the rules' stray distance from it are sent back. Target{} until it
-  // has been worked out.
-  ra::Target Zone = ra::Target{};
-
-  // The cell of the playing member nearest the team's Target, where lagging
-  // members regroup on the move. Target{} when there is none.
-  ra::Target ClosestMember = ra::Target{};
-
-  // What the current script line is after: an object to attack, or a cell to
-  // move to. Target{} when the line has none.
-  ra::Target MissionTarget = ra::Target{};
-  // What the team is dealing with right now: MissionTarget, or an attacker
-  // that ReactToDamage() turned the team on. Reverts to MissionTarget once
-  // cleared.
-  ra::Target Target = ra::Target{};
-
-  // The number of members.
-  int32_t Total = 0;
-
-  // The sum of the members' Risk() values, which pathfinding of a roundabout
-  // team weighs instead of a single member's.
-  int32_t Risk = 0;
-
-  // The formation the last "change formation" line set, or FORMATION_NONE for
-  // a loose grouping, as in the first game. Saved; nothing reads it back.
-  FormationType Formation = FORMATION_NONE;
-
-  // Counts down a suspension (see Suspended).
-  engine::platform::Countdown<game::FrameTickSource> SuspendTimer;
-
-  // The instance of the type's trigger, attached to every member as it joins.
-  // nullptr when the type has none.
-  TriggerInstance* Trigger = nullptr;
-
   // Makes a team of `type` for `owner`, or for the type's house when `owner`
   // is nullptr. The team starts at the type's origin waypoint, if it has one,
   // with an instance of the type's trigger. Returns through operator new,
@@ -194,6 +99,27 @@ class TeamInstance : public AbstractClass {
   template <class Archive>
   void Serialize(Archive& ar);
 
+  // The type this team was made from: its member list, script and flags.
+  [[nodiscard]] TeamType* type() const { return type_; }
+  // True when the team has every member its type lists. A full strength team
+  // does not recruit.
+  [[nodiscard]] bool is_full_strength() const { return is_full_strength_; }
+  // True when the team was forced to start its script whatever its strength.
+  [[nodiscard]] bool is_forced_active() const { return is_forced_active_; }
+  // True once the team has started on its script, ever.
+  [[nodiscard]] bool has_been_active() const { return has_been_active_; }
+  // True when a member joined or left since the team's last AI().
+  [[nodiscard]] bool just_altered() const { return just_altered_; }
+  // True while the team is working through its script.
+  [[nodiscard]] bool is_moving() const { return is_moving_; }
+  // True once a member has left the map.
+  [[nodiscard]] bool member_left_map() const { return member_left_map_; }
+  // The sum of the members' Risk() values.
+  [[nodiscard]] int32_t risk() const { return risk_; }
+
+  // Records that a member left the map, for the logic triggers waiting for
+  // the team to leave, which the team springs once it is empty.
+  void NoteMemberLeftMap() { member_left_map_ = true; }
   // Returns true when the team has no members.
   [[nodiscard]] bool IsEmpty() const { return first_member_ == nullptr; }
   // Returns true when every member has entered the map (is "locked" to it),
@@ -204,8 +130,8 @@ class TeamInstance : public AbstractClass {
   [[nodiscard]] bool HasEnteredMap() const;
   // Starts the team on its script at its next AI(), at whatever strength.
   void ForceActive() {
-    IsForcedActive = true;
-    IsUnderStrength = false;
+    is_forced_active_ = true;
+    is_under_strength_ = false;
   }
   // Takes `foot` out of the team, if it is a member: it loses the team's
   // trigger (unless it is the player's), its suspended orders and its link,
@@ -242,7 +168,7 @@ class TeamInstance : public AbstractClass {
   [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
   // Makes `new_target` the target of the current script line. Members
   // heading for or aiming at the old mission target are put on guard and
-  // lose it. The team's Target follows unless it is dealing with something
+  // lose it. The team's target_ follows unless it is dealing with something
   // else, which it finishes first.
   void AssignMissionTarget(ra::Target new_target);
   // Returns true when the team is moving to a waypoint off the map's visible
@@ -254,6 +180,101 @@ class TeamInstance : public AbstractClass {
   void LimitTargetScans();
 
  private:
+  // The type this team was made from: its member list, script and flags.
+  TeamType* type_ = nullptr;
+
+  // The house the team belongs to and recruits from.
+  HouseClass* house_ = nullptr;
+
+  // Starts the script whether or not the team is at full strength. Set by
+  // ForceActive(), for reinforcements, which arrive complete.
+  bool is_forced_active_ : 1 = false;
+
+  // Set when the team first starts on its script, and never cleared. A team
+  // that has been active and has lost all its members deletes itself; one
+  // that never was keeps waiting for recruits.
+  bool has_been_active_ : 1 = false;
+
+  // True when the team has every member its type lists. A full strength team
+  // does not recruit.
+  bool is_full_strength_ : 1 = false;
+
+  // True while the team is too weak to carry on with its script: below a
+  // third of its strength for a reinforceable team, or not yet started for
+  // the others. A moving team that drops under strength falls back to regroup
+  // and recruit.
+  bool is_under_strength_ : 1 = true;
+
+  // Set when the team crosses the under-strength line in either direction;
+  // while set, the members gather at center_ instead of following the script,
+  // and the flag clears once Regroup() reports them all there.
+  bool is_reforming_ : 1 = false;
+
+  // Always false. The original's check for members lagging behind on a move
+  // ran only while it was set, and nothing set it, so the check is gone. Kept
+  // because saves hold it.
+  bool is_lagging_ : 1 = false;
+
+  // Set whenever a member joins or leaves; AI() recounts the strength flags
+  // when it sees is_altered_ and clears both. The houses' production planning
+  // reads just_altered_: it builds for a forming team only while the team has
+  // not changed since its last AI().
+  bool is_altered_ : 1 = true;
+  bool just_altered_ : 1 = false;
+
+  // True once the team is past forming and is working through its script.
+  // The change from forming to moving usually needs the team to give its
+  // members new orders.
+  bool is_moving_ : 1 = false;
+
+  // Set when the current script line is done; the next AI() moves on to the
+  // next line, or deletes the team when there is none.
+  bool advance_mission_ : 1 = true;
+
+  // Set by a member that leaves the map. When the team, now empty, deletes
+  // itself, it springs the logic triggers waiting for its type to leave.
+  bool member_left_map_ : 1 = false;
+
+  // Set by SuspendTeams(): the team does nothing until suspend_timer_ runs
+  // out.
+  bool is_suspended_ : 1 = false;
+
+  // The team's center: the average position of the members that are playing
+  // (or, following friendlies, the friendly being followed). Members farther
+  // than the rules' stray distance from it are sent back. Target{} until it
+  // has been worked out.
+  ra::Target center_ = ra::Target{};
+
+  // The cell of the playing member nearest the team's target_, where lagging
+  // members regroup on the move. Target{} when there is none.
+  ra::Target closest_member_ = ra::Target{};
+
+  // What the current script line is after: an object to attack, or a cell to
+  // move to. Target{} when the line has none.
+  ra::Target mission_target_ = ra::Target{};
+  // What the team is dealing with right now: mission_target_, or an attacker
+  // that ReactToDamage() turned the team on. Reverts to mission_target_ once
+  // cleared.
+  ra::Target target_ = ra::Target{};
+
+  // The number of members.
+  int32_t size_ = 0;
+
+  // The sum of the members' Risk() values, which pathfinding of a roundabout
+  // team weighs instead of a single member's.
+  int32_t risk_ = 0;
+
+  // The formation the last "change formation" line set, or FORMATION_NONE for
+  // a loose grouping, as in the first game. Saved; nothing reads it back.
+  FormationType formation_ = FORMATION_NONE;
+
+  // Counts down a suspension (see is_suspended_).
+  engine::platform::Countdown<game::FrameTickSource> suspend_timer_;
+
+  // The instance of the type's trigger, attached to every member as it joins.
+  // nullptr when the type has none.
+  TriggerInstance* trigger_ = nullptr;
+
   // The script line the team is on, an index into the type's missions().
   // -1 before the first line, and while the team forms or regroups.
   int32_t current_mission_ = -1;
@@ -263,7 +284,7 @@ class TeamInstance : public AbstractClass {
   engine::platform::Countdown<game::FrameTickSource> mission_timeout_;
 
   // The script lines, one function each. Each orders the members for the
-  // current line and sets IsNextMission once the line is done.
+  // current line and sets advance_mission_ once the line is done.
 
   // Sets the formation the line names: each member's group, offset and
   // speed. Done at once.
@@ -295,30 +316,30 @@ class TeamInstance : public AbstractClass {
   // Deploys the MCVs and lays mines.
   void RunDeployMission();
 
-  // Gathers the members at Zone: sends the far ones back and puts the rest on
-  // guard. Returns true when every playing member is there (or in a
+  // Gathers the members at center_: sends the far ones back and puts the rest
+  // on guard. Returns true when every playing member is there (or in a
   // formation, which always counts as there).
   bool Regroup();
-  // Attacks the team's Target: an object in a targeted cell becomes the
+  // Attacks the team's target_: an object in a targeted cell becomes the
   // target, and an empty cell that is not a bridge ends the line unless an
   // aircraft leads the team. Spies capture, chrono tanks on a spy line
   // teleport, and the others attack. Ends the line when there is no target.
   void AttackTarget();
-  // Moves the members to the team's Target. Ends the line once every playing
+  // Moves the members to the team's target_. Ends the line once every playing
   // member is within the stray distance (or exactly on its formation spot)
   // and has stopped.
   void MoveToTarget();
-  // Sends `recruit`, still on its way, toward Zone, or initiates it
+  // Sends `recruit`, still on its way, toward center_, or initiates it
   // once it is within the stray distance. Returns true while it is still on
   // its way.
   bool GuideRecruit(FootClass* recruit);
   // Gives every member the unit mission the line names, sending the ones far
-  // from Zone back first. Never done.
+  // from center_ back first. Never done.
   void RunDoMission();
-  // Works out the team's center into Zone and the cell of the playing member
-  // nearest Target into ClosestMember; both are Target{} when there is no
+  // Works out the team's center into center_ and the cell of the playing member
+  // nearest target_ into closest_member_; both are Target{} when there is no
   // member to work them out from. On a "follow friendlies" line the center is
-  // the nearest friendly object outside the team, and ClosestMember the first
+  // the nearest friendly object outside the team, and closest_member_ the first
   // member.
   void UpdateCenter();
   // Recruits for the type's member `type_index`, nearest the team's origin

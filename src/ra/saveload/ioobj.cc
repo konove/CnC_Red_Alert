@@ -130,38 +130,38 @@ template void TeamType::Serialize(ArchiveReader&);
 template <class Archive>
 void TeamInstance::Serialize(Archive& ar) {
   AbstractClass::Serialize(ar);
-  bool is_forced_active = IsForcedActive;
-  bool is_has_been = IsHasBeen;
-  bool is_full_strength = IsFullStrength;
-  bool is_under_strength = IsUnderStrength;
-  bool is_reforming = IsReforming;
-  bool is_lagging = IsLagging;
-  bool is_altered = IsAltered;
-  bool just_altered = JustAltered;
-  bool is_moving = IsMoving;
-  bool is_next_mission = IsNextMission;
-  bool is_leave_map = IsLeaveMap;
-  bool suspended = Suspended;
-  ar(game::HeapSlotPtr(Class, TheObjectHeaps().team_type()),
-     game::HeapSlotPtr(House, TheObjectHeaps().house()), is_forced_active,
+  bool is_forced_active = is_forced_active_;
+  bool is_has_been = has_been_active_;
+  bool is_full_strength = is_full_strength_;
+  bool is_under_strength = is_under_strength_;
+  bool is_reforming = is_reforming_;
+  bool is_lagging = is_lagging_;
+  bool is_altered = is_altered_;
+  bool just_altered = just_altered_;
+  bool is_moving = is_moving_;
+  bool is_next_mission = advance_mission_;
+  bool is_leave_map = member_left_map_;
+  bool suspended = is_suspended_;
+  ar(game::HeapSlotPtr(type_, TheObjectHeaps().team_type()),
+     game::HeapSlotPtr(house_, TheObjectHeaps().house()), is_forced_active,
      is_has_been, is_full_strength, is_under_strength, is_reforming, is_lagging,
      is_altered, just_altered, is_moving, is_next_mission, is_leave_map,
-     suspended, Zone, ClosestMember, MissionTarget, Target, Total, Risk,
-     Formation, SuspendTimer,
-     game::HeapSlotPtr(Trigger, TheObjectHeaps().trigger()), current_mission_,
+     suspended, center_, closest_member_, mission_target_, target_, size_,
+     risk_, formation_, suspend_timer_,
+     game::HeapSlotPtr(trigger_, TheObjectHeaps().trigger()), current_mission_,
      mission_timeout_, ObjectPtr(first_member_), type_counts_);
-  IsForcedActive = is_forced_active;
-  IsHasBeen = is_has_been;
-  IsFullStrength = is_full_strength;
-  IsUnderStrength = is_under_strength;
-  IsReforming = is_reforming;
-  IsLagging = is_lagging;
-  IsAltered = is_altered;
-  JustAltered = just_altered;
-  IsMoving = is_moving;
-  IsNextMission = is_next_mission;
-  IsLeaveMap = is_leave_map;
-  Suspended = suspended;
+  is_forced_active_ = is_forced_active;
+  has_been_active_ = is_has_been;
+  is_full_strength_ = is_full_strength;
+  is_under_strength_ = is_under_strength;
+  is_reforming_ = is_reforming;
+  is_lagging_ = is_lagging;
+  is_altered_ = is_altered;
+  just_altered_ = just_altered;
+  is_moving_ = is_moving;
+  advance_mission_ = is_next_mission;
+  member_left_map_ = is_leave_map;
+  is_suspended_ = suspended;
 }
 template void TeamInstance::Serialize(ArchiveWriter&);
 template void TeamInstance::Serialize(ArchiveReader&);

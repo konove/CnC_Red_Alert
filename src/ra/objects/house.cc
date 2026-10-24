@@ -5434,10 +5434,10 @@ int HouseClass::AI_Unit() {
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
       const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr != nullptr) {
-        const TeamType* team = tptr->Class;
-        if (((team->is_reinforceable() && !tptr->IsFullStrength) ||
-             (!tptr->IsForcedActive && !tptr->IsHasBeen &&
-              !tptr->JustAltered)) &&
+        const TeamType* team = tptr->type();
+        if (((team->is_reinforceable() && !tptr->is_full_strength()) ||
+             (!tptr->is_forced_active() && !tptr->has_been_active() &&
+              !tptr->just_altered())) &&
             team->house() == Class->House) {
           for (int subindex = 0; subindex < team->member_count(); subindex++) {
             const TechnoTypeClass* memtype =
@@ -5580,11 +5580,11 @@ int HouseClass::AI_Vessel() {
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
       const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr) {
-        const TeamType* team = tptr->Class;
+        const TeamType* team = tptr->type();
 
-        if (((team->is_reinforceable() && !tptr->IsFullStrength) ||
-             (!tptr->IsForcedActive && !tptr->IsHasBeen &&
-              !tptr->JustAltered)) &&
+        if (((team->is_reinforceable() && !tptr->is_full_strength()) ||
+             (!tptr->is_forced_active() && !tptr->has_been_active() &&
+              !tptr->just_altered())) &&
             team->house() == Class->House) {
           for (int subindex = 0; subindex < team->member_count(); subindex++) {
             if (base::At(team->members(), subindex).type->What_Am_I() ==
@@ -5706,11 +5706,11 @@ int HouseClass::AI_Infantry() {
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
       const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr != nullptr) {
-        const TeamType* team = tptr->Class;
+        const TeamType* team = tptr->type();
 
-        if (((team->is_reinforceable() && !tptr->IsFullStrength) ||
-             (!tptr->IsForcedActive && !tptr->IsHasBeen &&
-              !tptr->JustAltered)) &&
+        if (((team->is_reinforceable() && !tptr->is_full_strength()) ||
+             (!tptr->is_forced_active() && !tptr->has_been_active() &&
+              !tptr->just_altered())) &&
             team->house() == Class->House) {
           for (int subindex = 0; subindex < team->member_count(); subindex++) {
             if (base::At(team->members(), subindex).type->What_Am_I() ==

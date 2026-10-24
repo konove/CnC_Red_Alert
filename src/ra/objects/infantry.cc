@@ -3530,7 +3530,7 @@ bool InfantryClass::Edge_Of_World_AI() {
   **	guard or other static mission mode.
   */
   if (Team != nullptr && IsLocked) {
-    Team->IsLeaveMap = true;
+    Team->NoteMemberLeftMap();
   }
 
   if (Team == nullptr && mission_state().current() == MISSION_GUARD &&

@@ -1929,9 +1929,9 @@ int VesselClass::Mission_Retreat() {
       if (!NavCom) {
         //				Cell cell =
         // Map.Calculated_Cell(House->Control.Edge, (Team.Is_Valid()) ?
-        // Team->Class->Origin : -1, -1, Class->Speed);
+        // Team->type()->Origin : -1, -1, Class->Speed);
         const Cell cell = TheMap().Calculated_Cell(
-            House->Control.Edge, Team != nullptr ? Team->Class->origin() : -1,
+            House->Control.Edge, Team != nullptr ? Team->type()->origin() : -1,
             Cell::Containing(Center_Coord()), Class->Speed);
         if (Team != nullptr) {
           Team->Remove(this);
@@ -2284,7 +2284,7 @@ void VesselClass::Combat_AI() {
 bool VesselClass::Edge_Of_World_AI() {
   if (!IsDriving && !TheMap().In_Radar(Cell::Containing(Coord)) && IsLocked) {
     if (Team != nullptr) {
-      Team->IsLeaveMap = true;
+      Team->NoteMemberLeftMap();
     }
     Stun();
     delete this;

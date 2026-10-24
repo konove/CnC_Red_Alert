@@ -46,7 +46,7 @@ class TeamTest : public GameFixture {
     EXPECT_EQ(TheObjectHeaps().team().Count(), 1);
     TeamInstance* team = TheObjectHeaps().team().ActiveAt(0);
     team->AI();
-    EXPECT_TRUE(team->IsMoving);
+    EXPECT_TRUE(team->is_moving());
     return team;
   }
 };

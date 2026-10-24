@@ -349,7 +349,7 @@ TEST_F(TriggerEventTest, TheLeavesMapEventWaitsForAnEmptyTeamOfItsTypeToLeave) {
   auto* other_type = base::NewPooled<TeamType>();
   other_type->AddMember(e1);
   auto* other = base::NewPooled<TeamInstance>(other_type);
-  other->IsLeaveMap = true;
+  other->NoteMemberLeftMap();
   EXPECT_FALSE(Check(event));
 
   team_type_->set_house(HOUSE_GREECE);
@@ -362,7 +362,7 @@ TEST_F(TriggerEventTest, TheLeavesMapEventWaitsForAnEmptyTeamOfItsTypeToLeave) {
   TheWorld().scenario_init() = 1;
   ASSERT_TRUE(team->Add(member));
   TheWorld().scenario_init() = 0;
-  team->IsLeaveMap = true;
+  team->NoteMemberLeftMap();
   EXPECT_FALSE(Check(event));
 
   team->Remove(member);

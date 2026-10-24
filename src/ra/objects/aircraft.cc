@@ -1180,9 +1180,9 @@ int AircraftClass::Mission_Unload() {
         if (!Is_LZ_Clear(NavCom)) {
           const FootClass* foot = cargo().Attached_Object();
           if (foot != nullptr && foot->Team &&
-              foot->Team->Class->origin() != -1) {
-            Assign_Destination(Target::FromCell(
-                base::At(TheScenario().Waypoint, foot->Team->Class->origin())));
+              foot->Team->type()->origin() != -1) {
+            Assign_Destination(Target::FromCell(base::At(
+                TheScenario().Waypoint, foot->Team->type()->origin())));
           } else {
             Assign_Destination(New_LZ(Target::FromCell(
                 base::At(TheScenario().Waypoint,
@@ -4305,7 +4305,7 @@ bool AircraftClass::Edge_Of_World_AI() {
         }
 
         if (obj->Team != nullptr) {
-          obj->Team->IsLeaveMap = true;
+          obj->Team->NoteMemberLeftMap();
         }
 
 #ifdef OLD
@@ -4320,7 +4320,7 @@ bool AircraftClass::Edge_Of_World_AI() {
         base::DeletePooled(obj);
       }
       if (Team != nullptr) {
-        Team->IsLeaveMap = true;
+        Team->NoteMemberLeftMap();
       }
       Stun();
       delete this;

@@ -93,7 +93,8 @@ bool TeamHasLeftTheMap(const TeamType* const team_type) {
   const auto& teams = TheObjectHeaps().team();
   for (int index = 0; index < teams.Count(); index++) {
     const TeamInstance* const team = teams.ActiveAt(index);
-    if (team->Class == team_type && team->IsEmpty() && team->IsLeaveMap) {
+    if (team->type() == team_type && team->IsEmpty() &&
+        team->member_left_map()) {
       return true;
     }
   }

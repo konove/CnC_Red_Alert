@@ -374,7 +374,7 @@ TeamInstance* TeamType::CreateTeam() {
 int TeamType::CountTeams() const {
   int count = 0;
   for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-    if (TheObjectHeaps().team().ActiveAt(index)->Class == this) {
+    if (TheObjectHeaps().team().ActiveAt(index)->type() == this) {
       count++;
     }
   }
@@ -385,7 +385,7 @@ void TeamType::DestroyTeams() const {
   for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
     const TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
 
-    if (team->Class == this) {
+    if (team->type() == this) {
       // Deleting closes the gap in the heap's in-use list, so the next team
       // is now at this position.
       base::DeletePooled(team);
