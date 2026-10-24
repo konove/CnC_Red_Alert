@@ -13,6 +13,7 @@
 #include "ra/core/object_heaps.h"
 #include "ra/map/world.h"
 #include "ra/objects/house.h"
+#include "ra/objects/infantry.h"
 #include "ra/objects/type.h"
 #include "ra/startup/game_state.h"
 #include "ra/startup/game_test_util.h"
@@ -103,6 +104,45 @@ TEST_F(TeamTest, AFormationLineMovesTheMembersAtTheSlowestSpeed) {
   EXPECT_TRUE(jeep->IsFormationMove);
   EXPECT_EQ(jeep->FormationSpeed, jeep_type.Speed);
   EXPECT_EQ(jeep->FormationMaxSpeed, 20);
+}
+
+// The original read every member as a vehicle while it checked the chrono
+// tanks' jumps, whatever the member was.
+TEST_F(TeamTest, AChronoTankSpyLineWithInfantryAlongDoesNotReadThemAsTanks) {
+  InitInfantryTypes();
+  TheObjectHeaps().infantry().Reset(1);
+  UnitTypeClass::As_Reference(UNIT_CHRONOTANK).MaxStrength = 100;
+  InfantryTypeClass::As_Reference(INFANTRY_E1).MaxStrength = 50;
+  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(30, 30);
+  auto* team_type = base::NewPooled<TeamType>();
+  ASSERT_NE(team_type, nullptr);
+  team_type->set_house(HOUSE_USSR);
+  team_type->AddMember(
+      {.quantity = 1, .type = &InfantryTypeClass::As_Reference(INFANTRY_E1)});
+  team_type->AddMember(
+      {.quantity = 1, .type = &UnitTypeClass::As_Reference(UNIT_CHRONOTANK)});
+  team_type->AddMission({TeamMissionType::kSpy, 0});
+
+  auto* rifleman = base::NewPooled<InfantryClass>(INFANTRY_E1, HOUSE_USSR);
+  auto* tank = base::NewPooled<UnitClass>(UNIT_CHRONOTANK, HOUSE_USSR);
+  ASSERT_NE(tank, nullptr);
+  TheWorld().scenario_init()++;
+  ASSERT_TRUE(rifleman->Unlimbo(Cell::FromXY(40, 40).Center(),
+                                game::Direction::kNorth));
+  ASSERT_TRUE(tank->Unlimbo(Cell::FromXY(41, 40).Center()));
+  TheWorld().scenario_init()--;
+  auto* team = base::NewPooled<TeamClass>(team_type, ThePlayer());
+  ASSERT_NE(team, nullptr);
+  // The newest member leads, so the tank is the one the line looks at first.
+  ASSERT_TRUE(team->Add(rifleman));
+  ASSERT_TRUE(team->Add(tank));
+  team->Force_Active();
+
+  team->AI();
+  team->AI();
+
+  EXPECT_EQ(tank->Team, team);
+  EXPECT_EQ(rifleman->Team, team);
 }
 
 // The original game adds the best vehicle so far on every pass of its search,

@@ -1899,14 +1899,16 @@ int TeamClass::TMission_Spy() {
       Coordinate_Attack();
     } else {
       // No building: only a chrono tank team, which teleports to the cell,
-      // has anything to do. It is done once every tank has jumped; a tank
-      // whose jump has run out (or never started) jumps again.
+      // has anything to do. It is done once every vehicle has jumped; one
+      // whose jump has run out (or never started) jumps again. The original
+      // read the other members as vehicles too.
       FootClass* member = Member;
       if (member->What_Am_I() == RTTI_UNIT &&
           *dynamic_cast<UnitClass*>(member) == UNIT_CHRONOTANK) {
         bool finished = true;
         while (member) {
-          if (dynamic_cast<UnitClass*>(member)->MoebiusCountDown.IsFinished()) {
+          const auto* vehicle = dynamic_cast<const UnitClass*>(member);
+          if (vehicle != nullptr && vehicle->MoebiusCountDown.IsFinished()) {
             finished = false;
           }
           member = member->Member;
