@@ -212,8 +212,8 @@ TEST_F(TriggerTest, ATriggerThatDestroysItselfIsReportedGone) {
 TEST_F(TriggerTest, ASemiPersistentTriggerWaitsForEveryCell) {
   type_->persistence = TriggerType::SEMIPERSISTANT;
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
-  const Cell first = Cell::FromXY(10, 10);
-  const Cell second = Cell::FromXY(12, 10);
+  constexpr Cell first = Cell::FromXY(10, 10);
+  constexpr Cell second = Cell::FromXY(12, 10);
   for (const Cell cell : {first, second}) {
     TheMap().at(cell).Trigger = trigger;
     trigger->AddAttachment();
@@ -252,7 +252,7 @@ TEST_F(TriggerTest, ASemiPersistentTriggerLetsGoOfTheObject) {
 TEST_F(TriggerTest, AForcedTriggerActsAtItsOwnCell) {
   type_->persistence = TriggerType::SEMIPERSISTANT;
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
-  const Cell cell = Cell::FromXY(10, 10);
+  constexpr Cell cell = Cell::FromXY(10, 10);
   TheMap().at(cell).Trigger = trigger;
   trigger->AddAttachment();
   trigger->AddAttachment();

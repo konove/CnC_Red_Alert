@@ -88,7 +88,7 @@ class TriggerInstance {
   // own must step back itself. Returns false otherwise, whether or not the
   // trigger went off.
   bool Spring(TriggerEventType event = TriggerEventType::kAny,
-              ObjectClass* object = nullptr, ra::Cell cell = ra::Cell{},
+              ObjectClass* object = nullptr, Cell cell = Cell{},
               bool forced = false);
 
   // Saved-game support; defined in ioobj.cc.
@@ -135,8 +135,8 @@ class TriggerInstance {
   void RemoveAttachment() { attach_count_--; }
 
   // The cell the trigger was last attached to; see cell_.
-  [[nodiscard]] ra::Cell cell() const { return cell_; }
-  void set_cell(ra::Cell cell) { cell_ = cell; }
+  [[nodiscard]] Cell cell() const { return cell_; }
+  void set_cell(const Cell cell) { cell_ = cell; }
 
   // Takes a slot from the trigger heap and marks it active. Returns nullptr,
   // so that no constructor runs, when the heap is full.
@@ -182,7 +182,7 @@ class TriggerInstance {
   // cell and need to know where: a forced spring acts here, and the "enters
   // zone" event compares the zone of this cell. Cell{} until a cell trigger
   // is read from the INI; ignored by every other trigger.
-  ra::Cell cell_{};
+  Cell cell_{};
 };
 
 // Returns the trigger made from `type`, making one when there is none

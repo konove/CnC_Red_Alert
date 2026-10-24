@@ -74,8 +74,8 @@ TriggerInstance::~TriggerInstance() {
 
 void TriggerInstance::FreeAll() { TheObjectHeaps().trigger().FreeAll(); }
 
-bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
-                             ra::Cell cell, bool forced) {
+bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
+                             Cell cell, const bool forced) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
   const bool event1_happened = type_->event1.HasHappened(
