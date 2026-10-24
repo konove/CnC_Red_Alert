@@ -25,6 +25,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "absl/base/attributes.h"
 #include "engine/platform/timer.h"
@@ -237,13 +238,12 @@ class TeamClass : public AbstractClass {
   // team first. The first member is initiated at once; later ones must reach
   // the team before they take part. Returns whether it was added.
   bool Add(FootClass* /*obj*/);
-  // Returns whether `obj` may join: alive and on the map, of the team's
-  // house, not in radio contact, on a mission a team may interrupt, not in a
-  // team of equal or higher recruit priority, armed with ammunition if it is
-  // an armed aircraft, and of a type the team still needs. Sets `typeindex`
-  // to obj's index in the type's member list once the earlier tests pass
-  // (to member_count() when its type is not listed).
-  bool Can_Add(FootClass* obj, int& typeindex) const;
+  // Returns obj's index in the type's member list if `obj` may join: alive
+  // and on the map, of the team's house, not in radio contact, on a mission a
+  // team may interrupt, not in a team of equal or higher recruit priority,
+  // armed with ammunition if it is an armed aircraft, and of a type the team
+  // still needs. Returns std::nullopt if it may not.
+  std::optional<int> Can_Add(FootClass* obj) const;
   // Makes `new_target` the target of the current script line. Members
   // heading for or aiming at the old mission target are put on guard and
   // lose it. The team's Target follows unless it is dealing with something
@@ -321,18 +321,18 @@ class TeamClass : public AbstractClass {
   // Gives every member the unit mission the line names, sending the ones far
   // from Zone back first. Never done.
   void Coordinate_Do();
-  // Works out the team's center into `center` and the cell of the playing
-  // member nearest Target into `close_member`; both are Target{} when there
-  // is no member to work them out from. On a "follow friendlies" line the
-  // center is the nearest friendly object outside the team, and
-  // `close_member` the first member.
-  void Calc_Center(ra::Target& center, ra::Target& close_member) const;
+  // Works out the team's center into Zone and the cell of the playing member
+  // nearest Target into ClosestMember; both are Target{} when there is no
+  // member to work them out from. On a "follow friendlies" line the center is
+  // the nearest friendly object outside the team, and ClosestMember the first
+  // member.
+  void Calc_Center();
   // Recruits for the type's member `typeindex`, nearest the team's origin
   // waypoint (or its center) first. Returns how many objects joined, not
   // counting a transport's passengers.
   int Recruit(int typeindex);
   // Returns true when `who` is a member of this team.
-  bool Is_A_Member(const void* who) const;
+  bool Is_A_Member(const TechnoClass* who) const;
   // Holds the team while members fall behind: sends the stragglers to
   // ClosestMember and puts the rest on guard. Returns whether any member is
   // behind. Never acts, since nothing sets IsLagging.

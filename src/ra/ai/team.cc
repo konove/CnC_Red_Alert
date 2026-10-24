@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <cstring>
 #include <iterator>
+#include <optional>
 #include <utility>
 
 #include "absl/log/check.h"
@@ -278,7 +279,7 @@ void TeamClass::AI() {
     IsMoving = false;
     CurrentMission = -1;
     if (Total) {
-      Calc_Center(Zone, ClosestMember);
+      Calc_Center();
 
       // Regroup by one of the house's unarmed buildings: the nearest, weighed
       // by the threat around it, with a repair facility counting as half as
@@ -349,7 +350,7 @@ void TeamClass::AI() {
   // only when it is not known yet.
   if (IsReforming || IsMoving || Zone == ra::Target{} ||
       ClosestMember == ra::Target{}) {
-    Calc_Center(Zone, ClosestMember);
+    Calc_Center();
   }
 
   // A forming team recruits, and so does a reinforceable one on the move that
@@ -561,8 +562,8 @@ bool TeamClass::Add(FootClass* obj) {
     return false;
   }
 
-  int typeindex = 0;
-  if (!Can_Add(obj, typeindex)) {
+  const std::optional<int> typeindex = Can_Add(obj);
+  if (!typeindex.has_value()) {
     return false;
   }
 
@@ -571,7 +572,7 @@ bool TeamClass::Add(FootClass* obj) {
     obj->Team->Remove(obj);
   }
 
-  base::At(Quantity, typeindex)++;
+  base::At(Quantity, *typeindex)++;
   obj->IsInitiated = Member == nullptr;
   obj->Member = Member;
   Member = obj;
@@ -584,64 +585,64 @@ bool TeamClass::Add(FootClass* obj) {
   Total++;
   Risk += obj->Risk();
   if (Zone == ra::Target{}) {
-    Calc_Center(Zone, ClosestMember);
+    Calc_Center();
   }
 
   IsAltered = JustAltered = true;
   return true;
 }
 
-bool TeamClass::Can_Add(FootClass* obj, int& typeindex) const {
+std::optional<int> TeamClass::Can_Add(FootClass* obj) const {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
   // Already a member.
   if (obj->Team == this) {
-    return false;
+    return std::nullopt;
   }
 
   // An object in radio contact is busy (docking, loading, being repaired) and
   // is left alone.
   if (!Is_It_Breathing(obj) || obj->radio().InContact() ||
       obj->House != House) {
-    return false;
+    return std::nullopt;
   }
 
   // The rules say which missions a team may cut short ("Recruitable").
   if (obj->mission_state().current() != MISSION_NONE &&
       !MissionClass::Is_Recruitable_Mission(obj->mission_state().current())) {
-    return false;
+    return std::nullopt;
   }
 
   // A team can take a member only from a team of lower recruit priority.
   if (obj->Team != nullptr &&
       obj->Team->Class->recruit_priority() >= Class->recruit_priority()) {
-    return false;
+    return std::nullopt;
   }
 
   // An armed aircraft out of ammunition would only fly home to reload.
   if (obj->What_Am_I() == RTTI_AIRCRAFT &&
       obj->Techno_Type_Class()->PrimaryWeapon != nullptr && !obj->Ammo) {
-    return false;
+    return std::nullopt;
   }
 
   // The object's type must be one the team type lists...
-  for (typeindex = 0; typeindex < Class->member_count(); typeindex++) {
-    if (base::At(Class->members(), typeindex).type == &obj->Class_Of()) {
-      break;
-    }
+  int typeindex = 0;
+  while (typeindex < Class->member_count() &&
+         base::At(Class->members(), typeindex).type != &obj->Class_Of()) {
+    typeindex++;
   }
   if (typeindex == Class->member_count()) {
-    return false;
+    return std::nullopt;
   }
 
   // ...and the team must still need more of it.
   if (std::cmp_greater_equal(base::At(Quantity, typeindex),
                              base::At(Class->members(), typeindex).quantity)) {
-    return false;
+    return std::nullopt;
   }
 
-  return true;
+  return typeindex;
 }
 
 bool TeamClass::Remove(FootClass* obj, int typeindex) {
@@ -734,10 +735,10 @@ int TeamClass::Recruit(int typeindex) {
   if (std::cmp_greater(base::At(Class->members(), typeindex).quantity,
                        base::At(Quantity, typeindex))) {
     switch (base::At(Class->members(), typeindex).type->What_Am_I()) {
-      // Infantry and aircraft: the nearest one that may join. Can_Add() sets
-      // typeindex to each candidate's own index, so the nearest of any type
-      // the team still needs is taken, not just of this one, as in the
-      // original game.
+      // Infantry and aircraft: the nearest one that may join. Unlike the
+      // vehicle and vessel branches these do not check the type, so the
+      // nearest of any type the team still needs is taken, not just of this
+      // one, as in the original game.
       case RTTI_INFANTRYTYPE:
       case RTTI_INFANTRY: {
         InfantryClass* best = nullptr;
@@ -749,7 +750,7 @@ int TeamClass::Recruit(int typeindex) {
           const int d = infantry->Distance(center);
 
           if ((d < bestdist || bestdist == -1) &&
-              Can_Add(infantry, typeindex)) {
+              Can_Add(infantry).has_value()) {
             best = infantry;
             bestdist = d;
           }
@@ -773,7 +774,7 @@ int TeamClass::Recruit(int typeindex) {
           const int d = aircraft->Distance(center);
 
           if ((d < bestdist || bestdist == -1) &&
-              Can_Add(aircraft, typeindex)) {
+              Can_Add(aircraft).has_value()) {
             best = aircraft;
             bestdist = d;
           }
@@ -797,7 +798,7 @@ int TeamClass::Recruit(int typeindex) {
 
           if (unit->House == House &&
               unit->Class == base::At(Class->members(), typeindex).type &&
-              (d < bestdist || bestdist == -1) && Can_Add(unit, typeindex)) {
+              (d < bestdist || bestdist == -1) && Can_Add(unit).has_value()) {
             best = unit;
             bestdist = d;
           }
@@ -836,7 +837,7 @@ int TeamClass::Recruit(int typeindex) {
 
           if (vessel->House == House &&
               vessel->Class == base::At(Class->members(), typeindex).type &&
-              (d < bestdist || bestdist == -1) && Can_Add(vessel, typeindex)) {
+              (d < bestdist || bestdist == -1) && Can_Add(vessel).has_value()) {
             best = vessel;
             bestdist = d;
           }
@@ -905,13 +906,12 @@ void TeamClass::Detach(ra::Target target) {
   }
 }
 
-void TeamClass::Calc_Center(ra::Target& center,
-                            ra::Target& close_member) const {
+void TeamClass::Calc_Center() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
-  close_member = ra::Target{};
-  center = ra::Target{};
+  ClosestMember = ra::Target{};
+  Zone = ra::Target{};
 
   const FootClass* team_member = Member;
   if (team_member == nullptr) {
@@ -983,8 +983,8 @@ void TeamClass::Calc_Center(ra::Target& center,
     }
 
     if (closest) {
-      center = closest->As_Target();
-      close_member = Member->As_Target();
+      Zone = closest->As_Target();
+      ClosestMember = Member->As_Target();
     }
 
   } else {
@@ -1020,18 +1020,17 @@ void TeamClass::Calc_Center(ra::Target& center,
       x /= quantity;
       y /= quantity;
       const Coordinate coord = Coordinate::FromLeptons(x, y);
-      center = ra::Target::FromCoordinate(coord);
+      Zone = ra::Target::FromCoordinate(coord);
 
       // A center the members cannot reach (water between them, a building)
       // moves to the member nearest the target.
-      if (closest->Can_Enter_Cell(center.AsCell()) != game::MOVE_OK) {
-        center =
-            ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
+      if (closest->Can_Enter_Cell(Zone.AsCell()) != game::MOVE_OK) {
+        Zone = ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
       }
     }
 
     if (closest != nullptr) {
-      close_member =
+      ClosestMember =
           ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
     }
   }
@@ -1564,7 +1563,7 @@ bool TeamClass::Coordinate_Conscript(FootClass* unit) {
   return false;
 }
 
-bool TeamClass::Is_A_Member(const void* who) const {
+bool TeamClass::Is_A_Member(const TechnoClass* who) const {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1932,7 +1931,7 @@ int TeamClass::TMission_Spy() {
 }
 
 int TeamClass::TMission_Follow() {
-  Calc_Center(Zone, ClosestMember);
+  Calc_Center();
   Target = Zone;
   Coordinate_Move();
   return 1;
