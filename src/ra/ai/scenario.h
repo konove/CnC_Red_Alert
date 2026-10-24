@@ -51,13 +51,29 @@ class ObjectClass;
 // saved field by field through Serialize().
 class Scenario {
  public:
-  // Field-wise saved-game state; read and write share this field list.
-  template <class Archive>
-  void Serialize(Archive& ar);
+  // The number of bookmarked map views.
+  static constexpr int kBookmarkCount = 4;
+  // The size of the file name's buffer, its terminator included.
+  static constexpr int kFileNameSize =
+      engine::platform::kMaxFname + engine::platform::kMaxExt;
+  // Waypoints 0..97 are the scenario's lettered waypoints; the last three
+  // slots are reserved for the home cell, reinforcement arrivals and special
+  // airdrop reinforcements. Each holds a cell, or Cell::None() when it is
+  // unassigned. A cell only has a flag saying it carries a waypoint, so
+  // finding which one means scanning this array.
+  static constexpr int kWaypointCount = 101;
+  static constexpr int kLetterWaypointCount = kWaypointCount - 3;
+  static constexpr int kSpecialWaypoint = kWaypointCount - 1;
+  static constexpr int kReinforcementWaypoint = kWaypointCount - 2;
+  static constexpr int kHomeWaypoint = kLetterWaypointCount;
 
   // Every value is a placeholder until a scenario is read: ReadScenarioIni()
   // fills them in.
   Scenario();
+
+  // Field-wise saved-game state; read and write share this field list.
+  template <class Archive>
+  void Serialize(Archive& ar);
 
   // Sets the scenario number and builds the file name as
   // SC<player><NN><dir><variant>.INI. `player` picks the house prefix (any
@@ -100,22 +116,6 @@ class Scenario {
   // frame.
   void UpdateGrayFade();
 
-  // Waypoints 0..97 are the scenario's lettered waypoints; the last three
-  // slots are reserved for the home cell, reinforcement arrivals and special
-  // airdrop reinforcements. Each holds a cell, or Cell::None() when it is
-  // unassigned. A cell only has a flag saying it carries a waypoint, so
-  // finding which one means scanning this array.
-  // The number of bookmarked map views.
-  static constexpr int kBookmarkCount = 4;
-  // The size of the file name's buffer, its terminator included.
-  static constexpr int kFileNameSize =
-      engine::platform::kMaxFname + engine::platform::kMaxExt;
-
-  static constexpr int kWaypointCount = 101;
-  static constexpr int kLetterWaypointCount = kWaypointCount - 3;
-  static constexpr int kSpecialWaypoint = kWaypointCount - 1;
-  static constexpr int kReinforcementWaypoint = kWaypointCount - 2;
-  static constexpr int kHomeWaypoint = kLetterWaypointCount;
   // Returns true if `waypoint` is an index into the waypoints, the three
   // reserved slots included.
   static constexpr bool IsWaypoint(const int waypoint) {

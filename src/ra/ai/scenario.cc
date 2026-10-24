@@ -141,12 +141,272 @@ static void RecordCarryover(const game::ObjectHeap<T>& heap) {
 // The period of the end-game check for an automatic sonar pulse.
 static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
 
+// Clears the screen, with the mouse hidden while it does.
+static void ClearScreen() {
+  game::TheMouse().Hide();
+  TheScreen().visible_page().view().Clear();
+  game::TheMouse().Show();
+}
+
+// Starts the mission timer from the value carried into the scenario just
+// started, if it inherits one. Reading the scenario stopped it.
+static void StartInheritedMissionTimer() {
+  if (TheScenario().inherits_timer()) {
+    TheScenario().mutable_mission_timer().Set(TheScenario().carryover_timer());
+    TheScenario().mutable_mission_timer().Start();
+  }
+}
+
+// The start every ending shares: the normal mouse, hidden, the quiet theme,
+// and in a multiplayer game its name cleared, so ServiceRealTime() stops
+// answering game queries for it.
+static void BeginEnding() {
+  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
+  game::TheMouse().Hide();
+  TheTheme().Queue_Song(THEME_QUIET);
+  if (TheSession().Type != GAME_NORMAL) {
+    base::At(TheSession().GameName, 0) = 0;
+  }
+}
+
+// Prints `text` across the middle of the tactical view and says `voice` over
+// it, then waits until three seconds have passed and the speech is over.
+static void Announce(const char* text, const VoxType voice) {
+  const int center_x =
+      TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
+  PixelView& view = TheScreen().visible_view();
+  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
+                     game::kTransparentBlack, FontType::kVcr,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
+      .Print(text, {center_x, 180});
+  engine::platform::Countdown<engine::platform::SystemTickSource>
+      announcement_timer;
+  announcement_timer.Set(int64_t{kTimerSecond} * 3);
+  // Let whatever is being said finish before the announcement.
+  while (IsSpeaking()) {
+  }
+  Speak(voice);
+  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
+    ServiceRealTime();
+  }
+}
+
+// Scores a multiplayer game, unless a recording is being played back, and
+// ends it.
+static void EndMultiplayerGame() {
+  if (!TheSession().Play) {
+    TheSession().GamesPlayed++;
+    Multi_Score_Presentation();
+    TheSession().CurGame++;
+    if (TheSession().CurGame >= MAX_MULTI_GAMES) {
+      TheSession().CurGame = MAX_MULTI_GAMES - 1;
+    }
+  }
+  TheGameState().active() = false;
+  game::TheMouse().Show();
+}
+
+// The variants are lettered from 'A' in enum order.
+static char VariantLetter(const ScenarioVarType variant) {
+  return static_cast<char>('A' + static_cast<int>(variant));
+}
+
+namespace {
+
+// Clears `ref` when it names a slot of `heap` that holds no object. `owner`
+// and `field` say where it was read from, for the log.
+template <class T>
+void DropIfUnfilled(T*& ref, game::ObjectHeap<T>& heap, std::string_view owner,
+                    std::string_view field) {
+  if (ref == nullptr) {
+    return;
+  }
+  const int slot = heap.SlotIndexOf(ref);
+  if (!heap.IsAllocated(slot)) {
+    DLOG(WARNING) << owner << ": " << field << " names slot " << slot
+                  << ", which the scenario never filled";
+    ref = nullptr;
+  }
+}
+
+// Scenario INI files name trigger types by slot index, and a team type's
+// trigger is set to its slot while the team types are parsed, before the
+// trigger types are read. Once they are, a reference to a slot that is still
+// empty would read a zeroed object, so it is dropped instead. (The trigger
+// events and actions are read after every team type exists and check their own
+// slots.)
+void DropUnfilledTypeReferences() {
+  auto& team_types = TheObjectHeaps().team_type();
+  auto& trigger_types = TheObjectHeaps().trigger_type();
+  for (int i = 0; i < team_types.Count(); i++) {
+    TeamType& team_type = *team_types.ActiveAt(i);
+    TriggerType* trigger = team_type.trigger();
+    DropIfUnfilled(trigger, trigger_types, team_type.Name(), "trigger");
+    team_type.set_trigger(trigger);
+  }
+}
+
+}  // namespace
+
 // The other members start empty, zero or stopped from their initializers.
 // The shroud timer is not seeded from the rules: the scenario is built before
 // Game installs them, and ClearScenario() zeroes it at the start of every
 // scenario anyway. LogicClass::AI() refills it from Rule.ShroudRate.
 Scenario::Scenario() : auto_sonar_timer_(kAutoSonarPeriod) {
   std::ranges::fill(waypoints_, Cell::None());
+}
+
+void Scenario::SetScenarioName(int number, ScenarioPlayerType player,
+                               game::ScenarioDirType direction,
+                               ScenarioVarType variant) {
+  number_ = number;
+
+  char side_letter = 0;       // character representing player type
+  char direction_letter = 0;  // character representing direction type
+  char variant_letter = 0;    // character representing variation type
+
+  // The player's side is the house's file-name prefix.
+  switch (player) {
+    case SCEN_PLAYER_SPAIN:
+      side_letter = HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix;
+      break;
+
+    case SCEN_PLAYER_GREECE:
+      side_letter = HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix;
+      break;
+
+    case SCEN_PLAYER_USSR:
+      side_letter = HouseTypeClass::As_Reference(HOUSE_USSR).Prefix;
+      break;
+
+    case SCEN_PLAYER_JP:
+      side_letter = HouseTypeClass::As_Reference(HOUSE_JP).Prefix;
+      break;
+
+    // Multi player scenario.
+    case ScenarioPlayerType::SCEN_PLAYER_NONE:
+    case ScenarioPlayerType::SCEN_PLAYER_2PLAYER:
+    case ScenarioPlayerType::SCEN_PLAYER_MPLAYER:
+    default:
+      side_letter = HouseTypeClass::As_Reference(HOUSE_MULTI1).Prefix;
+      break;
+  }
+
+  // The direction, east or west; SCEN_DIR_NONE picks one at random.
+  switch (direction) {
+    case game::SCEN_DIR_EAST:
+      direction_letter = 'E';
+      break;
+
+    case game::SCEN_DIR_WEST:
+      direction_letter = 'W';
+      break;
+
+    default:
+    case game::SCEN_DIR_NONE:
+      direction_letter = PercentChance(50) ? 'W' : 'E';
+      break;
+  }
+
+  // The variant letter.
+  if (variant == SCEN_VAR_NONE) {
+    // Variants are numbered from A with no gaps, so count the files until
+    // one is missing, then pick among those.
+    int variant_count = 0;  // Variations A.. that exist, in order.
+    for (const ScenarioVarType candidate :
+         magic_enum::enum_values<ScenarioVarType>()) {
+      if (candidate == SCEN_VAR_LOSE) {
+        break;
+      }
+      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", side_letter,
+                                          number, direction_letter,
+                                          VariantLetter(candidate)))) {
+        break;
+      }
+      variant_count++;
+    }
+
+    if (variant_count == 0) {
+      variant_letter = 'X';  // indicates an error
+    } else {
+      variant_letter =
+          static_cast<char>('A' + RandomPick(0, variant_count - 1));
+    }
+  } else {
+    variant_letter = variant == SCEN_VAR_LOSE ? 'L' : VariantLetter(variant);
+  }
+
+  // Two digits up to 99; from 100 the number is two base-36 characters,
+  // the first always a letter, so the two forms cannot be mistaken.
+  if (number < 100) {
+    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%02d%c%c.INI",
+                   side_letter, number, direction_letter, variant_letter);
+  } else {
+    const char high_digit = static_cast<char>((number / 36) + 'A');
+    char low_digit = static_cast<char>(number % 36);
+
+    if (low_digit < 10) {
+      low_digit += '0';
+    } else {
+      low_digit = static_cast<char>(low_digit - 10 + 'A');
+    }
+
+    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%c%c%c%c.INI",
+                   side_letter, high_digit, low_digit, direction_letter,
+                   variant_letter);
+  }
+}
+
+void Scenario::SetScenarioName(const std::string_view name) {
+  base::SafeCopy(file_name_, name);
+  const std::string_view stored(file_name_);
+  number_ = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)
+                                                  : std::string_view{});
+}
+
+void Scenario::AdvanceToNextScenario(const ScenarioVarType variant) {
+  std::string name = MissionWithNumber(file_name_, number_ + 1);
+  if (variant != SCEN_VAR_NONE) {
+    name = MissionWithVariant(name, VariantLetter(variant));
+  }
+  // This also reads the new number back into number_.
+  SetScenarioName(name);
+}
+
+void Scenario::SetScenarioVariant(const ScenarioVarType variant) {
+  base::SafeCopy(file_name_,
+                 MissionWithVariant(file_name_, VariantLetter(variant)));
+}
+
+bool Scenario::SetGlobal(int global, bool value) {
+  if (global < 0 || global >= std::ssize(globals_)) {
+    return false;
+  }
+  const bool previous = base::At(globals_, global);
+  if (previous == value) {
+    return previous;
+  }
+  base::At(globals_, global) = value;
+  global_changed_ = true;
+
+  // A trigger that waits on this global usually pairs it with an
+  // elapsed-time event: rearm that other event, so its time counts from the
+  // change.
+  const auto waits_on_global = [global](const TriggerEvent& event) {
+    return (event.type() == TriggerEventType::kGlobalSet ||
+            event.type() == TriggerEventType::kGlobalClear) &&
+           event.value() == global;
+  };
+  for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
+    TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+    if (waits_on_global(trigger->type()->event1)) {
+      trigger->RearmEvent2();
+    }
+    if (waits_on_global(trigger->type()->event2)) {
+      trigger->RearmEvent1();
+    }
+  }
+  return previous;
 }
 
 void Scenario::StartGrayFade() {
@@ -191,95 +451,40 @@ void Scenario::UpdateGrayFade() {
   }
 }
 
-bool Scenario::SetGlobal(int global, bool value) {
-  if (global < 0 || global >= std::ssize(globals_)) {
-    return false;
+// The name is SC<side><number><direction><variant>: the side at [2], the
+// number at [3..4], the direction at [5] and the variant letter at [6].
+ScenarioNameParts ParseScenarioName(const std::string_view name) {
+  ScenarioNameParts parts;
+  if (name.size() < 7) {
+    return parts;
   }
-  const bool previous = base::At(globals_, global);
-  if (previous == value) {
-    return previous;
-  }
-  base::At(globals_, global) = value;
-  global_changed_ = true;
 
-  // A trigger that waits on this global usually pairs it with an
-  // elapsed-time event: rearm that other event, so its time counts from the
-  // change.
-  const auto waits_on_global = [global](const TriggerEvent& event) {
-    return (event.type() == TriggerEventType::kGlobalSet ||
-            event.type() == TriggerEventType::kGlobalClear) &&
-           event.value() == global;
-  };
-  for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-    TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
-    if (waits_on_global(trigger->type()->event1)) {
-      trigger->RearmEvent2();
-    }
-    if (waits_on_global(trigger->type()->event2)) {
-      trigger->RearmEvent1();
-    }
+  parts.scenario = ParseScenarioNumber(name.substr(3, 2));
+
+  // The side, by the house prefix; anything else reads as the Allies.
+  parts.player = SCEN_PLAYER_GREECE;
+  if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix) {
+    parts.player = SCEN_PLAYER_SPAIN;
   }
-  return previous;
+  if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_USSR).Prefix) {
+    parts.player = SCEN_PLAYER_USSR;
+  }
+
+  // The direction: anything but 'E' reads as west.
+  parts.dir = name.at(5) == 'E' ? game::SCEN_DIR_EAST : game::SCEN_DIR_WEST;
+
+  // The variant, lettered from A.
+  parts.var = static_cast<ScenarioVarType>(name.at(6) - 'A' +
+                                           static_cast<int>(SCEN_VAR_A));
+  return parts;
 }
 
-// Clears the screen, with the mouse hidden while it does.
-static void ClearScreen() {
-  game::TheMouse().Hide();
-  TheScreen().visible_page().view().Clear();
-  game::TheMouse().Show();
-}
-
-// Starts the mission timer from the value carried into the scenario just
-// started, if it inherits one. Reading the scenario stopped it.
-static void StartInheritedMissionTimer() {
-  if (TheScenario().inherits_timer()) {
-    TheScenario().mutable_mission_timer().Set(TheScenario().carryover_timer());
-    TheScenario().mutable_mission_timer().Start();
+void RebuildAfterLoad(const bool is_multiplayer) {
+  if (!is_multiplayer) {
+    TheMap().Overpass();
   }
-}
-
-bool StartScenario(const std::string_view name, bool briefing) {
-  TheTheme().Stop();
-  TheWorld().is_tanya_dead() = TheWorld().save_tanya();
-  if (!LoadScenario(name)) {
-    return false;
-  }
-
-  // LoadScenario() has made sure the scenario's CD is in; from here on any
-  // CD will do.
-  TheGameState().required_cd() = -1;
-
-  if (briefing) {
-    ClearScreen();
-    Play_Movie(TheScenario().intro_movie());
-    Play_Movie(TheScenario().briefing_movie());
-  }
-
-  // Without a briefing movie (none named, or its file missing), the briefing
-  // text stands in for it.
-  // Not in a -QUITFRAME run: nobody is there to read the mission and press
-  // OK, and the run would wait at the box until it was killed.
-  if (TheSession().Type == GAME_NORMAL &&
-      TheStartupOptions().quit_at_frame < 0 && !HasBriefingMovie()) {
-    // A movie may have hidden the mouse; the box needs it.
-    game::TheMouse().ForceShow();
-    RestateMission();
-  }
-
-  if (briefing) {
-    ClearScreen();
-    Play_Movie(TheScenario().action_movie(), TheScenario().action_theme());
-  }
-
-  if (TheScenario().action_theme() == THEME_NONE) {
-    TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
-  }
-
-  // Apply the options now that LoadScenario() has set up the palette they
-  // adjust.
-  TheOptions().Set();
-
-  return true;
+  TheScenario().set_bridge_count(TheMap().Intact_Bridge_Count());
+  TheMap().Zone_Reset(kZoneFlagAll);
 }
 
 // The INI read and DeriveScenarioState() run with ScenarioInit raised, which
@@ -329,6 +534,279 @@ bool LoadScenario(const std::string_view name) {
   DeriveScenarioState();
   TheWorld().scenario_init()--;
   return true;
+}
+
+bool StartScenario(const std::string_view name, bool briefing) {
+  TheTheme().Stop();
+  TheWorld().is_tanya_dead() = TheWorld().save_tanya();
+  if (!LoadScenario(name)) {
+    return false;
+  }
+
+  // LoadScenario() has made sure the scenario's CD is in; from here on any
+  // CD will do.
+  TheGameState().required_cd() = -1;
+
+  if (briefing) {
+    ClearScreen();
+    Play_Movie(TheScenario().intro_movie());
+    Play_Movie(TheScenario().briefing_movie());
+  }
+
+  // Without a briefing movie (none named, or its file missing), the briefing
+  // text stands in for it.
+  // Not in a -QUITFRAME run: nobody is there to read the mission and press
+  // OK, and the run would wait at the box until it was killed.
+  if (TheSession().Type == GAME_NORMAL &&
+      TheStartupOptions().quit_at_frame < 0 && !HasBriefingMovie()) {
+    // A movie may have hidden the mouse; the box needs it.
+    game::TheMouse().ForceShow();
+    RestateMission();
+  }
+
+  if (briefing) {
+    ClearScreen();
+    Play_Movie(TheScenario().action_movie(), TheScenario().action_theme());
+  }
+
+  if (TheScenario().action_theme() == THEME_NONE) {
+    TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
+  }
+
+  // Apply the options now that LoadScenario() has set up the palette they
+  // adjust.
+  TheOptions().Set();
+
+  return true;
+}
+
+void ClearScenario() {
+  TheScenario().mutable_mission_timer().Set(0);
+  TheScenario().mutable_mission_timer().Stop();
+  TheScenario().mutable_elapsed_time().Reset();
+  TheScenario().mutable_shroud_timer().Set(0);
+  TheScenario().set_intro_movie(VQ_NONE);
+  TheScenario().set_briefing_movie(VQ_NONE);
+  TheScenario().set_win_movie(VQ_NONE);
+  TheScenario().set_lose_movie(VQ_NONE);
+  TheScenario().set_action_movie(VQ_NONE);
+  TheScenario().set_no_spy_plane(false);
+  TheScenario().set_evacuates_civilians(false);
+  TheScenario().set_is_last_mission(false);
+  TheScenario().set_inherits_timer(false);
+  TheScenario().set_carries_over(false);
+  TheScenario().set_skips_score(false);
+  TheScenario().set_is_one_time_only(false);
+  TheScenario().set_trucks_drop_crates(false);
+  TheScenario().set_fills_silos(false);
+  TheScenario().set_skips_map_selection(false);
+  TheScenario().set_carryover_cap(0);
+  TheScenario().set_carryover_fraction(Fixed(0));
+  TheScenario().set_action_theme(THEME_NONE);
+  TheScenario().set_base_percent(0);
+
+  TheScenario().ClearGlobals();
+
+  TheWorld().map_triggers().clear();
+  TheWorld().logic_triggers().clear();
+
+  for (auto& triggers : TheWorld().house_triggers()) {
+    triggers.clear();
+  }
+
+  // Of the map's Init routines only Init_Clear(), which clears the cells: the
+  // full one needs the theater, which is not known yet, and would reload the
+  // theater's MIX files. Reading the map's INI runs the full one.
+  TheMap().Init_Clear();
+  TheWorld().score().Init();
+  TheWorld().logic().Init();
+
+  HouseClass::Init();
+  ObjectClass::Init();
+  TeamType::FreeAll();
+  TeamInstance::FreeAll();
+  TriggerInstance::FreeAll();
+  TriggerType::DestroyAll();
+  AircraftClass::Init();
+  AnimClass::Init();
+  BuildingClass::Init();
+  BulletClass::Init();
+  InfantryClass::Init();
+  OverlayClass::Init();
+  SmudgeClass::Init();
+  TemplateClass::Init();
+  TerrainClass::Init();
+  UnitClass::Init();
+  VesselClass::Init();
+
+  FactoryClass::Init();
+
+  TheWorld().base().Clear();
+
+  TheWorld().current_object().clear();
+
+  TheScenario().ClearWaypoints();
+
+  // For endgame auto-sonar pulse.
+  TheWorld().auto_sonar_pulse() = false;
+
+  // Stalemate games.
+  TheScenario().set_local_proposes_draw(false);
+  TheScenario().set_other_proposes_draw(false);
+}
+
+void EndInDefeat() {
+  BeginEnding();
+
+  Announce(TextString(TXT_SCENARIO_LOST), VOX_FAIL);
+
+  // A multiplayer game ends here, with its score.
+  if (TheSession().Type != GAME_NORMAL) {
+    EndMultiplayerGame();
+    return;
+  }
+
+  ClearScreen();
+  DLOG(INFO) << "Trying to play lose movie";
+  Play_Movie(TheScenario().lose_movie());
+
+  // Offer to play the same scenario again ("Yes" is the first button, so
+  // Process() returns 0 for it). A recording being played back just ends.
+  ThePalettes().game_palette().Set();
+  game::TheMouse().Show();
+  if (!TheSession().Play &&
+      !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
+    game::TheMouse().Hide();
+    game::TheKeyboard().Clear();
+    StartScenario(TheScenario().file_name(), false);
+
+    StartInheritedMissionTimer();
+
+    TheMap().Render();
+  } else {
+    game::TheMouse().Hide();
+    TheGameState().active() = false;
+  }
+
+  ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
+  game::TheMouse().Show();
+}
+
+void EndInVictory() {
+  BeginEnding();
+
+  // Announce the win, unless this campaign mission skips the score (the ant
+  // missions announce it anyway).
+  if (TheSession().Type != GAME_NORMAL || !TheScenario().skips_score() ||
+      TheWorld().ants_enabled()) {
+    TheMap().Flag_To_Redraw(true);
+    TheMap().Render();
+    Announce(TextString(TXT_SCENARIO_WON), VOX_ACCOMPLISHED);
+  }
+
+  // A multiplayer game ends here, with its score.
+  if (TheSession().Type != GAME_NORMAL) {
+    EndMultiplayerGame();
+    return;
+  }
+
+  ClearScreen();
+  Play_Movie(TheScenario().win_movie());
+
+  game::TheKeyboard().Clear();
+
+  TheWorld().save_tanya() = TheWorld().is_tanya_dead();
+  TheScenario().set_carryover_timer(
+      static_cast<int>(TheScenario().mission_timer().Remaining()));
+
+  // A recording being played back has no ending screens.
+  if (!TheSession().Play) {
+    if (!TheScenario().skips_score()) {
+      TheWorld().score().Presentation();
+    }
+
+    // A one-time-only mission goes straight back to the menu; the side's last
+    // mission plays its ending and the credits first.
+    if (TheScenario().is_one_time_only() || TheScenario().is_last_mission()) {
+      if (!TheScenario().is_one_time_only()) {
+        Play_Movie(ThePlayer()->ActLike == HOUSE_USSR ? VQ_SOVFINAL
+                                                      : VQ_ALLYEND);
+        ShowCredits();
+      }
+      TheGameState().active() = false;
+      game::TheMouse().Show();
+      TheWorld().ants_enabled() = false;
+      return;
+    }
+
+    // Pick the next mission. Allied mission 10 is played in two halves: its
+    // A map sets SkipMapSelect, so winning it goes on to its own B map rather
+    // than to scenario 11.
+    if (TheWorld().ants_enabled()) {
+      // The ant campaign has neither a mission map nor variants.
+      TheScenario().AdvanceToNextScenario();
+    } else if (TheScenario().skips_map_selection()) {
+      TheScenario().SetScenarioVariant(SCEN_VAR_B);
+    } else {
+      TheScenario().AdvanceToNextScenario(ChooseMissionVariant());
+    }
+
+    game::TheKeyboard().Clear();
+  }
+
+  TheScenario().set_carryover_credits(static_cast<int>(ThePlayer()->Credits));
+
+  // Record the scenario's objects for a later scenario to recreate.
+  if (TheScenario().carries_over()) {
+    // Only one list is kept, so this scenario's replaces any earlier one.
+    TheWorld().carryover().clear();
+    RecordCarryover(TheObjectHeaps().building());
+    RecordCarryover(TheObjectHeaps().unit());
+    RecordCarryover(TheObjectHeaps().infantry());
+    RecordCarryover(TheObjectHeaps().vessel());
+  }
+
+  // The file name now names the next scenario.
+  StartScenario(TheScenario().file_name());
+
+  StartInheritedMissionTimer();
+
+  TheMap().Render();
+  ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
+  game::TheMouse().Show();
+}
+
+// Follows EndInVictory() and EndInDefeat(); only a multiplayer game can end in
+// a draw.
+void EndInDraw() {
+  BeginEnding();
+
+  Announce(TXT_WOL_DRAW, VOX_CONTROL_EXIT);
+
+  EndMultiplayerGame();
+}
+
+void RestartMission() {
+  // Started before the restart, so the time spent loading counts towards it.
+  engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
+  message_timer.Set(int64_t{kTicksPerSecond} * 4);
+  TheTheme().Queue_Song(THEME_QUIET);
+
+  WWMessageBox().Process(TXT_RESTARTING, TXT_NONE);
+
+  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
+  game::TheKeyboard().Clear();
+  StartScenario(TheScenario().file_name(), false);
+
+  StartInheritedMissionTimer();
+
+  // Keep the "restarting" message up for at least four seconds.
+  while (message_timer.HasTimeLeft()) {
+    ServiceRealTime();
+  }
+  game::TheKeyboard().Clear();
+
+  TheMap().Render();
 }
 
 void DeriveScenarioState() {
@@ -438,455 +916,65 @@ void DeriveScenarioState() {
   MapEditClass::All_To_Look(true);
 }
 
-void RebuildAfterLoad(const bool is_multiplayer) {
-  if (!is_multiplayer) {
-    TheMap().Overpass();
-  }
-  TheScenario().set_bridge_count(TheMap().Intact_Bridge_Count());
-  TheMap().Zone_Reset(kZoneFlagAll);
-}
+void WriteScenarioIni(const std::string_view file_name) {
+  if constexpr (config::kCheatKeysEnabled) {
+    engine::file::IniFile ini;
 
-void ClearScenario() {
-  TheScenario().mutable_mission_timer().Set(0);
-  TheScenario().mutable_mission_timer().Stop();
-  TheScenario().mutable_elapsed_time().Reset();
-  TheScenario().mutable_shroud_timer().Set(0);
-  TheScenario().set_intro_movie(VQ_NONE);
-  TheScenario().set_briefing_movie(VQ_NONE);
-  TheScenario().set_win_movie(VQ_NONE);
-  TheScenario().set_lose_movie(VQ_NONE);
-  TheScenario().set_action_movie(VQ_NONE);
-  TheScenario().set_no_spy_plane(false);
-  TheScenario().set_evacuates_civilians(false);
-  TheScenario().set_is_last_mission(false);
-  TheScenario().set_inherits_timer(false);
-  TheScenario().set_carries_over(false);
-  TheScenario().set_skips_score(false);
-  TheScenario().set_is_one_time_only(false);
-  TheScenario().set_trucks_drop_crates(false);
-  TheScenario().set_fills_silos(false);
-  TheScenario().set_skips_map_selection(false);
-  TheScenario().set_carryover_cap(0);
-  TheScenario().set_carryover_fraction(Fixed(0));
-  TheScenario().set_action_theme(THEME_NONE);
-  TheScenario().set_base_percent(0);
-
-  TheScenario().ClearGlobals();
-
-  TheWorld().map_triggers().clear();
-  TheWorld().logic_triggers().clear();
-
-  for (auto& triggers : TheWorld().house_triggers()) {
-    triggers.clear();
-  }
-
-  // Of the map's Init routines only Init_Clear(), which clears the cells: the
-  // full one needs the theater, which is not known yet, and would reload the
-  // theater's MIX files. Reading the map's INI runs the full one.
-  TheMap().Init_Clear();
-  TheWorld().score().Init();
-  TheWorld().logic().Init();
-
-  HouseClass::Init();
-  ObjectClass::Init();
-  TeamType::FreeAll();
-  TeamInstance::FreeAll();
-  TriggerInstance::FreeAll();
-  TriggerType::DestroyAll();
-  AircraftClass::Init();
-  AnimClass::Init();
-  BuildingClass::Init();
-  BulletClass::Init();
-  InfantryClass::Init();
-  OverlayClass::Init();
-  SmudgeClass::Init();
-  TemplateClass::Init();
-  TerrainClass::Init();
-  UnitClass::Init();
-  VesselClass::Init();
-
-  FactoryClass::Init();
-
-  TheWorld().base().Clear();
-
-  TheWorld().current_object().clear();
-
-  TheScenario().ClearWaypoints();
-
-  // For endgame auto-sonar pulse.
-  TheWorld().auto_sonar_pulse() = false;
-
-  // Stalemate games.
-  TheScenario().set_local_proposes_draw(false);
-  TheScenario().set_other_proposes_draw(false);
-}
-
-// The start every ending shares: the normal mouse, hidden, the quiet theme,
-// and in a multiplayer game its name cleared, so ServiceRealTime() stops
-// answering game queries for it.
-static void BeginEnding() {
-  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
-  game::TheMouse().Hide();
-  TheTheme().Queue_Song(THEME_QUIET);
-  if (TheSession().Type != GAME_NORMAL) {
-    base::At(TheSession().GameName, 0) = 0;
-  }
-}
-
-// Prints `text` across the middle of the tactical view and says `voice` over
-// it, then waits until three seconds have passed and the speech is over.
-static void Announce(const char* text, const VoxType voice) {
-  const int center_x =
-      TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
-  PixelView& view = TheScreen().visible_view();
-  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
-                     game::kTransparentBlack, FontType::kVcr,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-      .Print(text, {center_x, 180});
-  engine::platform::Countdown<engine::platform::SystemTickSource>
-      announcement_timer;
-  announcement_timer.Set(int64_t{kTimerSecond} * 3);
-  // Let whatever is being said finish before the announcement.
-  while (IsSpeaking()) {
-  }
-  Speak(voice);
-  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
-    ServiceRealTime();
-  }
-}
-
-// Scores a multiplayer game, unless a recording is being played back, and
-// ends it.
-static void EndMultiplayerGame() {
-  if (!TheSession().Play) {
-    TheSession().GamesPlayed++;
-    Multi_Score_Presentation();
-    TheSession().CurGame++;
-    if (TheSession().CurGame >= MAX_MULTI_GAMES) {
-      TheSession().CurGame = MAX_MULTI_GAMES - 1;
-    }
-  }
-  TheGameState().active() = false;
-  game::TheMouse().Show();
-}
-
-void EndInVictory() {
-  BeginEnding();
-
-  // Announce the win, unless this campaign mission skips the score (the ant
-  // missions announce it anyway).
-  if (TheSession().Type != GAME_NORMAL || !TheScenario().skips_score() ||
-      TheWorld().ants_enabled()) {
-    TheMap().Flag_To_Redraw(true);
-    TheMap().Render();
-    Announce(TextString(TXT_SCENARIO_WON), VOX_ACCOMPLISHED);
-  }
-
-  // A multiplayer game ends here, with its score.
-  if (TheSession().Type != GAME_NORMAL) {
-    EndMultiplayerGame();
-    return;
-  }
-
-  ClearScreen();
-  Play_Movie(TheScenario().win_movie());
-
-  game::TheKeyboard().Clear();
-
-  TheWorld().save_tanya() = TheWorld().is_tanya_dead();
-  TheScenario().set_carryover_timer(
-      static_cast<int>(TheScenario().mission_timer().Remaining()));
-
-  // A recording being played back has no ending screens.
-  if (!TheSession().Play) {
-    if (!TheScenario().skips_score()) {
-      TheWorld().score().Presentation();
+    // Load the old file first, so the entries the game reads but never
+    // writes, which designers maintain by hand, survive.
+    if (const auto file = OpenGameFile(file_name)) {
+      ini.LoadVerified(*file);
     }
 
-    // A one-time-only mission goes straight back to the menu; the side's last
-    // mission plays its ending and the credits first.
-    if (TheScenario().is_one_time_only() || TheScenario().is_last_mission()) {
-      if (!TheScenario().is_one_time_only()) {
-        Play_Movie(ThePlayer()->ActLike == HOUSE_USSR ? VQ_SOVFINAL
-                                                      : VQ_ALLYEND);
-        ShowCredits();
-      }
-      TheGameState().active() = false;
-      game::TheMouse().Show();
-      TheWorld().ants_enabled() = false;
-      return;
+    constexpr std::string_view kBasic = "Basic";
+    ini.Clear(kBasic);
+    ini.PutString(kBasic, "Name", TheScenario().title());
+    PutVQType(ini, kBasic, "Intro", TheScenario().intro_movie());
+    PutVQType(ini, kBasic, "Brief", TheScenario().briefing_movie());
+    PutVQType(ini, kBasic, "Win", TheScenario().win_movie());
+    PutVQType(ini, kBasic, "Lose", TheScenario().lose_movie());
+    PutVQType(ini, kBasic, "Action", TheScenario().action_movie());
+    PutHousesType(ini, kBasic, "Player", ThePlayer()->Class->House);
+    PutThemeType(ini, kBasic, "Theme", TheScenario().action_theme());
+    ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().carryover_fraction());
+    ini.PutBool(kBasic, "ToCarryOver", TheScenario().carries_over());
+    ini.PutBool(kBasic, "ToInherit", TheScenario().inherits_objects());
+    ini.PutBool(kBasic, "TimerInherit", TheScenario().inherits_timer());
+    ini.PutBool(kBasic, "CivEvac", TheScenario().evacuates_civilians());
+    ini.PutInt(kBasic, "NewINIFormat", 3);
+    // TODO: behaviour - see the CarryOverCap read in ReadScenarioIni().
+    ini.PutInt(kBasic, "CarryOverCap", TheScenario().carryover_cap() / 100);
+    ini.PutBool(kBasic, "EndOfGame", TheScenario().is_last_mission());
+    ini.PutBool(kBasic, "NoSpyPlane", TheScenario().no_spy_plane());
+    ini.PutBool(kBasic, "SkipScore", TheScenario().skips_score());
+    ini.PutBool(kBasic, "OneTimeOnly", TheScenario().is_one_time_only());
+    ini.PutBool(kBasic, "SkipMapSelect", TheScenario().skips_map_selection());
+    ini.PutBool(kBasic, "Official", true);
+    ini.PutBool(kBasic, "FillSilos", TheScenario().fills_silos());
+    ini.PutBool(kBasic, "TruckCrate", TheScenario().trucks_drop_crates());
+    ini.PutInt(kBasic, "Percent", TheScenario().base_percent());
+
+    HouseClass::Write_INI(ini);
+    TeamType::WriteIni(ini);
+    TriggerType::WriteIni(ini);
+    TheMap().Write_INI(ini);
+    TerrainClass::Write_INI(ini);
+    UnitClass::Write_INI(ini);
+    VesselClass::Write_INI(ini);
+    InfantryClass::Write_INI(ini);
+    BuildingClass::Write_INI(ini);
+    TheWorld().base().WriteIni(ini);
+    OverlayClass::Write_INI(ini);
+    SmudgeClass::Write_INI(ini);
+
+    if (!std::string_view(TheScenario().briefing_text()).empty()) {
+      ini.PutTextBlock("Briefing", TheScenario().briefing_text());
     }
-
-    // Pick the next mission. Allied mission 10 is played in two halves: its
-    // A map sets SkipMapSelect, so winning it goes on to its own B map rather
-    // than to scenario 11.
-    if (TheWorld().ants_enabled()) {
-      // The ant campaign has neither a mission map nor variants.
-      TheScenario().AdvanceToNextScenario();
-    } else if (TheScenario().skips_map_selection()) {
-      TheScenario().SetScenarioVariant(SCEN_VAR_B);
-    } else {
-      TheScenario().AdvanceToNextScenario(ChooseMissionVariant());
+    if (const auto out_file = OpenDiskFile(file_name, FileAccess::kWrite)) {
+      ini.SaveWithDigest(*out_file);
     }
-
-    game::TheKeyboard().Clear();
-  }
-
-  TheScenario().set_carryover_credits(static_cast<int>(ThePlayer()->Credits));
-
-  // Record the scenario's objects for a later scenario to recreate.
-  if (TheScenario().carries_over()) {
-    // Only one list is kept, so this scenario's replaces any earlier one.
-    TheWorld().carryover().clear();
-    RecordCarryover(TheObjectHeaps().building());
-    RecordCarryover(TheObjectHeaps().unit());
-    RecordCarryover(TheObjectHeaps().infantry());
-    RecordCarryover(TheObjectHeaps().vessel());
-  }
-
-  // The file name now names the next scenario.
-  StartScenario(TheScenario().file_name());
-
-  StartInheritedMissionTimer();
-
-  TheMap().Render();
-  ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
-  game::TheMouse().Show();
-}
-
-void EndInDefeat() {
-  BeginEnding();
-
-  Announce(TextString(TXT_SCENARIO_LOST), VOX_FAIL);
-
-  // A multiplayer game ends here, with its score.
-  if (TheSession().Type != GAME_NORMAL) {
-    EndMultiplayerGame();
-    return;
-  }
-
-  ClearScreen();
-  DLOG(INFO) << "Trying to play lose movie";
-  Play_Movie(TheScenario().lose_movie());
-
-  // Offer to play the same scenario again ("Yes" is the first button, so
-  // Process() returns 0 for it). A recording being played back just ends.
-  ThePalettes().game_palette().Set();
-  game::TheMouse().Show();
-  if (!TheSession().Play &&
-      !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
-    game::TheMouse().Hide();
-    game::TheKeyboard().Clear();
-    StartScenario(TheScenario().file_name(), false);
-
-    StartInheritedMissionTimer();
-
-    TheMap().Render();
-  } else {
-    game::TheMouse().Hide();
-    TheGameState().active() = false;
-  }
-
-  ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
-  game::TheMouse().Show();
-}
-
-// Follows EndInVictory() and EndInDefeat(); only a multiplayer game can end in
-// a draw.
-void EndInDraw() {
-  BeginEnding();
-
-  Announce(TXT_WOL_DRAW, VOX_CONTROL_EXIT);
-
-  EndMultiplayerGame();
-}
-
-void RestartMission() {
-  // Started before the restart, so the time spent loading counts towards it.
-  engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
-  message_timer.Set(int64_t{kTicksPerSecond} * 4);
-  TheTheme().Queue_Song(THEME_QUIET);
-
-  WWMessageBox().Process(TXT_RESTARTING, TXT_NONE);
-
-  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
-  game::TheKeyboard().Clear();
-  StartScenario(TheScenario().file_name(), false);
-
-  StartInheritedMissionTimer();
-
-  // Keep the "restarting" message up for at least four seconds.
-  while (message_timer.HasTimeLeft()) {
-    ServiceRealTime();
-  }
-  game::TheKeyboard().Clear();
-
-  TheMap().Render();
-}
-
-// The variants are lettered from 'A' in enum order.
-static char VariantLetter(const ScenarioVarType variant) {
-  return static_cast<char>('A' + static_cast<int>(variant));
-}
-
-void Scenario::SetScenarioName(int number, ScenarioPlayerType player,
-                               game::ScenarioDirType direction,
-                               ScenarioVarType variant) {
-  number_ = number;
-
-  char side_letter = 0;       // character representing player type
-  char direction_letter = 0;  // character representing direction type
-  char variant_letter = 0;    // character representing variation type
-
-  // The player's side is the house's file-name prefix.
-  switch (player) {
-    case SCEN_PLAYER_SPAIN:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix;
-      break;
-
-    case SCEN_PLAYER_GREECE:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix;
-      break;
-
-    case SCEN_PLAYER_USSR:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_USSR).Prefix;
-      break;
-
-    case SCEN_PLAYER_JP:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_JP).Prefix;
-      break;
-
-    // Multi player scenario.
-    case ScenarioPlayerType::SCEN_PLAYER_NONE:
-    case ScenarioPlayerType::SCEN_PLAYER_2PLAYER:
-    case ScenarioPlayerType::SCEN_PLAYER_MPLAYER:
-    default:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_MULTI1).Prefix;
-      break;
-  }
-
-  // The direction, east or west; SCEN_DIR_NONE picks one at random.
-  switch (direction) {
-    case game::SCEN_DIR_EAST:
-      direction_letter = 'E';
-      break;
-
-    case game::SCEN_DIR_WEST:
-      direction_letter = 'W';
-      break;
-
-    default:
-    case game::SCEN_DIR_NONE:
-      direction_letter = PercentChance(50) ? 'W' : 'E';
-      break;
-  }
-
-  // The variant letter.
-  if (variant == SCEN_VAR_NONE) {
-    // Variants are numbered from A with no gaps, so count the files until
-    // one is missing, then pick among those.
-    int variant_count = 0;  // Variations A.. that exist, in order.
-    for (const ScenarioVarType candidate :
-         magic_enum::enum_values<ScenarioVarType>()) {
-      if (candidate == SCEN_VAR_LOSE) {
-        break;
-      }
-      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", side_letter,
-                                          number, direction_letter,
-                                          VariantLetter(candidate)))) {
-        break;
-      }
-      variant_count++;
-    }
-
-    if (variant_count == 0) {
-      variant_letter = 'X';  // indicates an error
-    } else {
-      variant_letter =
-          static_cast<char>('A' + RandomPick(0, variant_count - 1));
-    }
-  } else {
-    variant_letter = variant == SCEN_VAR_LOSE ? 'L' : VariantLetter(variant);
-  }
-
-  // Two digits up to 99; from 100 the number is two base-36 characters,
-  // the first always a letter, so the two forms cannot be mistaken.
-  if (number < 100) {
-    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%02d%c%c.INI",
-                   side_letter, number, direction_letter, variant_letter);
-  } else {
-    const char high_digit = static_cast<char>((number / 36) + 'A');
-    char low_digit = static_cast<char>(number % 36);
-
-    if (low_digit < 10) {
-      low_digit += '0';
-    } else {
-      low_digit = static_cast<char>(low_digit - 10 + 'A');
-    }
-
-    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%c%c%c%c.INI",
-                   side_letter, high_digit, low_digit, direction_letter,
-                   variant_letter);
   }
 }
-
-void Scenario::AdvanceToNextScenario(const ScenarioVarType variant) {
-  std::string name = MissionWithNumber(file_name_, number_ + 1);
-  if (variant != SCEN_VAR_NONE) {
-    name = MissionWithVariant(name, VariantLetter(variant));
-  }
-  // This also reads the new number back into number_.
-  SetScenarioName(name);
-}
-
-void Scenario::SetScenarioVariant(const ScenarioVarType variant) {
-  base::SafeCopy(file_name_,
-                 MissionWithVariant(file_name_, VariantLetter(variant)));
-}
-
-void Scenario::SetScenarioName(const std::string_view name) {
-  base::SafeCopy(file_name_, name);
-  const std::string_view stored(file_name_);
-  number_ = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)
-                                                  : std::string_view{});
-}
-
-namespace {
-
-// Clears `ref` when it names a slot of `heap` that holds no object. `owner`
-// and `field` say where it was read from, for the log.
-template <class T>
-void DropIfUnfilled(T*& ref, game::ObjectHeap<T>& heap, std::string_view owner,
-                    std::string_view field) {
-  if (ref == nullptr) {
-    return;
-  }
-  const int slot = heap.SlotIndexOf(ref);
-  if (!heap.IsAllocated(slot)) {
-    DLOG(WARNING) << owner << ": " << field << " names slot " << slot
-                  << ", which the scenario never filled";
-    ref = nullptr;
-  }
-}
-
-// Scenario INI files name trigger types by slot index, and a team type's
-// trigger is set to its slot while the team types are parsed, before the
-// trigger types are read. Once they are, a reference to a slot that is still
-// empty would read a zeroed object, so it is dropped instead. (The trigger
-// events and actions are read after every team type exists and check their own
-// slots.)
-void DropUnfilledTypeReferences() {
-  auto& team_types = TheObjectHeaps().team_type();
-  auto& trigger_types = TheObjectHeaps().trigger_type();
-  for (int i = 0; i < team_types.Count(); i++) {
-    TeamType& team_type = *team_types.ActiveAt(i);
-    TriggerType* trigger = team_type.trigger();
-    DropIfUnfilled(trigger, trigger_types, team_type.Name(), "trigger");
-    team_type.set_trigger(trigger);
-  }
-}
-
-}  // namespace
 
 // The order of the reads matters: houses before anything they own, team
 // types before the triggers that name them, triggers before the objects that
@@ -1218,94 +1306,6 @@ bool ReadScenarioIni(const std::string_view file_name) {
 
   TheWorld().scenario_init()--;
   return true;
-}
-
-void WriteScenarioIni(const std::string_view file_name) {
-  if constexpr (config::kCheatKeysEnabled) {
-    engine::file::IniFile ini;
-
-    // Load the old file first, so the entries the game reads but never
-    // writes, which designers maintain by hand, survive.
-    if (const auto file = OpenGameFile(file_name)) {
-      ini.LoadVerified(*file);
-    }
-
-    constexpr std::string_view kBasic = "Basic";
-    ini.Clear(kBasic);
-    ini.PutString(kBasic, "Name", TheScenario().title());
-    PutVQType(ini, kBasic, "Intro", TheScenario().intro_movie());
-    PutVQType(ini, kBasic, "Brief", TheScenario().briefing_movie());
-    PutVQType(ini, kBasic, "Win", TheScenario().win_movie());
-    PutVQType(ini, kBasic, "Lose", TheScenario().lose_movie());
-    PutVQType(ini, kBasic, "Action", TheScenario().action_movie());
-    PutHousesType(ini, kBasic, "Player", ThePlayer()->Class->House);
-    PutThemeType(ini, kBasic, "Theme", TheScenario().action_theme());
-    ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().carryover_fraction());
-    ini.PutBool(kBasic, "ToCarryOver", TheScenario().carries_over());
-    ini.PutBool(kBasic, "ToInherit", TheScenario().inherits_objects());
-    ini.PutBool(kBasic, "TimerInherit", TheScenario().inherits_timer());
-    ini.PutBool(kBasic, "CivEvac", TheScenario().evacuates_civilians());
-    ini.PutInt(kBasic, "NewINIFormat", 3);
-    // TODO: behaviour - see the CarryOverCap read in ReadScenarioIni().
-    ini.PutInt(kBasic, "CarryOverCap", TheScenario().carryover_cap() / 100);
-    ini.PutBool(kBasic, "EndOfGame", TheScenario().is_last_mission());
-    ini.PutBool(kBasic, "NoSpyPlane", TheScenario().no_spy_plane());
-    ini.PutBool(kBasic, "SkipScore", TheScenario().skips_score());
-    ini.PutBool(kBasic, "OneTimeOnly", TheScenario().is_one_time_only());
-    ini.PutBool(kBasic, "SkipMapSelect", TheScenario().skips_map_selection());
-    ini.PutBool(kBasic, "Official", true);
-    ini.PutBool(kBasic, "FillSilos", TheScenario().fills_silos());
-    ini.PutBool(kBasic, "TruckCrate", TheScenario().trucks_drop_crates());
-    ini.PutInt(kBasic, "Percent", TheScenario().base_percent());
-
-    HouseClass::Write_INI(ini);
-    TeamType::WriteIni(ini);
-    TriggerType::WriteIni(ini);
-    TheMap().Write_INI(ini);
-    TerrainClass::Write_INI(ini);
-    UnitClass::Write_INI(ini);
-    VesselClass::Write_INI(ini);
-    InfantryClass::Write_INI(ini);
-    BuildingClass::Write_INI(ini);
-    TheWorld().base().WriteIni(ini);
-    OverlayClass::Write_INI(ini);
-    SmudgeClass::Write_INI(ini);
-
-    if (!std::string_view(TheScenario().briefing_text()).empty()) {
-      ini.PutTextBlock("Briefing", TheScenario().briefing_text());
-    }
-    if (const auto out_file = OpenDiskFile(file_name, FileAccess::kWrite)) {
-      ini.SaveWithDigest(*out_file);
-    }
-  }
-}
-
-// The name is SC<side><number><direction><variant>: the side at [2], the
-// number at [3..4], the direction at [5] and the variant letter at [6].
-ScenarioNameParts ParseScenarioName(const std::string_view name) {
-  ScenarioNameParts parts;
-  if (name.size() < 7) {
-    return parts;
-  }
-
-  parts.scenario = ParseScenarioNumber(name.substr(3, 2));
-
-  // The side, by the house prefix; anything else reads as the Allies.
-  parts.player = SCEN_PLAYER_GREECE;
-  if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix) {
-    parts.player = SCEN_PLAYER_SPAIN;
-  }
-  if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_USSR).Prefix) {
-    parts.player = SCEN_PLAYER_USSR;
-  }
-
-  // The direction: anything but 'E' reads as west.
-  parts.dir = name.at(5) == 'E' ? game::SCEN_DIR_EAST : game::SCEN_DIR_WEST;
-
-  // The variant, lettered from A.
-  parts.var = static_cast<ScenarioVarType>(name.at(6) - 'A' +
-                                           static_cast<int>(SCEN_VAR_A));
-  return parts;
 }
 
 }  // namespace ra
