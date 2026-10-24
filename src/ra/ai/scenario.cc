@@ -41,7 +41,6 @@
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "base/array.h"
-#include "base/buffer.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"
 #include "base/flags.h"
@@ -224,34 +223,34 @@ void ScenarioClass::UpdateGrayFade() {
 }
 
 bool ScenarioClass::SetGlobal(int global, bool value) {
-  if (global >= 0 && global < std::ssize(GlobalFlags)) {
-    const bool previous = base::At(GlobalFlags, global);
-    if (previous != value) {
-      base::At(GlobalFlags, global) = value;
-      IsGlobalChanged = true;
-
-      // A trigger that waits on this global usually pairs it with an
-      // elapsed-time event: rearm that other event, so its time counts from
-      // the change.
-      for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-        TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
-        if ((trigger->type()->event1.type() == TriggerEventType::kGlobalSet ||
-             trigger->type()->event1.type() ==
-                 TriggerEventType::kGlobalClear) &&
-            trigger->type()->event1.value() == global) {
-          trigger->RearmEvent2();
-        }
-        if ((trigger->type()->event2.type() == TriggerEventType::kGlobalSet ||
-             trigger->type()->event2.type() ==
-                 TriggerEventType::kGlobalClear) &&
-            trigger->type()->event2.value() == global) {
-          trigger->RearmEvent1();
-        }
-      }
-    }
+  if (global < 0 || global >= std::ssize(GlobalFlags)) {
+    return false;
+  }
+  const bool previous = base::At(GlobalFlags, global);
+  if (previous == value) {
     return previous;
   }
-  return false;
+  base::At(GlobalFlags, global) = value;
+  IsGlobalChanged = true;
+
+  // A trigger that waits on this global usually pairs it with an
+  // elapsed-time event: rearm that other event, so its time counts from the
+  // change.
+  const auto waits_on_global = [global](const TriggerEvent& event) {
+    return (event.type() == TriggerEventType::kGlobalSet ||
+            event.type() == TriggerEventType::kGlobalClear) &&
+           event.value() == global;
+  };
+  for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
+    TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+    if (waits_on_global(trigger->type()->event1)) {
+      trigger->RearmEvent2();
+    }
+    if (waits_on_global(trigger->type()->event2)) {
+      trigger->RearmEvent1();
+    }
+  }
+  return previous;
 }
 
 // Clears the screen, with the mouse hidden while it does.
@@ -386,9 +385,9 @@ void DeriveScenarioState() {
   // the sidebar, which starts open, does not cover the map's right edge.
   if (!TheDebugState().map_editor_active()) {
     TheMap().Activate(1);
-    base::At(TheScenario().Views, 0) = base::At(TheScenario().Views, 1) =
-        base::At(TheScenario().Views, 2) = base::At(TheScenario().Views, 3) =
-            base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint);
+    std::ranges::fill(
+        TheScenario().Views,
+        base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint));
     TheMap().Set_Tactical_Position(
         base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
             .Offset(-(MAP_CELL_W * 8) - 10)
@@ -420,28 +419,19 @@ void DeriveScenarioState() {
 
   // Reveal the ring of cells just outside the playable map, so its edge
   // shows no wall of shroud.
+  const auto reveal = [](const int x, const int y) {
+    CellClass& cell = TheMap().at(Cell::FromXY(x, y));
+    cell.IsVisible = cell.IsMapped = true;
+  };
   for (int x = TheMap().MapCellX - 1;
        x < TheMap().MapCellX + TheMap().MapCellWidth + 1; x++) {
-    TheMap().at(Cell::FromXY(x, TheMap().MapCellY - 1)).IsVisible =
-        TheMap().at(Cell::FromXY(x, TheMap().MapCellY - 1)).IsMapped = true;
-
-    TheMap()
-        .at(Cell::FromXY(x, TheMap().MapCellY + TheMap().MapCellHeight))
-        .IsVisible =
-        TheMap()
-            .at(Cell::FromXY(x, TheMap().MapCellY + TheMap().MapCellHeight))
-            .IsMapped = true;
+    reveal(x, TheMap().MapCellY - 1);
+    reveal(x, TheMap().MapCellY + TheMap().MapCellHeight);
   }
   for (int y = TheMap().MapCellY;
        y < TheMap().MapCellY + TheMap().MapCellHeight; y++) {
-    TheMap().at(Cell::FromXY(TheMap().MapCellX - 1, y)).IsVisible =
-        TheMap().at(Cell::FromXY(TheMap().MapCellX - 1, y)).IsMapped = true;
-    TheMap()
-        .at(Cell::FromXY(TheMap().MapCellX + TheMap().MapCellWidth, y))
-        .IsVisible =
-        TheMap()
-            .at(Cell::FromXY(TheMap().MapCellX + TheMap().MapCellWidth, y))
-            .IsMapped = true;
+    reveal(TheMap().MapCellX - 1, y);
+    reveal(TheMap().MapCellX + TheMap().MapCellWidth, y);
   }
 
   // Recreate the objects an earlier scenario carried over.
@@ -520,14 +510,13 @@ void ClearScenario() {
   TheScenario().TransitTheme = THEME_NONE;
   TheScenario().Percent = 0;
 
-  base::FillBytes(base::ObjectBytes(TheScenario().GlobalFlags), 0,
-                  sizeof(TheScenario().GlobalFlags));
+  std::ranges::fill(TheScenario().GlobalFlags, false);
 
   TheWorld().map_triggers().clear();
   TheWorld().logic_triggers().clear();
 
-  for (const HousesType house : magic_enum::enum_values<HousesType>()) {
-    TheWorld().house_triggers().at(house).clear();
+  for (auto& triggers : TheWorld().house_triggers()) {
+    triggers.clear();
   }
 
   // Of the map's Init routines only Init_Clear(), which clears the cells: the
@@ -561,9 +550,7 @@ void ClearScenario() {
 
   TheWorld().current_object().clear();
 
-  for (Cell& waypoint : TheScenario().Waypoint) {
-    waypoint = Cell::None();
-  }
+  std::ranges::fill(TheScenario().Waypoint, Cell::None());
 
   // For endgame auto-sonar pulse.
   TheWorld().auto_sonar_pulse() = false;
@@ -1198,6 +1185,11 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   return choice == 1 ? left_result_id : right_result_id;
 }
 
+// The variants are lettered from 'A' in enum order.
+static char VariantLetter(const ScenarioVarType variant) {
+  return static_cast<char>('A' + static_cast<int>(variant));
+}
+
 void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
                                     game::ScenarioDirType direction,
                                     ScenarioVarType variant) {
@@ -1262,7 +1254,7 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
       }
       if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", side_letter,
                                           number, direction_letter,
-                                          'A' + static_cast<int>(candidate)))) {
+                                          VariantLetter(candidate)))) {
         break;
       }
       variant_count++;
@@ -1275,29 +1267,7 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
           static_cast<char>('A' + RandomPick(0, variant_count - 1));
     }
   } else {
-    switch (variant) {
-      case SCEN_VAR_A:
-        variant_letter = 'A';
-        break;
-
-      case SCEN_VAR_B:
-        variant_letter = 'B';
-        break;
-
-      case SCEN_VAR_C:
-        variant_letter = 'C';
-        break;
-
-      case SCEN_VAR_D:
-        variant_letter = 'D';
-        break;
-
-      case ScenarioVarType::SCEN_VAR_NONE:
-      case ScenarioVarType::SCEN_VAR_LOSE:
-      default:
-        variant_letter = 'L';
-        break;
-    }
+    variant_letter = variant == SCEN_VAR_LOSE ? 'L' : VariantLetter(variant);
   }
 
   // Two digits up to 99; from 100 the number is two base-36 characters,
@@ -1337,11 +1307,6 @@ static int ParseScenarioNumber(const std::string_view digits) {
   const int high_value = high <= '9' ? high - '0' : letter_value(high);
   const int low_value = low <= '9' ? low - '0' : letter_value(low) + 10;
   return (36 * high_value) + low_value;
-}
-
-// The variants are lettered from 'A' in enum order.
-static char VariantLetter(const ScenarioVarType variant) {
-  return static_cast<char>('A' + static_cast<int>(variant));
 }
 
 void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
@@ -1419,69 +1384,53 @@ bool ReadScenarioIni(const std::string_view file_name) {
   // Aftermath; -1 means any CD.
   if ((TheSession().Type == GAME_NORMAL || TheSession().ScenarioIsOfficial) &&
       !absl::EqualsIgnoreCase(TheScenario().ScenarioName, "download.tmp")) {
-    // Scenario 1 is on every CD, except the first ant mission ('A' is the ant
-    // campaign's prefix).
-    if (TheScenario().Scenario == 1 &&
-        base::At(TheScenario().ScenarioName, 2) != 'A') {
-      TheGameState().required_cd() = -1;
-    } else {
+    const char side = base::At(TheScenario().ScenarioName, 2);
+    const bool is_ant_mission = side == 'A';
+    int& required_cd = TheGameState().required_cd();
+    if (TheScenario().Scenario == 1 && !is_ant_mission) {
+      // Scenario 1 is on every CD, except the first ant mission ('A' is the
+      // ant campaign's prefix).
+      required_cd = -1;
+    } else if (TheSession().Type != GAME_NORMAL) {
       // A multiplayer map from Counterstrike needs its CD, or Aftermath's,
-      // which holds it too; an Aftermath map needs the Aftermath CD. The
-      // original multiplayer maps are on every CD.
-      if (TheSession().Type != GAME_NORMAL) {
-        TheGameState().required_cd() = -1;  // default that any CD will do.
-        // If it's a counterstrike mission, require the counterstrike CD, unless
-        // the Aftermath CD is already in the drive, in which case, leave it
-        // there. Note, this works because this section only tests for
-        // multiplayer scenarios.
-        if (IsMissionCounterstrike(TheScenario().ScenarioName)) {
-          TheGameState().required_cd() = 2;
-          if (Is_Aftermath_Installed() ||
-              Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60) == 3) {
-            TheGameState().required_cd() = 3;
-          }
-        }
-        if (IsMissionAftermath(TheScenario().ScenarioName)) {
-          TheGameState().required_cd() = 3;
-        }
-      } else {
-        // A campaign mission numbered 20 or above, and any ant mission, is
-        // from an expansion: from 36 up Aftermath, below that Counterstrike.
-        if (TheScenario().Scenario >= 20 ||
-            base::At(TheScenario().ScenarioName, 2) == 'A') {
-          TheGameState().required_cd() = 2;
-          if (TheScenario().Scenario >= 36 &&
-              base::At(TheScenario().ScenarioName, 2) != 'A') {
-            TheGameState().required_cd() = 3;
-          }
-        } else {
-          // A mission of the original game: the Soviet or the Allied CD, by
-          // the side in the name.
-          if (base::At(TheScenario().ScenarioName, 2) == 'U') {
-            TheGameState().required_cd() = 1;
-          } else {
-            if (base::At(TheScenario().ScenarioName, 2) == 'G') {
-              TheGameState().required_cd() = 0;
-            }
-          }
-        }
+      // which holds it too, so an Aftermath CD already in the drive stays
+      // there; an Aftermath map needs the Aftermath CD. The original
+      // multiplayer maps are on every CD.
+      required_cd = -1;
+      if (IsMissionCounterstrike(TheScenario().ScenarioName)) {
+        required_cd =
+            Is_Aftermath_Installed() ||
+                    Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60) == 3
+                ? 3
+                : 2;
       }
+      if (IsMissionAftermath(TheScenario().ScenarioName)) {
+        required_cd = 3;
+      }
+    } else if (TheScenario().Scenario >= 20 || is_ant_mission) {
+      // A campaign mission numbered 20 or above, and any ant mission, is
+      // from an expansion: from 36 up Aftermath, below that Counterstrike.
+      required_cd = TheScenario().Scenario >= 36 && !is_ant_mission ? 3 : 2;
+    } else if (side == 'U') {
+      // A mission of the original game: the Soviet or the Allied CD, by the
+      // side in the name.
+      required_cd = 1;
+    } else if (side == 'G') {
+      required_cd = 0;
     }
     // Before asking for a CD swap, put the palette up so the request is not
     // drawn on a black screen. A campaign game asking for an original Red
     // Alert CD clears the screen first instead of leaving the map up. A DVD
     // (index 5) holds every CD.
     const int cd_index = Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60);
-    if ((!Using_DVD() || cd_index != 5) &&
-        cd_index != TheGameState().required_cd()) {
-      if ((TheGameState().required_cd() == 0 ||
-           TheGameState().required_cd() == 1) &&
+    if ((!Using_DVD() || cd_index != 5) && cd_index != required_cd) {
+      if ((required_cd == 0 || required_cd == 1) &&
           TheSession().Type == GAME_NORMAL) {
         TheScreen().visible_view().Clear();
       }
       ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
     }
-    if (!Force_CD_Available(TheGameState().required_cd())) {
+    if (!Force_CD_Available(required_cd)) {
       EmergencyExit(EXIT_FAILURE);
     }
   } else {
@@ -1633,14 +1582,11 @@ bool ReadScenarioIni(const std::string_view file_name) {
     ThePlayer()->Assign_Handicap(TheScenario().Difficulty);
     // The money carried over from the previous mission; a cap of -1 means no
     // limit.
-    int carryover_credits = 0;
+    int carryover_credits =
+        TheScenario().CarryOverMoney * TheScenario().CarryOverPercent;
     if (TheScenario().CarryOverCap != -1) {
-      carryover_credits = std::min(
-          TheScenario().CarryOverMoney * TheScenario().CarryOverPercent,
-          TheScenario().CarryOverCap);
-    } else {
       carryover_credits =
-          TheScenario().CarryOverMoney * TheScenario().CarryOverPercent;
+          std::min(carryover_credits, TheScenario().CarryOverCap);
     }
     ThePlayer()->Credits += carryover_credits;
     ThePlayer()->Control.InitialCredits += carryover_credits;
@@ -1723,7 +1669,7 @@ bool ReadScenarioIni(const std::string_view file_name) {
       const int saved_scenario_init =
           TheWorld().scenario_init();  // turn ScenarioInit off
       TheWorld().scenario_init() = 0;
-      CreateStartingUnits(ini.GetBool("Basic", "Official", false));
+      CreateStartingUnits(ini.GetBool(kBasic, "Official", false));
       TheWorld().scenario_init() =
           saved_scenario_init;  // turn ScenarioInit back on
     }
