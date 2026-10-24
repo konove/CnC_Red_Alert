@@ -464,252 +464,249 @@ bool SessionClass::Load(ByteSource& file) {
  *   02/14/1995 BR : Created.                                              *
  *=========================================================================*/
 void SessionClass::Read_MultiPlayer_Settings() {
+  engine::file::IniFile ini;
+  if (const auto fc = OpenDiskFile(kConfigFileName); fc && ini.Load(*fc)) {
+    Read_MultiPlayer_Settings(ini);
+  } else {
+    InitStrings.Clear();
+    PhoneBook.Clear();
+  }
+}
+
+void SessionClass::Read_MultiPlayer_Settings(const engine::file::IniFile& ini) {
   char buf[128];           // buffer for parsing INI entry
   int i = 0;
 
-  //	GameFile file (kConfigFileName);
-
-  //------------------------------------------------------------------------
-  //	Clear the initstring entries
-  //------------------------------------------------------------------------
   InitStrings.Clear();
-
-  //	Clear the dialing entries
   PhoneBook.Clear();
 
-  //	Create filename and read the file.
-  engine::file::IniFile ini;
-  if (const auto fc = OpenDiskFile(kConfigFileName); fc && ini.Load(*fc)) {
-    //	Get the player's last-used Handle
-    base::SafeCopy(Handle, ini.GetString("MultiPlayer", "Handle", "Noname"));
+  //	Get the player's last-used Handle
+  base::SafeCopy(Handle, ini.GetString("MultiPlayer", "Handle", "Noname"));
 
-    //	Get the player's last-used Color
-    PrefColor =
-        static_cast<PlayerColorType>(ini.GetInt("MultiPlayer", "Color", 0));
-    int iSide = ini.GetInt("MultiPlayer", "Side", static_cast<int>(HOUSE_USSR));
-    iSide = std::max(2, std::min(6, iSide));
-    House = static_cast<HousesType>(iSide);
-    CurPhoneIdx = ini.GetInt("MultiPlayer", "PhoneIndex", -1);
+  //	Get the player's last-used Color
+  PrefColor =
+      static_cast<PlayerColorType>(ini.GetInt("MultiPlayer", "Color", 0));
+  int iSide = ini.GetInt("MultiPlayer", "Side", static_cast<int>(HOUSE_USSR));
+  iSide = std::max(2, std::min(6, iSide));
+  House = static_cast<HousesType>(iSide);
+  CurPhoneIdx = ini.GetInt("MultiPlayer", "PhoneIndex", -1);
 
-    //	Read in default serial settings
-    base::SafeCopy(SerialDefaults.ModemName,
-                   ini.GetString("SerialDefaults", "ModemName", "NoName"));
-    if ((std::string_view(SerialDefaults.ModemName) == "NoName")) {
-      SerialDefaults.ModemName[0] = 0;
+  //	Read in default serial settings
+  base::SafeCopy(SerialDefaults.ModemName,
+                 ini.GetString("SerialDefaults", "ModemName", "NoName"));
+  if ((std::string_view(SerialDefaults.ModemName) == "NoName")) {
+    SerialDefaults.ModemName[0] = 0;
+  }
+  SerialDefaults.Port = ini.GetInt("SerialDefaults", "Port", 0);
+  SerialDefaults.IRQ = ini.GetInt("SerialDefaults", "IRQ", -1);
+  SerialDefaults.Baud = ini.GetInt("SerialDefaults", "Baud", -1);
+  SerialDefaults.Compression =
+      ini.GetInt("SerialDefaults", "Compression", 0) != 0;
+  SerialDefaults.ErrorCorrection =
+      ini.GetInt("SerialDefaults", "ErrorCorrection", 0) != 0;
+  SerialDefaults.HardwareFlowControl =
+      ini.GetInt("SerialDefaults", "HardwareFlowControl", 1) != 0;
+
+  // Only the first character names the method.
+  const std::string dial_method =
+      ini.GetString("SerialDefaults", "DialMethod", "T").substr(0, 1);
+
+  // find dial method
+  for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
+    if (absl::EqualsIgnoreCase(
+            dial_method, DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
+      SerialDefaults.DialMethod = static_cast<DialMethodType>(i);
+      break;
     }
-    SerialDefaults.Port = ini.GetInt("SerialDefaults", "Port", 0);
-    SerialDefaults.IRQ = ini.GetInt("SerialDefaults", "IRQ", -1);
-    SerialDefaults.Baud = ini.GetInt("SerialDefaults", "Baud", -1);
-    SerialDefaults.Compression =
-        ini.GetInt("SerialDefaults", "Compression", 0) != 0;
-    SerialDefaults.ErrorCorrection =
-        ini.GetInt("SerialDefaults", "ErrorCorrection", 0) != 0;
-    SerialDefaults.HardwareFlowControl =
-        ini.GetInt("SerialDefaults", "HardwareFlowControl", 1) != 0;
+  }
 
-    // Only the first character names the method.
-    const std::string dial_method =
-        ini.GetString("SerialDefaults", "DialMethod", "T").substr(0, 1);
+  // if method not found set to touch tone
+  if (i == static_cast<int>(DIAL_METHODS)) {
+    SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
+  }
 
-    // find dial method
-    for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
-      if (absl::EqualsIgnoreCase(
-              dial_method,
-              DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
-        SerialDefaults.DialMethod = static_cast<DialMethodType>(i);
-        break;
-      }
-    }
+  SerialDefaults.InitStringIndex =
+      ini.GetInt("SerialDefaults", "InitStringIndex", 0);
 
-    // if method not found set to touch tone
-    if (i == static_cast<int>(DIAL_METHODS)) {
-      SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
-    }
+  SerialDefaults.CallWaitStringIndex =
+      ini.GetInt("SerialDefaults", "CallWaitStringIndex", kCallWaitCustom);
 
-    SerialDefaults.InitStringIndex =
-        ini.GetInt("SerialDefaults", "InitStringIndex", 0);
+  base::SafeCopy(SerialDefaults.CallWaitString,
+                 ini.GetString("SerialDefaults", "CallWaitString", ""));
 
-    SerialDefaults.CallWaitStringIndex =
-        ini.GetInt("SerialDefaults", "CallWaitStringIndex", kCallWaitCustom);
+  if (SerialDefaults.IRQ == 0 || SerialDefaults.Baud == 0) {
+    SerialDefaults.Port = 0;
+    SerialDefaults.IRQ = -1;
+    SerialDefaults.Baud = -1;
+  }
 
-    base::SafeCopy(SerialDefaults.CallWaitString,
-                   ini.GetString("SerialDefaults", "CallWaitString", ""));
+  const std::vector<engine::file::IniEntry> init_strings =
+      ini.Entries("InitStrings");
+  for (const engine::file::IniEntry& init : init_strings) {
+    auto entry = std::make_unique<InitString>();
+    base::SafeCopy(*entry, init.value);
+    std::ranges::transform(base::MutableCString(entry->data()), entry->data(),
+                           absl::ascii_toupper);
+    InitStrings.Add(std::move(entry));
+  }
 
-    if (SerialDefaults.IRQ == 0 || SerialDefaults.Baud == 0) {
-      SerialDefaults.Port = 0;
-      SerialDefaults.IRQ = -1;
-      SerialDefaults.Baud = -1;
-    }
+  //	if no entries then have at least one
+  if (init_strings.empty()) {
+    auto entry = std::make_unique<InitString>();
+    base::SafeCopy(*entry, "ATZ");
+    InitStrings.Add(std::move(entry));
+    SerialDefaults.InitStringIndex = 0;
+  }
 
-    const std::vector<engine::file::IniEntry> init_strings =
-        ini.Entries("InitStrings");
-    for (const engine::file::IniEntry& init : init_strings) {
-      auto entry = std::make_unique<InitString>();
-      base::SafeCopy(*entry, init.value);
-      std::ranges::transform(base::MutableCString(entry->data()), entry->data(),
+  //	Read the entry names in
+  for (const engine::file::IniEntry& listing : ini.Entries("PhoneBook")) {
+    //	Create a new phone book entry
+    auto phone = std::make_unique<PhoneEntryClass>();  // a phone book entry
+
+    //	Read the entire entry in
+    const std::string_view phone_text = listing.value;
+
+    //	Extract name, phone # & serial port settings
+    base::Tokenizer tokens(phone_text, "|");
+    std::string_view tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      base::SafeCopy(phone->Name, tokenptr);
+      std::ranges::transform(base::MutableCString(phone->Name), phone->Name,
                              absl::ascii_toupper);
-      InitStrings.Add(std::move(entry));
+    } else {
+      phone->Name[0] = 0;
     }
 
-    //	if no entries then have at least one
-    if (init_strings.empty()) {
-      auto entry = std::make_unique<InitString>();
-      base::SafeCopy(*entry, "ATZ");
-      InitStrings.Add(std::move(entry));
-      SerialDefaults.InitStringIndex = 0;
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      base::SafeCopy(phone->Number, tokenptr);
+      std::ranges::transform(base::MutableCString(phone->Number), phone->Number,
+                             absl::ascii_toupper);
+    } else {
+      phone->Number[0] = 0;
     }
 
-    //	Read the entry names in
-    for (const engine::file::IniEntry& listing : ini.Entries("PhoneBook")) {
-      //	Create a new phone book entry
-      auto phone = std::make_unique<PhoneEntryClass>();  // a phone book entry
-
-      //	Read the entire entry in
-      const std::string_view phone_text = listing.value;
-
-      //	Extract name, phone # & serial port settings
-      base::Tokenizer tokens(phone_text, "|");
-      std::string_view tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        base::SafeCopy(phone->Name, tokenptr);
-        std::ranges::transform(base::MutableCString(phone->Name), phone->Name,
-                               absl::ascii_toupper);
-      } else {
-        phone->Name[0] = 0;
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      if (const auto value = base::ParseHex<int>(tokenptr)) {
+        phone->Settings.Port = *value;
       }
+    } else {
+      phone->Settings.Port = 0;
+    }
 
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        base::SafeCopy(phone->Number, tokenptr);
-        std::ranges::transform(base::MutableCString(phone->Number),
-                               phone->Number, absl::ascii_toupper);
-      } else {
-        phone->Number[0] = 0;
-      }
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      phone->Settings.IRQ = base::ParseIntegerOr<int>(tokenptr, 0);
+    } else {
+      phone->Settings.IRQ = -1;
+    }
 
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        if (const auto value = base::ParseHex<int>(tokenptr)) {
-          phone->Settings.Port = *value;
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      phone->Settings.Baud = base::ParseIntegerOr<int>(tokenptr, 0);
+    } else {
+      phone->Settings.Baud = -1;
+    }
+
+    phone->Settings.Compression = false;
+    phone->Settings.ErrorCorrection = false;
+    phone->Settings.HardwareFlowControl = true;
+
+    /*
+    ** Find out if this phonebook entry has the new settings included. If not
+    ** then we need to skip this section.
+    */
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      base::SafeCopy(buf, tokenptr);
+
+      // find dial method
+
+      for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
+        if (absl::EqualsIgnoreCase(
+                buf, DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
+          /*
+          ** This must be an old phonebook entry
+          */
+          break;
         }
-      } else {
-        phone->Settings.Port = 0;
       }
-
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        phone->Settings.IRQ = base::ParseIntegerOr<int>(tokenptr, 0);
-      } else {
-        phone->Settings.IRQ = -1;
-      }
-
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        phone->Settings.Baud = base::ParseIntegerOr<int>(tokenptr, 0);
-      } else {
-        phone->Settings.Baud = -1;
-      }
-
-      phone->Settings.Compression = false;
-      phone->Settings.ErrorCorrection = false;
-      phone->Settings.HardwareFlowControl = true;
 
       /*
-      ** Find out if this phonebook entry has the new settings included. If not
-      ** then we need to skip this section.
+      ** Method wasnt found - assume its a new phonebook entry so get the
+      *extra settings
       */
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        base::SafeCopy(buf, tokenptr);
+      // if method not found set to touch tone
 
-        // find dial method
+      if (i == static_cast<int>(DIAL_METHODS)) {
+        phone->Settings.Compression =
+            base::ParseIntegerOr<int>(tokenptr, 0) != 0;
 
-        for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
-          if (absl::EqualsIgnoreCase(
-                  buf, DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
-            /*
-            ** This must be an old phonebook entry
-            */
-            break;
-          }
-        }
-
-        /*
-        ** Method wasnt found - assume its a new phonebook entry so get the
-        *extra settings
-        */
-        // if method not found set to touch tone
-
-        if (i == static_cast<int>(DIAL_METHODS)) {
-          phone->Settings.Compression =
+        tokenptr = tokens.Next();
+        if (!tokenptr.empty()) {
+          phone->Settings.ErrorCorrection =
               base::ParseIntegerOr<int>(tokenptr, 0) != 0;
-
-          tokenptr = tokens.Next();
-          if (!tokenptr.empty()) {
-            phone->Settings.ErrorCorrection =
-                base::ParseIntegerOr<int>(tokenptr, 0) != 0;
-          }
-
-          tokenptr = tokens.Next();
-          if (!tokenptr.empty()) {
-            phone->Settings.HardwareFlowControl =
-                base::ParseIntegerOr<int>(tokenptr, 0) != 0;
-          }
-
-          tokenptr = tokens.Next();
-        }
-      }
-
-      if (!tokenptr.empty()) {
-        base::SafeCopy(buf, tokenptr);
-
-        //	find dial method
-        for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
-          if (absl::EqualsIgnoreCase(
-                  buf, DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
-            phone->Settings.DialMethod = static_cast<DialMethodType>(i);
-            break;
-          }
         }
 
-        //	if method not found set to touch tone
-        if (i == static_cast<int>(DIAL_METHODS)) {
-          phone->Settings.DialMethod = DIAL_TOUCH_TONE;
+        tokenptr = tokens.Next();
+        if (!tokenptr.empty()) {
+          phone->Settings.HardwareFlowControl =
+              base::ParseIntegerOr<int>(tokenptr, 0) != 0;
         }
-      } else {
-        phone->Settings.DialMethod = DIAL_TOUCH_TONE;
-      }
 
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        phone->Settings.InitStringIndex =
-            base::ParseIntegerOr<int>(tokenptr, 0);
-      } else {
-        phone->Settings.InitStringIndex = 0;
+        tokenptr = tokens.Next();
       }
-
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        phone->Settings.CallWaitStringIndex =
-            base::ParseIntegerOr<int>(tokenptr, 0);
-      } else {
-        phone->Settings.CallWaitStringIndex = kCallWaitCustom;
-      }
-
-      tokenptr = tokens.Next();
-      if (!tokenptr.empty()) {
-        base::SafeCopy(phone->Settings.CallWaitString, tokenptr);
-      } else {
-        phone->Settings.CallWaitString[0] = 0;
-      }
-
-      //	Add it to our list
-      PhoneBook.Add(std::move(phone));
     }
 
-    //	The [SyncBug] frame at which the game prints its CRC state and exits
-    TrapPrintCRC = ini.GetInt("SyncBug", "PrintCRC", 0x7fffffff);
+    if (!tokenptr.empty()) {
+      base::SafeCopy(buf, tokenptr);
+
+      //	find dial method
+      for (i = 0; i < static_cast<int>(DIAL_METHODS); i++) {
+        if (absl::EqualsIgnoreCase(
+                buf, DialMethodCheck.at(static_cast<DialMethodType>(i)))) {
+          phone->Settings.DialMethod = static_cast<DialMethodType>(i);
+          break;
+        }
+      }
+
+      //	if method not found set to touch tone
+      if (i == static_cast<int>(DIAL_METHODS)) {
+        phone->Settings.DialMethod = DIAL_TOUCH_TONE;
+      }
+    } else {
+      phone->Settings.DialMethod = DIAL_TOUCH_TONE;
+    }
+
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      phone->Settings.InitStringIndex = base::ParseIntegerOr<int>(tokenptr, 0);
+    } else {
+      phone->Settings.InitStringIndex = 0;
+    }
+
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      phone->Settings.CallWaitStringIndex =
+          base::ParseIntegerOr<int>(tokenptr, 0);
+    } else {
+      phone->Settings.CallWaitStringIndex = kCallWaitCustom;
+    }
+
+    tokenptr = tokens.Next();
+    if (!tokenptr.empty()) {
+      base::SafeCopy(phone->Settings.CallWaitString, tokenptr);
+    } else {
+      phone->Settings.CallWaitString[0] = 0;
+    }
+
+    //	Add it to our list
+    PhoneBook.Add(std::move(phone));
   }
+
+  //	The [SyncBug] frame at which the game prints its CRC state and exits
+  TrapPrintCRC = ini.GetInt("SyncBug", "PrintCRC", 0x7fffffff);
 }
 
 /***************************************************************************
@@ -727,80 +724,83 @@ void SessionClass::Read_MultiPlayer_Settings() {
  * HISTORY:                                                                *
  *   02/14/1995 BR : Created.                                              *
  *=========================================================================*/
-void SessionClass::Write_MultiPlayer_Settings() {
+void SessionClass::Write_MultiPlayer_Settings() const {
   engine::file::IniFile ini;
   bool loaded = false;
   if (const auto file = OpenDiskFile(kConfigFileName)) {
     loaded = ini.Load(*file);
   }
   if (loaded) {
-    //	Save the player's last-used Handle & Color
-    ini.PutInt("MultiPlayer", "PhoneIndex", CurPhoneIdx);
-    ini.PutInt("MultiPlayer", "Color", static_cast<int>(PrefColor));
-    ini.PutInt("MultiPlayer", "Side", static_cast<int>(House));
-    ini.PutString("MultiPlayer", "Handle", Handle);
-
-    //	Clear all existing Settings.SerialDefault entries.
-    ini.Clear("SerialDefaults");
-
-    //	Save default serial settings in opposite order you want to see them
-    ini.PutString("SerialDefaults", "CallWaitString",
-                  SerialDefaults.CallWaitString);
-    ini.PutInt("SerialDefaults", "CallWaitStringIndex",
-               SerialDefaults.CallWaitStringIndex ? 1 : 0);
-    ini.PutInt("SerialDefaults", "InitStringIndex",
-               SerialDefaults.InitStringIndex ? 1 : 0);
-    ini.PutString("SerialDefaults", "DialMethod",
-                  DialMethodCheck.at(SerialDefaults.DialMethod));
-    ini.PutInt("SerialDefaults", "Baud", SerialDefaults.Baud ? 1 : 0);
-    ini.PutInt("SerialDefaults", "IRQ", SerialDefaults.IRQ ? 1 : 0);
-    ini.PutInt("SerialDefaults", "Port", SerialDefaults.Port);
-    ini.PutString("SerialDefaults", "ModemName", SerialDefaults.ModemName);
-    ini.PutInt("SerialDefaults", "Compression",
-               SerialDefaults.Compression ? 1 : 0);
-    ini.PutInt("SerialDefaults", "ErrorCorrection",
-               SerialDefaults.ErrorCorrection ? 1 : 0);
-    ini.PutInt("SerialDefaults", "HardwareFlowControl",
-               SerialDefaults.HardwareFlowControl ? 1 : 0);
-
-    //	Clear all existing InitString entries.
-    ini.Clear("InitStrings");
-
-    //	Save all InitString entries.
-    for (int index = 0; index < InitStrings.Count(); index++) {
-      char buf[10];
-      absl::SNPrintF(buf, sizeof(buf), "%03d", index);
-      ini.PutString("InitStrings", buf, InitStrings.at(index)->data());
-    }
-
-    //	Clear all existing Phone Book entries.
-    ini.Clear("PhoneBook");
-
-    //	Save all Phone Book entries.
-    //	Format: Entry=Name,PhoneNum,Port,IRQ,Baud,InitString
-    for (base::ssize i = PhoneBook.Count() - 1; i >= 0; i--) {
-      char buf[128];
-      char entrytext[10];
-      absl::SNPrintF(buf, sizeof(buf), "%s|%s|%x|%d|%d|%d|%d|%d|%s|%d|%d|%s",
-                     PhoneBook.at(i)->Name, PhoneBook.at(i)->Number,
-                     static_cast<unsigned int>(PhoneBook.at(i)->Settings.Port),
-                     PhoneBook.at(i)->Settings.IRQ,
-                     PhoneBook.at(i)->Settings.Baud,
-                     PhoneBook.at(i)->Settings.Compression ? 1 : 0,
-                     PhoneBook.at(i)->Settings.ErrorCorrection ? 1 : 0,
-                     PhoneBook.at(i)->Settings.HardwareFlowControl ? 1 : 0,
-                     DialMethodCheck.at(PhoneBook.at(i)->Settings.DialMethod),
-                     PhoneBook.at(i)->Settings.InitStringIndex,
-                     PhoneBook.at(i)->Settings.CallWaitStringIndex,
-                     PhoneBook.at(i)->Settings.CallWaitString);
-      absl::SNPrintF(entrytext, sizeof(entrytext), "%03td", i);
-      ini.PutString("PhoneBook", entrytext, buf);
-    }
-
-    //	Write the INI data out to a file.
+    Write_MultiPlayer_Settings(ini);
     if (const auto file = OpenDiskFile(kConfigFileName, FileAccess::kWrite)) {
       ini.Save(*file);
     }
+  }
+}
+
+void SessionClass::Write_MultiPlayer_Settings(
+    engine::file::IniFile& ini) const {
+  //	Save the player's last-used Handle & Color
+  ini.PutInt("MultiPlayer", "PhoneIndex", CurPhoneIdx);
+  ini.PutInt("MultiPlayer", "Color", static_cast<int>(PrefColor));
+  ini.PutInt("MultiPlayer", "Side", static_cast<int>(House));
+  ini.PutString("MultiPlayer", "Handle", Handle);
+
+  //	Clear all existing Settings.SerialDefault entries.
+  ini.Clear("SerialDefaults");
+
+  //	Save default serial settings in opposite order you want to see them
+  ini.PutString("SerialDefaults", "CallWaitString",
+                SerialDefaults.CallWaitString);
+  ini.PutInt("SerialDefaults", "CallWaitStringIndex",
+             SerialDefaults.CallWaitStringIndex);
+  ini.PutInt("SerialDefaults", "InitStringIndex",
+             SerialDefaults.InitStringIndex);
+  ini.PutString("SerialDefaults", "DialMethod",
+                DialMethodCheck.at(SerialDefaults.DialMethod));
+  ini.PutInt("SerialDefaults", "Baud", SerialDefaults.Baud);
+  ini.PutInt("SerialDefaults", "IRQ", SerialDefaults.IRQ);
+  ini.PutInt("SerialDefaults", "Port", SerialDefaults.Port);
+  ini.PutString("SerialDefaults", "ModemName", SerialDefaults.ModemName);
+  ini.PutInt("SerialDefaults", "Compression",
+             SerialDefaults.Compression ? 1 : 0);
+  ini.PutInt("SerialDefaults", "ErrorCorrection",
+             SerialDefaults.ErrorCorrection ? 1 : 0);
+  ini.PutInt("SerialDefaults", "HardwareFlowControl",
+             SerialDefaults.HardwareFlowControl ? 1 : 0);
+
+  //	Clear all existing InitString entries.
+  ini.Clear("InitStrings");
+
+  //	Save all InitString entries.
+  for (int index = 0; index < InitStrings.Count(); index++) {
+    char buf[10];
+    absl::SNPrintF(buf, sizeof(buf), "%03d", index);
+    ini.PutString("InitStrings", buf, InitStrings.at(index)->data());
+  }
+
+  //	Clear all existing Phone Book entries.
+  ini.Clear("PhoneBook");
+
+  //	Save all Phone Book entries.
+  //	Format: Entry=Name,PhoneNum,Port,IRQ,Baud,InitString
+  for (base::ssize i = PhoneBook.Count() - 1; i >= 0; i--) {
+    char buf[128];
+    char entrytext[10];
+    absl::SNPrintF(buf, sizeof(buf), "%s|%s|%x|%d|%d|%d|%d|%d|%s|%d|%d|%s",
+                   PhoneBook.at(i)->Name, PhoneBook.at(i)->Number,
+                   static_cast<unsigned int>(PhoneBook.at(i)->Settings.Port),
+                   PhoneBook.at(i)->Settings.IRQ,
+                   PhoneBook.at(i)->Settings.Baud,
+                   PhoneBook.at(i)->Settings.Compression ? 1 : 0,
+                   PhoneBook.at(i)->Settings.ErrorCorrection ? 1 : 0,
+                   PhoneBook.at(i)->Settings.HardwareFlowControl ? 1 : 0,
+                   DialMethodCheck.at(PhoneBook.at(i)->Settings.DialMethod),
+                   PhoneBook.at(i)->Settings.InitStringIndex,
+                   PhoneBook.at(i)->Settings.CallWaitStringIndex,
+                   PhoneBook.at(i)->Settings.CallWaitString);
+    absl::SNPrintF(entrytext, sizeof(entrytext), "%03td", i);
+    ini.PutString("PhoneBook", entrytext, buf);
   }
 }
 

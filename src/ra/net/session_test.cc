@@ -1,5 +1,6 @@
-// Tests the order the serial settings dialog lists the modem init strings in,
-// and how deleting one keeps the indexes into the list.
+// Tests the multiplayer settings CONQUER.INI keeps, the order the serial
+// settings dialog lists the modem init strings in, and how deleting one keeps
+// the indexes into the list.
 
 #include "ra/net/session.h"
 
@@ -9,7 +10,9 @@
 #include <vector>
 
 #include "base/strings/safe_string.h"
+#include "engine/file/ini_file.h"
 #include "gtest/gtest.h"
+#include "ra/core/defines.h"
 
 namespace ra {
 namespace {
@@ -100,6 +103,89 @@ TEST(SessionTest, DeletingTheLastInitStringSendsNone) {
 
   EXPECT_EQ(session.InitStrings.Count(), 0);
   EXPECT_EQ(session.SerialDefaults.InitStringIndex, -1);
+}
+
+// Sets every serial default to a value that is neither 0 nor 1, nor its
+// default.
+void FillUnusualSerialDefaults(SerialSettingsType& serial) {
+  serial.Port = 0x2f8;
+  serial.IRQ = 3;
+  serial.Baud = 19200;
+  serial.DialMethod = DIAL_PULSE;
+  serial.InitStringIndex = 2;
+  serial.CallWaitStringIndex = 3;
+  base::SafeCopy(serial.CallWaitString, "*70");
+  serial.Compression = true;
+  serial.ErrorCorrection = true;
+  serial.HardwareFlowControl = false;
+  base::SafeCopy(serial.ModemName, "HAYES");
+}
+
+TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
+  SessionClass written;
+  base::SafeCopy(written.Handle, "BOB");
+  written.PrefColor = PCOLOR_RED;
+  written.House = HOUSE_ENGLAND;
+  written.CurPhoneIdx = 1;
+  FillUnusualSerialDefaults(written.SerialDefaults);
+  AddInitString(written, "ATZ");
+  AddInitString(written, "AT&F");
+  AddInitString(written, "AT&K3");
+  PhoneEntryClass& home = AddPhone(written, 1);
+  base::SafeCopy(home.Name, "HOME");
+  base::SafeCopy(home.Number, "555-1234");
+  FillUnusualSerialDefaults(home.Settings);
+  home.Settings.InitStringIndex = 1;
+  base::SafeCopy(home.Settings.CallWaitString, "*71");
+
+  engine::file::IniFile ini;
+  ini.PutString("Mine", "Foo", "Bar");
+  ini.PutString("SerialDefaults", "Stale", "Dropped");
+  written.Write_MultiPlayer_Settings(ini);
+  SessionClass read;
+  read.Read_MultiPlayer_Settings(ini);
+
+  EXPECT_EQ(ini.GetString("Mine", "Foo", ""), "Bar");
+  // The sections the settings own are rewritten whole.
+  EXPECT_FALSE(ini.HasEntry("SerialDefaults", "Stale"));
+
+  EXPECT_STREQ(read.Handle, "BOB");
+  EXPECT_EQ(read.PrefColor, PCOLOR_RED);
+  EXPECT_EQ(read.House, HOUSE_ENGLAND);
+  EXPECT_EQ(read.CurPhoneIdx, 1);
+
+  const SerialSettingsType& serial = read.SerialDefaults;
+  EXPECT_EQ(serial.Port, 0x2f8);
+  EXPECT_EQ(serial.IRQ, 3);
+  EXPECT_EQ(serial.Baud, 19200);
+  EXPECT_EQ(serial.DialMethod, DIAL_PULSE);
+  EXPECT_EQ(serial.InitStringIndex, 2);
+  EXPECT_EQ(serial.CallWaitStringIndex, 3);
+  EXPECT_STREQ(serial.CallWaitString, "*70");
+  EXPECT_TRUE(serial.Compression);
+  EXPECT_TRUE(serial.ErrorCorrection);
+  EXPECT_FALSE(serial.HardwareFlowControl);
+  EXPECT_STREQ(serial.ModemName, "HAYES");
+
+  ASSERT_EQ(read.InitStrings.Count(), 3);
+  EXPECT_STREQ(read.InitStrings.at(0)->data(), "ATZ");
+  EXPECT_STREQ(read.InitStrings.at(1)->data(), "AT&F");
+  EXPECT_STREQ(read.InitStrings.at(2)->data(), "AT&K3");
+
+  ASSERT_EQ(read.PhoneBook.Count(), 1);
+  const PhoneEntryClass& phone = *read.PhoneBook.at(0);
+  EXPECT_STREQ(phone.Name, "HOME");
+  EXPECT_STREQ(phone.Number, "555-1234");
+  EXPECT_EQ(phone.Settings.Port, 0x2f8);
+  EXPECT_EQ(phone.Settings.IRQ, 3);
+  EXPECT_EQ(phone.Settings.Baud, 19200);
+  EXPECT_TRUE(phone.Settings.Compression);
+  EXPECT_TRUE(phone.Settings.ErrorCorrection);
+  EXPECT_FALSE(phone.Settings.HardwareFlowControl);
+  EXPECT_EQ(phone.Settings.DialMethod, DIAL_PULSE);
+  EXPECT_EQ(phone.Settings.InitStringIndex, 1);
+  EXPECT_EQ(phone.Settings.CallWaitStringIndex, 3);
+  EXPECT_STREQ(phone.Settings.CallWaitString, "*71");
 }
 
 }  // namespace

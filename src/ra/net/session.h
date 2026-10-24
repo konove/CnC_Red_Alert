@@ -72,6 +72,10 @@
 class ArchiveReader;
 class ArchiveWriter;
 
+namespace engine::file {
+class IniFile;
+}  // namespace engine::file
+
 namespace ra {
 
 class CellClass;
@@ -595,8 +599,17 @@ class SessionClass {
   //.....................................................................
   // Reads/writes to the INI file
   //.....................................................................
+  // Reads the multiplayer settings from CONQUER.INI, or clears the init
+  // strings and the phone book when there is no file to read.
   void Read_MultiPlayer_Settings();
-  void Write_MultiPlayer_Settings();
+  // Reads the multiplayer settings from `ini`, replacing the init strings and
+  // the phone book.
+  void Read_MultiPlayer_Settings(const engine::file::IniFile& ini);
+  // Rewrites the multiplayer settings in CONQUER.INI, if it can be read.
+  void Write_MultiPlayer_Settings() const;
+  // Puts the multiplayer settings into `ini`, replacing the sections they own
+  // and leaving the others alone.
+  void Write_MultiPlayer_Settings(engine::file::IniFile& ini) const;
   // Returns the indexes of InitStrings in alphabetical order of their text,
   // for a list box to show the strings in. The list itself keeps the order
   // the INI file gives it, which every InitStringIndex counts in.
