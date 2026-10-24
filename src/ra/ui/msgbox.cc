@@ -16,27 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/MSGBOX.CPP 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : OPTIONS.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : June 8, 1994 *
- *                                                                                             *
- *                  Last Update : August 24, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * WWMessageBox::Process -- Handles all the options graphic
- *interface.                       *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// The message box: its layout, drawing and input loop.
 
 #include "ra/ui/msgbox.h"
 
@@ -72,38 +52,24 @@ namespace ra {
 
 using enum engine::window::KeyNumber;
 
-/***********************************************************************************************
- * WWMessageBox::Process -- pops up a message with yes/no, etc *
- *                                                                                             *
- * This function displays a dialog box with a one-line message, and * up to two
- *buttons. The 2nd button is optional. The buttons default * to "OK" and
- *nothing, respectively. The hotkeys for the buttons are * RETURN and ESCAPE. *
- *                                                                                             *
- * INPUT: * msg         message to display * b1txt         text for 1st button *
- *      b2txt         text for 2nd button; NULL = no 2nd button *
- *                                                                                             *
- * OUTPUT: * # of button selected (0 = 1st) *
- *                                                                                             *
- * WARNINGS: * 'msg' text must be <= 38 chars * 'b1txt' and 'b2txt' must each be
- *<= 18 chars                                           *
- *                                                                                             *
- * HISTORY: * 11/08/1994 BR : Created. * 05/18/1995 JLB : Uses new font and
- *dialog style.                                          * 08/24/1995 JLB :
- *Handles three buttons.                                                   *
- *=============================================================================================*/
+// Gadget ids of the three buttons. The button list reports a click on one as
+// its id with BUTTON_FLAG set, in place of a key.
 #define BUTTON_1 1
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
 int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
                           const char* b3txt, bool preserve) const {
+// Room for the longest message the box shows, with its terminator.
 #define BUFFSIZE (511)
   char buffer[BUFFSIZE];
   int retval = -1;
   int selection = 0;
+  // The buttons in screen order, left to right, for Left and Right to step
+  // through; realval holds each one's id.
   game::TextButton* buttons[3] = {};
   std::vector<uint8_t> back;
-  bool display = true;  // display level
+  bool display = true;  // The box needs drawing on the next pass of the loop.
   int realval[5] = {};
 
   // A missing or empty button text means no such button.
@@ -114,17 +80,13 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   PixelView& view = TheScreen().visible_view();
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
 
-  /*
-  **	Examine the optional button parameters. Fetch the width and starting
-  **	characters for each.
-  */
+  // Count the buttons and size them. The first two share one width, wide
+  // enough for either label and never under 60 pixels; the third sizes itself
+  // to its own label.
   int bwidth = 0;
-  int bheight = 0;  // button width and height
+  int bheight = 0;
   int numbuttons = 0;
   if (!button1_text.empty()) {
-    /*
-    **	Build the button list.
-    */
     bheight = FontLineHeight(font) + 4;
     bwidth = std::max(StringPixelWidth(font, button1_text) + 16, 30 * 2);
 
@@ -141,10 +103,10 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     }
   }
 
-  /*
-  **	Determine the dimensions of the text to be used for the dialog box.
-  **	These dimensions will control how the dialog box looks.
-  */
+  // The wrapped message decides the size of the box: 40 pixels of margin on
+  // each side, 40 above it for the caption, and 40 below (80 with buttons, for
+  // the button row). The copy is what gets wrapped, since wrapping writes the
+  // line breaks into the text.
   buffer[BUFFSIZE - 1] = 0;
   base::SafeCopy(buffer, msg);
   int width = 0;
@@ -156,25 +118,22 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   width += 80;
   height += numbuttons == 0 ? 80 : 120;
 
-  // make sure dialog is wide enough for the buttons
+  // Make sure the box is wide enough for the buttons side by side.
   width = std::max((bwidth * numbuttons) + 80, width);
 
   const int x = (TheScreen().visible_view().width() - width) / 2;
   const int y = (TheScreen().visible_view().height() - height) / 2;
   int printx = x + 40;
 
-  /*
-  **	Special hack to center a one line dialog box text.
-  */
+  // A message of one line is centred in the box; longer ones are set flush
+  // left, since centring would centre each line on its own.
   if (lines == 1) {
     printx = x + (width / 2);
     tpf = tpf | TPF_CENTER;
   }
 
-  /*
-  **	Initialize the button structures. All are initialized, even though one
-  *(or none) may *	actually be added to the button list.
-  */
+  // All three buttons are built, although only those with a label go into the
+  // button list. They sit 30 pixels above the bottom edge.
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
   game::TextButton button1(
       kUiSkin, BUTTON_1, button1_text, kButtonFont, kButtonFlags,
@@ -182,17 +141,13 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
                   y + height - (bheight + 30)},
       bwidth);
 
-  /*
-  **	Center button.
-  */
+  // Right button.
   game::TextButton button2(
       kUiSkin, BUTTON_2, button2_text, kButtonFont, kButtonFlags,
       base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
       bwidth);
 
-  /*
-  **	Right button.
-  */
+  // Centre button, centred on its own width once that is known.
   game::TextButton button3(kUiSkin, BUTTON_3, button3_text, kButtonFont,
                            kButtonFlags,
                            base::Point{0, y + height - (bheight + 30)});
@@ -202,9 +157,8 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   game::GadgetList buttonlist;
   int curbutton = 0;
 
-  /*
-  **	Add and initialize the buttons to the button list.
-  */
+  // Add the buttons that have labels and highlight the first. A lone button is
+  // not highlighted, though Enter still picks it.
   if (numbuttons > 0) {
     buttonlist.Add(button1);
     buttons[0] = &button1;
@@ -227,9 +181,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     }
   }
 
-  /*
-  **	Draw the dialog.
-  */
+  // Draw the box, after saving what it covers when the caller asked for that.
   game::TheMouse().Hide();
   if (preserve) {
     back.resize(base::ToSize(width * height));
@@ -239,29 +191,25 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   Dialog_Box(x, y, width, height);
   Draw_Caption(view, Caption, x, y, width);
 
-  /*
-  **	Draw the body of the message.
-  */
+  // Draw the body of the message.
   const TextPrinter body(
       view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont, tpf});
   body.Print(buffer, {printx, y + 40});
 
-  /*
-  **	Redraw the buttons.
-  */
+  // Draw the buttons.
   if (!buttonlist.empty()) {
     buttonlist.DrawAll(view);
   }
   game::TheMouse().Show();
 
-  /*
-  **	Main Processing Loop.
-  */
+  // Wait for a button. A box without buttons returns at once, dropping any
+  // keys pressed before it went up.
   if (!buttonlist.empty()) {
     bool process = true;  // loop while true
     bool pressed = false;
     while (process) {
-
+      // Redraws the whole box, which has just been drawn above, once on the
+      // first pass; nothing sets `display` again.
       if (display) {
         display = false;
 
@@ -269,35 +217,31 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         Dialog_Box(x, y, width, height);
         Draw_Caption(view, Caption, x, y, width);
 
-        /*
-        **	Draw the body of the message.
-        */
+        // Draw the body of the message.
         body.Print(buffer, {printx, y + 40});
 
-        /*
-        **	Redraw the buttons.
-        */
+        // Redraw the buttons.
         if (!buttonlist.empty()) {
           buttonlist.DrawAll(view);
         }
         game::TheMouse().Show();
       }
 
-      /*
-      **	Invoke game callback.
-      */
+      // Keep sound, the network and the screen alive while the box waits; this
+      // is also where WOL may set the cancel flag checked below.
       ServiceRealTime();
 
-      /*
-      **	Fetch and process input.
-      */
+      // Fetch and process input.
       engine::window::KeyNumber input = buttonlist.Input(view).key;
+      // A cancel requested from outside the loop (see the class comment) is
+      // taken as Esc.
       //	I really hate to do this, but...      ajw
       if (TheGameState().cancel_msgbox()) {
         TheGameState().cancel_msgbox() = false;
         input = KN_ESC;
       }
       switch (static_cast<int>(input)) {
+        // Esc picks the rightmost button: realval's last entry.
         case KN_ESC:
           selection = base::At(realval, numbuttons - 1);
           pressed = true;
@@ -358,17 +302,15 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           pressed = true;
           break;
 
-        /*
-        **	Check 'input' to see if it's the 1st char of button text
-        */
+        // Other keys do nothing. The original planned to pick a button by the
+        // first letter of its label here, but never did.
         default:
           break;
       }
 
       if (pressed) {
-        /*
-        **	Turn all the buttons off.
-        */
+        // Show the pick: every button raised and unhighlighted, then the
+        // picked one pressed and highlighted, all drawn at once.
         auto* toggle =
             dynamic_cast<game::TextButton*>(buttonlist.Extract(BUTTON_1));
         if (toggle != nullptr) {
@@ -386,9 +328,6 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           toggle->ShowRaised();
         }
 
-        /*
-        **	Turn on and depress the button that was selected.
-        */
         if (selection == BUTTON_1 || selection == BUTTON_2 ||
             selection == BUTTON_3) {
           auto* button =
@@ -402,6 +341,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         buttonlist.DrawAll(view, true);
         game::TheMouse().Show();
 
+        // Translate the picked button's id into its argument position.
         switch (selection) {
           case BUTTON_1:
             retval = 0;
@@ -429,9 +369,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     game::TheKeyboard().Clear();
   }
 
-  /*
-  **	Restore the screen if necessary.
-  */
+  // Restore the screen if necessary.
   if (preserve) {
     game::TheMouse().Hide();
     TheScreen().visible_view().CopyFromBuffer(base::Rect{x, y, width, height},
@@ -444,44 +382,11 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   return retval;
 }
 
-/***********************************************************************************************
- * WWMessageBox::Process -- this one takes integer text arguments *
- *                                                                                             *
- * INPUT: * msg         message to display * b1txt         text for 1st button *
- *      b2txt         text for 2nd button; NULL = no 2nd button *
- *                                                                                             *
- * OUTPUT: * # of button selected (0 = 1st) *
- *                                                                                             *
- * WARNINGS: * 'msg' text must be <= 38 chars * 'b1txt' and 'b2txt' must each be
- *<= 18 chars                                           *
- *                                                                                             *
- * HISTORY: * 12/12/1994 BR : Created. * 06/18/1995 JLB : Simplified. *
- *=============================================================================================*/
 int WWMessageBox::Process(int msg, int b1txt, int b2txt, int b3txt,
                           bool preserve) const {
   return Process(TextString(msg), b1txt, b2txt, b3txt, preserve);
 }
 
-/***********************************************************************************************
- * WWMessageBox::Process -- Displays message box. *
- *                                                                                             *
- *    This routine will display a message box and wait for player input. It
- *varies from the    * other message box functions only in the type of
- *parameters it takes.                     *
- *                                                                                             *
- * INPUT:   msg   -- Pointer to text string for the message itself. *
- *                                                                                             *
- *          b1txt -- Text number for the "ok" button. *
- *                                                                                             *
- *          b2txt -- Text number for the "cancel" button. *
- *                                                                                             *
- * OUTPUT:  Returns with the button selected. "true" if "OK" was pressed, and
- *"false" if       * "CANCEL" was pressed. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 06/18/1995 JLB : Created. *
- *=============================================================================================*/
 int WWMessageBox::Process(const char* msg, int b1txt, int b2txt, int b3txt,
                           bool preserve) const {
   return Process(msg, TextString(b1txt), TextString(b2txt), TextString(b3txt),
