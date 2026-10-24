@@ -16,35 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TRIGGER.CPP 1     3/03/97 10:26a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TRIGGER.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 11/12/94 *
- *                                                                                             *
- *                  Last Update : August 13, 1996 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * Find_Or_Make -- Find or create a trigger of the type specified.
- ** TriggerClass::As_Target -- Converts trigger to a target value *
- *   TriggerClass::Attaches_To -- Determines what trigger can attach to. *
- *   TriggerClass::Detach -- Detach specified target from this trigger. *
- *   TriggerClass::Init -- clears triggers for new scenario *
- *   TriggerClass::Spring -- Spring the trigger (possibly). *
- *   TriggerClass::TriggerClass -- constructor * TriggerClass::operator delete
- *-- Returns a trigger to the special memory pool.            *
- *   TriggerClass::operator new -- 'new' operator * TriggerClass::~TriggerClass
- *-- Destructor for trigger objects.                            *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// TriggerClass: making, springing and destroying the triggers in play.
 
 #include "ra/ai/trigger.h"
 
@@ -73,17 +45,6 @@
 
 namespace ra {
 
-/***********************************************************************************************
- * TriggerClass::TriggerClass -- constructor *
- *                                                                                             *
- * INPUT: * none. *
- *                                                                                             *
- * OUTPUT: * none. *
- *                                                                                             *
- * WARNINGS: * none. *
- *                                                                                             *
- * HISTORY: * 11/28/1994 BR : Created. *
- *=============================================================================================*/
 TriggerClass::TriggerClass(TriggerType* trigtype)
     : RTTI(RTTI_TRIGGER),
       ID(TheObjectHeaps().trigger().SlotIndexOf(this)),
@@ -95,21 +56,15 @@ TriggerClass::TriggerClass(TriggerType* trigtype)
 TriggerClass::TriggerClass()
     : RTTI(RTTI_TRIGGER), ID(TheObjectHeaps().trigger().SlotIndexOf(this)) {}
 
-/***********************************************************************************************
- * TriggerClass::~TriggerClass -- Destructor for trigger objects. *
- *                                                                                             *
- *    This destructor will update the house blockage value if necessary. No
- *other action need  * be performed on trigger destruction. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 07/29/1995 JLB : Created. *
- *=============================================================================================*/
 TriggerClass::~TriggerClass() {
+  // Fill_In_Data() counts each trigger type with an "allow win" action
+  // against its house's win (Blockage); a trigger going away releases its
+  // count, and BorrowedTime holds the win back four more seconds for effect.
+  // Outside a running game (the editor deleting a trigger) there is no win to
+  // hold back, and the shell Load makes has no type yet.
+  // TODO: Fill_In_Data() also counts a type whose second action is "allow win"
+  // (unless the action control is "only"), but only the first action is
+  // checked here, so such a trigger blocks its house's win forever.
   if (TheGameState().active() && Class != nullptr &&
       Class->house != HOUSE_NONE &&
       Class->action1->type() == TriggerActionType::kAllowWin) {
@@ -119,47 +74,12 @@ TriggerClass::~TriggerClass() {
     HouseClass::As_Pointer(Class->house)
         ->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
   }
+  // Marks the slot as no longer holding a trigger, for the heap checks.
   ID = -1;
 }
 
-/***********************************************************************************************
- * TriggerClass::Init -- clears triggers for new scenario *
- *                                                                                             *
- * INPUT: * none. *
- *                                                                                             *
- * OUTPUT: * none. *
- *                                                                                             *
- * WARNINGS: * none. *
- *                                                                                             *
- * HISTORY: * 11/29/1994 BR : Created. *
- *=============================================================================================*/
 void TriggerClass::Init() { TheObjectHeaps().trigger().FreeAll(); }
 
-/***********************************************************************************************
- * TriggerClass::Spring -- Spring the trigger (possibly). *
- *                                                                                             *
- *    This routine is called when a potential trigger even has occurred. The
- *event is matched  * with the trigger event needed by this trigger. If the
- *condition warrants, the trigger    * action is performed. *
- *                                                                                             *
- * INPUT:   event    -- The event that is occurring. *
- *                                                                                             *
- *          obj      -- If the trigger is attached to an object, this points to
- *the object.    *
- *                                                                                             *
- *          cell     -- If the trigger is attached to a cell, this is the cell
- *number.         *
- *                                                                                             *
- *          forced   -- Should the trigger be forced to execute regardless of
- *the event?       *
- *                                                                                             *
- * OUTPUT:  bool; Was the trigger sprung? *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 05/31/1996 JLB : Created. * 08/13/1996 JLB : Linked triggers
- *supported.                                               *
- *=============================================================================================*/
 bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
                           ra::Cell cell, bool forced) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
@@ -169,20 +89,13 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
   bool e2 = false;
   bool execute = false;
 
-  /*
-  **	Forced triggers must presume that the cell parameter is invalid. It then
-  **	uses the embedded cell value in the trigger as the official location
-  *where *	the trigger will detonate at.
-  */
+  // A forced spring comes from another trigger's action, which has no cell
+  // to give, so the trigger acts at the cell it was placed in.
   if (forced) {
     cell = Cell;
   } else {
-    /*
-    **	Determine if the trigger event is considered to have been sprung
-    *according to the *	event control value. This might require that both events
-    *be triggered, one event *	triggered, or either event triggered to activate
-    *the trigger action.
-    */
+    // The event control decides whether the trigger needs its first event,
+    // both events, or either of them.
     switch (Class->event_control) {
       case MULTI_ONLY:
         execute = e1;
@@ -205,20 +118,14 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
     }
   }
 
-  /*
-  **	See if the trigger is sprung with a qualifying event.
-  */
+  // See if the trigger is sprung with a qualifying event.
   if (execute || forced) {
-    /*
-    **	Verify that the trigger event should really be sprung. Exceptions
-    **	would include semi-persistent triggers that don't actually
-    **	spring until all triggers have sprung.
-    */
+    // A semi-persistent trigger only acts once every object and cell it is
+    // attached to has set it off.
     if (Class->persistence == TriggerType::SEMIPERSISTANT) {
-      /*
-      ** Detach ourselves from the object and record that there
-      **	is one less attachment to keep track of.
-      */
+      // Let go of whatever set it off, so that one cannot set it off again,
+      // and count one attachment fewer. Cell{} (index 0) is the "no cell"
+      // the callers pass.
       if (obj) {
         obj->Trigger = nullptr;
       }
@@ -226,21 +133,18 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
         TheMap().at(cell).Trigger = nullptr;
       }
 
-      /*
-      ** If we're attached to more objects, don't spring; otherwise, spring.
-      ** And, mark ourselves as volatile so we'll completely remove ourselves
-      ** from the game after we go off.
-      */
+      // While other attachments have yet to set it off, wait for them. The
+      // last one makes it act, and the deletion below then removes it.
       AttachCount--;
       if (AttachCount > 0) {
         return false;
       }
     }
 
-    /*
-    **	For linked trigger events, perform the action associated with the
-    *matching *	trigger event. Otherwise perform the action for both events.
-    */
+    // With linked events each event has its own action: perform the action
+    // of each event that happened (a forced spring counts as the first).
+    // Otherwise the action control decides whether one action or both run.
+    // `ok` is whether any action reports having been performed.
     bool ok = false;
     const TriggerActionContext context{
         .house = Class->house, .object = obj, .trigger_id = ID, .cell = cell};
@@ -266,15 +170,20 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
           break;
       }
     }
+    // An action may have destroyed this trigger (TriggerActionType::
+    // kDestroyTrigger on its own type). The heap slot outlives the object,
+    // so IsActive, which operator delete cleared, can still be read.
+    // TODO: The second action is still read through `Class` and performed
+    // after the first has destroyed the trigger, and if it then makes a
+    // trigger (kForceTrigger) that new trigger takes this freed slot, so
+    // IsActive reads true and the code below treats it as this one.
     if (!IsActive) {
       return true;
     }
 
-    /*
-    **	If at least one action was performed, then consider this
-    **	trigger to have completed and thus will be deleted if
-    **	necessary.
-    */
+    // If at least one action was performed, the trigger has done its job: a
+    // volatile one is removed from the game, and so is a semi-persistent one,
+    // whose count is at zero by now.
     if (ok) {
       if (Class->persistence == TriggerType::VOLATILE ||
           (Class->persistence == TriggerType::SEMIPERSISTANT &&
@@ -283,10 +192,8 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
         delete this;
         return true;
       }
-      /*
-       **	Reset event data so that the event will
-       **	repeat as necessary.
-       */
+      // A persistent trigger stays: arm its events again so that they can
+      // repeat.
       Class->event1.Reset(Event1);
       Class->event2.Reset(Event2);
     }
@@ -295,17 +202,6 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* obj,
   return false;
 }
 
-/***********************************************************************************************
- * TriggerClass::operator new -- 'new' operator *
- *                                                                                             *
- * INPUT: * none. *
- *                                                                                             *
- * OUTPUT: * pointer to new trigger *
- *                                                                                             *
- * WARNINGS: * none. *
- *                                                                                             *
- * HISTORY: * 11/28/1994 BR : Created. *
- *=============================================================================================*/
 void* TriggerClass::operator new(std::size_t /*unused*/) noexcept {
   void* ptr = TheObjectHeaps().trigger().Allocate();
   if (ptr) {
@@ -315,21 +211,6 @@ void* TriggerClass::operator new(std::size_t /*unused*/) noexcept {
   return ptr;
 }
 
-/***********************************************************************************************
- * TriggerClass::operator delete -- Returns a trigger to the special memory
- *pool.              *
- *                                                                                             *
- *    This routine will return a previously allocated trigger object back to the
- *memory        * pool from which it came. *
- *                                                                                             *
- * INPUT:   pointer  -- Pointer to the trigger to return to the memory pool. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 07/09/1996 JLB : Created. *
- *=============================================================================================*/
 void TriggerClass::operator delete(void* pointer) {
   if (pointer) {
     static_cast<TriggerClass*>(pointer)->IsActive = false;
@@ -337,45 +218,12 @@ void TriggerClass::operator delete(void* pointer) {
   TheObjectHeaps().trigger().Free(static_cast<TriggerClass*>(pointer));
 }
 
-/***********************************************************************************************
- * TriggerClass::As_Target -- Converts trigger to a target value *
- *                                                                                             *
- *    Converts the trigger object into a target identifier. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  Target value *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 09/19/1994 JLB : Created. *
- *=============================================================================================*/
 Target TriggerClass::As_Target() const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
   return Target::Make(RTTI_TRIGGER, ID);
 }
 
-/***********************************************************************************************
- * Find_Or_Make -- Find or create a trigger of the type specified. *
- *                                                                                             *
- *    This routine is used when, given a trigger type, an actual trigger object
- *is needed.     * In this case, an existing trigger of the correct type must be
- *located, or a trigger      * object must be created. In either case, this
- *routine will return a trigger object that   * corresponds to the trigger type
- *class specified.                                         *
- *                                                                                             *
- * INPUT:   trigtype -- Pointer to the trigger type to find (or create) a
- *matching trigger     * object. *
- *                                                                                             *
- * OUTPUT:  Returns a pointer to a matching trigger object. If no more triggers
- *could be       * allocated and no matching trigger could be found, then this
- *routine will return    * NULL (a very rare case). *
- *                                                                                             *
- * WARNINGS:   This routine could return NULL. *
- *                                                                                             *
- * HISTORY: * 07/09/1996 JLB : Created. *
- *=============================================================================================*/
 TriggerClass* Find_Or_Make(TriggerType* trigtype) {
   if (!trigtype) {
     return nullptr;
@@ -387,9 +235,7 @@ TriggerClass* Find_Or_Make(TriggerType* trigtype) {
     }
   }
 
-  /*
-  **	No trigger was found, so make one.
-  */
+  // No trigger was found, so make one.
   auto* trig = base::NewPooled<TriggerClass>(trigtype);
   return trig;
 }
@@ -409,24 +255,6 @@ void EraseTrigger(std::vector<TriggerClass*>& triggers, int& cursor,
   }
 }
 
-/***********************************************************************************************
- * TriggerClass::Detach -- Detach specified target from this trigger. *
- *                                                                                             *
- *    This routine is called when the specified trigger MUST be detached from
- *all references   * to it. The only reference maintained by a trigger is the
- *reference to the trigger        * type class it is modeled after. *
- *                                                                                             *
- * INPUT:   target   -- The target identifier to remove all attachments to. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   You must never detach the trigger type class from a trigger. Such
- *a process     * will leave the trigger orphan and in a 'crash the game
- *immediately if used'     * state. As such, this routine will throw an
- *assertion if this is tried.          *
- *                                                                                             *
- * HISTORY: * 07/09/1996 JLB : Created. *
- *=============================================================================================*/
 void TriggerClass::Detach(Target target, bool /*unused*/) const {
   if (target.kind() == RTTI_TRIGGERTYPE) {
     DCHECK(Class != target.AsTriggerType());
