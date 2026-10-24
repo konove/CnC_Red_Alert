@@ -1514,7 +1514,7 @@ void DropUnfilledTypeReferences() {
 // carry them, and the map (which sets the theater) before the objects on it.
 // ServiceRealTime() between the steps keeps the sound and network alive
 // through a long load.
-bool ReadScenarioIni(const std::string_view file_name, bool /*unused*/) {
+bool ReadScenarioIni(const std::string_view file_name) {
   TheWorld().scenario_init()++;
 
   ClearScenario();

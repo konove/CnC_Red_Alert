@@ -282,8 +282,6 @@ ScenarioNameParts ParseScenarioName(std::string_view name);
 // saved on different frames would fall out of sync).
 void RebuildAfterLoad(bool is_multiplayer);
 
-bool End_Game();
-
 // Clears the old scenario and reads scenario `name` (with the Aftermath rules
 // for an Aftermath multiplayer game), then fills in the state that follows
 // from it. Shows a message box and returns false when it cannot be read.
@@ -295,14 +293,10 @@ bool LoadScenario(std::string_view name);
 // Returns false when the scenario cannot be read.
 bool StartScenario(std::string_view name, bool briefing = true);
 
-HousesType Select_House();
-
 // Throws away everything the current scenario created, ready for the next
 // one to be read: the scenario's flags and timers, the triggers, the map and
 // every object.
 void ClearScenario();
-
-void Do_Briefing(const char* text);
 
 // Ends the mission in defeat: announces it, plays the losing movie and offers
 // a replay, which restarts the scenario. In a multiplayer game it scores the
@@ -363,8 +357,8 @@ void WriteScenarioIni(std::string_view file_name);
 // overrides, then reads the houses, team types, triggers, map, objects, base
 // and briefing. In a multiplayer game it then hands the houses to the players,
 // gives them their starting units and places the crates. Returns false when
-// the file cannot be read. `fresh` is unused.
-bool ReadScenarioIni(std::string_view file_name, bool fresh = true);
+// the file cannot be read.
+bool ReadScenarioIni(std::string_view file_name);
 
 // Gives each human player a multiplayer house in order of their colours, the
 // computer players the houses after them with a random free colour, and marks
