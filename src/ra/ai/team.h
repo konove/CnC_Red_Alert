@@ -237,6 +237,9 @@ class TeamInstance : public AbstractClass {
   // armed with ammunition if it is an armed aircraft, and of a type the team
   // still needs. Returns std::nullopt if it may not.
   std::optional<int> JoinableTypeIndex(FootClass* foot) const;
+  // Returns foot's index in the type's member list, or -1 when its type is
+  // not listed.
+  [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
   // Makes `new_target` the target of the current script line. Members
   // heading for or aiming at the old mission target are put on guard and
   // lose it. The team's Target follows unless it is dealing with something
