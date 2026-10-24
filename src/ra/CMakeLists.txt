@@ -413,6 +413,16 @@ target_compile_definitions(ra_team_type_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_team_type_dialog_test)
 apply_language_setting(ra_team_type_dialog_test)
 
+# Reads, starts and ends scenarios in a real Game on a headless screen.
+add_gtest(
+    NAME ra_scenario_test
+    SOURCES ai/scenario_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
+    LIBS ra_engine absl::core_headers
+)
+target_compile_definitions(ra_scenario_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_scenario_test)
+apply_language_setting(ra_scenario_test)
+
 # Reads and writes team types in a real Game.
 add_gtest(
     NAME ra_team_type_test

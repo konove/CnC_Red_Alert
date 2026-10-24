@@ -376,9 +376,9 @@ bool Read_Scenario(char* name) {
     game::TheMouse().Show();
     WWMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
     game::TheMouse().Hide();
-    // TODO: bug - returns with ScenarioInit still raised (by this function and
-    // by Read_Scenario_INI()), so the rest of the session plays as if a
-    // scenario were being placed: TeamType ignores its team limit, for one.
+    // Left raised, the rest of the session would play as if a scenario were
+    // being placed: TeamType would ignore its team limit, for one.
+    TheWorld().scenario_init()--;
     return false;
   }
   TheWorld().scenario_init()--;
@@ -1593,7 +1593,7 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   const auto file = OpenGameFile(fname);
   if (!file ||
       ini.LoadVerified(*file) == engine::file::IniLoadResult::kFailed) {
-    // TODO: bug - returns with ScenarioInit still raised; see Read_Scenario().
+    TheWorld().scenario_init()--;
     return false;
   }
 
