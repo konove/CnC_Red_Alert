@@ -89,6 +89,7 @@
 #include "base/numeric.h"
 #include "base/random.h"
 #include "base/strings/number_parse.h"
+#include "base/strings/safe_string.h"
 #include "base/types.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/crypto/key_phrase_hash.h"
@@ -483,10 +484,10 @@ bool Select_Game(bool /*fade*/) {
   TheNetwork().do_list().Init();
   TheNetwork().out_list().Init();
   game::TheGameClock().set_frame(0);
-  TheScenario().MissionTimer.Set(0);
-  TheScenario().MissionTimer.Stop();
-  TheScenario().CDifficulty = DifficultyLevel::kNormal;
-  TheScenario().Difficulty = DifficultyLevel::kNormal;
+  TheScenario().mutable_mission_timer().Set(0);
+  TheScenario().mutable_mission_timer().Stop();
+  TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
+  TheScenario().set_difficulty(DifficultyLevel::kNormal);
   TheGameState().player_wins() = false;
   TheGameState().player_loses() = false;
   TheSession().ObiWan = false;
@@ -608,9 +609,9 @@ bool Select_Game(bool /*fade*/) {
       // display.
       if (selection == kSelNone && !startup_game_started &&
           !options.new_game.empty()) {
-        TheScenario().CDifficulty = DifficultyLevel::kNormal;
-        TheScenario().Difficulty = DifficultyLevel::kNormal;
-        TheScenario().CarryOverMoney = 0;
+        TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
+        TheScenario().set_difficulty(DifficultyLevel::kNormal);
+        TheScenario().set_carryover_credits(0);
         TheWorld().build_level() = 10;
         TheWorld().is_tanya_dead() = false;
         TheWorld().save_tanya() = false;
@@ -649,7 +650,7 @@ bool Select_Game(bool /*fade*/) {
         */
         case kSelNewScenarioCs:
         case kSelNewScenarioAm:
-          TheScenario().CarryOverMoney = 0;
+          TheScenario().set_carryover_credits(0);
           TheWorld().is_tanya_dead() = false;
           TheWorld().save_tanya() = false;
 
@@ -675,13 +676,14 @@ bool Select_Game(bool /*fade*/) {
 
           {
             const DifficultyChoice difficulty = AskDifficulty(cdcheck >= 3);
-            TheScenario().CDifficulty = difficulty.computer;
-            TheScenario().Difficulty = difficulty.player;
+            TheScenario().set_computer_difficulty(difficulty.computer);
+            TheScenario().set_difficulty(difficulty.player);
           }
           DLOG(INFO) << "Difficulty: player "
-                     << magic_enum::enum_name(TheScenario().Difficulty)
+                     << magic_enum::enum_name(TheScenario().difficulty())
                      << ", computer "
-                     << magic_enum::enum_name(TheScenario().CDifficulty);
+                     << magic_enum::enum_name(
+                            TheScenario().computer_difficulty());
 
           TheTheme().Fade_Out();
           TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
@@ -694,14 +696,14 @@ bool Select_Game(bool /*fade*/) {
         */
         case kSelStartNewGame:
           if (TheSpecialFlags().from_install) {
-            TheScenario().CDifficulty = DifficultyLevel::kNormal;
-            TheScenario().Difficulty = DifficultyLevel::kNormal;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
+            TheScenario().set_difficulty(DifficultyLevel::kNormal);
           } else {
             const DifficultyChoice difficulty = AskDifficulty();
-            TheScenario().CDifficulty = difficulty.computer;
-            TheScenario().Difficulty = difficulty.player;
+            TheScenario().set_computer_difficulty(difficulty.computer);
+            TheScenario().set_difficulty(difficulty.player);
           }
-          TheScenario().CarryOverMoney = 0;
+          TheScenario().set_carryover_credits(0);
           TheWorld().build_level() = 10;
           TheWorld().is_tanya_dead() = false;
           TheWorld().save_tanya() = false;
@@ -793,7 +795,7 @@ bool Select_Game(bool /*fade*/) {
                   // aftermath units require AM CD.
                   TheSession().IsAftermath =
                       Is_Aftermath_Installed() &&
-                      !IsMissionCounterstrike(TheScenario().ScenarioName);
+                      !IsMissionCounterstrike(TheScenario().file_name());
                   //	ajw I'll bet this was needed before also...
                   TheSession().ScenarioIsOfficial =
                       TheSession()
@@ -1095,7 +1097,7 @@ bool Select_Game(bool /*fade*/) {
       TheScreen().visible_page().view().Clear();
     }
     game::TheMouse().Show();
-    if (!StartScenario(TheScenario().ScenarioName)) {
+    if (!StartScenario(TheScenario().file_name())) {
       return false;
     }
     if (TheSpecialFlags().from_install) {
@@ -1636,7 +1638,8 @@ void Init_Random() {
   //
   if (TheSession().Play) {
     RandNumb = TheWorld().seed();
-    TheScenario().sync_rng_.set_seed(static_cast<uint32_t>(TheWorld().seed()));
+    TheScenario().mutable_sync_rng().set_seed(
+        static_cast<uint32_t>(TheWorld().seed()));
     return;
   }
 
@@ -1662,7 +1665,8 @@ void Init_Random() {
   /*
   **	Initialize the random-number generators
   */
-  TheScenario().sync_rng_.set_seed(static_cast<uint32_t>(TheWorld().seed()));
+  TheScenario().mutable_sync_rng().set_seed(
+      static_cast<uint32_t>(TheWorld().seed()));
   RandNumb = TheWorld().seed();
 }
 
@@ -2486,12 +2490,17 @@ static void SerializeRecording(Archive& ar) {
   TheSession().SerializePlayers(ar);
   // The switch keeps its place in the record, so a local stands in for it.
   bool unshroud = TheDebugState().unshroud();
-  ar(TheWorld().build_level(), unshroud, TheWorld().seed(),
-     TheScenario().Scenario, TheScenario().ScenarioName, TheWorld().whom(),
-     TheSpecialFlags(), TheOptions());
+  // So do the scenario's number and file name, which are private.
+  int scenario_number = TheScenario().number();
+  char scenario_file_name[ScenarioClass::kFileNameSize]{};
+  base::SafeCopy(scenario_file_name, TheScenario().file_name());
+  ar(TheWorld().build_level(), unshroud, TheWorld().seed(), scenario_number,
+     scenario_file_name, TheWorld().whom(), TheSpecialFlags(), TheOptions());
   if constexpr (Archive::kIsReading) {
     TheDebugState().set_unshroud(unshroud);
-    TheScenario().ScenarioName[sizeof(TheScenario().ScenarioName) - 1] = '\0';
+    TheScenario().set_number(scenario_number);
+    base::At(scenario_file_name, std::ssize(scenario_file_name) - 1) = '\0';
+    TheScenario().set_file_name(scenario_file_name);
   }
 }
 

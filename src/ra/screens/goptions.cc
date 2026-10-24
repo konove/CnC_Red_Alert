@@ -196,8 +196,8 @@ void GameOptionsClass::Process() {
       if (TheSession().Type != GAME_NORMAL &&
           TheSession().Type != GAME_SKIRMISH &&
           TheSession().Players.Count() == 2) {
-        if (TheScenario().bLocalProposesDraw) {
-          if (!TheScenario().bOtherProposesDraw) {
+        if (TheScenario().local_proposes_draw()) {
+          if (!TheScenario().other_proposes_draw()) {
             g = owned_buttons
                     .emplace_back(std::make_unique<game::TextButton>(
                         kUiSkin, kButtonDraw, TXT_WOL_RETRACT_DRAW, kButtonFont,
@@ -207,7 +207,7 @@ void GameOptionsClass::Process() {
             continue;  //	Game will end now anyway.
           }
         } else {
-          if (!TheScenario().bOtherProposesDraw) {
+          if (!TheScenario().other_proposes_draw()) {
             g = owned_buttons
                     .emplace_back(std::make_unique<game::TextButton>(
                         kUiSkin, kButtonDraw, TXT_WOL_PROPOSE_DRAW, kButtonFont,
@@ -339,7 +339,7 @@ void GameOptionsClass::Process() {
       */
       TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                          FontType::kEditor, TPF_NOSHADOW | TPF_RIGHT})
-          .Print(absl::StrFormat("%s\rV%s", TheScenario().ScenarioName,
+          .Print(absl::StrFormat("%s\rV%s", TheScenario().file_name(),
                                  Version_Name()),
                  {OptionX + OptionWidth - 50,
                   OptionY + OptionHeight -
@@ -454,7 +454,7 @@ void GameOptionsClass::Process() {
           display = true;
           if (RestateMission() == BriefingAction::kPlayVideo) {
             TheGameState().breakout_allowed() = true;
-            Play_Movie(TheScenario().BriefMovie);
+            Play_Movie(TheScenario().briefing_movie());
             TheTheme().Queue_Song(THEME_PICK_ANOTHER);
           }
           ThePalettes().black_palette().Adjust(0x08,
@@ -533,12 +533,12 @@ void GameOptionsClass::Process() {
           break;
 
         case kButtonDraw:
-          if (TheScenario().bLocalProposesDraw) {
+          if (TheScenario().local_proposes_draw()) {
             //	Retract draw offer.
             TheNetwork().out_list().Add(EventClass(EventClass::RETRACT_DRAW));
             process = false;
           } else {
-            if (!TheScenario().bOtherProposesDraw) {
+            if (!TheScenario().other_proposes_draw()) {
               //	Propose a draw?
               if (Surrender_Dialog(TXT_WOL_PROPOSE_DRAW_CONFIRM)) {
                 TheNetwork().out_list().Add(

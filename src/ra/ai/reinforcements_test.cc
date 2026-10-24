@@ -188,7 +188,7 @@ TEST_F(ReinforcementTest, GivesUpOnATeamThatNoEdgeCellTakes) {
   // vehicle in the cell to the north, the next cell to try is the one to the
   // south, and from there the first one again.
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_WHEEL) = Fixed(1);
-  TheScenario().Waypoint[0] = Cell::FromXY(3, 20);
+  TheScenario().set_waypoint(0, Cell::FromXY(3, 20));
   TheGameState().active() = true;
   auto* blocker = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_USSR);
   ASSERT_NE(blocker, nullptr);
@@ -297,7 +297,7 @@ TEST_F(ReinforcementTest, AGroupArrivesWithoutATeamWhenTheTeamPoolIsFull) {
 TEST_F(ReinforcementTest, InfantryThatCannotLeaveTheBuildingIsDeleted) {
   TheGameState().active() = true;
   constexpr Cell kOrigin = Cell::FromXY(40, 50);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   // No rules are loaded, so no ground can be crossed and the barracks has no
   // exit cell a soldier can walk onto.
   Place(base::NewPooled<BuildingClass>(STRUCT_BARRACKS, HOUSE_USSR), kOrigin);
@@ -315,7 +315,7 @@ TEST_F(ReinforcementTest,
        AnInfantryTeamWithNothingAtItsOriginEntersFromTheEdge) {
   TheGameState().active() = true;
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_FOOT) = Fixed(1);
-  TheScenario().Waypoint[0] = Cell::FromXY(3, 20);
+  TheScenario().set_waypoint(0, Cell::FromXY(3, 20));
   TeamType& team_type =
       MakeTeamType(InfantryTypeClass::As_Reference(INFANTRY_E1), 1);
   team_type.set_origin(0);
@@ -333,7 +333,7 @@ TEST_F(ReinforcementTest,
   TheGameState().active() = true;
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_FOOT) = Fixed(1);
   constexpr Cell kOrigin = Cell::FromXY(3, 20);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   auto* jeep = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_USSR);
   Place(jeep, kOrigin);
   TeamType& team_type =
@@ -352,7 +352,7 @@ TEST_F(ReinforcementTest,
 TEST_F(ReinforcementTest, AnInfantryTeamIsLoadedIntoTheTransportOnItsOrigin) {
   TheGameState().active() = true;
   constexpr Cell kOrigin = Cell::FromXY(40, 50);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   auto* apc = base::NewPooled<UnitClass>(UNIT_APC, HOUSE_USSR);
   Place(apc, kOrigin);
   TeamType& team_type =
@@ -371,7 +371,7 @@ TEST_F(ReinforcementTest, AnInfantryTeamLeavesTheBuildingAtItsOrigin) {
   // No rules are loaded, so no ground can be crossed; the soldiers need an
   // exit cell they can walk onto.
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_FOOT) = Fixed(1);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   auto* barracks = base::NewPooled<BuildingClass>(STRUCT_BARRACKS, HOUSE_USSR);
   ASSERT_NE(barracks, nullptr);
   TheWorld().scenario_init()++;
@@ -396,7 +396,7 @@ TEST_F(ReinforcementTest, AnInfantryTeamLeavesTheBuildingAtItsOrigin) {
 TEST_F(ReinforcementTest, AnInfantryTeamIsLoadedIntoTheTransportAtItsOrigin) {
   TheGameState().active() = true;
   constexpr Cell kOrigin = Cell::FromXY(40, 50);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   // A building at the origin and a transport next to it: the transport wins.
   Place(base::NewPooled<BuildingClass>(STRUCT_BARRACKS, HOUSE_USSR), kOrigin);
   auto* apc = base::NewPooled<UnitClass>(UNIT_APC, HOUSE_USSR);
@@ -421,7 +421,7 @@ TEST_F(ReinforcementTest, AVehicleTeamIgnoresTheTransportAtItsOrigin) {
   TheGameState().active() = true;
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_WHEEL) = Fixed(1);
   constexpr Cell kOrigin = Cell::FromXY(3, 20);
-  TheScenario().Waypoint[0] = kOrigin;
+  TheScenario().set_waypoint(0, kOrigin);
   auto* apc = base::NewPooled<UnitClass>(UNIT_APC, HOUSE_USSR);
   Place(apc, kOrigin);
   TeamType& team_type = MakeTeamType(UnitTypeClass::As_Reference(UNIT_JEEP), 1);
@@ -505,7 +505,7 @@ TEST_F(ReinforcementTest, ALoadedHelicopterIsALoanerOnlyWhenTheTeamUnloads) {
 TEST_F(ReinforcementTest, AnAntTeamComesOutOfTheAntHillAtItsOrigin) {
   TheGameState().active() = true;
   constexpr Cell kHill = Cell::FromXY(40, 50);
-  TheScenario().Waypoint[0] = kHill;
+  TheScenario().set_waypoint(0, kHill);
   TheMap().at(kHill).TType = TEMPLATE_HILL01;
   TeamType& team_type = MakeTeamType(UnitTypeClass::As_Reference(UNIT_ANT1), 1);
   team_type.set_origin(0);
@@ -522,12 +522,12 @@ TEST_F(ReinforcementTest, AnAntTeamWithoutAnAntHillEntersFromTheEdge) {
   TheGameState().active() = true;
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_WHEEL) = Fixed(1);
   TheRules().ground().at(LAND_CLEAR).Cost.at(SPEED_FOOT) = Fixed(1);
-  TheScenario().Waypoint[0] = Cell::FromXY(3, 20);
+  TheScenario().set_waypoint(0, Cell::FromXY(3, 20));
   TeamType& ants = MakeTeamType(UnitTypeClass::As_Reference(UNIT_ANT1), 1);
   ants.set_origin(0);
   // Only ants use the hill.
-  TheScenario().Waypoint[1] = Cell::FromXY(3, 40);
-  TheMap().at(TheScenario().Waypoint[1]).TType = TEMPLATE_HILL01;
+  TheScenario().set_waypoint(1, Cell::FromXY(3, 40));
+  TheMap().at(TheScenario().waypoint(1)).TType = TEMPLATE_HILL01;
   TeamType& jeeps = MakeTeamType(UnitTypeClass::As_Reference(UNIT_JEEP), 1);
   jeeps.set_origin(1);
 
@@ -575,7 +575,7 @@ TEST_F(ReinforcementTest, AnAircraftArrivesFacingInwardFromItsEdge) {
 TEST_F(ReinforcementTest, AnAircraftWithAnOriginArrivesFacingIt) {
   // The origin is next to the north edge, so that is where the Yak enters,
   // whatever the house's own edge.
-  TheScenario().Waypoint[0] = Cell::FromXY(20, 3);
+  TheScenario().set_waypoint(0, Cell::FromXY(20, 3));
   TheGameState().active() = true;
   house_->Control.Edge = SOURCE_EAST;
   TeamType& team_type =

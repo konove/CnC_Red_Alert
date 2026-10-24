@@ -17,49 +17,50 @@ namespace ra {
 template <class Archive>
 void ScenarioClass::Serialize(Archive& ar) {
   uint32_t seed = sync_rng_.seed();
-  ar(seed, Difficulty, CDifficulty, ElapsedTime, Waypoint, MissionTimer,
-     ShroudTimer, Scenario, Theater, ScenarioName, Description, IntroMovie,
-     BriefMovie, WinMovie, LoseMovie, ActionMovie, BriefingText, TransitTheme,
-     PlayerHouse, CarryOverPercent, CarryOverMoney, CarryOverCap, Percent,
-     GlobalFlags, Views, BridgeCount, CarryOverTimer);
+  ar(seed, difficulty_, computer_difficulty_, elapsed_time_, waypoints_,
+     mission_timer_, shroud_timer_, number_, theater_, file_name_, title_,
+     intro_movie_, briefing_movie_, win_movie_, lose_movie_, action_movie_,
+     briefing_text_, action_theme_, player_house_, carryover_fraction_,
+     carryover_credits_, carryover_cap_, base_percent_, globals_, bookmarks_,
+     bridge_count_, carryover_timer_);
   uint16_t flags = 0;
-  flags |= static_cast<uint16_t>(IsBridgeChanged << 0);
-  flags |= static_cast<uint16_t>(IsGlobalChanged << 1);
-  flags |= static_cast<uint16_t>(IsToCarryOver << 2);
-  flags |= static_cast<uint16_t>(IsToInherit << 3);
-  flags |= static_cast<uint16_t>(IsTanyaEvac << 4);
-  flags |= static_cast<uint16_t>(IsEndOfGame << 5);
-  flags |= static_cast<uint16_t>(IsInheritTimer << 6);
-  flags |= static_cast<uint16_t>(IsNoSpyPlane << 7);
-  flags |= static_cast<uint16_t>(IsSkipScore << 8);
-  flags |= static_cast<uint16_t>(IsOneTimeOnly << 9);
-  flags |= static_cast<uint16_t>(IsNoMapSel << 10);
-  flags |= static_cast<uint16_t>(IsTruckCrate << 11);
-  flags |= static_cast<uint16_t>(IsMoneyTiberium << 12);
+  flags |= static_cast<uint16_t>(bridge_changed_ << 0);
+  flags |= static_cast<uint16_t>(global_changed_ << 1);
+  flags |= static_cast<uint16_t>(carries_over_ << 2);
+  flags |= static_cast<uint16_t>(inherits_objects_ << 3);
+  flags |= static_cast<uint16_t>(evacuates_civilians_ << 4);
+  flags |= static_cast<uint16_t>(is_last_mission_ << 5);
+  flags |= static_cast<uint16_t>(inherits_timer_ << 6);
+  flags |= static_cast<uint16_t>(no_spy_plane_ << 7);
+  flags |= static_cast<uint16_t>(skips_score_ << 8);
+  flags |= static_cast<uint16_t>(is_one_time_only_ << 9);
+  flags |= static_cast<uint16_t>(skips_map_selection_ << 10);
+  flags |= static_cast<uint16_t>(trucks_drop_crates_ << 11);
+  flags |= static_cast<uint16_t>(fills_silos_ << 12);
   ar(flags);
   if constexpr (Archive::kIsReading) {
     sync_rng_.set_seed(seed);
-    IsBridgeChanged = (flags & (1U << 0)) != 0;
-    IsGlobalChanged = (flags & (1U << 1)) != 0;
-    IsToCarryOver = (flags & (1U << 2)) != 0;
-    IsToInherit = (flags & (1U << 3)) != 0;
-    IsTanyaEvac = (flags & (1U << 4)) != 0;
-    IsEndOfGame = (flags & (1U << 5)) != 0;
-    IsInheritTimer = (flags & (1U << 6)) != 0;
-    IsNoSpyPlane = (flags & (1U << 7)) != 0;
-    IsSkipScore = (flags & (1U << 8)) != 0;
-    IsOneTimeOnly = (flags & (1U << 9)) != 0;
-    IsNoMapSel = (flags & (1U << 10)) != 0;
-    IsTruckCrate = (flags & (1U << 11)) != 0;
-    IsMoneyTiberium = (flags & (1U << 12)) != 0;
-    IsFadingBW = IsFadingColor = false;
-    FadeTimer.Set(0);
-    AutoSonarTimer.Set(0);
-    bLocalProposesDraw = bOtherProposesDraw = false;
-    ScenarioName[sizeof(ScenarioName) - 1] = '\0';
-    Description[sizeof(Description) - 1] = '\0';
-    BriefingText[sizeof(BriefingText) - 1] = '\0';
-    if (!magic_enum::enum_contains(Theater)) {
+    bridge_changed_ = (flags & (1U << 0)) != 0;
+    global_changed_ = (flags & (1U << 1)) != 0;
+    carries_over_ = (flags & (1U << 2)) != 0;
+    inherits_objects_ = (flags & (1U << 3)) != 0;
+    evacuates_civilians_ = (flags & (1U << 4)) != 0;
+    is_last_mission_ = (flags & (1U << 5)) != 0;
+    inherits_timer_ = (flags & (1U << 6)) != 0;
+    no_spy_plane_ = (flags & (1U << 7)) != 0;
+    skips_score_ = (flags & (1U << 8)) != 0;
+    is_one_time_only_ = (flags & (1U << 9)) != 0;
+    skips_map_selection_ = (flags & (1U << 10)) != 0;
+    trucks_drop_crates_ = (flags & (1U << 11)) != 0;
+    fills_silos_ = (flags & (1U << 12)) != 0;
+    fading_to_gray_ = fading_to_color_ = false;
+    fade_timer_.Set(0);
+    auto_sonar_timer_.Set(0);
+    local_proposes_draw_ = other_proposes_draw_ = false;
+    file_name_[sizeof(file_name_) - 1] = '\0';
+    title_[sizeof(title_) - 1] = '\0';
+    briefing_text_[sizeof(briefing_text_) - 1] = '\0';
+    if (!magic_enum::enum_contains(theater_)) {
       ar.Fail("invalid scenario theater");
     }
   }

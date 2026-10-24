@@ -475,7 +475,7 @@ bool Save_Game(int id, const std::string_view descr, bool /*unused*/) {
   char name[engine::platform::kMaxFname + engine::platform::kMaxExt];
   int save_net = 0;  // 1 = save network/modem game
 
-  const int scenario = TheScenario().Scenario;   // get current scenario #
+  const int scenario = TheScenario().number();   // get current scenario #
   HousesType house = ThePlayer()->Class->House;  // get current house
 
   /*
@@ -761,9 +761,9 @@ bool Load_Game(int id) {
   ** CD to request later
   */
   if (load_net) {
-    if (!GameFileExists(TheScenario().ScenarioName)) {
+    if (!GameFileExists(TheScenario().file_name())) {
       int cd = -1;
-      if (IsMissionCounterstrike(TheScenario().ScenarioName)) {
+      if (IsMissionCounterstrike(TheScenario().file_name())) {
         cd = 2;
         if (Expansion_AM_Present()) {
           const int current_drive = SearchPaths::current_cd_drive();
@@ -773,7 +773,7 @@ bool Load_Game(int id) {
           }
         }
       }
-      if (IsMissionAftermath(TheScenario().ScenarioName)) {
+      if (IsMissionAftermath(TheScenario().file_name())) {
         cd = 3;
 #ifdef BOGUSCD
         cd = -1;
@@ -1006,19 +1006,19 @@ bool Load_Game(int id) {
     *different from *	a regular mission, examining of the scenario name is the
     *only way to tell.
     */
-    TheWorld().ants_enabled() = toupper(TheScenario().ScenarioName[0]) == 'S' &&
-                                toupper(TheScenario().ScenarioName[1]) == 'C' &&
-                                toupper(TheScenario().ScenarioName[2]) == 'A' &&
-                                toupper(TheScenario().ScenarioName[3]) == '0' &&
-                                toupper(TheScenario().ScenarioName[5]) == 'E' &&
-                                toupper(TheScenario().ScenarioName[6]) == 'A';
+    TheWorld().ants_enabled() = toupper(TheScenario().file_name_at(0)) == 'S' &&
+                                toupper(TheScenario().file_name_at(1)) == 'C' &&
+                                toupper(TheScenario().file_name_at(2)) == 'A' &&
+                                toupper(TheScenario().file_name_at(3)) == '0' &&
+                                toupper(TheScenario().file_name_at(5)) == 'E' &&
+                                toupper(TheScenario().file_name_at(6)) == 'A';
 
-    if (TheScenario().Scenario == 1) {
+    if (TheScenario().number() == 1) {
       TheGameState().required_cd() = -1;
     } else {
-      if (TheScenario().Scenario > 19 || TheWorld().ants_enabled()) {
+      if (TheScenario().number() > 19 || TheWorld().ants_enabled()) {
         TheGameState().required_cd() = 2;
-        if (TheScenario().Scenario >= 36) {
+        if (TheScenario().number() >= 36) {
           TheGameState().required_cd() = 3;
 #ifdef BOGUSCD
           TheGameState().required_cd() = -1;
@@ -1040,24 +1040,21 @@ bool Load_Game(int id) {
       */
       for (int s = 0; s < TheSession().Scenarios.Count(); s++) {
         if (TheSession().Scenarios.at(s)->Description() ==
-            TheScenario().Description) {
-          base::CopyBytes(
-              base::ObjectBytes(TheSession().Options.ScenarioDescription),
-              base::ObjectBytes(TheScenario().Description),
-              sizeof(TheSession().Options.ScenarioDescription));
-          base::CopyBytes(base::ObjectBytes(TheSession().ScenarioFileName),
-                          base::ObjectBytes(TheScenario().ScenarioName),
-                          sizeof(TheSession().ScenarioFileName));
+            TheScenario().title()) {
+          base::SafeCopy(TheSession().Options.ScenarioDescription,
+                         TheScenario().title());
+          base::SafeCopy(TheSession().ScenarioFileName,
+                         TheScenario().file_name());
           TheSession().ScenarioFileLength =
               static_cast<decltype(TheSession().ScenarioFileLength)>(
-                  GameFileSize(TheScenario().ScenarioName));
+                  GameFileSize(TheScenario().file_name()));
           base::CopyBytes(
               base::ObjectBytes(TheSession().ScenarioDigest),
               std::as_bytes(TheSession().Scenarios.at(s)->Get_Digest_Bytes()),
               sizeof(TheSession().ScenarioDigest));
           TheSession().ScenarioIsOfficial =
               TheSession().Scenarios.at(s)->Get_Official();
-          TheScenario().Scenario = s;
+          TheScenario().set_number(s);
           TheSession().Options.ScenarioIndex = s;
           break;
         }
@@ -1086,7 +1083,7 @@ bool Load_Game(int id) {
   **	Rescan the scenario file for any rules updates.
   */
   engine::file::IniFile ini;
-  if (const auto fc = OpenGameFile(TheScenario().ScenarioName)) {
+  if (const auto fc = OpenGameFile(TheScenario().file_name())) {
     ini.LoadVerified(*fc);
   }
 
@@ -1168,10 +1165,10 @@ bool Load_Game(int id) {
       }
     }
   }
-  if (TheScenario().TransitTheme == THEME_NONE) {
+  if (TheScenario().action_theme() == THEME_NONE) {
     TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
   } else {
-    TheTheme().Queue_Song(TheScenario().TransitTheme);
+    TheTheme().Queue_Song(TheScenario().action_theme());
   }
   return true;
 }

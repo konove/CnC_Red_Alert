@@ -105,7 +105,7 @@ void AssignHouses() {
     house->Control.TechLevel =
         kBuildLevelTech.at(base::ToSize(TheWorld().build_level()));
 
-    house->Assign_Handicap(TheScenario().Difficulty);
+    house->Assign_Handicap(TheScenario().difficulty());
 
     player.ID = house_id;
   }
@@ -139,7 +139,7 @@ void AssignHouses() {
 
     // With more than one human, the rules can make the computer a level
     // easier.
-    DifficultyLevel difficulty = TheScenario().CDifficulty;
+    DifficultyLevel difficulty = TheScenario().computer_difficulty();
 
     if (TheSession().Players.Count() > 1 && TheRules().IsCompEasyBonus &&
         difficulty > DifficultyLevel::kEasy) {
@@ -276,9 +276,9 @@ void CreateStartingUnits(bool is_official_map) {
           : 8;
 
   for (int waypoint = 0; waypoint < candidate_count; waypoint++) {
-    if (base::At(TheScenario().Waypoint, waypoint) != Cell::None()) {
+    if (TheScenario().waypoint(waypoint) != Cell::None()) {
       start_cells.at(base::ToSize(start_cell_count)) =
-          base::At(TheScenario().Waypoint, waypoint);
+          TheScenario().waypoint(waypoint);
       start_cell_count++;
     }
   }

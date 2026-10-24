@@ -19,7 +19,7 @@ constexpr uint32_t kSeed = 0x1234;
 constexpr int kDraws = 200;
 
 TEST_F(RandomPickTest, RandomPickStaysInRange) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   for (int draw = 0; draw < kDraws; draw++) {
     const int value = RandomPick(3, 9);
@@ -29,7 +29,7 @@ TEST_F(RandomPickTest, RandomPickStaysInRange) {
 }
 
 TEST_F(RandomPickTest, RandomPickKeepsTheEnumType) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   const game::Facing facing =
       RandomPick(game::Facing::kEast, game::Facing::kSouth);
@@ -39,7 +39,7 @@ TEST_F(RandomPickTest, RandomPickKeepsTheEnumType) {
 }
 
 TEST_F(RandomPickTest, RandomPickStaysOnTheArcOfDirections) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   for (int draw = 0; draw < kDraws; draw++) {
     const game::Direction dir =
@@ -50,15 +50,15 @@ TEST_F(RandomPickTest, RandomPickStaysOnTheArcOfDirections) {
 }
 
 TEST_F(RandomPickTest, RandomPickRepeatsFromTheSameSeed) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
   const int first = RandomPick(0, 1000);
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   EXPECT_EQ(RandomPick(0, 1000), first);
 }
 
 TEST_F(RandomPickTest, PercentChanceIsNeverAtZeroAndAlwaysAtHundred) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   for (int draw = 0; draw < kDraws; draw++) {
     EXPECT_FALSE(PercentChance(0));
@@ -67,15 +67,15 @@ TEST_F(RandomPickTest, PercentChanceIsNeverAtZeroAndAlwaysAtHundred) {
 }
 
 TEST_F(RandomPickTest, PercentChanceDrawsFromTheSynchronizedGenerator) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   (void)PercentChance(50);
 
-  EXPECT_NE(TheScenario().sync_rng_.seed(), kSeed);
+  EXPECT_NE(TheScenario().sync_rng().seed(), kSeed);
 }
 
 TEST_F(RandomPickTest, LocalPicksLeaveTheSynchronizedGeneratorAlone) {
-  TheScenario().sync_rng_.set_seed(kSeed);
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   for (int draw = 0; draw < kDraws; draw++) {
     const int value = LocalRandomPick(-2, 2);
@@ -85,7 +85,7 @@ TEST_F(RandomPickTest, LocalPicksLeaveTheSynchronizedGeneratorAlone) {
     EXPECT_TRUE(LocalPercentChance(100));
   }
 
-  EXPECT_EQ(TheScenario().sync_rng_.seed(), kSeed);
+  EXPECT_EQ(TheScenario().sync_rng().seed(), kSeed);
 }
 
 }  // namespace

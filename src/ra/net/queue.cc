@@ -4115,7 +4115,8 @@ static void Compute_Game_CRC() {
   //	A random #
   //------------------------------------------------------------------------
   //	Add_CRC(&GameCRC, Scen.RandomNumber.Seed);
-  Add_CRC(&GameCRC, static_cast<uint32_t>(TheScenario().sync_rng_.Next()));
+  Add_CRC(&GameCRC,
+          static_cast<uint32_t>(TheScenario().mutable_sync_rng().Next()));
 
 } /* end of Compute_Game_CRC */
 
@@ -4478,10 +4479,11 @@ static void Print_CRCs(const EventClass* ev) {
   //------------------------------------------------------------------------
 #ifdef RANDOM_COUNT
   absl::FPrintF(fp, "\nRandom Number:%x (Count1:%d, Count2:%d)\n",
-                TheScenario().sync_rng_.seed(), TheScenario().sync_rng_.Count1,
-                TheScenario().sync_rng_.Count2);
+                TheScenario().sync_rng().seed(),
+                TheScenario().sync_rng().Count1,
+                TheScenario().sync_rng().Count2);
 #else
-  absl::FPrintF(fp, "\nRandom Number:%x\n", TheScenario().sync_rng_.seed());
+  absl::FPrintF(fp, "\nRandom Number:%x\n", TheScenario().sync_rng().seed());
 #endif
 
   absl::FPrintF(fp, "My Frame:%" PRId64 "\n", game::CurrentFrame());

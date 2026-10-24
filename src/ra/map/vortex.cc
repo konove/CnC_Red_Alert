@@ -327,7 +327,7 @@ void ChronalVortexClass::Serialize(Archive& ar) {
     RenderBuffer.view().Clear();
     if (ar.ok()) {
       Theater = THEATER_NONE;
-      Setup_Remap_Tables(TheScenario().Theater);
+      Setup_Remap_Tables(TheScenario().theater());
     }
   }
 }

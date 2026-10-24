@@ -441,7 +441,7 @@ HouseClass::HouseClass(HousesType house)
     : RTTI(RTTI_HOUSE),
       ID(TheObjectHeaps().house().SlotIndexOf(this)),
       Class(TheTypeHeaps().house().ActiveAt(static_cast<int>(house))),
-      Difficulty(TheScenario().CDifficulty),
+      Difficulty(TheScenario().computer_difficulty()),
       ActLike(Class->House),
       IQ(Control.IQ),
       WhoLastHurtMe(house),
@@ -482,7 +482,7 @@ HouseClass::HouseClass(HousesType house)
   base::SafeCopy(IniName, TextString(TXT_COMPUTER));  // Default computer name.
   TheWorld().house_triggers().at(house).clear();
   Make_Ally(house);
-  Assign_Handicap(TheScenario().CDifficulty);
+  Assign_Handicap(TheScenario().computer_difficulty());
 
   /*
   **	Set the time of the first AI attack.
@@ -994,7 +994,7 @@ void HouseClass::AI() {
   //	If house has nothing but subs left, do an automatic sonar pulse to
   // reveal them.
   //	Includes count of VESSEL_MISSILESUBs. ajw
-  if (TheScenario().AutoSonarTimer.IsFinished() &&
+  if (TheScenario().auto_sonar_timer().IsFinished() &&
       VQuantity[static_cast<int>(VESSEL_SS)] > 0) {
     int iCount = 0;
     for (const int i : BQuantity) {
@@ -1521,7 +1521,7 @@ void HouseClass::Super_Weapon_Handler() {
     }
   } else {
     if ((ActiveBScan & kStructFlagAirstrip) != 0 &&
-        !TheScenario().IsNoSpyPlane &&
+        !TheScenario().no_spy_plane() &&
         Control.TechLevel >= TheRules().SpyPlaneTechLevel) {
       SuperWeapon.at(SPC_SPY_MISSION).Enable(false, this == ThePlayer(), false);
       if (this == ThePlayer()) {
@@ -2454,8 +2454,9 @@ bool HouseClass::Place_Special_Blast(SpecialWeaponType id, Cell cell,
 
         if (ttype != nullptr) {
           ttype->set_house(Class->House);
-          TheScenario().Waypoint[ScenarioClass::kSpecialWaypoint] =
-              TheMap().Nearby_Location(cell, SPEED_FOOT);
+          TheScenario().set_waypoint(
+              ScenarioClass::kSpecialWaypoint,
+              TheMap().Nearby_Location(cell, SPEED_FOOT));
           DeliverReinforcements(ttype);
         }
 
@@ -7028,7 +7029,7 @@ void HouseClass::Read_INI(engine::file::IniFile& ini) {
     auto* p =
         base::NewPooled<HouseClass>(index);  // Pointer to current player data.
     p->Control.TechLevel =
-        ini.GetInt(hname, "TechLevel", TheScenario().Scenario);
+        ini.GetInt(hname, "TechLevel", TheScenario().number());
     p->Control.MaxBuilding =
         ini.GetInt(hname, "MaxBuilding", p->Control.MaxBuilding);
     p->Control.MaxUnit = ini.GetInt(hname, "MaxUnit", p->Control.MaxUnit);

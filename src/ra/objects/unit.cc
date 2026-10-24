@@ -1122,7 +1122,7 @@ game::ResultType UnitClass::Take_Damage(int& damage, int distance,
     **	If this is a truck, there is a possibility that a crate will drop out
     **	if the scenario so indicates and there is room.
     */
-    if (TheScenario().IsTruckCrate && *this == UNIT_TRUCK) {
+    if (TheScenario().trucks_drop_crates() && *this == UNIT_TRUCK) {
       const Cell cell = Nearby_Location();
       if (cell.index() != 0) {
         base::NewPooled<OverlayClass>(OVERLAY_WOOD_CRATE, cell);
@@ -1603,10 +1603,8 @@ bool UnitClass::Try_To_Deploy() {
           ** If this MCV was teleported here, clear the gray flag so
           ** the screen will go back to color.
           */
-          if (IsMoebius && !TheScenario().IsFadingColor) {
-            TheScenario().IsFadingBW = false;
-            TheScenario().IsFadingColor = true;
-            TheScenario().FadeTimer.Set(kGrayFadeTime);
+          if (IsMoebius && !TheScenario().fading_to_color()) {
+            TheScenario().StartColorFade();
           }
           delete this;
           return true;

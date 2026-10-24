@@ -10,7 +10,6 @@
 #include <string_view>
 #include <vector>
 
-#include "base/array.h"
 #include "base/enum_array.h"
 #include "base/flags.h"
 #include "base/pooled.h"
@@ -223,11 +222,11 @@ TEST_F(TriggerEventTest, AnyEventAlwaysHappens) {
 TEST_F(TriggerEventTest, AGlobalEventFollowsItsGlobal) {
   const TriggerEvent set = Make(TriggerEventType::kGlobalSet, 3);
   const TriggerEvent clear = Make(TriggerEventType::kGlobalClear, 3);
-  base::At(TheScenario().GlobalFlags, 3) = true;
+  TheScenario().SetGlobal(3, true);
   EXPECT_TRUE(Check(set));
   EXPECT_FALSE(Check(clear));
 
-  base::At(TheScenario().GlobalFlags, 3) = false;
+  TheScenario().SetGlobal(3, false);
   EXPECT_FALSE(Check(set));
   EXPECT_TRUE(Check(clear));
   EXPECT_FALSE(state_.is_tripped);
@@ -235,13 +234,13 @@ TEST_F(TriggerEventTest, AGlobalEventFollowsItsGlobal) {
 
 TEST_F(TriggerEventTest, TheMissionTimerEventNeedsARunningTimerAtZero) {
   const TriggerEvent event = Make(TriggerEventType::kMissionTimerExpired);
-  TheScenario().MissionTimer.Set(0);
+  TheScenario().mutable_mission_timer().Set(0);
   EXPECT_TRUE(Check(event));
 
-  TheScenario().MissionTimer.Stop();
+  TheScenario().mutable_mission_timer().Stop();
   EXPECT_FALSE(Check(event));
 
-  TheScenario().MissionTimer.Set(100);
+  TheScenario().mutable_mission_timer().Set(100);
   EXPECT_FALSE(Check(event));
 }
 
@@ -277,7 +276,7 @@ TEST_F(TriggerEventTest, AChangedGlobalRestartsTheOtherEventsCountdown) {
   waits_global_first->mutable_event2_state().timer.Set(0);
   waits_time_first->mutable_event1_state().timer.Set(0);
 
-  base::At(TheScenario().GlobalFlags, 3) = false;
+  TheScenario().SetGlobal(3, false);
   TheScenario().SetGlobal(3, true);
   EXPECT_EQ(waits_global_first->event2_state().timer.Remaining(), kTicks);
   EXPECT_EQ(waits_time_first->event1_state().timer.Remaining(), kTicks);
@@ -325,12 +324,12 @@ TEST_F(TriggerEventTest, AnEnteringEventNeedsAnObjectOfItsHouse) {
 
 TEST_F(TriggerEventTest, TheBridgeEventStaysTrippedOnceTheLastBridgeFalls) {
   const TriggerEvent event = Make(TriggerEventType::kAllBridgesDestroyed);
-  TheScenario().BridgeCount = 1;
+  TheScenario().set_bridge_count(1);
   EXPECT_FALSE(Check(event));
 
-  TheScenario().BridgeCount = 0;
+  TheScenario().set_bridge_count(0);
   EXPECT_TRUE(Check(event));
-  TheScenario().BridgeCount = 1;
+  TheScenario().set_bridge_count(1);
   EXPECT_TRUE(Check(event));
 }
 

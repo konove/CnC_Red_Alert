@@ -69,9 +69,10 @@ using enum engine::window::KeyNumber;
 // columns across from the tactical corner -- so the cell recorded is the middle
 // of what the player was looking at, not its top left corner.
 static void Handle_View(const int view, const int action) {
-  if (static_cast<unsigned>(view) < std::ssize(TheScenario().Views)) {
+  if (view >= 0 && view < ScenarioClass::kBookmarkCount) {
     if (action == 0) {
-      TheMap().Set_Tactical_Position(base::At(TheScenario().Views, view)
+      TheMap().Set_Tactical_Position(TheScenario()
+                                         .bookmark(view)
                                          .Offset(-(MAP_CELL_W * 8) - 10)
                                          .Center()
                                          .Whole());
@@ -80,9 +81,8 @@ static void Handle_View(const int view, const int action) {
       // redraw the lot.
       TheMap().Flag_To_Redraw(true);
     } else {
-      base::At(TheScenario().Views, view) =
-          Cell::Containing(TheMap().TacticalCoord)
-              .Offset((MAP_CELL_W * 8) + 10);
+      TheScenario().set_bookmark(view, Cell::Containing(TheMap().TacticalCoord)
+                                           .Offset((MAP_CELL_W * 8) + 10));
     }
   }
 }

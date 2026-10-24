@@ -483,8 +483,8 @@ void Send_Statistics_Packet() {
           stats.Add_Field(FIELD_PLAYER2_IP, szIPAddress);
         }
         // Stalemate games.
-        if (TheScenario().bLocalProposesDraw &&
-            TheScenario().bOtherProposesDraw) {
+        if (TheScenario().local_proposes_draw() &&
+            TheScenario().other_proposes_draw()) {
           completion = kCompletionWash;
         } else {
           if (TheNetwork().connection_lost()) {

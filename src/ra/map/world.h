@@ -52,7 +52,7 @@ class World {
 
   // Zeroes the home waypoint, which MapEditClass's constructor did while
   // the scenario was a global it could reach.
-  World() { scen_.Waypoint[ScenarioClass::kHomeWaypoint] = Cell{}; }
+  World() { scen_.set_waypoint(ScenarioClass::kHomeWaypoint, Cell{}); }
   ~World() = default;
 
   World(const World&) = delete;

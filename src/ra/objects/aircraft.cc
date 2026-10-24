@@ -228,7 +228,7 @@ static bool Counts_As_Civ_Evac(const ObjectClass* candidate) {
   **	Consider Tanya to be part of the civilian evacuation logic if the
   *scenario is *	specially flagged for this.
   */
-  if (TheScenario().IsTanyaEvac && *inf == INFANTRY_TANYA) {
+  if (TheScenario().evacuates_civilians() && *inf == INFANTRY_TANYA) {
     return true;
   }
 
@@ -1181,12 +1181,11 @@ int AircraftClass::Mission_Unload() {
           const FootClass* foot = cargo().Attached_Object();
           if (foot != nullptr && foot->Team &&
               foot->Team->type()->origin() != -1) {
-            Assign_Destination(Target::FromCell(base::At(
-                TheScenario().Waypoint, foot->Team->type()->origin())));
+            Assign_Destination(Target::FromCell(
+                TheScenario().waypoint(foot->Team->type()->origin())));
           } else {
-            Assign_Destination(New_LZ(Target::FromCell(
-                base::At(TheScenario().Waypoint,
-                         ScenarioClass::kReinforcementWaypoint))));
+            Assign_Destination(New_LZ(Target::FromCell(TheScenario().waypoint(
+                ScenarioClass::kReinforcementWaypoint))));
             if (Team != nullptr) {
               Team->AssignMissionTarget(NavCom);
             }

@@ -2588,8 +2588,7 @@ static int Net_Join_Dialog() {
         }
 
         TheNetwork().ipx().Set_Timing(30, -1, 600);
-        base::SafeCopy(TheScenario().ScenarioName,
-                       TheSession().ScenarioFileName);
+        TheScenario().set_file_name(TheSession().ScenarioFileName);
         rc = 0;
         process = false;
       } else if (joinstate == JOIN_CONFIRMED) {
@@ -5184,11 +5183,11 @@ static int Net_New_Dialog() {
     //.....................................................................
     TheSession().NumPlayers = static_cast<int>(TheSession().Players.Count());
 
-    TheScenario().Scenario = TheSession().Options.ScenarioIndex;
-    base::SafeCopy(TheScenario().ScenarioName,
-                   TheSession()
-                       .Scenarios.at(TheSession().Options.ScenarioIndex)
-                       ->Get_Filename());
+    TheScenario().set_number(TheSession().Options.ScenarioIndex);
+    TheScenario().set_file_name(
+        TheSession()
+            .Scenarios.at(TheSession().Options.ScenarioIndex)
+            ->Get_Filename());
 
     //.....................................................................
     //	Compute frame delay value for packet transmissions:
@@ -5280,7 +5279,8 @@ static int Net_New_Dialog() {
     if (TheSession()
             .Scenarios.at(TheSession().Options.ScenarioIndex)
             ->Get_Official() &&
-        (!Force_Scenario_Available(TheScenario().ScenarioName))) {
+        (!Force_Scenario_Available(
+            std::string(TheScenario().file_name()).c_str()))) {
       EmergencyExit(EXIT_FAILURE);
     }
 
@@ -5298,7 +5298,7 @@ static int Net_New_Dialog() {
               static_cast<char>(i);
         }
       }
-      Send_Remote_File(TheScenario().ScenarioName, 1);
+      Send_Remote_File(std::string(TheScenario().file_name()).c_str(), 1);
     }
   }
 
@@ -7406,7 +7406,7 @@ void Start_WWChat(ColorListClass* playerlist) {
   //------------------------------------------------------------------------
   // Ensure a different sequence each time
   //------------------------------------------------------------------------
-  TheScenario().sync_rng_.set_seed(
+  TheScenario().mutable_sync_rng().set_seed(
       static_cast<uint32_t>(engine::platform::RandomSeed()));
 
   //------------------------------------------------------------------------

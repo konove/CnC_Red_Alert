@@ -334,18 +334,18 @@ template <class Archive>
 void MouseClass::Serialize(Archive& ar) {
   if constexpr (Archive::kIsReading) {
     TheWorld().last_theater() = THEATER_NONE;
-    Init_Theater(TheScenario().Theater);
-    TerrainTypeClass::Init(TheScenario().Theater);
-    TemplateTypeClass::Init(TheScenario().Theater);
-    OverlayTypeClass::Init(TheScenario().Theater);
-    UnitTypeClass::Init(TheScenario().Theater);
-    InfantryTypeClass::Init(TheScenario().Theater);
-    BuildingTypeClass::Init(TheScenario().Theater);
-    BulletTypeClass::Init(TheScenario().Theater);
-    AnimTypeClass::Init(TheScenario().Theater);
-    AircraftTypeClass::Init(TheScenario().Theater);
-    VesselTypeClass::Init(TheScenario().Theater);
-    SmudgeTypeClass::Init(TheScenario().Theater);
+    Init_Theater(TheScenario().theater());
+    TerrainTypeClass::Init(TheScenario().theater());
+    TemplateTypeClass::Init(TheScenario().theater());
+    OverlayTypeClass::Init(TheScenario().theater());
+    UnitTypeClass::Init(TheScenario().theater());
+    InfantryTypeClass::Init(TheScenario().theater());
+    BuildingTypeClass::Init(TheScenario().theater());
+    BulletTypeClass::Init(TheScenario().theater());
+    AnimTypeClass::Init(TheScenario().theater());
+    AircraftTypeClass::Init(TheScenario().theater());
+    VesselTypeClass::Init(TheScenario().theater());
+    SmudgeTypeClass::Init(TheScenario().theater());
     // Init_Cells also clears TotalValue, so do this before reading map state.
     Init_Cells();
   }
@@ -386,7 +386,7 @@ void MouseClass::Serialize(Archive& ar) {
       }
       previous = cell;
     }
-    TheWorld().last_theater() = TheScenario().Theater;
+    TheWorld().last_theater() = TheScenario().theater();
   } else {
     for (int cell_index = 0; cell_index < MAP_CELL_TOTAL; ++cell_index) {
       Cell cell = Cell::FromIndex(cell_index);  // ar() takes a mutable field.

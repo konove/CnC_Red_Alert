@@ -161,8 +161,8 @@ void TabClass::Draw_Credits_Tab(PixelView& view) {
                 TheMap().MoneyFlashTimer.Remaining() > 1 ? 8 : 6,
                 (320 - EVA_WIDTH) * 2, 0, WINDOW_MAIN, ShapeFlags::kNone);
 
-  if (TheScenario().MissionTimer.IsRunning()) {
-    const bool light = TheScenario().MissionTimer.Remaining() <
+  if (TheScenario().mission_timer().IsRunning()) {
+    const bool light = TheScenario().mission_timer().Remaining() <
                            kTicksPerMinute * TheRules().TimerWarning ||
                        TheMap().FlasherTimer.HasTimeLeft();
     CC_Draw_Shape(view, TabShape, light ? 4 : 2, 320, 0, WINDOW_MAIN,

@@ -145,56 +145,62 @@ static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
 // The shroud timer is not seeded from the rules: the scenario is built before
 // Game installs them, and ClearScenario() zeroes it at the start of every
 // scenario anyway. LogicClass::AI() refills it from Rule.ShroudRate.
-ScenarioClass::ScenarioClass() : AutoSonarTimer(kAutoSonarPeriod) {
-  std::ranges::fill(Waypoint, Cell::None());
+ScenarioClass::ScenarioClass() : auto_sonar_timer_(kAutoSonarPeriod) {
+  std::ranges::fill(waypoints_, Cell::None());
 }
 
 void ScenarioClass::StartGrayFade() {
-  IsFadingBW = true;
-  IsFadingColor = false;
-  FadeTimer.Set(kGrayFadeTime);
+  fading_to_gray_ = true;
+  fading_to_color_ = false;
+  fade_timer_.Set(kGrayFadeTime);
 }
 
 // The saturation follows the timer: down to grey as the black-and-white fade
 // runs out, then back up as the colour fade does. The last frame of each
 // fade still draws, at the end value, before the flag clears.
+void ScenarioClass::StartColorFade() {
+  fading_to_gray_ = false;
+  fading_to_color_ = true;
+  fade_timer_.Set(kGrayFadeTime);
+}
+
 void ScenarioClass::UpdateGrayFade() {
-  if (IsFadingColor) {
-    if (FadeTimer.IsFinished()) {
-      IsFadingColor = false;
+  if (fading_to_color_) {
+    if (fade_timer_.IsFinished()) {
+      fading_to_color_ = false;
     }
     const Fixed saturation =
         TheOptions().Get_Saturation() *
-        Fixed(static_cast<int>(kGrayFadeTime - FadeTimer.Remaining()),
+        Fixed(static_cast<int>(kGrayFadeTime - fade_timer_.Remaining()),
               static_cast<int>(kGrayFadeTime));
     TheOptions().ShowPalette(saturation);
   }
-  if (IsFadingBW) {
-    if (FadeTimer.IsFinished()) {
-      IsFadingBW = false;
+  if (fading_to_gray_) {
+    if (fade_timer_.IsFinished()) {
+      fading_to_gray_ = false;
     }
     const Fixed saturation =
         TheOptions().Get_Saturation() *
-        Fixed(static_cast<int>(FadeTimer.Remaining()), kGrayFadeTime);
+        Fixed(static_cast<int>(fade_timer_.Remaining()), kGrayFadeTime);
     TheOptions().ShowPalette(saturation);
     // Grey reached: turn round and fade back to colour.
-    if (!IsFadingBW) {
-      IsFadingColor = true;
-      FadeTimer.Set(kGrayFadeTime);
+    if (!fading_to_gray_) {
+      fading_to_color_ = true;
+      fade_timer_.Set(kGrayFadeTime);
     }
   }
 }
 
 bool ScenarioClass::SetGlobal(int global, bool value) {
-  if (global < 0 || global >= std::ssize(GlobalFlags)) {
+  if (global < 0 || global >= std::ssize(globals_)) {
     return false;
   }
-  const bool previous = base::At(GlobalFlags, global);
+  const bool previous = base::At(globals_, global);
   if (previous == value) {
     return previous;
   }
-  base::At(GlobalFlags, global) = value;
-  IsGlobalChanged = true;
+  base::At(globals_, global) = value;
+  global_changed_ = true;
 
   // A trigger that waits on this global usually pairs it with an
   // elapsed-time event: rearm that other event, so its time counts from the
@@ -226,9 +232,9 @@ static void ClearScreen() {
 // Starts the mission timer from the value carried into the scenario just
 // started, if it inherits one. Reading the scenario stopped it.
 static void StartInheritedMissionTimer() {
-  if (TheScenario().IsInheritTimer) {
-    TheScenario().MissionTimer.Set(TheScenario().CarryOverTimer);
-    TheScenario().MissionTimer.Start();
+  if (TheScenario().inherits_timer()) {
+    TheScenario().mutable_mission_timer().Set(TheScenario().carryover_timer());
+    TheScenario().mutable_mission_timer().Start();
   }
 }
 
@@ -245,8 +251,8 @@ bool StartScenario(const std::string_view name, bool briefing) {
 
   if (briefing) {
     ClearScreen();
-    Play_Movie(TheScenario().IntroMovie);
-    Play_Movie(TheScenario().BriefMovie);
+    Play_Movie(TheScenario().intro_movie());
+    Play_Movie(TheScenario().briefing_movie());
   }
 
   // Without a briefing movie (none named, or its file missing), the briefing
@@ -262,10 +268,10 @@ bool StartScenario(const std::string_view name, bool briefing) {
 
   if (briefing) {
     ClearScreen();
-    Play_Movie(TheScenario().ActionMovie, TheScenario().TransitTheme);
+    Play_Movie(TheScenario().action_movie(), TheScenario().action_theme());
   }
 
-  if (TheScenario().TransitTheme == THEME_NONE) {
+  if (TheScenario().action_theme() == THEME_NONE) {
     TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
   }
 
@@ -341,13 +347,12 @@ void DeriveScenarioState() {
   // the sidebar, which starts open, does not cover the map's right edge.
   if (!TheDebugState().map_editor_active()) {
     TheMap().Activate(1);
-    std::ranges::fill(
-        TheScenario().Views,
-        base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint));
-    TheMap().Set_Tactical_Position(
-        base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-            .Offset(-(MAP_CELL_W * 8) - 10)
-            .Center());
+    TheScenario().ResetBookmarks(
+        TheScenario().waypoint(ScenarioClass::kHomeWaypoint));
+    TheMap().Set_Tactical_Position(TheScenario()
+                                       .waypoint(ScenarioClass::kHomeWaypoint)
+                                       .Offset(-(MAP_CELL_W * 8) - 10)
+                                       .Center());
   }
 
   // Distribute the triggers to the working lists of what they attach to.
@@ -391,7 +396,7 @@ void DeriveScenarioState() {
   }
 
   // Recreate the objects an earlier scenario carried over.
-  if (TheScenario().IsToInherit) {
+  if (TheScenario().inherits_objects()) {
     for (const auto& object : TheWorld().carryover()) {
       object.Recreate();
     }
@@ -415,7 +420,7 @@ void DeriveScenarioState() {
   // TODO: behaviour - this takes the silos' whole free capacity out of the
   // credits however few there are, so a house with less money than storage
   // starts in debt.
-  if (TheScenario().IsMoneyTiberium) {
+  if (TheScenario().fills_silos()) {
     for (const HousesType house_id : magic_enum::enum_values<HousesType>()) {
       HouseClass* house = HouseClass::As_Pointer(house_id);
       if (house != nullptr) {
@@ -428,7 +433,7 @@ void DeriveScenarioState() {
   }
 
   // Count all non-destroyed bridges on the map.
-  TheScenario().BridgeCount = TheMap().Intact_Bridge_Count();
+  TheScenario().set_bridge_count(TheMap().Intact_Bridge_Count());
 
   MapEditClass::All_To_Look(true);
 }
@@ -437,36 +442,36 @@ void RebuildAfterLoad(const bool is_multiplayer) {
   if (!is_multiplayer) {
     TheMap().Overpass();
   }
-  TheScenario().BridgeCount = TheMap().Intact_Bridge_Count();
+  TheScenario().set_bridge_count(TheMap().Intact_Bridge_Count());
   TheMap().Zone_Reset(kZoneFlagAll);
 }
 
 void ClearScenario() {
-  TheScenario().MissionTimer.Set(0);
-  TheScenario().MissionTimer.Stop();
-  TheScenario().ElapsedTime.Reset();
-  TheScenario().ShroudTimer.Set(0);
-  TheScenario().IntroMovie = VQ_NONE;
-  TheScenario().BriefMovie = VQ_NONE;
-  TheScenario().WinMovie = VQ_NONE;
-  TheScenario().LoseMovie = VQ_NONE;
-  TheScenario().ActionMovie = VQ_NONE;
-  TheScenario().IsNoSpyPlane = false;
-  TheScenario().IsTanyaEvac = false;
-  TheScenario().IsEndOfGame = false;
-  TheScenario().IsInheritTimer = false;
-  TheScenario().IsToCarryOver = false;
-  TheScenario().IsSkipScore = false;
-  TheScenario().IsOneTimeOnly = false;
-  TheScenario().IsTruckCrate = false;
-  TheScenario().IsMoneyTiberium = false;
-  TheScenario().IsNoMapSel = false;
-  TheScenario().CarryOverCap = 0;
-  TheScenario().CarryOverPercent = Fixed(0);
-  TheScenario().TransitTheme = THEME_NONE;
-  TheScenario().Percent = 0;
+  TheScenario().mutable_mission_timer().Set(0);
+  TheScenario().mutable_mission_timer().Stop();
+  TheScenario().mutable_elapsed_time().Reset();
+  TheScenario().mutable_shroud_timer().Set(0);
+  TheScenario().set_intro_movie(VQ_NONE);
+  TheScenario().set_briefing_movie(VQ_NONE);
+  TheScenario().set_win_movie(VQ_NONE);
+  TheScenario().set_lose_movie(VQ_NONE);
+  TheScenario().set_action_movie(VQ_NONE);
+  TheScenario().set_no_spy_plane(false);
+  TheScenario().set_evacuates_civilians(false);
+  TheScenario().set_is_last_mission(false);
+  TheScenario().set_inherits_timer(false);
+  TheScenario().set_carries_over(false);
+  TheScenario().set_skips_score(false);
+  TheScenario().set_is_one_time_only(false);
+  TheScenario().set_trucks_drop_crates(false);
+  TheScenario().set_fills_silos(false);
+  TheScenario().set_skips_map_selection(false);
+  TheScenario().set_carryover_cap(0);
+  TheScenario().set_carryover_fraction(Fixed(0));
+  TheScenario().set_action_theme(THEME_NONE);
+  TheScenario().set_base_percent(0);
 
-  std::ranges::fill(TheScenario().GlobalFlags, false);
+  TheScenario().ClearGlobals();
 
   TheWorld().map_triggers().clear();
   TheWorld().logic_triggers().clear();
@@ -506,14 +511,14 @@ void ClearScenario() {
 
   TheWorld().current_object().clear();
 
-  std::ranges::fill(TheScenario().Waypoint, Cell::None());
+  TheScenario().ClearWaypoints();
 
   // For endgame auto-sonar pulse.
   TheWorld().auto_sonar_pulse() = false;
 
   // Stalemate games.
-  TheScenario().bLocalProposesDraw = false;
-  TheScenario().bOtherProposesDraw = false;
+  TheScenario().set_local_proposes_draw(false);
+  TheScenario().set_other_proposes_draw(false);
 }
 
 // The start every ending shares: the normal mouse, hidden, the quiet theme,
@@ -570,7 +575,7 @@ void EndInVictory() {
 
   // Announce the win, unless this campaign mission skips the score (the ant
   // missions announce it anyway).
-  if (TheSession().Type != GAME_NORMAL || !TheScenario().IsSkipScore ||
+  if (TheSession().Type != GAME_NORMAL || !TheScenario().skips_score() ||
       TheWorld().ants_enabled()) {
     TheMap().Flag_To_Redraw(true);
     TheMap().Render();
@@ -584,24 +589,24 @@ void EndInVictory() {
   }
 
   ClearScreen();
-  Play_Movie(TheScenario().WinMovie);
+  Play_Movie(TheScenario().win_movie());
 
   game::TheKeyboard().Clear();
 
   TheWorld().save_tanya() = TheWorld().is_tanya_dead();
-  TheScenario().CarryOverTimer =
-      static_cast<int>(TheScenario().MissionTimer.Remaining());
+  TheScenario().set_carryover_timer(
+      static_cast<int>(TheScenario().mission_timer().Remaining()));
 
   // A recording being played back has no ending screens.
   if (!TheSession().Play) {
-    if (!TheScenario().IsSkipScore) {
+    if (!TheScenario().skips_score()) {
       TheWorld().score().Presentation();
     }
 
     // A one-time-only mission goes straight back to the menu; the side's last
     // mission plays its ending and the credits first.
-    if (TheScenario().IsOneTimeOnly || TheScenario().IsEndOfGame) {
-      if (!TheScenario().IsOneTimeOnly) {
+    if (TheScenario().is_one_time_only() || TheScenario().is_last_mission()) {
+      if (!TheScenario().is_one_time_only()) {
         Play_Movie(ThePlayer()->ActLike == HOUSE_USSR ? VQ_SOVFINAL
                                                       : VQ_ALLYEND);
         ShowCredits();
@@ -618,7 +623,7 @@ void EndInVictory() {
     if (TheWorld().ants_enabled()) {
       // The ant campaign has neither a mission map nor variants.
       TheScenario().AdvanceToNextScenario();
-    } else if (TheScenario().IsNoMapSel) {
+    } else if (TheScenario().skips_map_selection()) {
       TheScenario().SetScenarioVariant(SCEN_VAR_B);
     } else {
       TheScenario().AdvanceToNextScenario(ChooseMissionVariant());
@@ -627,10 +632,10 @@ void EndInVictory() {
     game::TheKeyboard().Clear();
   }
 
-  TheScenario().CarryOverMoney = static_cast<int>(ThePlayer()->Credits);
+  TheScenario().set_carryover_credits(static_cast<int>(ThePlayer()->Credits));
 
   // Record the scenario's objects for a later scenario to recreate.
-  if (TheScenario().IsToCarryOver) {
+  if (TheScenario().carries_over()) {
     // Only one list is kept, so this scenario's replaces any earlier one.
     TheWorld().carryover().clear();
     RecordCarryover(TheObjectHeaps().building());
@@ -639,8 +644,8 @@ void EndInVictory() {
     RecordCarryover(TheObjectHeaps().vessel());
   }
 
-  // ScenarioName now names the next scenario.
-  StartScenario(TheScenario().ScenarioName);
+  // The file name now names the next scenario.
+  StartScenario(TheScenario().file_name());
 
   StartInheritedMissionTimer();
 
@@ -662,7 +667,7 @@ void EndInDefeat() {
 
   ClearScreen();
   DLOG(INFO) << "Trying to play lose movie";
-  Play_Movie(TheScenario().LoseMovie);
+  Play_Movie(TheScenario().lose_movie());
 
   // Offer to play the same scenario again ("Yes" is the first button, so
   // Process() returns 0 for it). A recording being played back just ends.
@@ -672,7 +677,7 @@ void EndInDefeat() {
       !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
     game::TheMouse().Hide();
     game::TheKeyboard().Clear();
-    StartScenario(TheScenario().ScenarioName, false);
+    StartScenario(TheScenario().file_name(), false);
 
     StartInheritedMissionTimer();
 
@@ -706,7 +711,7 @@ void RestartMission() {
 
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheKeyboard().Clear();
-  StartScenario(TheScenario().ScenarioName, false);
+  StartScenario(TheScenario().file_name(), false);
 
   StartInheritedMissionTimer();
 
@@ -727,7 +732,7 @@ static char VariantLetter(const ScenarioVarType variant) {
 void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
                                     game::ScenarioDirType direction,
                                     ScenarioVarType variant) {
-  Scenario = number;
+  number_ = number;
 
   char side_letter = 0;       // character representing player type
   char direction_letter = 0;  // character representing direction type
@@ -807,7 +812,7 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
   // Two digits up to 99; from 100 the number is two base-36 characters,
   // the first always a letter, so the two forms cannot be mistaken.
   if (number < 100) {
-    absl::SNPrintF(ScenarioName, sizeof(ScenarioName), "SC%c%02d%c%c.INI",
+    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%02d%c%c.INI",
                    side_letter, number, direction_letter, variant_letter);
   } else {
     const char high_digit = static_cast<char>((number / 36) + 'A');
@@ -819,31 +824,31 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
       low_digit = static_cast<char>(low_digit - 10 + 'A');
     }
 
-    absl::SNPrintF(ScenarioName, sizeof(ScenarioName), "SC%c%c%c%c%c.INI",
+    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%c%c%c%c.INI",
                    side_letter, high_digit, low_digit, direction_letter,
                    variant_letter);
   }
 }
 
 void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
-  std::string name = MissionWithNumber(ScenarioName, Scenario + 1);
+  std::string name = MissionWithNumber(file_name_, number_ + 1);
   if (variant != SCEN_VAR_NONE) {
     name = MissionWithVariant(name, VariantLetter(variant));
   }
-  // This also reads the new number back into Scenario.
+  // This also reads the new number back into number_.
   SetScenarioName(name);
 }
 
 void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
-  base::SafeCopy(ScenarioName,
-                 MissionWithVariant(ScenarioName, VariantLetter(variant)));
+  base::SafeCopy(file_name_,
+                 MissionWithVariant(file_name_, VariantLetter(variant)));
 }
 
 void ScenarioClass::SetScenarioName(const std::string_view name) {
-  base::SafeCopy(ScenarioName, name);
-  const std::string_view stored(ScenarioName);
-  Scenario = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)
-                                                   : std::string_view{});
+  base::SafeCopy(file_name_, name);
+  const std::string_view stored(file_name_);
+  number_ = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)
+                                                  : std::string_view{});
 }
 
 namespace {
@@ -899,11 +904,11 @@ bool ReadScenarioIni(const std::string_view file_name) {
   // was downloaded. CD 0 is Allied, 1 Soviet, 2 Counterstrike and 3
   // Aftermath; -1 means any CD.
   if ((TheSession().Type == GAME_NORMAL || TheSession().ScenarioIsOfficial) &&
-      !absl::EqualsIgnoreCase(TheScenario().ScenarioName, "download.tmp")) {
-    const char side = base::At(TheScenario().ScenarioName, 2);
+      !absl::EqualsIgnoreCase(TheScenario().file_name(), "download.tmp")) {
+    const char side = TheScenario().file_name_at(2);
     const bool is_ant_mission = side == 'A';
     int& required_cd = TheGameState().required_cd();
-    if (TheScenario().Scenario == 1 && !is_ant_mission) {
+    if (TheScenario().number() == 1 && !is_ant_mission) {
       // Scenario 1 is on every CD, except the first ant mission ('A' is the
       // ant campaign's prefix).
       required_cd = -1;
@@ -913,20 +918,20 @@ bool ReadScenarioIni(const std::string_view file_name) {
       // there; an Aftermath map needs the Aftermath CD. The original
       // multiplayer maps are on every CD.
       required_cd = -1;
-      if (IsMissionCounterstrike(TheScenario().ScenarioName)) {
+      if (IsMissionCounterstrike(TheScenario().file_name())) {
         required_cd =
             Is_Aftermath_Installed() ||
                     Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60) == 3
                 ? 3
                 : 2;
       }
-      if (IsMissionAftermath(TheScenario().ScenarioName)) {
+      if (IsMissionAftermath(TheScenario().file_name())) {
         required_cd = 3;
       }
-    } else if (TheScenario().Scenario >= 20 || is_ant_mission) {
+    } else if (TheScenario().number() >= 20 || is_ant_mission) {
       // A campaign mission numbered 20 or above, and any ant mission, is
       // from an expansion: from 36 up Aftermath, below that Counterstrike.
-      required_cd = TheScenario().Scenario >= 36 && !is_ant_mission ? 3 : 2;
+      required_cd = TheScenario().number() >= 36 && !is_ant_mission ? 3 : 2;
     } else if (side == 'U') {
       // A mission of the original game: the Soviet or the Allied CD, by the
       // side in the name.
@@ -1027,52 +1032,53 @@ bool ReadScenarioIni(const std::string_view file_name) {
   // The [Basic] section: the title, the movies and the scenario's flags. A
   // missing entry keeps what ClearScenario() left.
   constexpr std::string_view kBasic = "Basic";
-  base::SafeCopy(TheScenario().Description,
-                 ini.GetString(kBasic, "Name", "<none>"));
-  TheScenario().IntroMovie =
-      GetVQType(ini, kBasic, "Intro", TheScenario().IntroMovie);
-  TheScenario().BriefMovie =
-      GetVQType(ini, kBasic, "Brief", TheScenario().BriefMovie);
-  TheScenario().WinMovie =
-      GetVQType(ini, kBasic, "Win", TheScenario().WinMovie);
-  TheScenario().LoseMovie =
-      GetVQType(ini, kBasic, "Lose", TheScenario().LoseMovie);
-  TheScenario().ActionMovie =
-      GetVQType(ini, kBasic, "Action", TheScenario().ActionMovie);
-  TheScenario().IsToCarryOver =
-      ini.GetBool(kBasic, "ToCarryOver", TheScenario().IsToCarryOver);
-  TheScenario().IsToInherit =
-      ini.GetBool(kBasic, "ToInherit", TheScenario().IsToInherit);
-  TheScenario().IsInheritTimer =
-      ini.GetBool(kBasic, "TimerInherit", TheScenario().IsInheritTimer);
-  TheScenario().IsEndOfGame =
-      ini.GetBool(kBasic, "EndOfGame", TheScenario().IsEndOfGame);
-  TheScenario().IsTanyaEvac =
-      ini.GetBool(kBasic, "CivEvac", TheScenario().IsTanyaEvac);
-  TheScenario().TransitTheme = GetThemeType(ini, kBasic, "Theme", THEME_NONE);
+  TheScenario().set_title(ini.GetString(kBasic, "Name", "<none>"));
+  TheScenario().set_intro_movie(
+      GetVQType(ini, kBasic, "Intro", TheScenario().intro_movie()));
+  TheScenario().set_briefing_movie(
+      GetVQType(ini, kBasic, "Brief", TheScenario().briefing_movie()));
+  TheScenario().set_win_movie(
+      GetVQType(ini, kBasic, "Win", TheScenario().win_movie()));
+  TheScenario().set_lose_movie(
+      GetVQType(ini, kBasic, "Lose", TheScenario().lose_movie()));
+  TheScenario().set_action_movie(
+      GetVQType(ini, kBasic, "Action", TheScenario().action_movie()));
+  TheScenario().set_carries_over(
+      ini.GetBool(kBasic, "ToCarryOver", TheScenario().carries_over()));
+  TheScenario().set_inherits_objects(
+      ini.GetBool(kBasic, "ToInherit", TheScenario().inherits_objects()));
+  TheScenario().set_inherits_timer(
+      ini.GetBool(kBasic, "TimerInherit", TheScenario().inherits_timer()));
+  TheScenario().set_is_last_mission(
+      ini.GetBool(kBasic, "EndOfGame", TheScenario().is_last_mission()));
+  TheScenario().set_evacuates_civilians(
+      ini.GetBool(kBasic, "CivEvac", TheScenario().evacuates_civilians()));
+  TheScenario().set_action_theme(
+      GetThemeType(ini, kBasic, "Theme", THEME_NONE));
   TheWorld().new_ini_format() = ini.GetInt(kBasic, "NewINIFormat", 0);
-  TheScenario().CarryOverPercent =
-      ini.GetFixed(kBasic, "CarryOverMoney", TheScenario().CarryOverPercent);
-  TheScenario().CarryOverPercent.Saturate(1);
+  TheScenario().set_carryover_fraction(ini.GetFixed(
+      kBasic, "CarryOverMoney", TheScenario().carryover_fraction()));
+  TheScenario().carryover_fraction().Saturate(1);
   // TODO: behaviour - WriteScenarioIni() writes the cap divided by 100 but
   // this reads it as it is. Every shipped campaign map says CarryOverCap=0, so
   // no money ever carries over, whatever CarryOverMoney says (0.125 to 1 in
   // 32 of 42 maps); the editor most likely wrote a -1 (no limit) as 0.
-  TheScenario().CarryOverCap =
-      ini.GetInt(kBasic, "CarryOverCap", TheScenario().CarryOverCap);
-  TheScenario().IsNoSpyPlane =
-      ini.GetBool(kBasic, "NoSpyPlane", TheScenario().IsNoSpyPlane);
-  TheScenario().IsSkipScore =
-      ini.GetBool(kBasic, "SkipScore", TheScenario().IsSkipScore);
-  TheScenario().IsOneTimeOnly =
-      ini.GetBool(kBasic, "OneTimeOnly", TheScenario().IsOneTimeOnly);
-  TheScenario().IsNoMapSel =
-      ini.GetBool(kBasic, "SkipMapSelect", TheScenario().IsNoMapSel);
-  TheScenario().IsTruckCrate =
-      ini.GetBool(kBasic, "TruckCrate", TheScenario().IsTruckCrate);
-  TheScenario().IsMoneyTiberium =
-      ini.GetBool(kBasic, "FillSilos", TheScenario().IsMoneyTiberium);
-  TheScenario().Percent = ini.GetInt(kBasic, "Percent", TheScenario().Percent);
+  TheScenario().set_carryover_cap(
+      ini.GetInt(kBasic, "CarryOverCap", TheScenario().carryover_cap()));
+  TheScenario().set_no_spy_plane(
+      ini.GetBool(kBasic, "NoSpyPlane", TheScenario().no_spy_plane()));
+  TheScenario().set_skips_score(
+      ini.GetBool(kBasic, "SkipScore", TheScenario().skips_score()));
+  TheScenario().set_is_one_time_only(
+      ini.GetBool(kBasic, "OneTimeOnly", TheScenario().is_one_time_only()));
+  TheScenario().set_skips_map_selection(ini.GetBool(
+      kBasic, "SkipMapSelect", TheScenario().skips_map_selection()));
+  TheScenario().set_trucks_drop_crates(
+      ini.GetBool(kBasic, "TruckCrate", TheScenario().trucks_drop_crates()));
+  TheScenario().set_fills_silos(
+      ini.GetBool(kBasic, "FillSilos", TheScenario().fills_silos()));
+  TheScenario().set_base_percent(
+      ini.GetInt(kBasic, "Percent", TheScenario().base_percent()));
 
   // The houses, which own everything read after them.
   HouseClass::Read_INI(ini);
@@ -1095,14 +1101,14 @@ bool ReadScenarioIni(const std::string_view file_name) {
     if (ThePlayer()->ActLike >= HOUSE_MULTI1) {
       ThePlayer()->ActLike = HOUSE_GREECE;
     }
-    ThePlayer()->Assign_Handicap(TheScenario().Difficulty);
+    ThePlayer()->Assign_Handicap(TheScenario().difficulty());
     // The money carried over from the previous mission; a cap of -1 means no
     // limit.
     int carryover_credits =
-        TheScenario().CarryOverMoney * TheScenario().CarryOverPercent;
-    if (TheScenario().CarryOverCap != -1) {
+        TheScenario().carryover_credits() * TheScenario().carryover_fraction();
+    if (TheScenario().carryover_cap() != -1) {
       carryover_credits =
-          std::min(carryover_credits, TheScenario().CarryOverCap);
+          std::min(carryover_credits, TheScenario().carryover_cap());
     }
     ThePlayer()->Credits += carryover_credits;
     ThePlayer()->Control.InitialCredits += carryover_credits;
@@ -1156,11 +1162,10 @@ bool ReadScenarioIni(const std::string_view file_name) {
   if (const auto mission_file = OpenGameFile("MISSION.INI")) {
     mission_ini.Load(*mission_file);
   }
-  base::SafeCopy(TheScenario().BriefingText,
-                 mission_ini.GetTextBlock(file_name));
+  TheScenario().set_briefing_text(mission_ini.GetTextBlock(file_name));
 
-  if (base::At(TheScenario().BriefingText, 0) == '\0') {
-    base::SafeCopy(TheScenario().BriefingText, ini.GetTextBlock("Briefing"));
+  if (TheScenario().briefing_text().empty()) {
+    TheScenario().set_briefing_text(ini.GetTextBlock("Briefing"));
   }
   // A final overpass of the map smooths the ore fields into their proper
   // shapes.
@@ -1227,31 +1232,31 @@ void WriteScenarioIni(const std::string_view file_name) {
 
     constexpr std::string_view kBasic = "Basic";
     ini.Clear(kBasic);
-    ini.PutString(kBasic, "Name", TheScenario().Description);
-    PutVQType(ini, kBasic, "Intro", TheScenario().IntroMovie);
-    PutVQType(ini, kBasic, "Brief", TheScenario().BriefMovie);
-    PutVQType(ini, kBasic, "Win", TheScenario().WinMovie);
-    PutVQType(ini, kBasic, "Lose", TheScenario().LoseMovie);
-    PutVQType(ini, kBasic, "Action", TheScenario().ActionMovie);
+    ini.PutString(kBasic, "Name", TheScenario().title());
+    PutVQType(ini, kBasic, "Intro", TheScenario().intro_movie());
+    PutVQType(ini, kBasic, "Brief", TheScenario().briefing_movie());
+    PutVQType(ini, kBasic, "Win", TheScenario().win_movie());
+    PutVQType(ini, kBasic, "Lose", TheScenario().lose_movie());
+    PutVQType(ini, kBasic, "Action", TheScenario().action_movie());
     PutHousesType(ini, kBasic, "Player", ThePlayer()->Class->House);
-    PutThemeType(ini, kBasic, "Theme", TheScenario().TransitTheme);
-    ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().CarryOverPercent);
-    ini.PutBool(kBasic, "ToCarryOver", TheScenario().IsToCarryOver);
-    ini.PutBool(kBasic, "ToInherit", TheScenario().IsToInherit);
-    ini.PutBool(kBasic, "TimerInherit", TheScenario().IsInheritTimer);
-    ini.PutBool(kBasic, "CivEvac", TheScenario().IsTanyaEvac);
+    PutThemeType(ini, kBasic, "Theme", TheScenario().action_theme());
+    ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().carryover_fraction());
+    ini.PutBool(kBasic, "ToCarryOver", TheScenario().carries_over());
+    ini.PutBool(kBasic, "ToInherit", TheScenario().inherits_objects());
+    ini.PutBool(kBasic, "TimerInherit", TheScenario().inherits_timer());
+    ini.PutBool(kBasic, "CivEvac", TheScenario().evacuates_civilians());
     ini.PutInt(kBasic, "NewINIFormat", 3);
     // TODO: behaviour - see the CarryOverCap read in ReadScenarioIni().
-    ini.PutInt(kBasic, "CarryOverCap", TheScenario().CarryOverCap / 100);
-    ini.PutBool(kBasic, "EndOfGame", TheScenario().IsEndOfGame);
-    ini.PutBool(kBasic, "NoSpyPlane", TheScenario().IsNoSpyPlane);
-    ini.PutBool(kBasic, "SkipScore", TheScenario().IsSkipScore);
-    ini.PutBool(kBasic, "OneTimeOnly", TheScenario().IsOneTimeOnly);
-    ini.PutBool(kBasic, "SkipMapSelect", TheScenario().IsNoMapSel);
+    ini.PutInt(kBasic, "CarryOverCap", TheScenario().carryover_cap() / 100);
+    ini.PutBool(kBasic, "EndOfGame", TheScenario().is_last_mission());
+    ini.PutBool(kBasic, "NoSpyPlane", TheScenario().no_spy_plane());
+    ini.PutBool(kBasic, "SkipScore", TheScenario().skips_score());
+    ini.PutBool(kBasic, "OneTimeOnly", TheScenario().is_one_time_only());
+    ini.PutBool(kBasic, "SkipMapSelect", TheScenario().skips_map_selection());
     ini.PutBool(kBasic, "Official", true);
-    ini.PutBool(kBasic, "FillSilos", TheScenario().IsMoneyTiberium);
-    ini.PutBool(kBasic, "TruckCrate", TheScenario().IsTruckCrate);
-    ini.PutInt(kBasic, "Percent", TheScenario().Percent);
+    ini.PutBool(kBasic, "FillSilos", TheScenario().fills_silos());
+    ini.PutBool(kBasic, "TruckCrate", TheScenario().trucks_drop_crates());
+    ini.PutInt(kBasic, "Percent", TheScenario().base_percent());
 
     HouseClass::Write_INI(ini);
     TeamType::WriteIni(ini);
@@ -1266,8 +1271,8 @@ void WriteScenarioIni(const std::string_view file_name) {
     OverlayClass::Write_INI(ini);
     SmudgeClass::Write_INI(ini);
 
-    if (!std::string_view(TheScenario().BriefingText).empty()) {
-      ini.PutTextBlock("Briefing", TheScenario().BriefingText);
+    if (!std::string_view(TheScenario().briefing_text()).empty()) {
+      ini.PutTextBlock("Briefing", TheScenario().briefing_text());
     }
     if (const auto out_file = OpenDiskFile(file_name, FileAccess::kWrite)) {
       ini.SaveWithDigest(*out_file);

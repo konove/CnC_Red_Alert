@@ -207,7 +207,7 @@ static int WaitForMissionChoice(PaletteClass& palette, const bool is_soviet) {
 
     // MouseClass animates the pointer only while the game map runs, so step
     // through the crosshair's frames here.
-    const int choice = ChoiceUnderMouse(is_soviet, TheScenario().Scenario);
+    const int choice = ChoiceUnderMouse(is_soviet, TheScenario().number());
     const MouseClass::MouseStruct& cursor =
         MouseClass::Control(choice != -1 ? MOUSE_CAN_ATTACK : MOUSE_NORMAL);
     if (cursor_timer.IsFinished()) {
@@ -237,7 +237,7 @@ ScenarioVarType ChooseMissionVariant() {
   // scenario letter (A-N for scenarios 0-13).
   const std::string animation_name =
       std::format("MS{}{}.WSA", is_soviet ? 'S' : 'A',
-                  static_cast<char>('A' + TheScenario().Scenario));
+                  static_cast<char>('A' + TheScenario().number()));
   PaletteClass map_palette;
 
   TheTheme().Queue_Song(THEME_MAP);

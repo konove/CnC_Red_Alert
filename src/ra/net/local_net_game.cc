@@ -93,8 +93,8 @@ bool StartLocalNetGame(const int me, const std::string& scenario_file,
   TheSession().Options.UnitCount = 5;
   TheSession().Options.AIPlayers = 0;
   TheWorld().build_level() = 10;
-  TheScenario().Difficulty = DifficultyLevel::kNormal;
-  TheScenario().CDifficulty = DifficultyLevel::kNormal;
+  TheScenario().set_difficulty(DifficultyLevel::kNormal);
+  TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
   TheScenario().SetScenarioName(scenario_file);
 
   // What the host works out from the lobby's pings and sends with its "go":

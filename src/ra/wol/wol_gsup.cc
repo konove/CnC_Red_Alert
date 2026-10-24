@@ -3634,10 +3634,10 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
         base::SafeCopy(szNameOfHostWhoJustBailedOnUs, szHostName);
         return;
       }
-      TheScenario().Scenario = TheSession().Options.ScenarioIndex;
+      TheScenario().set_number(TheSession().Options.ScenarioIndex);
       //			debugprint( "Scen.Scenario = %i\n",
       // Scen.Scenario );
-      base::SafeCopy(TheScenario().ScenarioName, TheSession().ScenarioFileName);
+      TheScenario().set_file_name(TheSession().ScenarioFileName);
       //			debugprint( "Scen.ScenarioName = %s\n",
       // Scen.ScenarioName );
     } else {
@@ -3658,23 +3658,23 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
       TheSession().Options.ScenarioIndex =
           ScenarioIndex_From_Filename(TheSession().ScenarioFileName);
       DCHECK(TheSession().Options.ScenarioIndex != -1);
-      TheScenario().Scenario = TheSession().Options.ScenarioIndex;
+      TheScenario().set_number(TheSession().Options.ScenarioIndex);
       //			debugprint( "Scen.Scenario = %i\n",
       // Scen.Scenario );
-      base::SafeCopy(TheScenario().ScenarioName,
-                     TheSession()
-                         .Scenarios.at(TheSession().Options.ScenarioIndex)
-                         ->Get_Filename());
+      TheScenario().set_file_name(
+          TheSession()
+              .Scenarios.at(TheSession().Options.ScenarioIndex)
+              ->Get_Filename());
       //			debugprint( "Scen.ScenarioName = %s\n",
       // Scen.ScenarioName );
     }
   } else {  //	bHost
-    TheScenario().Scenario = TheSession().Options.ScenarioIndex;
+    TheScenario().set_number(TheSession().Options.ScenarioIndex);
     //		debugprint( "Scen.Scenario = %i\n", Scen.Scenario );
-    base::SafeCopy(TheScenario().ScenarioName,
-                   TheSession()
-                       .Scenarios.at(TheSession().Options.ScenarioIndex)
-                       ->Get_Filename());
+    TheScenario().set_file_name(
+        TheSession()
+            .Scenarios.at(TheSession().Options.ScenarioIndex)
+            ->Get_Filename());
     //		debugprint( "Scen.ScenarioName = %s\n", Scen.ScenarioName );
     base::SafeCopy(TheSession().Options.ScenarioDescription,
                    TheSession()
@@ -3700,7 +3700,8 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
     if (TheSession()
             .Scenarios.at(TheSession().Options.ScenarioIndex)
             ->Get_Official() &&
-        (!Force_Scenario_Available(TheScenario().ScenarioName))) {
+        (!Force_Scenario_Available(
+            std::string(TheScenario().file_name()).c_str()))) {
       bExitForGameTrigger = false;
       *szTriggerGameStartInfo = 0;
       pWO->bSelfDestruct = true;
@@ -3711,7 +3712,7 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
       //	Send the scenario to any guests that requested a download.
       // debugprint( "Send the scenario to any guests that requested a
       // download.\n" );
-      Send_Remote_File(TheScenario().ScenarioName, 1);
+      Send_Remote_File(std::string(TheScenario().file_name()).c_str(), 1);
     }
   }
 

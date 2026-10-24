@@ -231,7 +231,7 @@ static void BeginScenario() {
   TheWorld().scenario_init() = 0;
 
   TheWorld().chronal_vortex().Stop();
-  TheWorld().chronal_vortex().Setup_Remap_Tables(TheScenario().Theater);
+  TheWorld().chronal_vortex().Setup_Remap_Tables(TheScenario().theater());
 
   // This PRESUMES that Select_Game() has told the map to draw itself.
   ThePalettes().game_palette().Set(kFadePaletteMedium);
@@ -486,8 +486,9 @@ static ScenarioOutcome PendingOutcome() {
     return ScenarioOutcome::kRestart;
   }
   if (TheSession().Type != GAME_NORMAL && TheSession().Type != GAME_SKIRMISH &&
-      TheSession().Players.Count() == 2 && TheScenario().bLocalProposesDraw &&
-      TheScenario().bOtherProposesDraw) {
+      TheSession().Players.Count() == 2 &&
+      TheScenario().local_proposes_draw() &&
+      TheScenario().other_proposes_draw()) {
     return ScenarioOutcome::kDraw;
   }
   return ScenarioOutcome::kNone;

@@ -144,7 +144,7 @@ using enum engine::window::KeyNumber;
  *=========================================================================*/
 int MapEditClass::New_Scenario() {
   auto [scen_num, player, dir, var] =
-      ParseScenarioName(TheScenario().ScenarioName);
+      ParseScenarioName(TheScenario().file_name());
 
   /*
   **	Force the house save value to match the player house.
@@ -263,18 +263,19 @@ int MapEditClass::New_Scenario() {
   /*
   **	Set the Home & Reinforcement Cells to the center of the map
   */
-  base::At(TheScenario().Waypoint, ScenarioClass::kReinforcementWaypoint) =
-      Cell::FromXY(MapCellX + (MapCellWidth / 2),
-                   MapCellY + (MapCellHeight / 2));
-  base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) = Cell::FromXY(
-      MapCellX + (MapCellWidth / 2), MapCellY + (MapCellHeight / 2));
+  TheScenario().set_waypoint(ScenarioClass::kReinforcementWaypoint,
+                             Cell::FromXY(MapCellX + (MapCellWidth / 2),
+                                          MapCellY + (MapCellHeight / 2)));
+  TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+                             Cell::FromXY(MapCellX + (MapCellWidth / 2),
+                                          MapCellY + (MapCellHeight / 2)));
   (*this).at(TacticalCoord).IsWaypoint = true;
   Flag_Cell(Cell::Containing(TacticalCoord));
 
-  Set_Tactical_Position(
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-          .Offset(-(MAP_CELL_W * 8) - 10)
-          .Center());
+  Set_Tactical_Position(TheScenario()
+                            .waypoint(ScenarioClass::kHomeWaypoint)
+                            .Offset(-(MAP_CELL_W * 8) - 10)
+                            .Center());
   TheWorld().scenario_init()--;
 
   return 0;
@@ -301,7 +302,7 @@ int MapEditClass::New_Scenario() {
  *=========================================================================*/
 int MapEditClass::Load_Scenario() {
   auto [scen_num, player, dir, var] =
-      ParseScenarioName(TheScenario().ScenarioName);
+      ParseScenarioName(TheScenario().file_name());
 
   /*
   **	Prompt for scenario info
@@ -352,12 +353,11 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Read the INI
     */
-    if (!ReadScenarioIni(TheScenario().ScenarioName)) {
-      if (TheScenario().Scenario < 20 &&
-          base::At(TheScenario().ScenarioName, 2) == 'G') {
+    if (!ReadScenarioIni(TheScenario().file_name())) {
+      if (TheScenario().number() < 20 && TheScenario().file_name_at(2) == 'G') {
         WWMessageBox().Process("Please insert Red Alert CD1");
-      } else if (TheScenario().Scenario < 20 &&
-                 base::At(TheScenario().ScenarioName, 2) == 'U') {
+      } else if (TheScenario().number() < 20 &&
+                 TheScenario().file_name_at(2) == 'U') {
         WWMessageBox().Process("Please insert Red Alert CD2");
       } else {
         WWMessageBox().Process("Unable to read scenario!");
@@ -395,7 +395,7 @@ int MapEditClass::Load_Scenario() {
    *=========================================================================*/
   int MapEditClass::Save_Scenario() {
     auto [scen_num, player, dir, var] =
-        ParseScenarioName(TheScenario().ScenarioName);
+        ParseScenarioName(TheScenario().file_name());
 
     //	FILE * fp;
     //	char fname[13];
@@ -466,7 +466,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Write the INI
     */
-    WriteScenarioIni(TheScenario().ScenarioName);
+    WriteScenarioIni(TheScenario().file_name());
 
     return 0;
   }
@@ -768,7 +768,7 @@ int MapEditClass::Load_Scenario() {
             break;
         }
       } else {
-        switch (base::At(TheScenario().ScenarioName, 2)) {
+        switch (TheScenario().file_name_at(2)) {
           case 'G':
             gdibtn.TurnOn();
             break;
@@ -1351,13 +1351,9 @@ int MapEditClass::Load_Scenario() {
           */
           view.PutPixel(
               kDBordX1 +
-                  base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-                      .x() +
-                  1,
+                  TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() + 1,
               kDBordY1 +
-                  base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-                      .y() +
-                  1,
+                  TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() + 1,
               game::kWhite);
 
           /*
@@ -1598,39 +1594,36 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Clip Home Cell to new map size
     */
-    if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint).x() <
-        MapCellX) {
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
-          Cell::FromXY(MapCellX, base::At(TheScenario().Waypoint,
-                                          ScenarioClass::kHomeWaypoint)
-                                     .y());
+    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() < MapCellX) {
+      TheScenario().set_waypoint(
+          ScenarioClass::kHomeWaypoint,
+          Cell::FromXY(
+              MapCellX,
+              TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y()));
     }
 
-    if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint).x() >
+    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() >
         MapCellX + MapCellWidth - 1) {
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
+      TheScenario().set_waypoint(
+          ScenarioClass::kHomeWaypoint,
           Cell::FromXY(
               MapCellX + MapCellWidth - 1,
-              base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-                  .y());
+              TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y()));
     }
 
-    if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint).y() <
-        MapCellY) {
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
-          Cell::FromXY(
-              base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-                  .x(),
-              MapCellY);
+    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() < MapCellY) {
+      TheScenario().set_waypoint(
+          ScenarioClass::kHomeWaypoint,
+          Cell::FromXY(TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x(),
+                       MapCellY));
     }
 
-    if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint).y() >
+    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() >
         MapCellY + MapCellHeight - 1) {
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
-          Cell::FromXY(
-              base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-                  .x(),
-              MapCellY + MapCellHeight - 1);
+      TheScenario().set_waypoint(
+          ScenarioClass::kHomeWaypoint,
+          Cell::FromXY(TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x(),
+                       MapCellY + MapCellHeight - 1));
     }
 
     return 0;
@@ -1656,7 +1649,8 @@ int MapEditClass::Load_Scenario() {
    *   02/13/1996 JLB : Revamped to new system.                              *
    *=========================================================================*/
   int MapEditClass::Scenario_Dialog() {
-    const TheaterType orig_theater = TheScenario().Theater;  // original theater
+    const TheaterType orig_theater =
+        TheScenario().theater();  // original theater
     HousesType house = ThePlayer()->Class->House;
     HousesType newhouse = house;
     base::EnumArray<HousesType, HouseStaticClass> hdata;
@@ -1741,7 +1735,7 @@ int MapEditClass::Load_Scenario() {
     theaterbtn.Set_Selected_Index(static_cast<int>(orig_theater));
 
     char description[kDescripMax] = "";
-    base::SafeCopy(description, TheScenario().Description);
+    base::SafeCopy(description, TheScenario().title());
     game::EditField desc(
         kUiSkin, kButtonDescription, description, sizeof(description),
         FontType::kEditor, TPF_NOSHADOW,
@@ -1756,7 +1750,7 @@ int MapEditClass::Load_Scenario() {
         kUiSkin, kButtonInherit,
         base::Point{theaterbtn.x() + theaterbtn.width() + 15 + 250,
                     theaterbtn.y()});
-    if (TheScenario().IsToInherit) {
+    if (TheScenario().inherits_objects()) {
       inherit.TurnOn();
     } else {
       inherit.TurnOff();
@@ -1767,7 +1761,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox record(kUiSkin, kButtonRecord,
                           base::Point{inherit.x(), inherit.y() + 8});
-    if (TheScenario().IsToCarryOver) {
+    if (TheScenario().carries_over()) {
       record.TurnOn();
     } else {
       record.TurnOff();
@@ -1778,7 +1772,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox tanya(kUiSkin, kButtonEvac,
                          base::Point{record.x(), record.y() + 8});
-    if (TheScenario().IsTanyaEvac) {
+    if (TheScenario().evacuates_civilians()) {
       tanya.TurnOn();
     } else {
       tanya.TurnOff();
@@ -1789,7 +1783,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox endofgame(kUiSkin, kButtonEndofgame,
                              base::Point{tanya.x(), tanya.y() + 8});
-    if (TheScenario().IsEndOfGame) {
+    if (TheScenario().is_last_mission()) {
       endofgame.TurnOn();
     } else {
       endofgame.TurnOff();
@@ -1800,7 +1794,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox timercarry(kUiSkin, kButtonTimer,
                               base::Point{endofgame.x(), endofgame.y() + 8});
-    if (TheScenario().IsInheritTimer) {
+    if (TheScenario().inherits_timer()) {
       timercarry.TurnOn();
     } else {
       timercarry.TurnOff();
@@ -1811,7 +1805,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox nospyplane(kUiSkin, kButtonNospyplane,
                               base::Point{timercarry.x(), timercarry.y() + 8});
-    if (TheScenario().IsNoSpyPlane) {
+    if (TheScenario().no_spy_plane()) {
       nospyplane.TurnOn();
     } else {
       nospyplane.TurnOff();
@@ -1822,7 +1816,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox skipscore(kUiSkin, kButtonSkipscore,
                              base::Point{nospyplane.x(), nospyplane.y() + 8});
-    if (TheScenario().IsSkipScore) {
+    if (TheScenario().skips_score()) {
       skipscore.TurnOn();
     } else {
       skipscore.TurnOff();
@@ -1834,7 +1828,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox nomapsel(kUiSkin, kButtonNomapsel,
                             base::Point{skipscore.x(), skipscore.y() + 8});
-    if (TheScenario().IsNoMapSel) {
+    if (TheScenario().skips_map_selection()) {
       nomapsel.TurnOn();
     } else {
       nomapsel.TurnOff();
@@ -1845,7 +1839,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox onetime(kUiSkin, kButtonOnetime,
                            base::Point{nomapsel.x(), nomapsel.y() + 8});
-    if (TheScenario().IsOneTimeOnly) {
+    if (TheScenario().is_one_time_only()) {
       onetime.TurnOn();
     } else {
       onetime.TurnOff();
@@ -1856,7 +1850,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox truckcrate(kUiSkin, kButtonTruckcrate,
                               base::Point{onetime.x(), onetime.y() + 8});
-    if (TheScenario().IsTruckCrate) {
+    if (TheScenario().trucks_drop_crates()) {
       truckcrate.TurnOn();
     } else {
       truckcrate.TurnOff();
@@ -1867,7 +1861,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::CheckBox moneytib(kUiSkin, kButtonMoneytib,
                             base::Point{truckcrate.x(), truckcrate.y() + 8});
-    if (TheScenario().IsMoneyTiberium) {
+    if (TheScenario().fills_silos()) {
       moneytib.TurnOn();
     } else {
       moneytib.TurnOff();
@@ -1888,7 +1882,7 @@ int MapEditClass::Load_Scenario() {
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       intro.Add_Item(VQName.at(v));
     }
-    intro.Set_Selected_Index(static_cast<int>(TheScenario().IntroMovie) + 1);
+    intro.Set_Selected_Index(static_cast<int>(TheScenario().intro_movie()) + 1);
 
     /*
     **	Briefing movie name.
@@ -1904,7 +1898,8 @@ int MapEditClass::Load_Scenario() {
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       briefing.Add_Item(VQName.at(v));
     }
-    briefing.Set_Selected_Index(static_cast<int>(TheScenario().BriefMovie) + 1);
+    briefing.Set_Selected_Index(
+        static_cast<int>(TheScenario().briefing_movie()) + 1);
 
     char actiontext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass action(kUiSkin, kButtonAction, actiontext, sizeof(actiontext),
@@ -1917,7 +1912,8 @@ int MapEditClass::Load_Scenario() {
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       action.Add_Item(VQName.at(v));
     }
-    action.Set_Selected_Index(static_cast<int>(TheScenario().ActionMovie) + 1);
+    action.Set_Selected_Index(static_cast<int>(TheScenario().action_movie()) +
+                              1);
 
     char wintext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass win(
@@ -1930,7 +1926,7 @@ int MapEditClass::Load_Scenario() {
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       win.Add_Item(VQName.at(v));
     }
-    win.Set_Selected_Index(static_cast<int>(TheScenario().WinMovie) + 1);
+    win.Set_Selected_Index(static_cast<int>(TheScenario().win_movie()) + 1);
 
     char losetext[engine::platform::kMaxFname + engine::platform::kMaxExt];
     DropListClass lose(
@@ -1943,7 +1939,7 @@ int MapEditClass::Load_Scenario() {
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       lose.Add_Item(VQName.at(v));
     }
-    lose.Set_Selected_Index(static_cast<int>(TheScenario().LoseMovie) + 1);
+    lose.Set_Selected_Index(static_cast<int>(TheScenario().lose_movie()) + 1);
 
     /*
     **	House choice list.
@@ -1989,9 +1985,9 @@ int MapEditClass::Load_Scenario() {
     for (const ThemeType th : magic_enum::enum_values<ThemeType>()) {
       themebtn.Add_Item(ThemeClass::Full_Name(th));
     }
-    if (TheScenario().TransitTheme != THEME_NONE) {
-      themebtn.Set_Selected_Index(static_cast<int>(TheScenario().TransitTheme) +
-                                  1);
+    if (TheScenario().action_theme() != THEME_NONE) {
+      themebtn.Set_Selected_Index(
+          static_cast<int>(TheScenario().action_theme()) + 1);
     } else {
       themebtn.Set_Selected_Index(0);
     }
@@ -2419,26 +2415,24 @@ int MapEditClass::Load_Scenario() {
       }
     }
     ThePlayer()->IsPlayerControl = true;
-    base::SafeCopy(TheScenario().Description, desc.text());
-    base::At(TheScenario().Description, sizeof(TheScenario().Description) - 1) =
-        '\0';
-    TheScenario().IntroMovie = VQType(intro.Current_Index() - 1);
-    TheScenario().BriefMovie = VQType(briefing.Current_Index() - 1);
-    TheScenario().ActionMovie = VQType(action.Current_Index() - 1);
-    TheScenario().WinMovie = VQType(win.Current_Index() - 1);
-    TheScenario().LoseMovie = VQType(lose.Current_Index() - 1);
-    TheScenario().IsToInherit = inherit.is_on();
-    TheScenario().IsToCarryOver = record.is_on();
-    TheScenario().IsTanyaEvac = tanya.is_on();
-    TheScenario().IsEndOfGame = endofgame.is_on();
-    TheScenario().IsInheritTimer = timercarry.is_on();
-    TheScenario().IsNoSpyPlane = nospyplane.is_on();
-    TheScenario().IsSkipScore = skipscore.is_on();
-    TheScenario().IsNoMapSel = nomapsel.is_on();
-    TheScenario().IsOneTimeOnly = onetime.is_on();
-    TheScenario().IsTruckCrate = truckcrate.is_on();
-    TheScenario().IsMoneyTiberium = moneytib.is_on();
-    TheScenario().TransitTheme = ThemeType(themebtn.Current_Index() - 1);
+    TheScenario().set_title(desc.text());
+    TheScenario().set_intro_movie(VQType(intro.Current_Index() - 1));
+    TheScenario().set_briefing_movie(VQType(briefing.Current_Index() - 1));
+    TheScenario().set_action_movie(VQType(action.Current_Index() - 1));
+    TheScenario().set_win_movie(VQType(win.Current_Index() - 1));
+    TheScenario().set_lose_movie(VQType(lose.Current_Index() - 1));
+    TheScenario().set_inherits_objects(inherit.is_on());
+    TheScenario().set_carries_over(record.is_on());
+    TheScenario().set_evacuates_civilians(tanya.is_on());
+    TheScenario().set_is_last_mission(endofgame.is_on());
+    TheScenario().set_inherits_timer(timercarry.is_on());
+    TheScenario().set_no_spy_plane(nospyplane.is_on());
+    TheScenario().set_skips_score(skipscore.is_on());
+    TheScenario().set_skips_map_selection(nomapsel.is_on());
+    TheScenario().set_is_one_time_only(onetime.is_on());
+    TheScenario().set_trucks_drop_crates(truckcrate.is_on());
+    TheScenario().set_fills_silos(moneytib.is_on());
+    TheScenario().set_action_theme(ThemeType(themebtn.Current_Index() - 1));
 
     /*
     **	Change the theater:

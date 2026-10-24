@@ -4077,11 +4077,11 @@ int Com_Scenario_Dialog(bool skirmish) {
     if (rc) {
       TheSession().NumPlayers = skirmish ? 1 : 2;
 
-      TheScenario().Scenario = TheSession().Options.ScenarioIndex;
-      base::SafeCopy(TheScenario().ScenarioName,
-                     TheSession()
-                         .Scenarios.at(TheSession().Options.ScenarioIndex)
-                         ->Get_Filename());
+      TheScenario().set_number(TheSession().Options.ScenarioIndex);
+      TheScenario().set_file_name(
+          TheSession()
+              .Scenarios.at(TheSession().Options.ScenarioIndex)
+              ->Get_Filename());
 
       /*.....................................................................
       Add both players to the Players vector; the local system is always
@@ -4101,35 +4101,35 @@ int Com_Scenario_Dialog(bool skirmish) {
             difficulty.value() * (TheRules().IsFineDifficulty ? 1 : 2);
         switch (diff) {
           case 0:
-            TheScenario().CDifficulty = DifficultyLevel::kHard;
-            TheScenario().Difficulty = DifficultyLevel::kEasy;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kHard);
+            TheScenario().set_difficulty(DifficultyLevel::kEasy);
             break;
 
           case 1:
-            TheScenario().CDifficulty = DifficultyLevel::kHard;
-            TheScenario().Difficulty = DifficultyLevel::kNormal;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kHard);
+            TheScenario().set_difficulty(DifficultyLevel::kNormal);
             break;
 
           case 2:
-            TheScenario().CDifficulty = DifficultyLevel::kNormal;
-            TheScenario().Difficulty = DifficultyLevel::kNormal;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
+            TheScenario().set_difficulty(DifficultyLevel::kNormal);
             break;
 
           case 3:
-            TheScenario().CDifficulty = DifficultyLevel::kEasy;
-            TheScenario().Difficulty = DifficultyLevel::kNormal;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kEasy);
+            TheScenario().set_difficulty(DifficultyLevel::kNormal);
             break;
 
           case 4:
-            TheScenario().CDifficulty = DifficultyLevel::kEasy;
-            TheScenario().Difficulty = DifficultyLevel::kHard;
+            TheScenario().set_computer_difficulty(DifficultyLevel::kEasy);
+            TheScenario().set_difficulty(DifficultyLevel::kHard);
             break;
           default:
             break;
         }
       } else {
-        TheScenario().CDifficulty = DifficultyLevel::kNormal;
-        TheScenario().Difficulty = DifficultyLevel::kNormal;
+        TheScenario().set_computer_difficulty(DifficultyLevel::kNormal);
+        TheScenario().set_difficulty(DifficultyLevel::kNormal);
       }
 
       if (!skirmish) {
@@ -4227,7 +4227,8 @@ int Com_Scenario_Dialog(bool skirmish) {
               if (TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Get_Official() &&
-                  (!Force_Scenario_Available(TheScenario().ScenarioName))) {
+                  (!Force_Scenario_Available(
+                      std::string(TheScenario().file_name()).c_str()))) {
                 EmergencyExit(EXIT_FAILURE);
               }
 
@@ -4252,11 +4253,13 @@ int Com_Scenario_Dialog(bool skirmish) {
               if (TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Get_Official() &&
-                  (!Force_Scenario_Available(TheScenario().ScenarioName))) {
+                  (!Force_Scenario_Available(
+                      std::string(TheScenario().file_name()).c_str()))) {
                 EmergencyExit(EXIT_FAILURE);
               }
 
-              Send_Remote_File(TheScenario().ScenarioName, 0);
+              Send_Remote_File(std::string(TheScenario().file_name()).c_str(),
+                               0);
 
               break;
             }
@@ -5877,8 +5880,7 @@ int Com_Show_Scenario_Dialog() {
             /*
             ** Fall through here...
             */
-            base::SafeCopy(TheScenario().ScenarioName,
-                           TheSession().ScenarioFileName);
+            TheScenario().set_file_name(TheSession().ScenarioFileName);
             //
             // calculated one way delay for a packet and overall delay
             // to execute a packet

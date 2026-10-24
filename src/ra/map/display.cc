@@ -411,7 +411,7 @@ void DisplayClass::Init_Theater(TheaterType theater) {
   /*
   ** Save the new theater value
   */
-  TheScenario().Theater = theater;
+  TheScenario().set_theater(theater);
 
   /*
   ** Unload old mixfiles, and cache the new ones
@@ -419,7 +419,7 @@ void DisplayClass::Init_Theater(TheaterType theater) {
   absl::SNPrintF(fullname, sizeof(fullname), "%s.MIX",
                  Theaters.at(theater).Root);
 
-  if (TheScenario().Theater != TheWorld().last_theater()) {
+  if (TheScenario().theater() != TheWorld().last_theater()) {
     if (theater_data != nullptr) {
       // The registry owns the archive. Unregistering destroys the archive that
       // holds the name, so the copy is needed.
@@ -2120,7 +2120,7 @@ Cell DisplayClass::Calculated_Cell(SourceType dir, WAYPOINT waypoint, Cell cell,
   */
   Cell trycell = Cell::None();
   if (waypoint != -1) {
-    trycell = base::At(TheScenario().Waypoint, waypoint);
+    trycell = TheScenario().waypoint(waypoint);
   }
   if (trycell == Cell::None()) {
     trycell = cell;
@@ -3670,12 +3670,12 @@ void DisplayClass::Compute_Start_Pos() {
   x = std::clamp<int32_t>(x, MapCellX + 10, MapCellX + MapCellWidth - 10);
   y = std::clamp<int32_t>(y, MapCellY + 8, MapCellY + MapCellHeight - 8);
 
-  base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
-      base::At(TheScenario().Views, 0) = base::At(TheScenario().Views, 1) =
-          base::At(TheScenario().Views, 2) = base::At(TheScenario().Views, 3) =
-              Cell::FromXY(static_cast<int>(x), static_cast<int>(y));
+  const Cell home = Cell::FromXY(static_cast<int>(x), static_cast<int>(y));
+  TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint, home);
+  TheScenario().ResetBookmarks(home);
 
-  TheMap().Set_Tactical_Position(base::At(TheScenario().Views, 0)
+  TheMap().Set_Tactical_Position(TheScenario()
+                                     .bookmark(0)
                                      .Offset(-(MAP_CELL_W * 8) - 10)
                                      .Center()
                                      .Whole());
@@ -4059,28 +4059,28 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   **	is custom to this data. Load the custom data (as it related to terrain)
   **	at this point.
   */
-  TheScenario().Theater =
-      GetTheaterType(ini, name, "Theater", THEATER_TEMPERATE);
+  TheScenario().set_theater(
+      GetTheaterType(ini, name, "Theater", THEATER_TEMPERATE));
 
   /*
   **	Now that the theater is known, init the entire map hierarchy
   */
-  Init(TheScenario().Theater);
+  Init(TheScenario().theater());
 
   /*
   **	Special initializations occur when the theater is known.
   */
-  TerrainTypeClass::Init(TheScenario().Theater);
-  TemplateTypeClass::Init(TheScenario().Theater);
-  OverlayTypeClass::Init(TheScenario().Theater);
-  UnitTypeClass::Init(TheScenario().Theater);
-  InfantryTypeClass::Init(TheScenario().Theater);
-  BuildingTypeClass::Init(TheScenario().Theater);
-  BulletTypeClass::Init(TheScenario().Theater);
-  AnimTypeClass::Init(TheScenario().Theater);
-  AircraftTypeClass::Init(TheScenario().Theater);
-  VesselTypeClass::Init(TheScenario().Theater);
-  SmudgeTypeClass::Init(TheScenario().Theater);
+  TerrainTypeClass::Init(TheScenario().theater());
+  TemplateTypeClass::Init(TheScenario().theater());
+  OverlayTypeClass::Init(TheScenario().theater());
+  UnitTypeClass::Init(TheScenario().theater());
+  InfantryTypeClass::Init(TheScenario().theater());
+  BuildingTypeClass::Init(TheScenario().theater());
+  BulletTypeClass::Init(TheScenario().theater());
+  AnimTypeClass::Init(TheScenario().theater());
+  AircraftTypeClass::Init(TheScenario().theater());
+  VesselTypeClass::Init(TheScenario().theater());
+  SmudgeTypeClass::Init(TheScenario().theater());
 
   /*
   **	Read the Waypoint entries.
@@ -4088,11 +4088,11 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
     char buf[20];
     absl::SNPrintF(buf, sizeof(buf), "%d", i);
-    base::At(TheScenario().Waypoint, i) =
-        Cell::FromIndex(ini.GetInt("Waypoints", buf, -1));
+    TheScenario().set_waypoint(
+        i, Cell::FromIndex(ini.GetInt("Waypoints", buf, -1)));
 
-    if (base::At(TheScenario().Waypoint, i) != Cell::None()) {
-      (*this).at(base::At(TheScenario().Waypoint, i)).IsWaypoint = true;
+    if (TheScenario().waypoint(i) != Cell::None()) {
+      (*this).at(TheScenario().waypoint(i)).IsWaypoint = true;
     }
   }
 
@@ -4100,19 +4100,17 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   **	Set the starting position (do this after Init(), which clears the cells'
   **	IsWaypoint flags).
   */
-  if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) ==
-      Cell::None()) {
-    base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) =
-        Cell::FromXY(MapCellX + 10, MapCellY + 8);
+  if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) == Cell::None()) {
+    TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+                               Cell::FromXY(MapCellX + 10, MapCellY + 8));
   }
 
-  base::At(TheScenario().Views, 0) = base::At(TheScenario().Views, 1) =
-      base::At(TheScenario().Views, 2) = base::At(TheScenario().Views, 3) =
-          base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint);
-  Set_Tactical_Position(
-      base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
-          .Offset(-(MAP_CELL_W * 8) - 10)
-          .Center());
+  TheScenario().ResetBookmarks(
+      TheScenario().waypoint(ScenarioClass::kHomeWaypoint));
+  Set_Tactical_Position(TheScenario()
+                            .waypoint(ScenarioClass::kHomeWaypoint)
+                            .Offset(-(MAP_CELL_W * 8) - 10)
+                            .Center());
 
   /*
   **	Loop through all CellTrigger entries.
@@ -4145,7 +4143,7 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   SpanSource bstraw(map_pack);
   TheMap().Read_Binary(bstraw);
 
-  TheWorld().last_theater() = TheScenario().Theater;
+  TheWorld().last_theater() = TheScenario().theater();
 }
 
 /***********************************************************************************************
@@ -4171,7 +4169,7 @@ void DisplayClass::Write_INI(engine::file::IniFile& ini) {
   */
   static const char* const NAME = "Map";
   ini.Clear(NAME);
-  PutTheaterType(ini, NAME, "Theater", TheScenario().Theater);
+  PutTheaterType(ini, NAME, "Theater", TheScenario().theater());
   ini.PutInt(NAME, "X", MapCellX);
   ini.PutInt(NAME, "Y", MapCellY);
   ini.PutInt(NAME, "Width", MapCellWidth);
@@ -4183,9 +4181,9 @@ void DisplayClass::Write_INI(engine::file::IniFile& ini) {
   static const char* const WAYNAME = "Waypoints";
   ini.Clear(WAYNAME);
   for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
-    if (base::At(TheScenario().Waypoint, i) != Cell::None()) {
+    if (TheScenario().waypoint(i) != Cell::None()) {
       absl::SNPrintF(entry, sizeof(entry), "%d", i);
-      ini.PutInt(WAYNAME, entry, base::At(TheScenario().Waypoint, i).index());
+      ini.PutInt(WAYNAME, entry, TheScenario().waypoint(i).index());
     }
   }
 

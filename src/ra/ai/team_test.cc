@@ -155,19 +155,17 @@ class TeamTest : public GameFixture {
     return queued != MISSION_NONE ? queued : object->mission_state().current();
   }
 
-  static bool& Global(const int global) {
-    return base::At(TheScenario().GlobalFlags, global);
-  }
+  static bool Global(const int global) { return TheScenario().global(global); }
 };
 
 TEST_F(TeamTest, ATeamMovingToAWaypointOffTheRadarIsLeavingTheMap) {
-  base::At(TheScenario().Waypoint, 3) = Cell::None();
+  TheScenario().set_waypoint(3, Cell::None());
 
   EXPECT_TRUE(StartTeam({TeamMissionType::kMove, 3})->IsLeavingMap());
 }
 
 TEST_F(TeamTest, ATeamMovingToAWaypointOnTheRadarIsNotLeavingTheMap) {
-  base::At(TheScenario().Waypoint, 3) = Cell::FromXY(10, 10);
+  TheScenario().set_waypoint(3, Cell::FromXY(10, 10));
 
   EXPECT_FALSE(StartTeam({TeamMissionType::kMove, 3})->IsLeavingMap());
 }
@@ -218,7 +216,7 @@ TEST_F(TeamTest, AFormationLineMovesTheMembersAtTheSlowestSpeed) {
 // The original read every member as a vehicle while it checked the chrono
 // tanks' jumps, whatever the member was.
 TEST_F(TeamTest, AChronoTankSpyLineWithInfantryAlongDoesNotReadThemAsTanks) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(30, 30);
+  TheScenario().set_waypoint(0, Cell::FromXY(30, 30));
   TeamType* team_type =
       NewTeamType(InfantryTypeClass::As_Reference(INFANTRY_E1));
   team_type->AddMember(
@@ -240,7 +238,7 @@ TEST_F(TeamTest, AChronoTankSpyLineWithInfantryAlongDoesNotReadThemAsTanks) {
 // nearest one.
 TEST_F(TeamTest, RecruitsTheFirstVehicleFoundAndEachNearerOneAfterIt) {
   const Cell origin = Cell::FromXY(40, 50);
-  base::At(TheScenario().Waypoint, 0) = origin;
+  TheScenario().set_waypoint(0, origin);
   TeamType* team_type = NewTeamType(UnitTypeClass::As_Reference(UNIT_JEEP), 3);
   team_type->set_origin(0);
   team_type->AddMission({TeamMissionType::kMove, 0});
@@ -450,7 +448,7 @@ TEST_F(TeamTest, LimitingTheScansClearsTheMembersTargets) {
 }
 
 TEST_F(TeamTest, ANewMissionTargetReleasesTheMembersBusyWithTheOld) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   TeamType* team_type = NewTeamType(UnitTypeClass::As_Reference(UNIT_JEEP));
   team_type->AddMission({TeamMissionType::kMove, 0});
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
@@ -650,7 +648,7 @@ TEST_F(TeamTest, AMoveToCellLineSendsTheMembersToTheCell) {
 
 TEST_F(TeamTest, AMoveLineIsDoneOnceTheMembersAreThere) {
   const Cell cell = Cell::FromXY(40, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   UnitClass* jeep = NewUnit(UNIT_JEEP, cell);
   TeamInstance* team = StartJeepTeam({TeamMissionType::kMove, 0}, jeep);
 
@@ -662,7 +660,7 @@ TEST_F(TeamTest, AMoveLineIsDoneOnceTheMembersAreThere) {
 // A waypoint the leader cannot stand on moves to the nearest cell it can.
 TEST_F(TeamTest, AMoveToAWaypointTheLeaderCannotEnterHeadsNearby) {
   const Cell cell = Cell::FromXY(60, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   NewUnit(UNIT_JEEP, cell);
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
 
@@ -687,7 +685,7 @@ TEST_F(TeamTest, AnAttackTargetLineSetsTheMembersOnTheTarget) {
 TEST_F(TeamTest, AnAttackWaypointLineAttacksWhatIsInTheCell) {
   base::NewPooled<HouseClass>(HOUSE_GREECE);
   const Cell cell = Cell::FromXY(45, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   UnitClass* enemy = NewUnit(UNIT_JEEP, cell, HOUSE_GREECE);
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
 
@@ -698,7 +696,7 @@ TEST_F(TeamTest, AnAttackWaypointLineAttacksWhatIsInTheCell) {
 
 // An empty cell is no target for a ground team.
 TEST_F(TeamTest, AnAttackWaypointLineOnAnEmptyCellIsDone) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(45, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(45, 40));
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
   TeamInstance* team =
       StartJeepTeam({TeamMissionType::kAttackWaypoint, 0}, jeep);
@@ -826,7 +824,7 @@ TEST_F(TeamTest, ASetGlobalLineSetsTheGlobalAndIsDone) {
 // team goes on to the waypoint.
 TEST_F(TeamTest, APatrolLineHeadsForTheWaypointBetweenScans) {
   const Cell cell = Cell::FromXY(60, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
   const int scan_frames = TheRules().PatrolTime * kTicksPerMinute;
   game::TheGameClock().set_frame(scan_frames);
@@ -1031,7 +1029,7 @@ TEST_F(TeamTest, ALooseFormationKeepsTheOffsetsAndSetsTheSpeed) {
 // A team on a move line to waypoint 0 at (60, 40), started from (40, 40) with
 // `jeep`.
 TeamInstance* StartMovingJeepTeam(UnitClass* jeep) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   return StartJeepTeam({TeamMissionType::kMove, 0}, jeep);
 }
 
@@ -1079,7 +1077,7 @@ TEST_F(TeamTest, ASuicideTeamKeepsGoing) {
       absl::StrCat(static_cast<int>(HOUSE_USSR), ",2,7,0,1,-1,-1,1,",
                    UnitTypeClass::As_Reference(UNIT_JEEP).IniName, ":1,1,",
                    static_cast<int>(TeamMissionType::kMove), ":0")));
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   base::NewPooled<HouseClass>(HOUSE_GREECE);
   UnitClass* attacker = NewUnit(UNIT_JEEP, Cell::FromXY(30, 40), HOUSE_GREECE);
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
@@ -1192,7 +1190,7 @@ TEST_F(TeamTest, AFallenBackTeamStartsAgainOnceReinforced) {
   team->Remove(third);
   team->AI();
   ASSERT_FALSE(team->is_moving());
-  Global(kTriggerGlobal) = false;
+  TheScenario().SetGlobal(kTriggerGlobal, false);
 
   ASSERT_TRUE(team->Add(second));
   ASSERT_TRUE(team->Add(third));
@@ -1227,7 +1225,7 @@ TEST_F(TeamTest, AFallenBackTeamRegroupsByAnUnarmedBuildingOfItsHouse) {
 }
 
 TEST_F(TeamTest, RecruitsTheNearestSoldier) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(40, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(40, 40));
   TeamType* team_type =
       NewTeamType(InfantryTypeClass::As_Reference(INFANTRY_E1));
   team_type->set_origin(0);
@@ -1270,7 +1268,7 @@ TEST_F(TeamTest, ASpyLineSendsTheSpyIntoTheBuildingAtTheWaypoint) {
   base::NewPooled<HouseClass>(HOUSE_GREECE);
   auto* power = base::NewPooled<BuildingClass>(STRUCT_POWER, HOUSE_GREECE);
   Place(power, Cell::FromXY(50, 40));
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(50, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(50, 40));
   TeamType* team_type =
       NewTeamType(InfantryTypeClass::As_Reference(INFANTRY_SPY));
   team_type->AddMission({TeamMissionType::kSpy, 0});
@@ -1287,7 +1285,7 @@ TEST_F(TeamTest, ASpyLineSendsTheSpyIntoTheBuildingAtTheWaypoint) {
 }
 
 TEST_F(TeamTest, AChronoTankTeamJumpsToAnEmptySpyWaypoint) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(30, 30);
+  TheScenario().set_waypoint(0, Cell::FromXY(30, 30));
   TeamType* team_type =
       NewTeamType(UnitTypeClass::As_Reference(UNIT_CHRONOTANK));
   team_type->AddMission({TeamMissionType::kSpy, 0});
@@ -1395,7 +1393,7 @@ TEST_F(TeamTest, ARecruitThatReachesTheTeamTakesPart) {
 // Members already moving with the team in formation must reach their own
 // spots.
 TEST_F(TeamTest, AFormationMovesToTheTarget) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   TeamType* team_type = NewTeamType(UnitTypeClass::As_Reference(UNIT_JEEP));
   team_type->AddMission(
       {TeamMissionType::kFormation, static_cast<int>(FORMATION_TIGHT)});
@@ -1414,7 +1412,7 @@ TEST_F(TeamTest, AFormationMovesToTheTarget) {
 // A member that is close enough stops moving.
 TEST_F(TeamTest, AMemberThatHasArrivedStops) {
   const Cell cell = Cell::FromXY(40, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   UnitClass* jeep = NewUnit(UNIT_JEEP, cell);
   jeep->Set_Mission(MISSION_MOVE);
 
@@ -1426,7 +1424,7 @@ TEST_F(TeamTest, AMemberThatHasArrivedStops) {
 // A transport still unloading holds the move up until it is done.
 TEST_F(TeamTest, AMoveLineWaitsForAMemberStillUnloading) {
   const Cell cell = Cell::FromXY(40, 40);
-  base::At(TheScenario().Waypoint, 0) = cell;
+  TheScenario().set_waypoint(0, cell);
   UnitClass* jeep = NewUnit(UNIT_JEEP, cell);
   jeep->Set_Mission(MISSION_UNLOAD);
   TeamInstance* team = StartJeepTeam({TeamMissionType::kMove, 0}, jeep);
@@ -1508,7 +1506,7 @@ TEST_F(TeamTest, ATransportShipDoesNotTurnOnItsAttacker) {
   UnitClass* attacker = NewUnit(UNIT_JEEP, Cell::FromXY(30, 40), HOUSE_GREECE);
   auto* lst = base::NewPooled<VesselClass>(VESSEL_TRANSPORT, HOUSE_USSR);
   Place(lst, Cell::FromXY(40, 40));
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   TeamType* team_type =
       NewTeamType(VesselTypeClass::As_Reference(VESSEL_TRANSPORT));
   team_type->AddMission({TeamMissionType::kMove, 0});
@@ -1570,7 +1568,7 @@ TEST_F(TeamTest, ALoadLineWaitsForAMemberAlreadyBoarding) {
 
 // Between scans, a patrol attacks a mission target that is an object.
 TEST_F(TeamTest, APatrolLineAttacksAnObjectItIsSetOn) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   base::NewPooled<HouseClass>(HOUSE_GREECE);
   UnitClass* enemy = NewUnit(UNIT_JEEP, Cell::FromXY(45, 40), HOUSE_GREECE);
   UnitClass* jeep = NewUnit(UNIT_JEEP, Cell::FromXY(40, 40));
@@ -1586,7 +1584,7 @@ TEST_F(TeamTest, APatrolLineAttacksAnObjectItIsSetOn) {
 
 TEST_F(TeamTest, ARecruitClosingInHoldsUpAMove) {
   ThePlayer()->IsHuman = false;
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(41, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(41, 40));
   TeamType* team_type = NewTeamType(UnitTypeClass::As_Reference(UNIT_JEEP), 4);
   team_type->AddMission({TeamMissionType::kMove, 0});
   team_type->AddMission({TeamMissionType::kSetGlobal, kTriggerGlobal});
@@ -1630,7 +1628,7 @@ TEST_F(TeamTest, ADogOnTheMoveDropsATargetOutOfReach) {
   InfantryTypeClass& dog_type = InfantryTypeClass::As_Reference(INFANTRY_DOG);
   dog_type.MaxStrength = 20;
   dog_type.IsDog = true;
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   base::NewPooled<HouseClass>(HOUSE_GREECE);
   UnitClass* enemy = NewUnit(UNIT_JEEP, Cell::FromXY(50, 40), HOUSE_GREECE);
   TeamType* team_type = NewTeamType(dog_type);
@@ -1649,7 +1647,7 @@ TEST_F(TeamTest, AHelicopterTeamFliesToTheWaypoint) {
   InitAircraftTypes();
   AircraftTypeClass::As_Reference(AIRCRAFT_HIND).MaxStrength = 50;
   TheObjectHeaps().aircraft().Reset(2);
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(60, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(60, 40));
   TeamType* team_type =
       NewTeamType(AircraftTypeClass::As_Reference(AIRCRAFT_HIND));
   team_type->AddMission({TeamMissionType::kMove, 0});
@@ -1669,7 +1667,7 @@ TEST_F(TeamTest, AHelicopterNearTheWaypointFliesOverIt) {
   InitAircraftTypes();
   AircraftTypeClass::As_Reference(AIRCRAFT_HIND).MaxStrength = 50;
   TheObjectHeaps().aircraft().Reset(2);
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(41, 40);
+  TheScenario().set_waypoint(0, Cell::FromXY(41, 40));
   TeamType* team_type =
       NewTeamType(AircraftTypeClass::As_Reference(AIRCRAFT_HIND));
   team_type->AddMission({TeamMissionType::kMove, 0});

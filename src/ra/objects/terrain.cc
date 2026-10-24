@@ -566,7 +566,7 @@ bool TerrainClass::Unlimbo(Coordinate coord, game::Direction dir) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().terrain(), this);
   DCHECK(IsActive);
 
-  if (Class->Theater & base::Bit<uint32_t>(TheScenario().Theater)) {
+  if (Class->Theater & base::Bit<uint32_t>(TheScenario().theater())) {
     return ObjectClass::Unlimbo(coord, dir);
   }
   return false;

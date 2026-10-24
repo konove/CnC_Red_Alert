@@ -1077,7 +1077,7 @@ void CellClass::Draw_It(PixelView& view, int x, int y) const {
         if (IsWaypoint) {
           char waypt[3];
           for (int i = 0; i < ScenarioClass::kLetterWaypointCount; i++) {
-            if (base::At(TheScenario().Waypoint, i) == Cell_Number()) {
+            if (TheScenario().waypoint(i) == Cell_Number()) {
               if (i < 26) {
                 base::At(waypt, 0) = static_cast<char>('A' + i);
                 base::At(waypt, 1) = 0;
@@ -1100,14 +1100,13 @@ void CellClass::Draw_It(PixelView& view, int x, int y) const {
               view,
               {&ThePalettes().color_remaps().at(PCOLOR_GREY),
                game::kTransparentBlack, FontType::kEditor, TPF_FULLSHADOW});
-          if (base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint) ==
+          if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) ==
               Cell_Number()) {
             waypoint_name.Print(
                 "Home", {TheMap().TacPixelX + x,
                          TheMap().TacPixelY + y + game::kCellHeightPixels - 7});
           }
-          if (base::At(TheScenario().Waypoint,
-                       ScenarioClass::kReinforcementWaypoint) ==
+          if (TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint) ==
               Cell_Number()) {
             waypoint_name.Print("Reinf", {TheMap().TacPixelX + x,
                                           TheMap().TacPixelY + y +

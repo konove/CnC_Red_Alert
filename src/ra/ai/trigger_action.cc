@@ -34,7 +34,6 @@
 #include "absl/base/attributes.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
-#include "base/array.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"
 #include "base/pooled.h"
@@ -239,7 +238,7 @@ class TimerSwitchAction final : public TriggerAction {
   [[nodiscard]] TriggerActionType type() const override { return type_; }
   bool Perform(const TriggerActionContext& /*context*/) override {
     const bool start = type_ == TriggerActionType::kStartTimer;
-    auto& timer = TheScenario().MissionTimer;
+    auto& timer = TheScenario().mutable_mission_timer();
     if (timer.IsRunning() != start) {
       if (start) {
         timer.Start();
@@ -603,8 +602,8 @@ class DropZoneFlareAction final : public TriggerAction {
     return TriggerActionType::kDropZoneFlare;
   }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    base::NewPooled<AnimClass>(
-        ANIM_LZ_SMOKE, base::At(TheScenario().Waypoint, waypoint_).Center());
+    base::NewPooled<AnimClass>(ANIM_LZ_SMOKE,
+                               TheScenario().waypoint(waypoint_).Center());
     return true;
   }
   [[nodiscard]] TriggerActionRecord ToRecord() const override {
@@ -626,7 +625,7 @@ class RevealAroundAction final : public TriggerAction {
   }
   bool Perform(const TriggerActionContext& /*context*/) override {
     if (!ThePlayer()->IsVisionary) {
-      TheMap().Sight_From(base::At(TheScenario().Waypoint, waypoint_),
+      TheMap().Sight_From(TheScenario().waypoint(waypoint_),
                           TheRules().GapShroudRadius, ThePlayer(), false);
     }
     return true;
@@ -653,7 +652,7 @@ class RevealZoneAction final : public TriggerAction {
   bool Perform(const TriggerActionContext& /*context*/) override {
     if (!ThePlayer()->IsVisionary) {
       const int zone = TheMap()
-                           .at(base::At(TheScenario().Waypoint, waypoint_))
+                           .at(TheScenario().waypoint(waypoint_))
                            .Zones.at(MZONE_CRUSHER);
       for (int cell_index = 0; cell_index < MAP_CELL_TOTAL; ++cell_index) {
         const Cell cell = Cell::FromIndex(cell_index);
@@ -709,7 +708,7 @@ class TimerAdjustAction final : public TriggerAction {
 
   [[nodiscard]] TriggerActionType type() const override { return type_; }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    auto& timer = TheScenario().MissionTimer;
+    auto& timer = TheScenario().mutable_mission_timer();
     const int64_t ticks = tenths_of_minute_ * kTicksPerTimerUnit;
     if (type_ == TriggerActionType::kAddTimer) {
       timer.Set(timer.Remaining() + ticks);

@@ -8,7 +8,6 @@
 #include <span>
 #include <vector>
 
-#include "base/array.h"
 #include "base/pooled.h"
 #include "engine/stream/archive.h"
 #include "engine/stream/span_source.h"
@@ -61,9 +60,7 @@ class TriggerTest : public GameFixture {
         {.type = TriggerActionType::kSetGlobal, .value = kAction2Global});
   }
 
-  static bool& Global(const int global) {
-    return base::At(TheScenario().GlobalFlags, global);
-  }
+  static bool Global(const int global) { return TheScenario().global(global); }
 
   static int TriggerCount() { return TheObjectHeaps().trigger().Count(); }
 
@@ -72,7 +69,7 @@ class TriggerTest : public GameFixture {
 };
 
 TEST_F(TriggerTest, WithOnlyTheFirstEventTheSecondIsNotEnough) {
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kEventGlobal, true);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kSpied));
@@ -96,7 +93,7 @@ TEST_F(TriggerTest, BothEventsAreNeededWhenTheControlIsAnd) {
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kAttacked));
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kEventGlobal, true);
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kSpied));
   EXPECT_FALSE(Global(kAction1Global));
 
@@ -113,8 +110,8 @@ TEST_F(TriggerTest, EitherEventIsEnoughWhenTheControlIsOr) {
   EXPECT_TRUE(first->Spring(TriggerEventType::kAttacked));
   EXPECT_TRUE(Global(kAction1Global));
 
-  Global(kAction1Global) = false;
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kAction1Global, false);
+  TheScenario().SetGlobal(kEventGlobal, true);
   EXPECT_TRUE(second->Spring(TriggerEventType::kSpied));
   EXPECT_TRUE(Global(kAction1Global));
 }
@@ -129,8 +126,8 @@ TEST_F(TriggerTest, ALinkedEventPerformsOnlyItsOwnAction) {
   EXPECT_TRUE(Global(kAction1Global));
   EXPECT_FALSE(Global(kAction2Global));
 
-  Global(kAction1Global) = false;
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kAction1Global, false);
+  TheScenario().SetGlobal(kEventGlobal, true);
   EXPECT_TRUE(second->Spring(TriggerEventType::kSpied));
   EXPECT_FALSE(Global(kAction1Global));
   EXPECT_TRUE(Global(kAction2Global));
@@ -138,7 +135,7 @@ TEST_F(TriggerTest, ALinkedEventPerformsOnlyItsOwnAction) {
 
 TEST_F(TriggerTest, AForcedLinkedTriggerPerformsOnlyTheFirstAction) {
   type_->event_control = MULTI_LINKED;
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kEventGlobal, true);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_TRUE(trigger->Spring(TriggerEventType::kAny, nullptr, Cell{}, true));
@@ -162,7 +159,7 @@ TEST_F(TriggerTest, AnUnknownEventControlNeverSpringsTheTrigger) {
   // The INI reader's own cast, which no range check precedes.
   // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
   type_->event_control = static_cast<MultiStyle>(9);
-  Global(kEventGlobal) = true;
+  TheScenario().SetGlobal(kEventGlobal, true);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kAttacked));

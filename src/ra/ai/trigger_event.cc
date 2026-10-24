@@ -27,7 +27,6 @@
 #include <utility>
 
 #include "absl/log/log.h"
-#include "base/array.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"  // IWYU pragma: keep (Fixed < int via operator<=>)
 #include "base/strings/number_parse.h"
@@ -206,12 +205,12 @@ bool TriggerEvent::HasHappened(TriggerEventState& state,
     // a global that is cleared again, or a timer that is reset, turns them
     // false.
     case TriggerEventType::kGlobalSet:
-      return base::At(TheScenario().GlobalFlags, value());
+      return TheScenario().global(value());
     case TriggerEventType::kGlobalClear:
-      return !base::At(TheScenario().GlobalFlags, value());
+      return !TheScenario().global(value());
     case TriggerEventType::kMissionTimerExpired:
-      return TheScenario().MissionTimer.IsRunning() &&
-             TheScenario().MissionTimer.IsFinished();
+      return TheScenario().mission_timer().IsRunning() &&
+             TheScenario().mission_timer().IsFinished();
     case TriggerEventType::kTime:
       return state.timer.IsFinished();
 
@@ -236,7 +235,7 @@ bool TriggerEvent::HasHappened(TriggerEventState& state,
 
     // Tripped, so the event stays true if a bridge is repaired.
     case TriggerEventType::kAllBridgesDestroyed:
-      return Trip(state, TheScenario().BridgeCount == 0);
+      return Trip(state, TheScenario().bridge_count() == 0);
 
     // The events below check a house's state, first the trigger's own
     // house's. An event whose house cannot be found is not checked and counts

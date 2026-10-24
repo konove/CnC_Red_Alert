@@ -165,8 +165,7 @@ TeamInstance::TeamInstance(TeamType* type, HouseClass* owner)
   }
 
   if (type_->origin() != -1) {
-    center_ =
-        Target::FromCell(base::At(TheScenario().Waypoint, type_->origin()));
+    center_ = Target::FromCell(TheScenario().waypoint(type_->origin()));
   }
 
   // Add() attaches the trigger to each member as it joins.
@@ -525,7 +524,7 @@ void TeamInstance::AI() {
         if (ScenarioClass::IsWaypoint(mission->value()) &&
             first_member_ != nullptr) {
           const FootClass* leader = FindLeader();
-          Cell move_cell = base::At(TheScenario().Waypoint, mission->value());
+          Cell move_cell = TheScenario().waypoint(mission->value());
           if ((!IsLeavingMap()) &&
               (leader->Can_Enter_Cell(move_cell) != game::MOVE_OK)) {
             move_cell = TheMap().Nearby_Location(
@@ -541,8 +540,8 @@ void TeamInstance::AI() {
       case TeamMissionType::kPatrol:
       case TeamMissionType::kSpy:
         if (ScenarioClass::IsWaypoint(mission->value())) {
-          AssignMissionTarget(Target::FromCell(
-              base::At(TheScenario().Waypoint, mission->value())));
+          AssignMissionTarget(
+              Target::FromCell(TheScenario().waypoint(mission->value())));
         }
         break;
 
@@ -794,8 +793,7 @@ bool TeamInstance::IsLeavingMap() const {
     // team is not going anywhere.
     if (mission->mission() == TeamMissionType::kMove &&
         ScenarioClass::IsWaypoint(mission->value()) &&
-        !TheMap().In_Radar(
-            base::At(TheScenario().Waypoint, mission->value()))) {
+        !TheMap().In_Radar(TheScenario().waypoint(mission->value()))) {
       return true;
     }
   }
@@ -1177,7 +1175,7 @@ void TeamInstance::RunPatrolMission() {
     const TeamMission* mission = &base::At(type_->missions(), current_mission_);
     if (ScenarioClass::IsWaypoint(mission->value())) {
       AssignMissionTarget(
-          Target::FromCell(base::At(TheScenario().Waypoint, mission->value())));
+          Target::FromCell(TheScenario().waypoint(mission->value())));
     }
   }
 
@@ -1635,7 +1633,7 @@ void TeamInstance::Recruit(const int type_index) {
 
   Coordinate origin = center_.AsCoordinate();
   if (type_->origin() != -1) {
-    origin = base::At(TheScenario().Waypoint, type_->origin()).Center();
+    origin = TheScenario().waypoint(type_->origin()).Center();
   }
 
   // Infantry and aircraft: the nearest one that may join. Unlike the vehicles

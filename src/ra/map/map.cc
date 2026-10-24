@@ -1995,8 +1995,8 @@ bool MapClass::Destroy_Bridge_At(Cell cell) {
         base::NewPooled<TemplateClass>(TEMPLATE_BRIDGE2D, cell);
       }
 
-      TheScenario().BridgeCount--;
-      TheScenario().IsBridgeChanged = true;
+      TheScenario().set_bridge_count(TheScenario().bridge_count() - 1);
+      TheScenario().set_bridge_changed(true);
       base::NewPooled<AnimClass>(
           ANIM_NAPALM3,
           cell.Offset((bridge_w / 2) + (bridge_h / 2 * MAP_CELL_W)).Center());
@@ -2094,8 +2094,8 @@ bool MapClass::Destroy_Bridge_At(Cell cell) {
       ** be the proper shape.
       */
       if (cellptr->TType == TEMPLATE_BRIDGE_1C) {
-        TheScenario().BridgeCount--;
-        TheScenario().IsBridgeChanged = true;
+        TheScenario().set_bridge_count(TheScenario().bridge_count() - 1);
+        TheScenario().set_bridge_changed(true);
 
         // Point to the template below us, x-1, y+2
         const Cell cell2 = cell.Offset((MAP_CELL_W * 2) - 1);

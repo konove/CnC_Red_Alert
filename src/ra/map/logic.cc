@@ -110,7 +110,7 @@ void LogicClass::AI() {
     /*
     **	Global changed trigger event might be triggered.
     */
-    if (TheScenario().IsGlobalChanged) {
+    if (TheScenario().global_changed()) {
       if (trig->Spring(TriggerEventType::kGlobalSet)) {
         continue;
       }
@@ -122,7 +122,7 @@ void LogicClass::AI() {
     /*
     **	Bridge change event.
     */
-    if (TheScenario().IsBridgeChanged &&
+    if (TheScenario().bridge_changed() &&
         trig->Spring(TriggerEventType::kAllBridgesDestroyed)) {
       continue;
     }
@@ -138,8 +138,8 @@ void LogicClass::AI() {
     **	The mission timer expiration trigger event might spring if the timer is
     *active *	but at a value of zero.
     */
-    if ((TheScenario().MissionTimer.IsRunning() &&
-         TheScenario().MissionTimer.IsFinished()) &&
+    if ((TheScenario().mission_timer().IsRunning() &&
+         TheScenario().mission_timer().IsFinished()) &&
         trig->Spring(TriggerEventType::kMissionTimerExpired)) {
       continue;
     }
@@ -149,20 +149,21 @@ void LogicClass::AI() {
   **	Clean up any status values that were maintained only for logic trigger
   **	purposes.
   */
-  if (TheScenario().MissionTimer.IsRunning() &&
-      TheScenario().MissionTimer.IsFinished()) {
-    TheScenario().MissionTimer.Stop();
+  if (TheScenario().mission_timer().IsRunning() &&
+      TheScenario().mission_timer().IsFinished()) {
+    TheScenario().mutable_mission_timer().Stop();
     TheMap().Flag_To_Redraw(
         true);  // Used only to cause tabs to redraw in new state.
   }
-  TheScenario().IsGlobalChanged = false;
-  TheScenario().IsBridgeChanged = false;
+  TheScenario().set_global_changed(false);
+  TheScenario().set_bridge_changed(false);
   /*
   **	Shadow creeping back over time is handled here.
   */
   if (TheSpecialFlags().shadow_grows && TheRules().ShroudRate != 0 &&
-      TheScenario().ShroudTimer.IsFinished()) {
-    TheScenario().ShroudTimer.Set(kTicksPerMinute * TheRules().ShroudRate);
+      TheScenario().shroud_timer().IsFinished()) {
+    TheScenario().mutable_shroud_timer().Set(kTicksPerMinute *
+                                             TheRules().ShroudRate);
     TheMap().Encroach_Shadow();
   }
 
@@ -295,13 +296,13 @@ void LogicClass::AI() {
   }
 
   if (TheSession().Type != GAME_NORMAL &&
-      TheScenario().AutoSonarTimer.IsFinished()) {
+      TheScenario().auto_sonar_timer().IsFinished()) {
     if (TheWorld().auto_sonar_pulse()) {
       TheMap().Activate_Pulse();
       PlaySoundEffect(VOC_SONAR);
       TheWorld().auto_sonar_pulse() = false;
     }
-    TheScenario().AutoSonarTimer.Set(int64_t{kTicksPerSecond} * 40);
+    TheScenario().mutable_auto_sonar_timer().Set(int64_t{kTicksPerSecond} * 40);
   }
 }
 

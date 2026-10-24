@@ -15,7 +15,7 @@ namespace ra {
 // as cosmetic animations and one-machine-only effects. Because it never
 // influences the simulation, it does not need to stay in sync across
 // networked machines, and it is not saved. For sync-critical randomness use
-// TheScenario().sync_rng_.
+// TheScenario().mutable_sync_rng().
 inline RandomClass& LocalRandom() {
   static RandomClass rng;
   return rng;
@@ -27,7 +27,7 @@ inline RandomClass& LocalRandom() {
 // integer or an enum; the range must span less than 32768 values.
 template <class T>
 T RandomPick(const T low, const T high) {
-  return static_cast<T>(TheScenario().sync_rng_.InRange(
+  return static_cast<T>(TheScenario().mutable_sync_rng().InRange(
       static_cast<int>(low), static_cast<int>(high)));
 }
 
@@ -42,7 +42,7 @@ inline game::Direction RandomPick(const game::Direction low,
 // generator like RandomPick().
 inline bool PercentChance(const int percent) {
   // The draw is 0..99, so 0 never succeeds and 100 always does.
-  return TheScenario().sync_rng_.InRange(0, 99) < percent;
+  return TheScenario().mutable_sync_rng().InRange(0, 99) < percent;
 }
 
 // Returns a random value in [low, high] from LocalRandom(), leaving the

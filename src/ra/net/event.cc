@@ -1062,20 +1062,20 @@ void EventClass::Execute() {
 
     case PROPOSE_DRAW:
       if (std::cmp_equal(ID, ThePlayer()->ID)) {
-        if (TheScenario().bOtherProposesDraw) {
+        if (TheScenario().other_proposes_draw()) {
           //	Both sides agree to draw. Game will end in a tie.
-          TheScenario().bLocalProposesDraw = true;
+          TheScenario().set_local_proposes_draw(true);
           break;
         }
-        TheScenario().bLocalProposesDraw = true;
+        TheScenario().set_local_proposes_draw(true);
         TheSession().Messages.Add_Message(
             nullptr, 0, TXT_WOL_DRAW_PROPOSED_LOCAL, PCOLOR_GOLD,
             FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_FULLSHADOW,
             TheRules().MessageDelay * kTicksPerMinute);
       } else {
-        if (TheScenario().bLocalProposesDraw) {
+        if (TheScenario().local_proposes_draw()) {
           //	Both sides agree to draw. Game will end in a tie.
-          TheScenario().bOtherProposesDraw = true;
+          TheScenario().set_other_proposes_draw(true);
           break;
         }
         std::string message;
@@ -1092,7 +1092,7 @@ void EventClass::Execute() {
             break;
           }
         }
-        TheScenario().bOtherProposesDraw = true;
+        TheScenario().set_other_proposes_draw(true);
         if (!message.empty()) {
           TheSession().Messages.Add_Message(
               nullptr, 0, message.c_str(), PCOLOR_GOLD,
@@ -1105,7 +1105,7 @@ void EventClass::Execute() {
 
     case RETRACT_DRAW:
       if (std::cmp_equal(ID, ThePlayer()->ID)) {
-        TheScenario().bLocalProposesDraw = false;
+        TheScenario().set_local_proposes_draw(false);
         TheSession().Messages.Add_Message(
             nullptr, 0, TXT_WOL_DRAW_RETRACTED_LOCAL, PCOLOR_GOLD,
             FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_FULLSHADOW,
@@ -1125,7 +1125,7 @@ void EventClass::Execute() {
             break;
           }
         }
-        TheScenario().bOtherProposesDraw = false;
+        TheScenario().set_other_proposes_draw(false);
         if (!message.empty()) {
           TheSession().Messages.Add_Message(
               nullptr, 0, message.c_str(), PCOLOR_GOLD,

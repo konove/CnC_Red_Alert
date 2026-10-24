@@ -415,7 +415,7 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
     base::SafeAppend(buffer, ".INI");
     base::SafeAppend(buffer2, ".INI");
     TheScenario().SetScenarioName(buffer);
-    TheScenario().Scenario = index;
+    TheScenario().set_number(index);
     bool bOk = false;
     if (index < 36) {
       bOk = bCounterstrike;
@@ -501,9 +501,8 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(200):
         TheWorld().whom() = list.Current_Object().House;
-        TheScenario().Scenario = list.Current_Object().Scenario;
-        base::SafeCopy(TheScenario().ScenarioName,
-                       list.Current_Object().FullName);
+        TheScenario().set_number(list.Current_Object().Scenario);
+        TheScenario().set_file_name(list.Current_Object().FullName);
         process = false;
         okval = true;
         break;
@@ -516,9 +515,8 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 
       case engine::window::KN_RETURN:
         TheWorld().whom() = list.Current_Object().House;
-        TheScenario().Scenario = list.Current_Object().Scenario;
-        base::SafeCopy(TheScenario().ScenarioName,
-                       list.Current_Object().FullName);
+        TheScenario().set_number(list.Current_Object().Scenario);
+        TheScenario().set_file_name(list.Current_Object().FullName);
         process = false;
         okval = true;
         break;

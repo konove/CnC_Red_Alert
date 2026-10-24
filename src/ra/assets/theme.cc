@@ -518,7 +518,7 @@ bool ThemeClass::Is_Allowed(ThemeType index) {
   *flag. The *	scenario check only makes sense for solo play.
   */
   if (TheSession().Type == GAME_NORMAL &&
-      TheScenario().Scenario < _themes.at(index).Scenario) {
+      TheScenario().number() < _themes.at(index).Scenario) {
     return false;
   }
 

@@ -632,7 +632,7 @@ void ScoreClass::Presentation() {
   // If the player's score is good enough to bump someone off the list, make
   // room for it. index is where their info goes, or -1 if they didn't make it.
   const int index =
-      InsertFameScore(hallfame, total, TheScenario().Scenario, house);
+      InsertFameScore(hallfame, total, TheScenario().number(), house);
 
   // Now display the hall of fame. The printers view their strings, so each row
   // gets its own 32-byte slice of `maststr` that stays valid while it types:

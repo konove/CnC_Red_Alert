@@ -132,8 +132,9 @@ void CreditClass::Graphic_Logic(PixelView& view, bool forced) {
                FontType::kMetal12, TPF_CENTER | TPF_USE_GRAD_PAL});
     tab_text.Print(absl::StrFormat("%ld", Current), {xx, 0});
 
-    if (TheScenario().MissionTimer.IsRunning()) {
-      int64_t secs = TheScenario().MissionTimer.Remaining() / kTicksPerSecond;
+    if (TheScenario().mission_timer().IsRunning()) {
+      int64_t secs =
+          TheScenario().mission_timer().Remaining() / kTicksPerSecond;
       int64_t mins = secs / 60;
       const int64_t hours = mins / 60;
       secs %= 60;
@@ -143,31 +144,31 @@ void CreditClass::Graphic_Logic(PixelView& view, bool forced) {
       **	Speak mission timer reminders.
       */
       VoxType vox = VOX_NONE;
-      if (TheScenario().MissionTimer.Remaining() == 1 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 1 * kTicksPerMinute) {
         vox = VOX_TIME_1;
       }
-      if (TheScenario().MissionTimer.Remaining() == 2 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 2 * kTicksPerMinute) {
         vox = VOX_TIME_2;
       }
-      if (TheScenario().MissionTimer.Remaining() == 3 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 3 * kTicksPerMinute) {
         vox = VOX_TIME_3;
       }
-      if (TheScenario().MissionTimer.Remaining() == 4 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 4 * kTicksPerMinute) {
         vox = VOX_TIME_4;
       }
-      if (TheScenario().MissionTimer.Remaining() == 5 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 5 * kTicksPerMinute) {
         vox = VOX_TIME_5;
       }
-      if (TheScenario().MissionTimer.Remaining() == 10 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 10 * kTicksPerMinute) {
         vox = VOX_TIME_10;
       }
-      if (TheScenario().MissionTimer.Remaining() == 20 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 20 * kTicksPerMinute) {
         vox = VOX_TIME_20;
       }
-      if (TheScenario().MissionTimer.Remaining() == 30 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 30 * kTicksPerMinute) {
         vox = VOX_TIME_30;
       }
-      if (TheScenario().MissionTimer.Remaining() == 40 * kTicksPerMinute) {
+      if (TheScenario().mission_timer().Remaining() == 40 * kTicksPerMinute) {
         vox = VOX_TIME_40;
       }
       if (vox != VOX_NONE) {
@@ -223,8 +224,8 @@ void CreditClass::AI(bool forced) {
   */
   Credits = std::max(Credits, int64_t{0});
 
-  if (TheScenario().MissionTimer.IsRunning() ||
-      TheScenario().MissionTimer.HasTimeLeft()) {
+  if (TheScenario().mission_timer().IsRunning() ||
+      TheScenario().mission_timer().HasTimeLeft()) {
     IsToRedraw = true;
     TheMap().Flag_To_Redraw(false);
   }

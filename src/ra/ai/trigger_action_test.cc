@@ -6,7 +6,6 @@
 #include <string_view>
 #include <vector>
 
-#include "base/array.h"
 #include "base/pooled.h"
 #include "base/strings/tokenizer.h"
 #include "gtest/gtest.h"
@@ -483,10 +482,10 @@ TEST_F(TriggerActionGameTest, NamedHouseActionsChangeThatHouse) {
 
 TEST_F(TriggerActionGameTest, GlobalsAreSetAndCleared) {
   EXPECT_TRUE(Perform(Record(TriggerActionType::kSetGlobal, 3)));
-  EXPECT_TRUE(base::At(TheScenario().GlobalFlags, 3));
+  EXPECT_TRUE(TheScenario().global(3));
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kClearGlobal, 3)));
-  EXPECT_FALSE(base::At(TheScenario().GlobalFlags, 3));
+  EXPECT_FALSE(TheScenario().global(3));
 }
 
 TEST_F(TriggerActionGameTest, WinAndLoseFlagThePlayerByTheNamedHouse) {
@@ -658,35 +657,35 @@ TEST_F(TriggerActionGameTest, DestroyObjectKillsEverythingTheTriggerIsOn) {
 
 TEST_F(TriggerActionGameTest, TheTimerStartsStopsAndIsSetInTenthsOfAMinute) {
   EXPECT_TRUE(Perform(Record(TriggerActionType::kSetTimer, 20)));
-  EXPECT_TRUE(TheScenario().MissionTimer.IsRunning());
-  EXPECT_EQ(TheScenario().MissionTimer.Remaining(), 2 * kTicksPerMinute);
+  EXPECT_TRUE(TheScenario().mission_timer().IsRunning());
+  EXPECT_EQ(TheScenario().mission_timer().Remaining(), 2 * kTicksPerMinute);
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kStopTimer)));
-  EXPECT_FALSE(TheScenario().MissionTimer.IsRunning());
+  EXPECT_FALSE(TheScenario().mission_timer().IsRunning());
   // Stopping a stopped timer changes nothing.
   EXPECT_TRUE(Perform(Record(TriggerActionType::kStopTimer)));
-  EXPECT_FALSE(TheScenario().MissionTimer.IsRunning());
+  EXPECT_FALSE(TheScenario().mission_timer().IsRunning());
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kStartTimer)));
-  EXPECT_TRUE(TheScenario().MissionTimer.IsRunning());
+  EXPECT_TRUE(TheScenario().mission_timer().IsRunning());
   EXPECT_TRUE(Perform(Record(TriggerActionType::kStartTimer)));
-  EXPECT_TRUE(TheScenario().MissionTimer.IsRunning());
-  EXPECT_EQ(TheScenario().MissionTimer.Remaining(), 2 * kTicksPerMinute);
+  EXPECT_TRUE(TheScenario().mission_timer().IsRunning());
+  EXPECT_EQ(TheScenario().mission_timer().Remaining(), 2 * kTicksPerMinute);
 }
 
 TEST_F(TriggerActionGameTest, TheTimerIsExtendedAndShortenedDownToZero) {
-  TheScenario().MissionTimer.Set(kTicksPerMinute);
-  TheScenario().MissionTimer.Stop();
+  TheScenario().mutable_mission_timer().Set(kTicksPerMinute);
+  TheScenario().mutable_mission_timer().Stop();
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kAddTimer, 5)));
-  EXPECT_EQ(TheScenario().MissionTimer.Remaining(),
+  EXPECT_EQ(TheScenario().mission_timer().Remaining(),
             kTicksPerMinute + (kTicksPerMinute / 2));
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kSubTimer, 10)));
-  EXPECT_EQ(TheScenario().MissionTimer.Remaining(), kTicksPerMinute / 2);
+  EXPECT_EQ(TheScenario().mission_timer().Remaining(), kTicksPerMinute / 2);
 
   EXPECT_TRUE(Perform(Record(TriggerActionType::kSubTimer, 10)));
-  EXPECT_EQ(TheScenario().MissionTimer.Remaining(), 0);
+  EXPECT_EQ(TheScenario().mission_timer().Remaining(), 0);
 }
 
 TEST_F(TriggerActionGameTest, ASpecialWeaponIsGivenOnceOrForGood) {
@@ -733,7 +732,7 @@ TEST_F(TriggerActionGameTest, RevealAllMakesThePlayerSeeTheWholeMap) {
 
 TEST_F(TriggerActionGameTest, RevealActionsDoNothingForAPlayerWhoSeesAll) {
   house_->IsVisionary = true;
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(10, 10);
+  TheScenario().set_waypoint(0, Cell::FromXY(10, 10));
   for (const TriggerActionType type :
        {TriggerActionType::kRevealSome, TriggerActionType::kRevealZone,
         TriggerActionType::kRevealAll}) {
@@ -743,13 +742,13 @@ TEST_F(TriggerActionGameTest, RevealActionsDoNothingForAPlayerWhoSeesAll) {
 }
 
 TEST_F(TriggerActionGameTest, RevealZoneMapsTheCellsOfTheWaypointsZone) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(10, 10);
+  TheScenario().set_waypoint(0, Cell::FromXY(10, 10));
   EXPECT_TRUE(Perform(Record(TriggerActionType::kRevealZone, 0)));
   EXPECT_TRUE(TheMap().at(Cell::FromXY(10, 10)).IsMapped);
 }
 
 TEST_F(TriggerActionGameTest, RevealSomeMapsAroundTheWaypoint) {
-  base::At(TheScenario().Waypoint, 0) = Cell::FromXY(10, 10);
+  TheScenario().set_waypoint(0, Cell::FromXY(10, 10));
   TheRules().GapShroudRadius = 3;
   EXPECT_TRUE(Perform(Record(TriggerActionType::kRevealSome, 0)));
   EXPECT_TRUE(TheMap().at(Cell::FromXY(10, 10)).IsMapped);

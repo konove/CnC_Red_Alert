@@ -53,14 +53,14 @@ namespace ra {
 using enum engine::window::KeyNumber;
 
 bool HasBriefingMovie() {
-  return TheScenario().BriefMovie != VQ_NONE &&
+  return TheScenario().briefing_movie() != VQ_NONE &&
          GameFileExists(
-             absl::StrCat(VQName.at(TheScenario().BriefMovie), ".VQA"));
+             absl::StrCat(VQName.at(TheScenario().briefing_movie()), ".VQA"));
 }
 
 BriefingAction RestateMission() {
-  if (std::string_view(TheScenario().ScenarioName).empty() ||
-      std::string_view(TheScenario().BriefingText).empty()) {
+  if (std::string_view(TheScenario().file_name()).empty() ||
+      std::string_view(TheScenario().briefing_text()).empty()) {
     return BriefingAction::kResume;
   }
 
@@ -71,7 +71,7 @@ BriefingAction RestateMission() {
   const int video_text_id = has_video ? TXT_VIDEO : TXT_NONE;
 
   // Display mission briefing.
-  const int clicked = ShowBriefingMessageBox(TheScenario().BriefingText,
+  const int clicked = ShowBriefingMessageBox(TheScenario().briefing_text(),
                                              resume_text_id, video_text_id);
   if (clicked == video_text_id && has_video) {
     return BriefingAction::kPlayVideo;

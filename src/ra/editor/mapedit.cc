@@ -276,7 +276,7 @@ void MapEditClass::One_Time() {
       kUiSkin, "Base:", kPopupBaseX - 3, kPopupBaseY, Get_Color_Scheme(),
       FontType::kEditor, TPF_RIGHT | TPF_NOSHADOW);
   BaseGauge->SetMaximum(100);
-  BaseGauge->SetValue(TheScenario().Percent);
+  BaseGauge->SetValue(TheScenario().base_percent());
 }
 
 /***********************************************************************************************
@@ -553,7 +553,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (!TheDebugState().map_editor_active()) {
         Changed = false;
       }
-      BaseGauge->SetValue(TheScenario().Percent);
+      BaseGauge->SetValue(TheScenario().base_percent());
       Go_Editor(!TheDebugState().map_editor_active());
     }
   }
@@ -815,7 +815,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         */
         TheWorld().scenario_init()++;
         Set_Tactical_Position(
-            TheScenario().Waypoint[ScenarioClass::kHomeWaypoint].Center());
+            TheScenario().waypoint(ScenarioClass::kHomeWaypoint).Center());
         TheWorld().scenario_init()--;
 
         /*
@@ -837,13 +837,13 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         ** Unflag the old Home Cell, if there are no other waypoints
         ** pointing to it
         */
-        cell = TheScenario().Waypoint[ScenarioClass::kHomeWaypoint];
+        cell = TheScenario().waypoint(ScenarioClass::kHomeWaypoint);
 
         if (cell != Cell::None()) {
           found = 0;
           for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
             if (i != ScenarioClass::kHomeWaypoint &&
-                base::At(TheScenario().Waypoint, i) == cell) {
+                TheScenario().waypoint(i) == cell) {
               found = 1;
             }
           }
@@ -861,8 +861,8 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         // Cell::Containing(TacticalCoord);
         //			(*this)[TacticalCoord].IsWaypoint = 1;
         //			Flag_Cell(Cell::Containing(TacticalCoord));
-        TheScenario().Waypoint[ScenarioClass::kHomeWaypoint] =
-            TheWorld().current_cell();
+        TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+                                   TheWorld().current_cell());
         (*this).at(TheWorld().current_cell()).IsWaypoint = true;
         Flag_Cell(TheWorld().current_cell());
 
@@ -878,7 +878,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     case Shift(KN_R):
       if (TheWorld().current_cell().index() == 0 ||
           TheWorld().current_cell() ==
-              TheScenario().Waypoint[ScenarioClass::kHomeWaypoint]) {
+              TheScenario().waypoint(ScenarioClass::kHomeWaypoint)) {
         break;
       }
 
@@ -886,13 +886,13 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       ** Unflag the old Reinforcement Cell, if there are no other waypoints
       ** pointing to it
       */
-      cell = TheScenario().Waypoint[ScenarioClass::kReinforcementWaypoint];
+      cell = TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint);
 
       if (cell != Cell::None()) {
         found = 0;
         for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
           if (i != ScenarioClass::kReinforcementWaypoint &&
-              base::At(TheScenario().Waypoint, i) == cell) {
+              TheScenario().waypoint(i) == cell) {
             found = 1;
           }
         }
@@ -905,8 +905,8 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       /*
       ** Now set the new Reinforcement cell
       */
-      TheScenario().Waypoint[ScenarioClass::kReinforcementWaypoint] =
-          TheWorld().current_cell();
+      TheScenario().set_waypoint(ScenarioClass::kReinforcementWaypoint,
+                                 TheWorld().current_cell());
       (*this).at(TheWorld().current_cell()).IsWaypoint = true;
       Flag_Cell(TheWorld().current_cell());
       Changed = true;
@@ -985,9 +985,8 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         **	clear that waypoint.
         */
         for (int i = 0; i < ScenarioClass::kLetterWaypointCount; i++) {
-          if (base::At(TheScenario().Waypoint, i) ==
-              TheWorld().current_cell()) {
-            base::At(TheScenario().Waypoint, i) = Cell::None();
+          if (TheScenario().waypoint(i) == TheWorld().current_cell()) {
+            TheScenario().set_waypoint(i, Cell::None());
           }
         }
 
@@ -1009,9 +1008,9 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         **	If there are no more waypoints on this cell, clear the cell's
         **	waypoint designation.
         */
-        if (TheScenario().Waypoint[ScenarioClass::kHomeWaypoint] !=
+        if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) !=
                 TheWorld().current_cell() &&
-            TheScenario().Waypoint[ScenarioClass::kReinforcementWaypoint] !=
+            TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint) !=
                 TheWorld().current_cell()) {
           (*this).at(TheWorld().current_cell()).IsWaypoint = false;
         }
@@ -1384,9 +1383,9 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     **	Object-Editing button: Facing
     */
     case engine::window::ButtonKey(kPopupBasepercent):
-      if (BaseGauge->value() != TheScenario().Percent) {
-        TheScenario().Percent = BaseGauge->value();
-        Build_Base_To(TheScenario().Percent);
+      if (BaseGauge->value() != TheScenario().base_percent()) {
+        TheScenario().set_base_percent(BaseGauge->value());
+        Build_Base_To(TheScenario().base_percent());
         TheScreen().hidden_view().Clear();
         Flag_To_Redraw(true);
       }
@@ -1616,7 +1615,7 @@ void MapEditClass::Main_Menu() {
           }
         }
         if (New_Scenario() == 0) {
-          TheScenario().CarryOverMoney = 0;
+          TheScenario().set_carryover_credits(0);
           Changed = true;
         }
         process = false;
@@ -1639,7 +1638,7 @@ void MapEditClass::Main_Menu() {
           }
         }
         if (Load_Scenario() == 0) {
-          TheScenario().CarryOverMoney = 0;
+          TheScenario().set_carryover_credits(0);
           Changed = false;
         }
         process = false;
@@ -1715,7 +1714,7 @@ void MapEditClass::Main_Menu() {
         }
         Changed = false;
         TheDebugState().set_map_editor_active(false);
-        StartScenario(TheScenario().ScenarioName);
+        StartScenario(TheScenario().file_name());
         return;
       default:
         break;
@@ -2107,15 +2106,15 @@ void MapEditClass::Update_Waypoint(int waypt_idx) {
   /*
   **	Unflag cell for this waypoint if there is one
   */
-  const Cell cell = base::At(TheScenario().Waypoint, waypt_idx);
+  const Cell cell = TheScenario().waypoint(waypt_idx);
   if (cell != Cell::None()) {
-    if (TheScenario().Waypoint[ScenarioClass::kHomeWaypoint] != cell &&
-        TheScenario().Waypoint[ScenarioClass::kReinforcementWaypoint] != cell) {
+    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) != cell &&
+        TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint) != cell) {
       (*this).at(cell).IsWaypoint = false;
     }
     Flag_Cell(cell);
   }
-  base::At(TheScenario().Waypoint, waypt_idx) = TheWorld().current_cell();
+  TheScenario().set_waypoint(waypt_idx, TheWorld().current_cell());
   (*this).at(TheWorld().current_cell()).IsWaypoint = true;
   Changed = true;
   Flag_Cell(TheWorld().current_cell());
@@ -2143,7 +2142,7 @@ void MapEditClass::Read_INI(engine::file::IniFile& ini) {
   DLOG(INFO) << "Map editor reading scenario INI";
 
   MouseClass::Read_INI(ini);
-  BaseGauge->SetValue(TheScenario().Percent);
+  BaseGauge->SetValue(TheScenario().base_percent());
 }
 
 void Go_Editor(const bool flag) {

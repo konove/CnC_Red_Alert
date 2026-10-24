@@ -291,7 +291,7 @@ bool DeliverReinforcements(TeamType* team_type) {
   // the head of the list is a member and not a carrier.
   if (team_type->origin() != -1 && IsAllInfantry(group)) {
     TechnoClass* host =
-        FindHostNear(base::At(TheScenario().Waypoint, team_type->origin()));
+        FindHostNear(TheScenario().waypoint(team_type->origin()));
 
     if (host != nullptr) {
       return SendGroupOutOf(group, host);
@@ -316,10 +316,9 @@ bool DeliverReinforcements(TeamType* team_type) {
   const game::Direction inward_dir = entry_dir + game::Direction::kSouth;
   // With an origin waypoint they face that instead: Calculated_Cell() then
   // picks the edge nearest the waypoint, which need not be the house's.
-  const Cell origin_cell =
-      team_type->origin() != -1
-          ? base::At(TheScenario().Waypoint, team_type->origin())
-          : Cell::None();
+  const Cell origin_cell = team_type->origin() != -1
+                               ? TheScenario().waypoint(team_type->origin())
+                               : Cell::None();
 
   Cell place_cell =
       TheMap().Calculated_Cell(edge, team_type->origin(), Cell::None(),
@@ -329,8 +328,7 @@ bool DeliverReinforcements(TeamType* team_type) {
   if (team_type->origin() != -1 && lead_unit != nullptr &&
       (*lead_unit == UNIT_ANT1 || *lead_unit == UNIT_ANT2 ||
        *lead_unit == UNIT_ANT3)) {
-    const Cell hill_cell =
-        base::At(TheScenario().Waypoint, team_type->origin());
+    const Cell hill_cell = TheScenario().waypoint(team_type->origin());
     if (hill_cell != Cell::None() &&
         TheMap().at(hill_cell).TType == TEMPLATE_HILL01) {
       place_cell = hill_cell;

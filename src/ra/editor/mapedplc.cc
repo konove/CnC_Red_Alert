@@ -1726,7 +1726,7 @@ void MapEditClass::Cancel_Base_Building() {
   /*
   ** Build the base to the proper amount
   */
-  Build_Base_To(TheScenario().Percent);
+  Build_Base_To(TheScenario().base_percent());
 
   /*
   ** Cancel placement mode
