@@ -68,11 +68,11 @@ TriggerInstance::~TriggerInstance() {
   if (TheGameState().active() && Class != nullptr &&
       Class->house != HOUSE_NONE &&
       Class->action1->type() == TriggerActionType::kAllowWin) {
-    if (HouseClass::As_Pointer(Class->house)->Blockage) {
-      HouseClass::As_Pointer(Class->house)->Blockage--;
+    HouseClass* house = HouseClass::As_Pointer(Class->house);
+    if (house->Blockage != 0) {
+      house->Blockage--;
     }
-    HouseClass::As_Pointer(Class->house)
-        ->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
+    house->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
   }
   // Marks the slot as no longer holding a trigger, for the heap checks.
   ID = -1;
@@ -142,9 +142,10 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
     }
 
     // With linked events each event has its own action: perform the action
-    // of each event that happened (a forced spring counts as the first).
-    // Otherwise the action control decides whether one action or both run.
-    // `performed` is whether any action reports that it was carried out.
+    // of each event that happened (a forced spring counts as the first; the
+    // second event is never checked then). Otherwise the action control
+    // decides whether one action or both run. `performed` is whether any
+    // action reports that it was carried out.
     bool performed = false;
     const TriggerActionContext context{.house = Class->house,
                                        .object = object,
@@ -154,22 +155,13 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
       if (event1_happened || forced) {
         performed |= Class->action1->Perform(context);
       }
-      if (event2_happened && !forced) {
+      if (event2_happened) {
         performed |= Class->action2->Perform(context);
       }
     } else {
-      switch (Class->action_control) {
-        case MULTI_ONLY:
-          performed |= Class->action1->Perform(context);
-          break;
-
-        case MultiStyle::MULTI_OR:
-        case MultiStyle::MULTI_LINKED:
-        default:
-        case MULTI_AND:
-          performed |= Class->action1->Perform(context);
-          performed |= Class->action2->Perform(context);
-          break;
+      performed |= Class->action1->Perform(context);
+      if (Class->action_control != MULTI_ONLY) {
+        performed |= Class->action2->Perform(context);
       }
     }
     // An action may have destroyed this trigger (TriggerActionType::
@@ -185,12 +177,14 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
 
     // If at least one action was performed, the trigger has done its job: a
     // volatile one is removed from the game, and so is a semi-persistent one,
-    // whose count is at zero by now.
+    // whose count reached zero above. The count is checked again because an
+    // action can attach the trigger to new objects (a team carrying it takes
+    // on members through ObjectClass::Attach_Trigger()).
     if (performed) {
       if (Class->persistence == TriggerType::VOLATILE ||
           (Class->persistence == TriggerType::SEMIPERSISTANT &&
            AttachCount <= 1)) {
-        Detach_This_From_All(AsTarget(), true);
+        Detach_This_From_All(AsTarget());
         delete this;
         return true;
       }
@@ -232,8 +226,9 @@ TriggerInstance* FindOrMakeTrigger(TriggerType* type) {
   }
 
   for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-    if (type == TheObjectHeaps().trigger().ActiveAt(index)->Class) {
-      return TheObjectHeaps().trigger().ActiveAt(index);
+    TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+    if (trigger->Class == type) {
+      return trigger;
     }
   }
 
