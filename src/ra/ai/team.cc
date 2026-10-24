@@ -395,50 +395,48 @@ void TeamInstance::AI() {
 
   // A moving team that has dropped under strength stops its script and falls
   // back to regroup; it starts the script over once it is back to strength.
+  // It still has members: a team that has been active and lost them all was
+  // deleted when it recounted.
   if (is_moving_ && is_under_strength_) {
     is_moving_ = false;
     current_mission_ = -1;
-    if (size_) {
-      UpdateCenter();
+    UpdateCenter();
 
-      // Regroup by one of the house's unarmed buildings: the nearest, weighed
-      // by the threat around it, with a repair facility counting as half as
-      // far. A building with no safe spot near it is passed over; with none
-      // at all the team regroups where it is.
-      Cell regroup_cell = center_.AsCell();
-      int64_t best_score = INT64_MAX;
+    // Regroup by one of the house's unarmed buildings: the nearest, weighed
+    // by the threat around it, with a repair facility counting as half as
+    // far. A building with no safe spot near it is passed over; with none
+    // at all the team regroups where it is.
+    Cell regroup_cell = center_.AsCell();
+    int64_t best_score = INT64_MAX;
 
-      for (int index = 0; index < TheObjectHeaps().building().Count();
-           index++) {
-        const BuildingClass* building =
-            TheObjectHeaps().building().ActiveAt(index);
+    for (int index = 0; index < TheObjectHeaps().building().Count(); index++) {
+      const BuildingClass* building =
+          TheObjectHeaps().building().ActiveAt(index);
 
-        if (building != nullptr && !building->IsInLimbo &&
-            building->House == house_ &&
-            building->Class->PrimaryWeapon == nullptr) {
-          Cell cell = Cell::Containing(building->Center_Coord());
-          int64_t score =
-              ra::Distance(building->Center_Coord(), center_.AsCoordinate()) *
-              (MapEditClass::Cell_Threat(cell, house_->Class->House) + 1);
+      if (building != nullptr && !building->IsInLimbo &&
+          building->House == house_ &&
+          building->Class->PrimaryWeapon == nullptr) {
+        Cell cell = Cell::Containing(building->Center_Coord());
+        int64_t score =
+            ra::Distance(building->Center_Coord(), center_.AsCoordinate()) *
+            (MapEditClass::Cell_Threat(cell, house_->Class->House) + 1);
 
-          if (*building == STRUCT_REPAIR) {
-            score /= 2;
-          }
-          if (score < best_score) {
-            cell = FindLeader()->Safety_Point(center_.AsCell(), cell, 2, 4);
-            if (cell != Cell::None()) {
-              best_score = score;
-              regroup_cell = cell;
-            }
+        if (*building == STRUCT_REPAIR) {
+          score /= 2;
+        }
+        if (score < best_score) {
+          cell = FindLeader()->Safety_Point(center_.AsCell(), cell, 2, 4);
+          if (cell != Cell::None()) {
+            best_score = score;
+            regroup_cell = cell;
           }
         }
       }
-
-      target_ = ra::Target::FromCell(regroup_cell);
-      MoveToTarget();
-      return;
     }
-    center_ = ra::Target{};
+
+    target_ = ra::Target::FromCell(regroup_cell);
+    MoveToTarget();
+    return;
   }
 
   // A complete team, or a forced one (reinforcements, which arrive complete),
