@@ -16,26 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/TEAM.H 1     3/03/97 10:25a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : TEAM.H *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : 12/11/94 *
- *                                                                                             *
- *                  Last Update : December 11, 1994 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// TeamClass, a team in play: the units, infantry, aircraft and vessels a
+// TeamType gathers for one house, and the script of team missions they carry
+// out together.
 
 #ifndef CNC_RED_ALERT_RA_AI_TEAM_H_
 #define CNC_RED_ALERT_RA_AI_TEAM_H_
@@ -56,235 +39,313 @@ class ArchiveWriter;
 
 namespace ra {
 
-/*
-** Units are only allowed to stray a certain distance away from their
-** team.  When they exceed this distance, some sort of fixup must be
-** done.
-*/
+// Units are only allowed to stray a certain distance away from their team.
+// When they exceed this distance, some sort of fixup must be done.
 #define STRAY_DISTANCE 2
 
+// A team in play: the members a TeamType gathers for one house and the
+// script of team missions (the type's missions()) they work through.
+//
+// A team starts out forming: each AI() recruits the house's idle objects of
+// the listed types, nearest the team's origin waypoint first. Once it is at
+// full strength (or forced active, as reinforcements are) it is "moving": it
+// steps through the script one line at a time, ordering its members for each
+// line until the line is done. A team whose members are all gone, or whose
+// script runs out or jumps to a line it does not have, deletes itself.
+//
+// The members form a singly linked list through FootClass::Member, newest
+// first; each member points back through FootClass::Team. Lives in the team
+// heap (TheObjectHeaps().team()), so it is made with base::NewPooled() and
+// destroyed with base::DeletePooled() or by its own AI().
+//
+// Example:
+//   TeamClass* team = base::NewPooled<TeamClass>(team_type);
+//   if (team != nullptr) {
+//     team->Force_Active();  // Skip recruiting; start the script at once.
+//   }
 class TeamClass : public AbstractClass {
  public:
-  /*
-  **	This specifies the type of team this is.
-  */
+  // The type this team was made from: its member list, script and flags.
   TeamType* Class = nullptr;
 
-  /*
-  **	This specifies the owner of this team.
-  */
+  // The house the team belongs to and recruits from.
   HouseClass* House = nullptr;
 
-  /*
-  **	This flag forces the team into active state regardless of whether it
-  **	is understrength or not.
-  */
+  // Starts the script whether or not the team is at full strength. Set by
+  // Force_Active(), for reinforcements, which arrive complete.
   bool IsForcedActive : 1 = false;
 
-  /*
-  **	This flag is set to true when the team initiates into active mode. The
-  **	flag is never cleared. By examining this flag, it is possible to
-  *determine *	if the team has ever launched into active mode.
-  */
+  // Set when the team first starts on its script, and never cleared. A team
+  // that has been active and has lost all its members deletes itself; one
+  // that never was keeps waiting for recruits.
   bool IsHasBeen : 1 = false;
 
-  /*
-  **	If the team is full strength, then this flag is true. A full strength
-  **	team will not try to recruit members.
-  */
+  // True when the team has every member its type lists. A full strength team
+  // does not recruit.
   bool IsFullStrength : 1 = false;
 
-  /*
-  **	A team that is below half strength has this flag true. It means that the
-  **	the team should hide back at the owner's base and try to recruit
-  **	members.
-  */
+  // True while the team is too weak to carry on with its script: below a
+  // third of its strength for a reinforceable team, or not yet started for
+  // the others. A moving team that drops under strength falls back to regroup
+  // and recruit.
   bool IsUnderStrength : 1 = true;
 
-  /*
-  **	If a team is not understrength but is not yet full strength, then
-  **	the team is regrouping.  If this flag is set and the team becomes
-  **	full strength, the all members of the team will become initiated
-  ** and this flag will be reset.
-  */
+  // Set when the team crosses the under-strength line in either direction;
+  // while set, the members gather at Zone instead of following the script,
+  // and the flag clears once Coordinate_Regroup() reports them all there.
   bool IsReforming : 1 = false;
 
-  /*
-  ** This bit should be set if a team is determined to have lagging
-  ** units in its formation.
-  */
+  // Lagging_Units() acts only while this is set, but nothing ever sets it, as
+  // in the original game, so the lagging check never runs. Saved.
   bool IsLagging : 1 = false;
 
-  /*
-  **	If a team member was removed or added, then this flag will be set to
-  *true. The *	team system uses this flag to tell whether it should recalculate
-  *the team *	under strength or full strength flags. This process does not
-  *need to occur *	EVERY time a unit added or deleted from a team, just
-  *every so often if the *	team has been changed.
-  */
+  // Set whenever a member joins or leaves; AI() recounts the strength flags
+  // when it sees IsAltered and clears both. The houses' production planning
+  // reads JustAltered: it builds for a forming team only while the team has
+  // not changed since its last AI().
   bool IsAltered : 1 = true;
   bool JustAltered : 1 = false;
 
-  /*
-  **	If the team is working on it's primary mission (it is past the build up
-  *stage) *	then this flag will be true. The transition between "moving" and
-  *"stationary" *	stages usually requires some action on the team's part.
-  */
+  // True once the team is past forming and is working through its script.
+  // The change from forming to moving usually needs the team to give its
+  // members new orders.
   bool IsMoving : 1 = false;
 
-  /*
-  **	When the team determines that the next mission should be advanced to, it
-  *will *	set this flag to true. Mission advance will either change the
-  *behavior of the *	team or cause it to disband.
-  */
+  // Set when the current script line is done; the next AI() moves on to the
+  // next line, or deletes the team when there is none.
   bool IsNextMission : 1 = true;
 
-  /*
-  **	If at least one member of this team successfully left the map, then this
-  **	flag will be set. At the time the team is terminated, if this flag is
-  *true, then *	if there are any triggers that depend upon this team leaving,
-  *they will be *	sprung.
-  */
+  // Set by a member that leaves the map. When the team, now empty, deletes
+  // itself, it springs the logic triggers waiting for its type to leave.
   bool IsLeaveMap : 1 = false;
 
-  /*
-  ** Records whether the team is suspended from production.
-  */
+  // Set by Suspend_Teams(): the team does nothing until SuspendTimer runs
+  // out.
   bool Suspended : 1 = false;
 
-  /*
-  **	A team will have a center point. This is the point used to determine if
-  **	any member of the team is "too far" from the team and must return. This
-  **	center point is usually calculated as the average position of all the
-  **	team members.
-  */
+  // The team's center: the average position of the members that are playing
+  // (or, following friendlies, the friendly being followed). Members farther
+  // than the rules' stray distance from it are sent back. Target{} until it
+  // has been worked out.
   ra::Target Zone = ra::Target{};
 
-  /*
-  **	This is the target value of the team member that is closest to the
-  **	destination of the team. The implied location serves as the
-  **	regroup point for the unit as it is moving.
-  */
+  // The cell of the playing member nearest the team's Target, where lagging
+  // members regroup on the move. Target{} when there is none.
   ra::Target ClosestMember = ra::Target{};
 
-  /*
-  **	This is the target of the team. Typically, it is a unit or structure,
-  *but *	for the case of teams with a movement mission, it might
-  *represent a *	destination cell.
-  */
+  // What the current script line is after: an object to attack, or a cell to
+  // move to. Target{} when the line has none.
   ra::Target MissionTarget = ra::Target{};
+  // What the team is dealing with right now: MissionTarget, or an attacker
+  // that Took_Damage() turned the team on. Reverts to MissionTarget once
+  // cleared.
   ra::Target Target = ra::Target{};
 
-  /*
-  **	This is the total number of members in this team.
-  */
+  // The number of members.
   int Total = 0;
 
-  /*
-  **	This is the teams combined risk value
-  */
+  // The sum of the members' Risk() values, which pathfinding of a roundabout
+  // team weighs instead of a single member's.
   int Risk = 0;
 
-  /*
-  **	If this team is assigned a formation, then the formation type
-  **	will be stored here. If the formation type is FORMATION_NONE, then
-  **	the team is a loose grouping -- just like C&C.
-  */
+  // The formation the last "change formation" line set, or FORMATION_NONE for
+  // a loose grouping, as in the first game. Saved; nothing reads it back.
   FormationType Formation = FORMATION_NONE;
 
-  /*
-  ** This is the amount of time the team is suspended for.
-  */
+  // Counts down a suspension (see Suspended).
   engine::platform::Countdown<game::FrameTickSource> SuspendTimer;
 
-  /*
-  **	If there is a trigger that should be attached to every member of this
-  *team, then *	it is pointed to by this.
-  */
+  // The instance of the type's trigger, attached to every member as it joins.
+  // nullptr when the type has none.
   TriggerInstance* Trigger = nullptr;
 
-  //------------------------------------------------------------
+  // Makes a team of `type` for `owner`, or for the type's house when `owner`
+  // is nullptr. The team starts at the type's origin waypoint, if it has one,
+  // with an instance of the type's trigger. Returns through operator new,
+  // which yields nullptr when the team heap is full.
   explicit TeamClass(TeamType* type ABSL_ATTRIBUTE_LIFETIME_BOUND,
                      HouseClass* owner ABSL_ATTRIBUTE_LIFETIME_BOUND = nullptr);
+  // Lets go of every member (in a running game) and deletes the team's
+  // trigger instance if no object holds it any more: only player
+  // reinforcements that broke off the team keep it alive.
   ~TeamClass() override;
   TeamClass(const TeamClass&) = delete;
   TeamClass& operator=(const TeamClass&) = delete;
   TeamClass(TeamClass&&) = delete;
   TeamClass& operator=(TeamClass&&) = delete;
+  // Returns the team to the team heap, marking it inactive.
   void operator delete(void* ptr);
+  // Takes a team from the team heap and marks it active. Returns nullptr
+  // when the heap is full.
   void* operator new(std::size_t size) noexcept;
   void* operator new(std::size_t /*unused*/,
                      void* ptr ABSL_ATTRIBUTE_LIFETIME_BOUND) noexcept {
     return ptr;
   }
+  // Frees every team, for a new scenario.
   static void Init();
+  // Breaks up every team of `house` whose type's recruit priority is below
+  // `priority` and suspends it for the rules' SuspendDelay, freeing its
+  // members for the house's other uses. Called when the house's base is under
+  // attack.
   static void Suspend_Teams(int priority, const HouseClass* house);
 
-  /*
-  **	File I/O.
-  */
   // Saved-game support; defined in ioobj.cc.
   template <class Archive>
   void Serialize(Archive& ar);
 
+  // Returns true when the team has no members.
   [[nodiscard]] bool Is_Empty() const {
     return Member == static_cast<void*>(nullptr);
   }
+  // Returns true when every member has entered the map (is "locked" to it),
+  // which tells a team made off the map from one already in play.
+  // TODO: walks FootClass::Next, the cell or cargo chain, instead of Member,
+  // as the original did, so it looks at the first member and whatever shares
+  // its cell rather than at the team.
   [[nodiscard]] bool Has_Entered_Map() const;
+  // Starts the team on its script at its next AI(), at whatever strength.
   void Force_Active() {
     IsForcedActive = true;
     IsUnderStrength = false;
   }
+  // Takes `obj` out of the team, if it is a member: it loses the team's
+  // trigger (unless it is the player's), its suspended orders and its link,
+  // and goes idle. When no initiated member is left, the first remaining one
+  // becomes initiated and the center is worked out again around it.
+  // `typeindex` is obj's index in the type's member list, or -1 to look it
+  // up. Always returns true.
   bool Remove(FootClass* /*obj*/, int typeindex = -1);
+  // Forgets `target`, which is leaving the game, as the team's target,
+  // mission target or trigger.
   void Detach(ra::Target target);
+  // Runs the team for one game frame: recounts its strength after a change,
+  // falls back to regroup when it drops under strength, starts the script
+  // when it is complete, recruits while there is room, moves on to the next
+  // script line when the current one is done and orders the members for the
+  // line. May delete the team: the caller must not touch it afterwards.
   void AI() override;
+  // Tells the team that one of its members was hit by `source` with
+  // `result`. A moving team (not a suicide one, and not led by an aircraft or
+  // a transport ship) turns on the attacker, unless its current target can
+  // shoot back and is in range or the attacker is one the members could not
+  // normally fight.
   void Took_Damage(FootClass* obj, game::ResultType result,
                    TechnoClass* source);
+  // Adds `obj` to the team if Can_Add() allows it, taking it from its old
+  // team first. The first member is initiated at once; later ones must reach
+  // the team before they take part. Returns whether it was added.
   bool Add(FootClass* /*obj*/);
+  // Returns whether `obj` may join: alive and on the map, of the team's
+  // house, not in radio contact, on a mission a team may interrupt, not in a
+  // team of equal or higher recruit priority, armed with ammunition if it is
+  // an armed aircraft, and of a type the team still needs. Sets `typeindex`
+  // to obj's index in the type's member list once the earlier tests pass
+  // (to member_count() when its type is not listed).
   bool Can_Add(FootClass* obj, int& typeindex) const;
+  // Makes `new_target` the target of the current script line. Members
+  // heading for or aiming at the old mission target are put on guard and
+  // lose it. The team's Target follows unless it is dealing with something
+  // else, which it finishes first.
   void Assign_Mission_Target(ra::Target new_target);
+  // Returns true when the team is moving to a waypoint off the map's visible
+  // area, which allows its members to leave the map.
   [[nodiscard]] bool Is_Leaving_Map() const;
+  // Clears the team's mission target and every member's target, and limits
+  // the members' target scans to their weapons' range: called when a member
+  // cannot reach the team's target, so the team picks one it can.
   void Scan_Limit();
 
  private:
-  /*
-  **	The current mission index into the mission list is recorded here.
-  */
+  // The script line the team is on, an index into the type's missions().
+  // -1 before the first line, and while the team forms or regroups.
   int CurrentMission = -1;
 
-  /*
-  **	Some missions will time out. This is the timer that keeps track of the
-  **	time to transition between missions.
-  */
+  // The time limit of the current line: set from the line's value, in tenths
+  // of a minute, when the line starts. Only a guard line ends on it.
   engine::platform::Countdown<game::FrameTickSource> TimeOut;
 
+  // The script lines, one function each. Each orders the members for the
+  // current line and sets IsNextMission once the line is done. Each returns
+  // 1, which nothing reads; the original meant it as the delay before the
+  // team's next turn.
+
+  // Sets the formation the line names: each member's group, offset and
+  // speed. Done at once.
   int TMission_Formation();
+  // Has the leader pick a target of the line's quarry type, when the team
+  // has no mission target, and attacks it. Done when there is nothing left
+  // to attack.
   int TMission_Attack();
+  // Spies on (or, for a chrono tank team, teleports to) the building at the
+  // line's waypoint, or attacks the mission target when it is not a cell.
   int TMission_Spy();
+  // Follows the nearest friendly object that is not in the team. Never done.
   int TMission_Follow();
+  // Jumps to the script line the line names. Done at once.
   int TMission_Loop();
+  // Puts every member onto the team's transport, one at a time. Done when no
+  // member is left to board, or at once when there is no transport.
   int TMission_Load();
+  // Unloads the transports, lays mines and sets off MAD tanks. A loaner
+  // transport with nothing left aboard leaves the team and the map.
   int TMission_Unload();
+  // Puts every member under the Iron Curtain. Done at once.
   int TMission_Invulnerable();
+  // Sets the scenario global the line names. Done at once.
   int TMission_Set_Global();
+  // Moves to the line's waypoint, now and then stopping to attack the
+  // biggest threat in range.
   int TMission_Patrol();
+  // Deploys the MCVs and lays mines.
   int TMission_Deploy();
+
+  // Gathers the members at Zone: sends the far ones back and puts the rest on
+  // guard. Returns true when every playing member is there (or in a
+  // formation, which always counts as there).
   bool Coordinate_Regroup();
+  // Attacks the team's Target: an object in a targeted cell becomes the
+  // target, and an empty cell that is not a bridge ends the line unless an
+  // aircraft leads the team. Spies capture, chrono tanks on a spy line
+  // teleport, and the others attack. Ends the line when there is no target.
   void Coordinate_Attack();
+  // Moves the members to the team's Target. Ends the line once every playing
+  // member is within the stray distance (or exactly on its formation spot)
+  // and has stopped.
   void Coordinate_Move();
+  // Sends `unit`, a recruit still on its way, toward Zone, or initiates it
+  // once it is within the stray distance. Returns true while it is still on
+  // its way.
   bool Coordinate_Conscript(FootClass* unit);
+  // Gives every member the unit mission the line names, sending the ones far
+  // from Zone back first. Never done.
   void Coordinate_Do();
+  // Works out the team's center into `center` and the cell of the playing
+  // member nearest Target into `close_member`; both are Target{} when there
+  // is no member to work them out from. On a "follow friendlies" line the
+  // center is the nearest friendly object outside the team, and
+  // `close_member` the first member.
   void Calc_Center(ra::Target& center, ra::Target& close_member) const;
+  // Recruits for the type's member `typeindex`, nearest the team's origin
+  // waypoint (or its center) first. Returns how many objects joined, not
+  // counting a transport's passengers.
   int Recruit(int typeindex);
+  // Returns true when `who` is a member of this team.
   bool Is_A_Member(const void* who) const;
+  // Holds the team while members fall behind: sends the stragglers to
+  // ClosestMember and puts the rest on guard. Returns whether any member is
+  // behind. Never acts, since nothing sets IsLagging.
   bool Lagging_Units();
+  // Returns the first playing member with a weapon, or the first member when
+  // there is none; nullptr only for an empty team.
   [[nodiscard]] FootClass* Fetch_A_Leader() const;
 
-  /*
-  **	Points to the first member in the list of members for this team.
-  */
+  // The newest member, the head of the list through FootClass::Member.
+  // nullptr when the team is empty.
   FootClass* Member = nullptr;
 
+  // How many members of each of the type's member types the team has, by
+  // index into the type's members().
   unsigned char Quantity[TeamType::kMaxMemberTypes] = {};
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value.
