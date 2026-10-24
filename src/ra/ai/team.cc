@@ -24,7 +24,6 @@
 #include <cstdint>
 #include <cstring>
 #include <iterator>
-#include <span>
 #include <utility>
 
 #include "absl/log/check.h"
@@ -1772,11 +1771,12 @@ int TeamClass::TMission_Formation() {
   }
 
   // The formation moves at its slowest member's speed. Infantry have speed
-  // type SPEED_FOOT whatever their speed; aircraft do not count.
+  // type SPEED_FOOT whatever their speed; aircraft do not count. The original
+  // kept the result in the player's selection-group slots, indexed by `group`
+  // past their end; nothing reads it back, so it stays local.
   if (Formation != FORMATION_NONE) {
-    base::At(std::span(TheWorld().team_speed()), group) = SPEED_WHEEL;
-    base::At(std::span(TheWorld().team_max_speed()), group) =
-        game::kMphLightSpeed;
+    SpeedType team_speed = SPEED_WHEEL;
+    int team_max_speed = game::kMphLightSpeed;
     member = Member;
     while (member != nullptr) {
       const RTTIType mytype = member->What_Am_I();
@@ -1801,10 +1801,9 @@ int TeamClass::TMission_Formation() {
         speedcheck = true;
       }
 
-      if (speedcheck &&
-          (memmax < base::At(std::span(TheWorld().team_max_speed()), group))) {
-        base::At(std::span(TheWorld().team_max_speed()), group) = memmax;
-        base::At(std::span(TheWorld().team_speed()), group) = memspeed;
+      if (speedcheck && memmax < team_max_speed) {
+        team_max_speed = memmax;
+        team_speed = memspeed;
       }
 
       member = member->Member;
@@ -1813,10 +1812,8 @@ int TeamClass::TMission_Formation() {
     // Infantry move at a fixed slow pace whatever the formation's speed.
     member = Member;
     while (member != nullptr) {
-      member->FormationSpeed =
-          base::At(std::span(TheWorld().team_speed()), group);
-      member->FormationMaxSpeed =
-          base::At(std::span(TheWorld().team_max_speed()), group);
+      member->FormationSpeed = team_speed;
+      member->FormationMaxSpeed = team_max_speed;
       if (member->What_Am_I() == RTTI_INFANTRY) {
         member->FormationSpeed = SPEED_FOOT;
         member->FormationMaxSpeed = game::kMphSlowIsh;

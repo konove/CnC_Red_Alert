@@ -89,6 +89,22 @@ TEST_F(TeamTest, AJumpToANegativeLineEndsTheTeam) {
   EXPECT_EQ(TheObjectHeaps().team().Count(), 0);
 }
 
+// The original kept the formation's speed in the player's ten selection-group
+// slots, indexed by the team's group (its ID + 10), past their end.
+TEST_F(TeamTest, AFormationLineMovesTheMembersAtTheSlowestSpeed) {
+  UnitTypeClass& jeep_type = UnitTypeClass::As_Reference(UNIT_JEEP);
+  jeep_type.MaxSpeed = 20;
+  TeamClass* const team = StartTeam(
+      {TeamMissionType::kFormation, static_cast<int>(FORMATION_TIGHT)});
+
+  team->AI();
+
+  const UnitClass* const jeep = TheObjectHeaps().unit().ActiveAt(0);
+  EXPECT_TRUE(jeep->IsFormationMove);
+  EXPECT_EQ(jeep->FormationSpeed, jeep_type.Speed);
+  EXPECT_EQ(jeep->FormationMaxSpeed, 20);
+}
+
 // The original game adds the best vehicle so far on every pass of its search,
 // not once after it, so a single round of recruiting takes more than the
 // nearest one.
