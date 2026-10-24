@@ -95,7 +95,7 @@ bool StartLocalNetGame(const int me, const std::string& scenario_file,
   TheWorld().build_level() = 10;
   TheScenario().Difficulty = DifficultyLevel::kNormal;
   TheScenario().CDifficulty = DifficultyLevel::kNormal;
-  TheScenario().Set_Scenario_Name(scenario_file.c_str());
+  TheScenario().Set_Scenario_Name(scenario_file);
 
   // What the host works out from the lobby's pings and sends with its "go":
   // how many frames ahead orders are scheduled. Both ends are on one

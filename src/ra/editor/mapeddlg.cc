@@ -143,11 +143,8 @@ using enum engine::window::KeyNumber;
  *   10/21/1994 BR : Created.                                              *
  *=========================================================================*/
 int MapEditClass::New_Scenario() {
-  int scen_num = 0;
-  ScenarioPlayerType player = SCEN_PLAYER_NONE;
-  game::ScenarioDirType dir = game::SCEN_DIR_NONE;
-  ScenarioVarType var = SCEN_VAR_NONE;
-  Disect_Scenario_Name(TheScenario().ScenarioName, scen_num, player, dir, var);
+  auto [scen_num, player, dir, var] =
+      Disect_Scenario_Name(TheScenario().ScenarioName);
 
   /*
   **	Force the house save value to match the player house.
@@ -303,11 +300,8 @@ int MapEditClass::New_Scenario() {
  *   10/21/1994 BR : Created.                                              *
  *=========================================================================*/
 int MapEditClass::Load_Scenario() {
-  int scen_num = 0;
-  ScenarioPlayerType player = SCEN_PLAYER_NONE;
-  game::ScenarioDirType dir = game::SCEN_DIR_NONE;
-  ScenarioVarType var = SCEN_VAR_NONE;
-  Disect_Scenario_Name(TheScenario().ScenarioName, scen_num, player, dir, var);
+  auto [scen_num, player, dir, var] =
+      Disect_Scenario_Name(TheScenario().ScenarioName);
 
   /*
   **	Prompt for scenario info
@@ -400,13 +394,8 @@ int MapEditClass::Load_Scenario() {
    *   10/21/1994 BR : Created.                                              *
    *=========================================================================*/
   int MapEditClass::Save_Scenario() {
-    int scen_num = 0;
-    ScenarioPlayerType player = SCEN_PLAYER_NONE;
-    game::ScenarioDirType dir = game::SCEN_DIR_NONE;
-    ScenarioVarType var = SCEN_VAR_NONE;
-
-    Disect_Scenario_Name(TheScenario().ScenarioName, scen_num, player, dir,
-                         var);
+    auto [scen_num, player, dir, var] =
+        Disect_Scenario_Name(TheScenario().ScenarioName);
 
     //	FILE * fp;
     //	char fname[13];

@@ -67,8 +67,8 @@ class ScenarioClass {
                          ScenarioVarType var = SCEN_VAR_NONE);
 
   // Sets ScenarioName to `name` and reads the scenario number back from its
-  // fourth and fifth characters. Does nothing when `name` is null.
-  void Set_Scenario_Name(const char* name);
+  // fourth and fifth characters.
+  void Set_Scenario_Name(std::string_view name);
 
   // Moves on to the next scenario number of the current campaign, keeping the
   // rest of the name. `variant` picks which of that scenario's maps to play;
@@ -262,31 +262,37 @@ class ScenarioClass {
   bool bOtherProposesDraw = false;
 };
 
-// Splits a scenario file name ("SCG01EA.INI") into its number, side,
-// direction and variant. A name shorter than seven characters, or null,
-// leaves the outputs alone.
-void Disect_Scenario_Name(const char* name, int& scenario,
-                          ScenarioPlayerType& player,
-                          game::ScenarioDirType& dir, ScenarioVarType& var);
+// The parts of a scenario file name ("SCG01EA.INI").
+struct ScenarioNameParts {
+  int scenario = 0;
+  ScenarioPlayerType player = SCEN_PLAYER_NONE;
+  game::ScenarioDirType dir = game::SCEN_DIR_NONE;
+  ScenarioVarType var = SCEN_VAR_NONE;
+};
+
+// Splits a scenario file name into its number, side, direction and variant.
+// A name shorter than seven characters gives the defaults: 0 and no side,
+// direction or variant.
+ScenarioNameParts Disect_Scenario_Name(std::string_view name);
 
 // Rebuilds the state a save game does not hold: the bridge count and the
 // movement zones, and the terrain overpass unless `load_multi` says this is a
 // multiplayer game (the overpass draws random numbers, and machines that saved
 // on different frames would fall out of sync).
-void Post_Load_Game(int load_multi);
+void Post_Load_Game(bool load_multi);
 
 bool End_Game();
 
 // Clears the old scenario and reads scenario `name` (with the Aftermath rules
 // for an Aftermath multiplayer game), then fills in the state that follows
 // from it. Shows a message box and returns false when it cannot be read.
-bool Read_Scenario(char* name);
+bool Read_Scenario(std::string_view name);
 
 // Reads scenario `name` and starts it: the intro and briefing movies (or the
 // briefing text when there is no briefing movie), then the action movie with
 // its theme. `briefing` is false when restarting, which skips the movies.
 // Returns false when the scenario cannot be read.
-bool Start_Scenario(char* name, bool briefing = true);
+bool Start_Scenario(std::string_view name, bool briefing = true);
 
 HousesType Select_House();
 
@@ -348,7 +354,7 @@ extern template void ScenarioClass::Serialize<ArchiveReader>(ArchiveReader&);
 // Writes the current scenario to `fname` for the scenario editor, keeping
 // the entries of an existing file this does not write. Does nothing in a
 // build without the cheat keys.
-void Write_Scenario_INI(const char* fname);
+void Write_Scenario_INI(std::string_view fname);
 
 // Clears the current scenario and reads scenario `fname`: makes sure the CD
 // that holds it is in the drive, reapplies the rules with the scenario's
@@ -356,7 +362,7 @@ void Write_Scenario_INI(const char* fname);
 // and briefing. In a multiplayer game it then hands the houses to the players,
 // gives them their starting units and places the crates. Returns false when
 // the file cannot be read. `fresh` is unused.
-bool Read_Scenario_INI(const char* fname, bool fresh = true);
+bool Read_Scenario_INI(std::string_view fname, bool fresh = true);
 
 // Gives each human player a multiplayer house in order of their colours, the
 // computer players the houses after them with a random free colour, and marks

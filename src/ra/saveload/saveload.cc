@@ -992,7 +992,7 @@ bool Load_Game(int id) {
   **	Fixup any expediency data that can be inferred from the physical
   **	data loaded.
   */
-  Post_Load_Game(load_net);
+  Post_Load_Game(load_net != 0);
 
   ServiceBackgroundTasks();
 

@@ -615,7 +615,7 @@ bool Select_Game(bool /*fade*/) {
         TheWorld().is_tanya_dead() = false;
         TheWorld().save_tanya() = false;
         TheWorld().whom() = HOUSE_GOOD;
-        TheScenario().Set_Scenario_Name((options.new_game + ".INI").c_str());
+        TheScenario().Set_Scenario_Name(options.new_game + ".INI");
         startup_game_started = true;
         TheSession().Type = GAME_NORMAL;
         process = false;

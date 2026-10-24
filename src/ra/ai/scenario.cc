@@ -23,6 +23,7 @@
 #include "ra/ai/scenario.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
@@ -37,11 +38,13 @@
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/strings/match.h"
+#include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/buffer.h"
 #include "base/enum_array.h"
 #include "base/flags.h"
+#include "base/numeric.h"
 #include "base/point.h"
 #include "base/pooled.h"
 #include "base/strings/number_parse.h"
@@ -56,7 +59,6 @@
 #include "engine/gfx/font.h"
 #include "engine/gfx/pcx_file.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/platform/platform.h"
 #include "engine/platform/timer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -174,7 +176,7 @@ static engine::platform::Countdown<engine::platform::SystemTickSource>
 
 // The tech level each multiplayer build level (the lobby's 1..10) gives a
 // house; the two are not the same scale.
-static int build_tech[11] = {
+static constexpr std::array<int, 11> build_tech = {
     2, 2,  // Tech level 0 and 1 are the same (tech 0 is never used).
     4, 5, 7, 8, 9, 10, 11, 12, 13};
 
@@ -238,9 +240,7 @@ void ScenarioClass::Do_Fade_AI() {
 }
 
 bool ScenarioClass::Set_Global_To(int global, bool value) {
-  // The unsigned cast turns a negative index into a huge one, so one
-  // comparison rejects both ends.
-  if (static_cast<unsigned>(global) < std::ssize(TheScenario().GlobalFlags)) {
+  if (global >= 0 && global < std::ssize(GlobalFlags)) {
     const bool previous = base::At(GlobalFlags, global);
     if (previous != value) {
       base::At(GlobalFlags, global) = value;
@@ -268,7 +268,7 @@ bool ScenarioClass::Set_Global_To(int global, bool value) {
   return false;
 }
 
-bool Start_Scenario(char* name, bool briefing) {
+bool Start_Scenario(const std::string_view name, bool briefing) {
   TheTheme().Stop();
   TheWorld().is_tanya_dead() = TheWorld().save_tanya();
   if (!Read_Scenario(name)) {
@@ -290,16 +290,13 @@ bool Start_Scenario(char* name, bool briefing) {
 
   // Without a briefing movie (none named, or its file missing), the briefing
   // text stands in for it.
-  char buffer[25];
-  if (TheScenario().BriefMovie != VQ_NONE) {
-    absl::SNPrintF(buffer, sizeof(buffer), "%s.VQA",
-                   VQName.at(TheScenario().BriefMovie));
-  }
   // Not in a -QUITFRAME run: nobody is there to read the mission and press
   // OK, and the run would wait at the box until it was killed.
   if (TheSession().Type == GAME_NORMAL &&
       TheStartupOptions().quit_at_frame < 0 &&
-      (TheScenario().BriefMovie == VQ_NONE || !GameFileExists(buffer))) {
+      (TheScenario().BriefMovie == VQ_NONE ||
+       !GameFileExists(
+           absl::StrCat(VQName.at(TheScenario().BriefMovie), ".VQA")))) {
     // A movie may have hidden the mouse; the box needs it.
     game::TheMouse().ForceShow();
     Restate_Mission();
@@ -325,7 +322,7 @@ bool Start_Scenario(char* name, bool briefing) {
 
 // The INI read and Fill_In_Data() run with ScenarioInit raised, which tells
 // the object code that it is placing a scenario rather than playing one.
-bool Read_Scenario(char* name) {
+bool Read_Scenario(const std::string_view name) {
   Clear_Scenario();
   TheWorld().scenario_init()++;
   if (Read_Scenario_INI(name)) {
@@ -498,7 +495,7 @@ void Fill_In_Data() {
   MapEditClass::All_To_Look(true);
 }
 
-void Post_Load_Game(int load_multi) {
+void Post_Load_Game(const bool load_multi) {
   if (!load_multi) {
     TheMap().Overpass();
   }
@@ -923,10 +920,10 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   int selection = 0;
   // The buttons in their left-to-right order, which the arrow keys walk, and
   // the id of each.
-  game::TextButton* buttons[3];
+  std::array<game::TextButton*, 3> buttons{};
   bool display = true;  // The buttons need drawing.
   // 0, which no button has, where there is no button.
-  int realval[5] = {};
+  std::array<int, 3> realval{};
   int morebutton = 3;  // Which button says "MORE": 3, or 1 once moved to 2.
 
   // A button with an empty text is not shown.
@@ -1009,14 +1006,11 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
     }
   }
 
-  // Buffer for Format_Window_String which modifies the string for word wrap.
-  char buffer[kMaxCharsPerPage];
-  // Copy to mutable buffer for Format_Window_String (which inserts newlines).
-  page_text.copy(buffer, page_text.size());
-  base::At(buffer, page_text.size()) = '\0';
+  // A copy for Format_Window_String() to break into lines.
+  std::string page(page_text);
   int width = 0;
   int height = 0;
-  Format_Window_String(font, buffer, 300, width, height);
+  Format_Window_String(font, page, 300, width, height);
   // Room for the margins, and for the row of buttons when there is one.
   height += numbuttons == 0 ? 30 : 60;
 
@@ -1048,21 +1042,21 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   // Add the buttons left to right; the first one starts highlighted.
   if (numbuttons) {
     buttonlist.Add(button1);
-    base::At(buttons, 0) = &button1;
-    base::At(realval, 0) = kButton1;
+    buttons.at(0) = &button1;
+    realval.at(0) = kButton1;
     if (numbuttons > 2) {
-      base::At(buttons, 1) = &button3;
-      base::At(realval, 1) = kButton3;
+      buttons.at(1) = &button3;
+      realval.at(1) = kButton3;
       buttonlist.Add(button2);
       buttonlist.Add(button3);
-      base::At(buttons, 2) = &button2;
-      base::At(realval, 2) = kButton2;
-      base::At(buttons, curbutton)->TurnOn();
+      buttons.at(2) = &button2;
+      realval.at(2) = kButton2;
+      buttons.at(base::ToSize(curbutton))->TurnOn();
     } else if (numbuttons == 2) {
       buttonlist.Add(button2);
-      base::At(buttons, 1) = &button2;
-      base::At(realval, 1) = kButton2;
-      base::At(buttons, curbutton)->TurnOn();
+      buttons.at(1) = &button2;
+      realval.at(1) = kButton2;
+      buttons.at(base::ToSize(curbutton))->TurnOn();
     }
   }
 
@@ -1079,11 +1073,9 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   TheScreen().hidden_view().BlitTo(TheScreen().visible_view());
 
   // Maps the font's sixteen colours onto the paper palette's ink.
-  static const unsigned char _scorepal[] = {0, 1, 12, 13,  4,   5,   6,  7,
-                                            8, 9, 10, 255, 252, 253, 14, 248};
+  static constexpr std::array<uint8_t, 16> _scorepal = {
+      0, 1, 12, 13, 4, 5, 6, 7, 8, 9, 10, 255, 252, 253, 14, 248};
   temp.Set(kFadePaletteMedium, ServiceRealTime);
-
-  int bufindex = 0;
 
   game::TheKeyboard().Clear();
 
@@ -1099,23 +1091,20 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   // one the author wrote; character 20 is Westwood's space-tab code, which is
   // not drawn. A key press stops the pauses at the line breaks. A page can
   // be empty: one cut just before the message's last character, a space.
-  for (; base::At(buffer, bufindex) != '\0'; ++bufindex) {
-    char bufprint[2];
-    base::At(bufprint, 1) = 0;
-    base::At(bufprint, 0) = base::At(buffer, bufindex);
-    if (base::At(bufprint, 0) == '\r' || base::At(bufprint, 0) == '@') {
+  for (const char& ch : page) {
+    if (ch == '\r' || ch == '@') {
       xprint = x + 20;
       yprint += FontLineHeight(typed);
 
     } else {
-      if (base::At(bufprint, 0) != 20) {
-        TheScreen().visible_view().Print(typed, bufprint, xprint, yprint,
-                                         game::kTransparentBlack,
-                                         game::kTransparentBlack);
-        xprint += CharPixelWidth(typed, base::At(bufprint, 0));
+      if (ch != 20) {
+        TheScreen().visible_view().Print(
+            typed, std::string_view(&ch, 1), xprint, yprint,
+            game::kTransparentBlack, game::kTransparentBlack);
+        xprint += CharPixelWidth(typed, ch);
       }
     }
-    if (base::At(bufprint, 0) == '\r' || base::At(bufprint, 0) == '@') {
+    if (ch == '\r' || ch == '@') {
       engine::audio::TheAudio().Play(briefsnd, 255,
                                      TheOptions().Normalize_Volume(135));
       engine::platform::Countdown<engine::platform::SystemTickSource> cd;
@@ -1150,7 +1139,7 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
           buttonlist.Input(view).key;  // user input
       switch (static_cast<uint32_t>(input)) {
         case kBriefingButtonFlag | uint32_t{kButton1}:
-          selection = base::At(realval, 0);
+          selection = realval.at(0);
           pressed = true;
           break;
 
@@ -1158,10 +1147,10 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
         // is no button, so it does nothing.
         case KN_ESC:
           if (numbuttons > 2) {
-            selection = base::At(realval, 1);
+            selection = realval.at(1);
             pressed = true;
           } else {
-            selection = base::At(realval, 2);
+            selection = realval.at(2);
             pressed = true;
           }
           break;
@@ -1172,44 +1161,44 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
           break;
 
         case kBriefingButtonFlag | uint32_t{kButton3}:
-          selection = base::At(realval, 1);
+          selection = realval.at(1);
           pressed = true;
           break;
 
         case KN_LEFT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->TurnOff();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            buttons.at(base::ToSize(curbutton))->TurnOff();
+            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
 
             curbutton--;
             if (curbutton < 0) {
               curbutton = numbuttons - 1;
             }
 
-            base::At(buttons, curbutton)->TurnOn();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            buttons.at(base::ToSize(curbutton))->TurnOn();
+            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
           if (numbuttons > 1) {
-            base::At(buttons, curbutton)->TurnOff();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            buttons.at(base::ToSize(curbutton))->TurnOff();
+            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
 
             curbutton++;
             if (curbutton > numbuttons - 1) {
               curbutton = 0;
             }
 
-            base::At(buttons, curbutton)->TurnOn();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            buttons.at(base::ToSize(curbutton))->TurnOn();
+            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
           }
           break;
 
         // `buttons` runs button 1, 3, 2 when there are three, so the
         // highlighted button's id is not its position.
         case KN_RETURN:
-          selection = base::At(realval, curbutton);
+          selection = realval.at(base::ToSize(curbutton));
           pressed = true;
           break;
 
@@ -1300,7 +1289,6 @@ void ScenarioClass::Set_Scenario_Name(int scenario, ScenarioPlayerType player,
   char c_player = 0;  // character representing player type
   char c_dir = 0;     // character representing direction type
   char c_var = 0;     // character representing variation type
-  char fname[engine::platform::kMaxFname + engine::platform::kMaxExt];
 
   // The player's side is the house's file-name prefix.
   switch (player) {
@@ -1355,9 +1343,9 @@ void ScenarioClass::Set_Scenario_Name(int scenario, ScenarioPlayerType player,
       if (candidate == SCEN_VAR_LOSE) {
         break;
       }
-      absl::SNPrintF(fname, sizeof(fname), "SC%c%02d%c%c.INI", c_player,
-                     scenario, c_dir, 'A' + static_cast<int>(candidate));
-      if (!GameFileExists(fname)) {
+      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", c_player,
+                                          scenario, c_dir,
+                                          'A' + static_cast<int>(candidate)))) {
         break;
       }
       available++;
@@ -1425,7 +1413,7 @@ void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
     name = MissionWithVariant(name, VariantLetter(variant));
   }
   // This also reads the new number back into Scenario.
-  Set_Scenario_Name(name.c_str());
+  Set_Scenario_Name(name);
 }
 
 void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
@@ -1433,35 +1421,33 @@ void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
                  MissionWithVariant(ScenarioName, VariantLetter(variant)));
 }
 
-void ScenarioClass::Set_Scenario_Name(const char* name) {
-  if (name != nullptr) {
-    base::SafeCopy(ScenarioName, name);
-    base::At(ScenarioName, std::ssize(ScenarioName) - 1) = '\0';
+void ScenarioClass::Set_Scenario_Name(const std::string_view name) {
+  base::SafeCopy(ScenarioName, name);
+  base::At(ScenarioName, std::ssize(ScenarioName) - 1) = '\0';
 
-    // Two digits, or the base-36 pair Set_Scenario_Name() writes from 100 up.
-    char buf[3];
-    base::CopyBytes(base::ObjectBytes(buf),
-                    std::as_bytes(base::Suffix(ScenarioName, 3)), 2);
-    base::At(buf, 2) = '\0';
-    if (base::At(buf, 0) > '9' || base::At(buf, 1) > '9') {
-      char first = base::At(buf, 0);
-      char second = base::At(buf, 1);
-      if (first <= '9') {
-        first -= '0';
-      } else {
-        first -= 'A';
-      }
-
-      if (second <= '9') {
-        second -= '0';
-      } else {
-        second = static_cast<char>(second - 'A' + 10);
-      }
-
-      Scenario = (36 * first) + second;
+  // Two digits, or the base-36 pair Set_Scenario_Name() writes from 100 up.
+  char buf[3];
+  base::CopyBytes(base::ObjectBytes(buf),
+                  std::as_bytes(base::Suffix(ScenarioName, 3)), 2);
+  base::At(buf, 2) = '\0';
+  if (base::At(buf, 0) > '9' || base::At(buf, 1) > '9') {
+    char first = base::At(buf, 0);
+    char second = base::At(buf, 1);
+    if (first <= '9') {
+      first -= '0';
     } else {
-      Scenario = base::ParseIntegerOr<int>(buf, 0);
+      first -= 'A';
     }
+
+    if (second <= '9') {
+      second -= '0';
+    } else {
+      second = static_cast<char>(second - 'A' + 10);
+    }
+
+    Scenario = (36 * first) + second;
+  } else {
+    Scenario = base::ParseIntegerOr<int>(buf, 0);
   }
 }
 
@@ -1507,7 +1493,7 @@ void DropUnfilledTypeReferences() {
 // carry them, and the map (which sets the theater) before the objects on it.
 // ServiceRealTime() between the steps keeps the sound and network alive
 // through a long load.
-bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
+bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   TheWorld().scenario_init()++;
 
   Clear_Scenario();
@@ -1661,7 +1647,7 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
 
   // The [Basic] section: the title, the movies and the scenario's flags. A
   // missing entry keeps what Clear_Scenario() left.
-  const char* const BASIC = "Basic";
+  constexpr std::string_view BASIC = "Basic";
   base::SafeCopy(TheScenario().Description,
                  ini.GetString(BASIC, "Name", "<none>"));
   TheScenario().IntroMovie =
@@ -1848,7 +1834,7 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   return true;
 }
 
-void Write_Scenario_INI(const char* fname) {
+void Write_Scenario_INI(const std::string_view fname) {
   if constexpr (config::kCheatKeysEnabled) {
     engine::file::IniFile ini;
 
@@ -1858,7 +1844,7 @@ void Write_Scenario_INI(const char* fname) {
       ini.LoadVerified(*file);
     }
 
-    static const char* const BASIC = "Basic";
+    constexpr std::string_view BASIC = "Basic";
     ini.Clear(BASIC);
     ini.PutString(BASIC, "Name", TheScenario().Description);
     PutVQType(ini, BASIC, "Intro", TheScenario().IntroMovie);
@@ -1912,16 +1898,11 @@ void Write_Scenario_INI(const char* fname) {
 // colour plays HOUSE_MULTI1. A player's ID becomes that house, which is also
 // the connection ID the network code uses for them.
 void Assign_Houses() {
-  int assigned[kMaxPlayers];
+  std::array<bool, kMaxPlayers> assigned{};
   base::EnumArray<PlayerColorType, bool, 8> color_used{};
   HousesType house = HOUSE_NONE;
   HouseClass* housep = nullptr;
   int color = 0;
-
-  for (int i = 0; i < kMaxPlayers; i++) {
-    base::At(assigned, i) = 0;
-    color_used.at(static_cast<PlayerColorType>(i)) = false;
-  }
 
   // The human players, in order of their colours, which are unique.
   for (int i = 0; i < TheSession().Players.Count(); i++) {
@@ -1929,7 +1910,7 @@ void Assign_Houses() {
     int index = 0;
     PlayerColorType lowest_color = PCOLOR_NONE;
     for (int j = 0; j < TheSession().Players.Count(); j++) {
-      if (base::At(assigned, j)) {
+      if (assigned.at(base::ToSize(j))) {
         continue;
       }
       if (lowest_color == PCOLOR_NONE ||
@@ -1939,7 +1920,7 @@ void Assign_Houses() {
       }
     }
 
-    base::At(assigned, index) = 1;
+    assigned.at(base::ToSize(index)) = true;
     color_used.at(TheSession().Players.at(index)->Color) = true;
 
     // Give them the next multiplayer house.
@@ -1955,7 +1936,8 @@ void Assign_Houses() {
     if (index == 0) {
       ThePlayer() = housep;
     }
-    housep->Control.TechLevel = base::At(build_tech, TheWorld().build_level());
+    housep->Control.TechLevel =
+        build_tech.at(base::ToSize(TheWorld().build_level()));
 
     housep->Assign_Handicap(TheScenario().Difficulty);
 
@@ -1990,7 +1972,8 @@ void Assign_Houses() {
 
     housep->Init_Data(static_cast<PlayerColorType>(color), pref_house,
                       TheSession().Options.Credits);
-    housep->Control.TechLevel = base::At(build_tech, TheWorld().build_level());
+    housep->Control.TechLevel =
+        build_tech.at(base::ToSize(TheWorld().build_level()));
 
     // With more than one human, the rules can make the computer a level
     // easier.
@@ -2046,7 +2029,8 @@ static void Create_Units(bool official) {
                 {5, {UNIT_APC, UNIT_NONE}, {UNIT_V2_LAUNCHER, UNIT_NONE}},
                 {8, {UNIT_ARTY, UNIT_JEEP}, {UNIT_MTANK, UNIT_NONE}},
                 {10, {UNIT_MTANK2, UNIT_MTANK2}, {UNIT_HTANK, UNIT_NONE}}};
-  static int num_units[std::size(utable)];  // # of each type of unit to create
+  // # of each type of unit to create
+  std::array<int, std::size(utable)> num_units{};
 
   // The infantry, likewise; each count of a row gives that many soldiers.
   static const struct {
@@ -2062,8 +2046,8 @@ static void Create_Units(bool official) {
       // Engineers, spies, thieves, medics and dogs were dropped from this
       // table: bug B478, inappropriate infantry given in a bases-off game.
   };
-  static int
-      num_infantry[std::size(itable)];  // # of each type of infantry to create
+  // # of each type of infantry to create
+  std::array<int, std::size(itable)> num_infantry{};
 
   Cell centroid{};  // The house's start position.
   Cell centerpt{};  // Where the current row's objects are gathered.
@@ -2094,13 +2078,9 @@ static void Create_Units(bool official) {
     tot_units = 0;
   }
 
-  for (int i = 0; i < u_limit; i++) {
-    base::At(num_units, i) = 0;
-  }
-
   int j = 0;
   for (int i = 0; i < tot_units; i++) {
-    base::At(num_units, j)++;
+    num_units.at(base::ToSize(j))++;
     j++;
     if (j >= u_limit) {
       j = 0;
@@ -2110,13 +2090,9 @@ static void Create_Units(bool official) {
   const int tot_infantry =
       TheSession().Options.UnitCount - tot_units;  // total # infantry to create
 
-  for (int i = 0; i < i_limit; i++) {
-    base::At(num_infantry, i) = 0;
-  }
-
   j = 0;
   for (int i = 0; i < tot_infantry; i++) {
-    base::At(num_infantry, j)++;
+    num_infantry.at(base::ToSize(j))++;
     j++;
     if (j >= i_limit) {
       j = 0;
@@ -2126,8 +2102,8 @@ static void Create_Units(bool official) {
   // Collect the start positions: the map's first waypoints that are set. The
   // designer should have set the first N, but a missing one is skipped
   // rather than trusted. `taken` marks the ones a house has.
-  bool taken[26];
-  Cell waypts[26];
+  std::array<bool, 26> taken{};
+  std::array<Cell, 26> waypts{};
   DCHECK(TheRules().MaxPlayers < std::ssize(waypts));
   int num_waypts = 0;
 
@@ -2142,8 +2118,9 @@ static void Create_Units(bool official) {
 
   for (int waycount = 0; waycount < look_for; waycount++) {
     if (base::At(TheScenario().Waypoint, waycount) != Cell::None()) {
-      base::At(waypts, num_waypts) = base::At(TheScenario().Waypoint, waycount);
-      base::At(taken, num_waypts) = false;
+      waypts.at(base::ToSize(num_waypts)) =
+          base::At(TheScenario().Waypoint, waycount);
+      taken.at(base::ToSize(num_waypts)) = false;
       num_waypts++;
     }
   }
@@ -2158,8 +2135,8 @@ static void Create_Units(bool official) {
           TheMap().MapCellY + RandomPick(0, TheMap().MapCellHeight - 1));
 
       trycell = TheMap().Nearby_Location(trycell, SPEED_TRACK);
-      base::At(waypts, num_waypts) = trycell;
-      base::At(taken, num_waypts) = false;
+      waypts.at(base::ToSize(num_waypts)) = trycell;
+      taken.at(base::ToSize(num_waypts)) = false;
       num_waypts++;
     }
   }
@@ -2181,22 +2158,21 @@ static void Create_Units(bool official) {
     // each later one takes the one farthest from those already taken.
     if (numtaken == 0) {
       const int pick = RandomPick(0, num_waypts - 1);
-      centroid = base::At(waypts, pick);
-      base::At(taken, pick) = true;
+      centroid = waypts.at(base::ToSize(pick));
+      taken.at(base::ToSize(pick)) = true;
       numtaken++;
     } else {
-      int score[26];
-      base::FillBytes(base::ObjectBytes(score), '\0', sizeof(score));
+      std::array<int, 26> score{};
 
       // Score each free waypoint by the sum of its distances to the taken
       // ones.
       for (int index = 0; index < num_waypts; index++) {
-        if (!base::At(taken, index)) {
+        if (!taken.at(base::ToSize(index))) {
           for (int trypoint = 0; trypoint < num_waypts; trypoint++) {
-            if (base::At(taken, trypoint)) {
-              base::At(score, index) +=
-                  Distance(base::At(waypts, index).Center(),
-                           base::At(waypts, trypoint).Center());
+            if (taken.at(base::ToSize(trypoint))) {
+              score.at(base::ToSize(index)) +=
+                  Distance(waypts.at(base::ToSize(index)).Center(),
+                           waypts.at(base::ToSize(trypoint)).Center());
             }
           }
         }
@@ -2207,14 +2183,14 @@ static void Create_Units(bool official) {
       int best = 0;
       int bestvalue = 0;
       for (int searchindex = 0; searchindex < num_waypts; searchindex++) {
-        if (base::At(score, searchindex) > bestvalue || bestvalue == 0) {
-          bestvalue = base::At(score, searchindex);
+        if (score.at(base::ToSize(searchindex)) > bestvalue || bestvalue == 0) {
+          bestvalue = score.at(base::ToSize(searchindex));
           best = searchindex;
         }
       }
 
-      centroid = base::At(waypts, best);
-      base::At(taken, best) = true;
+      centroid = waypts.at(base::ToSize(best));
+      taken.at(base::ToSize(best)) = true;
       numtaken++;
     }
 
@@ -2247,7 +2223,7 @@ static void Create_Units(bool official) {
     for (int i = 0; i < u_limit; i++) {
       centerpt = Clip_Scatter(centroid, 4);
 
-      for (j = 0; j < base::At(num_units, i) * scaleval; j++) {
+      for (j = 0; j < num_units.at(base::ToSize(i)) * scaleval; j++) {
         if (!IsSovietHouse(hptr->ActLike)) {
           for (const auto k : base::At(utable, i).AllyType) {
             if (k != UNIT_NONE) {
@@ -2287,7 +2263,7 @@ static void Create_Units(bool official) {
     for (int i = 0; i < i_limit; i++) {
       centerpt = Clip_Scatter(centroid, 4);
 
-      for (j = 0; j < base::At(num_infantry, i) * scaleval; j++) {
+      for (j = 0; j < num_infantry.at(base::ToSize(i)) * scaleval; j++) {
         if (!IsSovietHouse(hptr->ActLike)) {
           for (int k = 0; k < base::At(itable, i).AllyCount; k++) {
             obj = base::NewPooled<InfantryClass>(base::At(itable, i).AllyType,
@@ -2473,26 +2449,18 @@ static Cell Clip_Move(Cell cell, game::Facing facing, int dist) {
 
 // The name is SC<side><number><direction><variant>: the side at [2], the
 // number at [3..4], the direction at [5] and the variant letter at [6].
-void Disect_Scenario_Name(const char* name_data, int& scenario,
-                          ScenarioPlayerType& player,
-                          game::ScenarioDirType& dir, ScenarioVarType& var) {
-  if (name_data == nullptr) {
-    return;
-  }
-
-  const std::string_view name(name_data);
+ScenarioNameParts Disect_Scenario_Name(const std::string_view name) {
+  ScenarioNameParts parts;
   if (name.size() < 7) {
-    return;
+    return parts;
   }
 
   // The number: two digits, or the base-36 pair used from 100 up.
-  char buf[3];
-  base::SafeCopy(buf, name.substr(3, 2));
-  base::At(buf, 2) = '\0';
-  char first = base::At(buf, 0);
-  char second = base::At(buf, 1);
+  const std::string_view number = name.substr(3, 2);
+  char first = number.front();
+  char second = number.back();
   if (first <= '9' && second <= '9') {
-    scenario = base::ParseIntegerOr<int>(buf, 0);
+    parts.scenario = base::ParseIntegerOr<int>(number, 0);
   } else {
     if (first <= '9') {
       first -= '0';
@@ -2512,33 +2480,34 @@ void Disect_Scenario_Name(const char* name_data, int& scenario,
         second = static_cast<char>(second - 'A' + 10);
       }
     }
-    scenario = (36 * first) + second;
+    parts.scenario = (36 * first) + second;
   }
 
   // The side, by the house prefix; anything else reads as the Allies.
-  player = SCEN_PLAYER_GREECE;
+  parts.player = SCEN_PLAYER_GREECE;
   if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix) {
-    player = SCEN_PLAYER_SPAIN;
+    parts.player = SCEN_PLAYER_SPAIN;
   }
   if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix) {
-    player = SCEN_PLAYER_GREECE;
+    parts.player = SCEN_PLAYER_GREECE;
   }
   if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_USSR).Prefix) {
-    player = SCEN_PLAYER_USSR;
+    parts.player = SCEN_PLAYER_USSR;
   }
 
   // The direction: anything but 'E' reads as west.
-  dir = game::SCEN_DIR_EAST;
+  parts.dir = game::SCEN_DIR_EAST;
   if (name.at(5) == 'E') {
-    dir = game::SCEN_DIR_EAST;
+    parts.dir = game::SCEN_DIR_EAST;
   } else {
-    dir = game::SCEN_DIR_WEST;
+    parts.dir = game::SCEN_DIR_WEST;
   }
 
   // The variant, lettered from A.
-  var = SCEN_VAR_A;
-  var = static_cast<ScenarioVarType>(name.at(6) - 'A' +
-                                     static_cast<int>(SCEN_VAR_A));
+  parts.var = SCEN_VAR_A;
+  parts.var = static_cast<ScenarioVarType>(name.at(6) - 'A' +
+                                           static_cast<int>(SCEN_VAR_A));
+  return parts;
 }
 
 }  // namespace ra
