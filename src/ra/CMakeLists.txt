@@ -142,6 +142,16 @@ target_compile_definitions(ra_trigger_event_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_event_test)
 apply_language_setting(ra_trigger_event_test)
 
+# Springs, attaches, destroys and saves the triggers in play in a real Game.
+add_gtest(
+    NAME ra_trigger_test
+    SOURCES ai/trigger_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
+    LIBS ra_engine absl::core_headers
+)
+target_compile_definitions(ra_trigger_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_trigger_test)
+apply_language_setting(ra_trigger_test)
+
 # Reads, writes, saves, detaches and draws trigger types in a real Game.
 add_gtest(
     NAME ra_trigger_type_test
