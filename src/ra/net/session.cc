@@ -60,6 +60,7 @@
 #include <cstring>
 #include <ctime>  // for station ID computation
 #include <memory>
+#include <numeric>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -69,6 +70,7 @@
 #include "absl/strings/match.h"
 #include "absl/strings/str_format.h"
 #include "base/enum_array.h"
+#include "base/numeric.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "base/strings/tokenizer.h"
@@ -800,6 +802,17 @@ void SessionClass::Write_MultiPlayer_Settings() {
       ini.Save(*file);
     }
   }
+}
+
+std::vector<int> SessionClass::InitStringDisplayOrder() const {
+  std::vector<int> order(base::ToSize(InitStrings.Count()));
+  std::ranges::iota(order, 0);
+  // Stable, so that equal strings keep their order and the same one is shown
+  // selected each time the list is rebuilt.
+  std::ranges::stable_sort(order, {}, [this](const int index) {
+    return std::string_view(InitStrings.at(index)->data());
+  });
+  return order;
 }
 
 /*

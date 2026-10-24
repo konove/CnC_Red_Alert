@@ -172,9 +172,10 @@ using enum engine::window::KeyNumber;
 static int Reconnect_Null_Modem();
 static int Com_Settings_Dialog(SerialSettingsType* settings);
 static int Phone_Dialog();
-static void Build_Init_String_Listbox(game::ListBox* list,
-                                      game::EditField* edit,
-                                      std::span<char> buf, int* index);
+static std::vector<int> Build_Init_String_Listbox(game::ListBox* list,
+                                                  game::EditField* edit,
+                                                  std::span<char> buf,
+                                                  int* index);
 static void Build_Phone_Listbox(game::ListBox* list, game::EditField* edit,
                                 std::span<char> buf);
 static int Edit_Phone_Dialog(PhoneEntryClass* phone);
@@ -1746,6 +1747,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   int baud_index = 1;  // index of currently-selected baud (default = 19200)
   int initstr_index =
       0;  // index of currently-selected modem init (default = "ATZ")
+  // The init string index each line of the list box shows, which is not the
+  // line's own: the box lists the strings sorted.
+  std::vector<int> initstr_order;
   int cwaitstr_index = kCallWaitCustom;   // index of currently-selected call
                                           // waiting (default = "")
   int rc = 0;                             // -1 = user cancelled, 1 = New
@@ -1966,8 +1970,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   baud_edt.SetBuffer(baudbuf, BAUDBUF_MAX);
 
   initstr_index = tempsettings.InitStringIndex;
-  Build_Init_String_Listbox(&initstrlist, &initstr_edt, initstrbuf,
-                            &initstr_index);
+  initstr_order = Build_Init_String_Listbox(&initstrlist, &initstr_edt,
+                                            initstrbuf, &initstr_index);
 
   /*
   ** Set up the cwait rate list box & edit box
@@ -2278,8 +2282,12 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         break;
 
       case engine::window::ButtonKey(kButtonInitstrlist):
-        if (initstrlist.selected_index() != initstr_index) {
-          initstr_index = initstrlist.selected_index();
+        // Deleting every string leaves no line to pick.
+        if (initstrlist.Count() > 0 &&
+            initstr_order.at(base::ToSize(initstrlist.selected_index())) !=
+                initstr_index) {
+          initstr_index =
+              initstr_order.at(base::ToSize(initstrlist.selected_index()));
           base::SafeCopy(initstrbuf, initstrlist.SelectedItem());
           initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
         }
@@ -2298,22 +2306,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                                absl::ascii_toupper);
         base::SafeCopy(*new_item, initstrbuf);
 
-        const InitString* const item =
-            TheSession().InitStrings.Add(std::move(new_item));
-        Build_Init_String_Listbox(&initstrlist, &initstr_edt, initstrbuf,
-                                  &initstr_index);
-        /*............................................................
-        Set the current listbox index to the newly-added item.
-        ............................................................*/
-        for (int i = 0; i < TheSession().InitStrings.Count(); i++) {
-          if (item == TheSession().InitStrings.at(i)) {
-            initstr_index = i;
-            base::SafeCopy(initstrbuf,
-                           TheSession().InitStrings.at(initstr_index)->data());
-            initstr_edt.SetBuffer(initstrbuf, INITSTRBUF_MAX);
-            initstrlist.SelectItem(initstr_index);
-          }
-        }
+        TheSession().InitStrings.Add(std::move(new_item));
+        // Select the new string, which went on the end of the list.
+        initstr_index = static_cast<int>(TheSession().InitStrings.Count()) - 1;
+        initstr_order = Build_Init_String_Listbox(&initstrlist, &initstr_edt,
+                                                  initstrbuf, &initstr_index);
         initstr_edt.SetFocus();
         initstr_edt.FlagToRedraw();
         display = REDRAW_BUTTONS;
@@ -2327,8 +2324,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
         if (TheSession().InitStrings.Count() && initstr_index != -1) {
           TheSession().InitStrings.Delete(initstr_index);
-          Build_Init_String_Listbox(&initstrlist, &initstr_edt, initstrbuf,
-                                    &initstr_index);
+          initstr_order = Build_Init_String_Listbox(&initstrlist, &initstr_edt,
+                                                    initstrbuf, &initstr_index);
         }
         break;
 
@@ -2485,7 +2482,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  **
  *                                                                         *
  * OUTPUT:                                                                 *
- *		none.
+ *		the init string index each line of the list shows.
  **
  *                                                                         *
  * WARNINGS:                                                               *
@@ -2495,9 +2492,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
  * HISTORY:                                                                *
  *   06/08/1995 DRD : Created.                                             *
  *=========================================================================*/
-static void Build_Init_String_Listbox(game::ListBox* list,
-                                      game::EditField* edit,
-                                      std::span<char> buf, int* index) {
+static std::vector<int> Build_Init_String_Listbox(game::ListBox* list,
+                                                  game::EditField* edit,
+                                                  std::span<char> buf,
+                                                  int* index) {
   int curidx = *index;
 
   /*........................................................................
@@ -2505,19 +2503,13 @@ static void Build_Init_String_Listbox(game::ListBox* list,
   ........................................................................*/
   list->Clear();
 
-  /*
-  ** Now sort the init string list by name then number
-  */
-  TheSession().InitStrings.Sort(
-      [](const InitString& left, const InitString& right) {
-        return std::string_view(left.data()) < std::string_view(right.data());
-      });
-
   /*........................................................................
-  Build the list
+  Build the list in alphabetical order. The strings stay in their own order:
+  the serial defaults and every phone book entry hold an index into it.
   ........................................................................*/
-  for (int i = 0; i < TheSession().InitStrings.Count(); i++) {
-    list->AddItem(TheSession().InitStrings.at(i)->data());
+  std::vector<int> order = TheSession().InitStringDisplayOrder();
+  for (const int string_index : order) {
+    list->AddItem(TheSession().InitStrings.at(string_index)->data());
   }
   list->FlagToRedraw();
 
@@ -2537,10 +2529,12 @@ static void Build_Init_String_Listbox(game::ListBox* list,
     base::SafeCopy(std::span(buf).first(INITSTRBUF_MAX),
                    TheSession().InitStrings.at(curidx)->data());
     edit->SetBuffer(buf, INITSTRBUF_MAX);
-    list->SelectItem(curidx);
+    list->SelectItem(
+        static_cast<int>(std::ranges::find(order, curidx) - order.begin()));
   }
 
   *index = curidx;
+  return order;
 }
 
 /***********************************************************************************************

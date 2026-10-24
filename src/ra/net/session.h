@@ -46,6 +46,7 @@
 #include <span>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "absl/base/attributes.h"
 #include "absl/log/check.h"
@@ -596,6 +597,10 @@ class SessionClass {
   //.....................................................................
   void Read_MultiPlayer_Settings();
   void Write_MultiPlayer_Settings();
+  // Returns the indexes of InitStrings in alphabetical order of their text,
+  // for a list box to show the strings in. The list itself keeps the order
+  // the INI file gives it, which every InitStringIndex counts in.
+  [[nodiscard]] std::vector<int> InitStringDisplayOrder() const;
   void Read_Scenario_Descriptions();
   void Free_Scenario_Descriptions();
 
