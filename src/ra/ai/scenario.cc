@@ -1206,11 +1206,10 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
           }
           break;
 
-        // TODO: bug - `buttons` runs button 1, 3, 2 when there are three, so
-        // with "MORE" highlighted this selects button 2, and with button 2
-        // highlighted it selects "MORE". The id is realval[curbutton].
+        // `buttons` runs button 1, 3, 2 when there are three, so the
+        // highlighted button's id is not its position.
         case KN_RETURN:
-          selection = curbutton + kButton1;
+          selection = base::At(realval, curbutton);
           pressed = true;
           break;
 

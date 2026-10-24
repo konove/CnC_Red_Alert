@@ -3,12 +3,22 @@
 
 #include "ra/ai/scenario.h"
 
+#include <string>
+
+#include "base/pooled.h"
+#include "engine/window/keyboard.h"
 #include "gtest/gtest.h"
+#include "ra/core/defines.h"
+#include "ra/data/text_ids.h"
 #include "ra/map/world.h"
+#include "ra/objects/house.h"
 #include "ra/startup/ui_test_util.h"
 
 namespace ra {
 namespace {
+
+using engine::window::KN_RETURN;
+using engine::window::KN_RIGHT;
 
 using ScenarioTest = UiFixture;
 
@@ -24,6 +34,41 @@ TEST_F(ScenarioTest, AFailedReadLeavesScenarioInitAsItWas) {
   EXPECT_FALSE(Read_Scenario(name));
 
   EXPECT_EQ(TheWorld().scenario_init(), 0);
+}
+
+// The briefing box of an Allied player with a briefing video: "RESUME" on
+// the left, "VIDEO" on the right, and "MORE" between them while the text
+// runs on. Every key is pressed well after the page has typed itself out.
+class BriefingBoxTest : public UiFixture {
+ protected:
+  BriefingBoxTest() {
+    ThePlayer() = base::NewPooled<HouseClass>(HOUSE_GREECE);
+    SetText(TXT_RESUME_MISSION, "RESUME");
+    SetText(TXT_VIDEO, "VIDEO");
+  }
+
+  // The frame each page's keys start on: the first page's, and then each
+  // following page's.
+  static constexpr int kFirstPageKeys = 300;
+  static constexpr int kNextPageKeys = 600;
+
+  static int Show(const std::string& msg) {
+    return ShowBriefingMessageBox(msg, TXT_RESUME_MISSION, TXT_VIDEO);
+  }
+};
+
+TEST_F(BriefingBoxTest, ReturnOnTheHighlightedMoreButtonTurnsThePage) {
+  std::string msg;
+  while (msg.size() < 600) {
+    msg += "WORD ";
+  }
+  player().At(kFirstPageKeys).Key(KN_RIGHT);
+  player().At(kFirstPageKeys + 2).Key(KN_RETURN);
+  player().At(kNextPageKeys).Key(KN_RETURN);
+
+  EXPECT_EQ(Show(msg), TXT_RESUME_MISSION);
+
+  EXPECT_TRUE(player().finished());
 }
 
 }  // namespace
