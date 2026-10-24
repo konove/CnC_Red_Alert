@@ -8,6 +8,7 @@
 #include "absl/strings/ascii.h"
 #include "absl/strings/match.h"
 #include "absl/strings/str_format.h"
+#include "base/strings/number_parse.h"
 
 namespace ra {
 
@@ -69,6 +70,21 @@ std::string MissionWithVariant(const std::string_view file_name,
     result.at(kVariantPos) = variant;
   }
   return result;
+}
+
+int ParseScenarioNumber(const std::string_view digits) {
+  if (digits.size() != 2 || (digits.front() <= '9' && digits.back() <= '9')) {
+    return base::ParseIntegerOr<int>(digits, 0);
+  }
+  const char high = digits.front();
+  const char low = digits.back();
+  // A letter of either case counts from 'A'.
+  const auto letter_value = [](const char c) {
+    return c >= 'a' && c <= 'z' ? c - 'a' : c - 'A';
+  };
+  const int high_value = high <= '9' ? high - '0' : letter_value(high);
+  const int low_value = low <= '9' ? low - '0' : letter_value(low) + 10;
+  return (36 * high_value) + low_value;
 }
 
 }  // namespace ra

@@ -47,7 +47,6 @@
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/pooled.h"
-#include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/file/disk_file.h"
@@ -1289,24 +1288,6 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
                    side_letter, high_digit, low_digit, direction_letter,
                    variant_letter);
   }
-}
-
-// Reads a scenario number written as two digits, or, from 100 up, as two
-// base-36 characters of either case, the first always a letter. Anything
-// shorter than two characters is read as digits.
-static int ParseScenarioNumber(const std::string_view digits) {
-  if (digits.size() != 2 || (digits.front() <= '9' && digits.back() <= '9')) {
-    return base::ParseIntegerOr<int>(digits, 0);
-  }
-  const char high = digits.front();
-  const char low = digits.back();
-  // A letter of either case counts from 'A'.
-  const auto letter_value = [](const char c) {
-    return c >= 'a' && c <= 'z' ? c - 'a' : c - 'A';
-  };
-  const int high_value = high <= '9' ? high - '0' : letter_value(high);
-  const int low_value = low <= '9' ? low - '0' : letter_value(low) + 10;
-  return (36 * high_value) + low_value;
 }
 
 void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {

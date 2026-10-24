@@ -40,6 +40,11 @@ std::string MissionWithNumber(std::string_view file_name, int scenario);
 // `file_name` unchanged if it is too short to hold a variant.
 std::string MissionWithVariant(std::string_view file_name, char variant);
 
+// Reads a scenario number written as two digits, or, from 100 up, as two
+// base-36 characters of either case, the first always a letter. Anything
+// shorter than two characters is read as digits.
+int ParseScenarioNumber(std::string_view digits);
+
 }  // namespace ra
 
 #endif  // CNC_RED_ALERT_RA_DATA_MISSION_ID_H_

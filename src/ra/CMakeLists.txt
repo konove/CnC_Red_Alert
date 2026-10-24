@@ -382,7 +382,7 @@ add_gtest(
 add_gtest(
     NAME ra_mission_id_test
     SOURCES data/mission_id_test.cc data/mission_id.cc
-    LIBS absl::strings
+    LIBS absl::strings base
 )
 
 add_gtest(
