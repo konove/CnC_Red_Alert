@@ -93,8 +93,9 @@ class TeamInstance : public AbstractClass {
   // and the flag clears once Regroup() reports them all there.
   bool IsReforming : 1 = false;
 
-  // WaitForLaggingMembers() acts only while this is set, but nothing ever sets
-  // it, as in the original game, so the lagging check never runs. Saved.
+  // Always false. The original's check for members lagging behind on a move
+  // ran only while it was set, and nothing set it, so the check is gone. Kept
+  // because saves hold it.
   bool IsLagging : 1 = false;
 
   // Set whenever a member joins or leaves; AI() recounts the strength flags
@@ -194,9 +195,7 @@ class TeamInstance : public AbstractClass {
   void Serialize(Archive& ar);
 
   // Returns true when the team has no members.
-  [[nodiscard]] bool IsEmpty() const {
-    return first_member_ == static_cast<void*>(nullptr);
-  }
+  [[nodiscard]] bool IsEmpty() const { return first_member_ == nullptr; }
   // Returns true when every member has entered the map (is "locked" to it),
   // which tells a team made off the map from one already in play.
   // TODO: walks FootClass::Next, the cell or cargo chain, instead of
@@ -324,10 +323,6 @@ class TeamInstance : public AbstractClass {
   void Recruit(int type_index);
   // Returns true when `techno` is a member of this team.
   bool IsMember(const TechnoClass* techno) const;
-  // Holds the team while members fall behind: sends the stragglers to
-  // ClosestMember and puts the rest on guard. Returns whether any member is
-  // behind. Never acts, since nothing sets IsLagging.
-  bool WaitForLaggingMembers();
   // Returns the first playing member with a weapon, or the first member when
   // there is none; nullptr only for an empty team.
   [[nodiscard]] FootClass* FindLeader() const;
