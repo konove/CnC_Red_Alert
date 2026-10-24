@@ -139,9 +139,6 @@ void Detach_This_From_All(Target target, bool all) {
       }
     }
 
-    for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-      TheObjectHeaps().trigger().ActiveAt(index)->Detach(target);
-    }
     for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
          index++) {
       TheObjectHeaps().trigger_type().ActiveAt(index)->Detach(target);

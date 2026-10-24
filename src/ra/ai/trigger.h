@@ -104,11 +104,6 @@ class TriggerInstance {
   bool Spring(TriggerEventType event = TriggerEventType::kAny,
               ObjectClass* object = nullptr, ra::Cell cell = ra::Cell{},
               bool forced = false);
-  // Called on every trigger when `target` is about to go away. A trigger
-  // refers to nothing but its type, and its type is never detached from it:
-  // Detach_This_From_All() deletes the triggers of a trigger type before it
-  // calls this, which DCHECKs that it did.
-  void Detach(Target target) const;
 
   // Saved-game support; defined in ioobj.cc.
   template <class Archive>

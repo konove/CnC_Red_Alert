@@ -24,7 +24,6 @@
 #include <cstdint>
 #include <vector>
 
-#include "absl/log/check.h"
 #include "base/algorithm.h"
 #include "base/pooled.h"
 #include "base/types.h"
@@ -243,12 +242,6 @@ void EraseTrigger(std::vector<TriggerInstance*>& triggers, int& cursor,
   // a removal at or before the cursor shifts what it points at.
   if (index <= cursor) {
     cursor--;
-  }
-}
-
-void TriggerInstance::Detach(Target target) const {
-  if (target.kind() == RTTI_TRIGGERTYPE) {
-    DCHECK(Class != target.AsTriggerType());
   }
 }
 
