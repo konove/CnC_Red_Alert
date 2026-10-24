@@ -1,0 +1,284 @@
+// Tests for MessageDialog, played by a script on a headless screen: which
+// button each key and click picks, where the buttons and the message go, and
+// what the box leaves on the screen.
+
+#include "ra/ui/msgbox.h"
+
+#include "engine/gfx/palette_index.h"
+#include "engine/gfx/pixel_buffer.h"
+#include "engine/window/keyboard.h"
+#include "engine/window/scripted_player.h"
+#include "gtest/gtest.h"
+#include "ra/assets/palettes.h"
+#include "ra/assets/screen.h"
+#include "ra/core/defines.h"
+#include "ra/data/text_ids.h"
+#include "ra/startup/game_state.h"
+#include "ra/startup/ui_test_util.h"
+#include "ra/ui/color_scheme.h"
+
+namespace ra {
+namespace {
+
+using engine::window::KN_A;
+using engine::window::KN_ESC;
+using engine::window::KN_LEFT;
+using engine::window::KN_RETURN;
+using engine::window::KN_RIGHT;
+
+// Where the box puts things on the 640x400 screen for a short message. The
+// text column is its 180-pixel minimum, so the box is 260 by 130 (120 of it
+// margins and button row, 10 the one line of text), centred at 190, 135.
+constexpr int kBoxX = 190;
+constexpr int kBoxY = 135;
+constexpr int kBoxWidth = 260;
+constexpr int kBoxHeight = 130;
+// A row through the buttons, which sit 30 pixels above the bottom edge.
+constexpr int kButtonsY = kBoxY + kBoxHeight - 30 - 7;
+// The first two buttons are the 60-pixel minimum wide, 40 in from each side;
+// a third is centred between them, and so is a lone first button.
+constexpr int kLeftX = kBoxX + 40 + 30;
+constexpr int kRightX = kBoxX + kBoxWidth - 40 - 30;
+constexpr int kCentreX = kBoxX + (kBoxWidth / 2);
+// The top of the message: 40 below the top of the box.
+constexpr int kTextY = kBoxY + 40;
+
+// The box in the dialog colour scheme the game starts with, so its text and
+// buttons draw in SchemeColor(PCOLOR_DIALOG_BLUE). The box's own frame is
+// drawn from shapes the fixture does not have, and draws nothing.
+//
+// The player's frames count from the start of the test, so a test that opens
+// a second box scripts it from a later frame.
+class MessageDialogTest : public UiFixture {
+ public:
+  ~MessageDialogTest() override { Set_Color_Scheme(previous_scheme_); }
+
+  MessageDialogTest(const MessageDialogTest&) = delete;
+  MessageDialogTest& operator=(const MessageDialogTest&) = delete;
+  MessageDialogTest(MessageDialogTest&&) = delete;
+  MessageDialogTest& operator=(MessageDialogTest&&) = delete;
+
+ protected:
+  static constexpr engine::gfx::PaletteIndex kDialogColor =
+      SchemeColor(PCOLOR_DIALOG_BLUE);
+
+  MessageDialogTest() : previous_scheme_(Get_Color_Scheme()) {
+    Set_Color_Scheme(&ThePalettes().color_remaps().at(PCOLOR_DIALOG_BLUE));
+  }
+
+  // The leftmost column of the screen's rows `top` to `top + 9` that holds
+  // the dialog colour, or -1 when none does.
+  static int LeftmostDialogColumn(const int top) {
+    const PixelView& view = TheScreen().visible_view();
+    for (int x = 0; x < view.width(); ++x) {
+      if (ColumnHoldsDialogColor(x, top)) {
+        return x;
+      }
+    }
+    return -1;
+  }
+
+  // The same from the right.
+  static int RightmostDialogColumn(const int top) {
+    const PixelView& view = TheScreen().visible_view();
+    for (int x = view.width() - 1; x >= 0; --x) {
+      if (ColumnHoldsDialogColor(x, top)) {
+        return x;
+      }
+    }
+    return -1;
+  }
+
+  // The number of the box's pixels that are `color`.
+  static int CountInBox(const engine::gfx::PaletteIndex color) {
+    PixelView& view = TheScreen().visible_view();
+    int count = 0;
+    for (int y = kBoxY; y < kBoxY + kBoxHeight; ++y) {
+      for (int x = kBoxX; x < kBoxX + kBoxWidth; ++x) {
+        count += view.GetPixel(x, y) == color ? 1 : 0;
+      }
+    }
+    return count;
+  }
+
+ private:
+  static bool ColumnHoldsDialogColor(const int x, const int top) {
+    PixelView& view = TheScreen().visible_view();
+    for (int y = top; y < top + 10; ++y) {
+      if (view.GetPixel(x, y) == kDialogColor) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  RemapControlType* previous_scheme_;
+};
+
+TEST_F(MessageDialogTest, ReturnPicksTheFirstButton) {
+  player().At(2).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
+  EXPECT_TRUE(player().finished());
+}
+
+TEST_F(MessageDialogTest, EscPicksTheRightmostButton) {
+  player().At(2).Key(KN_ESC);
+
+  // The second button is on the right even when there is a third.
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+}
+
+TEST_F(MessageDialogTest, EscPicksALoneButton) {
+  player().At(2).Key(KN_ESC);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+}
+
+TEST_F(MessageDialogTest, AClickPicksTheButtonByItsArgumentPosition) {
+  player().At(2).Click(kLeftX, kButtonsY);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 0);
+
+  player().At(10).Click(kRightX, kButtonsY);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+
+  player().At(20).Click(kCentreX, kButtonsY);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 2);
+}
+
+TEST_F(MessageDialogTest, ALoneButtonIsCentred) {
+  player().At(2).Click(kCentreX, kButtonsY);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+}
+
+TEST_F(MessageDialogTest, RightMovesTheHighlightInScreenOrder) {
+  // Left to right the buttons are the first, the third and the second.
+  player().At(2).Key(KN_RIGHT).At(3).Key(KN_RETURN);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 2);
+
+  player().At(10).Key(KN_RIGHT).At(11).Key(KN_RIGHT).At(12).Key(KN_RETURN);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+}
+
+TEST_F(MessageDialogTest, TheHighlightWrapsAtEitherEnd) {
+  player().At(2).Key(KN_LEFT).At(3).Key(KN_RETURN);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+
+  player()
+      .At(10)
+      .Key(KN_RIGHT)
+      .At(11)
+      .Key(KN_RIGHT)
+      .At(12)
+      .Key(KN_RIGHT)
+      .At(13)
+      .Key(KN_RETURN);
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 0);
+}
+
+TEST_F(MessageDialogTest, ALoneButtonKeepsTheHighlight) {
+  player().At(2).Key(KN_RIGHT).At(3).Key(KN_LEFT).At(4).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+}
+
+TEST_F(MessageDialogTest, OtherKeysAreIgnored) {
+  player().At(2).Key(KN_A).At(3).Key(KN_ESC);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 1);
+  EXPECT_TRUE(player().finished());
+}
+
+TEST_F(MessageDialogTest, TheCancelFlagActsAsEscAndIsCleared) {
+  TheGameState().cancel_msgbox() = true;
+  // Never reached: the flag closes the box on the first frame.
+  player().At(5).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 1);
+  EXPECT_FALSE(TheGameState().cancel_msgbox());
+  EXPECT_FALSE(player().finished());
+}
+
+TEST_F(MessageDialogTest, ALabelAfterAMissingOneMakesNoButton) {
+  // The third label alone would be a second button for Esc to pick.
+  player().At(2).Key(KN_ESC);
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK", nullptr, "Maybe"), 0);
+
+  player().At(10).Key(KN_ESC);
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK", "", "Maybe"), 0);
+}
+
+TEST_F(MessageDialogTest, WithoutButtonsItReturnsAtOnceAndStaysUp) {
+  EXPECT_EQ(MessageDialog().Show("Hi", nullptr), -1);
+  EXPECT_EQ(MessageDialog().Show("Hi", ""), -1);
+
+  // The message is still on the screen.
+  EXPECT_GT(CountInBox(kDialogColor), 0);
+}
+
+TEST_F(MessageDialogTest, ANullMessageIsAnEmptyBox) {
+  player().At(2).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show(nullptr, "OK"), 0);
+  EXPECT_EQ(LeftmostDialogColumn(kTextY), -1);
+}
+
+TEST_F(MessageDialogTest, AOneLineMessageIsCentred) {
+  player().At(2).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  // The text's ends are the same distance from the box's centre line, give or
+  // take the pixel a glyph's shadow column adds.
+  const int left = LeftmostDialogColumn(kTextY);
+  const int right = RightmostDialogColumn(kTextY);
+  EXPECT_GT(left, kBoxX + 40);
+  EXPECT_NEAR(kCentreX - left, right - kCentreX, 1);
+}
+
+TEST_F(MessageDialogTest, ALongerMessageIsSetFlushLeft) {
+  player().At(2).Key(KN_RETURN);
+
+  // '@' asks for a line break.
+  EXPECT_EQ(MessageDialog().Show("Hi@there", "OK"), 0);
+  EXPECT_EQ(LeftmostDialogColumn(kTextY), kBoxX + 40);
+  EXPECT_EQ(LeftmostDialogColumn(kTextY + 10), kBoxX + 40);
+}
+
+TEST_F(MessageDialogTest, RestoreScreenPutsBackWhatTheBoxCovered) {
+  constexpr engine::gfx::PaletteIndex kBehind{5};
+  TheScreen().visible_view().Clear(kBehind);
+  player().At(2).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", nullptr, true), 0);
+  EXPECT_EQ(CountInBox(kBehind), kBoxWidth * kBoxHeight);
+}
+
+TEST_F(MessageDialogTest, WithoutRestoreScreenTheBoxStaysDrawn) {
+  constexpr engine::gfx::PaletteIndex kBehind{5};
+  TheScreen().visible_view().Clear(kBehind);
+  player().At(2).Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
+  EXPECT_GT(CountInBox(kDialogColor), 0);
+}
+
+TEST_F(MessageDialogTest, TextNumbersAreLookedUpInTheTextTable) {
+  SetText(TXT_CONFIRM_EXIT, "Hi");
+  SetText(TXT_YES, "Yes");
+  SetText(TXT_NO, "No");
+  player().At(2).Key(KN_ESC);
+
+  EXPECT_EQ(MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO), 1);
+}
+
+TEST_F(MessageDialogTest, TheLabelsDefaultToASingleOk) {
+  SetText(TXT_OK, "OK");
+  player().At(2).Key(KN_ESC);
+
+  // With TXT_NONE for the rest, Esc has only the one button to pick.
+  EXPECT_EQ(MessageDialog().Show("Hi"), 0);
+}
+
+}  // namespace
+}  // namespace ra

@@ -308,6 +308,17 @@ target_compile_definitions(ra_text_style_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_text_style_test)
 apply_language_setting(ra_text_style_test)
 
+# Plays MessageDialog's keys and clicks on UiFixture's headless screen.
+add_gtest(
+    NAME ra_msgbox_test
+    SOURCES ui/msgbox_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS ra_engine base
+)
+target_compile_definitions(ra_msgbox_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_msgbox_test)
+apply_language_setting(ra_msgbox_test)
+
 # Prints with TextPrinter onto a page of its own, in UiFixture's block font.
 add_gtest(
     NAME ra_text_printer_test
