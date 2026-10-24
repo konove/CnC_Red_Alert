@@ -1077,7 +1077,7 @@ game::ResultType FootClass::Take_Damage(int& damage, int distance,
       TechnoClass::Take_Damage(damage, distance, warhead, source, forced);
 
   if (result != game::RESULT_NONE && Team) {
-    Team->ReactToDamage(this, result, source);
+    Team->ReactToDamage(result, source);
 
   } else {
     if (result != game::RESULT_DESTROYED && result != game::RESULT_NONE) {

@@ -649,13 +649,13 @@ std::optional<int> TeamInstance::JoinableTypeIndex(FootClass* foot) const {
   return type_index;
 }
 
-bool TeamInstance::Remove(FootClass* foot, int typeindex) {
+void TeamInstance::Remove(FootClass* foot) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
   // Not a member: the result is the same as removing it.
   if (this != foot->Team) {
-    return true;
+    return;
   }
 
   // A player's member keeps the trigger: a reinforcement that breaks off its
@@ -665,19 +665,17 @@ bool TeamInstance::Remove(FootClass* foot, int typeindex) {
     foot->Attach_Trigger(nullptr);
   }
 
-  // Look the index up when the caller did not give it. Add() only takes the
-  // types the team type lists; should one get in anyway, the index ends up out
-  // of range and the counts are left alone, but the object still leaves.
-  if (typeindex == -1) {
-    for (typeindex = 0; typeindex < Class->member_count(); typeindex++) {
-      if (base::At(Class->members(), typeindex).type == &foot->Class_Of()) {
-        break;
-      }
-    }
+  // Add() only takes the types the team type lists; should one get in anyway,
+  // the index ends up out of range and the counts are left alone, but the
+  // object still leaves.
+  int type_index = 0;
+  while (type_index < Class->member_count() &&
+         base::At(Class->members(), type_index).type != &foot->Class_Of()) {
+    type_index++;
   }
 
-  if (typeindex >= 0 && typeindex < Class->member_count()) {
-    base::At(type_counts_, typeindex)--;
+  if (type_index >= 0 && type_index < Class->member_count()) {
+    base::At(type_counts_, type_index)--;
   }
 
   // Unlink the object from the member list, noting on the way whether any
@@ -722,10 +720,9 @@ bool TeamInstance::Remove(FootClass* foot, int typeindex) {
   }
 
   IsAltered = JustAltered = true;
-  return true;
 }
 
-int TeamInstance::Recruit(int type_index) {
+void TeamInstance::Recruit(int type_index) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
   Coordinate origin = Zone.AsCoordinate();
@@ -733,8 +730,6 @@ int TeamInstance::Recruit(int type_index) {
   if (Class->origin() != -1) {
     origin = base::At(TheScenario().Waypoint, Class->origin()).Center();
   }
-
-  int added = 0;
 
   if (std::cmp_greater(base::At(Class->members(), type_index).quantity,
                        base::At(type_counts_, type_index))) {
@@ -763,7 +758,6 @@ int TeamInstance::Recruit(int type_index) {
         if (best) {
           best->Assign_Target(ra::Target{});
           Add(best);
-          added++;
         }
       } break;
 
@@ -787,7 +781,6 @@ int TeamInstance::Recruit(int type_index) {
         if (best) {
           best->Assign_Target(ra::Target{});
           Add(best);
-          added++;
         }
       } break;
 
@@ -817,7 +810,6 @@ int TeamInstance::Recruit(int type_index) {
           if (best) {
             best->Assign_Target(ra::Target{});
             Add(best);
-            added++;
 
             // A transport brings its passengers along, when the team needs
             // them. Inside cargo, Next links the passengers.
@@ -853,7 +845,6 @@ int TeamInstance::Recruit(int type_index) {
           if (best) {
             best->Assign_Target(ra::Target{});
             Add(best);
-            added++;
 
             // As for the vehicles.
             FootClass* passenger = best->cargo().Attached_Object();
@@ -893,7 +884,6 @@ int TeamInstance::Recruit(int type_index) {
         break;
     }
   }
-  return added;
 }
 
 void TeamInstance::Detach(ra::Target target) {
@@ -1042,7 +1032,7 @@ void TeamInstance::UpdateCenter() {
   }
 }
 
-void TeamInstance::ReactToDamage(FootClass* /*unused*/, game::ResultType result,
+void TeamInstance::ReactToDamage(game::ResultType result,
                                  TechnoClass* attacker) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
@@ -1444,7 +1434,7 @@ bool TeamInstance::WaitForLaggingMembers() {
   return any_lagging;
 }
 
-int TeamInstance::RunUnloadMission() {
+void TeamInstance::RunUnloadMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1500,10 +1490,9 @@ int TeamInstance::RunUnloadMission() {
   if (finished) {
     IsNextMission = true;
   }
-  return 1;
 }
 
-int TeamInstance::RunLoadMission() {
+void TeamInstance::RunLoadMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1523,13 +1512,13 @@ int TeamInstance::RunLoadMission() {
   // With no transport the line could never finish.
   if (transport == nullptr) {
     IsNextMission = true;
-    return 1;
+    return;
   }
 
   // A transport in radio contact is taking a passenger aboard; the next one
   // waits its turn.
   if (transport->radio().InContact()) {
-    return 1;
+    return;
   }
 
   // Send one member that is not boarding yet; the line is done when nobody
@@ -1556,7 +1545,6 @@ int TeamInstance::RunLoadMission() {
   if (finished) {
     IsNextMission = true;
   }
-  return 1;
 }
 
 bool TeamInstance::GuideRecruit(FootClass* recruit) {
@@ -1655,7 +1643,7 @@ void TeamInstance::LimitTargetScans() {
   }
 }
 
-int TeamInstance::RunFormationMission() {
+void TeamInstance::RunFormationMission() {
   FootClass* member = first_member_;
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   Formation = mission->formation();
@@ -1838,11 +1826,9 @@ int TeamInstance::RunFormationMission() {
   }
 
   IsNextMission = true;
-
-  return 1;
 }
 
-int TeamInstance::RunAttackMission() {
+void TeamInstance::RunAttackMission() {
   if (!MissionTarget && first_member_ != nullptr) {
     const TeamMission* mission = &base::At(Class->missions(), current_mission_);
 
@@ -1900,10 +1886,9 @@ int TeamInstance::RunAttackMission() {
     }
   }
   AttackTarget();
-  return 1;
 }
 
-int TeamInstance::RunSpyMission() {
+void TeamInstance::RunSpyMission() {
   // The line's waypoint marks the building to spy on.
   if (MissionTarget.kind() == RTTI_CELL) {
     const Cell cell = MissionTarget.AsCell();
@@ -1945,25 +1930,22 @@ int TeamInstance::RunSpyMission() {
       AttackTarget();
     }
   }
-  return 1;
 }
 
-int TeamInstance::RunFollowMission() {
+void TeamInstance::RunFollowMission() {
   UpdateCenter();
   Target = Zone;
   MoveToTarget();
-  return 1;
 }
 
-int TeamInstance::RunLoopMission() {
+void TeamInstance::RunLoopMission() {
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   // AI() steps to the line after the current one when it starts the next.
   current_mission_ = mission->value() - 1;
   IsNextMission = true;
-  return 1;
 }
 
-int TeamInstance::RunInvulnerableMission() {
+void TeamInstance::RunInvulnerableMission() {
   FootClass* member = first_member_;
   while (member != nullptr) {
     member->IronCurtainCountDown.Set(TheRules().IronCurtainDuration *
@@ -1972,17 +1954,15 @@ int TeamInstance::RunInvulnerableMission() {
     member = member->Member;
   }
   IsNextMission = true;
-  return 1;
 }
 
-int TeamInstance::RunSetGlobalMission() {
+void TeamInstance::RunSetGlobalMission() {
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   TheScenario().Set_Global_To(mission->value(), true);
   IsNextMission = true;
-  return 1;
 }
 
-int TeamInstance::RunPatrolMission() {
+void TeamInstance::RunPatrolMission() {
   // Back to the waypoint once the target picked on the way is gone.
   if (!Target) {
     const TeamMission* mission = &base::At(Class->missions(), current_mission_);
@@ -2015,10 +1995,9 @@ int TeamInstance::RunPatrolMission() {
   } else {
     MoveToTarget();
   }
-  return 1;
 }
 
-int TeamInstance::RunDeployMission() {
+void TeamInstance::RunDeployMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -2059,7 +2038,6 @@ int TeamInstance::RunDeployMission() {
   if (finished) {
     IsNextMission = true;
   }
-  return 1;
 }
 
 FootClass* TeamInstance::FindLeader() const {

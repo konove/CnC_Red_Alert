@@ -41,10 +41,6 @@ class ArchiveWriter;
 
 namespace ra {
 
-// Units are only allowed to stray a certain distance away from their team.
-// When they exceed this distance, some sort of fixup must be done.
-#define STRAY_DISTANCE 2
-
 // A team in play: the members a TeamType gathers for one house and the
 // script of team missions (the type's missions()) they work through.
 //
@@ -216,9 +212,7 @@ class TeamInstance : public AbstractClass {
   // trigger (unless it is the player's), its suspended orders and its link,
   // and goes idle. When no initiated member is left, the first remaining one
   // becomes initiated and the center is worked out again around it.
-  // `typeindex` is foot's index in the type's member list, or -1 to look it
-  // up. Always returns true.
-  bool Remove(FootClass* foot, int typeindex = -1);
+  void Remove(FootClass* foot);
   // Forgets `target`, which is leaving the game, as the team's target,
   // mission target or trigger.
   void Detach(ra::Target target);
@@ -233,8 +227,7 @@ class TeamInstance : public AbstractClass {
   // a transport ship) turns on the attacker, unless its current target can
   // shoot back and is in range or the attacker is one the members could not
   // normally fight.
-  void ReactToDamage(FootClass* obj, game::ResultType result,
-                     TechnoClass* attacker);
+  void ReactToDamage(game::ResultType result, TechnoClass* attacker);
   // Adds `foot` to the team if JoinableTypeIndex() allows it, taking it from
   // its old team first. The first member is initiated at once; later ones must
   // reach the team before they take part. Returns whether it was added.
@@ -268,39 +261,37 @@ class TeamInstance : public AbstractClass {
   engine::platform::Countdown<game::FrameTickSource> mission_timeout_;
 
   // The script lines, one function each. Each orders the members for the
-  // current line and sets IsNextMission once the line is done. Each returns
-  // 1, which nothing reads; the original meant it as the delay before the
-  // team's next turn.
+  // current line and sets IsNextMission once the line is done.
 
   // Sets the formation the line names: each member's group, offset and
   // speed. Done at once.
-  int RunFormationMission();
+  void RunFormationMission();
   // Has the leader pick a target of the line's quarry type, when the team
   // has no mission target, and attacks it. Done when there is nothing left
   // to attack.
-  int RunAttackMission();
+  void RunAttackMission();
   // Spies on (or, for a chrono tank team, teleports to) the building at the
   // line's waypoint, or attacks the mission target when it is not a cell.
-  int RunSpyMission();
+  void RunSpyMission();
   // Follows the nearest friendly object that is not in the team. Never done.
-  int RunFollowMission();
+  void RunFollowMission();
   // Jumps to the script line the line names. Done at once.
-  int RunLoopMission();
+  void RunLoopMission();
   // Puts every member onto the team's transport, one at a time. Done when no
   // member is left to board, or at once when there is no transport.
-  int RunLoadMission();
+  void RunLoadMission();
   // Unloads the transports, lays mines and sets off MAD tanks. A loaner
   // transport with nothing left aboard leaves the team and the map.
-  int RunUnloadMission();
+  void RunUnloadMission();
   // Puts every member under the Iron Curtain. Done at once.
-  int RunInvulnerableMission();
+  void RunInvulnerableMission();
   // Sets the scenario global the line names. Done at once.
-  int RunSetGlobalMission();
+  void RunSetGlobalMission();
   // Moves to the line's waypoint, now and then stopping to attack the
   // biggest threat in range.
-  int RunPatrolMission();
+  void RunPatrolMission();
   // Deploys the MCVs and lays mines.
-  int RunDeployMission();
+  void RunDeployMission();
 
   // Gathers the members at Zone: sends the far ones back and puts the rest on
   // guard. Returns true when every playing member is there (or in a
@@ -329,9 +320,8 @@ class TeamInstance : public AbstractClass {
   // member.
   void UpdateCenter();
   // Recruits for the type's member `type_index`, nearest the team's origin
-  // waypoint (or its center) first. Returns how many objects joined, not
-  // counting a transport's passengers.
-  int Recruit(int type_index);
+  // waypoint (or its center) first.
+  void Recruit(int type_index);
   // Returns true when `techno` is a member of this team.
   bool IsMember(const TechnoClass* techno) const;
   // Holds the team while members fall behind: sends the stragglers to
