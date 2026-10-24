@@ -211,7 +211,7 @@ void* TeamInstance::operator new(std::size_t /*unused*/) noexcept {
 
 void TeamInstance::FreeAll() { TheObjectHeaps().team().FreeAll(); }
 
-void TeamInstance::SuspendTeams(int survival_priority,
+void TeamInstance::SuspendTeams(const int survival_priority,
                                 const HouseClass* house) {
   for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
     TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
@@ -308,7 +308,7 @@ void TeamInstance::Remove(FootClass* foot) {
   is_altered_ = just_altered_ = true;
 }
 
-void TeamInstance::Detach(ra::Target target) {
+void TeamInstance::Detach(const ra::Target target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -666,8 +666,8 @@ void TeamInstance::AI() {
   }
 }
 
-void TeamInstance::ReactToDamage(game::ResultType result,
-                                 TechnoClass* attacker) {
+void TeamInstance::ReactToDamage(const game::ResultType result,
+                                 const TechnoClass* attacker) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -748,7 +748,7 @@ bool TeamInstance::Add(FootClass* foot) {
   return true;
 }
 
-void TeamInstance::AssignMissionTarget(ra::Target new_target) {
+void TeamInstance::AssignMissionTarget(const ra::Target new_target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -946,7 +946,7 @@ void TeamInstance::RunFormationMission() {
   // kept the result in the player's selection-group slots, indexed by `group`
   // past their end; nothing reads it back, so it stays local.
   if (formation_ != FORMATION_NONE) {
-    SpeedType team_speed = SPEED_WHEEL;
+    auto team_speed = SPEED_WHEEL;
     int team_max_speed = game::kMphLightSpeed;
     member = first_member_;
     while (member != nullptr) {
@@ -1626,7 +1626,7 @@ void TeamInstance::UpdateCenter() {
   }
 }
 
-void TeamInstance::Recruit(int type_index) {
+void TeamInstance::Recruit(const int type_index) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
   // AI() recruits only for the types the team still needs.

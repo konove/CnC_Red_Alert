@@ -30,6 +30,8 @@
 #include "absl/base/attributes.h"
 #include "engine/platform/timer.h"
 #include "game/core/game_clock.h"
+#include "game/core/object_heap.h"
+#include "game/sim/enums.h"
 #include "ra/ai/team_type.h"
 #include "ra/core/defines.h"
 #include "ra/objects/abstract.h"
@@ -152,7 +154,7 @@ class TeamInstance : public AbstractClass {
   // a transport ship) turns on the attacker, unless its current target can
   // shoot back and is in range or the attacker is one the members could not
   // normally fight.
-  void ReactToDamage(game::ResultType result, TechnoClass* attacker);
+  void ReactToDamage(game::ResultType result, const TechnoClass* attacker);
   // Adds `foot` to the team if JoinableTypeIndex() allows it, taking it from
   // its old team first. The first member is initiated at once; later ones must
   // reach the team before they take part. Returns whether it was added.
@@ -224,7 +226,7 @@ class TeamInstance : public AbstractClass {
   void MoveToTarget();
   // Sends `recruit`, still on its way, toward center_, or initiates it
   // once it is within the stray distance. Returns true while it is still on
-  // its way.
+  // its way. Not const although it writes no member: it orders the recruit.
   bool GuideRecruit(FootClass* recruit);
   // Gives every member the unit mission the line names, sending the ones far
   // from center_ back first. Never done.
