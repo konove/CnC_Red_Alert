@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -52,22 +53,25 @@ namespace ra {
 
 using enum engine::window::KeyNumber;
 
-// Gadget ids of the three buttons. The button list reports a click on one as
-// its id with BUTTON_FLAG set, in place of a key.
-#define BUTTON_1 1
-#define BUTTON_2 2
-#define BUTTON_3 3
-#define BUTTON_FLAG 0x8000
+namespace {
+
+// Gadget ids of the three buttons, one more than their argument position since
+// a gadget id of 0 means none. The button list reports a click on one as
+// engine::window::ButtonKey(id), in place of a key.
+constexpr int kButton1Id = 1;
+constexpr int kButton2Id = 2;
+constexpr int kButton3Id = 3;
+
+}  // namespace
+
 int MessageDialog::Show(const char* message, const char* label1,
                         const char* label2, const char* label3,
                         bool restore_screen) const {
   int picked_index = -1;
-  int picked_id = 0;
   // The buttons in screen order, left to right, for Left and Right to step
-  // through; button_ids holds each one's id.
+  // through.
   std::array<game::TextButton*, 3> buttons = {};
   std::vector<uint8_t> saved_screen;
-  std::array<int, 3> button_ids = {};
 
   // A missing or empty button text means no such button.
   const std::string_view button1_text = label1 != nullptr ? label1 : "";
@@ -134,7 +138,7 @@ int MessageDialog::Show(const char* message, const char* label1,
   // button list. They sit 30 pixels above the bottom edge.
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
   game::TextButton button1(
-      kUiSkin, BUTTON_1, button1_text, kButtonFont, kButtonFlags,
+      kUiSkin, kButton1Id, button1_text, kButtonFont, kButtonFlags,
       base::Point{
           box_x + (button_count == 1 ? (box_width - button_width) / 2 : 40),
           box_y + box_height - (button_height + 30)},
@@ -142,14 +146,14 @@ int MessageDialog::Show(const char* message, const char* label1,
 
   // Right button.
   game::TextButton button2(
-      kUiSkin, BUTTON_2, button2_text, kButtonFont, kButtonFlags,
+      kUiSkin, kButton2Id, button2_text, kButtonFont, kButtonFlags,
       base::Point{box_x + box_width - (button_width + 40),
                   box_y + box_height - (button_height + 30)},
       button_width);
 
   // Centre button, centred on its own width once that is known.
   game::TextButton button3(
-      kUiSkin, BUTTON_3, button3_text, kButtonFont, kButtonFlags,
+      kUiSkin, kButton3Id, button3_text, kButtonFont, kButtonFlags,
       base::Point{0, box_y + box_height - (button_height + 30)});
   button3.SetPosition(
       base::Point{box_x + ((box_width - button3.width()) / 2), button3.y()});
@@ -162,20 +166,16 @@ int MessageDialog::Show(const char* message, const char* label1,
   if (button_count > 0) {
     button_list.Add(button1);
     buttons.front() = &button1;
-    button_ids.front() = BUTTON_1;
     if (button_count > 2) {
       buttons.at(1) = &button3;
-      button_ids.at(1) = BUTTON_3;
       button_list.Add(button2);
       button_list.Add(button3);
       buttons.at(2) = &button2;
-      button_ids.at(2) = BUTTON_2;
       base::At(buttons, highlighted)->TurnOn();
     } else {
       if (button_count == 2) {
         button_list.Add(button2);
         buttons.at(1) = &button2;
-        button_ids.at(1) = BUTTON_2;
         base::At(buttons, highlighted)->TurnOn();
       }
     }
@@ -205,9 +205,7 @@ int MessageDialog::Show(const char* message, const char* label1,
   // Wait for a button. A box without buttons returns at once, dropping any
   // keys pressed before it went up.
   if (!button_list.empty()) {
-    bool waiting = true;
-    bool button_picked = false;
-    while (waiting) {
+    while (picked_index < 0) {
       // Keep sound, the network and the screen alive while the box waits; this
       // is also where WOL may set the cancel flag checked below.
       ServiceRealTime();
@@ -221,57 +219,34 @@ int MessageDialog::Show(const char* message, const char* label1,
         TheGameState().cancel_msgbox() = false;
         key = KN_ESC;
       }
+      game::TextButton* picked = nullptr;
       switch (static_cast<int>(key)) {
-        // Esc picks the rightmost button: button_ids' last entry.
+        // Esc picks the rightmost button.
         case KN_ESC:
-          picked_id = base::At(button_ids, button_count - 1);
-          button_picked = true;
-
+          picked = base::At(buttons, button_count - 1);
           break;
 
-        case BUTTON_1 | BUTTON_FLAG:
-          picked_id = button_ids.front();
-          button_picked = true;
+        case engine::window::ButtonKey(kButton1Id):
+          picked = &button1;
           break;
 
-        case BUTTON_2 | BUTTON_FLAG:
-          if (button_count > 2) {
-            picked_id = button_ids.at(2);
-          } else {
-            picked_id = button_ids.at(1);
-          }
-          button_picked = true;
+        case engine::window::ButtonKey(kButton2Id):
+          picked = &button2;
           break;
 
-        case BUTTON_3 | BUTTON_FLAG:
-          picked_id = button_ids.at(1);
-          button_picked = true;
+        case engine::window::ButtonKey(kButton3Id):
+          picked = &button3;
           break;
 
+        // Move the highlight one button along, wrapping at either end.
         case KN_LEFT:
-          if (button_count > 1) {
-            base::At(buttons, highlighted)->TurnOff();
-            base::At(buttons, highlighted)->FlagToRedraw();
-
-            highlighted--;
-            if (highlighted < 0) {
-              highlighted = button_count - 1;
-            }
-
-            base::At(buttons, highlighted)->TurnOn();
-            base::At(buttons, highlighted)->FlagToRedraw();
-          }
-          break;
-
         case KN_RIGHT:
           if (button_count > 1) {
             base::At(buttons, highlighted)->TurnOff();
             base::At(buttons, highlighted)->FlagToRedraw();
 
-            highlighted++;
-            if (highlighted > button_count - 1) {
-              highlighted = 0;
-            }
+            const int step = key == KN_LEFT ? button_count - 1 : 1;
+            highlighted = (highlighted + step) % button_count;
 
             base::At(buttons, highlighted)->TurnOn();
             base::At(buttons, highlighted)->FlagToRedraw();
@@ -279,8 +254,7 @@ int MessageDialog::Show(const char* message, const char* label1,
           break;
 
         case KN_RETURN:
-          picked_id = base::At(button_ids, highlighted);
-          button_picked = true;
+          picked = base::At(buttons, highlighted);
           break;
 
         // Other keys do nothing. The original planned to pick a button by the
@@ -289,60 +263,21 @@ int MessageDialog::Show(const char* message, const char* label1,
           break;
       }
 
-      if (button_picked) {
+      if (picked != nullptr) {
         // Show the pick: every button raised and unhighlighted, then the
         // picked one pressed and highlighted, all drawn at once.
-        auto* raised =
-            dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_1));
-        if (raised != nullptr) {
-          raised->TurnOff();
-          raised->ShowRaised();
+        for (game::TextButton* button :
+             std::span(buttons).first(base::ToSize(button_count))) {
+          button->TurnOff();
+          button->ShowRaised();
         }
-        raised = dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_2));
-        if (raised != nullptr) {
-          raised->TurnOff();
-          raised->ShowRaised();
-        }
-        raised = dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_3));
-        if (raised != nullptr) {
-          raised->TurnOff();
-          raised->ShowRaised();
-        }
-
-        if (picked_id == BUTTON_1 || picked_id == BUTTON_2 ||
-            picked_id == BUTTON_3) {
-          auto* button =
-              dynamic_cast<game::TextButton*>(button_list.Extract(picked_id));
-          if (button != nullptr) {
-            button->TurnOn();
-            button->ShowPressed();
-          }
-        }
+        picked->TurnOn();
+        picked->ShowPressed();
         game::TheMouse().Hide();
         button_list.DrawAll(view, true);
         game::TheMouse().Show();
 
-        // Translate the picked button's id into its argument position.
-        switch (picked_id) {
-          case BUTTON_1:
-            picked_index = 0;
-            waiting = false;
-            break;
-
-          case BUTTON_2:
-            picked_index = 1;
-            waiting = false;
-            break;
-
-          case BUTTON_3:
-            picked_index = 2;
-            waiting = false;
-            break;
-          default:
-            break;
-        }
-
-        button_picked = false;
+        picked_index = picked->id() - kButton1Id;
       }
     }
 
