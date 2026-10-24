@@ -5432,7 +5432,7 @@ int HouseClass::AI_Unit() {
     *be *	twice the number required to fill all teams.
     */
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-      const TeamClass* tptr = TheObjectHeaps().team().ActiveAt(index);
+      const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr != nullptr) {
         const TeamType* team = tptr->Class;
         if (((team->is_reinforceable() && !tptr->IsFullStrength) ||
@@ -5578,7 +5578,7 @@ int HouseClass::AI_Vessel() {
     *be *	twice the number required to fill all teams.
     */
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-      const TeamClass* tptr = TheObjectHeaps().team().ActiveAt(index);
+      const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr) {
         const TeamType* team = tptr->Class;
 
@@ -5704,7 +5704,7 @@ int HouseClass::AI_Infantry() {
     *be *	twice the number required to fill all teams.
     */
     for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-      const TeamClass* tptr = TheObjectHeaps().team().ActiveAt(index);
+      const TeamInstance* tptr = TheObjectHeaps().team().ActiveAt(index);
       if (tptr != nullptr) {
         const TeamType* team = tptr->Class;
 

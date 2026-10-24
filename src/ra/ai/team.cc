@@ -16,7 +16,7 @@
  **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// TeamClass: recruiting a team, working through its script and ordering its
+// TeamInstance: recruiting a team, working through its script and ordering its
 // members for each line.
 
 #include "ra/ai/team.h"
@@ -96,24 +96,24 @@ static inline bool IsPlaying(const FootClass* object) {
   return true;
 }
 
-void TeamClass::FreeAll() { TheObjectHeaps().team().FreeAll(); }
+void TeamInstance::FreeAll() { TheObjectHeaps().team().FreeAll(); }
 
-void* TeamClass::operator new(std::size_t /*unused*/) noexcept {
+void* TeamInstance::operator new(std::size_t /*unused*/) noexcept {
   void* ptr = TheObjectHeaps().team().Allocate();
   if (ptr != nullptr) {
-    static_cast<TeamClass*>(ptr)->IsActive = true;
+    static_cast<TeamInstance*>(ptr)->IsActive = true;
   }
   return ptr;
 }
 
-void TeamClass::operator delete(void* ptr) {
+void TeamInstance::operator delete(void* ptr) {
   if (ptr != nullptr) {
-    static_cast<TeamClass*>(ptr)->IsActive = false;
+    static_cast<TeamInstance*>(ptr)->IsActive = false;
   }
-  TheObjectHeaps().team().Free(static_cast<TeamClass*>(ptr));
+  TheObjectHeaps().team().Free(static_cast<TeamInstance*>(ptr));
 }
 
-TeamClass::~TeamClass() {
+TeamInstance::~TeamInstance() {
   // Outside a running game the objects are being cleared wholesale, and the
   // shell ObjectHeap::Load makes has no type yet.
   if (TheGameState().active() && Class != nullptr) {
@@ -132,7 +132,7 @@ TeamClass::~TeamClass() {
   }
 }
 
-TeamClass::TeamClass(TeamType* type, HouseClass* owner)
+TeamInstance::TeamInstance(TeamType* type, HouseClass* owner)
     : AbstractClass(RTTI_TEAM, TheObjectHeaps().team().SlotIndexOf(this)),
       Class(type),
       House(owner) {
@@ -155,7 +155,7 @@ TeamClass::TeamClass(TeamType* type, HouseClass* owner)
   }
 }
 
-void TeamClass::AssignMissionTarget(ra::Target new_target) {
+void TeamInstance::AssignMissionTarget(ra::Target new_target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -190,7 +190,7 @@ void TeamClass::AssignMissionTarget(ra::Target new_target) {
   }
 }
 
-void TeamClass::AI() {
+void TeamInstance::AI() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -560,7 +560,7 @@ void TeamClass::AI() {
   }
 }
 
-bool TeamClass::Add(FootClass* foot) {
+bool TeamInstance::Add(FootClass* foot) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
   if (!foot) {
@@ -597,7 +597,7 @@ bool TeamClass::Add(FootClass* foot) {
   return true;
 }
 
-std::optional<int> TeamClass::JoinableTypeIndex(FootClass* foot) const {
+std::optional<int> TeamInstance::JoinableTypeIndex(FootClass* foot) const {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -649,7 +649,7 @@ std::optional<int> TeamClass::JoinableTypeIndex(FootClass* foot) const {
   return type_index;
 }
 
-bool TeamClass::Remove(FootClass* foot, int typeindex) {
+bool TeamInstance::Remove(FootClass* foot, int typeindex) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -725,7 +725,7 @@ bool TeamClass::Remove(FootClass* foot, int typeindex) {
   return true;
 }
 
-int TeamClass::Recruit(int type_index) {
+int TeamInstance::Recruit(int type_index) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
   Coordinate origin = Zone.AsCoordinate();
@@ -896,7 +896,7 @@ int TeamClass::Recruit(int type_index) {
   return added;
 }
 
-void TeamClass::Detach(ra::Target target) {
+void TeamInstance::Detach(ra::Target target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -912,7 +912,7 @@ void TeamClass::Detach(ra::Target target) {
   }
 }
 
-void TeamClass::UpdateCenter() {
+void TeamInstance::UpdateCenter() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1042,8 +1042,8 @@ void TeamClass::UpdateCenter() {
   }
 }
 
-void TeamClass::ReactToDamage(FootClass* /*unused*/, game::ResultType result,
-                              TechnoClass* attacker) {
+void TeamInstance::ReactToDamage(FootClass* /*unused*/, game::ResultType result,
+                                 TechnoClass* attacker) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1089,7 +1089,7 @@ void TeamClass::ReactToDamage(FootClass* /*unused*/, game::ResultType result,
   }
 }
 
-void TeamClass::AttackTarget() {
+void TeamInstance::AttackTarget() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1179,7 +1179,7 @@ void TeamClass::AttackTarget() {
   }
 }
 
-bool TeamClass::Regroup() {
+bool TeamInstance::Regroup() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1223,7 +1223,7 @@ bool TeamClass::Regroup() {
   return all_gathered;
 }
 
-void TeamClass::RunDoMission() {
+void TeamInstance::RunDoMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1261,7 +1261,7 @@ void TeamClass::RunDoMission() {
   }
 }
 
-void TeamClass::MoveToTarget() {
+void TeamInstance::MoveToTarget() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1398,7 +1398,7 @@ void TeamClass::MoveToTarget() {
   }
 }
 
-bool TeamClass::WaitForLaggingMembers() {
+bool TeamInstance::WaitForLaggingMembers() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1444,7 +1444,7 @@ bool TeamClass::WaitForLaggingMembers() {
   return any_lagging;
 }
 
-int TeamClass::RunUnloadMission() {
+int TeamInstance::RunUnloadMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1503,7 +1503,7 @@ int TeamClass::RunUnloadMission() {
   return 1;
 }
 
-int TeamClass::RunLoadMission() {
+int TeamInstance::RunLoadMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1559,7 +1559,7 @@ int TeamClass::RunLoadMission() {
   return 1;
 }
 
-bool TeamClass::GuideRecruit(FootClass* recruit) {
+bool TeamInstance::GuideRecruit(FootClass* recruit) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1579,7 +1579,7 @@ bool TeamClass::GuideRecruit(FootClass* recruit) {
   return false;
 }
 
-bool TeamClass::IsMember(const TechnoClass* techno) const {
+bool TeamInstance::IsMember(const TechnoClass* techno) const {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1593,9 +1593,10 @@ bool TeamClass::IsMember(const TechnoClass* techno) const {
   return false;
 }
 
-void TeamClass::SuspendTeams(int survival_priority, const HouseClass* house) {
+void TeamInstance::SuspendTeams(int survival_priority,
+                                const HouseClass* house) {
   for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-    TeamClass* team = TheObjectHeaps().team().ActiveAt(index);
+    TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
 
     // The team itself stays, empty, and recruits again once the suspension
     // ends.
@@ -1611,7 +1612,7 @@ void TeamClass::SuspendTeams(int survival_priority, const HouseClass* house) {
   }
 }
 
-bool TeamClass::IsLeavingMap() const {
+bool TeamInstance::IsLeavingMap() const {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -1631,7 +1632,7 @@ bool TeamClass::IsLeavingMap() const {
   return false;
 }
 
-bool TeamClass::HasEnteredMap() const {
+bool TeamInstance::HasEnteredMap() const {
   bool all_entered = true;
   const FootClass* member = first_member_;
   while (member != nullptr) {
@@ -1644,7 +1645,7 @@ bool TeamClass::HasEnteredMap() const {
   return all_entered;
 }
 
-void TeamClass::LimitTargetScans() {
+void TeamInstance::LimitTargetScans() {
   AssignMissionTarget(ra::Target{});
   FootClass* member = first_member_;
   while (member != nullptr) {
@@ -1654,7 +1655,7 @@ void TeamClass::LimitTargetScans() {
   }
 }
 
-int TeamClass::RunFormationMission() {
+int TeamInstance::RunFormationMission() {
   FootClass* member = first_member_;
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   Formation = mission->formation();
@@ -1841,7 +1842,7 @@ int TeamClass::RunFormationMission() {
   return 1;
 }
 
-int TeamClass::RunAttackMission() {
+int TeamInstance::RunAttackMission() {
   if (!MissionTarget && first_member_ != nullptr) {
     const TeamMission* mission = &base::At(Class->missions(), current_mission_);
 
@@ -1902,7 +1903,7 @@ int TeamClass::RunAttackMission() {
   return 1;
 }
 
-int TeamClass::RunSpyMission() {
+int TeamInstance::RunSpyMission() {
   // The line's waypoint marks the building to spy on.
   if (MissionTarget.kind() == RTTI_CELL) {
     const Cell cell = MissionTarget.AsCell();
@@ -1947,14 +1948,14 @@ int TeamClass::RunSpyMission() {
   return 1;
 }
 
-int TeamClass::RunFollowMission() {
+int TeamInstance::RunFollowMission() {
   UpdateCenter();
   Target = Zone;
   MoveToTarget();
   return 1;
 }
 
-int TeamClass::RunLoopMission() {
+int TeamInstance::RunLoopMission() {
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   // AI() steps to the line after the current one when it starts the next.
   current_mission_ = mission->value() - 1;
@@ -1962,7 +1963,7 @@ int TeamClass::RunLoopMission() {
   return 1;
 }
 
-int TeamClass::RunInvulnerableMission() {
+int TeamInstance::RunInvulnerableMission() {
   FootClass* member = first_member_;
   while (member != nullptr) {
     member->IronCurtainCountDown.Set(TheRules().IronCurtainDuration *
@@ -1974,14 +1975,14 @@ int TeamClass::RunInvulnerableMission() {
   return 1;
 }
 
-int TeamClass::RunSetGlobalMission() {
+int TeamInstance::RunSetGlobalMission() {
   const TeamMission* mission = &base::At(Class->missions(), current_mission_);
   TheScenario().Set_Global_To(mission->value(), true);
   IsNextMission = true;
   return 1;
 }
 
-int TeamClass::RunPatrolMission() {
+int TeamInstance::RunPatrolMission() {
   // Back to the waypoint once the target picked on the way is gone.
   if (!Target) {
     const TeamMission* mission = &base::At(Class->missions(), current_mission_);
@@ -2017,7 +2018,7 @@ int TeamClass::RunPatrolMission() {
   return 1;
 }
 
-int TeamClass::RunDeployMission() {
+int TeamInstance::RunDeployMission() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -2061,7 +2062,7 @@ int TeamClass::RunDeployMission() {
   return 1;
 }
 
-FootClass* TeamClass::FindLeader() const {
+FootClass* TeamInstance::FindLeader() const {
   FootClass* leader = first_member_;
 
   while (leader != nullptr) {

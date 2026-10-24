@@ -222,7 +222,7 @@ class FootClass : public TechnoClass {
   *An *	example would be if this object were to be destroyed, it would inform
   *the *	team of this fact by using this pointer.
   */
-  TeamClass* Team = nullptr;
+  TeamInstance* Team = nullptr;
 
   /*
   **	If this object is part of a pseudo-team that the player is managing,

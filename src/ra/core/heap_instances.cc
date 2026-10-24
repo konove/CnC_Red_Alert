@@ -36,7 +36,7 @@ template class game::ObjectHeap<ra::HouseClass>;
 template class game::ObjectHeap<ra::InfantryClass>;
 template class game::ObjectHeap<ra::OverlayClass>;
 template class game::ObjectHeap<ra::SmudgeClass>;
-template class game::ObjectHeap<ra::TeamClass>;
+template class game::ObjectHeap<ra::TeamInstance>;
 template class game::ObjectHeap<ra::TemplateClass>;
 template class game::ObjectHeap<ra::TerrainClass>;
 template class game::ObjectHeap<ra::TriggerInstance>;

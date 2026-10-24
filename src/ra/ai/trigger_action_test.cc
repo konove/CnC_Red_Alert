@@ -579,7 +579,7 @@ TEST_F(TriggerActionGameTest, ForceTriggerMakesATriggerOfTheType) {
 TEST_F(TriggerActionGameTest, DestroyTeamRemovesTheTeamsOfTheType) {
   team_type_->AddMember(
       {.quantity = 1, .type = &UnitTypeClass::As_Reference(UNIT_JEEP)});
-  base::NewPooled<TeamClass>(team_type_, house_);
+  base::NewPooled<TeamInstance>(team_type_, house_);
   ASSERT_EQ(TheObjectHeaps().team().Count(), 1);
 
   EXPECT_TRUE(Perform(

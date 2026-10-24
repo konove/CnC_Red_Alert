@@ -359,14 +359,14 @@ void TeamType::WriteIni(engine::file::IniFile& ini) {
   }
 }
 
-TeamClass* TeamType::CreateTeam() {
+TeamInstance* TeamType::CreateTeam() {
   // A scenario's entry can leave a type with no members (none listed, or
   // only types this build does not have); a team needs one.
   if (member_count_ == 0) {
     return nullptr;
   }
   if (TheWorld().scenario_init() || CountTeams() < max_teams_) {
-    return base::NewPooled<TeamClass>(this, HouseClass::As_Pointer(house_));
+    return base::NewPooled<TeamInstance>(this, HouseClass::As_Pointer(house_));
   }
   return nullptr;
 }
@@ -383,7 +383,7 @@ int TeamType::CountTeams() const {
 
 void TeamType::DestroyTeams() const {
   for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-    const TeamClass* team = TheObjectHeaps().team().ActiveAt(index);
+    const TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
 
     if (team->Class == this) {
       // Deleting closes the gap in the heap's in-use list, so the next team

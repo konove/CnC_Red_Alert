@@ -128,7 +128,7 @@ template void TeamType::Serialize(ArchiveWriter&);
 template void TeamType::Serialize(ArchiveReader&);
 
 template <class Archive>
-void TeamClass::Serialize(Archive& ar) {
+void TeamInstance::Serialize(Archive& ar) {
   AbstractClass::Serialize(ar);
   bool is_forced_active = IsForcedActive;
   bool is_has_been = IsHasBeen;
@@ -163,8 +163,8 @@ void TeamClass::Serialize(Archive& ar) {
   IsLeaveMap = is_leave_map;
   Suspended = suspended;
 }
-template void TeamClass::Serialize(ArchiveWriter&);
-template void TeamClass::Serialize(ArchiveReader&);
+template void TeamInstance::Serialize(ArchiveWriter&);
+template void TeamInstance::Serialize(ArchiveReader&);
 
 template <class Archive>
 void TriggerInstance::Serialize(Archive& ar) {

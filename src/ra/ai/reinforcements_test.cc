@@ -217,7 +217,7 @@ TEST_F(ReinforcementTest, AVehicleTeamEntersFromTheHouseEdge) {
 
   ASSERT_EQ(TheObjectHeaps().unit().Count(), 2);
   ASSERT_EQ(TheObjectHeaps().team().Count(), 1);
-  const TeamClass* team = TheObjectHeaps().team().ActiveAt(0);
+  const TeamInstance* team = TheObjectHeaps().team().ActiveAt(0);
   for (int index = 0; index < 2; index++) {
     const UnitClass* unit = TheObjectHeaps().unit().ActiveAt(index);
     EXPECT_FALSE(unit->IsInLimbo);
@@ -281,8 +281,8 @@ TEST_F(ReinforcementTest, AGroupArrivesWithoutATeamWhenTheTeamPoolIsFull) {
   house_->Control.Edge = SOURCE_WEST;
   TeamType& team_type = MakeTeamType(UnitTypeClass::As_Reference(UNIT_JEEP), 1);
   // The team pool holds two.
-  ASSERT_NE(base::NewPooled<TeamClass>(&team_type), nullptr);
-  ASSERT_NE(base::NewPooled<TeamClass>(&team_type), nullptr);
+  ASSERT_NE(base::NewPooled<TeamInstance>(&team_type), nullptr);
+  ASSERT_NE(base::NewPooled<TeamInstance>(&team_type), nullptr);
 
   EXPECT_TRUE(DeliverReinforcements(&team_type));
 
@@ -447,7 +447,7 @@ TEST_F(ReinforcementTest, ATeamWithATransportArrivesLoaded) {
   EXPECT_TRUE(DeliverReinforcements(&team_type));
 
   ASSERT_EQ(TheObjectHeaps().team().Count(), 1);
-  const TeamClass* team = TheObjectHeaps().team().ActiveAt(0);
+  const TeamInstance* team = TheObjectHeaps().team().ActiveAt(0);
   ASSERT_EQ(TheObjectHeaps().unit().Count(), 1);
   const UnitClass* apc = TheObjectHeaps().unit().ActiveAt(0);
   EXPECT_FALSE(apc->IsInLimbo);

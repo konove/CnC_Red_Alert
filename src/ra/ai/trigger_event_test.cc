@@ -348,13 +348,13 @@ TEST_F(TriggerEventTest, TheLeavesMapEventWaitsForAnEmptyTeamOfItsTypeToLeave) {
                       .type = &InfantryTypeClass::As_Reference(INFANTRY_E1)};
   auto* other_type = base::NewPooled<TeamType>();
   other_type->AddMember(e1);
-  auto* other = base::NewPooled<TeamClass>(other_type);
+  auto* other = base::NewPooled<TeamInstance>(other_type);
   other->IsLeaveMap = true;
   EXPECT_FALSE(Check(event));
 
   team_type_->set_house(HOUSE_GREECE);
   team_type_->AddMember(e1);
-  auto* team = base::NewPooled<TeamClass>(team_type_);
+  auto* team = base::NewPooled<TeamInstance>(team_type_);
   EXPECT_FALSE(Check(event));
   auto* member = base::NewPooled<InfantryClass>(INFANTRY_E1, HOUSE_GREECE);
   // An object that is not on the map joins a team only while a scenario is

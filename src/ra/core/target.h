@@ -22,7 +22,7 @@ class BuildingClass;
 class BulletClass;
 class InfantryClass;
 class ObjectClass;
-class TeamClass;
+class TeamInstance;
 class TeamType;
 class TechnoClass;
 class TechnoTypeClass;
@@ -180,7 +180,7 @@ class Target {
   [[nodiscard]] BuildingClass* absl_nullable AsBuilding() const;
   [[nodiscard]] BulletClass* absl_nullable AsBullet() const;
   [[nodiscard]] InfantryClass* absl_nullable AsInfantry() const;
-  [[nodiscard]] TeamClass* absl_nullable AsTeam() const;
+  [[nodiscard]] TeamInstance* absl_nullable AsTeam() const;
   [[nodiscard]] TeamType* absl_nullable AsTeamType() const;
   [[nodiscard]] TriggerInstance* absl_nullable AsTrigger() const;
   [[nodiscard]] TriggerType* absl_nullable AsTriggerType() const;

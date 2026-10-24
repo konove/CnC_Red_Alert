@@ -26,7 +26,7 @@ namespace ra {
 void Unselect_All();
 
 // Handles the player's numbered unit groups ("teams" here, unrelated to
-// TeamClass). team is the group number, 0-9.
+// TeamInstance). team is the group number, 0-9.
 // action: 0 = select this group, replacing the selection if it holds
 //             non-members,
 //         1 = add this group to the current selection,

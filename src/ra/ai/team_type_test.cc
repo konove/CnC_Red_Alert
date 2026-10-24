@@ -536,7 +536,7 @@ TEST_F(TeamTypeTest, SetOriginTakesAWaypointOfTheScenarioOrNone) {
 TEST_F(TeamTypeTest, ATeamTypeBelowItsLimitCreatesATeamOfItsHouse) {
   team_type_->ReadIniEntry("tanks", SovietEntry(0, 1));
 
-  const TeamClass* const team = team_type_->CreateTeam();
+  const TeamInstance* const team = team_type_->CreateTeam();
 
   ASSERT_NE(team, nullptr);
   EXPECT_EQ(TheObjectHeaps().team().Count(), 1);
@@ -548,7 +548,7 @@ TEST_F(TeamTypeTest, TheTeamCountFollowsTheTeamsInTheField) {
   team_type_->ReadIniEntry("tanks", SovietEntry(0, 2));
   auto* const other = base::NewPooled<TeamType>();
   other->ReadIniEntry("more", SovietEntry(0, 2));
-  const TeamClass* const team = team_type_->CreateTeam();
+  const TeamInstance* const team = team_type_->CreateTeam();
   ASSERT_NE(team, nullptr);
   ASSERT_NE(team_type_->CreateTeam(), nullptr);
   ASSERT_NE(other->CreateTeam(), nullptr);
@@ -581,7 +581,7 @@ TEST_F(TeamTypeTest, ScenarioSetUpCreatesATeamPastTheLimit) {
   team_type_->ReadIniEntry("tanks", SovietEntry(0, 0));
   TheWorld().scenario_init()++;
 
-  const TeamClass* const team = team_type_->CreateTeam();
+  const TeamInstance* const team = team_type_->CreateTeam();
 
   TheWorld().scenario_init()--;
   EXPECT_NE(team, nullptr);
@@ -592,7 +592,7 @@ TEST_F(TeamTypeTest, DestroyTeamsDeletesItsOwnTeamsOnly) {
   auto* const other = base::NewPooled<TeamType>();
   other->ReadIniEntry("boats", SovietEntry(0, 1));
   ASSERT_NE(team_type_->CreateTeam(), nullptr);
-  const TeamClass* const kept = other->CreateTeam();
+  const TeamInstance* const kept = other->CreateTeam();
   ASSERT_NE(team_type_->CreateTeam(), nullptr);
 
   team_type_->DestroyTeams();
@@ -605,7 +605,7 @@ TEST_F(TeamTypeTest, DeletingATeamTypeDeletesItsTeams) {
   team_type_->ReadIniEntry("tanks", SovietEntry(0, 1));
   auto* const gone = base::NewPooled<TeamType>();
   gone->ReadIniEntry("boats", SovietEntry(0, 2));
-  const TeamClass* const kept = team_type_->CreateTeam();
+  const TeamInstance* const kept = team_type_->CreateTeam();
   ASSERT_NE(gone->CreateTeam(), nullptr);
   ASSERT_NE(gone->CreateTeam(), nullptr);
 

@@ -116,7 +116,7 @@ static bool HouseKeepsAircraft(const AircraftClass* aircraft) {
 static FootClass* CreateGroup(TeamType* team_type) {
   DCHECK(team_type != nullptr);
 
-  auto* team = base::NewPooled<TeamClass>(team_type);
+  auto* team = base::NewPooled<TeamInstance>(team_type);
   if (team != nullptr) {
     team->ForceActive();
   }

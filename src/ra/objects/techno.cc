@@ -5184,7 +5184,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass* enemy) {
   ** We will need units to defend our base.  We need to suspend teams until
   ** the situation has been dealt with.
   */
-  TeamClass::SuspendTeams(TheRules().SuspendPriority, House);
+  TeamInstance::SuspendTeams(TheRules().SuspendPriority, House);
 
   /*
   ** Loop through the infantry looking for those who are capable of going

@@ -19,7 +19,7 @@
 // Team types: the scenario's recipes for the computer's task forces. A team
 // type names a house, the kinds and numbers of units that make up one team,
 // and the script of missions the team carries out. The [TeamTypes] section of
-// a scenario INI declares them; TeamClass (team.h) is a team in the field
+// a scenario INI declares them; TeamInstance (team.h) is a team in the field
 // built from one.
 
 #ifndef CNC_RED_ALERT_RA_AI_TEAM_TYPE_H_
@@ -211,7 +211,7 @@ class TeamType : public AbstractTypeClass {
   // scenario setup ignores) or when the team heap is full.
   // The heap owns the new object; many callers create without keeping it.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  TeamClass* CreateTeam();
+  TeamInstance* CreateTeam();
   // Returns the number of teams of this type that exist now.
   [[nodiscard]] int CountTeams() const;
   // Deletes every team of this type; their members go back to being loose

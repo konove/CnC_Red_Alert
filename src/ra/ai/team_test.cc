@@ -1,4 +1,4 @@
-// Tests for TeamClass, a team of objects working through its type's script.
+// Tests for TeamInstance, a team of objects working through its type's script.
 
 #include "ra/ai/team.h"
 
@@ -35,7 +35,7 @@ class TeamTest : public GameFixture {
 
   // Brings one jeep onto the map as a team whose script is the single line
   // `mission`, and runs the team until it has started on that line.
-  static TeamClass* StartTeam(const TeamMission mission) {
+  static TeamInstance* StartTeam(const TeamMission mission) {
     auto* team_type = base::NewPooled<TeamType>();
     EXPECT_NE(team_type, nullptr);
     team_type->set_house(HOUSE_USSR);
@@ -44,7 +44,7 @@ class TeamTest : public GameFixture {
     team_type->AddMission(mission);
     EXPECT_TRUE(DeliverReinforcements(team_type));
     EXPECT_EQ(TheObjectHeaps().team().Count(), 1);
-    TeamClass* team = TheObjectHeaps().team().ActiveAt(0);
+    TeamInstance* team = TheObjectHeaps().team().ActiveAt(0);
     team->AI();
     EXPECT_TRUE(team->IsMoving);
     return team;
@@ -73,7 +73,7 @@ TEST_F(TeamTest, ATeamMovingToANegativeWaypointIsNotLeavingTheMap) {
 
 // The jump leaves the team past the end of its script until its next turn.
 TEST_F(TeamTest, AJumpPastTheEndOfTheScriptEndsTheTeam) {
-  TeamClass* const team = StartTeam({TeamMissionType::kLoop, 5});
+  TeamInstance* const team = StartTeam({TeamMissionType::kLoop, 5});
   EXPECT_FALSE(team->IsLeavingMap());
 
   team->AI();
@@ -82,7 +82,7 @@ TEST_F(TeamTest, AJumpPastTheEndOfTheScriptEndsTheTeam) {
 }
 
 TEST_F(TeamTest, AJumpToANegativeLineEndsTheTeam) {
-  TeamClass* const team = StartTeam({TeamMissionType::kLoop, -3});
+  TeamInstance* const team = StartTeam({TeamMissionType::kLoop, -3});
   EXPECT_FALSE(team->IsLeavingMap());
 
   team->AI();
@@ -95,7 +95,7 @@ TEST_F(TeamTest, AJumpToANegativeLineEndsTheTeam) {
 TEST_F(TeamTest, AFormationLineMovesTheMembersAtTheSlowestSpeed) {
   UnitTypeClass& jeep_type = UnitTypeClass::As_Reference(UNIT_JEEP);
   jeep_type.MaxSpeed = 20;
-  TeamClass* const team = StartTeam(
+  TeamInstance* const team = StartTeam(
       {TeamMissionType::kFormation, static_cast<int>(FORMATION_TIGHT)});
 
   team->AI();
@@ -131,7 +131,7 @@ TEST_F(TeamTest, AChronoTankSpyLineWithInfantryAlongDoesNotReadThemAsTanks) {
                                 game::Direction::kNorth));
   ASSERT_TRUE(tank->Unlimbo(Cell::FromXY(41, 40).Center()));
   TheWorld().scenario_init()--;
-  auto* team = base::NewPooled<TeamClass>(team_type, ThePlayer());
+  auto* team = base::NewPooled<TeamInstance>(team_type, ThePlayer());
   ASSERT_NE(team, nullptr);
   // The newest member leads, so the tank is the one the line looks at first.
   ASSERT_TRUE(team->Add(rifleman));
@@ -171,7 +171,7 @@ TEST_F(TeamTest, RecruitsTheFirstVehicleFoundAndEachNearerOneAfterIt) {
   ASSERT_TRUE(nearer->Unlimbo(Cell::FromXY(43, 50).Center()));
   TheWorld().scenario_init()--;
 
-  auto* team = base::NewPooled<TeamClass>(team_type, ThePlayer());
+  auto* team = base::NewPooled<TeamInstance>(team_type, ThePlayer());
   ASSERT_NE(team, nullptr);
   team->AI();
 

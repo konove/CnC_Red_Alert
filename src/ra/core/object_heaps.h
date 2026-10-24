@@ -74,7 +74,7 @@ class ObjectHeaps {
   game::ObjectHeap<SmudgeClass>& smudge() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return smudge_;
   }
-  game::ObjectHeap<TeamClass>& team() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  game::ObjectHeap<TeamInstance>& team() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return team_;
   }
   game::ObjectHeap<TeamType>& team_type() ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -115,7 +115,7 @@ class ObjectHeaps {
   game::ObjectHeap<InfantryClass> infantry_;
   game::ObjectHeap<OverlayClass> overlay_;
   game::ObjectHeap<SmudgeClass> smudge_;
-  game::ObjectHeap<TeamClass> team_;
+  game::ObjectHeap<TeamInstance> team_;
   game::ObjectHeap<TeamType> team_type_;
   game::ObjectHeap<TemplateClass> tmplate_;
   game::ObjectHeap<TerrainClass> terrain_;

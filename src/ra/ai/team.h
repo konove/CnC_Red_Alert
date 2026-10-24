@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// TeamClass, a team in play: the units, infantry, aircraft and vessels a
+// TeamInstance, a team in play: the units, infantry, aircraft and vessels a
 // TeamType gathers for one house, and the script of team missions they carry
 // out together.
 
@@ -61,11 +61,11 @@ namespace ra {
 // destroyed with base::DeletePooled() or by its own AI().
 //
 // Example:
-//   TeamClass* team = base::NewPooled<TeamClass>(team_type);
+//   TeamInstance* team = base::NewPooled<TeamInstance>(team_type);
 //   if (team != nullptr) {
 //     team->ForceActive();  // Skip recruiting; start the script at once.
 //   }
-class TeamClass : public AbstractClass {
+class TeamInstance : public AbstractClass {
  public:
   // The type this team was made from: its member list, script and flags.
   TeamType* Class = nullptr;
@@ -165,16 +165,17 @@ class TeamClass : public AbstractClass {
   // is nullptr. The team starts at the type's origin waypoint, if it has one,
   // with an instance of the type's trigger. Returns through operator new,
   // which yields nullptr when the team heap is full.
-  explicit TeamClass(TeamType* type ABSL_ATTRIBUTE_LIFETIME_BOUND,
-                     HouseClass* owner ABSL_ATTRIBUTE_LIFETIME_BOUND = nullptr);
+  explicit TeamInstance(
+      TeamType* type ABSL_ATTRIBUTE_LIFETIME_BOUND,
+      HouseClass* owner ABSL_ATTRIBUTE_LIFETIME_BOUND = nullptr);
   // Lets go of every member (in a running game) and deletes the team's
   // trigger instance if no object holds it any more: only player
   // reinforcements that broke off the team keep it alive.
-  ~TeamClass() override;
-  TeamClass(const TeamClass&) = delete;
-  TeamClass& operator=(const TeamClass&) = delete;
-  TeamClass(TeamClass&&) = delete;
-  TeamClass& operator=(TeamClass&&) = delete;
+  ~TeamInstance() override;
+  TeamInstance(const TeamInstance&) = delete;
+  TeamInstance& operator=(const TeamInstance&) = delete;
+  TeamInstance(TeamInstance&&) = delete;
+  TeamInstance& operator=(TeamInstance&&) = delete;
   // Returns the team to the team heap, marking it inactive.
   void operator delete(void* ptr);
   // Takes a team from the team heap and marks it active. Returns nullptr
@@ -350,12 +351,12 @@ class TeamClass : public AbstractClass {
   uint8_t type_counts_[TeamType::kMaxMemberTypes] = {};
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value.
-  TeamClass() = default;
-  friend class game::ObjectHeap<TeamClass>;
+  TeamInstance() = default;
+  friend class game::ObjectHeap<TeamInstance>;
 };
 
-extern template void TeamClass::Serialize<ArchiveWriter>(ArchiveWriter&);
-extern template void TeamClass::Serialize<ArchiveReader>(ArchiveReader&);
+extern template void TeamInstance::Serialize<ArchiveWriter>(ArchiveWriter&);
+extern template void TeamInstance::Serialize<ArchiveReader>(ArchiveReader&);
 
 }  // namespace ra
 

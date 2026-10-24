@@ -297,7 +297,7 @@ InfantryClass* Target::AsInfantry() const {
                                  : nullptr;
 }
 
-TeamClass* Target::AsTeam() const {
+TeamInstance* Target::AsTeam() const {
   return kind() == RTTI_TEAM ? TheObjectHeaps().team().Slot(value()) : nullptr;
 }
 
