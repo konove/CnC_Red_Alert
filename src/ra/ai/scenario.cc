@@ -796,6 +796,21 @@ static constexpr uint32_t kBriefingButtonFlag =
 // Maximum characters to display per page of briefing text.
 static constexpr size_t kMaxCharsPerPage = 512;
 
+BriefingPage SplitBriefingPage(const std::string_view text) {
+  std::string_view page = text.substr(0, kMaxCharsPerPage - 1);
+  if (page.size() == text.size()) {
+    return {.page = page, .rest = {}};
+  }
+  if (const size_t last_space = page.rfind(' ');
+      last_space != std::string_view::npos) {
+    page = page.substr(0, last_space);
+  }
+  // Skip the space the page was cut at; a page cut with no space in it has
+  // none to skip.
+  const size_t rest = page.size() + (text.at(page.size()) == ' ' ? 1 : 0);
+  return {.page = page, .rest = text.substr(rest)};
+}
+
 // "MORE" sits between the left and the right button. The box types the page out
 // a character at a time, with a click and a short pause at each line break,
 // then waits for a button.
@@ -894,15 +909,8 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
     }
   }
 
-  // Determine the portion of text to display on this page.
-  // If text is longer than one page, truncate at the last space.
-  std::string_view page_text = text.substr(0, kMaxCharsPerPage - 1);
-  if (page_text.size() < text.size()) {
-    const size_t last_space = page_text.rfind(' ');
-    if (last_space != std::string_view::npos) {
-      page_text = page_text.substr(0, last_space);
-    }
-  }
+  const BriefingPage split = SplitBriefingPage(text);
+  const std::string_view page_text = split.page;
 
   // A copy for Format_Window_String() to break into lines.
   std::string page(page_text);
@@ -1046,14 +1054,10 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
           pressed = true;
           break;
 
-        // With three buttons ESC is "MORE"; with fewer it selects 0, which
-        // is no button, so it does nothing.
+        // With three buttons ESC is "MORE"; with fewer it does nothing.
         case KN_ESC:
           if (button_count > 2) {
             selection = button_ids.at(1);
-            pressed = true;
-          } else {
-            selection = button_ids.at(2);
             pressed = true;
           }
           break;
@@ -1154,13 +1158,9 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   }
 
   // Handle MORE button - recurse to show next page (no fade on subsequent
-  // pages). The next page starts after the space this one was cut at; a page
-  // cut with no space in it has none to skip.
+  // pages).
   if (choice == more_button_number - 1 && text.size() > page_text.size()) {
-    const size_t next_page =
-        page_text.size() + (text.at(page_text.size()) == ' ' ? 1 : 0);
-    return ShowBriefingMessageBox(text.substr(next_page), left_text_id,
-                                  right_text_id,
+    return ShowBriefingMessageBox(split.rest, left_text_id, right_text_id,
                                   /*fade_to_black=*/false);
   }
 
@@ -1762,12 +1762,14 @@ void WriteScenarioIni(const std::string_view file_name) {
 // The house a player gets is their position in colour order: the lowest
 // colour plays HOUSE_MULTI1. A player's ID becomes that house, which is also
 // the connection ID the network code uses for them.
+// The multiplayer house of house slot `slot`; slot 0 is HOUSE_MULTI1.
+static HousesType MultiplayerHouse(const int slot) {
+  return static_cast<HousesType>(static_cast<int>(HOUSE_MULTI1) + slot);
+}
+
 void AssignHouses() {
   std::array<bool, kMaxPlayers> is_assigned{};
   base::EnumArray<PlayerColorType, bool, 8> color_used{};
-  HousesType house_id = HOUSE_NONE;
-  HouseClass* house = nullptr;
-  int color = 0;
 
   // The human players, in order of their colours, which are unique.
   for (int i = 0; i < TheSession().Players.Count(); i++) {
@@ -1786,19 +1788,17 @@ void AssignHouses() {
     }
 
     is_assigned.at(base::ToSize(player_index)) = true;
-    color_used.at(TheSession().Players.at(player_index)->Color) = true;
+    auto& player = *TheSession().Players.at(player_index);
+    color_used.at(player.Color) = true;
 
     // Give them the next multiplayer house.
-    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    house = HouseClass::As_Pointer(house_id);
-    base::SafeCopy(house->IniName, TheSession().Players.at(player_index)->Name);
+    const HousesType house_id = MultiplayerHouse(i);
+    HouseClass* house = HouseClass::As_Pointer(house_id);
+    base::SafeCopy(house->IniName, player.Name);
     // A second copy that stays put for the whole game -- see InitialName.
-    base::SafeCopy(house->InitialName,
-                   TheSession().Players.at(player_index)->Name);
+    base::SafeCopy(house->InitialName, player.Name);
     house->IsHuman = true;
-    house->Init_Data(TheSession().Players.at(player_index)->Color,
-                     TheSession().Players.at(player_index)->House,
-                     TheSession().Options.Credits);
+    house->Init_Data(player.Color, player.House, TheSession().Options.Credits);
     if (player_index == 0) {
       ThePlayer() = house;
     }
@@ -1807,25 +1807,22 @@ void AssignHouses() {
 
     house->Assign_Handicap(TheScenario().Difficulty);
 
-    TheSession().Players.at(player_index)->ID = house_id;
+    player.ID = house_id;
   }
 
   // The computer players take the houses after the humans'.
   for (int i = static_cast<int>(TheSession().Players.Count());
        i < TheSession().Players.Count() + TheSession().Options.AIPlayers; i++) {
-    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    house = HouseClass::As_Pointer(house_id);
+    HouseClass* house = HouseClass::As_Pointer(MultiplayerHouse(i));
     const HousesType country = PercentChance(50) ? HOUSE_GREECE : HOUSE_USSR;
 
     // Pick a random colour no one has. There are eight colours and at most
     // eight players, so one is always free.
-    while (true) {
-      color = RandomPick(0, 7);
-      if (!color_used.at(static_cast<PlayerColorType>(color))) {
-        break;
-      }
-    }
-    color_used.at(static_cast<PlayerColorType>(color)) = true;
+    PlayerColorType color = PCOLOR_NONE;
+    do {
+      color = static_cast<PlayerColorType>(RandomPick(0, 7));
+    } while (color_used.at(color));
+    color_used.at(color) = true;
 
     house->IsHuman = false;
     house->IsStarted = true;
@@ -1836,8 +1833,7 @@ void AssignHouses() {
       house->IQ = TheRules().MaxIQ;
     }
 
-    house->Init_Data(static_cast<PlayerColorType>(color), country,
-                     TheSession().Options.Credits);
+    house->Init_Data(color, country, TheSession().Options.Credits);
     house->Control.TechLevel =
         kBuildLevelTech.at(base::ToSize(TheWorld().build_level()));
 
@@ -1857,8 +1853,7 @@ void AssignHouses() {
   for (int i = static_cast<int>(TheSession().Players.Count()) +
                TheSession().Options.AIPlayers;
        i < TheRules().MaxPlayers; i++) {
-    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    house = HouseClass::As_Pointer(house_id);
+    HouseClass* house = HouseClass::As_Pointer(MultiplayerHouse(i));
     if (house != nullptr) {
       house->IsDefeated = true;
     }
@@ -1872,10 +1867,8 @@ static void RemoveUnusedComputerHouses() {
   int computer_count = 0;
 
   for (int i = 0; i < kMaxPlayers; i++) {
-    const auto house_id =
-        static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    HouseClass* house = HouseClass::As_Pointer(house_id);
-    if (!static_cast<bool>(house->IsHuman)) {
+    HouseClass* house = HouseClass::As_Pointer(MultiplayerHouse(i));
+    if (!house->IsHuman) {
       computer_count++;
       if (computer_count > TheSession().Options.AIPlayers) {
         house->Clobber_All();
@@ -1916,13 +1909,9 @@ static void CreateStartingUnits(bool is_official_map) {
   // # of each type of infantry to create
   std::array<int, std::size(kInfantryByTechLevel)> infantry_counts{};
 
-  Cell start_cell{};   // The house's start position.
-  Cell gather_cell{};  // Where the current row's objects are gathered.
-
   // How many rows of each table are open at this tech level.
   int unit_rows = 0;
   int infantry_rows = 0;
-  TechnoClass* object = nullptr;  // newly-created object
 
   // Every house uses the local player's tech level, which comes from the
   // lobby's build level.
@@ -1948,24 +1937,24 @@ static void CreateStartingUnits(bool is_official_map) {
     total_units = 0;
   }
 
-  int row = 0;
+  int next_row = 0;
   for (int i = 0; i < total_units; i++) {
-    unit_counts.at(base::ToSize(row))++;
-    row++;
-    if (row >= unit_rows) {
-      row = 0;
+    unit_counts.at(base::ToSize(next_row))++;
+    next_row++;
+    if (next_row >= unit_rows) {
+      next_row = 0;
     }
   }
 
   const int total_infantry = TheSession().Options.UnitCount -
                              total_units;  // total # infantry to create
 
-  row = 0;
+  next_row = 0;
   for (int i = 0; i < total_infantry; i++) {
-    infantry_counts.at(base::ToSize(row))++;
-    row++;
-    if (row >= infantry_rows) {
-      row = 0;
+    infantry_counts.at(base::ToSize(next_row))++;
+    next_row++;
+    if (next_row >= infantry_rows) {
+      next_row = 0;
     }
   }
 
@@ -1980,18 +1969,16 @@ static void CreateStartingUnits(bool is_official_map) {
   // How many waypoints to draw from. With four players or fewer an official
   // map uses only its first four, so the players start in the positions the
   // designer meant for a small game; an unofficial map uses its first eight.
-  int candidate_count =
-      std::max(4, static_cast<int>(TheSession().Players.Count()) +
-                      TheSession().Options.AIPlayers);
-  if (!is_official_map) {
-    candidate_count = 8;
-  }
+  const int candidate_count =
+      is_official_map
+          ? std::max(4, static_cast<int>(TheSession().Players.Count()) +
+                            TheSession().Options.AIPlayers)
+          : 8;
 
   for (int waypoint = 0; waypoint < candidate_count; waypoint++) {
     if (base::At(TheScenario().Waypoint, waypoint) != Cell::None()) {
       start_cells.at(base::ToSize(start_cell_count)) =
           base::At(TheScenario().Waypoint, waypoint);
-      taken.at(base::ToSize(start_cell_count)) = false;
       start_cell_count++;
     }
   }
@@ -1999,26 +1986,22 @@ static void CreateStartingUnits(bool is_official_map) {
   // Make up each missing waypoint from a random cell that tracked units can
   // reach.
   const int missing_count = candidate_count - start_cell_count;
-  if (missing_count > 0) {
-    for (int index = 0; index < missing_count; index++) {
-      Cell cell = Cell::FromXY(
-          TheMap().MapCellX + RandomPick(0, TheMap().MapCellWidth - 1),
-          TheMap().MapCellY + RandomPick(0, TheMap().MapCellHeight - 1));
+  for (int index = 0; index < missing_count; index++) {
+    Cell cell = Cell::FromXY(
+        TheMap().MapCellX + RandomPick(0, TheMap().MapCellWidth - 1),
+        TheMap().MapCellY + RandomPick(0, TheMap().MapCellHeight - 1));
 
-      cell = TheMap().Nearby_Location(cell, SPEED_TRACK);
-      start_cells.at(base::ToSize(start_cell_count)) = cell;
-      taken.at(base::ToSize(start_cell_count)) = false;
-      start_cell_count++;
-    }
+    cell = TheMap().Nearby_Location(cell, SPEED_TRACK);
+    start_cells.at(base::ToSize(start_cell_count)) = cell;
+    start_cell_count++;
   }
 
   // Every multiplayer house still in the game. A computer house gets the same
   // units as a human one, and with bases on the same MCV, though it has no
   // base-building AI to use it.
-  int taken_count = 0;
+  bool any_taken = false;
   for (int slot = 0; slot < TheSession().MaxPlayers; slot++) {
-    const auto house_id =
-        static_cast<HousesType>(static_cast<int>(HOUSE_MULTI1) + slot);
+    const HousesType house_id = MultiplayerHouse(slot);
     // RemoveUnusedComputerHouses() has deleted the houses not in play.
     HouseClass* house = HouseClass::As_Pointer(house_id);
     if (house == nullptr) {
@@ -2027,11 +2010,12 @@ static void CreateStartingUnits(bool is_official_map) {
 
     // Pick the house's start position. The first house picks one at random;
     // each later one takes the one farthest from those already taken.
-    if (taken_count == 0) {
+    Cell start_cell{};
+    if (!any_taken) {
       const int pick = RandomPick(0, start_cell_count - 1);
       start_cell = start_cells.at(base::ToSize(pick));
       taken.at(base::ToSize(pick)) = true;
-      taken_count++;
+      any_taken = true;
     } else {
       std::array<int, 26> distance_sums{};
 
@@ -2063,7 +2047,6 @@ static void CreateStartingUnits(bool is_official_map) {
 
       start_cell = start_cells.at(base::ToSize(best));
       taken.at(base::ToSize(best)) = true;
-      taken_count++;
     }
 
     house->Center = start_cell.Center();
@@ -2071,7 +2054,7 @@ static void CreateStartingUnits(bool is_official_map) {
     // With bases on, every house also gets an MCV, which carries its flag in
     // capture-the-flag.
     if (TheSession().Options.Bases) {
-      object = base::NewPooled<UnitClass>(UNIT_MCV, house_id);
+      TechnoClass* object = base::NewPooled<UnitClass>(UNIT_MCV, house_id);
       if ((!object->Unlimbo(start_cell.Center(), game::Direction::kNorth)) &&
           (!PlaceObjectNear(object, start_cell))) {
         base::DeletePooled(object);
@@ -2087,86 +2070,41 @@ static void CreateStartingUnits(bool is_official_map) {
       }
     }
 
-    // The vehicles, each row gathered round its own point near the start. A
-    // computer house's guard their area; a human's just guard.
-    for (int i = 0; i < unit_rows; i++) {
-      gather_cell = ScatterWithinMap(start_cell, 4);
+    // Puts a new `object` near `gather_cell`, or deletes it when there is no
+    // room. A computer house's guard their area; a human's just guard. The
+    // mission is set after Unlimbo(), which sends infantry hunting.
+    const auto place = [house](TechnoClass* object, const Cell gather_cell) {
+      if (!PlaceObjectNear(object, gather_cell)) {
+        base::DeletePooled(object);
+        return;
+      }
+      object->Set_Mission(house->IsHuman ? MISSION_GUARD : MISSION_GUARD_AREA);
+    };
+    const bool is_soviet = IsSovietHouse(house->ActLike);
 
+    // The vehicles, each row gathered round its own point near the start.
+    for (int i = 0; i < unit_rows; i++) {
+      const Cell gather_cell = ScatterWithinMap(start_cell, 4);
+      const auto& row = base::At(kUnitsByTechLevel, i);
       for (int copy = 0; copy < unit_counts.at(base::ToSize(i)); copy++) {
-        if (!IsSovietHouse(house->ActLike)) {
-          for (const auto unit_type :
-               base::At(kUnitsByTechLevel, i).ally_types) {
-            if (unit_type != UNIT_NONE) {
-              object = base::NewPooled<UnitClass>(unit_type, house_id);
-              if (!PlaceObjectNear(object, gather_cell)) {
-                base::DeletePooled(object);
-              } else {
-                if (!house->IsHuman) {
-                  object->Set_Mission(MISSION_GUARD_AREA);
-                } else {
-                  object->Set_Mission(MISSION_GUARD);
-                }
-              }
-            }
-          }
-        } else {
-          for (const auto unit_type :
-               base::At(kUnitsByTechLevel, i).soviet_types) {
-            if (unit_type != UNIT_NONE) {
-              object = base::NewPooled<UnitClass>(unit_type, house_id);
-              if (!PlaceObjectNear(object, gather_cell)) {
-                base::DeletePooled(object);
-              } else {
-                if (!house->IsHuman) {
-                  object->Set_Mission(MISSION_GUARD_AREA);
-                } else {
-                  object->Set_Mission(MISSION_GUARD);
-                }
-              }
-            }
+        for (const UnitType unit_type :
+             is_soviet ? row.soviet_types : row.ally_types) {
+          if (unit_type != UNIT_NONE) {
+            place(base::NewPooled<UnitClass>(unit_type, house_id), gather_cell);
           }
         }
       }
     }
 
-    // The infantry, likewise. Unlimbo() sends infantry hunting, so the
-    // mission is set after it.
+    // The infantry, likewise.
     for (int i = 0; i < infantry_rows; i++) {
-      gather_cell = ScatterWithinMap(start_cell, 4);
-
+      const Cell gather_cell = ScatterWithinMap(start_cell, 4);
+      const auto& row = base::At(kInfantryByTechLevel, i);
+      const int soldiers = is_soviet ? row.soviet_count : row.ally_count;
+      const InfantryType type = is_soviet ? row.soviet_type : row.ally_type;
       for (int copy = 0; copy < infantry_counts.at(base::ToSize(i)); copy++) {
-        if (!IsSovietHouse(house->ActLike)) {
-          for (int soldier = 0;
-               soldier < base::At(kInfantryByTechLevel, i).ally_count;
-               soldier++) {
-            object = base::NewPooled<InfantryClass>(
-                base::At(kInfantryByTechLevel, i).ally_type, house_id);
-            if (!PlaceObjectNear(object, gather_cell)) {
-              base::DeletePooled(object);
-            } else {
-              if (!house->IsHuman) {
-                object->Set_Mission(MISSION_GUARD_AREA);
-              } else {
-                object->Set_Mission(MISSION_GUARD);
-              }
-            }
-          }
-        } else {
-          for (int soldier = 0;
-               soldier < base::At(kInfantryByTechLevel, i).soviet_count;
-               soldier++) {
-            object = base::NewPooled<InfantryClass>(
-                base::At(kInfantryByTechLevel, i).soviet_type, house_id);
-            if (!PlaceObjectNear(object, gather_cell)) {
-              base::DeletePooled(object);
-            } else {
-              if (!house->IsHuman) {
-                object->Set_Mission(MISSION_GUARD_AREA);
-              } else {
-                object->Set_Mission(MISSION_GUARD);
-              }
-            }
-          }
+        for (int soldier = 0; soldier < soldiers; soldier++) {
+          place(base::NewPooled<InfantryClass>(type, house_id), gather_cell);
         }
       }
     }
@@ -2222,10 +2160,7 @@ bool PlaceObjectNear(ObjectClass* object, Cell cell) {
           }
         }
 
-        facing++;
-        if (facing > game::Facing::kNorthWest) {
-          facing = game::Facing::kNorth;
-        }
+        facing = facing + 1;
       }
     }
   }

@@ -337,6 +337,20 @@ enum class BriefingAction {
 // If no video exists, shows only an "OK" button.
 BriefingAction RestateMission();
 
+// The first page of a briefing and the text that follows it.
+struct BriefingPage {
+  std::string_view page;
+  // Empty when the text fits on the page, or when nothing but the space it
+  // was cut at follows.
+  std::string_view rest;
+};
+
+// Splits `text` into its first page and the rest. A page holds up to 511
+// characters; text that runs on is cut at the last space of those, which
+// neither part keeps, or at 511 when there is none. Both parts point into
+// `text`.
+BriefingPage SplitBriefingPage(std::string_view text);
+
 // Shows a briefing message box with up to two buttons. Long text is
 // automatically paginated with a "MORE" button. Fades to black on first page.
 // Returns the text ID of the button that was clicked (left_text_id or
