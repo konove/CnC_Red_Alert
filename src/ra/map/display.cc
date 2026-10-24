@@ -3671,7 +3671,7 @@ void DisplayClass::Compute_Start_Pos() {
   y = std::clamp<int32_t>(y, MapCellY + 8, MapCellY + MapCellHeight - 8);
 
   const Cell home = Cell::FromXY(static_cast<int>(x), static_cast<int>(y));
-  TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint, home);
+  TheScenario().set_waypoint(Scenario::kHomeWaypoint, home);
   TheScenario().ResetBookmarks(home);
 
   TheMap().Set_Tactical_Position(TheScenario()
@@ -4085,7 +4085,7 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   /*
   **	Read the Waypoint entries.
   */
-  for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
+  for (int i = 0; i < Scenario::kWaypointCount; i++) {
     char buf[20];
     absl::SNPrintF(buf, sizeof(buf), "%d", i);
     TheScenario().set_waypoint(
@@ -4100,15 +4100,14 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
   **	Set the starting position (do this after Init(), which clears the cells'
   **	IsWaypoint flags).
   */
-  if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) == Cell::None()) {
-    TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+  if (TheScenario().waypoint(Scenario::kHomeWaypoint) == Cell::None()) {
+    TheScenario().set_waypoint(Scenario::kHomeWaypoint,
                                Cell::FromXY(MapCellX + 10, MapCellY + 8));
   }
 
-  TheScenario().ResetBookmarks(
-      TheScenario().waypoint(ScenarioClass::kHomeWaypoint));
+  TheScenario().ResetBookmarks(TheScenario().waypoint(Scenario::kHomeWaypoint));
   Set_Tactical_Position(TheScenario()
-                            .waypoint(ScenarioClass::kHomeWaypoint)
+                            .waypoint(Scenario::kHomeWaypoint)
                             .Offset(-(MAP_CELL_W * 8) - 10)
                             .Center());
 
@@ -4180,7 +4179,7 @@ void DisplayClass::Write_INI(engine::file::IniFile& ini) {
   */
   static const char* const WAYNAME = "Waypoints";
   ini.Clear(WAYNAME);
-  for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
+  for (int i = 0; i < Scenario::kWaypointCount; i++) {
     if (TheScenario().waypoint(i) != Cell::None()) {
       absl::SNPrintF(entry, sizeof(entry), "%d", i);
       ini.PutInt(WAYNAME, entry, TheScenario().waypoint(i).index());

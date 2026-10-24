@@ -2439,9 +2439,9 @@ bool HouseClass::Place_Special_Blast(SpecialWeaponType id, Cell cell,
             base::SafeCopy(ttype->IniName, "@PINF");
             ttype->set_is_prebuilt(false);
             ttype->set_is_reinforceable(false);
-            ttype->set_origin(ScenarioClass::kSpecialWaypoint);
-            ttype->AddMission({TeamMissionType::kAttackWaypoint,
-                               ScenarioClass::kSpecialWaypoint});
+            ttype->set_origin(Scenario::kSpecialWaypoint);
+            ttype->AddMission(
+                {TeamMissionType::kAttackWaypoint, Scenario::kSpecialWaypoint});
             ttype->AddMember(
                 {.quantity = AircraftTypeClass::As_Reference(AIRCRAFT_BADGER)
                                  .Max_Passengers(),
@@ -2455,7 +2455,7 @@ bool HouseClass::Place_Special_Blast(SpecialWeaponType id, Cell cell,
         if (ttype != nullptr) {
           ttype->set_house(Class->House);
           TheScenario().set_waypoint(
-              ScenarioClass::kSpecialWaypoint,
+              Scenario::kSpecialWaypoint,
               TheMap().Nearby_Location(cell, SPEED_FOOT));
           DeliverReinforcements(ttype);
         }

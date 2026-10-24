@@ -488,7 +488,7 @@ std::string TeamType::Description() const {
 }
 
 void TeamType::set_origin(const WAYPOINT waypoint) {
-  origin_ = ScenarioClass::IsWaypoint(waypoint) ? waypoint : -1;
+  origin_ = Scenario::IsWaypoint(waypoint) ? waypoint : -1;
 }
 
 void TeamType::AddMission(const TeamMission& mission) {

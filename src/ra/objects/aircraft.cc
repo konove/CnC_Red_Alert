@@ -1184,8 +1184,8 @@ int AircraftClass::Mission_Unload() {
             Assign_Destination(Target::FromCell(
                 TheScenario().waypoint(foot->Team->type()->origin())));
           } else {
-            Assign_Destination(New_LZ(Target::FromCell(TheScenario().waypoint(
-                ScenarioClass::kReinforcementWaypoint))));
+            Assign_Destination(New_LZ(Target::FromCell(
+                TheScenario().waypoint(Scenario::kReinforcementWaypoint))));
             if (Team != nullptr) {
               Team->AssignMissionTarget(NavCom);
             }

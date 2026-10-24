@@ -15,7 +15,7 @@
 namespace ra {
 
 template <class Archive>
-void ScenarioClass::Serialize(Archive& ar) {
+void Scenario::Serialize(Archive& ar) {
   uint32_t seed = sync_rng_.seed();
   ar(seed, difficulty_, computer_difficulty_, elapsed_time_, waypoints_,
      mission_timer_, shroud_timer_, number_, theater_, file_name_, title_,
@@ -65,8 +65,8 @@ void ScenarioClass::Serialize(Archive& ar) {
     }
   }
 }
-template void ScenarioClass::Serialize(ArchiveWriter&);
-template void ScenarioClass::Serialize(ArchiveReader&);
+template void Scenario::Serialize(ArchiveWriter&);
+template void Scenario::Serialize(ArchiveReader&);
 
 template <class Archive>
 void ScoreClass::Serialize(Archive& ar) {

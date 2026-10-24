@@ -957,20 +957,19 @@ TEST_F(TeamTypeDrawTest, AScriptLineIsDrawnAsAListEntryToo) {
 }
 
 TEST(ScenarioWaypointTest, AWaypointIsAnIndexIntoTheScenariosWaypoints) {
-  EXPECT_FALSE(ScenarioClass::IsWaypoint(-1));
-  EXPECT_TRUE(ScenarioClass::IsWaypoint(0));
-  EXPECT_TRUE(ScenarioClass::IsWaypoint(ScenarioClass::kSpecialWaypoint));
-  EXPECT_FALSE(ScenarioClass::IsWaypoint(ScenarioClass::kWaypointCount));
+  EXPECT_FALSE(Scenario::IsWaypoint(-1));
+  EXPECT_TRUE(Scenario::IsWaypoint(0));
+  EXPECT_TRUE(Scenario::IsWaypoint(Scenario::kSpecialWaypoint));
+  EXPECT_FALSE(Scenario::IsWaypoint(Scenario::kWaypointCount));
 }
 
 // The home, reinforcement and special waypoints are not placed by letter.
 TEST(ScenarioWaypointTest, ALetterWaypointIsBelowTheReservedOnes) {
-  EXPECT_FALSE(ScenarioClass::IsLetterWaypoint(-1));
-  EXPECT_TRUE(ScenarioClass::IsLetterWaypoint(0));
-  EXPECT_TRUE(ScenarioClass::IsLetterWaypoint(97));
-  EXPECT_FALSE(ScenarioClass::IsLetterWaypoint(ScenarioClass::kHomeWaypoint));
-  EXPECT_FALSE(
-      ScenarioClass::IsLetterWaypoint(ScenarioClass::kSpecialWaypoint));
+  EXPECT_FALSE(Scenario::IsLetterWaypoint(-1));
+  EXPECT_TRUE(Scenario::IsLetterWaypoint(0));
+  EXPECT_TRUE(Scenario::IsLetterWaypoint(97));
+  EXPECT_FALSE(Scenario::IsLetterWaypoint(Scenario::kHomeWaypoint));
+  EXPECT_FALSE(Scenario::IsLetterWaypoint(Scenario::kSpecialWaypoint));
 }
 
 // A mission's argument is one number, whichever kind the mission reads it as.

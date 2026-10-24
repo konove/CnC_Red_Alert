@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The current scenario's state (ScenarioClass) and the scenario life cycle:
+// The current scenario's state (Scenario) and the scenario life cycle:
 // reading and writing the scenario INI, starting a mission with its movies and
 // briefing, the win, lose, draw and restart sequences, and the multiplayer
 // setup that hands houses to players and gives them their starting units.
@@ -49,7 +49,7 @@ class ObjectClass;
 // set, the waypoints, the mission timers, the trigger globals and the
 // carryover between campaign missions. There is one, TheScenario(); it is
 // saved field by field through Serialize().
-class ScenarioClass {
+class Scenario {
  public:
   // Field-wise saved-game state; read and write share this field list.
   template <class Archive>
@@ -57,7 +57,7 @@ class ScenarioClass {
 
   // Every value is a placeholder until a scenario is read: ReadScenarioIni()
   // fills them in.
-  ScenarioClass();
+  Scenario();
 
   // Sets the scenario number and builds the file name as
   // SC<player><NN><dir><variant>.INI. `player` picks the house prefix (any
@@ -499,8 +499,8 @@ void RestartMission();
 // win" counts, the silos' ore and the bridge count.
 void DeriveScenarioState();
 
-extern template void ScenarioClass::Serialize<ArchiveWriter>(ArchiveWriter&);
-extern template void ScenarioClass::Serialize<ArchiveReader>(ArchiveReader&);
+extern template void Scenario::Serialize<ArchiveWriter>(ArchiveWriter&);
+extern template void Scenario::Serialize<ArchiveReader>(ArchiveReader&);
 
 // Writes the current scenario to `file_name` for the scenario editor, keeping
 // the entries of an existing file this does not write. Does nothing in a

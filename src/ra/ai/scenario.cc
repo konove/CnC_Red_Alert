@@ -145,11 +145,11 @@ static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
 // The shroud timer is not seeded from the rules: the scenario is built before
 // Game installs them, and ClearScenario() zeroes it at the start of every
 // scenario anyway. LogicClass::AI() refills it from Rule.ShroudRate.
-ScenarioClass::ScenarioClass() : auto_sonar_timer_(kAutoSonarPeriod) {
+Scenario::Scenario() : auto_sonar_timer_(kAutoSonarPeriod) {
   std::ranges::fill(waypoints_, Cell::None());
 }
 
-void ScenarioClass::StartGrayFade() {
+void Scenario::StartGrayFade() {
   fading_to_gray_ = true;
   fading_to_color_ = false;
   fade_timer_.Set(kGrayFadeTime);
@@ -158,13 +158,13 @@ void ScenarioClass::StartGrayFade() {
 // The saturation follows the timer: down to grey as the black-and-white fade
 // runs out, then back up as the colour fade does. The last frame of each
 // fade still draws, at the end value, before the flag clears.
-void ScenarioClass::StartColorFade() {
+void Scenario::StartColorFade() {
   fading_to_gray_ = false;
   fading_to_color_ = true;
   fade_timer_.Set(kGrayFadeTime);
 }
 
-void ScenarioClass::UpdateGrayFade() {
+void Scenario::UpdateGrayFade() {
   if (fading_to_color_) {
     if (fade_timer_.IsFinished()) {
       fading_to_color_ = false;
@@ -191,7 +191,7 @@ void ScenarioClass::UpdateGrayFade() {
   }
 }
 
-bool ScenarioClass::SetGlobal(int global, bool value) {
+bool Scenario::SetGlobal(int global, bool value) {
   if (global < 0 || global >= std::ssize(globals_)) {
     return false;
   }
@@ -348,9 +348,9 @@ void DeriveScenarioState() {
   if (!TheDebugState().map_editor_active()) {
     TheMap().Activate(1);
     TheScenario().ResetBookmarks(
-        TheScenario().waypoint(ScenarioClass::kHomeWaypoint));
+        TheScenario().waypoint(Scenario::kHomeWaypoint));
     TheMap().Set_Tactical_Position(TheScenario()
-                                       .waypoint(ScenarioClass::kHomeWaypoint)
+                                       .waypoint(Scenario::kHomeWaypoint)
                                        .Offset(-(MAP_CELL_W * 8) - 10)
                                        .Center());
   }
@@ -729,9 +729,9 @@ static char VariantLetter(const ScenarioVarType variant) {
   return static_cast<char>('A' + static_cast<int>(variant));
 }
 
-void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
-                                    game::ScenarioDirType direction,
-                                    ScenarioVarType variant) {
+void Scenario::SetScenarioName(int number, ScenarioPlayerType player,
+                               game::ScenarioDirType direction,
+                               ScenarioVarType variant) {
   number_ = number;
 
   char side_letter = 0;       // character representing player type
@@ -830,7 +830,7 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
   }
 }
 
-void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
+void Scenario::AdvanceToNextScenario(const ScenarioVarType variant) {
   std::string name = MissionWithNumber(file_name_, number_ + 1);
   if (variant != SCEN_VAR_NONE) {
     name = MissionWithVariant(name, VariantLetter(variant));
@@ -839,12 +839,12 @@ void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
   SetScenarioName(name);
 }
 
-void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
+void Scenario::SetScenarioVariant(const ScenarioVarType variant) {
   base::SafeCopy(file_name_,
                  MissionWithVariant(file_name_, VariantLetter(variant)));
 }
 
-void ScenarioClass::SetScenarioName(const std::string_view name) {
+void Scenario::SetScenarioName(const std::string_view name) {
   base::SafeCopy(file_name_, name);
   const std::string_view stored(file_name_);
   number_ = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)

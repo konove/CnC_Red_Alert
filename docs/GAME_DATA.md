@@ -69,7 +69,7 @@ arithmetic.
 
 ## Scenario filenames
 
-`ScenarioClass::SetScenarioName` (`ra/scenario.cc`) builds them as
+`Scenario::SetScenarioName` (`ra/scenario.cc`) builds them as
 `SC<player><NN><direction><variant>.INI`:
 
 - `player` is the house prefix — `G` Allied, `U` Soviet, `M` multiplayer.

@@ -29,7 +29,7 @@ class ObjectClass;
 // waypoints and what the mission leaves behind. Nearly all of it is written
 // to a saved game, so the order it is serialized in must not change.
 //
-// Red Alert gathers most of this into a ScenarioClass; Tiberian Dawn keeps
+// Red Alert gathers most of this into a Scenario; Tiberian Dawn keeps
 // the fields loose, as the original did, so World holds them directly.
 //
 // Game owns the one World, declared after the heaps it points into.

@@ -1626,7 +1626,7 @@ std::optional<StartupOptions> Parse_Command_Line(
 void Init_Random() {
   //
   // If we've loaded a multiplayer save game, return now; the random #
-  // class is loaded along with ScenarioClass.
+  // class is loaded along with Scenario.
   //
   if (TheSession().LoadGame) {
     return;
@@ -2492,7 +2492,7 @@ static void SerializeRecording(Archive& ar) {
   bool unshroud = TheDebugState().unshroud();
   // So do the scenario's number and file name, which are private.
   int scenario_number = TheScenario().number();
-  char scenario_file_name[ScenarioClass::kFileNameSize]{};
+  char scenario_file_name[Scenario::kFileNameSize]{};
   base::SafeCopy(scenario_file_name, TheScenario().file_name());
   ar(TheWorld().build_level(), unshroud, TheWorld().seed(), scenario_number,
      scenario_file_name, TheWorld().whom(), TheSpecialFlags(), TheOptions());

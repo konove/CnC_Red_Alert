@@ -417,7 +417,7 @@ bool TeamType::Edit() {
       // A waypoint the scenario does not have becomes waypoint A.
       case NeedType::kWaypoint:
         mission.set_value(WaypointFromLetters(argument_edit.text()));
-        if (!ScenarioClass::IsLetterWaypoint(mission.value())) {
+        if (!Scenario::IsLetterWaypoint(mission.value())) {
           mission.set_value(0);
         }
         break;

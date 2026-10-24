@@ -69,7 +69,7 @@ using enum engine::window::KeyNumber;
 // columns across from the tactical corner -- so the cell recorded is the middle
 // of what the player was looking at, not its top left corner.
 static void Handle_View(const int view, const int action) {
-  if (view >= 0 && view < ScenarioClass::kBookmarkCount) {
+  if (view >= 0 && view < Scenario::kBookmarkCount) {
     if (action == 0) {
       TheMap().Set_Tactical_Position(TheScenario()
                                          .bookmark(view)

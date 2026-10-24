@@ -815,7 +815,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         */
         TheWorld().scenario_init()++;
         Set_Tactical_Position(
-            TheScenario().waypoint(ScenarioClass::kHomeWaypoint).Center());
+            TheScenario().waypoint(Scenario::kHomeWaypoint).Center());
         TheWorld().scenario_init()--;
 
         /*
@@ -837,12 +837,12 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         ** Unflag the old Home Cell, if there are no other waypoints
         ** pointing to it
         */
-        cell = TheScenario().waypoint(ScenarioClass::kHomeWaypoint);
+        cell = TheScenario().waypoint(Scenario::kHomeWaypoint);
 
         if (cell != Cell::None()) {
           found = 0;
-          for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
-            if (i != ScenarioClass::kHomeWaypoint &&
+          for (int i = 0; i < Scenario::kWaypointCount; i++) {
+            if (i != Scenario::kHomeWaypoint &&
                 TheScenario().waypoint(i) == cell) {
               found = 1;
             }
@@ -857,11 +857,11 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         /*
         ** Now set the new Home cell
         */
-        //			Scen.Waypoint[ScenarioClass::kHomeWaypoint] =
+        //			Scen.Waypoint[Scenario::kHomeWaypoint] =
         // Cell::Containing(TacticalCoord);
         //			(*this)[TacticalCoord].IsWaypoint = 1;
         //			Flag_Cell(Cell::Containing(TacticalCoord));
-        TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+        TheScenario().set_waypoint(Scenario::kHomeWaypoint,
                                    TheWorld().current_cell());
         (*this).at(TheWorld().current_cell()).IsWaypoint = true;
         Flag_Cell(TheWorld().current_cell());
@@ -878,7 +878,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     case Shift(KN_R):
       if (TheWorld().current_cell().index() == 0 ||
           TheWorld().current_cell() ==
-              TheScenario().waypoint(ScenarioClass::kHomeWaypoint)) {
+              TheScenario().waypoint(Scenario::kHomeWaypoint)) {
         break;
       }
 
@@ -886,12 +886,12 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       ** Unflag the old Reinforcement Cell, if there are no other waypoints
       ** pointing to it
       */
-      cell = TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint);
+      cell = TheScenario().waypoint(Scenario::kReinforcementWaypoint);
 
       if (cell != Cell::None()) {
         found = 0;
-        for (int i = 0; i < ScenarioClass::kWaypointCount; i++) {
-          if (i != ScenarioClass::kReinforcementWaypoint &&
+        for (int i = 0; i < Scenario::kWaypointCount; i++) {
+          if (i != Scenario::kReinforcementWaypoint &&
               TheScenario().waypoint(i) == cell) {
             found = 1;
           }
@@ -905,7 +905,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       /*
       ** Now set the new Reinforcement cell
       */
-      TheScenario().set_waypoint(ScenarioClass::kReinforcementWaypoint,
+      TheScenario().set_waypoint(Scenario::kReinforcementWaypoint,
                                  TheWorld().current_cell());
       (*this).at(TheWorld().current_cell()).IsWaypoint = true;
       Flag_Cell(TheWorld().current_cell());
@@ -966,7 +966,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
             if (wayname[1] >= 'A' && wayname[1] <= 'Z') {
               waynm = ((waynm + 1) * 26) + (wayname[1] - 'A');
             }
-            if (ScenarioClass::IsLetterWaypoint(waynm)) {
+            if (Scenario::IsLetterWaypoint(waynm)) {
               Update_Waypoint(waynm);
             }
           }
@@ -984,7 +984,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         **	Loop through letter waypoints; if this cell is one of them,
         **	clear that waypoint.
         */
-        for (int i = 0; i < ScenarioClass::kLetterWaypointCount; i++) {
+        for (int i = 0; i < Scenario::kLetterWaypointCount; i++) {
           if (TheScenario().waypoint(i) == TheWorld().current_cell()) {
             TheScenario().set_waypoint(i, Cell::None());
           }
@@ -1008,9 +1008,9 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         **	If there are no more waypoints on this cell, clear the cell's
         **	waypoint designation.
         */
-        if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) !=
+        if (TheScenario().waypoint(Scenario::kHomeWaypoint) !=
                 TheWorld().current_cell() &&
-            TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint) !=
+            TheScenario().waypoint(Scenario::kReinforcementWaypoint) !=
                 TheWorld().current_cell()) {
           (*this).at(TheWorld().current_cell()).IsWaypoint = false;
         }
@@ -2108,8 +2108,8 @@ void MapEditClass::Update_Waypoint(int waypt_idx) {
   */
   const Cell cell = TheScenario().waypoint(waypt_idx);
   if (cell != Cell::None()) {
-    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint) != cell &&
-        TheScenario().waypoint(ScenarioClass::kReinforcementWaypoint) != cell) {
+    if (TheScenario().waypoint(Scenario::kHomeWaypoint) != cell &&
+        TheScenario().waypoint(Scenario::kReinforcementWaypoint) != cell) {
       (*this).at(cell).IsWaypoint = false;
     }
     Flag_Cell(cell);

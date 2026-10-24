@@ -263,17 +263,17 @@ int MapEditClass::New_Scenario() {
   /*
   **	Set the Home & Reinforcement Cells to the center of the map
   */
-  TheScenario().set_waypoint(ScenarioClass::kReinforcementWaypoint,
+  TheScenario().set_waypoint(Scenario::kReinforcementWaypoint,
                              Cell::FromXY(MapCellX + (MapCellWidth / 2),
                                           MapCellY + (MapCellHeight / 2)));
-  TheScenario().set_waypoint(ScenarioClass::kHomeWaypoint,
+  TheScenario().set_waypoint(Scenario::kHomeWaypoint,
                              Cell::FromXY(MapCellX + (MapCellWidth / 2),
                                           MapCellY + (MapCellHeight / 2)));
   (*this).at(TacticalCoord).IsWaypoint = true;
   Flag_Cell(Cell::Containing(TacticalCoord));
 
   Set_Tactical_Position(TheScenario()
-                            .waypoint(ScenarioClass::kHomeWaypoint)
+                            .waypoint(Scenario::kHomeWaypoint)
                             .Offset(-(MAP_CELL_W * 8) - 10)
                             .Center());
   TheWorld().scenario_init()--;
@@ -1350,10 +1350,10 @@ int MapEditClass::Load_Scenario() {
           **	Draw Home location
           */
           view.PutPixel(
-              kDBordX1 +
-                  TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() + 1,
-              kDBordY1 +
-                  TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() + 1,
+              kDBordX1 + TheScenario().waypoint(Scenario::kHomeWaypoint).x() +
+                  1,
+              kDBordY1 + TheScenario().waypoint(Scenario::kHomeWaypoint).y() +
+                  1,
               game::kWhite);
 
           /*
@@ -1594,35 +1594,33 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Clip Home Cell to new map size
     */
-    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() < MapCellX) {
+    if (TheScenario().waypoint(Scenario::kHomeWaypoint).x() < MapCellX) {
       TheScenario().set_waypoint(
-          ScenarioClass::kHomeWaypoint,
-          Cell::FromXY(
-              MapCellX,
-              TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y()));
+          Scenario::kHomeWaypoint,
+          Cell::FromXY(MapCellX,
+                       TheScenario().waypoint(Scenario::kHomeWaypoint).y()));
     }
 
-    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x() >
+    if (TheScenario().waypoint(Scenario::kHomeWaypoint).x() >
         MapCellX + MapCellWidth - 1) {
       TheScenario().set_waypoint(
-          ScenarioClass::kHomeWaypoint,
-          Cell::FromXY(
-              MapCellX + MapCellWidth - 1,
-              TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y()));
+          Scenario::kHomeWaypoint,
+          Cell::FromXY(MapCellX + MapCellWidth - 1,
+                       TheScenario().waypoint(Scenario::kHomeWaypoint).y()));
     }
 
-    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() < MapCellY) {
+    if (TheScenario().waypoint(Scenario::kHomeWaypoint).y() < MapCellY) {
       TheScenario().set_waypoint(
-          ScenarioClass::kHomeWaypoint,
-          Cell::FromXY(TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x(),
+          Scenario::kHomeWaypoint,
+          Cell::FromXY(TheScenario().waypoint(Scenario::kHomeWaypoint).x(),
                        MapCellY));
     }
 
-    if (TheScenario().waypoint(ScenarioClass::kHomeWaypoint).y() >
+    if (TheScenario().waypoint(Scenario::kHomeWaypoint).y() >
         MapCellY + MapCellHeight - 1) {
       TheScenario().set_waypoint(
-          ScenarioClass::kHomeWaypoint,
-          Cell::FromXY(TheScenario().waypoint(ScenarioClass::kHomeWaypoint).x(),
+          Scenario::kHomeWaypoint,
+          Cell::FromXY(TheScenario().waypoint(Scenario::kHomeWaypoint).x(),
                        MapCellY + MapCellHeight - 1));
     }
 

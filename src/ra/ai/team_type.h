@@ -357,7 +357,7 @@ class TeamType : public AbstractTypeClass {
 
   // The waypoint where a team of this type is created or brought on as a
   // reinforcement; -1 for none, otherwise below
-  // ScenarioClass::kWaypointCount.
+  // Scenario::kWaypointCount.
   WAYPOINT origin_ = -1;
 
   // The script: the first mission_count_ entries of missions_.

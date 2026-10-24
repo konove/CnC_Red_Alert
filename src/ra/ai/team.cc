@@ -521,7 +521,7 @@ void TeamInstance::AI() {
       // A waypoint the leader cannot stand on is moved to the nearest cell
       // it can, unless the team is leaving the map through it.
       case TeamMissionType::kMove:
-        if (ScenarioClass::IsWaypoint(mission->value()) &&
+        if (Scenario::IsWaypoint(mission->value()) &&
             first_member_ != nullptr) {
           const FootClass* leader = FindLeader();
           Cell move_cell = TheScenario().waypoint(mission->value());
@@ -539,7 +539,7 @@ void TeamInstance::AI() {
       case TeamMissionType::kAttackWaypoint:
       case TeamMissionType::kPatrol:
       case TeamMissionType::kSpy:
-        if (ScenarioClass::IsWaypoint(mission->value())) {
+        if (Scenario::IsWaypoint(mission->value())) {
           AssignMissionTarget(
               Target::FromCell(TheScenario().waypoint(mission->value())));
         }
@@ -792,7 +792,7 @@ bool TeamInstance::IsLeavingMap() const {
     // A waypoint number outside the table is not a destination at all, so the
     // team is not going anywhere.
     if (mission->mission() == TeamMissionType::kMove &&
-        ScenarioClass::IsWaypoint(mission->value()) &&
+        Scenario::IsWaypoint(mission->value()) &&
         !TheMap().In_Radar(TheScenario().waypoint(mission->value()))) {
       return true;
     }
@@ -1173,7 +1173,7 @@ void TeamInstance::RunPatrolMission() {
   // Back to the waypoint once the target picked on the way is gone.
   if (!target_) {
     const TeamMission* mission = &base::At(type_->missions(), current_mission_);
-    if (ScenarioClass::IsWaypoint(mission->value())) {
+    if (Scenario::IsWaypoint(mission->value())) {
       AssignMissionTarget(
           Target::FromCell(TheScenario().waypoint(mission->value())));
     }

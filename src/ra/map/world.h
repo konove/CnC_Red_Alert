@@ -52,7 +52,7 @@ class World {
 
   // Zeroes the home waypoint, which MapEditClass's constructor did while
   // the scenario was a global it could reach.
-  World() { scen_.set_waypoint(ScenarioClass::kHomeWaypoint, Cell{}); }
+  World() { scen_.set_waypoint(Scenario::kHomeWaypoint, Cell{}); }
   ~World() = default;
 
   World(const World&) = delete;
@@ -65,7 +65,7 @@ class World {
   MapEditClass& map() ABSL_ATTRIBUTE_LIFETIME_BOUND { return map_; }
 
   // What the scenario asked for and how far it has got.
-  ScenarioClass& scen() ABSL_ATTRIBUTE_LIFETIME_BOUND { return scen_; }
+  Scenario& scen() ABSL_ATTRIBUTE_LIFETIME_BOUND { return scen_; }
 
   // The house the player is playing. Null until the scenario is read.
   HouseClass*& player() ABSL_ATTRIBUTE_LIFETIME_BOUND { return player_; }
@@ -193,7 +193,7 @@ class World {
 
  private:
   MapEditClass map_;
-  ScenarioClass scen_;
+  Scenario scen_;
   HouseClass* player_ = nullptr;
   LogicClass logic_;
   PrebuiltBase base_;
@@ -243,7 +243,7 @@ inline World& TheWorld() { return base::Installed<World>::Get(); }
 
 // Shorthands for the three pieces of the world the game reads most.
 inline MapEditClass& TheMap() { return TheWorld().map(); }
-inline ScenarioClass& TheScenario() { return TheWorld().scen(); }
+inline Scenario& TheScenario() { return TheWorld().scen(); }
 inline HouseClass*& ThePlayer() { return TheWorld().player(); }
 
 }  // namespace ra
