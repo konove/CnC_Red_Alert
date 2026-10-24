@@ -48,8 +48,8 @@ class WWMessageBox {
   // Shows `msg` with buttons labelled `b1txt`, `b2txt` and `b3txt` and waits
   // for the player to pick one. A null or empty label means no such button,
   // and a label is only looked at when the ones before it are present.
-  // `msg` is wrapped to lines of at most 510 pixels and cut at 510 characters;
-  // a message of one line is centred. When `preserve` is true, the screen
+  // `msg` is wrapped to lines of at most 510 pixels, and a message of one line
+  // is centred. When `preserve` is true, the screen
   // under the box is saved first and put back before returning.
   //
   // Returns which button was picked as its argument position: 0 for `b1txt`,

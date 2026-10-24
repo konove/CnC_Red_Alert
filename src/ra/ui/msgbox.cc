@@ -21,8 +21,9 @@
 #include "ra/ui/msgbox.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
-#include <cstring>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -30,7 +31,6 @@
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
@@ -60,17 +60,14 @@ using enum engine::window::KeyNumber;
 #define BUTTON_FLAG 0x8000
 int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
                           const char* b3txt, bool preserve) const {
-// Room for the longest message the box shows, with its terminator.
-#define BUFFSIZE (511)
-  char buffer[BUFFSIZE];
   int retval = -1;
   int selection = 0;
   // The buttons in screen order, left to right, for Left and Right to step
   // through; realval holds each one's id.
-  game::TextButton* buttons[3] = {};
+  std::array<game::TextButton*, 3> buttons = {};
   std::vector<uint8_t> back;
   bool display = true;  // The box needs drawing on the next pass of the loop.
-  int realval[5] = {};
+  std::array<int, 3> realval = {};
 
   // A missing or empty button text means no such button.
   const std::string_view button1_text = b1txt != nullptr ? b1txt : "";
@@ -107,11 +104,10 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // each side, 40 above it for the caption, and 40 below (80 with buttons, for
   // the button row). The copy is what gets wrapped, since wrapping writes the
   // line breaks into the text.
-  buffer[BUFFSIZE - 1] = 0;
-  base::SafeCopy(buffer, msg);
+  std::string text = msg != nullptr ? msg : "";
   int width = 0;
   int height = 0;
-  const int lines = Format_Window_String(font, buffer, 510, width, height);
+  const int lines = Format_Window_String(font, text, 510, width, height);
   TextPrintType tpf = kTextFlags;
 
   width = std::max(width, 180);
@@ -161,21 +157,21 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // not highlighted, though Enter still picks it.
   if (numbuttons > 0) {
     buttonlist.Add(button1);
-    buttons[0] = &button1;
-    realval[0] = BUTTON_1;
+    buttons.front() = &button1;
+    realval.front() = BUTTON_1;
     if (numbuttons > 2) {
-      buttons[1] = &button3;
-      realval[1] = BUTTON_3;
+      buttons.at(1) = &button3;
+      realval.at(1) = BUTTON_3;
       buttonlist.Add(button2);
       buttonlist.Add(button3);
-      buttons[2] = &button2;
-      realval[2] = BUTTON_2;
+      buttons.at(2) = &button2;
+      realval.at(2) = BUTTON_2;
       base::At(buttons, curbutton)->TurnOn();
     } else {
       if (numbuttons == 2) {
         buttonlist.Add(button2);
-        buttons[1] = &button2;
-        realval[1] = BUTTON_2;
+        buttons.at(1) = &button2;
+        realval.at(1) = BUTTON_2;
         base::At(buttons, curbutton)->TurnOn();
       }
     }
@@ -194,7 +190,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // Draw the body of the message.
   const TextPrinter body(
       view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont, tpf});
-  body.Print(buffer, {printx, y + 40});
+  body.Print(text, {printx, y + 40});
 
   // Draw the buttons.
   if (!buttonlist.empty()) {
@@ -218,7 +214,7 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
         Draw_Caption(view, Caption, x, y, width);
 
         // Draw the body of the message.
-        body.Print(buffer, {printx, y + 40});
+        body.Print(text, {printx, y + 40});
 
         // Redraw the buttons.
         if (!buttonlist.empty()) {
@@ -249,21 +245,21 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           break;
 
         case BUTTON_1 | BUTTON_FLAG:
-          selection = realval[0];
+          selection = realval.front();
           pressed = true;
           break;
 
         case BUTTON_2 | BUTTON_FLAG:
           if (numbuttons > 2) {
-            selection = realval[2];
+            selection = realval.at(2);
           } else {
-            selection = realval[1];
+            selection = realval.at(1);
           }
           pressed = true;
           break;
 
         case BUTTON_3 | BUTTON_FLAG:
-          selection = realval[1];
+          selection = realval.at(1);
           pressed = true;
           break;
 
