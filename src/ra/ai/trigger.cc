@@ -45,10 +45,8 @@
 
 namespace ra {
 
-TriggerInstance::TriggerInstance(TriggerType* type)
-    : rtti_(RTTI_TRIGGER),
-      ID(TheObjectHeaps().trigger().SlotIndexOf(this)),
-      Class(type) {
+TriggerInstance::TriggerInstance(TriggerType* type) : TriggerInstance() {
+  Class = type;
   Class->event1.Reset(Event1);
   Class->event2.Reset(Event2);
 }
@@ -117,84 +115,80 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
         break;
     }
   }
+  if (!events_happened && !forced) {
+    return false;
+  }
 
-  // See if the trigger is sprung with a qualifying event.
-  if (events_happened || forced) {
-    // A semi-persistent trigger only acts once every object and cell it is
-    // attached to has set it off.
-    if (Class->persistence == TriggerType::SEMIPERSISTANT) {
-      // Let go of whatever set it off, so that one cannot set it off again,
-      // and count one attachment fewer. Cell{} (index 0) is the "no cell"
-      // the callers pass.
-      if (object) {
-        object->Trigger = nullptr;
-      }
-      if (cell.index() != 0) {
-        TheMap().at(cell).Trigger = nullptr;
-      }
-
-      // While other attachments have yet to set it off, wait for them. The
-      // last one makes it act, and the deletion below then removes it.
-      AttachCount--;
-      if (AttachCount > 0) {
-        return false;
-      }
+  // A semi-persistent trigger only acts once every object and cell it is
+  // attached to has set it off.
+  if (Class->persistence == TriggerType::SEMIPERSISTANT) {
+    // Let go of whatever set it off, so that one cannot set it off again,
+    // and count one attachment fewer. Cell{} (index 0) is the "no cell"
+    // the callers pass.
+    if (object) {
+      object->Trigger = nullptr;
+    }
+    if (cell.index() != 0) {
+      TheMap().at(cell).Trigger = nullptr;
     }
 
-    // With linked events each event has its own action: perform the action
-    // of each event that happened (a forced spring counts as the first; the
-    // second event is never checked then). Otherwise the action control
-    // decides whether one action or both run. `performed` is whether any
-    // action reports that it was carried out.
-    bool performed = false;
-    const TriggerActionContext context{.house = Class->house,
-                                       .object = object,
-                                       .trigger_id = ID,
-                                       .cell = cell};
-    if (Class->event_control == MULTI_LINKED) {
-      if (event1_happened || forced) {
-        performed |= Class->action1->Perform(context);
-      }
-      if (event2_happened) {
-        performed |= Class->action2->Perform(context);
-      }
-    } else {
-      performed |= Class->action1->Perform(context);
-      if (Class->action_control != MULTI_ONLY) {
-        performed |= Class->action2->Perform(context);
-      }
-    }
-    // An action may have destroyed this trigger (TriggerActionType::
-    // kDestroyTrigger on its own type). The heap slot outlives the object,
-    // so is_active_, which operator delete cleared, can still be read.
-    // TODO: The second action is still read through `Class` and performed
-    // after the first has destroyed the trigger, and if it then makes a
-    // trigger (kForceTrigger) that new trigger takes this freed slot, so
-    // is_active_ reads true and the code below treats it as this one.
-    if (!is_active_) {
-      return true;
-    }
-
-    // If at least one action was performed, the trigger has done its job: a
-    // volatile one is removed from the game, and so is a semi-persistent one,
-    // whose count reached zero above. The count is checked again because an
-    // action can attach the trigger to new objects (a team carrying it takes
-    // on members through ObjectClass::Attach_Trigger()).
-    if (performed) {
-      if (Class->persistence == TriggerType::VOLATILE ||
-          (Class->persistence == TriggerType::SEMIPERSISTANT &&
-           AttachCount <= 1)) {
-        Detach_This_From_All(AsTarget());
-        delete this;
-        return true;
-      }
-      // A persistent trigger stays: arm its events again so that they can
-      // repeat.
-      Class->event1.Reset(Event1);
-      Class->event2.Reset(Event2);
+    // While other attachments have yet to set it off, wait for them. The
+    // last one makes it act, and the deletion below then removes it.
+    AttachCount--;
+    if (AttachCount > 0) {
+      return false;
     }
   }
 
+  // With linked events each event has its own action: perform the action of
+  // each event that happened (a forced spring has happened as the first
+  // event, and never checks the second). Otherwise the action control
+  // decides whether one action or both run.
+  bool performed = false;
+  const TriggerActionContext context{
+      .house = Class->house, .object = object, .trigger_id = ID, .cell = cell};
+  if (Class->event_control == MULTI_LINKED) {
+    if (event1_happened) {
+      performed |= Class->action1->Perform(context);
+    }
+    if (event2_happened) {
+      performed |= Class->action2->Perform(context);
+    }
+  } else {
+    performed |= Class->action1->Perform(context);
+    if (Class->action_control != MULTI_ONLY) {
+      performed |= Class->action2->Perform(context);
+    }
+  }
+  // An action may have destroyed this trigger (TriggerActionType::
+  // kDestroyTrigger on its own type). The heap slot outlives the object,
+  // so is_active_, which operator delete cleared, can still be read.
+  // TODO: The second action is still read through `Class` and performed
+  // after the first has destroyed the trigger, and if it then makes a
+  // trigger (kForceTrigger) that new trigger takes this freed slot, so
+  // is_active_ reads true and the code below treats it as this one.
+  if (!is_active_) {
+    return true;
+  }
+  if (!performed) {
+    return false;
+  }
+
+  // The trigger has done its job: a volatile one is removed from the game,
+  // and so is a semi-persistent one, whose count reached zero above. The
+  // count is checked again because an action can attach the trigger to new
+  // objects (a team carrying it takes on members through
+  // ObjectClass::Attach_Trigger()).
+  if (Class->persistence == TriggerType::VOLATILE ||
+      (Class->persistence == TriggerType::SEMIPERSISTANT && AttachCount <= 1)) {
+    Detach_This_From_All(AsTarget());
+    delete this;
+    return true;
+  }
+  // A persistent trigger stays: arm its events again so that they can
+  // repeat.
+  Class->event1.Reset(Event1);
+  Class->event2.Reset(Event2);
   return false;
 }
 
@@ -225,8 +219,9 @@ TriggerInstance* FindOrMakeTrigger(TriggerType* type) {
     return nullptr;
   }
 
-  for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-    TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+  auto& heap = TheObjectHeaps().trigger();
+  for (int index = 0; index < heap.Count(); index++) {
+    TriggerInstance* trigger = heap.ActiveAt(index);
     if (trigger->Class == type) {
       return trigger;
     }

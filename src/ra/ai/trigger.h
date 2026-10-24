@@ -96,10 +96,11 @@ class TriggerInstance {
   // deleted and a persistent one has its events armed again.
   //
   // Returns true when the trigger no longer exists, deleted by Spring() or
-  // by one of its own actions; the caller must not touch it again, and a
-  // caller walking a trigger list must look at the same index again, since
-  // the trigger is gone from the list. Returns false otherwise, whether or
-  // not the trigger went off.
+  // by one of its own actions; the caller must not touch it again. It is gone
+  // from the world's trigger lists too: EraseTrigger() steps back the cursor
+  // of a walk over the map or logic triggers, and a walk with an index of its
+  // own must step back itself. Returns false otherwise, whether or not the
+  // trigger went off.
   bool Spring(TriggerEventType event = TriggerEventType::kAny,
               ObjectClass* object = nullptr, ra::Cell cell = ra::Cell{},
               bool forced = false);
