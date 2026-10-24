@@ -671,9 +671,7 @@ bool TeamClass::Remove(FootClass* obj, int typeindex) {
     }
   }
 
-  // The unsigned compare also rejects a negative index.
-  if (static_cast<unsigned>(typeindex) <
-      static_cast<unsigned>(Class->member_count())) {
+  if (typeindex >= 0 && typeindex < Class->member_count()) {
     base::At(Quantity, typeindex)--;
   }
 

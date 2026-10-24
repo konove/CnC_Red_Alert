@@ -24,6 +24,7 @@
 #define CNC_RED_ALERT_RA_AI_TEAM_H_
 
 #include <cstddef>
+#include <cstdint>
 
 #include "absl/base/attributes.h"
 #include "engine/platform/timer.h"
@@ -142,11 +143,11 @@ class TeamClass : public AbstractClass {
   ra::Target Target = ra::Target{};
 
   // The number of members.
-  int Total = 0;
+  int32_t Total = 0;
 
   // The sum of the members' Risk() values, which pathfinding of a roundabout
   // team weighs instead of a single member's.
-  int Risk = 0;
+  int32_t Risk = 0;
 
   // The formation the last "change formation" line set, or FORMATION_NONE for
   // a loose grouping, as in the first game. Saved; nothing reads it back.
@@ -259,7 +260,7 @@ class TeamClass : public AbstractClass {
  private:
   // The script line the team is on, an index into the type's missions().
   // -1 before the first line, and while the team forms or regroups.
-  int CurrentMission = -1;
+  int32_t CurrentMission = -1;
 
   // The time limit of the current line: set from the line's value, in tenths
   // of a minute, when the line starts. Only a guard line ends on it.
@@ -346,7 +347,7 @@ class TeamClass : public AbstractClass {
 
   // How many members of each of the type's member types the team has, by
   // index into the type's members().
-  unsigned char Quantity[TeamType::kMaxMemberTypes] = {};
+  uint8_t Quantity[TeamType::kMaxMemberTypes] = {};
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value.
   TeamClass() = default;
