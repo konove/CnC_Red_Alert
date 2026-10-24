@@ -2021,7 +2021,7 @@ void VesselClass::Read_INI(engine::file::IniFile& ini) {
           vessel->Trigger = nullptr;
           TriggerType* tp = TriggerType::FromName(tokens.Next());
           if (tp != nullptr) {
-            TriggerClass* tt = Find_Or_Make(tp);
+            TriggerClass* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
               tt->AttachCount++;
               vessel->Trigger = tt;

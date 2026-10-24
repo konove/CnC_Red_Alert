@@ -4128,7 +4128,7 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
         Cell::FromIndex(base::ParseIntegerOr<int16_t>(cellentry, 0));
 
     if (tp != nullptr && (*this).at(cell).Trigger == nullptr) {
-      TriggerClass* tt = Find_Or_Make(tp);
+      TriggerClass* tt = FindOrMakeTrigger(tp);
       if (tt) {
         tt->AttachCount++;
         tt->Cell = cell;

@@ -1354,7 +1354,7 @@ bool ObjectClass::Unlimbo(Coordinate coord, game::Direction /*unused*/) {
  *=============================================================================================*/
 void ObjectClass::Detach(Target target, bool /*unused*/) {
   if (Trigger != nullptr && target.kind() == RTTI_TRIGGER &&
-      Trigger->As_Target() == target) {
+      Trigger->AsTarget() == target) {
     Attach_Trigger(nullptr);
   }
 }

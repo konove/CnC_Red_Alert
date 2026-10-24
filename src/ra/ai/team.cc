@@ -1385,7 +1385,7 @@ void TeamClass::Detach(ra::Target target) {
   if (MissionTarget == target) {
     MissionTarget = ra::Target{};
   }
-  if (Trigger != nullptr && Trigger->As_Target() == target) {
+  if (Trigger != nullptr && Trigger->AsTarget() == target) {
     Trigger = nullptr;
   }
 }

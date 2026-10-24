@@ -589,13 +589,14 @@ void Fill_In_Data() {
     DCHECK(tp != nullptr);
 
     if (base::Any(tp->AttachesTo() & TriggerAttachment::kMap)) {
-      TheWorld().map_triggers().push_back(Find_Or_Make(tp));
+      TheWorld().map_triggers().push_back(FindOrMakeTrigger(tp));
     }
     if (base::Any(tp->AttachesTo() & TriggerAttachment::kGeneral)) {
-      TheWorld().logic_triggers().push_back(Find_Or_Make(tp));
+      TheWorld().logic_triggers().push_back(FindOrMakeTrigger(tp));
     }
     if (base::Any(tp->AttachesTo() & TriggerAttachment::kHouse)) {
-      TheWorld().house_triggers().at(tp->house).push_back(Find_Or_Make(tp));
+      TheWorld().house_triggers().at(tp->house).push_back(
+          FindOrMakeTrigger(tp));
     }
   }
 
@@ -773,7 +774,7 @@ void Clear_Scenario() {
   ObjectClass::Init();
   TeamType::FreeAll();
   TeamClass::Init();
-  TriggerClass::Init();
+  TriggerClass::FreeAll();
   TriggerType::DestroyAll();
   AircraftClass::Init();
   AnimClass::Init();

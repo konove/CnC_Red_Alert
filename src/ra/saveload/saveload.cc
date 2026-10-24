@@ -182,7 +182,7 @@ static void SerializeTriggerList(Archive& ar,
   for (int i = 0; i < count; ++i) {
     Target target = Target{};
     if constexpr (!Archive::kIsReading) {
-      target = base::At(list, i)->As_Target();
+      target = base::At(list, i)->AsTarget();
     }
     ar(target);
     if constexpr (Archive::kIsReading) {

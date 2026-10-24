@@ -42,20 +42,20 @@ class ArchiveWriter;
 namespace ra {
 
 // A trigger in play. Each TriggerType the scenario defines has one, made by
-// Find_Or_Make() when the scenario loads or the trigger is first attached;
+// FindOrMakeTrigger() when the scenario loads or the trigger is first attached;
 // objects, cells and the trigger lists point at it. Lives in the trigger
 // heap (TheObjectHeaps().trigger()), so it is made with base::NewPooled() and
 // destroyed with base::DeletePooled() or by Spring().
 //
 // Example:
-//   TriggerClass* trigger = Find_Or_Make(trigger_type);
+//   TriggerClass* trigger = FindOrMakeTrigger(trigger_type);
 //   if (trigger != nullptr && trigger->Spring(TriggerEventType::kTime)) {
 //     // The trigger went off and is gone; do not use `trigger` again.
 //   }
 class TriggerClass {
  public:
   // Always RTTI_TRIGGER.
-  RTTIType RTTI;
+  RTTIType rtti_;
   // The trigger's slot in the trigger heap; -1 once destroyed.
   int32_t ID;
 
@@ -68,9 +68,9 @@ class TriggerClass {
   TriggerEventState Event1;
   TriggerEventState Event2;
 
-  // Makes the trigger for `trigtype` with both events armed. Returns through
+  // Makes the trigger for `type` with both events armed. Returns through
   // operator new, which yields nullptr when the heap is full.
-  explicit TriggerClass(TriggerType* trigtype ABSL_ATTRIBUTE_LIFETIME_BOUND);
+  explicit TriggerClass(TriggerType* type ABSL_ATTRIBUTE_LIFETIME_BOUND);
   // Lifts the hold this trigger kept on its house's win, if its first action
   // is "allow win", and starts the pause before the win.
   ~TriggerClass();
@@ -81,7 +81,7 @@ class TriggerClass {
 
   // Frees every trigger, for a new scenario. The destructors do not run:
   // the houses whose win they would release are being cleared too.
-  static void Init();
+  static void FreeAll();
 
   // Offers `event` to the trigger, set off by `object` (nullptr when none is
   // involved) at `cell` (Cell{} when none is). When the events count as
@@ -115,7 +115,7 @@ class TriggerClass {
   void Serialize(Archive& ar);
 
   // Returns the trigger as a Target, the handle saves and detaching use.
-  [[nodiscard]] Target As_Target() const;
+  [[nodiscard]] Target AsTarget() const;
   // Returns the name of the trigger's type.
   [[nodiscard]] const char* Name() const { return Class->Name(); }
 
@@ -136,7 +136,7 @@ class TriggerClass {
   // trigger.
   // operator new sets this before the constructor runs; the initializer
   // must agree with it.
-  bool IsActive : 1 = true;
+  bool is_active_ : 1 = true;
 
   // How many objects and cells the trigger is attached to. Whatever attaches
   // it (the INI readers, ObjectClass::Attach_Trigger()) must count it here; a
@@ -157,10 +157,10 @@ class TriggerClass {
   friend class game::ObjectHeap<TriggerClass>;
 };
 
-// Returns the trigger made from `trigtype`, making one when there is none
-// yet. Returns nullptr when `trigtype` is nullptr, or when there is no
+// Returns the trigger made from `type`, making one when there is none
+// yet. Returns nullptr when `type` is nullptr, or when there is no
 // trigger yet and the trigger heap is full.
-TriggerClass* Find_Or_Make(TriggerType* trigtype);
+TriggerClass* FindOrMakeTrigger(TriggerType* type);
 
 // Removes `trigger` from `triggers`, a list the AI walks with `cursor` as its
 // index, and steps `cursor` back when the removal moves the trigger it points

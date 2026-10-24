@@ -565,7 +565,7 @@ class DestroyTriggerAction final : public TriggerReferenceAction {
     for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
       TriggerClass* trigger = TheObjectHeaps().trigger().ActiveAt(index);
       if (trigger->Class == trigger_type()) {
-        Detach_This_From_All(trigger->As_Target());
+        Detach_This_From_All(trigger->AsTarget());
         base::DeletePooled(trigger);
         index--;
       }
@@ -586,7 +586,7 @@ class ForceTriggerAction final : public TriggerReferenceAction {
     return TriggerActionType::kForceTrigger;
   }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    if (TriggerClass* forced_trigger = Find_Or_Make(trigger_type());
+    if (TriggerClass* forced_trigger = FindOrMakeTrigger(trigger_type());
         forced_trigger != nullptr) {
       forced_trigger->Spring(TriggerEventType::kAny, nullptr, Cell{}, true);
     }

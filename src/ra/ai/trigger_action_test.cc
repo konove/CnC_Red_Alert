@@ -549,7 +549,7 @@ TEST_F(TriggerActionGameTest, DestroyTriggerKeepsTheListCursorsInPlace) {
 TEST_F(TriggerActionGameTest, ClobberingAHouseDetachesItsTriggers) {
   trigger_type_->house = HOUSE_USSR;
   const Cell cell = Cell::FromXY(10, 10);
-  TheMap().at(cell).Trigger = Find_Or_Make(trigger_type_);
+  TheMap().at(cell).Trigger = FindOrMakeTrigger(trigger_type_);
 
   house_->Clobber_All();
   ThePlayer() = nullptr;

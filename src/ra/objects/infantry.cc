@@ -3366,7 +3366,7 @@ void InfantryClass::Read_INI(engine::file::IniFile& ini) {
 
           infantry->Trigger = nullptr;
           if (tp != nullptr) {
-            TriggerClass* tt = Find_Or_Make(tp);
+            TriggerClass* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
               tt->AttachCount++;
               infantry->Trigger = tt;
