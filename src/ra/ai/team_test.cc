@@ -54,27 +54,27 @@ class TeamTest : public GameFixture {
 TEST_F(TeamTest, ATeamMovingToAWaypointOffTheRadarIsLeavingTheMap) {
   base::At(TheScenario().Waypoint, 3) = Cell::None();
 
-  EXPECT_TRUE(StartTeam({TeamMissionType::kMove, 3})->Is_Leaving_Map());
+  EXPECT_TRUE(StartTeam({TeamMissionType::kMove, 3})->IsLeavingMap());
 }
 
 TEST_F(TeamTest, ATeamMovingToAWaypointOnTheRadarIsNotLeavingTheMap) {
   base::At(TheScenario().Waypoint, 3) = Cell::FromXY(10, 10);
 
-  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, 3})->Is_Leaving_Map());
+  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, 3})->IsLeavingMap());
 }
 
 TEST_F(TeamTest, ATeamMovingToAWaypointPastTheLastIsNotLeavingTheMap) {
-  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, 500})->Is_Leaving_Map());
+  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, 500})->IsLeavingMap());
 }
 
 TEST_F(TeamTest, ATeamMovingToANegativeWaypointIsNotLeavingTheMap) {
-  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, -1})->Is_Leaving_Map());
+  EXPECT_FALSE(StartTeam({TeamMissionType::kMove, -1})->IsLeavingMap());
 }
 
 // The jump leaves the team past the end of its script until its next turn.
 TEST_F(TeamTest, AJumpPastTheEndOfTheScriptEndsTheTeam) {
   TeamClass* const team = StartTeam({TeamMissionType::kLoop, 5});
-  EXPECT_FALSE(team->Is_Leaving_Map());
+  EXPECT_FALSE(team->IsLeavingMap());
 
   team->AI();
 
@@ -83,7 +83,7 @@ TEST_F(TeamTest, AJumpPastTheEndOfTheScriptEndsTheTeam) {
 
 TEST_F(TeamTest, AJumpToANegativeLineEndsTheTeam) {
   TeamClass* const team = StartTeam({TeamMissionType::kLoop, -3});
-  EXPECT_FALSE(team->Is_Leaving_Map());
+  EXPECT_FALSE(team->IsLeavingMap());
 
   team->AI();
 
@@ -136,7 +136,7 @@ TEST_F(TeamTest, AChronoTankSpyLineWithInfantryAlongDoesNotReadThemAsTanks) {
   // The newest member leads, so the tank is the one the line looks at first.
   ASSERT_TRUE(team->Add(rifleman));
   ASSERT_TRUE(team->Add(tank));
-  team->Force_Active();
+  team->ForceActive();
 
   team->AI();
   team->AI();

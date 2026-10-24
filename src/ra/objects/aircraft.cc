@@ -1188,7 +1188,7 @@ int AircraftClass::Mission_Unload() {
                 base::At(TheScenario().Waypoint,
                          ScenarioClass::kReinforcementWaypoint))));
             if (Team != nullptr) {
-              Team->Assign_Mission_Target(NavCom);
+              Team->AssignMissionTarget(NavCom);
             }
           }
         } else {
@@ -1832,7 +1832,7 @@ int AircraftClass::Mission_Move() {
         if (!Is_LZ_Clear(NavCom) || !Cell_Seems_Ok(NavCom.AsCell())) {
           Assign_Destination(New_LZ(NavCom));
           if (Team != nullptr) {
-            Team->Assign_Mission_Target(NavCom);
+            Team->AssignMissionTarget(NavCom);
           }
         } else {
           mission_state().set_step(kTakeOff);
@@ -1890,7 +1890,7 @@ int AircraftClass::Mission_Move() {
       } else {
         Assign_Destination(New_LZ(NavCom));
         if (Team != nullptr) {
-          Team->Assign_Mission_Target(NavCom);
+          Team->AssignMissionTarget(NavCom);
         }
         if (!NavCom) {
           mission_state().set_step(kLand);
@@ -1905,7 +1905,7 @@ int AircraftClass::Mission_Move() {
       if (IsTakingOff) {
         Assign_Destination(New_LZ(NavCom));
         if (Team != nullptr) {
-          Team->Assign_Mission_Target(NavCom);
+          Team->AssignMissionTarget(NavCom);
         }
         mission_state().set_step(kTakeOff);
       }
@@ -1963,7 +1963,7 @@ void AircraftClass::Enter_Idle_Mode(bool /*initial*/) {
       *from *	the team it is attached to.
       */
       if (((IsALoaner && House->IsHuman) || (!House->IsHuman && !Ammo)) &&
-          (Team != nullptr && Team->Has_Entered_Map())) {
+          (Team != nullptr && Team->HasEnteredMap())) {
         Team->Remove(this);
       }
 
@@ -2046,7 +2046,7 @@ void AircraftClass::Enter_Idle_Mode(bool /*initial*/) {
         *from *	the team it is attached to.
         */
         if (((IsALoaner && House->IsHuman) || (!House->IsHuman && !Ammo)) &&
-            (Team != nullptr && Team->Has_Entered_Map())) {
+            (Team != nullptr && Team->HasEnteredMap())) {
           Team->Remove(this);
         }
 

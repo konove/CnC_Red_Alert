@@ -148,8 +148,8 @@ void TeamClass::Serialize(Archive& ar) {
      is_altered, just_altered, is_moving, is_next_mission, is_leave_map,
      suspended, Zone, ClosestMember, MissionTarget, Target, Total, Risk,
      Formation, SuspendTimer,
-     game::HeapSlotPtr(Trigger, TheObjectHeaps().trigger()), CurrentMission,
-     TimeOut, ObjectPtr(Member), Quantity);
+     game::HeapSlotPtr(Trigger, TheObjectHeaps().trigger()), current_mission_,
+     mission_timeout_, ObjectPtr(first_member_), type_counts_);
   IsForcedActive = is_forced_active;
   IsHasBeen = is_has_been;
   IsFullStrength = is_full_strength;

@@ -1077,7 +1077,7 @@ game::ResultType FootClass::Take_Damage(int& damage, int distance,
       TechnoClass::Take_Damage(damage, distance, warhead, source, forced);
 
   if (result != game::RESULT_NONE && Team) {
-    Team->Took_Damage(this, result, source);
+    Team->ReactToDamage(this, result, source);
 
   } else {
     if (result != game::RESULT_DESTROYED && result != game::RESULT_NONE) {
@@ -2481,7 +2481,7 @@ bool FootClass::Is_Allowed_To_Leave_Map() const {
   *it special permision.
   */
   if (!IsALoaner && mission_state().current() != MISSION_RETREAT &&
-      (Team == nullptr || !Team->Is_Leaving_Map())) {
+      (Team == nullptr || !Team->IsLeavingMap())) {
     return false;
   }
 

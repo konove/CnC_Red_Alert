@@ -118,7 +118,7 @@ static FootClass* CreateGroup(TeamType* team_type) {
 
   auto* team = base::NewPooled<TeamClass>(team_type);
   if (team != nullptr) {
-    team->Force_Active();
+    team->ForceActive();
   }
 
   bool has_unload_mission = false;

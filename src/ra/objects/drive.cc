@@ -948,7 +948,7 @@ bool DriveClass::Start_Of_Move() {
       if (!NavCom && TarCom && !In_Range(TarCom)) {
         IsScanLimited = true;
         if (Team != nullptr) {
-          Team->Scan_Limit();
+          Team->LimitTargetScans();
         }
         Assign_Target(Target{});
       }

@@ -63,7 +63,7 @@ namespace ra {
 // Example:
 //   TeamClass* team = base::NewPooled<TeamClass>(team_type);
 //   if (team != nullptr) {
-//     team->Force_Active();  // Skip recruiting; start the script at once.
+//     team->ForceActive();  // Skip recruiting; start the script at once.
 //   }
 class TeamClass : public AbstractClass {
  public:
@@ -74,7 +74,7 @@ class TeamClass : public AbstractClass {
   HouseClass* House = nullptr;
 
   // Starts the script whether or not the team is at full strength. Set by
-  // Force_Active(), for reinforcements, which arrive complete.
+  // ForceActive(), for reinforcements, which arrive complete.
   bool IsForcedActive : 1 = false;
 
   // Set when the team first starts on its script, and never cleared. A team
@@ -94,11 +94,11 @@ class TeamClass : public AbstractClass {
 
   // Set when the team crosses the under-strength line in either direction;
   // while set, the members gather at Zone instead of following the script,
-  // and the flag clears once Coordinate_Regroup() reports them all there.
+  // and the flag clears once Regroup() reports them all there.
   bool IsReforming : 1 = false;
 
-  // Lagging_Units() acts only while this is set, but nothing ever sets it, as
-  // in the original game, so the lagging check never runs. Saved.
+  // WaitForLaggingMembers() acts only while this is set, but nothing ever sets
+  // it, as in the original game, so the lagging check never runs. Saved.
   bool IsLagging : 1 = false;
 
   // Set whenever a member joins or leaves; AI() recounts the strength flags
@@ -121,7 +121,7 @@ class TeamClass : public AbstractClass {
   // itself, it springs the logic triggers waiting for its type to leave.
   bool IsLeaveMap : 1 = false;
 
-  // Set by Suspend_Teams(): the team does nothing until SuspendTimer runs
+  // Set by SuspendTeams(): the team does nothing until SuspendTimer runs
   // out.
   bool Suspended : 1 = false;
 
@@ -139,7 +139,7 @@ class TeamClass : public AbstractClass {
   // move to. Target{} when the line has none.
   ra::Target MissionTarget = ra::Target{};
   // What the team is dealing with right now: MissionTarget, or an attacker
-  // that Took_Damage() turned the team on. Reverts to MissionTarget once
+  // that ReactToDamage() turned the team on. Reverts to MissionTarget once
   // cleared.
   ra::Target Target = ra::Target{};
 
@@ -185,39 +185,39 @@ class TeamClass : public AbstractClass {
     return ptr;
   }
   // Frees every team, for a new scenario.
-  static void Init();
+  static void FreeAll();
   // Breaks up every team of `house` whose type's recruit priority is below
-  // `priority` and suspends it for the rules' SuspendDelay, freeing its
-  // members for the house's other uses. Called when the house's base is under
-  // attack.
-  static void Suspend_Teams(int priority, const HouseClass* house);
+  // `survival_priority` and suspends it for the rules' SuspendDelay, freeing
+  // its members for the house's other uses. Called when the house's base is
+  // under attack.
+  static void SuspendTeams(int survival_priority, const HouseClass* house);
 
   // Saved-game support; defined in ioobj.cc.
   template <class Archive>
   void Serialize(Archive& ar);
 
   // Returns true when the team has no members.
-  [[nodiscard]] bool Is_Empty() const {
-    return Member == static_cast<void*>(nullptr);
+  [[nodiscard]] bool IsEmpty() const {
+    return first_member_ == static_cast<void*>(nullptr);
   }
   // Returns true when every member has entered the map (is "locked" to it),
   // which tells a team made off the map from one already in play.
-  // TODO: walks FootClass::Next, the cell or cargo chain, instead of Member,
-  // as the original did, so it looks at the first member and whatever shares
-  // its cell rather than at the team.
-  [[nodiscard]] bool Has_Entered_Map() const;
+  // TODO: walks FootClass::Next, the cell or cargo chain, instead of
+  // first_member_, as the original did, so it looks at the first member and
+  // whatever shares its cell rather than at the team.
+  [[nodiscard]] bool HasEnteredMap() const;
   // Starts the team on its script at its next AI(), at whatever strength.
-  void Force_Active() {
+  void ForceActive() {
     IsForcedActive = true;
     IsUnderStrength = false;
   }
-  // Takes `obj` out of the team, if it is a member: it loses the team's
+  // Takes `foot` out of the team, if it is a member: it loses the team's
   // trigger (unless it is the player's), its suspended orders and its link,
   // and goes idle. When no initiated member is left, the first remaining one
   // becomes initiated and the center is worked out again around it.
-  // `typeindex` is obj's index in the type's member list, or -1 to look it
+  // `typeindex` is foot's index in the type's member list, or -1 to look it
   // up. Always returns true.
-  bool Remove(FootClass* /*obj*/, int typeindex = -1);
+  bool Remove(FootClass* foot, int typeindex = -1);
   // Forgets `target`, which is leaving the game, as the team's target,
   // mission target or trigger.
   void Detach(ra::Target target);
@@ -227,44 +227,44 @@ class TeamClass : public AbstractClass {
   // script line when the current one is done and orders the members for the
   // line. May delete the team: the caller must not touch it afterwards.
   void AI() override;
-  // Tells the team that one of its members was hit by `source` with
+  // Tells the team that one of its members was hit by `attacker` with
   // `result`. A moving team (not a suicide one, and not led by an aircraft or
   // a transport ship) turns on the attacker, unless its current target can
   // shoot back and is in range or the attacker is one the members could not
   // normally fight.
-  void Took_Damage(FootClass* obj, game::ResultType result,
-                   TechnoClass* source);
-  // Adds `obj` to the team if Can_Add() allows it, taking it from its old
-  // team first. The first member is initiated at once; later ones must reach
-  // the team before they take part. Returns whether it was added.
-  bool Add(FootClass* /*obj*/);
-  // Returns obj's index in the type's member list if `obj` may join: alive
+  void ReactToDamage(FootClass* obj, game::ResultType result,
+                     TechnoClass* attacker);
+  // Adds `foot` to the team if JoinableTypeIndex() allows it, taking it from
+  // its old team first. The first member is initiated at once; later ones must
+  // reach the team before they take part. Returns whether it was added.
+  bool Add(FootClass* foot);
+  // Returns foot's index in the type's member list if `foot` may join: alive
   // and on the map, of the team's house, not in radio contact, on a mission a
   // team may interrupt, not in a team of equal or higher recruit priority,
   // armed with ammunition if it is an armed aircraft, and of a type the team
   // still needs. Returns std::nullopt if it may not.
-  std::optional<int> Can_Add(FootClass* obj) const;
+  std::optional<int> JoinableTypeIndex(FootClass* foot) const;
   // Makes `new_target` the target of the current script line. Members
   // heading for or aiming at the old mission target are put on guard and
   // lose it. The team's Target follows unless it is dealing with something
   // else, which it finishes first.
-  void Assign_Mission_Target(ra::Target new_target);
+  void AssignMissionTarget(ra::Target new_target);
   // Returns true when the team is moving to a waypoint off the map's visible
   // area, which allows its members to leave the map.
-  [[nodiscard]] bool Is_Leaving_Map() const;
+  [[nodiscard]] bool IsLeavingMap() const;
   // Clears the team's mission target and every member's target, and limits
   // the members' target scans to their weapons' range: called when a member
   // cannot reach the team's target, so the team picks one it can.
-  void Scan_Limit();
+  void LimitTargetScans();
 
  private:
   // The script line the team is on, an index into the type's missions().
   // -1 before the first line, and while the team forms or regroups.
-  int32_t CurrentMission = -1;
+  int32_t current_mission_ = -1;
 
   // The time limit of the current line: set from the line's value, in tenths
   // of a minute, when the line starts. Only a guard line ends on it.
-  engine::platform::Countdown<game::FrameTickSource> TimeOut;
+  engine::platform::Countdown<game::FrameTickSource> mission_timeout_;
 
   // The script lines, one function each. Each orders the members for the
   // current line and sets IsNextMission once the line is done. Each returns
@@ -273,81 +273,81 @@ class TeamClass : public AbstractClass {
 
   // Sets the formation the line names: each member's group, offset and
   // speed. Done at once.
-  int TMission_Formation();
+  int RunFormationMission();
   // Has the leader pick a target of the line's quarry type, when the team
   // has no mission target, and attacks it. Done when there is nothing left
   // to attack.
-  int TMission_Attack();
+  int RunAttackMission();
   // Spies on (or, for a chrono tank team, teleports to) the building at the
   // line's waypoint, or attacks the mission target when it is not a cell.
-  int TMission_Spy();
+  int RunSpyMission();
   // Follows the nearest friendly object that is not in the team. Never done.
-  int TMission_Follow();
+  int RunFollowMission();
   // Jumps to the script line the line names. Done at once.
-  int TMission_Loop();
+  int RunLoopMission();
   // Puts every member onto the team's transport, one at a time. Done when no
   // member is left to board, or at once when there is no transport.
-  int TMission_Load();
+  int RunLoadMission();
   // Unloads the transports, lays mines and sets off MAD tanks. A loaner
   // transport with nothing left aboard leaves the team and the map.
-  int TMission_Unload();
+  int RunUnloadMission();
   // Puts every member under the Iron Curtain. Done at once.
-  int TMission_Invulnerable();
+  int RunInvulnerableMission();
   // Sets the scenario global the line names. Done at once.
-  int TMission_Set_Global();
+  int RunSetGlobalMission();
   // Moves to the line's waypoint, now and then stopping to attack the
   // biggest threat in range.
-  int TMission_Patrol();
+  int RunPatrolMission();
   // Deploys the MCVs and lays mines.
-  int TMission_Deploy();
+  int RunDeployMission();
 
   // Gathers the members at Zone: sends the far ones back and puts the rest on
   // guard. Returns true when every playing member is there (or in a
   // formation, which always counts as there).
-  bool Coordinate_Regroup();
+  bool Regroup();
   // Attacks the team's Target: an object in a targeted cell becomes the
   // target, and an empty cell that is not a bridge ends the line unless an
   // aircraft leads the team. Spies capture, chrono tanks on a spy line
   // teleport, and the others attack. Ends the line when there is no target.
-  void Coordinate_Attack();
+  void AttackTarget();
   // Moves the members to the team's Target. Ends the line once every playing
   // member is within the stray distance (or exactly on its formation spot)
   // and has stopped.
-  void Coordinate_Move();
-  // Sends `unit`, a recruit still on its way, toward Zone, or initiates it
+  void MoveToTarget();
+  // Sends `recruit`, still on its way, toward Zone, or initiates it
   // once it is within the stray distance. Returns true while it is still on
   // its way.
-  bool Coordinate_Conscript(FootClass* unit);
+  bool GuideRecruit(FootClass* recruit);
   // Gives every member the unit mission the line names, sending the ones far
   // from Zone back first. Never done.
-  void Coordinate_Do();
+  void RunDoMission();
   // Works out the team's center into Zone and the cell of the playing member
   // nearest Target into ClosestMember; both are Target{} when there is no
   // member to work them out from. On a "follow friendlies" line the center is
   // the nearest friendly object outside the team, and ClosestMember the first
   // member.
-  void Calc_Center();
-  // Recruits for the type's member `typeindex`, nearest the team's origin
+  void UpdateCenter();
+  // Recruits for the type's member `type_index`, nearest the team's origin
   // waypoint (or its center) first. Returns how many objects joined, not
   // counting a transport's passengers.
-  int Recruit(int typeindex);
-  // Returns true when `who` is a member of this team.
-  bool Is_A_Member(const TechnoClass* who) const;
+  int Recruit(int type_index);
+  // Returns true when `techno` is a member of this team.
+  bool IsMember(const TechnoClass* techno) const;
   // Holds the team while members fall behind: sends the stragglers to
   // ClosestMember and puts the rest on guard. Returns whether any member is
   // behind. Never acts, since nothing sets IsLagging.
-  bool Lagging_Units();
+  bool WaitForLaggingMembers();
   // Returns the first playing member with a weapon, or the first member when
   // there is none; nullptr only for an empty team.
-  [[nodiscard]] FootClass* Fetch_A_Leader() const;
+  [[nodiscard]] FootClass* FindLeader() const;
 
   // The newest member, the head of the list through FootClass::Member.
   // nullptr when the team is empty.
-  FootClass* Member = nullptr;
+  FootClass* first_member_ = nullptr;
 
   // How many members of each of the type's member types the team has, by
   // index into the type's members().
-  uint8_t Quantity[TeamType::kMaxMemberTypes] = {};
+  uint8_t type_counts_[TeamType::kMaxMemberTypes] = {};
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value.
   TeamClass() = default;

@@ -773,7 +773,7 @@ void Clear_Scenario() {
   HouseClass::Init();
   ObjectClass::Init();
   TeamType::FreeAll();
-  TeamClass::Init();
+  TeamClass::FreeAll();
   TriggerInstance::FreeAll();
   TriggerType::DestroyAll();
   AircraftClass::Init();
