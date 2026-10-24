@@ -748,163 +748,118 @@ void TeamInstance::Remove(FootClass* foot) {
 void TeamInstance::Recruit(int type_index) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-  Coordinate origin = Zone.AsCoordinate();
+  // AI() recruits only for the types the team still needs.
+  DCHECK(std::cmp_greater(base::At(Class->members(), type_index).quantity,
+                          base::At(type_counts_, type_index)));
 
+  Coordinate origin = Zone.AsCoordinate();
   if (Class->origin() != -1) {
     origin = base::At(TheScenario().Waypoint, Class->origin()).Center();
   }
 
-  if (std::cmp_greater(base::At(Class->members(), type_index).quantity,
-                       base::At(type_counts_, type_index))) {
-    switch (base::At(Class->members(), type_index).type->What_Am_I()) {
-      // Infantry and aircraft: the nearest one that may join. Unlike the
-      // vehicle and vessel branches these do not check the type, so the
-      // nearest of any type the team still needs is taken, not just of this
-      // one, as in the original game.
-      case RTTI_INFANTRYTYPE: {
-        InfantryClass* best = nullptr;
-        int best_distance = -1;
-
-        for (int index = 0; index < TheObjectHeaps().infantry().Count();
-             index++) {
-          InfantryClass* infantry = TheObjectHeaps().infantry().ActiveAt(index);
-          const int distance = infantry->Distance(origin);
-
-          if ((distance < best_distance || best_distance == -1) &&
-              JoinableTypeIndex(infantry).has_value()) {
-            best = infantry;
-            best_distance = distance;
-          }
-        }
-
-        if (best) {
-          best->Assign_Target(ra::Target{});
-          Add(best);
-        }
-      } break;
-
-      case RTTI_AIRCRAFTTYPE: {
-        AircraftClass* best = nullptr;
-        int best_distance = -1;
-
-        for (int index = 0; index < TheObjectHeaps().aircraft().Count();
-             index++) {
-          AircraftClass* aircraft = TheObjectHeaps().aircraft().ActiveAt(index);
-          const int distance = aircraft->Distance(origin);
-
-          if ((distance < best_distance || best_distance == -1) &&
-              JoinableTypeIndex(aircraft).has_value()) {
-            best = aircraft;
-            best_distance = distance;
-          }
-        }
-
-        if (best) {
-          best->Assign_Target(ra::Target{});
-          Add(best);
-        }
-      } break;
-
-      case RTTI_UNITTYPE: {
-        UnitClass* best = nullptr;
-        int best_distance = -1;
-
-        for (int index = 0; index < TheObjectHeaps().unit().Count(); index++) {
-          UnitClass* vehicle = TheObjectHeaps().unit().ActiveAt(index);
-          const int distance = vehicle->Distance(origin);
-
-          if (vehicle->Class == base::At(Class->members(), type_index).type &&
-              (distance < best_distance || best_distance == -1) &&
-              JoinableTypeIndex(vehicle).has_value()) {
-            best = vehicle;
-            best_distance = distance;
-          }
-
-          // This sits inside the loop in the original game too, unlike the
-          // infantry and aircraft branches. Add() refuses a member the team
-          // already has, so the first vehicle that qualifies joins at once,
-          // and after it every later one that is nearer than the last to
-          // join, until the team has its quantity. Kept as shipped: the
-          // missions were tuned to it (T-31).
-          if (best) {
-            best->Assign_Target(ra::Target{});
-            Add(best);
-
-            // A transport brings its passengers along, when the team needs
-            // them. Inside cargo, Next links the passengers.
-            FootClass* passenger = best->cargo().Attached_Object();
-            while (passenger) {
-              Add(passenger);
-              passenger = dynamic_cast<FootClass*>(passenger->Next);
-            }
-          }
-        }
-      } break;
-
-      case RTTI_VESSELTYPE: {
-        VesselClass* best = nullptr;
-        int best_distance = -1;
-
-        for (int index = 0; index < TheObjectHeaps().vessel().Count();
-             index++) {
-          VesselClass* vessel = TheObjectHeaps().vessel().ActiveAt(index);
-          const int distance = vessel->Distance(origin);
-
-          if (vessel->Class == base::At(Class->members(), type_index).type &&
-              (distance < best_distance || best_distance == -1) &&
-              JoinableTypeIndex(vessel).has_value()) {
-            best = vessel;
-            best_distance = distance;
-          }
-
-          // Inside the loop as for the vehicles above, and for the same
-          // reason.
-          if (best) {
-            best->Assign_Target(ra::Target{});
-            Add(best);
-
-            // As for the vehicles.
-            FootClass* passenger = best->cargo().Attached_Object();
-            while (passenger) {
-              Add(passenger);
-              passenger = dynamic_cast<FootClass*>(passenger->Next);
-            }
-          }
-        }
-      } break;
-      // Nothing else can be a team member: a member type is a type, never
-      // an object.
-      case RTTIType::RTTI_NONE:
-      case RTTIType::RTTI_AIRCRAFT:
-      case RTTIType::RTTI_INFANTRY:
-      case RTTIType::RTTI_UNIT:
-      case RTTIType::RTTI_VESSEL:
-      case RTTIType::RTTI_ANIM:
-      case RTTIType::RTTI_ANIMTYPE:
-      case RTTIType::RTTI_BUILDING:
-      case RTTIType::RTTI_BUILDINGTYPE:
-      case RTTIType::RTTI_BULLET:
-      case RTTIType::RTTI_BULLETTYPE:
-      case RTTIType::RTTI_CELL:
-      case RTTIType::RTTI_FACTORY:
-      case RTTIType::RTTI_HOUSE:
-      case RTTIType::RTTI_HOUSETYPE:
-      case RTTIType::RTTI_OVERLAY:
-      case RTTIType::RTTI_OVERLAYTYPE:
-      case RTTIType::RTTI_SMUDGE:
-      case RTTIType::RTTI_SMUDGETYPE:
-      case RTTIType::RTTI_SPECIAL:
-      case RTTIType::RTTI_TEAM:
-      case RTTIType::RTTI_TEAMTYPE:
-      case RTTIType::RTTI_TEMPLATE:
-      case RTTIType::RTTI_TEMPLATETYPE:
-      case RTTIType::RTTI_TERRAIN:
-      case RTTIType::RTTI_TERRAINTYPE:
-      case RTTIType::RTTI_TRIGGER:
-      case RTTIType::RTTI_TRIGGERTYPE:
-      default:
-        break;
+  // Infantry and aircraft: the nearest one that may join. Unlike the vehicles
+  // and vessels these are not checked against the type, so the nearest of any
+  // type the team still needs is taken, not just of this one, as in the
+  // original game.
+  const auto recruit_nearest = [&](auto& heap) {
+    FootClass* best = nullptr;
+    int best_distance = -1;
+    for (int index = 0; index < heap.Count(); index++) {
+      FootClass* candidate = heap.ActiveAt(index);
+      const int distance = candidate->Distance(origin);
+      if ((distance < best_distance || best_distance == -1) &&
+          JoinableTypeIndex(candidate).has_value()) {
+        best = candidate;
+        best_distance = distance;
+      }
     }
+    if (best) {
+      best->Assign_Target(ra::Target{});
+      Add(best);
+    }
+  };
+
+  // Vehicles and vessels of the type. The add sits inside the loop in the
+  // original game too: Add() refuses a member the team already has, so the
+  // first one that qualifies joins at once, and after it every later one that
+  // is nearer than the last to join, until the team has its quantity. Kept as
+  // shipped: the missions were tuned to it (T-31).
+  const TechnoTypeClass* const type =
+      base::At(Class->members(), type_index).type;
+  const auto recruit_each_nearer = [&](auto& heap) {
+    FootClass* best = nullptr;
+    int best_distance = -1;
+    for (int index = 0; index < heap.Count(); index++) {
+      auto* candidate = heap.ActiveAt(index);
+      if (candidate->Class == type) {
+        const int distance = candidate->Distance(origin);
+        if ((distance < best_distance || best_distance == -1) &&
+            JoinableTypeIndex(candidate).has_value()) {
+          best = candidate;
+          best_distance = distance;
+        }
+      }
+
+      if (best) {
+        best->Assign_Target(ra::Target{});
+        Add(best);
+
+        // A transport brings its passengers along, when the team needs them.
+        // Inside cargo, Next links the passengers.
+        FootClass* passenger = best->cargo().Attached_Object();
+        while (passenger) {
+          Add(passenger);
+          passenger = dynamic_cast<FootClass*>(passenger->Next);
+        }
+      }
+    }
+  };
+
+  switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+      recruit_nearest(TheObjectHeaps().infantry());
+      break;
+    case RTTI_AIRCRAFTTYPE:
+      recruit_nearest(TheObjectHeaps().aircraft());
+      break;
+    case RTTI_UNITTYPE:
+      recruit_each_nearer(TheObjectHeaps().unit());
+      break;
+    case RTTI_VESSELTYPE:
+      recruit_each_nearer(TheObjectHeaps().vessel());
+      break;
+    // Nothing else can be a team member: a member type is a type, never
+    // an object.
+    case RTTIType::RTTI_NONE:
+    case RTTIType::RTTI_AIRCRAFT:
+    case RTTIType::RTTI_INFANTRY:
+    case RTTIType::RTTI_UNIT:
+    case RTTIType::RTTI_VESSEL:
+    case RTTIType::RTTI_ANIM:
+    case RTTIType::RTTI_ANIMTYPE:
+    case RTTIType::RTTI_BUILDING:
+    case RTTIType::RTTI_BUILDINGTYPE:
+    case RTTIType::RTTI_BULLET:
+    case RTTIType::RTTI_BULLETTYPE:
+    case RTTIType::RTTI_CELL:
+    case RTTIType::RTTI_FACTORY:
+    case RTTIType::RTTI_HOUSE:
+    case RTTIType::RTTI_HOUSETYPE:
+    case RTTIType::RTTI_OVERLAY:
+    case RTTIType::RTTI_OVERLAYTYPE:
+    case RTTIType::RTTI_SMUDGE:
+    case RTTIType::RTTI_SMUDGETYPE:
+    case RTTIType::RTTI_SPECIAL:
+    case RTTIType::RTTI_TEAM:
+    case RTTIType::RTTI_TEAMTYPE:
+    case RTTIType::RTTI_TEMPLATE:
+    case RTTIType::RTTI_TEMPLATETYPE:
+    case RTTIType::RTTI_TERRAIN:
+    case RTTIType::RTTI_TERRAINTYPE:
+    case RTTIType::RTTI_TRIGGER:
+    case RTTIType::RTTI_TRIGGERTYPE:
+    default:
+      break;
   }
 }
 
@@ -941,60 +896,26 @@ void TeamInstance::UpdateCenter() {
   if (current_mission_ >= 0 && current_mission_ < Class->mission_count() &&
       base::At(Class->missions(), current_mission_).mission() ==
           TeamMissionType::kHoundDog) {
-    // Nearest to the first member, that is.
+    // Nearest to the first member, that is: vehicles, then infantry, then
+    // vessels; aircraft are not followed.
     const FootClass* closest = nullptr;
-    int distance = -1;  // -1 until a friendly has been found.
-
-    // Vehicles, then infantry, then vessels; aircraft are not followed.
-    for (int unit_index = 0; unit_index < TheObjectHeaps().unit().Count();
-         unit_index++) {
-      const FootClass* trial_unit =
-          TheObjectHeaps().unit().ActiveAt(unit_index);
-
-      if (IsBreathing(trial_unit) && trial_unit->House->Is_Ally(House) &&
-          trial_unit->Team != this) {
-        const int trial_distance = member->Distance(trial_unit);
-
-        if (distance == -1 || trial_distance < distance) {
-          distance = trial_distance;
-          closest = trial_unit;
+    int closest_distance = 0;
+    const auto consider = [&](const auto& heap) {
+      for (int index = 0; index < heap.Count(); index++) {
+        const FootClass* friendly = heap.ActiveAt(index);
+        if (IsBreathing(friendly) && friendly->House->Is_Ally(House) &&
+            friendly->Team != this) {
+          const int distance = member->Distance(friendly);
+          if (closest == nullptr || distance < closest_distance) {
+            closest_distance = distance;
+            closest = friendly;
+          }
         }
       }
-    }
-
-    for (int infantry_index = 0;
-         infantry_index < TheObjectHeaps().infantry().Count();
-         infantry_index++) {
-      const FootClass* trial_infantry =
-          TheObjectHeaps().infantry().ActiveAt(infantry_index);
-
-      if (IsBreathing(trial_infantry) &&
-          trial_infantry->House->Is_Ally(House) &&
-          trial_infantry->Team != this) {
-        const int trial_distance = member->Distance(trial_infantry);
-
-        if (distance == -1 || trial_distance < distance) {
-          distance = trial_distance;
-          closest = trial_infantry;
-        }
-      }
-    }
-
-    for (int vessel_index = 0; vessel_index < TheObjectHeaps().vessel().Count();
-         vessel_index++) {
-      const FootClass* trial_vessel =
-          TheObjectHeaps().vessel().ActiveAt(vessel_index);
-
-      if (IsBreathing(trial_vessel) && trial_vessel->House->Is_Ally(House) &&
-          trial_vessel->Team != this) {
-        const int trial_distance = member->Distance(trial_vessel);
-
-        if (distance == -1 || trial_distance < distance) {
-          distance = trial_distance;
-          closest = trial_vessel;
-        }
-      }
-    }
+    };
+    consider(TheObjectHeaps().unit());
+    consider(TheObjectHeaps().infantry());
+    consider(TheObjectHeaps().vessel());
 
     if (closest) {
       Zone = closest->As_Target();
@@ -1030,22 +951,19 @@ void TeamInstance::UpdateCenter() {
       member = member->Member;
     }
 
-    if (playing_count) {
-      x_sum /= playing_count;
-      y_sum /= playing_count;
-      const Coordinate average = Coordinate::FromLeptons(x_sum, y_sum);
-      Zone = ra::Target::FromCoordinate(average);
+    // The first playing member sets `closest`, so there is one exactly when
+    // any member counted.
+    if (closest != nullptr) {
+      ClosestMember =
+          ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
+      Zone = ra::Target::FromCoordinate(Coordinate::FromLeptons(
+          x_sum / playing_count, y_sum / playing_count));
 
       // A center the members cannot reach (water between them, a building)
       // moves to the member nearest the target.
       if (closest->Can_Enter_Cell(Zone.AsCell()) != game::MOVE_OK) {
-        Zone = ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
+        Zone = ClosestMember;
       }
-    }
-
-    if (closest != nullptr) {
-      ClosestMember =
-          ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
     }
   }
 }
