@@ -152,7 +152,7 @@
 #include "ra/startup/game_state.h"
 #include "ra/startup/startup.h"
 #include "ra/startup/version.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/msglist.h"
 #include "ra/wol/stats.h"
 

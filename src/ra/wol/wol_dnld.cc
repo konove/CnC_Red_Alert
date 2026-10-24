@@ -43,7 +43,7 @@
 #include "ra/startup/conquer.h"
 #include "ra/startup/init.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/ui_skin.h"
 #include "ra/wol/downloaddefs.h"

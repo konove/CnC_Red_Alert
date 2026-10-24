@@ -60,7 +60,7 @@
 #include "ra/data/text_ids.h"
 #include "ra/map/world.h"
 #include "ra/net/session.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/downloaddefs.h"
 #include "ra/wol/netutildefs.h"

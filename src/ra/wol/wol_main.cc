@@ -34,7 +34,7 @@
 #include "ra/assets/theme.h"
 #include "ra/core/defines.h"
 #include "ra/net/network.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/wol/wol_gsup.h"
 #include "ra/wol/wolapiob.h"
 #include "ra/wol/wolstrng.h"

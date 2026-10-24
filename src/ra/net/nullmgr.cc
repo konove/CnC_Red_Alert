@@ -95,7 +95,7 @@
 #include "ra/startup/init.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/ui_skin.h"
 
 #ifdef _WIN32

@@ -103,7 +103,7 @@
 #include "ra/startup/startup_options.h"
 #include "ra/startup/version.h"
 #include "ra/startup/winstub.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/msglist.h"
 #include "ra/wol/rawolapi.h"
 #include "ra/wol/stats.h"

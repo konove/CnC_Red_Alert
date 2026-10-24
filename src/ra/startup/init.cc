@@ -168,7 +168,7 @@
 #include "ra/startup/startup_options.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/msglist.h"
 #include "ra/wol/wol_main.h"
 

@@ -20,7 +20,7 @@
 #include "ra/screens/movie.h"
 #include "ra/startup/game_state.h"
 #include "ra/startup/init.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 
 namespace ra {
 

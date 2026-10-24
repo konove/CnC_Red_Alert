@@ -2,7 +2,7 @@
 // button each key and click picks, where the buttons and the message go, and
 // what the box leaves on the screen.
 
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"

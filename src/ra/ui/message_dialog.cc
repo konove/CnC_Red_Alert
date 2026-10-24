@@ -18,7 +18,7 @@
 
 // The message box: its layout, drawing and input loop.
 
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 
 #include <algorithm>
 #include <array>

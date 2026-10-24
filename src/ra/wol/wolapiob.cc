@@ -90,7 +90,7 @@
 #include "ra/core/config.h"
 #include "ra/core/random_pick.h"
 #include "ra/data/text.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/seditdlg.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/tooltip.h"

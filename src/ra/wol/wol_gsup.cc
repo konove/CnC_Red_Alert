@@ -93,7 +93,7 @@
 #include "ra/ui/dialog.h"
 #include "ra/ui/drop.h"
 #include "ra/ui/iconlist.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/statbtn.h"
 #include "ra/ui/tooltip.h"
 #include "ra/ui/ui_skin.h"

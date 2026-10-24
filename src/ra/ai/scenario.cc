@@ -119,7 +119,7 @@
 #include "ra/startup/startup.h"
 #include "ra/startup/startup_options.h"
 #include "ra/ui/dialog.h"
-#include "ra/ui/msgbox.h"
+#include "ra/ui/message_dialog.h"
 #include "ra/ui/msglist.h"
 #include "ra/wol/wolstrng.h"
 

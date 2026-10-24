@@ -19,8 +19,8 @@
 // The modal message box: a captioned dialog with a word-wrapped message and up
 // to three buttons, which holds the caller until the player picks one.
 
-#ifndef CNC_RED_ALERT_RA_UI_MSGBOX_H_
-#define CNC_RED_ALERT_RA_UI_MSGBOX_H_
+#ifndef CNC_RED_ALERT_RA_UI_MESSAGE_DIALOG_H_
+#define CNC_RED_ALERT_RA_UI_MESSAGE_DIALOG_H_
 
 #include "ra/data/text_ids.h"
 
@@ -73,4 +73,4 @@ class MessageDialog {
 
 }  // namespace ra
 
-#endif  // CNC_RED_ALERT_RA_UI_MSGBOX_H_
+#endif  // CNC_RED_ALERT_RA_UI_MESSAGE_DIALOG_H_
