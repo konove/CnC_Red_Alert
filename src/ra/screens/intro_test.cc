@@ -46,8 +46,8 @@ void Play_Movie(VQType /*name*/, ThemeType /*theme*/, bool /*clear_screen*/) {
 }
 // Stands in for the game's member function, so it cannot be static.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-int WWMessageBox::Process(int /*msg*/, int /*b1txt*/, int /*b2txt*/,
-                          int /*b3txt*/, bool /*preserve*/) const {
+int WWMessageBox::Process(int /*message*/, int /*label1*/, int /*label2*/,
+                          int /*label3*/, bool /*restore_screen*/) const {
   ++dialogs_shown;
   return dialog_answer;
 }

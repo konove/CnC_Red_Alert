@@ -40,33 +40,34 @@ namespace ra {
 //   if (WWMessageBox().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
 class WWMessageBox {
   // Text number of the caption drawn across the top; TXT_NONE for none.
-  int Caption;
+  int caption_;
 
  public:
-  explicit WWMessageBox(int caption = TXT_NONE) : Caption(caption) {}
+  explicit WWMessageBox(int caption = TXT_NONE) : caption_(caption) {}
 
-  // Shows `msg` with buttons labelled `b1txt`, `b2txt` and `b3txt` and waits
-  // for the player to pick one. A null or empty label means no such button,
-  // and a label is only looked at when the ones before it are present.
-  // `msg` is wrapped to lines of at most 510 pixels, and a message of one line
-  // is centred. When `preserve` is true, the screen
-  // under the box is saved first and put back before returning.
+  // Shows `message` with buttons labelled `label1`, `label2` and `label3` and
+  // waits for the player to pick one. A null or empty label means no such
+  // button, and a label is only looked at when the ones before it are present.
+  // `message` is wrapped to lines of at most 510 pixels, and a message of one
+  // line is centred. When `restore_screen` is true, the screen under the box is
+  // saved first and put back before returning.
   //
-  // Returns which button was picked as its argument position: 0 for `b1txt`,
-  // 1 for `b2txt`, 2 for `b3txt`. With no buttons at all the box is drawn, the
-  // keyboard buffer is cleared and -1 is returned at once, leaving the box on
-  // screen unless `preserve` takes it down again.
-  int Process(const char* msg, const char* b1txt, const char* b2txt = nullptr,
-              const char* b3txt = nullptr, bool preserve = false) const;
+  // Returns which button was picked as its argument position: 0 for `label1`,
+  // 1 for `label2`, 2 for `label3`. With no buttons at all the box is drawn,
+  // the keyboard buffer is cleared and -1 is returned at once, leaving the box
+  // on screen unless `restore_screen` takes it down again.
+  int Process(const char* message, const char* label1,
+              const char* label2 = nullptr, const char* label3 = nullptr,
+              bool restore_screen = false) const;
   // The same, with the message and the labels given as text numbers; TXT_NONE
   // means no such button.
   // Informational boxes ignore which button was pressed.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(int msg, int b1txt = TXT_OK, int b2txt = TXT_NONE,
-              int b3txt = TXT_NONE, bool preserve = false) const;
+  int Process(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
+              int label3 = TXT_NONE, bool restore_screen = false) const;
   // The same, with the message as text and the labels as text numbers.
-  int Process(const char* msg, int b1txt = TXT_OK, int b2txt = TXT_NONE,
-              int b3txt = TXT_NONE, bool preserve = false) const;
+  int Process(const char* message, int label1 = TXT_OK, int label2 = TXT_NONE,
+              int label3 = TXT_NONE, bool restore_screen = false) const;
 };
 
 }  // namespace ra

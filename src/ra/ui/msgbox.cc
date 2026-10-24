@@ -58,21 +58,23 @@ using enum engine::window::KeyNumber;
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
-int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
-                          const char* b3txt, bool preserve) const {
-  int retval = -1;
-  int selection = 0;
+int WWMessageBox::Process(const char* message, const char* label1,
+                          const char* label2, const char* label3,
+                          bool restore_screen) const {
+  int picked_index = -1;
+  int picked_id = 0;
   // The buttons in screen order, left to right, for Left and Right to step
-  // through; realval holds each one's id.
+  // through; button_ids holds each one's id.
   std::array<game::TextButton*, 3> buttons = {};
-  std::vector<uint8_t> back;
-  bool display = true;  // The box needs drawing on the next pass of the loop.
-  std::array<int, 3> realval = {};
+  std::vector<uint8_t> saved_screen;
+  // The box needs drawing on the next pass of the loop.
+  bool needs_redraw = true;
+  std::array<int, 3> button_ids = {};
 
   // A missing or empty button text means no such button.
-  const std::string_view button1_text = b1txt != nullptr ? b1txt : "";
-  const std::string_view button2_text = b2txt != nullptr ? b2txt : "";
-  const std::string_view button3_text = b3txt != nullptr ? b3txt : "";
+  const std::string_view button1_text = label1 != nullptr ? label1 : "";
+  const std::string_view button2_text = label2 != nullptr ? label2 : "";
+  const std::string_view button3_text = label3 != nullptr ? label3 : "";
 
   PixelView& view = TheScreen().visible_view();
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
@@ -80,23 +82,24 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // Count the buttons and size them. The first two share one width, wide
   // enough for either label and never under 60 pixels; the third sizes itself
   // to its own label.
-  int bwidth = 0;
-  int bheight = 0;
-  int numbuttons = 0;
+  int button_width = 0;
+  int button_height = 0;
+  int button_count = 0;
   if (!button1_text.empty()) {
-    bheight = FontLineHeight(font) + 4;
-    bwidth = std::max(StringPixelWidth(font, button1_text) + 16, 30 * 2);
+    button_height = FontLineHeight(font) + 4;
+    button_width = std::max(StringPixelWidth(font, button1_text) + 16, 30 * 2);
 
     if (!button2_text.empty()) {
-      numbuttons = 2;
-      bwidth = std::max(StringPixelWidth(font, button2_text) + 16, bwidth);
+      button_count = 2;
+      button_width =
+          std::max(StringPixelWidth(font, button2_text) + 16, button_width);
 
       if (!button3_text.empty()) {
-        numbuttons = 3;
+        button_count = 3;
       }
 
     } else {
-      numbuttons = 1;
+      button_count = 1;
     }
   }
 
@@ -104,28 +107,29 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // each side, 40 above it for the caption, and 40 below (80 with buttons, for
   // the button row). The copy is what gets wrapped, since wrapping writes the
   // line breaks into the text.
-  std::string text = msg != nullptr ? msg : "";
-  int width = 0;
-  int height = 0;
-  const int lines = Format_Window_String(font, text, 510, width, height);
-  TextPrintType tpf = kTextFlags;
+  std::string wrapped_message = message != nullptr ? message : "";
+  int box_width = 0;
+  int box_height = 0;
+  const int line_count =
+      Format_Window_String(font, wrapped_message, 510, box_width, box_height);
+  TextPrintType text_flags = kTextFlags;
 
-  width = std::max(width, 180);
-  width += 80;
-  height += numbuttons == 0 ? 80 : 120;
+  box_width = std::max(box_width, 180);
+  box_width += 80;
+  box_height += button_count == 0 ? 80 : 120;
 
   // Make sure the box is wide enough for the buttons side by side.
-  width = std::max((bwidth * numbuttons) + 80, width);
+  box_width = std::max((button_width * button_count) + 80, box_width);
 
-  const int x = (TheScreen().visible_view().width() - width) / 2;
-  const int y = (TheScreen().visible_view().height() - height) / 2;
-  int printx = x + 40;
+  const int box_x = (TheScreen().visible_view().width() - box_width) / 2;
+  const int box_y = (TheScreen().visible_view().height() - box_height) / 2;
+  int text_x = box_x + 40;
 
   // A message of one line is centred in the box; longer ones are set flush
   // left, since centring would centre each line on its own.
-  if (lines == 1) {
-    printx = x + (width / 2);
-    tpf = tpf | TPF_CENTER;
+  if (line_count == 1) {
+    text_x = box_x + (box_width / 2);
+    text_flags = text_flags | TPF_CENTER;
   }
 
   // All three buttons are built, although only those with a label go into the
@@ -133,92 +137,94 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // DOS BUILD GERMAN BUTTONS NEED TO ONE ON TOP OF THE OTHER  VG 11/6/96
   game::TextButton button1(
       kUiSkin, BUTTON_1, button1_text, kButtonFont, kButtonFlags,
-      base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 40),
-                  y + height - (bheight + 30)},
-      bwidth);
+      base::Point{
+          box_x + (button_count == 1 ? (box_width - button_width) / 2 : 40),
+          box_y + box_height - (button_height + 30)},
+      button_width);
 
   // Right button.
   game::TextButton button2(
       kUiSkin, BUTTON_2, button2_text, kButtonFont, kButtonFlags,
-      base::Point{x + width - (bwidth + 40), y + height - (bheight + 30)},
-      bwidth);
+      base::Point{box_x + box_width - (button_width + 40),
+                  box_y + box_height - (button_height + 30)},
+      button_width);
 
   // Centre button, centred on its own width once that is known.
-  game::TextButton button3(kUiSkin, BUTTON_3, button3_text, kButtonFont,
-                           kButtonFlags,
-                           base::Point{0, y + height - (bheight + 30)});
+  game::TextButton button3(
+      kUiSkin, BUTTON_3, button3_text, kButtonFont, kButtonFlags,
+      base::Point{0, box_y + box_height - (button_height + 30)});
   button3.SetPosition(
-      base::Point{x + ((width - button3.width()) / 2), button3.y()});
+      base::Point{box_x + ((box_width - button3.width()) / 2), button3.y()});
 
-  game::GadgetList buttonlist;
-  int curbutton = 0;
+  game::GadgetList button_list;
+  int highlighted = 0;
 
   // Add the buttons that have labels and highlight the first. A lone button is
   // not highlighted, though Enter still picks it.
-  if (numbuttons > 0) {
-    buttonlist.Add(button1);
+  if (button_count > 0) {
+    button_list.Add(button1);
     buttons.front() = &button1;
-    realval.front() = BUTTON_1;
-    if (numbuttons > 2) {
+    button_ids.front() = BUTTON_1;
+    if (button_count > 2) {
       buttons.at(1) = &button3;
-      realval.at(1) = BUTTON_3;
-      buttonlist.Add(button2);
-      buttonlist.Add(button3);
+      button_ids.at(1) = BUTTON_3;
+      button_list.Add(button2);
+      button_list.Add(button3);
       buttons.at(2) = &button2;
-      realval.at(2) = BUTTON_2;
-      base::At(buttons, curbutton)->TurnOn();
+      button_ids.at(2) = BUTTON_2;
+      base::At(buttons, highlighted)->TurnOn();
     } else {
-      if (numbuttons == 2) {
-        buttonlist.Add(button2);
+      if (button_count == 2) {
+        button_list.Add(button2);
         buttons.at(1) = &button2;
-        realval.at(1) = BUTTON_2;
-        base::At(buttons, curbutton)->TurnOn();
+        button_ids.at(1) = BUTTON_2;
+        base::At(buttons, highlighted)->TurnOn();
       }
     }
   }
 
   // Draw the box, after saving what it covers when the caller asked for that.
   game::TheMouse().Hide();
-  if (preserve) {
-    back.resize(base::ToSize(width * height));
-    TheScreen().visible_view().CopyToBuffer(base::Rect{x, y, width, height},
-                                            back);
+  if (restore_screen) {
+    saved_screen.resize(base::ToSize(box_width * box_height));
+    TheScreen().visible_view().CopyToBuffer(
+        base::Rect{box_x, box_y, box_width, box_height}, saved_screen);
   }
-  Dialog_Box(x, y, width, height);
-  Draw_Caption(view, Caption, x, y, width);
+  Dialog_Box(box_x, box_y, box_width, box_height);
+  Draw_Caption(view, caption_, box_x, box_y, box_width);
 
   // Draw the body of the message.
-  const TextPrinter body(
-      view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont, tpf});
-  body.Print(text, {printx, y + 40});
+  const TextPrinter body(view, {Get_Color_Scheme(), game::kTransparentBlack,
+                                kTextFont, text_flags});
+  body.Print(wrapped_message, {text_x, box_y + 40});
 
   // Draw the buttons.
-  if (!buttonlist.empty()) {
-    buttonlist.DrawAll(view);
+  if (!button_list.empty()) {
+    button_list.DrawAll(view);
   }
   game::TheMouse().Show();
 
   // Wait for a button. A box without buttons returns at once, dropping any
   // keys pressed before it went up.
-  if (!buttonlist.empty()) {
-    bool process = true;  // loop while true
-    bool pressed = false;
-    while (process) {
+  if (!button_list.empty()) {
+    bool waiting = true;
+    bool button_picked = false;
+    while (waiting) {
       // Redraws the whole box, which has just been drawn above, once on the
-      // first pass; nothing sets `display` again.
-      if (display) {
-        display = false;
+      // first pass; nothing sets `needs_redraw` again.
+      if (needs_redraw) {
+        needs_redraw = false;
 
         game::TheMouse().Hide();
-        Dialog_Box(x, y, width, height);
-        Draw_Caption(view, Caption, x, y, width);
+        Dialog_Box(box_x, box_y, box_width, box_height);
+        Draw_Caption(view, caption_, box_x, box_y, box_width);
 
         // Draw the body of the message.
-        body.Print(text, {printx, y + 40});
+        body.Print(wrapped_message, {text_x, box_y + 40});
 
         // Redraw the buttons.
-        if (!buttonlist.empty()) {
-          buttonlist.DrawAll(view);
+        if (!button_list.empty()) {
+          button_list.DrawAll(view);
         }
         game::TheMouse().Show();
       }
@@ -228,74 +234,74 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
       ServiceRealTime();
 
       // Fetch and process input.
-      engine::window::KeyNumber input = buttonlist.Input(view).key;
+      engine::window::KeyNumber key = button_list.Input(view).key;
       // A cancel requested from outside the loop (see the class comment) is
       // taken as Esc.
       //	I really hate to do this, but...      ajw
       if (TheGameState().cancel_msgbox()) {
         TheGameState().cancel_msgbox() = false;
-        input = KN_ESC;
+        key = KN_ESC;
       }
-      switch (static_cast<int>(input)) {
-        // Esc picks the rightmost button: realval's last entry.
+      switch (static_cast<int>(key)) {
+        // Esc picks the rightmost button: button_ids' last entry.
         case KN_ESC:
-          selection = base::At(realval, numbuttons - 1);
-          pressed = true;
+          picked_id = base::At(button_ids, button_count - 1);
+          button_picked = true;
 
           break;
 
         case BUTTON_1 | BUTTON_FLAG:
-          selection = realval.front();
-          pressed = true;
+          picked_id = button_ids.front();
+          button_picked = true;
           break;
 
         case BUTTON_2 | BUTTON_FLAG:
-          if (numbuttons > 2) {
-            selection = realval.at(2);
+          if (button_count > 2) {
+            picked_id = button_ids.at(2);
           } else {
-            selection = realval.at(1);
+            picked_id = button_ids.at(1);
           }
-          pressed = true;
+          button_picked = true;
           break;
 
         case BUTTON_3 | BUTTON_FLAG:
-          selection = realval.at(1);
-          pressed = true;
+          picked_id = button_ids.at(1);
+          button_picked = true;
           break;
 
         case KN_LEFT:
-          if (numbuttons > 1) {
-            base::At(buttons, curbutton)->TurnOff();
-            base::At(buttons, curbutton)->FlagToRedraw();
+          if (button_count > 1) {
+            base::At(buttons, highlighted)->TurnOff();
+            base::At(buttons, highlighted)->FlagToRedraw();
 
-            curbutton--;
-            if (curbutton < 0) {
-              curbutton = numbuttons - 1;
+            highlighted--;
+            if (highlighted < 0) {
+              highlighted = button_count - 1;
             }
 
-            base::At(buttons, curbutton)->TurnOn();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            base::At(buttons, highlighted)->TurnOn();
+            base::At(buttons, highlighted)->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
-          if (numbuttons > 1) {
-            base::At(buttons, curbutton)->TurnOff();
-            base::At(buttons, curbutton)->FlagToRedraw();
+          if (button_count > 1) {
+            base::At(buttons, highlighted)->TurnOff();
+            base::At(buttons, highlighted)->FlagToRedraw();
 
-            curbutton++;
-            if (curbutton > numbuttons - 1) {
-              curbutton = 0;
+            highlighted++;
+            if (highlighted > button_count - 1) {
+              highlighted = 0;
             }
 
-            base::At(buttons, curbutton)->TurnOn();
-            base::At(buttons, curbutton)->FlagToRedraw();
+            base::At(buttons, highlighted)->TurnOn();
+            base::At(buttons, highlighted)->FlagToRedraw();
           }
           break;
 
         case KN_RETURN:
-          selection = base::At(realval, curbutton);
-          pressed = true;
+          picked_id = base::At(button_ids, highlighted);
+          button_picked = true;
           break;
 
         // Other keys do nothing. The original planned to pick a button by the
@@ -304,60 +310,60 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           break;
       }
 
-      if (pressed) {
+      if (button_picked) {
         // Show the pick: every button raised and unhighlighted, then the
         // picked one pressed and highlighted, all drawn at once.
-        auto* toggle =
-            dynamic_cast<game::TextButton*>(buttonlist.Extract(BUTTON_1));
-        if (toggle != nullptr) {
-          toggle->TurnOff();
-          toggle->ShowRaised();
+        auto* raised =
+            dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_1));
+        if (raised != nullptr) {
+          raised->TurnOff();
+          raised->ShowRaised();
         }
-        toggle = dynamic_cast<game::TextButton*>(buttonlist.Extract(BUTTON_2));
-        if (toggle != nullptr) {
-          toggle->TurnOff();
-          toggle->ShowRaised();
+        raised = dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_2));
+        if (raised != nullptr) {
+          raised->TurnOff();
+          raised->ShowRaised();
         }
-        toggle = dynamic_cast<game::TextButton*>(buttonlist.Extract(BUTTON_3));
-        if (toggle != nullptr) {
-          toggle->TurnOff();
-          toggle->ShowRaised();
+        raised = dynamic_cast<game::TextButton*>(button_list.Extract(BUTTON_3));
+        if (raised != nullptr) {
+          raised->TurnOff();
+          raised->ShowRaised();
         }
 
-        if (selection == BUTTON_1 || selection == BUTTON_2 ||
-            selection == BUTTON_3) {
+        if (picked_id == BUTTON_1 || picked_id == BUTTON_2 ||
+            picked_id == BUTTON_3) {
           auto* button =
-              dynamic_cast<game::TextButton*>(buttonlist.Extract(selection));
+              dynamic_cast<game::TextButton*>(button_list.Extract(picked_id));
           if (button != nullptr) {
             button->TurnOn();
             button->ShowPressed();
           }
         }
         game::TheMouse().Hide();
-        buttonlist.DrawAll(view, true);
+        button_list.DrawAll(view, true);
         game::TheMouse().Show();
 
         // Translate the picked button's id into its argument position.
-        switch (selection) {
+        switch (picked_id) {
           case BUTTON_1:
-            retval = 0;
-            process = false;
+            picked_index = 0;
+            waiting = false;
             break;
 
           case BUTTON_2:
-            retval = 1;
-            process = false;
+            picked_index = 1;
+            waiting = false;
             break;
 
           case BUTTON_3:
-            retval = 2;
-            process = false;
+            picked_index = 2;
+            waiting = false;
             break;
           default:
             break;
         }
 
-        pressed = false;
+        button_picked = false;
       }
     }
 
@@ -366,27 +372,27 @@ int WWMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   }
 
   // Restore the screen if necessary.
-  if (preserve) {
+  if (restore_screen) {
     game::TheMouse().Hide();
-    TheScreen().visible_view().CopyFromBuffer(base::Rect{x, y, width, height},
-                                              back);
+    TheScreen().visible_view().CopyFromBuffer(
+        base::Rect{box_x, box_y, box_width, box_height}, saved_screen);
 
-    back.clear();
+    saved_screen.clear();
 
     game::TheMouse().Show();
   }
-  return retval;
+  return picked_index;
 }
 
-int WWMessageBox::Process(int msg, int b1txt, int b2txt, int b3txt,
-                          bool preserve) const {
-  return Process(TextString(msg), b1txt, b2txt, b3txt, preserve);
+int WWMessageBox::Process(int message, int label1, int label2, int label3,
+                          bool restore_screen) const {
+  return Process(TextString(message), label1, label2, label3, restore_screen);
 }
 
-int WWMessageBox::Process(const char* msg, int b1txt, int b2txt, int b3txt,
-                          bool preserve) const {
-  return Process(msg, TextString(b1txt), TextString(b2txt), TextString(b3txt),
-                 preserve);
+int WWMessageBox::Process(const char* message, int label1, int label2,
+                          int label3, bool restore_screen) const {
+  return Process(message, TextString(label1), TextString(label2),
+                 TextString(label3), restore_screen);
 }
 
 }  // namespace ra
