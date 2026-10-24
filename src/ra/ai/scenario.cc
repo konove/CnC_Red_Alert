@@ -170,11 +170,6 @@ static void RecordCarryover(const game::ObjectHeap<T>& heap) {
   }
 }
 
-// Keeps the win, loss or draw announcement up for three seconds, or until
-// the speech playing over it finishes.
-static engine::platform::Countdown<engine::platform::SystemTickSource>
-    announcement_timer;
-
 // The period of the end-game check for an automatic sonar pulse.
 static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
 
@@ -259,6 +254,29 @@ bool ScenarioClass::SetGlobal(int global, bool value) {
   return false;
 }
 
+// Clears the screen, with the mouse hidden while it does.
+static void ClearScreen() {
+  game::TheMouse().Hide();
+  TheScreen().visible_page().view().Clear();
+  game::TheMouse().Show();
+}
+
+// Returns whether the scenario names a briefing movie and its file is there.
+static bool HasBriefingMovie() {
+  return TheScenario().BriefMovie != VQ_NONE &&
+         GameFileExists(
+             absl::StrCat(VQName.at(TheScenario().BriefMovie), ".VQA"));
+}
+
+// Starts the mission timer from the value carried into the scenario just
+// started, if it inherits one. Reading the scenario stopped it.
+static void StartInheritedMissionTimer() {
+  if (TheScenario().IsInheritTimer) {
+    TheScenario().MissionTimer.Set(TheScenario().CarryOverTimer);
+    TheScenario().MissionTimer.Start();
+  }
+}
+
 bool StartScenario(const std::string_view name, bool briefing) {
   TheTheme().Stop();
   TheWorld().is_tanya_dead() = TheWorld().save_tanya();
@@ -271,9 +289,7 @@ bool StartScenario(const std::string_view name, bool briefing) {
   TheGameState().required_cd() = -1;
 
   if (briefing) {
-    game::TheMouse().Hide();
-    TheScreen().visible_page().view().Clear();
-    game::TheMouse().Show();
+    ClearScreen();
     Play_Movie(TheScenario().IntroMovie);
     Play_Movie(TheScenario().BriefMovie);
   }
@@ -283,19 +299,14 @@ bool StartScenario(const std::string_view name, bool briefing) {
   // Not in a -QUITFRAME run: nobody is there to read the mission and press
   // OK, and the run would wait at the box until it was killed.
   if (TheSession().Type == GAME_NORMAL &&
-      TheStartupOptions().quit_at_frame < 0 &&
-      (TheScenario().BriefMovie == VQ_NONE ||
-       !GameFileExists(
-           absl::StrCat(VQName.at(TheScenario().BriefMovie), ".VQA")))) {
+      TheStartupOptions().quit_at_frame < 0 && !HasBriefingMovie()) {
     // A movie may have hidden the mouse; the box needs it.
     game::TheMouse().ForceShow();
     RestateMission();
   }
 
   if (briefing) {
-    game::TheMouse().Hide();
-    TheScreen().visible_page().view().Clear();
-    game::TheMouse().Show();
+    ClearScreen();
     Play_Movie(TheScenario().ActionMovie, TheScenario().TransitTheme);
   }
 
@@ -316,51 +327,7 @@ bool StartScenario(const std::string_view name, bool briefing) {
 bool LoadScenario(const std::string_view name) {
   ClearScenario();
   TheWorld().scenario_init()++;
-  if (ReadScenarioIni(name)) {
-    // An Aftermath multiplayer game plays by MPLAYER.INI's rules on top of the
-    // scenario's, and that file is on the Aftermath CD.
-    bool read_mplayer_rules = false;
-    switch (TheSession().Type) {
-      case GAME_NORMAL:
-        read_mplayer_rules = false;
-        break;
-      case GAME_SKIRMISH:
-      case GAME_INTERNET:
-      case GameType::GAME_MODEM:
-      case GameType::GAME_NULL_MODEM:
-      case GameType::GAME_IPX:
-      default:
-        read_mplayer_rules = TheSession().IsAftermath;
-        break;
-    }
-    if (read_mplayer_rules) {
-      // CD index 3 is the Aftermath CD; index 5 is the DVD, which holds
-      // everything.
-      const int cd_index =
-          Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60);
-      if ((!Using_DVD() || cd_index != 5) && cd_index != 3) {
-        ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
-        TheGameState().required_cd() = 3;
-        if (!Force_CD_Available(TheGameState().required_cd())) {
-          EmergencyExit(EXIT_FAILURE);
-        }
-      }
-      engine::file::IniFile ini;
-      if (const auto rules_file = OpenGameFile("MPLAYER.INI");
-          rules_file && ini.Load(*rules_file)) {
-        TheRules().General(ini);
-        TheRules().Recharge(ini);
-        TheRules().AI(ini);
-        TheRules().Powerups(ini);
-        TheRules().Land_Types(ini);
-        RulesClass::Themes(ini);
-        TheRules().IQ(ini);
-        TheRules().Objects(ini);
-        TheRules().Difficulty(ini);
-      }
-    }
-    DeriveScenarioState();
-  } else {
+  if (!ReadScenarioIni(name)) {
     ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
     game::TheMouse().Show();
     WWMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
@@ -370,6 +337,35 @@ bool LoadScenario(const std::string_view name) {
     TheWorld().scenario_init()--;
     return false;
   }
+
+  // An Aftermath multiplayer game plays by MPLAYER.INI's rules on top of the
+  // scenario's, and that file is on the Aftermath CD.
+  if (TheSession().Type != GAME_NORMAL && TheSession().IsAftermath) {
+    // CD index 3 is the Aftermath CD; index 5 is the DVD, which holds
+    // everything.
+    const int cd_index = Get_CD_Index(SearchPaths::current_cd_drive(), 1 * 60);
+    if ((!Using_DVD() || cd_index != 5) && cd_index != 3) {
+      ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
+      TheGameState().required_cd() = 3;
+      if (!Force_CD_Available(TheGameState().required_cd())) {
+        EmergencyExit(EXIT_FAILURE);
+      }
+    }
+    engine::file::IniFile ini;
+    if (const auto rules_file = OpenGameFile("MPLAYER.INI");
+        rules_file && ini.Load(*rules_file)) {
+      TheRules().General(ini);
+      TheRules().Recharge(ini);
+      TheRules().AI(ini);
+      TheRules().Powerups(ini);
+      TheRules().Land_Types(ini);
+      RulesClass::Themes(ini);
+      TheRules().IQ(ini);
+      TheRules().Objects(ini);
+      TheRules().Difficulty(ini);
+    }
+  }
+  DeriveScenarioState();
   TheWorld().scenario_init()--;
   return true;
 }
@@ -599,6 +595,8 @@ static void Announce(const char* text, const VoxType voice) {
                      game::kTransparentBlack, FontType::kVcr,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
       .Print(text, {center_x, 180});
+  engine::platform::Countdown<engine::platform::SystemTickSource>
+      announcement_timer;
   announcement_timer.Set(int64_t{kTimerSecond} * 3);
   // Let whatever is being said finish before the announcement.
   while (IsSpeaking()) {
@@ -642,9 +640,7 @@ void EndInVictory() {
     return;
   }
 
-  game::TheMouse().Hide();
-  TheScreen().visible_page().view().Clear();
-  game::TheMouse().Show();
+  ClearScreen();
   Play_Movie(TheScenario().WinMovie);
 
   game::TheKeyboard().Clear();
@@ -655,26 +651,18 @@ void EndInVictory() {
 
   // A recording being played back has no ending screens.
   if (!TheSession().Play) {
-    game::TheKeyboard().Clear();
     if (!TheScenario().IsSkipScore) {
       TheWorld().score().Presentation();
     }
 
-    if (TheScenario().IsOneTimeOnly) {
-      TheGameState().active() = false;
-      game::TheMouse().Show();
-      TheWorld().ants_enabled() = false;
-      return;
-    }
-
-    // The side's last mission: its ending, the credits, and back to the menu.
-    if (TheScenario().IsEndOfGame) {
-      if (ThePlayer()->ActLike == HOUSE_USSR) {
-        Play_Movie(VQ_SOVFINAL);
-      } else {
-        Play_Movie(VQ_ALLYEND);
+    // A one-time-only mission goes straight back to the menu; the side's last
+    // mission plays its ending and the credits first.
+    if (TheScenario().IsOneTimeOnly || TheScenario().IsEndOfGame) {
+      if (!TheScenario().IsOneTimeOnly) {
+        Play_Movie(ThePlayer()->ActLike == HOUSE_USSR ? VQ_SOVFINAL
+                                                      : VQ_ALLYEND);
+        ShowCredits();
       }
-      ShowCredits();
       TheGameState().active() = false;
       game::TheMouse().Show();
       TheWorld().ants_enabled() = false;
@@ -711,12 +699,7 @@ void EndInVictory() {
   // ScenarioName now names the next scenario.
   StartScenario(TheScenario().ScenarioName);
 
-  // Reading the scenario stopped the mission timer; restart it from this
-  // mission's if the new one inherits it.
-  if (TheScenario().IsInheritTimer) {
-    TheScenario().MissionTimer.Set(TheScenario().CarryOverTimer);
-    TheScenario().MissionTimer.Start();
-  }
+  StartInheritedMissionTimer();
 
   TheMap().Render();
   ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
@@ -734,9 +717,7 @@ void EndInDefeat() {
     return;
   }
 
-  game::TheMouse().Hide();
-  TheScreen().visible_page().view().Clear();
-  game::TheMouse().Show();
+  ClearScreen();
   DLOG(INFO) << "Trying to play lose movie";
   Play_Movie(TheScenario().LoseMovie);
 
@@ -750,11 +731,7 @@ void EndInDefeat() {
     game::TheKeyboard().Clear();
     StartScenario(TheScenario().ScenarioName, false);
 
-    // Start the mission timer from the value carried into this scenario.
-    if (TheScenario().IsInheritTimer) {
-      TheScenario().MissionTimer.Set(TheScenario().CarryOverTimer);
-      TheScenario().MissionTimer.Start();
-    }
+    StartInheritedMissionTimer();
 
     TheMap().Render();
   } else {
@@ -788,11 +765,7 @@ void RestartMission() {
   game::TheKeyboard().Clear();
   StartScenario(TheScenario().ScenarioName, false);
 
-  // Start the mission timer from the value carried into this scenario.
-  if (TheScenario().IsInheritTimer) {
-    TheScenario().MissionTimer.Set(TheScenario().CarryOverTimer);
-    TheScenario().MissionTimer.Start();
-  }
+  StartInheritedMissionTimer();
 
   // Keep the "restarting" message up for at least four seconds.
   while (message_timer.HasTimeLeft()) {
@@ -809,13 +782,7 @@ BriefingAction RestateMission() {
     return BriefingAction::kResume;
   }
 
-  // Check if briefing video is available.
-  bool has_video = false;
-  if (TheScenario().BriefMovie != VQ_NONE) {
-    const auto video_filename =
-        std::string(VQName.at(TheScenario().BriefMovie)) + ".VQA";
-    has_video = GameFileExists(video_filename);
-  }
+  const bool has_video = HasBriefingMovie();
 
   // Choose buttons based on video availability.
   const int resume_text_id = has_video ? TXT_RESUME_MISSION : TXT_OK;
