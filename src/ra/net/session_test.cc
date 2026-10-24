@@ -137,6 +137,9 @@ TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
   FillUnusualSerialDefaults(home.Settings);
   home.Settings.InitStringIndex = 1;
   base::SafeCopy(home.Settings.CallWaitString, "*71");
+  PhoneEntryClass& work = AddPhone(written, 0);
+  base::SafeCopy(work.Name, "WORK");
+  base::SafeCopy(work.Number, "555-9876");
 
   engine::file::IniFile ini;
   ini.PutString("Mine", "Foo", "Bar");
@@ -172,7 +175,8 @@ TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
   EXPECT_STREQ(read.InitStrings.at(1)->data(), "AT&F");
   EXPECT_STREQ(read.InitStrings.at(2)->data(), "AT&K3");
 
-  ASSERT_EQ(read.PhoneBook.Count(), 1);
+  // The entries keep their order, so CurPhoneIdx still names the same one.
+  ASSERT_EQ(read.PhoneBook.Count(), 2);
   const PhoneEntryClass& phone = *read.PhoneBook.at(0);
   EXPECT_STREQ(phone.Name, "HOME");
   EXPECT_STREQ(phone.Number, "555-1234");
@@ -186,6 +190,8 @@ TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
   EXPECT_EQ(phone.Settings.InitStringIndex, 1);
   EXPECT_EQ(phone.Settings.CallWaitStringIndex, 3);
   EXPECT_STREQ(phone.Settings.CallWaitString, "*71");
+  EXPECT_STREQ(read.PhoneBook.at(1)->Name, "WORK");
+  EXPECT_STREQ(read.PhoneBook.at(1)->Number, "555-9876");
 }
 
 }  // namespace

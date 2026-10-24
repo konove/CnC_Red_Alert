@@ -749,7 +749,7 @@ void SessionClass::Write_MultiPlayer_Settings(
   //	Clear all existing Settings.SerialDefault entries.
   ini.Clear("SerialDefaults");
 
-  //	Save default serial settings in opposite order you want to see them
+  //	Save default serial settings
   ini.PutString("SerialDefaults", "CallWaitString",
                 SerialDefaults.CallWaitString);
   ini.PutInt("SerialDefaults", "CallWaitStringIndex",
@@ -784,7 +784,7 @@ void SessionClass::Write_MultiPlayer_Settings(
 
   //	Save all Phone Book entries.
   //	Format: Entry=Name,PhoneNum,Port,IRQ,Baud,InitString
-  for (base::ssize i = PhoneBook.Count() - 1; i >= 0; i--) {
+  for (base::ssize i = 0; i < PhoneBook.Count(); i++) {
     char buf[128];
     char entrytext[10];
     absl::SNPrintF(buf, sizeof(buf), "%s|%s|%x|%d|%d|%d|%d|%d|%s|%d|%d|%s",
