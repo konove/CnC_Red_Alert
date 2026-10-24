@@ -142,21 +142,21 @@ using enum engine::window::KeyNumber;
 
 // Removes the computer houses beyond the number of computer players the game
 // was set up with, and everything they own.
-static void Remove_AI_Players();
+static void RemoveUnusedComputerHouses();
 
 // Gives every multiplayer house its starting position and units, and an MCV
 // when bases are on. The units come from tables by tech level, the Allied or
 // the Soviet list by the side the house acts like. `official` keeps the start
 // positions to the first four waypoints when there are four players or fewer;
 // an unofficial map picks among the first eight.
-static void Create_Units(bool official);
+static void CreateStartingUnits(bool is_official_map);
 
 // Returns `cell` moved by up to `maxdist` cells at random along each axis,
 // kept on the map. Draws from the synchronized random number generator.
-static Cell Clip_Scatter(Cell cell, int maxdist);
+static Cell ScatterWithinMap(Cell cell, int max_distance);
 
 // Returns `cell` moved `dist` cells towards `facing`, kept on the map.
-static Cell Clip_Move(Cell cell, game::Facing facing, int dist);
+static Cell MoveWithinMap(Cell cell, game::Facing facing, int distance);
 
 // Adds every living object of `heap` that is on the map to the carryover list.
 template <class T>
@@ -169,14 +169,14 @@ static void RecordCarryover(const game::ObjectHeap<T>& heap) {
   }
 }
 
-// Paces the mission briefing: each line is left up for three seconds, or
-// until the speech playing over it finishes. Only this file shows briefings.
+// Keeps the win, loss or draw announcement up for three seconds, or until
+// the speech playing over it finishes.
 static engine::platform::Countdown<engine::platform::SystemTickSource>
-    speech_timer;
+    announcement_timer;
 
 // The tech level each multiplayer build level (the lobby's 1..10) gives a
 // house; the two are not the same scale.
-static constexpr std::array<int, 11> build_tech = {
+static constexpr std::array<int, 11> kBuildLevelTech = {
     2, 2,  // Tech level 0 and 1 are the same (tech 0 is never used).
     4, 5, 7, 8, 9, 10, 11, 12, 13};
 
@@ -185,7 +185,7 @@ ScenarioClass::ScenarioClass()
 
       MissionTimer(0),
       // Not seeded from the rules: Scen is built before Game installs them,
-      // and Clear_Scenario() zeroes this at the start of every scenario
+      // and ClearScenario() zeroes this at the start of every scenario
       // anyway. LogicClass::AI() refills it from Rule.ShroudRate.
       ShroudTimer(0),
 
@@ -203,7 +203,7 @@ ScenarioClass::ScenarioClass()
   base::FillBytes(base::ObjectBytes(Views), '\0', sizeof(Views));
 }
 
-void ScenarioClass::Do_BW_Fade() {
+void ScenarioClass::StartGrayFade() {
   IsFadingBW = true;
   IsFadingColor = false;
   FadeTimer.Set(kGrayFadeTime);
@@ -212,25 +212,25 @@ void ScenarioClass::Do_BW_Fade() {
 // The saturation follows the timer: down to grey as the black-and-white fade
 // runs out, then back up as the colour fade does. The last frame of each
 // fade still draws, at the end value, before the flag clears.
-void ScenarioClass::Do_Fade_AI() {
+void ScenarioClass::UpdateGrayFade() {
   if (IsFadingColor) {
     if (FadeTimer.IsFinished()) {
       IsFadingColor = false;
     }
-    const Fixed newsat =
+    const Fixed saturation =
         TheOptions().Get_Saturation() *
         Fixed(static_cast<int>(kGrayFadeTime - FadeTimer.Remaining()),
               static_cast<int>(kGrayFadeTime));
-    TheOptions().ShowPalette(newsat);
+    TheOptions().ShowPalette(saturation);
   }
   if (IsFadingBW) {
     if (FadeTimer.IsFinished()) {
       IsFadingBW = false;
     }
-    const Fixed newsat =
+    const Fixed saturation =
         TheOptions().Get_Saturation() *
         Fixed(static_cast<int>(FadeTimer.Remaining()), kGrayFadeTime);
-    TheOptions().ShowPalette(newsat);
+    TheOptions().ShowPalette(saturation);
     // Grey reached: turn round and fade back to colour.
     if (!IsFadingBW) {
       IsFadingColor = true;
@@ -239,7 +239,7 @@ void ScenarioClass::Do_Fade_AI() {
   }
 }
 
-bool ScenarioClass::Set_Global_To(int global, bool value) {
+bool ScenarioClass::SetGlobal(int global, bool value) {
   if (global >= 0 && global < std::ssize(GlobalFlags)) {
     const bool previous = base::At(GlobalFlags, global);
     if (previous != value) {
@@ -250,16 +250,18 @@ bool ScenarioClass::Set_Global_To(int global, bool value) {
       // elapsed-time event: rearm that other event, so its time counts from
       // the change.
       for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-        TriggerInstance* tp = TheObjectHeaps().trigger().ActiveAt(index);
-        if ((tp->type()->event1.type() == TriggerEventType::kGlobalSet ||
-             tp->type()->event1.type() == TriggerEventType::kGlobalClear) &&
-            tp->type()->event1.value() == global) {
-          tp->RearmEvent2();
+        TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+        if ((trigger->type()->event1.type() == TriggerEventType::kGlobalSet ||
+             trigger->type()->event1.type() ==
+                 TriggerEventType::kGlobalClear) &&
+            trigger->type()->event1.value() == global) {
+          trigger->RearmEvent2();
         }
-        if ((tp->type()->event2.type() == TriggerEventType::kGlobalSet ||
-             tp->type()->event2.type() == TriggerEventType::kGlobalClear) &&
-            tp->type()->event2.value() == global) {
-          tp->RearmEvent1();
+        if ((trigger->type()->event2.type() == TriggerEventType::kGlobalSet ||
+             trigger->type()->event2.type() ==
+                 TriggerEventType::kGlobalClear) &&
+            trigger->type()->event2.value() == global) {
+          trigger->RearmEvent1();
         }
       }
     }
@@ -268,14 +270,14 @@ bool ScenarioClass::Set_Global_To(int global, bool value) {
   return false;
 }
 
-bool Start_Scenario(const std::string_view name, bool briefing) {
+bool StartScenario(const std::string_view name, bool briefing) {
   TheTheme().Stop();
   TheWorld().is_tanya_dead() = TheWorld().save_tanya();
-  if (!Read_Scenario(name)) {
+  if (!LoadScenario(name)) {
     return false;
   }
 
-  // Read_Scenario() has made sure the scenario's CD is in; from here on any
+  // LoadScenario() has made sure the scenario's CD is in; from here on any
   // CD will do.
   TheGameState().required_cd() = -1;
   TheTheme().Stop();
@@ -299,7 +301,7 @@ bool Start_Scenario(const std::string_view name, bool briefing) {
            absl::StrCat(VQName.at(TheScenario().BriefMovie), ".VQA")))) {
     // A movie may have hidden the mouse; the box needs it.
     game::TheMouse().ForceShow();
-    Restate_Mission();
+    RestateMission();
   }
 
   if (briefing) {
@@ -313,25 +315,26 @@ bool Start_Scenario(const std::string_view name, bool briefing) {
     TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
   }
 
-  // Apply the options now that Read_Scenario() has set up the palette they
+  // Apply the options now that LoadScenario() has set up the palette they
   // adjust.
   TheOptions().Set();
 
   return true;
 }
 
-// The INI read and Fill_In_Data() run with ScenarioInit raised, which tells
+// The INI read and DeriveScenarioState() run with ScenarioInit raised, which
+// tells
 // the object code that it is placing a scenario rather than playing one.
-bool Read_Scenario(const std::string_view name) {
-  Clear_Scenario();
+bool LoadScenario(const std::string_view name) {
+  ClearScenario();
   TheWorld().scenario_init()++;
-  if (Read_Scenario_INI(name)) {
+  if (ReadScenarioIni(name)) {
     // An Aftermath multiplayer game plays by MPLAYER.INI's rules on top of the
     // scenario's, and that file is on the Aftermath CD.
-    bool readini = false;
+    bool read_mplayer_rules = false;
     switch (TheSession().Type) {
       case GAME_NORMAL:
-        readini = false;
+        read_mplayer_rules = false;
         break;
       case GAME_SKIRMISH:
       case GAME_INTERNET:
@@ -339,10 +342,10 @@ bool Read_Scenario(const std::string_view name) {
       case GameType::GAME_NULL_MODEM:
       case GameType::GAME_IPX:
       default:
-        readini = TheSession().IsAftermath;
+        read_mplayer_rules = TheSession().IsAftermath;
         break;
     }
-    if (readini) {
+    if (read_mplayer_rules) {
       // CD index 3 is the Aftermath CD; index 5 is the DVD, which holds
       // everything.
       const int cd_index =
@@ -355,7 +358,8 @@ bool Read_Scenario(const std::string_view name) {
         }
       }
       engine::file::IniFile ini;
-      if (const auto fc = OpenGameFile("MPLAYER.INI"); fc && ini.Load(*fc)) {
+      if (const auto rules_file = OpenGameFile("MPLAYER.INI");
+          rules_file && ini.Load(*rules_file)) {
         TheRules().General(ini);
         TheRules().Recharge(ini);
         TheRules().AI(ini);
@@ -367,7 +371,7 @@ bool Read_Scenario(const std::string_view name) {
         TheRules().Difficulty(ini);
       }
     }
-    Fill_In_Data();
+    DeriveScenarioState();
   } else {
     ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
     game::TheMouse().Show();
@@ -382,7 +386,7 @@ bool Read_Scenario(const std::string_view name) {
   return true;
 }
 
-void Fill_In_Data() {
+void DeriveScenarioState() {
   TheWorld().scenario_init()++;
 
   for (int index = 0; index < TheObjectHeaps().building().Count(); index++) {
@@ -410,19 +414,21 @@ void Fill_In_Data() {
   // Distribute the triggers to the working lists of what they attach to.
   for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
        index++) {
-    TriggerType* tp = TheObjectHeaps().trigger_type().ActiveAt(index);
+    TriggerType* trigger_type = TheObjectHeaps().trigger_type().ActiveAt(index);
 
-    DCHECK(tp != nullptr);
+    DCHECK(trigger_type != nullptr);
 
-    if (base::Any(tp->AttachesTo() & TriggerAttachment::kMap)) {
-      TheWorld().map_triggers().push_back(FindOrMakeTrigger(tp));
+    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kMap)) {
+      TheWorld().map_triggers().push_back(FindOrMakeTrigger(trigger_type));
     }
-    if (base::Any(tp->AttachesTo() & TriggerAttachment::kGeneral)) {
-      TheWorld().logic_triggers().push_back(FindOrMakeTrigger(tp));
+    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kGeneral)) {
+      TheWorld().logic_triggers().push_back(FindOrMakeTrigger(trigger_type));
     }
-    if (base::Any(tp->AttachesTo() & TriggerAttachment::kHouse)) {
-      TheWorld().house_triggers().at(tp->house).push_back(
-          FindOrMakeTrigger(tp));
+    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kHouse)) {
+      TheWorld()
+          .house_triggers()
+          .at(trigger_type->house)
+          .push_back(FindOrMakeTrigger(trigger_type));
     }
   }
 
@@ -466,11 +472,12 @@ void Fill_In_Data() {
   // has more than one (action control other than MULTI_ONLY).
   for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
        index++) {
-    const TriggerType* tp = TheObjectHeaps().trigger_type().ActiveAt(index);
-    if (tp->action1->type() == TriggerActionType::kAllowWin ||
-        (tp->action_control != MULTI_ONLY &&
-         tp->action2->type() == TriggerActionType::kAllowWin)) {
-      HouseClass::As_Pointer(tp->house)->Blockage++;
+    const TriggerType* trigger_type =
+        TheObjectHeaps().trigger_type().ActiveAt(index);
+    if (trigger_type->action1->type() == TriggerActionType::kAllowWin ||
+        (trigger_type->action_control != MULTI_ONLY &&
+         trigger_type->action2->type() == TriggerActionType::kAllowWin)) {
+      HouseClass::As_Pointer(trigger_type->house)->Blockage++;
     }
   }
 
@@ -479,12 +486,13 @@ void Fill_In_Data() {
   // credits however few there are, so a house with less money than storage
   // starts in debt.
   if (TheScenario().IsMoneyTiberium) {
-    for (const HousesType house : magic_enum::enum_values<HousesType>()) {
-      HouseClass* hptr = HouseClass::As_Pointer(house);
-      if (hptr != nullptr) {
-        const int tomove = static_cast<int>(hptr->Capacity - hptr->Tiberium);
-        hptr->Credits -= tomove;
-        hptr->Tiberium += tomove;
+    for (const HousesType house_id : magic_enum::enum_values<HousesType>()) {
+      HouseClass* house = HouseClass::As_Pointer(house_id);
+      if (house != nullptr) {
+        const int ore_to_move =
+            static_cast<int>(house->Capacity - house->Tiberium);
+        house->Credits -= ore_to_move;
+        house->Tiberium += ore_to_move;
       }
     }
   }
@@ -495,15 +503,15 @@ void Fill_In_Data() {
   MapEditClass::All_To_Look(true);
 }
 
-void Post_Load_Game(const bool load_multi) {
-  if (!load_multi) {
+void RebuildAfterLoad(const bool is_multiplayer) {
+  if (!is_multiplayer) {
     TheMap().Overpass();
   }
   TheScenario().BridgeCount = TheMap().Intact_Bridge_Count();
   TheMap().Zone_Reset(kZoneFlagAll);
 }
 
-void Clear_Scenario() {
+void ClearScenario() {
   TheScenario().MissionTimer.Set(0);
   TheScenario().MissionTimer.Stop();
   TheScenario().ElapsedTime.Reset();
@@ -581,7 +589,7 @@ void Clear_Scenario() {
   TheScenario().bOtherProposesDraw = false;
 }
 
-void Do_Win() {
+void EndInVictory() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
   TheTheme().Queue_Song(THEME_QUIET);
@@ -593,7 +601,7 @@ void Do_Win() {
   }
 
   // The horizontal centre of the tactical view, for the announcement.
-  const int x =
+  const int center_x =
       TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
 
   // Announce the win, unless this campaign mission skips the score (the ant
@@ -606,13 +614,13 @@ void Do_Win() {
     TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
                        game::kTransparentBlack, FontType::kVcr,
                        TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-        .Print(TXT_SCENARIO_WON, {x, 180});
-    speech_timer.Set(int64_t{kTimerSecond} * 3);
+        .Print(TXT_SCENARIO_WON, {center_x, 180});
+    announcement_timer.Set(int64_t{kTimerSecond} * 3);
     // Let whatever is being said finish before the announcement.
     while (IsSpeaking()) {
     }
     Speak(VOX_ACCOMPLISHED);
-    while (speech_timer.HasTimeLeft() || IsSpeaking()) {
+    while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
       ServiceRealTime();
     }
   }
@@ -699,7 +707,7 @@ void Do_Win() {
   }
 
   // ScenarioName now names the next scenario.
-  Start_Scenario(TheScenario().ScenarioName);
+  StartScenario(TheScenario().ScenarioName);
 
   // Reading the scenario stopped the mission timer; restart it from this
   // mission's if the new one inherits it.
@@ -713,7 +721,7 @@ void Do_Win() {
   game::TheMouse().Show();
 }
 
-void Do_Lose() {
+void EndInDefeat() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
 
@@ -726,7 +734,7 @@ void Do_Lose() {
   }
 
   // The horizontal centre of the tactical view, for the announcement.
-  const int x =
+  const int center_x =
       TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
 
   // Announce the loss.
@@ -734,13 +742,13 @@ void Do_Lose() {
   TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
                      game::kTransparentBlack, FontType::kVcr,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-      .Print(TXT_SCENARIO_LOST, {x, 180});
-  speech_timer.Set(int64_t{kTimerSecond} * 3);
+      .Print(TXT_SCENARIO_LOST, {center_x, 180});
+  announcement_timer.Set(int64_t{kTimerSecond} * 3);
   // Let whatever is being said finish before the announcement.
   while (IsSpeaking()) {
   }
   Speak(VOX_FAIL);
-  while (speech_timer.HasTimeLeft() || IsSpeaking()) {
+  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
     ServiceRealTime();
   }
 
@@ -773,7 +781,7 @@ void Do_Lose() {
       !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
     game::TheMouse().Hide();
     game::TheKeyboard().Clear();
-    Start_Scenario(TheScenario().ScenarioName, false);
+    StartScenario(TheScenario().ScenarioName, false);
 
     // Start the mission timer from the value carried into this scenario.
     if (TheScenario().IsInheritTimer) {
@@ -791,8 +799,9 @@ void Do_Lose() {
   game::TheMouse().Show();
 }
 
-// Follows Do_Win() and Do_Lose(); only a multiplayer game can end in a draw.
-void Do_Draw() {
+// Follows EndInVictory() and EndInDefeat(); only a multiplayer game can end in
+// a draw.
+void EndInDraw() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
 
@@ -805,7 +814,7 @@ void Do_Draw() {
   }
 
   // The horizontal centre of the tactical view, for the announcement.
-  const int x =
+  const int center_x =
       TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
 
   // Announce the draw.
@@ -813,13 +822,13 @@ void Do_Draw() {
   TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
                      game::kTransparentBlack, FontType::kVcr,
                      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-      .Print(TXT_WOL_DRAW, {x, 180});
-  speech_timer.Set(int64_t{kTimerSecond} * 3);
+      .Print(TXT_WOL_DRAW, {center_x, 180});
+  announcement_timer.Set(int64_t{kTimerSecond} * 3);
   // Let whatever is being said finish before the announcement.
   while (IsSpeaking()) {
   }
   Speak(VOX_CONTROL_EXIT);
-  while (speech_timer.HasTimeLeft() || IsSpeaking()) {
+  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
     ServiceRealTime();
   }
 
@@ -836,17 +845,17 @@ void Do_Draw() {
   game::TheMouse().Show();
 }
 
-void Do_Restart() {
+void RestartMission() {
   // Started before the restart, so the time spent loading counts towards it.
-  engine::platform::Countdown<engine::platform::SystemTickSource> timer;
-  timer.Set(int64_t{kTicksPerSecond} * 4);
+  engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
+  message_timer.Set(int64_t{kTicksPerSecond} * 4);
   TheTheme().Queue_Song(THEME_QUIET);
 
   WWMessageBox().Process(TXT_RESTARTING, TXT_NONE);
 
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheKeyboard().Clear();
-  Start_Scenario(TheScenario().ScenarioName, false);
+  StartScenario(TheScenario().ScenarioName, false);
 
   // Start the mission timer from the value carried into this scenario.
   if (TheScenario().IsInheritTimer) {
@@ -855,7 +864,7 @@ void Do_Restart() {
   }
 
   // Keep the "restarting" message up for at least four seconds.
-  while (timer.HasTimeLeft()) {
+  while (message_timer.HasTimeLeft()) {
     ServiceRealTime();
   }
   game::TheKeyboard().Clear();
@@ -863,7 +872,7 @@ void Do_Restart() {
   TheMap().Render();
 }
 
-BriefingAction Restate_Mission() {
+BriefingAction RestateMission() {
   if (std::string_view(TheScenario().ScenarioName).empty() ||
       std::string_view(TheScenario().BriefingText).empty()) {
     return BriefingAction::kResume;
@@ -878,13 +887,13 @@ BriefingAction Restate_Mission() {
   }
 
   // Choose buttons based on video availability.
-  const int resume_btn = has_video ? TXT_RESUME_MISSION : TXT_OK;
-  const int video_btn = has_video ? TXT_VIDEO : TXT_NONE;
+  const int resume_text_id = has_video ? TXT_RESUME_MISSION : TXT_OK;
+  const int video_text_id = has_video ? TXT_VIDEO : TXT_NONE;
 
   // Display mission briefing.
-  const int clicked =
-      ShowBriefingMessageBox(TheScenario().BriefingText, resume_btn, video_btn);
-  if (clicked == video_btn && has_video) {
+  const int clicked = ShowBriefingMessageBox(TheScenario().BriefingText,
+                                             resume_text_id, video_text_id);
+  if (clicked == video_text_id && has_video) {
     return BriefingAction::kPlayVideo;
   }
 
@@ -893,43 +902,45 @@ BriefingAction Restate_Mission() {
 
 // The briefing box's button ids. A click comes back from the gadget list as
 // the id with kBriefingButtonFlag set.
-static constexpr int kButton1 = 1;
-static constexpr int kButton2 = 2;
-static constexpr int kButton3 = 3;
+static constexpr int kLeftButton = 1;
+static constexpr int kRightButton = 2;
+static constexpr int kMoreButton = 3;
 static constexpr uint32_t kBriefingButtonFlag =
     0x8000;  // Set in a pressed button's key.
 
 // Maximum characters to display per page of briefing text.
 static constexpr size_t kMaxCharsPerPage = 512;
 
-// Button 1 is on the left, button 2 on the right and button 3 ("MORE") in
-// the middle. The box types the page out a character at a time, with a
-// click and a short pause at each line break, then waits for a button.
-int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
-                           bool fade_to_black) {
+// "MORE" sits between the left and the right button. The box types the page out
+// a character at a time, with a click and a short pause at each line break,
+// then waits for a button.
+int ShowBriefingMessageBox(std::string_view text, int left_text_id,
+                           int right_text_id, bool fade_to_black) {
   if (fade_to_black) {
     ThePalettes().black_palette().Set(kFadePaletteMedium, ServiceRealTime);
   }
 
-  // 1 for button 1, 0 for button 2, 2 for button 3.
-  int retval = 0;
+  // 1 for the left button, 0 for the right one, 2 for "MORE".
+  int choice = 0;
 
   // Track which text ID each button position represents after shifting.
-  int left_btn_text_id = left_btn;
-  const int right_btn_text_id = right_btn;
+  int left_result_id = left_text_id;
+  const int right_result_id = right_text_id;
   int selection = 0;
   // The buttons in their left-to-right order, which the arrow keys walk, and
   // the id of each.
   std::array<game::TextButton*, 3> buttons{};
-  bool display = true;  // The buttons need drawing.
+  bool buttons_need_drawing = true;
   // 0, which no button has, where there is no button.
-  std::array<int, 3> realval{};
-  int morebutton = 3;  // Which button says "MORE": 3, or 1 once moved to 2.
+  std::array<int, 3> button_ids{};
+  // Which button says "MORE": 3 ("MORE" itself), or 1 once the text has moved
+  // to the right button; one more than its `choice`.
+  int more_button_number = 3;
 
   // A button with an empty text is not shown.
-  std::string_view b1txt = TextString(left_btn);
-  std::string_view b2txt = TextString(right_btn);
-  std::string_view b3txt = [] {
+  std::string_view left_text = TextString(left_text_id);
+  std::string_view right_text = TextString(right_text_id);
+  std::string_view more_text = [] {
     if (config::kIsFrench) {
       return "SUITE";
     }
@@ -939,28 +950,28 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
     return "MORE";
   }();
 
-  const auto briefsnd = MixArchive::RetrieveData("BRIEFING.AUD");
+  const auto line_break_sound = MixArchive::RetrieveData("BRIEFING.AUD");
 
   Set_Color_Scheme(&ThePalettes().color_remaps().at(PCOLOR_TYPE));
 
   // If the message fits on one page, hide the "MORE" button.
-  if (msg.size() < kMaxCharsPerPage) {
-    b3txt = {};
+  if (text.size() < kMaxCharsPerPage) {
+    more_text = {};
   }
 
-  // With no text for button one, button two's text moves to it.
-  if (b1txt.empty()) {
-    b1txt = b2txt;
-    b2txt = {};
-    left_btn_text_id = right_btn;  // Button 1 now shows right_btn's text.
+  // With no text for the left button, the right button's text moves to it.
+  if (left_text.empty()) {
+    left_text = right_text;
+    right_text = {};
+    left_result_id = right_text_id;  // The left button now shows its text.
   }
 
-  // With no text for button two, button three's text (always "MORE") moves
-  // to it, and so does the "more" role.
-  if (b2txt.empty() && !b3txt.empty()) {
-    b2txt = b3txt;
-    b3txt = {};
-    morebutton = 1;
+  // With no text for the right button, the "MORE" text moves to it, and so
+  // does the "more" role.
+  if (right_text.empty() && !more_text.empty()) {
+    right_text = more_text;
+    more_text = {};
+    more_button_number = 1;
   }
 
   PixelView& view = TheScreen().visible_view();
@@ -969,37 +980,39 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
       TextFontStyle(FontType::k6PointGradient, TPF_USE_GRAD_PAL);
   // Size the buttons and note each one's first letter, its hotkey. All the
   // buttons are as wide as the widest, and at least 80 pixels.
-  char b1char = '\0';
-  char b2char = '\0';
-  char b3char = '\0';
-  int bwidth = 0;
-  int bheight = 0;
-  int numbuttons = 0;
-  if (!b1txt.empty()) {
-    b1char = static_cast<char>(toupper(b1txt.front()));
+  char left_hotkey = '\0';
+  char right_hotkey = '\0';
+  char more_hotkey = '\0';
+  int button_width = 0;
+  int button_height = 0;
+  int button_count = 0;
+  if (!left_text.empty()) {
+    left_hotkey = static_cast<char>(toupper(left_text.front()));
 
-    bheight = FontLineHeight(font) + 2;
-    bwidth = std::max(StringPixelWidth(font, b1txt) + 8, 80);
-    if (!b2txt.empty()) {
-      numbuttons = 2;
-      b2char = static_cast<char>(toupper(b2txt.front()));
-      bwidth = std::max(StringPixelWidth(font, b2txt) + 8, bwidth);
+    button_height = FontLineHeight(font) + 2;
+    button_width = std::max(StringPixelWidth(font, left_text) + 8, 80);
+    if (!right_text.empty()) {
+      button_count = 2;
+      right_hotkey = static_cast<char>(toupper(right_text.front()));
+      button_width =
+          std::max(StringPixelWidth(font, right_text) + 8, button_width);
 
-      if (!b3txt.empty()) {
-        numbuttons = 3;
-        b3char = static_cast<char>(toupper(b3txt.front()));
-        bwidth = std::max(StringPixelWidth(font, b3txt) + 8, bwidth);
+      if (!more_text.empty()) {
+        button_count = 3;
+        more_hotkey = static_cast<char>(toupper(more_text.front()));
+        button_width =
+            std::max(StringPixelWidth(font, more_text) + 8, button_width);
       }
 
     } else {
-      numbuttons = 1;
+      button_count = 1;
     }
   }
 
   // Determine the portion of text to display on this page.
   // If text is longer than one page, truncate at the last space.
-  std::string_view page_text = msg.substr(0, kMaxCharsPerPage - 1);
-  if (page_text.size() < msg.size()) {
+  std::string_view page_text = text.substr(0, kMaxCharsPerPage - 1);
+  if (page_text.size() < text.size()) {
     const size_t last_space = page_text.rfind(' ');
     if (last_space != std::string_view::npos) {
       page_text = page_text.substr(0, last_space);
@@ -1008,55 +1021,58 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
   // A copy for Format_Window_String() to break into lines.
   std::string page(page_text);
-  int width = 0;
-  int height = 0;
-  Format_Window_String(font, page, 300, width, height);
+  int box_width = 0;
+  int box_height = 0;
+  Format_Window_String(font, page, 300, box_width, box_height);
   // Room for the margins, and for the row of buttons when there is one.
-  height += numbuttons == 0 ? 30 : 60;
+  box_height += button_count == 0 ? 30 : 60;
 
-  const int x = (view.width() - width) / 2;
-  const int y = (view.height() - height) / 2;
+  const int box_x = (view.width() - box_width) / 2;
+  const int box_y = (view.height() - box_height) / 2;
 
   // Build all three buttons; only the ones with a text join the list. A lone
-  // button 1 is centred.
-  game::TextButton button1(
-      kUiSkin, kButton1, b1txt, kButtonFont, kButtonFlags,
-      base::Point{x + (numbuttons == 1 ? (width - bwidth) / 2 : 10),
-                  y + height - (bheight + 5)},
-      bwidth);
+  // left button is centred.
+  game::TextButton left_button(
+      kUiSkin, kLeftButton, left_text, kButtonFont, kButtonFlags,
+      base::Point{
+          box_x + (button_count == 1 ? (box_width - button_width) / 2 : 10),
+          box_y + box_height - (button_height + 5)},
+      button_width);
 
-  game::TextButton button2(
-      kUiSkin, kButton2, b2txt, kButtonFont, kButtonFlags,
-      base::Point{x + width - (bwidth + 10), y + height - (bheight + 5)},
-      bwidth);
+  game::TextButton right_button(
+      kUiSkin, kRightButton, right_text, kButtonFont, kButtonFlags,
+      base::Point{box_x + box_width - (button_width + 10),
+                  box_y + box_height - (button_height + 5)},
+      button_width);
 
-  game::TextButton button3(kUiSkin, kButton3, b3txt, kButtonFont, kButtonFlags,
-                           base::Point{0, y + height - (bheight + 5)});
-  button3.SetPosition(
-      base::Point{x + ((width - button3.width()) / 2), button3.y()});
+  game::TextButton more_button(
+      kUiSkin, kMoreButton, more_text, kButtonFont, kButtonFlags,
+      base::Point{0, box_y + box_height - (button_height + 5)});
+  more_button.SetPosition(base::Point{
+      box_x + ((box_width - more_button.width()) / 2), more_button.y()});
 
-  game::GadgetList buttonlist;
+  game::GadgetList gadgets;
   // The highlighted button, as an index into `buttons`.
-  int curbutton = 0;
+  int highlighted = 0;
 
   // Add the buttons left to right; the first one starts highlighted.
-  if (numbuttons) {
-    buttonlist.Add(button1);
-    buttons.at(0) = &button1;
-    realval.at(0) = kButton1;
-    if (numbuttons > 2) {
-      buttons.at(1) = &button3;
-      realval.at(1) = kButton3;
-      buttonlist.Add(button2);
-      buttonlist.Add(button3);
-      buttons.at(2) = &button2;
-      realval.at(2) = kButton2;
-      buttons.at(base::ToSize(curbutton))->TurnOn();
-    } else if (numbuttons == 2) {
-      buttonlist.Add(button2);
-      buttons.at(1) = &button2;
-      realval.at(1) = kButton2;
-      buttons.at(base::ToSize(curbutton))->TurnOn();
+  if (button_count) {
+    gadgets.Add(left_button);
+    buttons.at(0) = &left_button;
+    button_ids.at(0) = kLeftButton;
+    if (button_count > 2) {
+      buttons.at(1) = &more_button;
+      button_ids.at(1) = kMoreButton;
+      gadgets.Add(right_button);
+      gadgets.Add(more_button);
+      buttons.at(2) = &right_button;
+      button_ids.at(2) = kRightButton;
+      buttons.at(base::ToSize(highlighted))->TurnOn();
+    } else if (button_count == 2) {
+      gadgets.Add(right_button);
+      buttons.at(1) = &right_button;
+      button_ids.at(1) = kRightButton;
+      buttons.at(base::ToSize(highlighted))->TurnOn();
     }
   }
 
@@ -1064,70 +1080,73 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   // palette.
   game::TheMouse().Hide();
 
-  PaletteClass temp;
-  const char* filename = "SOVPAPER.PCX";
+  PaletteClass paper_palette;
+  const char* paper_file = "SOVPAPER.PCX";
   if (!IsSovietHouse(ThePlayer()->Class->House)) {
-    filename = "ALIPAPER.PCX";
+    paper_file = "ALIPAPER.PCX";
   }
-  engine::gfx::DrawPcxFile(filename, TheScreen().hidden_view(), temp);
+  engine::gfx::DrawPcxFile(paper_file, TheScreen().hidden_view(),
+                           paper_palette);
   TheScreen().hidden_view().BlitTo(TheScreen().visible_view());
 
   // Maps the font's sixteen colours onto the paper palette's ink.
-  static constexpr std::array<uint8_t, 16> _scorepal = {
+  static constexpr std::array<uint8_t, 16> kPaperInkColors = {
       0, 1, 12, 13, 4, 5, 6, 7, 8, 9, 10, 255, 252, 253, 14, 248};
-  temp.Set(kFadePaletteMedium, ServiceRealTime);
+  paper_palette.Set(kFadePaletteMedium, ServiceRealTime);
 
   game::TheKeyboard().Clear();
 
   // The text types out in the font the button constructors above selected
-  // last (each measures itself in kButtonFont), recoloured through _scorepal.
+  // last (each measures itself in kButtonFont), recoloured through
+  // kPaperInkColors.
   // That is not the style the page was wrapped in: it sets letters a pixel
   // closer and lines two pixels closer.
-  FontStyle typed = TextFontStyle(kButtonFont, kButtonFlags);
-  std::ranges::copy(_scorepal, typed.palette.begin());
-  int xprint = x + 20;
-  int yprint = y + 25;
+  FontStyle typing_font = TextFontStyle(kButtonFont, kButtonFlags);
+  std::ranges::copy(kPaperInkColors, typing_font.palette.begin());
+  int cursor_x = box_x + 20;
+  int cursor_y = box_y + 25;
   // Type the page out. '\r' is a break Format_Window_String() made and '@'
   // one the author wrote; character 20 is Westwood's space-tab code, which is
   // not drawn. A key press stops the pauses at the line breaks. A page can
   // be empty: one cut just before the message's last character, a space.
   for (const char& ch : page) {
     if (ch == '\r' || ch == '@') {
-      xprint = x + 20;
-      yprint += FontLineHeight(typed);
+      cursor_x = box_x + 20;
+      cursor_y += FontLineHeight(typing_font);
 
     } else {
       if (ch != 20) {
         TheScreen().visible_view().Print(
-            typed, std::string_view(&ch, 1), xprint, yprint,
+            typing_font, std::string_view(&ch, 1), cursor_x, cursor_y,
             game::kTransparentBlack, game::kTransparentBlack);
-        xprint += CharPixelWidth(typed, ch);
+        cursor_x += CharPixelWidth(typing_font, ch);
       }
     }
     if (ch == '\r' || ch == '@') {
-      engine::audio::TheAudio().Play(briefsnd, 255,
+      engine::audio::TheAudio().Play(line_break_sound, 255,
                                      TheOptions().Normalize_Volume(135));
-      engine::platform::Countdown<engine::platform::SystemTickSource> cd;
-      cd.Set(5);
+      engine::platform::Countdown<engine::platform::SystemTickSource>
+          pause_timer;
+      pause_timer.Set(5);
       do {
         ServiceRealTime();
-      } while (!game::TheKeyboard().Peek() && cd.HasTimeLeft());
+      } while (!game::TheKeyboard().Peek() && pause_timer.HasTimeLeft());
     }
   }
 
   game::TheMouse().Show();
   game::TheKeyboard().Clear();
 
-  if (!buttonlist.empty()) {
-    bool process = true;  // loop while true
+  if (!gadgets.empty()) {
+    bool waiting = true;
     bool pressed = false;
-    while (process) {
-      if (display) {
-        display = false;
+    while (waiting) {
+      if (buttons_need_drawing) {
+        buttons_need_drawing = false;
 
         game::TheMouse().Hide();
         // Redraw the buttons.
-        buttonlist.DrawAll(view);
+        gadgets.DrawAll(view);
         game::TheMouse().Show();
       }
 
@@ -1135,89 +1154,88 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
       ServiceRealTime();
 
       // Fetch and process input.
-      const engine::window::KeyNumber input =
-          buttonlist.Input(view).key;  // user input
-      switch (static_cast<uint32_t>(input)) {
-        case kBriefingButtonFlag | uint32_t{kButton1}:
-          selection = realval.at(0);
+      const engine::window::KeyNumber key = gadgets.Input(view).key;
+      switch (static_cast<uint32_t>(key)) {
+        case kBriefingButtonFlag | uint32_t{kLeftButton}:
+          selection = button_ids.at(0);
           pressed = true;
           break;
 
         // With three buttons ESC is "MORE"; with fewer it selects 0, which
         // is no button, so it does nothing.
         case KN_ESC:
-          if (numbuttons > 2) {
-            selection = realval.at(1);
+          if (button_count > 2) {
+            selection = button_ids.at(1);
             pressed = true;
           } else {
-            selection = realval.at(2);
+            selection = button_ids.at(2);
             pressed = true;
           }
           break;
 
-        case kBriefingButtonFlag | uint32_t{kButton2}:
-          selection = kButton2;
+        case kBriefingButtonFlag | uint32_t{kRightButton}:
+          selection = kRightButton;
           pressed = true;
           break;
 
-        case kBriefingButtonFlag | uint32_t{kButton3}:
-          selection = realval.at(1);
+        case kBriefingButtonFlag | uint32_t{kMoreButton}:
+          selection = button_ids.at(1);
           pressed = true;
           break;
 
         case KN_LEFT:
-          if (numbuttons > 1) {
-            buttons.at(base::ToSize(curbutton))->TurnOff();
-            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
+          if (button_count > 1) {
+            buttons.at(base::ToSize(highlighted))->TurnOff();
+            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
 
-            curbutton--;
-            if (curbutton < 0) {
-              curbutton = numbuttons - 1;
+            highlighted--;
+            if (highlighted < 0) {
+              highlighted = button_count - 1;
             }
 
-            buttons.at(base::ToSize(curbutton))->TurnOn();
-            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
+            buttons.at(base::ToSize(highlighted))->TurnOn();
+            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
           }
           break;
 
         case KN_RIGHT:
-          if (numbuttons > 1) {
-            buttons.at(base::ToSize(curbutton))->TurnOff();
-            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
+          if (button_count > 1) {
+            buttons.at(base::ToSize(highlighted))->TurnOff();
+            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
 
-            curbutton++;
-            if (curbutton > numbuttons - 1) {
-              curbutton = 0;
+            highlighted++;
+            if (highlighted > button_count - 1) {
+              highlighted = 0;
             }
 
-            buttons.at(base::ToSize(curbutton))->TurnOn();
-            buttons.at(base::ToSize(curbutton))->FlagToRedraw();
+            buttons.at(base::ToSize(highlighted))->TurnOn();
+            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
           }
           break;
 
-        // `buttons` runs button 1, 3, 2 when there are three, so the
+        // `buttons` runs left, "MORE", right when there are three, so the
         // highlighted button's id is not its position.
         case KN_RETURN:
-          selection = realval.at(base::ToSize(curbutton));
+          selection = button_ids.at(base::ToSize(highlighted));
           pressed = true;
           break;
 
-        // Check 'input' to see if it's the 1st char of button text
+        // A letter key presses the button whose text starts with it.
         default:
-          if (!b1txt.empty() &&
-              b1char ==
-                  toupper(engine::window::KeyBuffer::ToAscii(KeyCode(input)))) {
-            selection = kButton1;
+          if (!left_text.empty() &&
+              left_hotkey ==
+                  toupper(engine::window::KeyBuffer::ToAscii(KeyCode(key)))) {
+            selection = kLeftButton;
             pressed = true;
-          } else if (!b2txt.empty() &&
-                     b2char == toupper(engine::window::KeyBuffer::ToAscii(
-                                   KeyCode(input)))) {
-            selection = kButton2;
+          } else if (!right_text.empty() &&
+                     right_hotkey == toupper(engine::window::KeyBuffer::ToAscii(
+                                         KeyCode(key)))) {
+            selection = kRightButton;
             pressed = true;
-          } else if (!b3txt.empty() &&
-                     b3char == toupper(engine::window::KeyBuffer::ToAscii(
-                                   KeyCode(input)))) {
-            selection = kButton3;
+          } else if (!more_text.empty() &&
+                     more_hotkey == toupper(engine::window::KeyBuffer::ToAscii(
+                                        KeyCode(key)))) {
+            selection = kMoreButton;
             pressed = true;
           }
           break;
@@ -1225,19 +1243,19 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
       if (pressed) {
         switch (selection) {
-          case kButton1:
-            retval = 1;
-            process = false;
+          case kLeftButton:
+            choice = 1;
+            waiting = false;
             break;
 
-          case kButton2:
-            retval = 0;
-            process = false;
+          case kRightButton:
+            choice = 0;
+            waiting = false;
             break;
 
-          case kButton3:
-            retval = 2;
-            process = false;
+          case kMoreButton:
+            choice = 2;
+            waiting = false;
             break;
           default:
             break;
@@ -1253,10 +1271,11 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   // Handle MORE button - recurse to show next page (no fade on subsequent
   // pages). The next page starts after the space this one was cut at; a page
   // cut with no space in it has none to skip.
-  if (retval == morebutton - 1 && msg.size() > page_text.size()) {
+  if (choice == more_button_number - 1 && text.size() > page_text.size()) {
     const size_t next_page =
-        page_text.size() + (msg.at(page_text.size()) == ' ' ? 1 : 0);
-    return ShowBriefingMessageBox(msg.substr(next_page), left_btn, right_btn,
+        page_text.size() + (text.at(page_text.size()) == ' ' ? 1 : 0);
+    return ShowBriefingMessageBox(text.substr(next_page), left_text_id,
+                                  right_text_id,
                                   /*fade_to_black=*/false);
   }
 
@@ -1264,7 +1283,7 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   game::TheMouse().Hide();
   // Now set the palette, depending on if we're going to show the video or
   // go back to the main menu.
-  switch (retval) {
+  switch (choice) {
     case 0:
     case 1:
       ThePalettes().black_palette().Set(kFadePaletteMedium, ServiceRealTime);
@@ -1278,34 +1297,34 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   Set_Color_Scheme(&ThePalettes().color_remaps().at(PCOLOR_DIALOG_BLUE));
 
   // Convert internal button index to the text ID that was clicked.
-  return retval == 1 ? left_btn_text_id : right_btn_text_id;
+  return choice == 1 ? left_result_id : right_result_id;
 }
 
-void ScenarioClass::Set_Scenario_Name(int scenario, ScenarioPlayerType player,
-                                      game::ScenarioDirType dir,
-                                      ScenarioVarType var) {
-  Scenario = scenario;
+void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
+                                    game::ScenarioDirType direction,
+                                    ScenarioVarType variant) {
+  Scenario = number;
 
-  char c_player = 0;  // character representing player type
-  char c_dir = 0;     // character representing direction type
-  char c_var = 0;     // character representing variation type
+  char side_letter = 0;       // character representing player type
+  char direction_letter = 0;  // character representing direction type
+  char variant_letter = 0;    // character representing variation type
 
   // The player's side is the house's file-name prefix.
   switch (player) {
     case SCEN_PLAYER_SPAIN:
-      c_player = HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix;
+      side_letter = HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix;
       break;
 
     case SCEN_PLAYER_GREECE:
-      c_player = HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix;
+      side_letter = HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix;
       break;
 
     case SCEN_PLAYER_USSR:
-      c_player = HouseTypeClass::As_Reference(HOUSE_USSR).Prefix;
+      side_letter = HouseTypeClass::As_Reference(HOUSE_USSR).Prefix;
       break;
 
     case SCEN_PLAYER_JP:
-      c_player = HouseTypeClass::As_Reference(HOUSE_JP).Prefix;
+      side_letter = HouseTypeClass::As_Reference(HOUSE_JP).Prefix;
       break;
 
     // Multi player scenario.
@@ -1313,92 +1332,94 @@ void ScenarioClass::Set_Scenario_Name(int scenario, ScenarioPlayerType player,
     case ScenarioPlayerType::SCEN_PLAYER_2PLAYER:
     case ScenarioPlayerType::SCEN_PLAYER_MPLAYER:
     default:
-      c_player = HouseTypeClass::As_Reference(HOUSE_MULTI1).Prefix;
+      side_letter = HouseTypeClass::As_Reference(HOUSE_MULTI1).Prefix;
       break;
   }
 
   // The direction, east or west; SCEN_DIR_NONE picks one at random.
-  switch (dir) {
+  switch (direction) {
     case game::SCEN_DIR_EAST:
-      c_dir = 'E';
+      direction_letter = 'E';
       break;
 
     case game::SCEN_DIR_WEST:
-      c_dir = 'W';
+      direction_letter = 'W';
       break;
 
     default:
     case game::SCEN_DIR_NONE:
-      c_dir = PercentChance(50) ? 'W' : 'E';
+      direction_letter = PercentChance(50) ? 'W' : 'E';
       break;
   }
 
   // The variant letter.
-  if (var == SCEN_VAR_NONE) {
+  if (variant == SCEN_VAR_NONE) {
     // Variants are numbered from A with no gaps, so count the files until
     // one is missing, then pick among those.
-    int available = 0;  // Variations A.. that exist, in order.
+    int variant_count = 0;  // Variations A.. that exist, in order.
     for (const ScenarioVarType candidate :
          magic_enum::enum_values<ScenarioVarType>()) {
       if (candidate == SCEN_VAR_LOSE) {
         break;
       }
-      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", c_player,
-                                          scenario, c_dir,
+      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", side_letter,
+                                          number, direction_letter,
                                           'A' + static_cast<int>(candidate)))) {
         break;
       }
-      available++;
+      variant_count++;
     }
 
-    if (available == 0) {
-      c_var = 'X';  // indicates an error
+    if (variant_count == 0) {
+      variant_letter = 'X';  // indicates an error
     } else {
-      c_var = static_cast<char>('A' + RandomPick(0, available - 1));
+      variant_letter =
+          static_cast<char>('A' + RandomPick(0, variant_count - 1));
     }
   } else {
-    switch (var) {
+    switch (variant) {
       case SCEN_VAR_A:
-        c_var = 'A';
+        variant_letter = 'A';
         break;
 
       case SCEN_VAR_B:
-        c_var = 'B';
+        variant_letter = 'B';
         break;
 
       case SCEN_VAR_C:
-        c_var = 'C';
+        variant_letter = 'C';
         break;
 
       case SCEN_VAR_D:
-        c_var = 'D';
+        variant_letter = 'D';
         break;
 
       case ScenarioVarType::SCEN_VAR_NONE:
       case ScenarioVarType::SCEN_VAR_LOSE:
       default:
-        c_var = 'L';
+        variant_letter = 'L';
         break;
     }
   }
 
   // Two digits up to 99; from 100 the number is two base-36 characters,
   // the first always a letter, so the two forms cannot be mistaken.
-  if (scenario < 100) {
+  if (number < 100) {
     absl::SNPrintF(ScenarioName, sizeof(ScenarioName), "SC%c%02d%c%c.INI",
-                   c_player, scenario, c_dir, c_var);
+                   side_letter, number, direction_letter, variant_letter);
   } else {
-    const char first = static_cast<char>((scenario / 36) + 'A');
-    char second = static_cast<char>(scenario % 36);
+    const char high_digit = static_cast<char>((number / 36) + 'A');
+    char low_digit = static_cast<char>(number % 36);
 
-    if (second < 10) {
-      second += '0';
+    if (low_digit < 10) {
+      low_digit += '0';
     } else {
-      second = static_cast<char>(second - 10 + 'A');
+      low_digit = static_cast<char>(low_digit - 10 + 'A');
     }
 
     absl::SNPrintF(ScenarioName, sizeof(ScenarioName), "SC%c%c%c%c%c.INI",
-                   c_player, first, second, c_dir, c_var);
+                   side_letter, high_digit, low_digit, direction_letter,
+                   variant_letter);
   }
 }
 
@@ -1413,7 +1434,7 @@ void ScenarioClass::AdvanceToNextScenario(const ScenarioVarType variant) {
     name = MissionWithVariant(name, VariantLetter(variant));
   }
   // This also reads the new number back into Scenario.
-  Set_Scenario_Name(name);
+  SetScenarioName(name);
 }
 
 void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
@@ -1421,33 +1442,33 @@ void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
                  MissionWithVariant(ScenarioName, VariantLetter(variant)));
 }
 
-void ScenarioClass::Set_Scenario_Name(const std::string_view name) {
+void ScenarioClass::SetScenarioName(const std::string_view name) {
   base::SafeCopy(ScenarioName, name);
   base::At(ScenarioName, std::ssize(ScenarioName) - 1) = '\0';
 
-  // Two digits, or the base-36 pair Set_Scenario_Name() writes from 100 up.
-  char buf[3];
-  base::CopyBytes(base::ObjectBytes(buf),
+  // Two digits, or the base-36 pair SetScenarioName() writes from 100 up.
+  char digits[3];
+  base::CopyBytes(base::ObjectBytes(digits),
                   std::as_bytes(base::Suffix(ScenarioName, 3)), 2);
-  base::At(buf, 2) = '\0';
-  if (base::At(buf, 0) > '9' || base::At(buf, 1) > '9') {
-    char first = base::At(buf, 0);
-    char second = base::At(buf, 1);
-    if (first <= '9') {
-      first -= '0';
+  base::At(digits, 2) = '\0';
+  if (base::At(digits, 0) > '9' || base::At(digits, 1) > '9') {
+    char high_digit = base::At(digits, 0);
+    char low_digit = base::At(digits, 1);
+    if (high_digit <= '9') {
+      high_digit -= '0';
     } else {
-      first -= 'A';
+      high_digit -= 'A';
     }
 
-    if (second <= '9') {
-      second -= '0';
+    if (low_digit <= '9') {
+      low_digit -= '0';
     } else {
-      second = static_cast<char>(second - 'A' + 10);
+      low_digit = static_cast<char>(low_digit - 'A' + 10);
     }
 
-    Scenario = (36 * first) + second;
+    Scenario = (36 * high_digit) + low_digit;
   } else {
-    Scenario = base::ParseIntegerOr<int>(buf, 0);
+    Scenario = base::ParseIntegerOr<int>(digits, 0);
   }
 }
 
@@ -1493,10 +1514,10 @@ void DropUnfilledTypeReferences() {
 // carry them, and the map (which sets the theater) before the objects on it.
 // ServiceRealTime() between the steps keeps the sound and network alive
 // through a long load.
-bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
+bool ReadScenarioIni(const std::string_view file_name, bool /*unused*/) {
   TheWorld().scenario_init()++;
 
-  Clear_Scenario();
+  ClearScenario();
 
   // Make sure the CD holding the scenario is in the drive. Only a campaign
   // game or an official multiplayer map needs one: a user's map is on the
@@ -1576,7 +1597,7 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   }
 
   engine::file::IniFile ini;
-  const auto file = OpenGameFile(fname);
+  const auto file = OpenGameFile(file_name);
   if (!file ||
       ini.LoadVerified(*file) == engine::file::IniLoadResult::kFailed) {
     TheWorld().scenario_init()--;
@@ -1646,53 +1667,54 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   TheWorld().scenario_crc() = 0;
 
   // The [Basic] section: the title, the movies and the scenario's flags. A
-  // missing entry keeps what Clear_Scenario() left.
-  constexpr std::string_view BASIC = "Basic";
+  // missing entry keeps what ClearScenario() left.
+  constexpr std::string_view kBasic = "Basic";
   base::SafeCopy(TheScenario().Description,
-                 ini.GetString(BASIC, "Name", "<none>"));
+                 ini.GetString(kBasic, "Name", "<none>"));
   TheScenario().IntroMovie =
-      GetVQType(ini, BASIC, "Intro", TheScenario().IntroMovie);
+      GetVQType(ini, kBasic, "Intro", TheScenario().IntroMovie);
   TheScenario().BriefMovie =
-      GetVQType(ini, BASIC, "Brief", TheScenario().BriefMovie);
-  TheScenario().WinMovie = GetVQType(ini, BASIC, "Win", TheScenario().WinMovie);
+      GetVQType(ini, kBasic, "Brief", TheScenario().BriefMovie);
+  TheScenario().WinMovie =
+      GetVQType(ini, kBasic, "Win", TheScenario().WinMovie);
   TheScenario().LoseMovie =
-      GetVQType(ini, BASIC, "Lose", TheScenario().LoseMovie);
+      GetVQType(ini, kBasic, "Lose", TheScenario().LoseMovie);
   TheScenario().ActionMovie =
-      GetVQType(ini, BASIC, "Action", TheScenario().ActionMovie);
+      GetVQType(ini, kBasic, "Action", TheScenario().ActionMovie);
   TheScenario().IsToCarryOver =
-      ini.GetBool(BASIC, "ToCarryOver", TheScenario().IsToCarryOver);
+      ini.GetBool(kBasic, "ToCarryOver", TheScenario().IsToCarryOver);
   TheScenario().IsToInherit =
-      ini.GetBool(BASIC, "ToInherit", TheScenario().IsToInherit);
+      ini.GetBool(kBasic, "ToInherit", TheScenario().IsToInherit);
   TheScenario().IsInheritTimer =
-      ini.GetBool(BASIC, "TimerInherit", TheScenario().IsInheritTimer);
+      ini.GetBool(kBasic, "TimerInherit", TheScenario().IsInheritTimer);
   TheScenario().IsEndOfGame =
-      ini.GetBool(BASIC, "EndOfGame", TheScenario().IsEndOfGame);
+      ini.GetBool(kBasic, "EndOfGame", TheScenario().IsEndOfGame);
   TheScenario().IsTanyaEvac =
-      ini.GetBool(BASIC, "CivEvac", TheScenario().IsTanyaEvac);
-  TheScenario().TransitTheme = GetThemeType(ini, BASIC, "Theme", THEME_NONE);
-  TheWorld().new_ini_format() = ini.GetInt(BASIC, "NewINIFormat", 0);
+      ini.GetBool(kBasic, "CivEvac", TheScenario().IsTanyaEvac);
+  TheScenario().TransitTheme = GetThemeType(ini, kBasic, "Theme", THEME_NONE);
+  TheWorld().new_ini_format() = ini.GetInt(kBasic, "NewINIFormat", 0);
   TheScenario().CarryOverPercent =
-      ini.GetFixed(BASIC, "CarryOverMoney", TheScenario().CarryOverPercent);
+      ini.GetFixed(kBasic, "CarryOverMoney", TheScenario().CarryOverPercent);
   TheScenario().CarryOverPercent.Saturate(1);
-  // TODO: behaviour - Write_Scenario_INI() writes the cap divided by 100 but
+  // TODO: behaviour - WriteScenarioIni() writes the cap divided by 100 but
   // this reads it as it is. Every shipped campaign map says CarryOverCap=0, so
   // no money ever carries over, whatever CarryOverMoney says (0.125 to 1 in
   // 32 of 42 maps); the editor most likely wrote a -1 (no limit) as 0.
   TheScenario().CarryOverCap =
-      ini.GetInt(BASIC, "CarryOverCap", TheScenario().CarryOverCap);
+      ini.GetInt(kBasic, "CarryOverCap", TheScenario().CarryOverCap);
   TheScenario().IsNoSpyPlane =
-      ini.GetBool(BASIC, "NoSpyPlane", TheScenario().IsNoSpyPlane);
+      ini.GetBool(kBasic, "NoSpyPlane", TheScenario().IsNoSpyPlane);
   TheScenario().IsSkipScore =
-      ini.GetBool(BASIC, "SkipScore", TheScenario().IsSkipScore);
+      ini.GetBool(kBasic, "SkipScore", TheScenario().IsSkipScore);
   TheScenario().IsOneTimeOnly =
-      ini.GetBool(BASIC, "OneTimeOnly", TheScenario().IsOneTimeOnly);
+      ini.GetBool(kBasic, "OneTimeOnly", TheScenario().IsOneTimeOnly);
   TheScenario().IsNoMapSel =
-      ini.GetBool(BASIC, "SkipMapSelect", TheScenario().IsNoMapSel);
+      ini.GetBool(kBasic, "SkipMapSelect", TheScenario().IsNoMapSel);
   TheScenario().IsTruckCrate =
-      ini.GetBool(BASIC, "TruckCrate", TheScenario().IsTruckCrate);
+      ini.GetBool(kBasic, "TruckCrate", TheScenario().IsTruckCrate);
   TheScenario().IsMoneyTiberium =
-      ini.GetBool(BASIC, "FillSilos", TheScenario().IsMoneyTiberium);
-  TheScenario().Percent = ini.GetInt(BASIC, "Percent", TheScenario().Percent);
+      ini.GetBool(kBasic, "FillSilos", TheScenario().IsMoneyTiberium);
+  TheScenario().Percent = ini.GetInt(kBasic, "Percent", TheScenario().Percent);
 
   // The houses, which own everything read after them.
   HouseClass::Read_INI(ini);
@@ -1707,7 +1729,7 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   // the houses to the players.
   if (TheSession().Type == GAME_NORMAL) {
     ThePlayer() = HouseClass::As_Pointer(
-        GetHousesType(ini, BASIC, "Player", HOUSE_GREECE));
+        GetHousesType(ini, kBasic, "Player", HOUSE_GREECE));
     // A multiplayer map names a multiplayer house as its player. The lobby
     // gives such a house a country to act like; started as a campaign game
     // nothing has, and the tables of each country's art and units end before
@@ -1718,18 +1740,19 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
     ThePlayer()->Assign_Handicap(TheScenario().Difficulty);
     // The money carried over from the previous mission; a cap of -1 means no
     // limit.
-    int carryover = 0;
+    int carryover_credits = 0;
     if (TheScenario().CarryOverCap != -1) {
-      carryover = std::min(
+      carryover_credits = std::min(
           TheScenario().CarryOverMoney * TheScenario().CarryOverPercent,
           TheScenario().CarryOverCap);
     } else {
-      carryover = TheScenario().CarryOverMoney * TheScenario().CarryOverPercent;
+      carryover_credits =
+          TheScenario().CarryOverMoney * TheScenario().CarryOverPercent;
     }
-    ThePlayer()->Credits += carryover;
-    ThePlayer()->Control.InitialCredits += carryover;
+    ThePlayer()->Credits += carryover_credits;
+    ThePlayer()->Control.InitialCredits += carryover_credits;
   } else {
-    Assign_Houses();
+    AssignHouses();
   }
   ThePlayer()->IsHuman = true;
   ThePlayer()->IsPlayerControl = true;
@@ -1774,11 +1797,12 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   // The briefing: MISSION.INI's, keyed by the scenario's file name, so a
   // translated MISSION.INI can replace it (VG 10/17/96); failing that, the
   // scenario's own [Briefing].
-  engine::file::IniFile mini;
-  if (const auto fc = OpenGameFile("MISSION.INI")) {
-    mini.Load(*fc);
+  engine::file::IniFile mission_ini;
+  if (const auto mission_file = OpenGameFile("MISSION.INI")) {
+    mission_ini.Load(*mission_file);
   }
-  base::SafeCopy(TheScenario().BriefingText, mini.GetTextBlock(fname));
+  base::SafeCopy(TheScenario().BriefingText,
+                 mission_ini.GetTextBlock(file_name));
 
   if (base::At(TheScenario().BriefingText, 0) == '\0') {
     base::SafeCopy(TheScenario().BriefingText, ini.GetTextBlock("Briefing"));
@@ -1797,24 +1821,26 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
     if (TheSession().Options.AIPlayers + TheSession().Players.Count() <
             TheRules().MaxPlayers &&
         !TheDebugState().map_editor_active()) {
-      Remove_AI_Players();
+      RemoveUnusedComputerHouses();
     }
 
     // The starting units go down as in a game, not as scenario objects, so
     // ScenarioInit is dropped for them.
     if (!TheDebugState().map_editor_active()) {
-      const int save_init =
+      const int saved_scenario_init =
           TheWorld().scenario_init();  // turn ScenarioInit off
       TheWorld().scenario_init() = 0;
-      Create_Units(ini.GetBool("Basic", "Official", false));
-      TheWorld().scenario_init() = save_init;  // turn ScenarioInit back on
+      CreateStartingUnits(ini.GetBool("Basic", "Official", false));
+      TheWorld().scenario_init() =
+          saved_scenario_init;  // turn ScenarioInit back on
     }
 
     // Random crates: one a player, kept within the rules' bounds.
     if (TheSession().Options.Goodies) {
-      int count = std::max(TheRules().CrateMinimum, TheSession().NumPlayers);
-      count = std::min(count, TheRules().CrateMaximum);
-      for (int index = 0; index < count; index++) {
+      int crate_count =
+          std::max(TheRules().CrateMinimum, TheSession().NumPlayers);
+      crate_count = std::min(crate_count, TheRules().CrateMaximum);
+      for (int index = 0; index < crate_count; index++) {
         TheMap().Place_Random_Crate();
       }
     }
@@ -1834,43 +1860,43 @@ bool Read_Scenario_INI(const std::string_view fname, bool /*unused*/) {
   return true;
 }
 
-void Write_Scenario_INI(const std::string_view fname) {
+void WriteScenarioIni(const std::string_view file_name) {
   if constexpr (config::kCheatKeysEnabled) {
     engine::file::IniFile ini;
 
     // Load the old file first, so the entries the game reads but never
     // writes, which designers maintain by hand, survive.
-    if (const auto file = OpenGameFile(fname)) {
+    if (const auto file = OpenGameFile(file_name)) {
       ini.LoadVerified(*file);
     }
 
-    constexpr std::string_view BASIC = "Basic";
-    ini.Clear(BASIC);
-    ini.PutString(BASIC, "Name", TheScenario().Description);
-    PutVQType(ini, BASIC, "Intro", TheScenario().IntroMovie);
-    PutVQType(ini, BASIC, "Brief", TheScenario().BriefMovie);
-    PutVQType(ini, BASIC, "Win", TheScenario().WinMovie);
-    PutVQType(ini, BASIC, "Lose", TheScenario().LoseMovie);
-    PutVQType(ini, BASIC, "Action", TheScenario().ActionMovie);
-    PutHousesType(ini, BASIC, "Player", ThePlayer()->Class->House);
-    PutThemeType(ini, BASIC, "Theme", TheScenario().TransitTheme);
-    ini.PutFixed(BASIC, "CarryOverMoney", TheScenario().CarryOverPercent);
-    ini.PutBool(BASIC, "ToCarryOver", TheScenario().IsToCarryOver);
-    ini.PutBool(BASIC, "ToInherit", TheScenario().IsToInherit);
-    ini.PutBool(BASIC, "TimerInherit", TheScenario().IsInheritTimer);
-    ini.PutBool(BASIC, "CivEvac", TheScenario().IsTanyaEvac);
-    ini.PutInt(BASIC, "NewINIFormat", 3);
-    // TODO: behaviour - see the CarryOverCap read in Read_Scenario_INI().
-    ini.PutInt(BASIC, "CarryOverCap", TheScenario().CarryOverCap / 100);
-    ini.PutBool(BASIC, "EndOfGame", TheScenario().IsEndOfGame);
-    ini.PutBool(BASIC, "NoSpyPlane", TheScenario().IsNoSpyPlane);
-    ini.PutBool(BASIC, "SkipScore", TheScenario().IsSkipScore);
-    ini.PutBool(BASIC, "OneTimeOnly", TheScenario().IsOneTimeOnly);
-    ini.PutBool(BASIC, "SkipMapSelect", TheScenario().IsNoMapSel);
-    ini.PutBool(BASIC, "Official", true);
-    ini.PutBool(BASIC, "FillSilos", TheScenario().IsMoneyTiberium);
-    ini.PutBool(BASIC, "TruckCrate", TheScenario().IsTruckCrate);
-    ini.PutInt(BASIC, "Percent", TheScenario().Percent);
+    constexpr std::string_view kBasic = "Basic";
+    ini.Clear(kBasic);
+    ini.PutString(kBasic, "Name", TheScenario().Description);
+    PutVQType(ini, kBasic, "Intro", TheScenario().IntroMovie);
+    PutVQType(ini, kBasic, "Brief", TheScenario().BriefMovie);
+    PutVQType(ini, kBasic, "Win", TheScenario().WinMovie);
+    PutVQType(ini, kBasic, "Lose", TheScenario().LoseMovie);
+    PutVQType(ini, kBasic, "Action", TheScenario().ActionMovie);
+    PutHousesType(ini, kBasic, "Player", ThePlayer()->Class->House);
+    PutThemeType(ini, kBasic, "Theme", TheScenario().TransitTheme);
+    ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().CarryOverPercent);
+    ini.PutBool(kBasic, "ToCarryOver", TheScenario().IsToCarryOver);
+    ini.PutBool(kBasic, "ToInherit", TheScenario().IsToInherit);
+    ini.PutBool(kBasic, "TimerInherit", TheScenario().IsInheritTimer);
+    ini.PutBool(kBasic, "CivEvac", TheScenario().IsTanyaEvac);
+    ini.PutInt(kBasic, "NewINIFormat", 3);
+    // TODO: behaviour - see the CarryOverCap read in ReadScenarioIni().
+    ini.PutInt(kBasic, "CarryOverCap", TheScenario().CarryOverCap / 100);
+    ini.PutBool(kBasic, "EndOfGame", TheScenario().IsEndOfGame);
+    ini.PutBool(kBasic, "NoSpyPlane", TheScenario().IsNoSpyPlane);
+    ini.PutBool(kBasic, "SkipScore", TheScenario().IsSkipScore);
+    ini.PutBool(kBasic, "OneTimeOnly", TheScenario().IsOneTimeOnly);
+    ini.PutBool(kBasic, "SkipMapSelect", TheScenario().IsNoMapSel);
+    ini.PutBool(kBasic, "Official", true);
+    ini.PutBool(kBasic, "FillSilos", TheScenario().IsMoneyTiberium);
+    ini.PutBool(kBasic, "TruckCrate", TheScenario().IsTruckCrate);
+    ini.PutInt(kBasic, "Percent", TheScenario().Percent);
 
     HouseClass::Write_INI(ini);
     TeamType::WriteIni(ini);
@@ -1888,8 +1914,8 @@ void Write_Scenario_INI(const std::string_view fname) {
     if (!std::string_view(TheScenario().BriefingText).empty()) {
       ini.PutTextBlock("Briefing", TheScenario().BriefingText);
     }
-    if (const auto rawfile = OpenDiskFile(fname, FileAccess::kWrite)) {
-      ini.SaveWithDigest(*rawfile);
+    if (const auto out_file = OpenDiskFile(file_name, FileAccess::kWrite)) {
+      ini.SaveWithDigest(*out_file);
     }
   }
 }
@@ -1897,59 +1923,60 @@ void Write_Scenario_INI(const std::string_view fname) {
 // The house a player gets is their position in colour order: the lowest
 // colour plays HOUSE_MULTI1. A player's ID becomes that house, which is also
 // the connection ID the network code uses for them.
-void Assign_Houses() {
-  std::array<bool, kMaxPlayers> assigned{};
+void AssignHouses() {
+  std::array<bool, kMaxPlayers> is_assigned{};
   base::EnumArray<PlayerColorType, bool, 8> color_used{};
-  HousesType house = HOUSE_NONE;
-  HouseClass* housep = nullptr;
+  HousesType house_id = HOUSE_NONE;
+  HouseClass* house = nullptr;
   int color = 0;
 
   // The human players, in order of their colours, which are unique.
   for (int i = 0; i < TheSession().Players.Count(); i++) {
     // Find the unassigned player with the lowest colour.
-    int index = 0;
+    int player_index = 0;
     PlayerColorType lowest_color = PCOLOR_NONE;
     for (int j = 0; j < TheSession().Players.Count(); j++) {
-      if (assigned.at(base::ToSize(j))) {
+      if (is_assigned.at(base::ToSize(j))) {
         continue;
       }
       if (lowest_color == PCOLOR_NONE ||
           TheSession().Players.at(j)->Color < lowest_color) {
         lowest_color = TheSession().Players.at(j)->Color;
-        index = j;
+        player_index = j;
       }
     }
 
-    assigned.at(base::ToSize(index)) = true;
-    color_used.at(TheSession().Players.at(index)->Color) = true;
+    is_assigned.at(base::ToSize(player_index)) = true;
+    color_used.at(TheSession().Players.at(player_index)->Color) = true;
 
     // Give them the next multiplayer house.
-    house = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    housep = HouseClass::As_Pointer(house);
-    base::SafeCopy(housep->IniName, TheSession().Players.at(index)->Name);
+    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
+    house = HouseClass::As_Pointer(house_id);
+    base::SafeCopy(house->IniName, TheSession().Players.at(player_index)->Name);
     // A second copy that stays put for the whole game -- see InitialName.
-    base::SafeCopy(housep->InitialName, TheSession().Players.at(index)->Name);
-    housep->IsHuman = true;
-    housep->Init_Data(TheSession().Players.at(index)->Color,
-                      TheSession().Players.at(index)->House,
-                      TheSession().Options.Credits);
-    if (index == 0) {
-      ThePlayer() = housep;
+    base::SafeCopy(house->InitialName,
+                   TheSession().Players.at(player_index)->Name);
+    house->IsHuman = true;
+    house->Init_Data(TheSession().Players.at(player_index)->Color,
+                     TheSession().Players.at(player_index)->House,
+                     TheSession().Options.Credits);
+    if (player_index == 0) {
+      ThePlayer() = house;
     }
-    housep->Control.TechLevel =
-        build_tech.at(base::ToSize(TheWorld().build_level()));
+    house->Control.TechLevel =
+        kBuildLevelTech.at(base::ToSize(TheWorld().build_level()));
 
-    housep->Assign_Handicap(TheScenario().Difficulty);
+    house->Assign_Handicap(TheScenario().Difficulty);
 
-    TheSession().Players.at(index)->ID = house;
+    TheSession().Players.at(player_index)->ID = house_id;
   }
 
   // The computer players take the houses after the humans'.
   for (int i = static_cast<int>(TheSession().Players.Count());
        i < TheSession().Players.Count() + TheSession().Options.AIPlayers; i++) {
-    house = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    housep = HouseClass::As_Pointer(house);
-    const HousesType pref_house = PercentChance(50) ? HOUSE_GREECE : HOUSE_USSR;
+    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
+    house = HouseClass::As_Pointer(house_id);
+    const HousesType country = PercentChance(50) ? HOUSE_GREECE : HOUSE_USSR;
 
     // Pick a random colour no one has. There are eight colours and at most
     // eight players, so one is always free.
@@ -1961,19 +1988,19 @@ void Assign_Houses() {
     }
     color_used.at(static_cast<PlayerColorType>(color)) = true;
 
-    housep->IsHuman = false;
-    housep->IsStarted = true;
+    house->IsHuman = false;
+    house->IsStarted = true;
 
-    base::SafeCopy(housep->IniName, TextString(TXT_COMPUTER));
+    base::SafeCopy(house->IniName, TextString(TXT_COMPUTER));
 
     if (TheSession().Type != GAME_NORMAL) {
-      housep->IQ = TheRules().MaxIQ;
+      house->IQ = TheRules().MaxIQ;
     }
 
-    housep->Init_Data(static_cast<PlayerColorType>(color), pref_house,
-                      TheSession().Options.Credits);
-    housep->Control.TechLevel =
-        build_tech.at(base::ToSize(TheWorld().build_level()));
+    house->Init_Data(static_cast<PlayerColorType>(color), country,
+                     TheSession().Options.Credits);
+    house->Control.TechLevel =
+        kBuildLevelTech.at(base::ToSize(TheWorld().build_level()));
 
     // With more than one human, the rules can make the computer a level
     // easier.
@@ -1984,62 +2011,63 @@ void Assign_Houses() {
       difficulty =
           static_cast<DifficultyLevel>(static_cast<int>(difficulty) - 1);
     }
-    housep->Assign_Handicap(difficulty);
+    house->Assign_Handicap(difficulty);
   }
 
   // Nobody plays the houses left over.
   for (int i = static_cast<int>(TheSession().Players.Count()) +
                TheSession().Options.AIPlayers;
        i < TheRules().MaxPlayers; i++) {
-    house = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    housep = HouseClass::As_Pointer(house);
-    if (housep != nullptr) {
-      housep->IsDefeated = true;
+    house_id = static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
+    house = HouseClass::As_Pointer(house_id);
+    if (house != nullptr) {
+      house->IsDefeated = true;
     }
   }
 }
 
-// Assign_Houses() has marked the houses in play, the humans' and then the
+// AssignHouses() has marked the houses in play, the humans' and then the
 // computers', so the first AIPlayers houses not human are the computer
 // players and the rest go. Clobber_All() deletes the house itself too.
-static void Remove_AI_Players() {
-  int aicount = 0;
+static void RemoveUnusedComputerHouses() {
+  int computer_count = 0;
 
   for (int i = 0; i < kMaxPlayers; i++) {
-    const auto house =
+    const auto house_id =
         static_cast<HousesType>(i + static_cast<int>(HOUSE_MULTI1));
-    HouseClass* housep = HouseClass::As_Pointer(house);
-    if (!static_cast<bool>(housep->IsHuman)) {
-      aicount++;
-      if (aicount > TheSession().Options.AIPlayers) {
-        housep->Clobber_All();
+    HouseClass* house = HouseClass::As_Pointer(house_id);
+    if (!static_cast<bool>(house->IsHuman)) {
+      computer_count++;
+      if (computer_count > TheSession().Options.AIPlayers) {
+        house->Clobber_All();
       }
     }
   }
 }
 
-static void Create_Units(bool official) {
+static void CreateStartingUnits(bool is_official_map) {
   // The units each side gets: a row is open from its tech level on, and each
   // count of the row gives one of each type listed (UNIT_NONE gives nothing).
-  static const struct {
-    int MinLevel;
-    UnitType AllyType[2];
-    UnitType SovietType[2];
-  } utable[] = {{4, {UNIT_MTANK2, UNIT_LTANK}, {UNIT_MTANK, UNIT_NONE}},
-                {5, {UNIT_APC, UNIT_NONE}, {UNIT_V2_LAUNCHER, UNIT_NONE}},
-                {8, {UNIT_ARTY, UNIT_JEEP}, {UNIT_MTANK, UNIT_NONE}},
-                {10, {UNIT_MTANK2, UNIT_MTANK2}, {UNIT_HTANK, UNIT_NONE}}};
+  static constexpr struct {
+    int min_level;
+    UnitType ally_types[2];
+    UnitType soviet_types[2];
+  } kUnitsByTechLevel[] = {
+      {4, {UNIT_MTANK2, UNIT_LTANK}, {UNIT_MTANK, UNIT_NONE}},
+      {5, {UNIT_APC, UNIT_NONE}, {UNIT_V2_LAUNCHER, UNIT_NONE}},
+      {8, {UNIT_ARTY, UNIT_JEEP}, {UNIT_MTANK, UNIT_NONE}},
+      {10, {UNIT_MTANK2, UNIT_MTANK2}, {UNIT_HTANK, UNIT_NONE}}};
   // # of each type of unit to create
-  std::array<int, std::size(utable)> num_units{};
+  std::array<int, std::size(kUnitsByTechLevel)> unit_counts{};
 
   // The infantry, likewise; each count of a row gives that many soldiers.
-  static const struct {
-    int MinLevel;
-    int AllyCount;
-    InfantryType AllyType;
-    int SovietCount;
-    InfantryType SovietType;
-  } itable[] = {
+  static constexpr struct {
+    int min_level;
+    int ally_count;
+    InfantryType ally_type;
+    int soviet_count;
+    InfantryType soviet_type;
+  } kInfantryByTechLevel[] = {
       {0, 1, INFANTRY_E1, 1, INFANTRY_E1},
       {2, 1, INFANTRY_E3, 1, INFANTRY_E2},
       {4, 1, INFANTRY_E3, 1, INFANTRY_E4},
@@ -2047,55 +2075,59 @@ static void Create_Units(bool official) {
       // table: bug B478, inappropriate infantry given in a bases-off game.
   };
   // # of each type of infantry to create
-  std::array<int, std::size(itable)> num_infantry{};
+  std::array<int, std::size(kInfantryByTechLevel)> infantry_counts{};
 
-  Cell centroid{};  // The house's start position.
-  Cell centerpt{};  // Where the current row's objects are gathered.
+  Cell start_cell{};   // The house's start position.
+  Cell gather_cell{};  // Where the current row's objects are gathered.
 
-  int u_limit = 0;             // Number of utable rows open at this tech level.
-  int i_limit = 0;             // Number of itable rows open at this tech level.
-  TechnoClass* obj = nullptr;  // newly-created object
+  // How many rows of each table are open at this tech level.
+  int unit_rows = 0;
+  int infantry_rows = 0;
+  TechnoClass* object = nullptr;  // newly-created object
   int scaleval = 0;            // value to scale # units or infantry
 
   // Every house uses the local player's tech level, which comes from the
   // lobby's build level.
-  for (int i = 0; i < std::ssize(utable); i++) {
-    if (ThePlayer()->Control.TechLevel >= base::At(utable, i).MinLevel) {
-      u_limit = i + 1;
+  for (int i = 0; i < std::ssize(kUnitsByTechLevel); i++) {
+    if (ThePlayer()->Control.TechLevel >=
+        base::At(kUnitsByTechLevel, i).min_level) {
+      unit_rows = i + 1;
     }
   }
-  for (int i = 0; i < std::ssize(itable); i++) {
-    if (ThePlayer()->Control.TechLevel >= base::At(itable, i).MinLevel) {
-      i_limit = i + 1;
+  for (int i = 0; i < std::ssize(kInfantryByTechLevel); i++) {
+    if (ThePlayer()->Control.TechLevel >=
+        base::At(kInfantryByTechLevel, i).min_level) {
+      infantry_rows = i + 1;
     }
   }
 
   // Two thirds of the lobby's unit count are vehicles, dealt round the open
-  // utable rows; the rest are infantry, dealt round the itable rows.
-  int tot_units =
+  // kUnitsByTechLevel rows; the rest are infantry, dealt round the
+  // kInfantryByTechLevel rows.
+  int total_units =
       TheSession().Options.UnitCount * 2 / 3;  // total # units to create
-  if (u_limit == 0) {
-    tot_units = 0;
+  if (unit_rows == 0) {
+    total_units = 0;
   }
 
-  int j = 0;
-  for (int i = 0; i < tot_units; i++) {
-    num_units.at(base::ToSize(j))++;
-    j++;
-    if (j >= u_limit) {
-      j = 0;
+  int row = 0;
+  for (int i = 0; i < total_units; i++) {
+    unit_counts.at(base::ToSize(row))++;
+    row++;
+    if (row >= unit_rows) {
+      row = 0;
     }
   }
 
-  const int tot_infantry =
-      TheSession().Options.UnitCount - tot_units;  // total # infantry to create
+  const int total_infantry = TheSession().Options.UnitCount -
+                             total_units;  // total # infantry to create
 
-  j = 0;
-  for (int i = 0; i < tot_infantry; i++) {
-    num_infantry.at(base::ToSize(j))++;
-    j++;
-    if (j >= i_limit) {
-      j = 0;
+  row = 0;
+  for (int i = 0; i < total_infantry; i++) {
+    infantry_counts.at(base::ToSize(row))++;
+    row++;
+    if (row >= infantry_rows) {
+      row = 0;
     }
   }
 
@@ -2103,115 +2135,117 @@ static void Create_Units(bool official) {
   // designer should have set the first N, but a missing one is skipped
   // rather than trusted. `taken` marks the ones a house has.
   std::array<bool, 26> taken{};
-  std::array<Cell, 26> waypts{};
-  DCHECK(TheRules().MaxPlayers < std::ssize(waypts));
-  int num_waypts = 0;
+  std::array<Cell, 26> start_cells{};
+  DCHECK(TheRules().MaxPlayers < std::ssize(start_cells));
+  int start_cell_count = 0;
 
   // How many waypoints to draw from. With four players or fewer an official
   // map uses only its first four, so the players start in the positions the
   // designer meant for a small game; an unofficial map uses its first eight.
-  int look_for = std::max(4, static_cast<int>(TheSession().Players.Count()) +
-                                 TheSession().Options.AIPlayers);
-  if (!official) {
-    look_for = 8;
+  int candidate_count =
+      std::max(4, static_cast<int>(TheSession().Players.Count()) +
+                      TheSession().Options.AIPlayers);
+  if (!is_official_map) {
+    candidate_count = 8;
   }
 
-  for (int waycount = 0; waycount < look_for; waycount++) {
-    if (base::At(TheScenario().Waypoint, waycount) != Cell::None()) {
-      waypts.at(base::ToSize(num_waypts)) =
-          base::At(TheScenario().Waypoint, waycount);
-      taken.at(base::ToSize(num_waypts)) = false;
-      num_waypts++;
+  for (int waypoint = 0; waypoint < candidate_count; waypoint++) {
+    if (base::At(TheScenario().Waypoint, waypoint) != Cell::None()) {
+      start_cells.at(base::ToSize(start_cell_count)) =
+          base::At(TheScenario().Waypoint, waypoint);
+      taken.at(base::ToSize(start_cell_count)) = false;
+      start_cell_count++;
     }
   }
 
   // Make up each missing waypoint from a random cell that tracked units can
   // reach.
-  const int deficiency = look_for - num_waypts;
-  if (deficiency > 0) {
-    for (int index = 0; index < deficiency; index++) {
-      Cell trycell = Cell::FromXY(
+  const int missing_count = candidate_count - start_cell_count;
+  if (missing_count > 0) {
+    for (int index = 0; index < missing_count; index++) {
+      Cell cell = Cell::FromXY(
           TheMap().MapCellX + RandomPick(0, TheMap().MapCellWidth - 1),
           TheMap().MapCellY + RandomPick(0, TheMap().MapCellHeight - 1));
 
-      trycell = TheMap().Nearby_Location(trycell, SPEED_TRACK);
-      waypts.at(base::ToSize(num_waypts)) = trycell;
-      taken.at(base::ToSize(num_waypts)) = false;
-      num_waypts++;
+      cell = TheMap().Nearby_Location(cell, SPEED_TRACK);
+      start_cells.at(base::ToSize(start_cell_count)) = cell;
+      taken.at(base::ToSize(start_cell_count)) = false;
+      start_cell_count++;
     }
   }
 
   // Every multiplayer house still in the game. A computer house gets the same
   // units as a human one, and with bases on the same MCV, though it has no
   // base-building AI to use it.
-  int numtaken = 0;
+  int taken_count = 0;
   for (int slot = 0; slot < TheSession().MaxPlayers; slot++) {
-    const auto house =
+    const auto house_id =
         static_cast<HousesType>(static_cast<int>(HOUSE_MULTI1) + slot);
-    // Remove_AI_Players() has deleted the houses not in play.
-    HouseClass* hptr = HouseClass::As_Pointer(house);
-    if (hptr == nullptr) {
+    // RemoveUnusedComputerHouses() has deleted the houses not in play.
+    HouseClass* house = HouseClass::As_Pointer(house_id);
+    if (house == nullptr) {
       continue;
     }
 
     // Pick the house's start position. The first house picks one at random;
     // each later one takes the one farthest from those already taken.
-    if (numtaken == 0) {
-      const int pick = RandomPick(0, num_waypts - 1);
-      centroid = waypts.at(base::ToSize(pick));
+    if (taken_count == 0) {
+      const int pick = RandomPick(0, start_cell_count - 1);
+      start_cell = start_cells.at(base::ToSize(pick));
       taken.at(base::ToSize(pick)) = true;
-      numtaken++;
+      taken_count++;
     } else {
-      std::array<int, 26> score{};
+      std::array<int, 26> distance_sums{};
 
       // Score each free waypoint by the sum of its distances to the taken
       // ones.
-      for (int index = 0; index < num_waypts; index++) {
+      for (int index = 0; index < start_cell_count; index++) {
         if (!taken.at(base::ToSize(index))) {
-          for (int trypoint = 0; trypoint < num_waypts; trypoint++) {
-            if (taken.at(base::ToSize(trypoint))) {
-              score.at(base::ToSize(index)) +=
-                  Distance(waypts.at(base::ToSize(index)).Center(),
-                           waypts.at(base::ToSize(trypoint)).Center());
+          for (int other = 0; other < start_cell_count; other++) {
+            if (taken.at(base::ToSize(other))) {
+              distance_sums.at(base::ToSize(index)) +=
+                  Distance(start_cells.at(base::ToSize(index)).Center(),
+                           start_cells.at(base::ToSize(other)).Center());
             }
           }
         }
       }
 
-      // Take the highest score: the waypoint farthest from all the taken
+      // Take the highest sum: the waypoint farthest from all the taken
       // ones.
       int best = 0;
-      int bestvalue = 0;
-      for (int searchindex = 0; searchindex < num_waypts; searchindex++) {
-        if (score.at(base::ToSize(searchindex)) > bestvalue || bestvalue == 0) {
-          bestvalue = score.at(base::ToSize(searchindex));
-          best = searchindex;
+      int best_score = 0;
+      for (int candidate = 0; candidate < start_cell_count; candidate++) {
+        if (distance_sums.at(base::ToSize(candidate)) > best_score ||
+            best_score == 0) {
+          best_score = distance_sums.at(base::ToSize(candidate));
+          best = candidate;
         }
       }
 
-      centroid = waypts.at(base::ToSize(best));
+      start_cell = start_cells.at(base::ToSize(best));
       taken.at(base::ToSize(best)) = true;
-      numtaken++;
+      taken_count++;
     }
 
-    hptr->Center = centroid.Center();
+    house->Center = start_cell.Center();
 
     // With bases on, every house also gets an MCV, which carries its flag in
     // capture-the-flag.
     if (TheSession().Options.Bases) {
       scaleval = 1;
-      obj = base::NewPooled<UnitClass>(UNIT_MCV, house);
-      if ((!obj->Unlimbo(centroid.Center(), game::Direction::kNorth)) &&
-          (!Scan_Place_Object(obj, centroid))) {
-        base::DeletePooled(obj);
-        obj = nullptr;
+      object = base::NewPooled<UnitClass>(UNIT_MCV, house_id);
+      if ((!object->Unlimbo(start_cell.Center(), game::Direction::kNorth)) &&
+          (!PlaceObjectNear(object, start_cell))) {
+        base::DeletePooled(object);
+        object = nullptr;
       }
 
-      if (obj != nullptr) {
-        hptr->FlagHome = Cell{};
-        hptr->FlagLocation = Target{};
+      if (object != nullptr) {
+        house->FlagHome = Cell{};
+        house->FlagLocation = Target{};
         if (TheSpecialFlags().capture_the_flag) {
-          hptr->Flag_Attach(dynamic_cast<UnitClass*>(obj), true);
+          house->Flag_Attach(dynamic_cast<UnitClass*>(object), true);
         }
       }
     } else {
@@ -2220,36 +2254,39 @@ static void Create_Units(bool official) {
 
     // The vehicles, each row gathered round its own point near the start. A
     // computer house's guard their area; a human's just guard.
-    for (int i = 0; i < u_limit; i++) {
-      centerpt = Clip_Scatter(centroid, 4);
+    for (int i = 0; i < unit_rows; i++) {
+      gather_cell = ScatterWithinMap(start_cell, 4);
 
-      for (j = 0; j < num_units.at(base::ToSize(i)) * scaleval; j++) {
-        if (!IsSovietHouse(hptr->ActLike)) {
-          for (const auto k : base::At(utable, i).AllyType) {
-            if (k != UNIT_NONE) {
-              obj = base::NewPooled<UnitClass>(k, house);
-              if (!Scan_Place_Object(obj, centerpt)) {
-                base::DeletePooled(obj);
+      for (int copy = 0; copy < unit_counts.at(base::ToSize(i)) * scaleval;
+           copy++) {
+        if (!IsSovietHouse(house->ActLike)) {
+          for (const auto unit_type :
+               base::At(kUnitsByTechLevel, i).ally_types) {
+            if (unit_type != UNIT_NONE) {
+              object = base::NewPooled<UnitClass>(unit_type, house_id);
+              if (!PlaceObjectNear(object, gather_cell)) {
+                base::DeletePooled(object);
               } else {
-                if (!hptr->IsHuman) {
-                  obj->Set_Mission(MISSION_GUARD_AREA);
+                if (!house->IsHuman) {
+                  object->Set_Mission(MISSION_GUARD_AREA);
                 } else {
-                  obj->Set_Mission(MISSION_GUARD);
+                  object->Set_Mission(MISSION_GUARD);
                 }
               }
             }
           }
         } else {
-          for (const auto k : base::At(utable, i).SovietType) {
-            if (k != UNIT_NONE) {
-              obj = base::NewPooled<UnitClass>(k, house);
-              if (!Scan_Place_Object(obj, centerpt)) {
-                base::DeletePooled(obj);
+          for (const auto unit_type :
+               base::At(kUnitsByTechLevel, i).soviet_types) {
+            if (unit_type != UNIT_NONE) {
+              object = base::NewPooled<UnitClass>(unit_type, house_id);
+              if (!PlaceObjectNear(object, gather_cell)) {
+                base::DeletePooled(object);
               } else {
-                if (!hptr->IsHuman) {
-                  obj->Set_Mission(MISSION_GUARD_AREA);
+                if (!house->IsHuman) {
+                  object->Set_Mission(MISSION_GUARD_AREA);
                 } else {
-                  obj->Set_Mission(MISSION_GUARD);
+                  object->Set_Mission(MISSION_GUARD);
                 }
               }
             }
@@ -2260,35 +2297,40 @@ static void Create_Units(bool official) {
 
     // The infantry, likewise. Unlimbo() sends infantry hunting, so the
     // mission is set after it.
-    for (int i = 0; i < i_limit; i++) {
-      centerpt = Clip_Scatter(centroid, 4);
+    for (int i = 0; i < infantry_rows; i++) {
+      gather_cell = ScatterWithinMap(start_cell, 4);
 
-      for (j = 0; j < num_infantry.at(base::ToSize(i)) * scaleval; j++) {
-        if (!IsSovietHouse(hptr->ActLike)) {
-          for (int k = 0; k < base::At(itable, i).AllyCount; k++) {
-            obj = base::NewPooled<InfantryClass>(base::At(itable, i).AllyType,
-                                                 house);
-            if (!Scan_Place_Object(obj, centerpt)) {
-              base::DeletePooled(obj);
+      for (int copy = 0; copy < infantry_counts.at(base::ToSize(i)) * scaleval;
+           copy++) {
+        if (!IsSovietHouse(house->ActLike)) {
+          for (int soldier = 0;
+               soldier < base::At(kInfantryByTechLevel, i).ally_count;
+               soldier++) {
+            object = base::NewPooled<InfantryClass>(
+                base::At(kInfantryByTechLevel, i).ally_type, house_id);
+            if (!PlaceObjectNear(object, gather_cell)) {
+              base::DeletePooled(object);
             } else {
-              if (!hptr->IsHuman) {
-                obj->Set_Mission(MISSION_GUARD_AREA);
+              if (!house->IsHuman) {
+                object->Set_Mission(MISSION_GUARD_AREA);
               } else {
-                obj->Set_Mission(MISSION_GUARD);
+                object->Set_Mission(MISSION_GUARD);
               }
             }
           }
         } else {
-          for (int k = 0; k < base::At(itable, i).SovietCount; k++) {
-            obj = base::NewPooled<InfantryClass>(base::At(itable, i).SovietType,
-                                                 house);
-            if (!Scan_Place_Object(obj, centerpt)) {
-              base::DeletePooled(obj);
+          for (int soldier = 0;
+               soldier < base::At(kInfantryByTechLevel, i).soviet_count;
+               soldier++) {
+            object = base::NewPooled<InfantryClass>(
+                base::At(kInfantryByTechLevel, i).soviet_type, house_id);
+            if (!PlaceObjectNear(object, gather_cell)) {
+              base::DeletePooled(object);
             } else {
-              if (!hptr->IsHuman) {
-                obj->Set_Mission(MISSION_GUARD_AREA);
+              if (!house->IsHuman) {
+                object->Set_Mission(MISSION_GUARD_AREA);
               } else {
-                obj->Set_Mission(MISSION_GUARD);
+                object->Set_Mission(MISSION_GUARD);
               }
             }
           }
@@ -2300,15 +2342,15 @@ static void Create_Units(bool official) {
 
 // A cell can take the object when it holds no techno, or when both are
 // infantry, which share cells.
-bool Scan_Place_Object(ObjectClass* obj, Cell cell) {
-  TechnoClass* techno = nullptr;
+bool PlaceObjectNear(ObjectClass* object, Cell cell) {
+  TechnoClass* occupant = nullptr;
 
   // First try to unlimbo the object in the given cell.
   if (TheMap().In_Radar(cell)) {
-    techno = TheMap().at(cell).Cell_Techno();
-    if ((!techno || (techno->What_Am_I() == RTTI_INFANTRY &&
-                     obj->What_Am_I() == RTTI_INFANTRY)) &&
-        obj->Unlimbo(cell.Center(), game::Direction::kNorth)) {
+    occupant = TheMap().at(cell).Cell_Techno();
+    if ((!occupant || (occupant->What_Am_I() == RTTI_INFANTRY &&
+                       object->What_Am_I() == RTTI_INFANTRY)) &&
+        object->Unlimbo(cell.Center(), game::Direction::kNorth)) {
       return true;
     }
   }
@@ -2317,39 +2359,39 @@ bool Scan_Place_Object(ObjectClass* obj, Cell cell) {
   // eight directions, starting from a random one, and on a second pass the
   // same cells scattered by one, so the objects do not line up along spokes.
   // The nearest free cells fill first.
-  for (int dist = 1; dist < 32; dist++) {
-    game::Facing rot =
+  for (int distance = 1; distance < 32; distance++) {
+    game::Facing facing =
         RandomPick(game::Facing::kNorth,
                    game::Facing::kNorthWest);  // for object placement
 
-    for (int tryval = 0; tryval < 2; tryval++) {
-      for (game::Facing fcounter = game::Facing::kNorth;
-           fcounter <= game::Facing::kNorthWest; fcounter++) {
-        bool skipit = false;
+    for (int pass = 0; pass < 2; pass++) {
+      for (game::Facing step = game::Facing::kNorth;
+           step <= game::Facing::kNorthWest; step++) {
+        bool skip = false;
 
-        Cell newcell = Clip_Move(cell, rot, dist);
+        Cell candidate = MoveWithinMap(cell, facing, distance);
 
-        if (tryval > 0) {
-          newcell = Clip_Scatter(newcell, 1);
+        if (pass > 0) {
+          candidate = ScatterWithinMap(candidate, 1);
         }
 
         // The scatter can land back on the centre, which was tried already.
-        if (newcell == cell) {
-          skipit = true;
+        if (candidate == cell) {
+          skip = true;
         }
 
-        if (!skipit) {
-          techno = TheMap().at(newcell).Cell_Techno();
-          if ((!techno || (techno->What_Am_I() == RTTI_INFANTRY &&
-                           obj->What_Am_I() == RTTI_INFANTRY)) &&
-              obj->Unlimbo(newcell.Center(), game::Direction::kNorth)) {
+        if (!skip) {
+          occupant = TheMap().at(candidate).Cell_Techno();
+          if ((!occupant || (occupant->What_Am_I() == RTTI_INFANTRY &&
+                             object->What_Am_I() == RTTI_INFANTRY)) &&
+              object->Unlimbo(candidate.Center(), game::Direction::kNorth)) {
             return true;
           }
         }
 
-        rot++;
-        if (rot > game::Facing::kNorthWest) {
-          rot = game::Facing::kNorth;
+        facing++;
+        if (facing > game::Facing::kNorthWest) {
+          facing = game::Facing::kNorth;
         }
       }
     }
@@ -2358,7 +2400,7 @@ bool Scan_Place_Object(ObjectClass* obj, Cell cell) {
   return false;
 }
 
-static Cell Clip_Scatter(Cell cell, int maxdist) {
+static Cell ScatterWithinMap(Cell cell, int max_distance) {
   int x = cell.x();
   int y = cell.y();
 
@@ -2368,28 +2410,28 @@ static Cell Clip_Scatter(Cell cell, int maxdist) {
   const int ymin = TheMap().MapCellY;
   const int ymax = ymin + TheMap().MapCellHeight - 1;
 
-  const int xdist = RandomPick(0, maxdist);
+  const int x_offset = RandomPick(0, max_distance);
   if (PercentChance(50)) {
-    x += xdist;
+    x += x_offset;
     x = std::min(x, xmax);
   } else {
-    x -= xdist;
+    x -= x_offset;
     x = std::max(x, xmin);
   }
 
-  const int ydist = RandomPick(0, maxdist);
+  const int y_offset = RandomPick(0, max_distance);
   if (PercentChance(50)) {
-    y += ydist;
+    y += y_offset;
     y = std::min(y, ymax);
   } else {
-    y -= ydist;
+    y -= y_offset;
     y = std::max(y, ymin);
   }
 
   return Cell::FromXY(x, y);
 }
 
-static Cell Clip_Move(Cell cell, game::Facing facing, int dist) {
+static Cell MoveWithinMap(Cell cell, game::Facing facing, int distance) {
   int x = cell.x();
   int y = cell.y();
 
@@ -2402,39 +2444,39 @@ static Cell Clip_Move(Cell cell, game::Facing facing, int dist) {
   // North is up, so towards north y falls.
   switch (facing) {
     case game::Facing::kNorth:
-      y -= dist;
+      y -= distance;
       break;
 
     case game::Facing::kNorthEast:
-      x += dist;
-      y -= dist;
+      x += distance;
+      y -= distance;
       break;
 
     case game::Facing::kEast:
-      x += dist;
+      x += distance;
       break;
 
     case game::Facing::kSouthEast:
-      x += dist;
-      y += dist;
+      x += distance;
+      y += distance;
       break;
 
     case game::Facing::kSouth:
-      y += dist;
+      y += distance;
       break;
 
     case game::Facing::kSouthWest:
-      x -= dist;
-      y += dist;
+      x -= distance;
+      y += distance;
       break;
 
     case game::Facing::kWest:
-      x -= dist;
+      x -= distance;
       break;
 
     case game::Facing::kNorthWest:
-      x -= dist;
-      y -= dist;
+      x -= distance;
+      y -= distance;
       break;
     case game::Facing::kNone:
     default:
@@ -2449,7 +2491,7 @@ static Cell Clip_Move(Cell cell, game::Facing facing, int dist) {
 
 // The name is SC<side><number><direction><variant>: the side at [2], the
 // number at [3..4], the direction at [5] and the variant letter at [6].
-ScenarioNameParts Disect_Scenario_Name(const std::string_view name) {
+ScenarioNameParts ParseScenarioName(const std::string_view name) {
   ScenarioNameParts parts;
   if (name.size() < 7) {
     return parts;
@@ -2457,30 +2499,30 @@ ScenarioNameParts Disect_Scenario_Name(const std::string_view name) {
 
   // The number: two digits, or the base-36 pair used from 100 up.
   const std::string_view number = name.substr(3, 2);
-  char first = number.front();
-  char second = number.back();
-  if (first <= '9' && second <= '9') {
+  char high_digit = number.front();
+  char low_digit = number.back();
+  if (high_digit <= '9' && low_digit <= '9') {
     parts.scenario = base::ParseIntegerOr<int>(number, 0);
   } else {
-    if (first <= '9') {
-      first -= '0';
+    if (high_digit <= '9') {
+      high_digit -= '0';
     } else {
-      if (first >= 'a' && first <= 'z') {
-        first -= 'a';
+      if (high_digit >= 'a' && high_digit <= 'z') {
+        high_digit -= 'a';
       } else {
-        first -= 'A';
+        high_digit -= 'A';
       }
     }
-    if (second <= '9') {
-      second -= '0';
+    if (low_digit <= '9') {
+      low_digit -= '0';
     } else {
-      if (second >= 'a' && second <= 'z') {
-        second = static_cast<char>(second - 'a' + 10);
+      if (low_digit >= 'a' && low_digit <= 'z') {
+        low_digit = static_cast<char>(low_digit - 'a' + 10);
       } else {
-        second = static_cast<char>(second - 'A' + 10);
+        low_digit = static_cast<char>(low_digit - 'A' + 10);
       }
     }
-    parts.scenario = (36 * first) + second;
+    parts.scenario = (36 * high_digit) + low_digit;
   }
 
   // The side, by the house prefix; anything else reads as the Allies.

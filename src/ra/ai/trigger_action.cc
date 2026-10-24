@@ -739,8 +739,7 @@ class GlobalAction final : public TriggerAction {
 
   [[nodiscard]] TriggerActionType type() const override { return type_; }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    TheScenario().Set_Global_To(global_,
-                                type_ == TriggerActionType::kSetGlobal);
+    TheScenario().SetGlobal(global_, type_ == TriggerActionType::kSetGlobal);
     return true;
   }
   [[nodiscard]] TriggerActionRecord ToRecord() const override {

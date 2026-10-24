@@ -206,7 +206,7 @@ ObjectClass::ObjectClass(RTTIType rtti, int id)
 // the trace points at the innocent caller that stepped on it.
 //
 // The derived destructors deliberately skip Limbo() while the game is
-// shutting down, because Clear_Scenario() empties the layers wholesale, so
+// shutting down, because ClearScenario() empties the layers wholesale, so
 // only an active game can expect the object to be gone from them by now.
 ObjectClass::~ObjectClass() {
   if (TheGameState().active()) {

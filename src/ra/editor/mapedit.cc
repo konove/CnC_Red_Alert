@@ -1715,7 +1715,7 @@ void MapEditClass::Main_Menu() {
         }
         Changed = false;
         TheDebugState().set_map_editor_active(false);
-        Start_Scenario(TheScenario().ScenarioName);
+        StartScenario(TheScenario().ScenarioName);
         return;
       default:
         break;

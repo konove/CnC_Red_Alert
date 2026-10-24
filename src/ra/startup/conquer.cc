@@ -515,16 +515,16 @@ static bool FinishScenarioIfDecided() {
 
   switch (outcome) {
     case ScenarioOutcome::kWin:
-      Do_Win();
+      EndInVictory();
       break;
     case ScenarioOutcome::kLose:
-      Do_Lose();
+      EndInDefeat();
       break;
     case ScenarioOutcome::kRestart:
-      Do_Restart();
+      RestartMission();
       break;
     case ScenarioOutcome::kDraw:
-      Do_Draw();
+      EndInDraw();
       break;
     case ScenarioOutcome::kNone:
     default:

@@ -54,7 +54,7 @@
 namespace ra {
 
 // ID comes from the sparse map index. Movement zones are rebuilt by
-// Post_Load_Game(), so they do not make an otherwise empty cell worth saving.
+// RebuildAfterLoad(), so they do not make an otherwise empty cell worth saving.
 bool CellClass::Should_Save() const {
   for (const ObjectClass* overlapper : Overlappers) {
     if (overlapper != nullptr) {

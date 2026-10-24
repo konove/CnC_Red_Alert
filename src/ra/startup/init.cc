@@ -615,7 +615,7 @@ bool Select_Game(bool /*fade*/) {
         TheWorld().is_tanya_dead() = false;
         TheWorld().save_tanya() = false;
         TheWorld().whom() = HOUSE_GOOD;
-        TheScenario().Set_Scenario_Name(options.new_game + ".INI");
+        TheScenario().SetScenarioName(options.new_game + ".INI");
         startup_game_started = true;
         TheSession().Type = GAME_NORMAL;
         process = false;
@@ -709,18 +709,18 @@ bool Select_Game(bool /*fade*/) {
 
           if (!TheSpecialFlags().from_install) {
             if (TheWorld().ants_enabled()) {
-              TheScenario().Set_Scenario_Name("SCA01EA.INI");
+              TheScenario().SetScenarioName("SCA01EA.INI");
             } else {
               switch (WWMessageBox().Process(TXT_CHOOSE, TXT_ALLIES, TXT_CANCEL,
                                              TXT_SOVIET)) {
                 case 2:
-                  TheScenario().Set_Scenario_Name("SCU01EA.INI");
+                  TheScenario().SetScenarioName("SCU01EA.INI");
                   break;
                 default:
                   selection = kSelNone;
                   continue;
                 case 0:
-                  TheScenario().Set_Scenario_Name("SCG01EA.INI");
+                  TheScenario().SetScenarioName("SCG01EA.INI");
                   break;
               }
             }
@@ -732,9 +732,9 @@ bool Select_Game(bool /*fade*/) {
                                  TheScreen().visible_view());
             game::TheMouse().Hide();
             if (TheGameState().current_cd() == 0) {
-              TheScenario().Set_Scenario_Name("SCG01EA.INI");
+              TheScenario().SetScenarioName("SCG01EA.INI");
             } else {
-              TheScenario().Set_Scenario_Name("SCU01EA.INI");
+              TheScenario().SetScenarioName("SCU01EA.INI");
             }
           }
 
@@ -1014,7 +1014,7 @@ bool Select_Game(bool /*fade*/) {
     /*
     ** For TheDebugState().map_editor_active() (editor) mode to load scenario
     */
-    TheScenario().Set_Scenario_Name("SCG01EA.INI");
+    TheScenario().SetScenarioName("SCG01EA.INI");
   }
 
   /*
@@ -1072,19 +1072,19 @@ bool Select_Game(bool /*fade*/) {
   }
   /*
   **	Load the scenario.  Specify variation 'A' for the editor; for the game,
-  **	don't specify a variation, to make 'Set_Scenario_Name()' pick a random
+  **	don't specify a variation, to make 'SetScenarioName()' pick a random
   *one. *	Skip this if we've already loaded a save-game.
   */
   if (!gameloaded && !TheSession().LoadGame) {
     //		if (TheDebugState().map_editor_active()) {
-    //			Set_Scenario_Name(Scen.ScenarioName, Scen.Scenario,
+    //			SetScenarioName(Scen.ScenarioName, Scen.Scenario,
     // Scen.ScenPlayer, Scen.ScenDir, SCEN_VAR_A); 		}  else {
-    //			Set_Scenario_Name(Scen.ScenarioName, Scen.Scenario,
+    //			SetScenarioName(Scen.ScenarioName, Scen.Scenario,
     // Scen.ScenPlayer, Scen.ScenDir);
     //		}
 
     /*
-    ** Start_Scenario() changes the palette; so, fade out & clear the screen
+    ** StartScenario() changes the palette; so, fade out & clear the screen
     ** before calling it.
     */
     game::TheMouse().Hide();
@@ -1095,7 +1095,7 @@ bool Select_Game(bool /*fade*/) {
       TheScreen().visible_page().view().Clear();
     }
     game::TheMouse().Show();
-    if (!Start_Scenario(TheScenario().ScenarioName)) {
+    if (!StartScenario(TheScenario().ScenarioName)) {
       return false;
     }
     if (TheSpecialFlags().from_install) {
@@ -1138,7 +1138,7 @@ bool Select_Game(bool /*fade*/) {
   **	Hide the visible_view; force the map to render one frame.  The caller
   * can *	then fade the palette in. *	(If we loaded a game, this step
   * will fade out the title screen.  If we *	started a scenario,
-  * Start_Scenario() will have played a couple of VQ *	movies, which will have
+  * StartScenario() will have played a couple of VQ *	movies, which will have
   * cleared the screen to black already.)
   */
   ServiceRealTime();

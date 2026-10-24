@@ -24,7 +24,7 @@ using engine::window::KN_RIGHT;
 using ScenarioTest = UiFixture;
 
 TEST_F(ScenarioTest, AnUnreadableScenarioLeavesScenarioInitAsItWas) {
-  EXPECT_FALSE(Read_Scenario_INI("MISSING.INI"));
+  EXPECT_FALSE(ReadScenarioIni("MISSING.INI"));
 
   EXPECT_EQ(TheWorld().scenario_init(), 0);
 }
@@ -32,7 +32,7 @@ TEST_F(ScenarioTest, AnUnreadableScenarioLeavesScenarioInitAsItWas) {
 TEST_F(ScenarioTest, AFailedReadLeavesScenarioInitAsItWas) {
   char name[] = "MISSING.INI";
 
-  EXPECT_FALSE(Read_Scenario(name));
+  EXPECT_FALSE(LoadScenario(name));
 
   EXPECT_EQ(TheWorld().scenario_init(), 0);
 }

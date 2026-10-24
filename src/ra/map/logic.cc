@@ -96,7 +96,7 @@ void LogicClass::AI() {
   /*
   ** Fading to B&W or color due to the chronosphere is handled here.
   */
-  TheScenario().Do_Fade_AI();
+  TheScenario().UpdateGrayFade();
 
   /*
   **	Handle any general timer trigger events.

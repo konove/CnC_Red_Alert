@@ -2621,7 +2621,7 @@ bool HouseClass::Place_Special_Blast(SpecialWeaponType id, Cell cell,
             drive.MoebiusCountDown.Set(TheRules().ChronoTankDuration *
                                        kTicksPerMinute);
           }
-          TheScenario().Do_BW_Fade();
+          TheScenario().StartGrayFade();
           PlaySoundEffectAt(VOC_CHRONO, drive.Coord);
         }
       }

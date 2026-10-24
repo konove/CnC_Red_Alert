@@ -414,7 +414,7 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 
     base::SafeAppend(buffer, ".INI");
     base::SafeAppend(buffer2, ".INI");
-    TheScenario().Set_Scenario_Name(buffer);
+    TheScenario().SetScenarioName(buffer);
     TheScenario().Scenario = index;
     bool bOk = false;
     if (index < 36) {

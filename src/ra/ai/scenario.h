@@ -51,7 +51,7 @@ class ScenarioClass {
   template <class Archive>
   void Serialize(Archive& ar);
 
-  // Every value is a placeholder until a scenario is read: Read_Scenario_INI()
+  // Every value is a placeholder until a scenario is read: ReadScenarioIni()
   // fills them in.
   ScenarioClass();
 
@@ -62,13 +62,13 @@ class ScenarioClass {
   // exist, or 'X' when none does; SCEN_VAR_LOSE gives 'L'. Scenarios from 100
   // up write their number as two base-36 letters instead of two digits.
   // Draws from the synchronized random number generator.
-  void Set_Scenario_Name(int scenario, ScenarioPlayerType player,
-                         game::ScenarioDirType dir = game::SCEN_DIR_NONE,
-                         ScenarioVarType var = SCEN_VAR_NONE);
+  void SetScenarioName(int number, ScenarioPlayerType player,
+                       game::ScenarioDirType direction = game::SCEN_DIR_NONE,
+                       ScenarioVarType variant = SCEN_VAR_NONE);
 
   // Sets ScenarioName to `name` and reads the scenario number back from its
   // fourth and fifth characters.
-  void Set_Scenario_Name(std::string_view name);
+  void SetScenarioName(std::string_view name);
 
   // Moves on to the next scenario number of the current campaign, keeping the
   // rest of the name. `variant` picks which of that scenario's maps to play;
@@ -82,14 +82,15 @@ class ScenarioClass {
   // IsGlobalChanged and rearms the other event of every trigger that waits on
   // this global, so an elapsed-time event paired with it starts counting
   // again. Returns the previous value, or false when `global` is out of range.
-  bool Set_Global_To(int global, bool value);
+  bool SetGlobal(int global, bool value);
 
   // Starts the chronosphere flash: the palette fades to black and white over
-  // kGrayFadeTime, then back to colour (see Do_Fade_AI()).
-  void Do_BW_Fade();
+  // kGrayFadeTime, then back to colour (see UpdateGrayFade()).
+  void StartGrayFade();
 
-  // Advances the palette fade Do_BW_Fade() started. Called once a game frame.
-  void Do_Fade_AI();
+  // Advances the palette fade StartGrayFade() started. Called once a game
+  // frame.
+  void UpdateGrayFade();
 
   // The random number generator of the game logic. Every machine of a network
   // game draws from it in the same order, so it must stay in sync.
@@ -273,61 +274,61 @@ struct ScenarioNameParts {
 // Splits a scenario file name into its number, side, direction and variant.
 // A name shorter than seven characters gives the defaults: 0 and no side,
 // direction or variant.
-ScenarioNameParts Disect_Scenario_Name(std::string_view name);
+ScenarioNameParts ParseScenarioName(std::string_view name);
 
 // Rebuilds the state a save game does not hold: the bridge count and the
-// movement zones, and the terrain overpass unless `load_multi` says this is a
-// multiplayer game (the overpass draws random numbers, and machines that saved
-// on different frames would fall out of sync).
-void Post_Load_Game(bool load_multi);
+// movement zones, and the terrain overpass unless `is_multiplayer` says this is
+// a multiplayer game (the overpass draws random numbers, and machines that
+// saved on different frames would fall out of sync).
+void RebuildAfterLoad(bool is_multiplayer);
 
 bool End_Game();
 
 // Clears the old scenario and reads scenario `name` (with the Aftermath rules
 // for an Aftermath multiplayer game), then fills in the state that follows
 // from it. Shows a message box and returns false when it cannot be read.
-bool Read_Scenario(std::string_view name);
+bool LoadScenario(std::string_view name);
 
 // Reads scenario `name` and starts it: the intro and briefing movies (or the
 // briefing text when there is no briefing movie), then the action movie with
 // its theme. `briefing` is false when restarting, which skips the movies.
 // Returns false when the scenario cannot be read.
-bool Start_Scenario(std::string_view name, bool briefing = true);
+bool StartScenario(std::string_view name, bool briefing = true);
 
 HousesType Select_House();
 
 // Throws away everything the current scenario created, ready for the next
 // one to be read: the scenario's flags and timers, the triggers, the map and
 // every object.
-void Clear_Scenario();
+void ClearScenario();
 
 void Do_Briefing(const char* text);
 
 // Ends the mission in defeat: announces it, plays the losing movie and offers
 // a replay, which restarts the scenario. In a multiplayer game it scores the
 // game and ends it instead.
-void Do_Lose();
+void EndInDefeat();
 
 // Ends the mission in victory: announces it, plays the winning movie and the
 // score screen, then the map selection, and starts the next scenario with the
 // player's money and any carried-over objects. The last mission of a side
 // plays the ending and the credits instead; a one-time-only mission returns to
 // the menu. In a multiplayer game it scores the game and ends it instead.
-void Do_Win();
+void EndInVictory();
 
 // Ends a multiplayer game in a draw: stops the game, shows the "battle
 // control terminated" screen and scores it as neither a win nor a loss.
-void Do_Draw();
+void EndInDraw();
 
 // Restarts the mission from its beginning after the player asked to, with
 // the mission timer it started with.
-void Do_Restart();
+void RestartMission();
 
 // Fills in what a freshly read scenario implies but does not hold: the
 // buildables, the movement zones, the starting view, the trigger lists, the
 // revealed ring around the map, the carried-over objects, the houses' "allow
 // win" counts, the silos' ore and the bridge count.
-void Fill_In_Data();
+void DeriveScenarioState();
 
 // Result of displaying the mission briefing dialog.
 enum class BriefingAction {
@@ -340,40 +341,41 @@ enum class BriefingAction {
 //
 // If a briefing video is available, shows "Video" and "Resume" buttons.
 // If no video exists, shows only an "OK" button.
-BriefingAction Restate_Mission();
+BriefingAction RestateMission();
 
 // Shows a briefing message box with up to two buttons. Long text is
 // automatically paginated with a "MORE" button. Fades to black on first page.
-// Returns the text ID of the button that was clicked (left_btn or right_btn).
-int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
-                           bool fade_to_black = true);
+// Returns the text ID of the button that was clicked (left_text_id or
+// right_text_id).
+int ShowBriefingMessageBox(std::string_view text, int left_text_id,
+                           int right_text_id, bool fade_to_black = true);
 
 extern template void ScenarioClass::Serialize<ArchiveWriter>(ArchiveWriter&);
 extern template void ScenarioClass::Serialize<ArchiveReader>(ArchiveReader&);
 
-// Writes the current scenario to `fname` for the scenario editor, keeping
+// Writes the current scenario to `file_name` for the scenario editor, keeping
 // the entries of an existing file this does not write. Does nothing in a
 // build without the cheat keys.
-void Write_Scenario_INI(std::string_view fname);
+void WriteScenarioIni(std::string_view file_name);
 
-// Clears the current scenario and reads scenario `fname`: makes sure the CD
+// Clears the current scenario and reads scenario `file_name`: makes sure the CD
 // that holds it is in the drive, reapplies the rules with the scenario's
 // overrides, then reads the houses, team types, triggers, map, objects, base
 // and briefing. In a multiplayer game it then hands the houses to the players,
 // gives them their starting units and places the crates. Returns false when
 // the file cannot be read. `fresh` is unused.
-bool Read_Scenario_INI(std::string_view fname, bool fresh = true);
+bool ReadScenarioIni(std::string_view file_name, bool fresh = true);
 
 // Gives each human player a multiplayer house in order of their colours, the
 // computer players the houses after them with a random free colour, and marks
 // the houses left over as defeated. Sets ThePlayer() to the local player's
 // house (player 0). Expects the session's player list and every house to
 // exist.
-void Assign_Houses();
+void AssignHouses();
 
-// Places `obj` on `cell` or the nearest free cell around it. Returns whether
+// Places `object` on `cell` or the nearest free cell around it. Returns whether
 // it was placed.
-bool Scan_Place_Object(ObjectClass* obj, Cell cell);
+bool PlaceObjectNear(ObjectClass* object, Cell cell);
 
 }  // namespace ra
 

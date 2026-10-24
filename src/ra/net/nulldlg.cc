@@ -4466,7 +4466,7 @@ bool Find_Local_Scenario(const char* description, std::span<char> filename,
  **
  *                                                                         						  *
  * The 'Players' vector is filled in by this routine, when the game starts; this
- ** is for the Assign_Houses routine, which expects this vector to contain all
+ ** is for the AssignHouses routine, which expects this vector to contain all
  ** players' names & houses & colors.  Other than that, the Players vector,
  *Games					  * vector, and Chat vector aren't used
  *at all by this routine.  The Game & Players				  * list

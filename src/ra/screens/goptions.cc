@@ -451,7 +451,7 @@ void GameOptionsClass::Process() {
       switch (selection) {
         case kButtonRestate:
           display = true;
-          if (Restate_Mission() == BriefingAction::kPlayVideo) {
+          if (RestateMission() == BriefingAction::kPlayVideo) {
             TheGameState().breakout_allowed() = true;
             Play_Movie(TheScenario().BriefMovie);
             TheTheme().Queue_Song(THEME_PICK_ANOTHER);

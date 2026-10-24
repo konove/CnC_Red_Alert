@@ -51,14 +51,14 @@ TriggerInstance::TriggerInstance(TriggerType* type) : TriggerInstance() {
 }
 
 TriggerInstance::~TriggerInstance() {
-  // Fill_In_Data() counts each trigger type with an "allow win" action
+  // DeriveScenarioState() counts each trigger type with an "allow win" action
   // against its house's win (Blockage); a trigger going away releases its
   // count, and BorrowedTime holds the win back four more seconds for effect.
   // Outside a running game (the editor deleting a trigger) there is no win to
   // hold back, and the shell Load makes has no type yet.
-  // TODO: Fill_In_Data() also counts a type whose second action is "allow win"
-  // (unless the action control is "only"), but only the first action is
-  // checked here, so such a trigger blocks its house's win forever.
+  // TODO: DeriveScenarioState() also counts a type whose second action is
+  // "allow win" (unless the action control is "only"), but only the first
+  // action is checked here, so such a trigger blocks its house's win forever.
   if (TheGameState().active() && type_ != nullptr &&
       type_->house != HOUSE_NONE &&
       type_->action1->type() == TriggerActionType::kAllowWin) {

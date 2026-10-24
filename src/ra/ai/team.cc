@@ -1167,7 +1167,7 @@ void TeamInstance::RunInvulnerableMission() {
 
 void TeamInstance::RunSetGlobalMission() {
   const TeamMission* mission = &base::At(type_->missions(), current_mission_);
-  TheScenario().Set_Global_To(mission->value(), true);
+  TheScenario().SetGlobal(mission->value(), true);
   advance_mission_ = true;
 }
 
@@ -1332,7 +1332,7 @@ void TeamInstance::AttackTarget() {
         tank->Teleport_To(target_.AsCell());
         tank->MoebiusCountDown.Set(TheRules().ChronoTankDuration *
                                    kTicksPerMinute);
-        TheScenario().Do_BW_Fade();
+        TheScenario().StartGrayFade();
         PlaySoundEffectAt(VOC_CHRONOTANK1, member->Coord);
         tank->Assign_Target(Target{});
         tank->Assign_Mission(MISSION_GUARD);

@@ -127,7 +127,7 @@ using enum engine::window::KeyNumber;
  * - Prompts user for scenario data (house, scenario #); sets globals      *
  *     PlayerPtr (for house) & Scenario (for scenario #)                   *
  *   - Prompts user for map size                                           *
- * - Initializes the scenario by calling Clear_Scenario(), which calls     *
+ * - Initializes the scenario by calling ClearScenario(), which calls     *
  *     everybody's Init() routine                                          *
  *                                                                         *
  * INPUT:                                                                  *
@@ -144,7 +144,7 @@ using enum engine::window::KeyNumber;
  *=========================================================================*/
 int MapEditClass::New_Scenario() {
   auto [scen_num, player, dir, var] =
-      Disect_Scenario_Name(TheScenario().ScenarioName);
+      ParseScenarioName(TheScenario().ScenarioName);
 
   /*
   **	Force the house save value to match the player house.
@@ -197,7 +197,7 @@ int MapEditClass::New_Scenario() {
   /*
   **	Blow away everything
   */
-  Clear_Scenario();
+  ClearScenario();
 
   /*
   **	Set parameters
@@ -206,7 +206,7 @@ int MapEditClass::New_Scenario() {
   //	Scen.ScenPlayer = player;
   //	Scen.ScenDir = dir;
   //	Scen.ScenVar = var;
-  TheScenario().Set_Scenario_Name(scen_num, player, dir, var);
+  TheScenario().SetScenarioName(scen_num, player, dir, var);
 
   /*
   **	Create houses
@@ -253,7 +253,7 @@ int MapEditClass::New_Scenario() {
   **	Init the entire map
   */
   //	Init_Clear();
-  Fill_In_Data();
+  DeriveScenarioState();
 
   /*
   **	Prompt for map size
@@ -301,7 +301,7 @@ int MapEditClass::New_Scenario() {
  *=========================================================================*/
 int MapEditClass::Load_Scenario() {
   auto [scen_num, player, dir, var] =
-      Disect_Scenario_Name(TheScenario().ScenarioName);
+      ParseScenarioName(TheScenario().ScenarioName);
 
   /*
   **	Prompt for scenario info
@@ -318,7 +318,7 @@ int MapEditClass::Load_Scenario() {
   //	Scen.ScenPlayer = player;
   //	Scen.ScenDir = dir;
   //	Scen.ScenVar = var;
-  TheScenario().Set_Scenario_Name(scen_num, player, dir, var);
+  TheScenario().SetScenarioName(scen_num, player, dir, var);
 
   /*
   **	Read_Scenario_Ini() must be able to set PlayerPtr to the right house:
@@ -326,7 +326,7 @@ int MapEditClass::Load_Scenario() {
   **	- PlayerPtr must be set before any Techno objects are created
   **	- For GDI or NOD scenarios, PlayerPtr is set by reading the INI;
   **	  but for multiplayer, it's set via the Players vector; so, here we have
-  **	  to set various multiplayer variables to fool the Assign_Houses()
+  **	  to set various multiplayer variables to fool the AssignHouses()
   *routine *	  into working properly.
   */
   if (player == SCEN_PLAYER_MPLAYER) {
@@ -347,12 +347,12 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Blow away everything
     */
-    Clear_Scenario();
+    ClearScenario();
 
     /*
     **	Read the INI
     */
-    if (!Read_Scenario_INI(TheScenario().ScenarioName)) {
+    if (!ReadScenarioIni(TheScenario().ScenarioName)) {
       if (TheScenario().Scenario < 20 &&
           base::At(TheScenario().ScenarioName, 2) == 'G') {
         WWMessageBox().Process("Please insert Red Alert CD1");
@@ -366,7 +366,7 @@ int MapEditClass::Load_Scenario() {
       Flag_To_Redraw(true);
       Render();
     } else {
-      Fill_In_Data();
+      DeriveScenarioState();
       ThePalettes().game_palette().Set();
       //		Set_Palette(GamePalette);
     }
@@ -395,7 +395,7 @@ int MapEditClass::Load_Scenario() {
    *=========================================================================*/
   int MapEditClass::Save_Scenario() {
     auto [scen_num, player, dir, var] =
-        Disect_Scenario_Name(TheScenario().ScenarioName);
+        ParseScenarioName(TheScenario().ScenarioName);
 
     //	FILE * fp;
     //	char fname[13];
@@ -411,7 +411,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Warning if scenario already exists
     */
-    //	Scen.Set_Scenario_Name(scen_num, player, dir, var);
+    //	Scen.SetScenarioName(scen_num, player, dir, var);
     //	fp = fopen(fname, "rb");
     //	if (fp) {
     //		fclose(fp);
@@ -429,7 +429,7 @@ int MapEditClass::Load_Scenario() {
     //	Scen.ScenPlayer = player;
     //	Scen.ScenDir = dir;
     //	Scen.ScenVar = var;
-    TheScenario().Set_Scenario_Name(scen_num, player, dir, var);
+    TheScenario().SetScenarioName(scen_num, player, dir, var);
 
     /*
     **	Player may have changed from GDI to NOD, so change playerptr accordingly
@@ -466,7 +466,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Write the INI
     */
-    Write_Scenario_INI(TheScenario().ScenarioName);
+    WriteScenarioIni(TheScenario().ScenarioName);
 
     return 0;
   }

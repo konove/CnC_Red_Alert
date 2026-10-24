@@ -278,7 +278,7 @@ TEST_F(TriggerEventTest, AChangedGlobalRestartsTheOtherEventsCountdown) {
   waits_time_first->mutable_event1_state().timer.Set(0);
 
   base::At(TheScenario().GlobalFlags, 3) = false;
-  TheScenario().Set_Global_To(3, true);
+  TheScenario().SetGlobal(3, true);
   EXPECT_EQ(waits_global_first->event2_state().timer.Remaining(), kTicks);
   EXPECT_EQ(waits_time_first->event1_state().timer.Remaining(), kTicks);
 }

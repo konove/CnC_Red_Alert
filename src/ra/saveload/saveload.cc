@@ -731,7 +731,7 @@ bool Load_Game(int id) {
   **	- The map's Layers & Logic Layer are cleared to empty
   **	- The list of currently-selected objects is cleared
   */
-  Clear_Scenario();
+  ClearScenario();
 
   // One reader for the whole body, so the first failure's reason survives.
   ArchiveReader reader(straw);
@@ -992,7 +992,7 @@ bool Load_Game(int id) {
   **	Fixup any expediency data that can be inferred from the physical
   **	data loaded.
   */
-  Post_Load_Game(load_net != 0);
+  RebuildAfterLoad(load_net != 0);
 
   ServiceBackgroundTasks();
 
