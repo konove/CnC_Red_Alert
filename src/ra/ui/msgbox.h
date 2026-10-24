@@ -40,7 +40,7 @@ namespace ra {
 //   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
 class MessageDialog {
  public:
-  explicit MessageDialog(int caption = TXT_NONE) : caption_(caption) {}
+  explicit MessageDialog(const int caption = TXT_NONE) : caption_(caption) {}
 
   // Shows `message` with buttons labelled `label1`, `label2` and `label3` and
   // waits for the player to pick one. A null or empty label means no such

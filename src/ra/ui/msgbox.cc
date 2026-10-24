@@ -260,13 +260,13 @@ int MessageDialog::Show(const char* message, const char* label1,
   return picked_index;
 }
 
-int MessageDialog::Show(int message, int label1, int label2, int label3,
-                        bool restore_screen) const {
+int MessageDialog::Show(const int message, const int label1, const int label2,
+                        const int label3, const bool restore_screen) const {
   return Show(TextString(message), label1, label2, label3, restore_screen);
 }
 
-int MessageDialog::Show(const char* message, int label1, int label2, int label3,
-                        bool restore_screen) const {
+int MessageDialog::Show(const char* message, const int label1, const int label2,
+                        const int label3, const bool restore_screen) const {
   return Show(message, TextString(label1), TextString(label2),
               TextString(label3), restore_screen);
 }
