@@ -142,7 +142,7 @@ class TeamInstance : public AbstractClass {
   void Remove(FootClass* foot);
   // Forgets `target`, which is leaving the game, as the team's target,
   // mission target or trigger.
-  void Detach(ra::Target target);
+  void Detach(Target target);
   // Runs the team for one game frame: recounts its strength after a change,
   // falls back to regroup when it drops under strength, starts the script
   // when it is complete, recruits while there is room, moves on to the next
@@ -163,7 +163,7 @@ class TeamInstance : public AbstractClass {
   // heading for or aiming at the old mission target are put on guard and
   // lose it. The team's target_ follows unless it is dealing with something
   // else, which it finishes first.
-  void AssignMissionTarget(ra::Target new_target);
+  void AssignMissionTarget(Target new_target);
   // Returns true when the team is moving to a waypoint off the map's visible
   // area, which allows its members to leave the map.
   [[nodiscard]] bool IsLeavingMap() const;
@@ -318,19 +318,19 @@ class TeamInstance : public AbstractClass {
   // (or, following friendlies, the friendly being followed). Members farther
   // than the rules' stray distance from it are sent back. Target{} until it
   // has been worked out.
-  ra::Target center_ = ra::Target{};
+  Target center_ = Target{};
 
   // The cell of the playing member nearest the team's target_, where lagging
   // members regroup on the move. Target{} when there is none.
-  ra::Target closest_member_ = ra::Target{};
+  Target closest_member_ = Target{};
 
   // What the current script line is after: an object to attack, or a cell to
   // move to. Target{} when the line has none.
-  ra::Target mission_target_ = ra::Target{};
+  Target mission_target_ = Target{};
   // What the team is dealing with right now: mission_target_, or an attacker
   // that ReactToDamage() turned the team on. Reverts to mission_target_ once
   // cleared.
-  ra::Target target_ = ra::Target{};
+  Target target_ = Target{};
 
   // The number of members.
   int32_t size_ = 0;

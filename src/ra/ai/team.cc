@@ -101,8 +101,8 @@ static bool OrderUnloadOffBuilding(FootClass* member) {
       member->mission_state().current() == MISSION_UNLOAD) {
     return false;
   }
-  member->Assign_Destination(ra::Target{});
-  member->Assign_Target(ra::Target{});
+  member->Assign_Destination(Target{});
+  member->Assign_Target(Target{});
   member->Assign_Mission(MISSION_UNLOAD);
   return true;
 }
@@ -131,8 +131,8 @@ static std::optional<ThreatType> ThreatFor(const QuarryType quarry) {
       return THREAT_POWER;
     case QUARRY_FAKES:
       return THREAT_FAKES;
-    case QuarryType::QUARRY_NONE:
-    case QuarryType::QUARRY_VESSELS:
+    case QUARRY_NONE:
+    case QUARRY_VESSELS:
     default:
       return std::nullopt;
   }
@@ -166,7 +166,7 @@ TeamInstance::TeamInstance(TeamType* type, HouseClass* owner)
 
   if (type_->origin() != -1) {
     center_ =
-        ra::Target::FromCell(base::At(TheScenario().Waypoint, type_->origin()));
+        Target::FromCell(base::At(TheScenario().Waypoint, type_->origin()));
   }
 
   // Add() attaches the trigger to each member as it joins.
@@ -281,8 +281,8 @@ void TeamInstance::Remove(FootClass* foot) {
       current->Member = nullptr;
       current->Team = nullptr;
       current->mission_state().set_suspended(MISSION_NONE);
-      current->SuspendedNavCom = ra::Target{};
-      current->SuspendedTarCom = ra::Target{};
+      current->SuspendedNavCom = Target{};
+      current->SuspendedTarCom = Target{};
       current = next;
       size_--;
       found = true;
@@ -302,22 +302,22 @@ void TeamInstance::Remove(FootClass* foot) {
   // first member left becomes the one the others gather around.
   if (!any_initiated && first_member_ != nullptr) {
     first_member_->IsInitiated = true;
-    center_ = ra::Target{};
+    center_ = Target{};
   }
 
   is_altered_ = just_altered_ = true;
 }
 
-void TeamInstance::Detach(const ra::Target target) {
+void TeamInstance::Detach(const Target target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
   // The members detach the target themselves; the team only forgets it.
   if (target_ == target) {
-    target_ = ra::Target{};
+    target_ = Target{};
   }
   if (mission_target_ == target) {
-    mission_target_ = ra::Target{};
+    mission_target_ = Target{};
   }
   if (trigger_ != nullptr && trigger_->AsTarget() == target) {
     trigger_ = nullptr;
@@ -374,7 +374,7 @@ void TeamInstance::AI() {
     } else {
       is_under_strength_ = true;
       is_full_strength_ = false;
-      center_ = ra::Target{};
+      center_ = Target{};
 
       // A team that has been active, or any team in a multiplayer game, has no
       // use once its members are gone. One still forming waits for recruits.
@@ -434,7 +434,7 @@ void TeamInstance::AI() {
       }
     }
 
-    target_ = ra::Target::FromCell(regroup_cell);
+    target_ = Target::FromCell(regroup_cell);
     MoveToTarget();
     return;
   }
@@ -468,8 +468,8 @@ void TeamInstance::AI() {
 
   // The center follows a team that moves or regroups; a still one needs it
   // only when it is not known yet.
-  if (is_reforming_ || is_moving_ || center_ == ra::Target{} ||
-      closest_member_ == ra::Target{}) {
+  if (is_reforming_ || is_moving_ || center_ == Target{} ||
+      closest_member_ == Target{}) {
     UpdateCenter();
   }
 
@@ -512,11 +512,11 @@ void TeamInstance::AI() {
 
     // The value is in tenths of a minute for the lines that time out.
     mission_timeout_.Set(mission->value() * (kTicksPerMinute / 10));
-    target_ = ra::Target{};
+    target_ = Target{};
     switch (mission->mission()) {
       case TeamMissionType::kMoveCell:
         AssignMissionTarget(
-            ra::Target::FromCell(Cell::FromIndex(mission->value())));
+            Target::FromCell(Cell::FromIndex(mission->value())));
         break;
 
       // A waypoint the leader cannot stand on is moved to the nearest cell
@@ -533,7 +533,7 @@ void TeamInstance::AI() {
           }
 
           // target_ was cleared above, so it follows.
-          AssignMissionTarget(ra::Target::FromCell(move_cell));
+          AssignMissionTarget(Target::FromCell(move_cell));
         }
         break;
 
@@ -541,13 +541,13 @@ void TeamInstance::AI() {
       case TeamMissionType::kPatrol:
       case TeamMissionType::kSpy:
         if (ScenarioClass::IsWaypoint(mission->value())) {
-          AssignMissionTarget(ra::Target::FromCell(
+          AssignMissionTarget(Target::FromCell(
               base::At(TheScenario().Waypoint, mission->value())));
         }
         break;
 
       case TeamMissionType::kAttackTarcom:
-        AssignMissionTarget(ra::Target::FromPacked(mission->value()));
+        AssignMissionTarget(Target::FromPacked(mission->value()));
         break;
 
       case TeamMissionType::kUnload:
@@ -563,7 +563,7 @@ void TeamInstance::AI() {
       case TeamMissionType::kInvulnerable:
       case TeamMissionType::kLoad:
       default:
-        AssignMissionTarget(ra::Target{});
+        AssignMissionTarget(Target{});
         break;
     }
   }
@@ -740,7 +740,7 @@ bool TeamInstance::Add(FootClass* foot) {
 
   size_++;
   risk_ += foot->Risk();
-  if (center_ == ra::Target{}) {
+  if (center_ == Target{}) {
     UpdateCenter();
   }
 
@@ -748,7 +748,7 @@ bool TeamInstance::Add(FootClass* foot) {
   return true;
 }
 
-void TeamInstance::AssignMissionTarget(const ra::Target new_target) {
+void TeamInstance::AssignMissionTarget(const Target new_target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
@@ -763,10 +763,10 @@ void TeamInstance::AssignMissionTarget(const ra::Target new_target) {
         // Guard is the mission a member is easiest to move off.
         member->Assign_Mission(MISSION_GUARD);
         if (nav) {
-          member->Assign_Destination(ra::Target{});
+          member->Assign_Destination(Target{});
         }
         if (tar) {
-          member->Assign_Target(ra::Target{});
+          member->Assign_Target(Target{});
         }
       }
       member = member->Member;
@@ -803,10 +803,10 @@ bool TeamInstance::IsLeavingMap() const {
 }
 
 void TeamInstance::LimitTargetScans() {
-  AssignMissionTarget(ra::Target{});
+  AssignMissionTarget(Target{});
   FootClass* member = first_member_;
   while (member != nullptr) {
-    member->Assign_Target(ra::Target{});
+    member->Assign_Target(Target{});
     member->IsScanLimited = true;
     member = member->Member;
   }
@@ -1022,7 +1022,7 @@ void TeamInstance::RunSpyMission() {
         if (!finished) {
           AttackTarget();
         } else {
-          AssignMissionTarget(ra::Target{});
+          AssignMissionTarget(Target{});
           advance_mission_ = true;
         }
       }
@@ -1088,7 +1088,7 @@ void TeamInstance::RunLoadMission() {
     if (IsPlaying(member) && member != transport) {
       if (member->mission_state().current() != MISSION_ENTER) {
         member->Assign_Mission(MISSION_ENTER);
-        member->Assign_Target(ra::Target{});
+        member->Assign_Target(Target{});
         member->Assign_Destination(transport->As_Target());
         finished = false;
         break;
@@ -1176,8 +1176,8 @@ void TeamInstance::RunPatrolMission() {
   if (!target_) {
     const TeamMission* mission = &base::At(type_->missions(), current_mission_);
     if (ScenarioClass::IsWaypoint(mission->value())) {
-      AssignMissionTarget(ra::Target::FromCell(
-          base::At(TheScenario().Waypoint, mission->value())));
+      AssignMissionTarget(
+          Target::FromCell(base::At(TheScenario().Waypoint, mission->value())));
     }
   }
 
@@ -1213,8 +1213,8 @@ void TeamInstance::RunDeployMission() {
     if (IsPlaying(member)) {
       if (IsUnitOfType(member, UNIT_MCV)) {
         if (member->mission_state().current() != MISSION_UNLOAD) {
-          member->Assign_Destination(ra::Target{});
-          member->Assign_Target(ra::Target{});
+          member->Assign_Destination(Target{});
+          member->Assign_Target(Target{});
           member->Assign_Mission(MISSION_UNLOAD);
           finished = false;
         }
@@ -1257,7 +1257,7 @@ bool TeamInstance::Regroup() {
           if (!member->IsFormationMove) {
             member->Assign_Mission(MISSION_MOVE);
             const Cell dest = member->Adjust_Dest(center_.AsCell());
-            member->Assign_Destination(ra::Target::FromCell(dest));
+            member->Assign_Destination(Target::FromCell(dest));
           } else {
             // A formation moves as one, so it counts as regrouped.
             all_gathered = true;
@@ -1267,7 +1267,7 @@ bool TeamInstance::Regroup() {
         // Close enough: wait for the others.
         if (member->mission_state().current() != MISSION_GUARD_AREA) {
           member->Assign_Mission(MISSION_GUARD);
-          member->Assign_Destination(ra::Target{});
+          member->Assign_Destination(Target{});
         }
       }
     }
@@ -1309,7 +1309,7 @@ void TeamInstance::AttackTarget() {
                template_type != TEMPLATE_BRIDGE_3A &&
                template_type != TEMPLATE_BRIDGE_3B &&
                (!IsUnitOfType(first_member_, UNIT_CHRONOTANK) || !spy_line)) {
-      target_ = ra::Target{};
+      target_ = Target{};
     }
   }
 
@@ -1334,15 +1334,15 @@ void TeamInstance::AttackTarget() {
                                    kTicksPerMinute);
         TheScenario().Do_BW_Fade();
         PlaySoundEffectAt(VOC_CHRONOTANK1, member->Coord);
-        tank->Assign_Target(ra::Target{});
+        tank->Assign_Target(Target{});
         tank->Assign_Mission(MISSION_GUARD);
       } else if (member->mission_state().current() != MISSION_ATTACK &&
                  member->mission_state().current() != MISSION_ENTER &&
                  member->mission_state().current() != MISSION_CAPTURE) {
         member->Transmit_Message(RADIO_OVER_OUT);
         member->Assign_Mission(MISSION_ATTACK);
-        member->Assign_Target(ra::Target{});
-        member->Assign_Destination(ra::Target{});
+        member->Assign_Target(Target{});
+        member->Assign_Destination(Target{});
       }
       if (member->TarCom != target_) {
         member->Assign_Target(target_);
@@ -1404,14 +1404,14 @@ void TeamInstance::MoveToTarget() {
         if (member->TarCom) {
           stray_distance = member->Techno_Type_Class()->ThreatRange;
           if (member->Distance(member->TarCom) > stray_distance) {
-            member->Assign_Target(ra::Target{});
+            member->Assign_Target(Target{});
           }
         }
       }
       any_playing = true;
 
       int distance = member->Distance(target_);
-      if (member->IsFormationMove && (ra::Target::FromCell(Cell::Containing(
+      if (member->IsFormationMove && (Target::FromCell(Cell::Containing(
                                           member->Coord)) != member->NavCom)) {
         // A formation member must reach its own spot exactly.
         distance = TheRules().StrayDistance + 1;
@@ -1436,10 +1436,10 @@ void TeamInstance::MoveToTarget() {
           if (target_.kind() == RTTI_CELL && member->IsFormationMove) {
             const Cell formation_cell = member->Adjust_Dest(target_.AsCell());
             if (Cell::Containing(member->Coord) != formation_cell) {
-              member->Assign_Destination(ra::Target::FromCell(formation_cell));
+              member->Assign_Destination(Target::FromCell(formation_cell));
             } else {
               member->Assign_Mission(MISSION_GUARD);
-              member->Assign_Destination(ra::Target{});
+              member->Assign_Destination(Target{});
               on_formation_spot = true;
             }
           } else {
@@ -1459,7 +1459,7 @@ void TeamInstance::MoveToTarget() {
         if (member->mission_state().current() == MISSION_MOVE &&
             (!member->NavCom ||
              Distance(member->NavCom) < game::kCellWidthLeptons)) {
-          member->Assign_Destination(ra::Target{});
+          member->Assign_Destination(Target{});
           member->Enter_Idle_Mode();
         }
       }
@@ -1492,7 +1492,7 @@ bool TeamInstance::GuideRecruit(FootClass* recruit) {
     if (recruit->Distance(center_) > TheRules().StrayDistance) {
       if (!recruit->NavCom) {
         recruit->Assign_Mission(MISSION_MOVE);
-        recruit->Assign_Target(ra::Target{});
+        recruit->Assign_Target(Target{});
         recruit->IsFormationMove = false;
         recruit->Assign_Destination(center_);
       }
@@ -1524,12 +1524,12 @@ void TeamInstance::RunDoMission() {
         member->Assign_Destination(center_);
         member->Assign_Mission(MISSION_MOVE);
         const Cell dest = member->Adjust_Dest(center_.AsCell());
-        member->Assign_Destination(ra::Target::FromCell(dest));
+        member->Assign_Destination(Target::FromCell(dest));
       } else if (member->mission_state().current() != do_mission) {
-        member->ArchiveTarget = ra::Target{};
+        member->ArchiveTarget = Target{};
         member->Assign_Mission(do_mission);
-        member->Assign_Target(ra::Target{});
-        member->Assign_Destination(ra::Target{});
+        member->Assign_Target(Target{});
+        member->Assign_Destination(Target{});
       }
     }
 
@@ -1541,8 +1541,8 @@ void TeamInstance::UpdateCenter() {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
-  closest_member_ = ra::Target{};
-  center_ = ra::Target{};
+  closest_member_ = Target{};
+  center_ = Target{};
 
   const FootClass* member = first_member_;
   if (member == nullptr) {
@@ -1613,8 +1613,8 @@ void TeamInstance::UpdateCenter() {
     // any member counted.
     if (closest != nullptr) {
       closest_member_ =
-          ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
-      center_ = ra::Target::FromCoordinate(Coordinate::FromLeptons(
+          Target::FromCell(Cell::Containing(closest->Center_Coord()));
+      center_ = Target::FromCoordinate(Coordinate::FromLeptons(
           x_sum / playing_count, y_sum / playing_count));
 
       // A center the members cannot reach (water between them, a building)
@@ -1655,7 +1655,7 @@ void TeamInstance::Recruit(const int type_index) {
       }
     }
     if (best) {
-      best->Assign_Target(ra::Target{});
+      best->Assign_Target(Target{});
       Add(best);
     }
   };
@@ -1682,7 +1682,7 @@ void TeamInstance::Recruit(const int type_index) {
       }
 
       if (best) {
-        best->Assign_Target(ra::Target{});
+        best->Assign_Target(Target{});
         Add(best);
 
         // A transport brings its passengers along, when the team needs them.
@@ -1711,34 +1711,34 @@ void TeamInstance::Recruit(const int type_index) {
       break;
     // Nothing else can be a team member: a member type is a type, never
     // an object.
-    case RTTIType::RTTI_NONE:
-    case RTTIType::RTTI_AIRCRAFT:
-    case RTTIType::RTTI_INFANTRY:
-    case RTTIType::RTTI_UNIT:
-    case RTTIType::RTTI_VESSEL:
-    case RTTIType::RTTI_ANIM:
-    case RTTIType::RTTI_ANIMTYPE:
-    case RTTIType::RTTI_BUILDING:
-    case RTTIType::RTTI_BUILDINGTYPE:
-    case RTTIType::RTTI_BULLET:
-    case RTTIType::RTTI_BULLETTYPE:
-    case RTTIType::RTTI_CELL:
-    case RTTIType::RTTI_FACTORY:
-    case RTTIType::RTTI_HOUSE:
-    case RTTIType::RTTI_HOUSETYPE:
-    case RTTIType::RTTI_OVERLAY:
-    case RTTIType::RTTI_OVERLAYTYPE:
-    case RTTIType::RTTI_SMUDGE:
-    case RTTIType::RTTI_SMUDGETYPE:
-    case RTTIType::RTTI_SPECIAL:
-    case RTTIType::RTTI_TEAM:
-    case RTTIType::RTTI_TEAMTYPE:
-    case RTTIType::RTTI_TEMPLATE:
-    case RTTIType::RTTI_TEMPLATETYPE:
-    case RTTIType::RTTI_TERRAIN:
-    case RTTIType::RTTI_TERRAINTYPE:
-    case RTTIType::RTTI_TRIGGER:
-    case RTTIType::RTTI_TRIGGERTYPE:
+    case RTTI_NONE:
+    case RTTI_AIRCRAFT:
+    case RTTI_INFANTRY:
+    case RTTI_UNIT:
+    case RTTI_VESSEL:
+    case RTTI_ANIM:
+    case RTTI_ANIMTYPE:
+    case RTTI_BUILDING:
+    case RTTI_BUILDINGTYPE:
+    case RTTI_BULLET:
+    case RTTI_BULLETTYPE:
+    case RTTI_CELL:
+    case RTTI_FACTORY:
+    case RTTI_HOUSE:
+    case RTTI_HOUSETYPE:
+    case RTTI_OVERLAY:
+    case RTTI_OVERLAYTYPE:
+    case RTTI_SMUDGE:
+    case RTTI_SMUDGETYPE:
+    case RTTI_SPECIAL:
+    case RTTI_TEAM:
+    case RTTI_TEAMTYPE:
+    case RTTI_TEMPLATE:
+    case RTTI_TEMPLATETYPE:
+    case RTTI_TERRAIN:
+    case RTTI_TERRAINTYPE:
+    case RTTI_TRIGGER:
+    case RTTI_TRIGGERTYPE:
     default:
       break;
   }
