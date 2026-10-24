@@ -45,9 +45,9 @@
 namespace ra {
 
 TriggerInstance::TriggerInstance(TriggerType* type) : TriggerInstance() {
-  Class = type;
-  Class->event1.Reset(Event1);
-  Class->event2.Reset(Event2);
+  type_ = type;
+  RearmEvent1();
+  RearmEvent2();
 }
 
 TriggerInstance::TriggerInstance()
@@ -62,10 +62,10 @@ TriggerInstance::~TriggerInstance() {
   // TODO: Fill_In_Data() also counts a type whose second action is "allow win"
   // (unless the action control is "only"), but only the first action is
   // checked here, so such a trigger blocks its house's win forever.
-  if (TheGameState().active() && Class != nullptr &&
-      Class->house != HOUSE_NONE &&
-      Class->action1->type() == TriggerActionType::kAllowWin) {
-    HouseClass* house = HouseClass::As_Pointer(Class->house);
+  if (TheGameState().active() && type_ != nullptr &&
+      type_->house != HOUSE_NONE &&
+      type_->action1->type() == TriggerActionType::kAllowWin) {
+    HouseClass* house = HouseClass::As_Pointer(type_->house);
     if (house->Blockage != 0) {
       house->Blockage--;
     }
@@ -81,33 +81,33 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
                              ra::Cell cell, bool forced) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
-  const bool event1_happened =
-      Class->event1.HasHappened(Event1, event, Class->house, object, forced);
+  const bool event1_happened = type_->event1.HasHappened(
+      event1_state_, event, type_->house, object, forced);
   bool event2_happened = false;
   bool events_happened = false;
 
   // A forced spring comes from another trigger's action, which has no cell
   // to give, so the trigger acts at the cell it was placed in.
   if (forced) {
-    cell = Cell;
+    cell = cell_;
   } else {
     // The event control decides whether the trigger needs its first event,
     // both events, or either of them.
-    switch (Class->event_control) {
+    switch (type_->event_control) {
       case MULTI_ONLY:
         events_happened = event1_happened;
         break;
 
       case MULTI_AND:
-        event2_happened = Class->event2.HasHappened(Event2, event, Class->house,
-                                                    object, forced);
+        event2_happened = type_->event2.HasHappened(
+            event2_state_, event, type_->house, object, forced);
         events_happened = event1_happened && event2_happened;
         break;
 
       case MULTI_LINKED:
       case MULTI_OR:
-        event2_happened = Class->event2.HasHappened(Event2, event, Class->house,
-                                                    object, forced);
+        event2_happened = type_->event2.HasHappened(
+            event2_state_, event, type_->house, object, forced);
         events_happened = event1_happened || event2_happened;
         break;
       default:
@@ -120,7 +120,7 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
 
   // A semi-persistent trigger only acts once every object and cell it is
   // attached to has set it off.
-  if (Class->persistence == TriggerType::SEMIPERSISTANT) {
+  if (type_->persistence == TriggerType::SEMIPERSISTANT) {
     // Let go of whatever set it off, so that one cannot set it off again,
     // and count one attachment fewer. Cell{} (index 0) is the "no cell"
     // the callers pass.
@@ -133,8 +133,8 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
 
     // While other attachments have yet to set it off, wait for them. The
     // last one makes it act, and the deletion below then removes it.
-    AttachCount--;
-    if (AttachCount > 0) {
+    attach_count_--;
+    if (attach_count_ > 0) {
       return false;
     }
   }
@@ -145,24 +145,24 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
   // decides whether one action or both run.
   bool performed = false;
   const TriggerActionContext context{
-      .house = Class->house, .object = object, .trigger_id = ID, .cell = cell};
-  if (Class->event_control == MULTI_LINKED) {
+      .house = type_->house, .object = object, .trigger_id = ID, .cell = cell};
+  if (type_->event_control == MULTI_LINKED) {
     if (event1_happened) {
-      performed |= Class->action1->Perform(context);
+      performed |= type_->action1->Perform(context);
     }
     if (event2_happened) {
-      performed |= Class->action2->Perform(context);
+      performed |= type_->action2->Perform(context);
     }
   } else {
-    performed |= Class->action1->Perform(context);
-    if (Class->action_control != MULTI_ONLY) {
-      performed |= Class->action2->Perform(context);
+    performed |= type_->action1->Perform(context);
+    if (type_->action_control != MULTI_ONLY) {
+      performed |= type_->action2->Perform(context);
     }
   }
   // An action may have destroyed this trigger (TriggerActionType::
   // kDestroyTrigger on its own type). The heap slot outlives the object,
   // so is_active_, which operator delete cleared, can still be read.
-  // TODO: The second action is still read through `Class` and performed
+  // TODO: The second action is still read through `type_` and performed
   // after the first has destroyed the trigger, and if it then makes a
   // trigger (kForceTrigger) that new trigger takes this freed slot, so
   // is_active_ reads true and the code below treats it as this one.
@@ -178,18 +178,23 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
   // count is checked again because an action can attach the trigger to new
   // objects (a team carrying it takes on members through
   // ObjectClass::Attach_Trigger()).
-  if (Class->persistence == TriggerType::VOLATILE ||
-      (Class->persistence == TriggerType::SEMIPERSISTANT && AttachCount <= 1)) {
+  if (type_->persistence == TriggerType::VOLATILE ||
+      (type_->persistence == TriggerType::SEMIPERSISTANT &&
+       attach_count_ <= 1)) {
     Detach_This_From_All(AsTarget());
     delete this;
     return true;
   }
   // A persistent trigger stays: arm its events again so that they can
   // repeat.
-  Class->event1.Reset(Event1);
-  Class->event2.Reset(Event2);
+  RearmEvent1();
+  RearmEvent2();
   return false;
 }
+
+void TriggerInstance::RearmEvent1() { type_->event1.Reset(event1_state_); }
+
+void TriggerInstance::RearmEvent2() { type_->event2.Reset(event2_state_); }
 
 void* TriggerInstance::operator new(std::size_t /*unused*/) noexcept {
   void* slot = TheObjectHeaps().trigger().Allocate();
@@ -221,7 +226,7 @@ TriggerInstance* FindOrMakeTrigger(TriggerType* type) {
   auto& heap = TheObjectHeaps().trigger();
   for (int index = 0; index < heap.Count(); index++) {
     TriggerInstance* trigger = heap.ActiveAt(index);
-    if (trigger->Class == type) {
+    if (trigger->type() == type) {
       return trigger;
     }
   }

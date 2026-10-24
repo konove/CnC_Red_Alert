@@ -4130,8 +4130,8 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
     if (tp != nullptr && (*this).at(cell).Trigger == nullptr) {
       TriggerInstance* tt = FindOrMakeTrigger(tp);
       if (tt) {
-        tt->AttachCount++;
-        tt->Cell = cell;
+        tt->AddAttachment();
+        tt->set_cell(cell);
         (*this).at(cell).Trigger = tt;
       }
     }
@@ -4207,7 +4207,7 @@ void DisplayClass::Write_INI(engine::file::IniFile& ini) {
         /*
         **	Save entry.
         */
-        PutTriggerType(ini, CELLTRIG, entry, tp->Class);
+        PutTriggerType(ini, CELLTRIG, entry, tp->type());
       }
     }
   }

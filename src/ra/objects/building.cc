@@ -5874,7 +5874,7 @@ void BuildingClass::Read_INI(engine::file::IniFile& ini) {
         if (tp) {
           TriggerInstance* tt = FindOrMakeTrigger(tp);
           if (tt) {
-            tt->AttachCount++;
+            tt->AddAttachment();
             b->Trigger = tt;
           }
         }
@@ -5940,7 +5940,7 @@ void BuildingClass::Write_INI(engine::file::IniFile& ini) {
                      Cell::Containing(building->Coord).index(),
                      building->PrimaryFacing.current().value(),
                      building->Trigger != nullptr
-                         ? building->Trigger->Class->IniName
+                         ? building->Trigger->type()->IniName
                          : "None",
                      building->IsAllowedToSell, building->IsToRebuild);
       ini.PutString(INI_Name(), uname, buf);

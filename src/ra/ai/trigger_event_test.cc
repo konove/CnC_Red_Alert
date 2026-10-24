@@ -274,13 +274,13 @@ TEST_F(TriggerEventTest, AChangedGlobalRestartsTheOtherEventsCountdown) {
   auto* const waits_global_first =
       base::NewPooled<TriggerInstance>(global_first);
   auto* const waits_time_first = base::NewPooled<TriggerInstance>(time_first);
-  waits_global_first->Event2.timer.Set(0);
-  waits_time_first->Event1.timer.Set(0);
+  waits_global_first->mutable_event2_state().timer.Set(0);
+  waits_time_first->mutable_event1_state().timer.Set(0);
 
   base::At(TheScenario().GlobalFlags, 3) = false;
   TheScenario().Set_Global_To(3, true);
-  EXPECT_EQ(waits_global_first->Event2.timer.Remaining(), kTicks);
-  EXPECT_EQ(waits_time_first->Event1.timer.Remaining(), kTicks);
+  EXPECT_EQ(waits_global_first->event2_state().timer.Remaining(), kTicks);
+  EXPECT_EQ(waits_time_first->event1_state().timer.Remaining(), kTicks);
 }
 
 // The moment events count only when the check is made for them, and are not

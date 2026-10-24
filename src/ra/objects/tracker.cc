@@ -131,7 +131,7 @@ void Detach_This_From_All(Target target, bool all) {
       for (int j = 0; j < TheObjectHeaps().trigger().Count(); j++) {
         const TriggerInstance* tp = TheObjectHeaps().trigger().ActiveAt(j);
 
-        if (tp->Class->As_Target() == target) {
+        if (tp->type()->As_Target() == target) {
           Detach_This_From_All(tp->AsTarget());
           base::DeletePooled(tp);
           j--;

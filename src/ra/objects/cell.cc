@@ -1067,7 +1067,7 @@ void CellClass::Draw_It(PixelView& view, int x, int y) const {
           TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
                              game::kTransparentBlack, FontType::kEditor,
                              TPF_FULLSHADOW})
-              .Print(Trigger->Class->IniName,
+              .Print(Trigger->type()->IniName,
                      {x + TheMap().TacPixelX, y + TheMap().TacPixelY});
         }
 

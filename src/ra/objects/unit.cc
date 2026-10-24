@@ -4759,7 +4759,7 @@ void UnitClass::Read_INI(engine::file::IniFile& ini) {
           if (tp != nullptr) {
             TriggerInstance* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
-              tt->AttachCount++;
+              tt->AddAttachment();
               unit->Trigger = tt;
             }
           }
@@ -4825,7 +4825,7 @@ void UnitClass::Write_INI(engine::file::IniFile& ini) {
           Cell::Containing(unit->Coord).index(),
           unit->PrimaryFacing.current().value(),
           MissionClass::Mission_Name(unit->mission_state().current()),
-          unit->Trigger != nullptr ? unit->Trigger->Class->IniName : "None");
+          unit->Trigger != nullptr ? unit->Trigger->type()->IniName : "None");
       ini.PutString(INI_Name(), uname, buf);
     }
   }

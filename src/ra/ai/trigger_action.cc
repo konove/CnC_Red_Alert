@@ -564,7 +564,7 @@ class DestroyTriggerAction final : public TriggerReferenceAction {
     // index is stepped back to look at the trigger that moved into it.
     for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
       TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
-      if (trigger->Class == trigger_type()) {
+      if (trigger->type() == trigger_type()) {
         Detach_This_From_All(trigger->AsTarget());
         base::DeletePooled(trigger);
         index--;

@@ -169,8 +169,8 @@ template void TeamClass::Serialize(ArchiveReader&);
 template <class Archive>
 void TriggerInstance::Serialize(Archive& ar) {
   bool is_active = is_active_;
-  ar(rtti_, ID, game::HeapSlotPtr(Class, TheObjectHeaps().trigger_type()),
-     Event1, Event2, is_active, AttachCount, Cell);
+  ar(rtti_, ID, game::HeapSlotPtr(type_, TheObjectHeaps().trigger_type()),
+     event1_state_, event2_state_, is_active, attach_count_, cell_);
   is_active_ = is_active;
 }
 template void TriggerInstance::Serialize(ArchiveWriter&);

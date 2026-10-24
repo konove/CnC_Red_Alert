@@ -301,7 +301,7 @@ TeamClass::~TeamClass() {
     *earlier will have this occur.
     */
     if (Trigger != nullptr) {
-      if (Trigger->AttachCount == 0) {
+      if (Trigger->attach_count() == 0) {
         base::DeletePooled(Trigger);
       }
       Trigger = nullptr;

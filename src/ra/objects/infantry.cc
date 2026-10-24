@@ -3368,7 +3368,7 @@ void InfantryClass::Read_INI(engine::file::IniFile& ini) {
           if (tp != nullptr) {
             TriggerInstance* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
-              tt->AttachCount++;
+              tt->AddAttachment();
               infantry->Trigger = tt;
             }
           }
@@ -3441,7 +3441,7 @@ void InfantryClass::Write_INI(engine::file::IniFile& ini) {
                              : infantry->mission_state().current()),
                      infantry->PrimaryFacing.current().value(),
                      infantry->Trigger != nullptr
-                         ? infantry->Trigger->Class->IniName
+                         ? infantry->Trigger->type()->IniName
                          : "None");
       ini.PutString(INI_Name(), uname, buf);
     }

@@ -336,15 +336,15 @@ bool ScenarioClass::Set_Global_To(int global, bool value) {
       */
       for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
         TriggerInstance* tp = TheObjectHeaps().trigger().ActiveAt(index);
-        if ((tp->Class->event1.type() == TriggerEventType::kGlobalSet ||
-             tp->Class->event1.type() == TriggerEventType::kGlobalClear) &&
-            tp->Class->event1.value() == global) {
-          tp->Class->event2.Reset(tp->Event2);
+        if ((tp->type()->event1.type() == TriggerEventType::kGlobalSet ||
+             tp->type()->event1.type() == TriggerEventType::kGlobalClear) &&
+            tp->type()->event1.value() == global) {
+          tp->RearmEvent2();
         }
-        if ((tp->Class->event2.type() == TriggerEventType::kGlobalSet ||
-             tp->Class->event2.type() == TriggerEventType::kGlobalClear) &&
-            tp->Class->event2.value() == global) {
-          tp->Class->event1.Reset(tp->Event1);
+        if ((tp->type()->event2.type() == TriggerEventType::kGlobalSet ||
+             tp->type()->event2.type() == TriggerEventType::kGlobalClear) &&
+            tp->type()->event2.value() == global) {
+          tp->RearmEvent1();
         }
       }
     }

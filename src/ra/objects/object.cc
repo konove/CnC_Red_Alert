@@ -1195,7 +1195,7 @@ bool ObjectClass::Render(PixelView& view, bool forced)  // const
                              game::kTransparentBlack, FontType::k6Point,
                              TPF_CENTER | TPF_NOSHADOW})
               .Print(
-                  Trigger->Class->IniName,
+                  Trigger->type()->IniName,
                   {x + base::At(WindowList[static_cast<int>(WINDOW_TACTICAL)],
                                 kWindowX),
                    y});
@@ -1761,13 +1761,13 @@ bool ObjectClass::Paradrop(Coordinate coord) {
 bool ObjectClass::Attach_Trigger(TriggerInstance* trigger) {
   if (Trigger != nullptr) {
     TriggerInstance* tptr = Trigger;
-    tptr->AttachCount--;
+    tptr->RemoveAttachment();
     Trigger = nullptr;
   }
 
   if (trigger) {
     Trigger = trigger;
-    trigger->AttachCount++;
+    trigger->AddAttachment();
     return true;
   }
   return false;

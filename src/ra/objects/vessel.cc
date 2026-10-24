@@ -2023,7 +2023,7 @@ void VesselClass::Read_INI(engine::file::IniFile& ini) {
           if (tp != nullptr) {
             TriggerInstance* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
-              tt->AttachCount++;
+              tt->AddAttachment();
               vessel->Trigger = tt;
             }
           }
@@ -2095,7 +2095,7 @@ void VesselClass::Write_INI(engine::file::IniFile& ini) {
           vessel->Health_Ratio() * 256, Cell::Containing(vessel->Coord).index(),
           vessel->PrimaryFacing.current().value(),
           MissionClass::Mission_Name(vessel->mission_state().current()),
-          vessel->Trigger != nullptr ? vessel->Trigger->Class->IniName
+          vessel->Trigger != nullptr ? vessel->Trigger->type()->IniName
                                      : "None");
       ini.PutString(INI_Name(), uname, buf);
     }
