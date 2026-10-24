@@ -413,6 +413,16 @@ target_compile_definitions(ra_team_type_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_team_type_dialog_test)
 apply_language_setting(ra_team_type_dialog_test)
 
+# Plays the mission briefing box in a real Game on a headless screen.
+add_gtest(
+    NAME ra_briefing_test
+    SOURCES screens/briefing_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
+    LIBS ra_engine absl::core_headers
+)
+target_compile_definitions(ra_briefing_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_briefing_test)
+apply_language_setting(ra_briefing_test)
+
 # Reads, starts and ends scenarios in a real Game on a headless screen.
 add_gtest(
     NAME ra_scenario_test

@@ -75,6 +75,7 @@
 #include "ra/net/queue.h"
 #include "ra/net/session.h"
 #include "ra/objects/house.h"
+#include "ra/screens/briefing.h"
 #include "ra/screens/gamedlg.h"
 #include "ra/screens/loaddlg.h"
 #include "ra/screens/movie.h"
