@@ -24,6 +24,7 @@
 #define CNC_RED_ALERT_RA_AI_TRIGGER_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -56,7 +57,7 @@ class TriggerClass {
   // Always RTTI_TRIGGER.
   RTTIType RTTI;
   // The trigger's slot in the trigger heap; -1 once destroyed.
-  int ID;
+  int32_t ID;
 
   // What the trigger does and when. nullptr only in the shell
   // ObjectHeap::Load makes, until Serialize() fills it in.
@@ -141,7 +142,7 @@ class TriggerClass {
   // it (the INI readers, ObjectClass::Attach_Trigger()) must count it here; a
   // semi-persistent trigger counts it down as each of them sets it off, and
   // goes off at zero.
-  int AttachCount = 0;
+  int32_t AttachCount = 0;
 
   // The cell the trigger was last attached to, for triggers that live in one
   // cell and need to know where: a forced spring acts here, and the "enters
