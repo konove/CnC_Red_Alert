@@ -342,6 +342,7 @@ bool Read_Scenario_Ini(const char* root, bool fresh) {
   absl::SNPrintF(fname, sizeof(fname), "%s.INI", root);
   std::optional<std::string> ini = engine::file::ReadIniFile(fname);
   if (!ini) {
+    TheWorld().scenario_init()--;
     return false;
   }
   const char* buffer = ini->data();

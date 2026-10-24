@@ -239,6 +239,9 @@ bool Read_Scenario(char* root) {
     game::TheMouse().Show();
     CCMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
     game::TheMouse().Hide();
+    // Left raised, the rest of the session would play as if a scenario were
+    // being placed.
+    TheWorld().scenario_init()--;
     return false;
   }
   TheWorld().scenario_init()--;
