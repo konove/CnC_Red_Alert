@@ -67,8 +67,6 @@ int MessageDialog::Show(const char* message, const char* label1,
   // through; button_ids holds each one's id.
   std::array<game::TextButton*, 3> buttons = {};
   std::vector<uint8_t> saved_screen;
-  // The box needs drawing on the next pass of the loop.
-  bool needs_redraw = true;
   std::array<int, 3> button_ids = {};
 
   // A missing or empty button text means no such button.
@@ -210,25 +208,6 @@ int MessageDialog::Show(const char* message, const char* label1,
     bool waiting = true;
     bool button_picked = false;
     while (waiting) {
-      // Redraws the whole box, which has just been drawn above, once on the
-      // first pass; nothing sets `needs_redraw` again.
-      if (needs_redraw) {
-        needs_redraw = false;
-
-        game::TheMouse().Hide();
-        Dialog_Box(box_x, box_y, box_width, box_height);
-        Draw_Caption(view, caption_, box_x, box_y, box_width);
-
-        // Draw the body of the message.
-        body.Print(wrapped_message, {text_x, box_y + 40});
-
-        // Redraw the buttons.
-        if (!button_list.empty()) {
-          button_list.DrawAll(view);
-        }
-        game::TheMouse().Show();
-      }
-
       // Keep sound, the network and the screen alive while the box waits; this
       // is also where WOL may set the cancel flag checked below.
       ServiceRealTime();
@@ -376,8 +355,6 @@ int MessageDialog::Show(const char* message, const char* label1,
     game::TheMouse().Hide();
     TheScreen().visible_view().CopyFromBuffer(
         base::Rect{box_x, box_y, box_width, box_height}, saved_screen);
-
-    saved_screen.clear();
 
     game::TheMouse().Show();
   }
