@@ -430,9 +430,6 @@ void EraseTrigger(std::vector<TriggerClass*>& triggers, int& cursor,
 void TriggerClass::Detach(Target target, bool /*unused*/) const {
   if (target.kind() == RTTI_TRIGGERTYPE) {
     DCHECK(Class != target.AsTriggerType());
-    //		if (Class == target.AsTriggerType()) {
-    //			Class = NULL;
-    //		}
   }
 }
 
