@@ -41,10 +41,9 @@ bool MovieScreen::OnFrame(const VqaFrameView& frame) {
     SetMoviePalette(frame.palette);
   }
   PixelView& page = TheScreen().sys_mem_page().view();
-  page.CopyFromBuffer(
-      base::Rect{(page.width() - frame.width) / 2,
-                 (page.height() - frame.height) / 2, frame.width, frame.height},
-      frame.pixels);
+  page.CopyFromBuffer(base::Rect::CenteredIn(frame.width, frame.height,
+                                             page.width(), page.height()),
+                      frame.pixels);
   return Present();
 }
 

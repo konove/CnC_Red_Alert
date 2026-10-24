@@ -173,8 +173,8 @@ int MessageDialog::Show(const std::string_view message,
   const int box_width =
       std::max({text_width, 180, button_width * button_count}) + 80;
   const int box_height = text_height + (button_count == 0 ? 80 : 120);
-  const base::Rect box{(view.width() - box_width) / 2,
-                       (view.height() - box_height) / 2, box_width, box_height};
+  const base::Rect box = base::Rect::CenteredIn(box_width, box_height,
+                                                view.width(), view.height());
 
   // A message of one line is centred in the box; longer ones are set flush
   // left, since centring would centre each line on its own.

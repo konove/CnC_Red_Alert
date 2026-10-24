@@ -68,4 +68,18 @@ TEST(RectTest, FromCornersTakesTheCornersInEitherOrder) {
   EXPECT_EQ(base::Rect::FromCorners(2, 7, 5, 3), expected);
 }
 
+TEST(RectTest, CenteredInLeavesEqualMarginsAroundIt) {
+  EXPECT_EQ(base::Rect::CenteredIn(260, 130, 640, 400),
+            (base::Rect{190, 135, 260, 130}));
+}
+
+TEST(RectTest, CenteredInGivesAnOddPixelToTheRightAndBottom) {
+  EXPECT_EQ(base::Rect::CenteredIn(3, 4, 10, 9), (base::Rect{3, 2, 3, 4}));
+}
+
+TEST(RectTest, CenteredInLetsALargerRectangleOverhang) {
+  EXPECT_EQ(base::Rect::CenteredIn(20, 10, 10, 6),
+            (base::Rect{-5, -2, 20, 10}));
+}
+
 }  // namespace

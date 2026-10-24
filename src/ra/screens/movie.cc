@@ -67,9 +67,8 @@ class MovieScreen final : public VqaClient {
       SetPalette(frame.palette);
     }
     PixelView& page = Page().view();
-    page.CopyFromBuffer(base::Rect{(page.width() - frame.width) / 2,
-                                   (page.height() - frame.height) / 2,
-                                   frame.width, frame.height},
+    page.CopyFromBuffer(base::Rect::CenteredIn(frame.width, frame.height,
+                                               page.width(), page.height()),
                         frame.pixels);
     return Present();
   }

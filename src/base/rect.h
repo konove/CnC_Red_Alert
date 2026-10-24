@@ -28,6 +28,18 @@ class Rect {
                 std::max(y1, y2) - top + 1};
   }
 
+  // The `width` by `height` rectangle centred in an `outer_width` by
+  // `outer_height` area at the origin, such as a dialog on the screen. When
+  // the leftover space is odd, the extra pixel goes right and below; a
+  // rectangle larger than the area overhangs it about equally on both sides.
+  [[nodiscard]] static constexpr Rect CenteredIn(const int width,
+                                                 const int height,
+                                                 const int outer_width,
+                                                 const int outer_height) {
+    return Rect{(outer_width - width) / 2, (outer_height - height) / 2, width,
+                height};
+  }
+
   // An empty rectangle at the origin.
   constexpr Rect() = default;
 
