@@ -23,10 +23,10 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 #include "base/array.h"
@@ -65,9 +65,8 @@ constexpr int kButton3Id = 3;
 
 // Runs the box's input loop until the player picks one of `screen_order`'s
 // buttons, all of which are in `button_list`, and returns it, shown pressed.
-// The first button is the highlighted one on entry when there are several;
-// Left and Right move the highlight in `screen_order`, Enter picks it and Esc
-// picks the last.
+// The first button is the highlighted one on entry; Left and Right move the
+// highlight in `screen_order`, Enter picks it and Esc picks the last.
 game::TextButton& WaitForPick(game::GadgetList& button_list,
                               std::span<game::TextButton* const> screen_order,
                               PixelView& view) {
@@ -187,40 +186,38 @@ int MessageDialog::Show(const char* message, const char* label1,
   const TextPrintType text_flags =
       centred ? kTextFlags | TPF_CENTER : kTextFlags;
 
-  // All three buttons are built, although only those with a label go into the
-  // button list. They sit 30 pixels above the bottom edge: the first on the
-  // left (centred when alone), the second on the right, and the third centred
-  // between them once its own width is known.
+  // Only the buttons with a label are built. They sit 30 pixels above the
+  // bottom edge: the first on the left (centred when alone), the second on the
+  // right, and the third, sized to its own label, centred between them.
   const int button_y = box.bottom() - (button_height + 30);
-  game::TextButton button1(
-      kUiSkin, kButton1Id, labels.front(), kButtonFont, kButtonFlags,
-      base::Point{
-          box.x() + (button_count == 1 ? (box.width() - button_width) / 2 : 40),
-          button_y},
-      button_width);
-  game::TextButton button2(
-      kUiSkin, kButton2Id, labels.at(1), kButtonFont, kButtonFlags,
-      base::Point{box.right() - (button_width + 40), button_y}, button_width);
-  game::TextButton button3(kUiSkin, kButton3Id, labels.at(2), kButtonFont,
-                           kButtonFlags, base::Point{0, button_y});
-  button3.SetPosition(
-      base::Point{box.x() + ((box.width() - button3.width()) / 2), button_y});
-
-  // Add the buttons that have labels, then put them in screen order, left to
-  // right, for the input loop. The first is highlighted; a lone button is not,
-  // though Enter still picks it.
-  std::array<game::TextButton*, 3> buttons = {&button1, &button2, &button3};
-  const auto screen_order =
-      std::span(buttons).first(base::ToSize(button_count));
+  std::array<std::optional<game::TextButton>, 3> buttons;
   game::GadgetList button_list;
-  for (game::TextButton* button : screen_order) {
-    button_list.Add(*button);
+  for (int index = 0; index < button_count; ++index) {
+    game::TextButton& button =
+        base::At(buttons, index)
+            .emplace(kUiSkin, kButton1Id + index, base::At(labels, index),
+                     kButtonFont, kButtonFlags, base::Point{0, button_y},
+                     index < 2 ? button_width : -1);
+    int x = box.x() + ((box.width() - button.width()) / 2);
+    if (index == 0 && button_count > 1) {
+      x = box.x() + 40;
+    } else if (index == 1) {
+      x = box.right() - (button.width() + 40);
+    }
+    button.SetPosition(base::Point{x, button_y});
+    button_list.Add(button);
   }
-  if (button_count == 3) {
-    std::swap(buttons.at(1), buttons.at(2));
+
+  // Put the buttons in screen order, left to right, for the input loop, and
+  // highlight the first.
+  std::vector<game::TextButton*> screen_order;
+  for (const int index : {0, 2, 1}) {
+    if (std::optional<game::TextButton>& button = base::At(buttons, index)) {
+      screen_order.push_back(&*button);
+    }
   }
-  if (button_count > 1) {
-    buttons.front()->TurnOn();
+  if (!screen_order.empty()) {
+    screen_order.front()->TurnOn();
   }
 
   // Draw the box, after saving what it covers when the caller asked for that.

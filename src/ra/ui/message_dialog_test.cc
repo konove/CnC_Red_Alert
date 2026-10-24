@@ -89,6 +89,20 @@ class MessageDialogTest : public UiFixture {
     return -1;
   }
 
+  // The number of pixels that are `color` in the 60-pixel button slot centred
+  // on column `centre_x`, over the rows of the button row.
+  static int CountInButtonSlot(const int centre_x,
+                               const engine::gfx::PaletteIndex color) {
+    PixelView& view = TheScreen().visible_view();
+    int count = 0;
+    for (int y = kButtonsY - 10; y < kButtonsY + 10; ++y) {
+      for (int x = centre_x - 30; x < centre_x + 30; ++x) {
+        count += view.GetPixel(x, y) == color ? 1 : 0;
+      }
+    }
+    return count;
+  }
+
   // The number of the box's pixels that are `color`.
   static int CountInBox(const engine::gfx::PaletteIndex color) {
     PixelView& view = TheScreen().visible_view();
@@ -181,6 +195,35 @@ TEST_F(MessageDialogTest, ALoneButtonKeepsTheHighlight) {
   player().At(2).Key(KN_RIGHT).At(3).Key(KN_LEFT).At(4).Key(KN_RETURN);
 
   EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+}
+
+TEST_F(MessageDialogTest, TheFirstButtonStartsHighlightedEvenWhenAlone) {
+  // The fixture draws every colour of a scheme in one index; give the
+  // highlight one of its own.
+  constexpr engine::gfx::PaletteIndex kHighlight{200};
+  RemapControlType scheme = *Get_Color_Scheme();
+  scheme.Bright = kHighlight;
+  scheme.BrightColor = kHighlight;
+  Set_Color_Scheme(&scheme);
+  int left = 0;
+  int right = 0;
+  int lone = 0;
+  player()
+      .At(2)
+      .Do([&] {
+        left = CountInButtonSlot(kLeftX, kHighlight);
+        right = CountInButtonSlot(kRightX, kHighlight);
+      })
+      .Key(KN_RETURN)
+      .At(10)
+      .Do([&] { lone = CountInButtonSlot(kCentreX, kHighlight); })
+      .Key(KN_RETURN);
+
+  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
+  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_GT(left, 0);
+  EXPECT_EQ(right, 0);
+  EXPECT_GT(lone, 0);
 }
 
 TEST_F(MessageDialogTest, OtherKeysAreIgnored) {
