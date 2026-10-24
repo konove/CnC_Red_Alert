@@ -17,6 +17,7 @@
 namespace ra {
 namespace {
 
+using engine::window::KN_ESC;
 using engine::window::KN_RETURN;
 using engine::window::KN_RIGHT;
 
@@ -67,6 +68,15 @@ TEST_F(BriefingBoxTest, ReturnOnTheHighlightedMoreButtonTurnsThePage) {
   player().At(kNextPageKeys).Key(KN_RETURN);
 
   EXPECT_EQ(Show(msg), TXT_RESUME_MISSION);
+
+  EXPECT_TRUE(player().finished());
+}
+
+TEST_F(BriefingBoxTest, EscWithTwoButtonsDoesNothing) {
+  player().At(kFirstPageKeys).Key(KN_ESC);
+  player().At(kFirstPageKeys + 2).Key(KN_RETURN);
+
+  EXPECT_EQ(Show("A SHORT BRIEFING"), TXT_RESUME_MISSION);
 
   EXPECT_TRUE(player().finished());
 }

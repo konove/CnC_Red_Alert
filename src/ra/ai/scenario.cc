@@ -925,7 +925,8 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   // the id of each.
   game::TextButton* buttons[3];
   bool display = true;  // The buttons need drawing.
-  int realval[5];
+  // 0, which no button has, where there is no button.
+  int realval[5] = {};
   int morebutton = 3;  // Which button says "MORE": 3, or 1 once moved to 2.
 
   // A button with an empty text is not shown.
@@ -1154,8 +1155,8 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
           pressed = true;
           break;
 
-        // TODO: bug - with two buttons or fewer realval[2] was never set, so
-        // ESC selects an uninitialized value.
+        // With three buttons ESC is "MORE"; with fewer it selects 0, which
+        // is no button, so it does nothing.
         case KN_ESC:
           if (numbuttons > 2) {
             selection = base::At(realval, 1);
