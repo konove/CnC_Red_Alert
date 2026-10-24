@@ -22,13 +22,11 @@
 
 #include <array>
 #include <memory>
-#include <span>
 #include <string>
 
 #include "absl/log/check.h"
 #include "absl/strings/str_format.h"
 #include "base/numeric.h"
-#include "base/strings/safe_string.h"
 #include "engine/file/game_file.h"
 #include "engine/file/mix_archive.h"
 #include "engine/file/search_paths.h"
@@ -211,8 +209,6 @@ bool Force_CD_Available(int cd_desired)  // ajw
     // one the search path already points at, over and over until the player
     // cancels.
     for (;;) {
-      char buffer[128];
-
       // Prompt to insert the CD into the drive.
       // V.Grippi
       if (cd_desired == kCdCsOrAm) {
@@ -221,33 +217,33 @@ bool Force_CD_Available(int cd_desired)  // ajw
 
       // The wording is fixed by the language this build was compiled for; only
       // the disc name varies.
-      const auto insert_prompt = [&buffer](const char* disc_name) {
+      const auto insert_prompt = [](const char* disc_name) {
         if constexpr (config::kIsFrench) {
-          absl::SNPrintF(buffer, sizeof(buffer), "Insèrez le %s", disc_name);
+          return absl::StrFormat("Insèrez le %s", disc_name);
         } else if constexpr (config::kIsGerman) {
-          absl::SNPrintF(buffer, sizeof(buffer), "Bitte %s", disc_name);
+          return absl::StrFormat("Bitte %s", disc_name);
         } else {
-          absl::SNPrintF(buffer, sizeof(buffer), "Please insert the %s",
-                         disc_name);
+          return absl::StrFormat("Please insert the %s", disc_name);
         }
       };
 
+      std::string prompt;
       if (cd_desired == kCdDvd) {
-        insert_prompt(kCdNames.at(kDvdName));
+        prompt = insert_prompt(kCdNames.at(kDvdName));
       } else if (cd_desired == kCdCounterstrike || cd_desired == kCdAftermath) {
-        insert_prompt(kCdNames.at(base::ToSize(cd_desired)));
+        prompt = insert_prompt(kCdNames.at(base::ToSize(cd_desired)));
       } else {
         // These prompts come from the localized string table, so verify the
-        // translation still takes a %d followed by a %s before using it.
+        // translation still takes a %d followed by a %s before using it, and
+        // fall back to the compiled-in wording when it does not.
         const int text =
             cd_desired == kCdAny ? TXT_CD_DIALOG_1 : TXT_CD_DIALOG_2;  // 0 or 1
-        const auto format = absl::ParsedFormat<'d', 's'>::New(TextString(text));
-        if (format != nullptr) {
-          base::SafeCopy(buffer,
-                         absl::StrFormat(*format, cd_desired + 1,
-                                         kCdNames.at(base::ToSize(cd_desired)))
-                             .c_str());
-        }
+        const char* const disc_name = kCdNames.at(base::ToSize(cd_desired));
+        const auto format =
+            absl::ParsedFormat<'d', 's'>::New(TextStringView(text));
+        prompt = format != nullptr
+                     ? absl::StrFormat(*format, cd_desired + 1, disc_name)
+                     : insert_prompt(disc_name);
       }
 
       TheTheme().Stop();
@@ -263,7 +259,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
       game::TheKeyboard().Clear();
 
       const engine::window::HardwareCursor::ShownScope shown(game::TheMouse());
-      if (MessageDialog().Show(buffer, TXT_OK, TXT_CANCEL, TXT_NONE, true) ==
+      if (MessageDialog().Show(prompt, TXT_OK, TXT_CANCEL, TXT_NONE, true) ==
           1) {
         return false;
       }

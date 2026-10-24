@@ -23,6 +23,7 @@
 
 #include <iterator>
 #include <span>
+#include <string_view>
 
 #include "base/array.h"
 #include "engine/file/string_table.h"
@@ -31,26 +32,30 @@
 
 namespace ra {
 
-// Returns the text for the text number `text_id`, or nullptr when the table has
-// no such entry. Three sources share the number space:
+// Returns the text for the text number `text_id`, or an empty view when the
+// table has no such entry. Three sources share the number space:
 //   below 0     the scenario's name overrides, slot -text_id - 1, as
 //               AbstractTypeClass::Full_Name() hands them out
 //   0..999      the game's text table (the TXT_* constants)
 //   1000 and up the developer text table, entry text_id - 1000
-// The pointer is into the loaded table or the override and stays valid until
-// the next scenario starts.
-inline const char* TextString(const int text_id) {
+// The view is into the loaded table or the override, is followed by a null
+// character, and stays valid until the next scenario starts.
+inline std::string_view TextStringView(const int text_id) {
   if (text_id < 0 && -text_id <= std::ssize(TheWorld().name_override())) {
-    return base::At(std::span(TheWorld().name_override()), -text_id - 1)
-        .c_str();
+    return base::At(std::span(TheWorld().name_override()), -text_id - 1);
   }
 
   // The developer table's numbers start at 1000 so they cannot collide with
   // the TXT_* constants.
   if (text_id < 1000) {
-    return Extract_String(TheAssets().system_strings(), text_id).data();
+    return Extract_String(TheAssets().system_strings(), text_id);
   }
-  return Extract_String(TheAssets().debug_strings(), text_id - 1000).data();
+  return Extract_String(TheAssets().debug_strings(), text_id - 1000);
+}
+
+// The same as a C string, or nullptr when the table has no such entry.
+inline const char* TextString(const int text_id) {
+  return TextStringView(text_id).data();
 }
 
 }  // namespace ra

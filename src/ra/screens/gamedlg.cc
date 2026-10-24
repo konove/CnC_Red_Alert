@@ -57,7 +57,6 @@
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
 #include "ra/data/options.h"
-#include "ra/data/text.h"
 #include "ra/data/text_ids.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/world.h"
@@ -485,7 +484,7 @@ void GameControlsClass::Process() {
 
         case kButtonSound:
           if (!engine::audio::TheAudio().is_open()) {
-            MessageDialog().Show(TextString(TXT_NO_SOUND_CARD));
+            MessageDialog().Show(TXT_NO_SOUND_CARD);
             process = true;
             display = true;
             refresh = true;

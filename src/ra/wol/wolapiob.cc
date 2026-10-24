@@ -1751,7 +1751,7 @@ void WolapiObject::DoFindPage() {
           szFound = base::FormatRuntime(TXT_WOL_FOUNDIN, szChannel);
         }
         bPump_In_Call_Back = true;
-        MessageDialog().Show(szFound.c_str());
+        MessageDialog().Show(szFound);
         bPump_In_Call_Back = false;
 
         break;
@@ -1800,7 +1800,7 @@ HRESULT WolapiObject::Locate(const char* szUser) {
   //	Returns HRESULT with possibly customized meanings.
 
   const std::string szMessage = base::FormatRuntime(TXT_WOL_LOCATING, szUser);
-  MessageDialog().Show(szMessage.c_str(), TXT_NONE);
+  MessageDialog().Show(szMessage, TXT_NONE);
 
   pChatSink->bRequestFindWait = true;
 
@@ -1842,7 +1842,7 @@ HRESULT WolapiObject::Page(const char* szUser, const char* szSend,
 
   if (bWaitForResult) {
     const std::string szMessage = base::FormatRuntime(TXT_WOL_PAGING, szUser);
-    MessageDialog().Show(szMessage.c_str(), TXT_NONE);
+    MessageDialog().Show(szMessage, TXT_NONE);
   }
 
   pChatSink->bRequestPageWait = true;
@@ -2077,7 +2077,7 @@ bool WolapiObject::DoGameAdvertising(const Channel* pChannel) {
   const std::string szQuestion = base::FormatRuntime(
       TXT_WOL_GAMEADVERTSHELL, NameOfGameType(pChannel->type));
   bPump_In_Call_Back = true;
-  if (MessageDialog().Show(szQuestion.c_str(), TXT_YES, TXT_NO) == 0) {
+  if (MessageDialog().Show(szQuestion, TXT_YES, TXT_NO) == 0) {
     bPump_In_Call_Back = false;
     return SpawnBrowser(szURL);
   }
@@ -2160,7 +2160,7 @@ bool WolapiObject::SpawnBrowser(const char* szURL) {
       const std::string szError =
           base::FormatRuntime(TXT_WOL_CANTLAUNCHBROWSER, szURL);
       game::TheMouse().Show();
-      MessageDialog().Show(szError.c_str());
+      MessageDialog().Show(szError);
       return false;
     }
     //	(We return immediately after launching in this case.)

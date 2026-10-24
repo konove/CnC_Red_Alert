@@ -730,8 +730,9 @@ bool RunFrame() {
 
   // Is there a memory trasher altering the map??
   if (TheDebugState().check_map() && (!TheMap().Validate())) {
-    if (MessageDialog().Show(kLanguageText.map_error, kLanguageText.stop,
-                             kLanguageText.continue_button) == 0) {
+    const std::array<std::string_view, 2> labels = {
+        kLanguageText.stop, kLanguageText.continue_button};
+    if (MessageDialog().Show(kLanguageText.map_error, labels) == 0) {
       TheGameState().active() = false;
     }
     TheMap().Validate();  // give debugger a chance to catch it

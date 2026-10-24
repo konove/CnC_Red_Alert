@@ -24,15 +24,18 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "absl/log/check.h"
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
+#include "base/types.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
@@ -141,26 +144,20 @@ game::TextButton& WaitForPick(game::GadgetList& button_list,
 
 }  // namespace
 
-int MessageDialog::Show(const char* message, const char* label1,
-                        const char* label2, const char* label3,
-                        bool restore_screen) const {
+int MessageDialog::Show(const std::string_view message,
+                        const std::span<const std::string_view> labels,
+                        const bool restore_screen) const {
+  CHECK_LE(std::ssize(labels), 3);
   PixelView& view = TheScreen().visible_view();
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
-
-  // A missing or empty label means no such button, and ends the row: the
-  // buttons are the labels up to the first missing one.
-  const std::array<std::string_view, 3> labels = {
-      label1 != nullptr ? label1 : "", label2 != nullptr ? label2 : "",
-      label3 != nullptr ? label3 : ""};
-  const int button_count = static_cast<int>(
-      std::ranges::find_if(labels, &std::string_view::empty) - labels.begin());
+  const int button_count = static_cast<int>(std::ssize(labels));
 
   // The first two buttons share one width, wide enough for either label and
-  // never under 60 pixels; the third sizes itself to its own label. An empty
-  // second label cannot widen the first: its 16 pixels are under the floor.
-  const int button_width =
-      std::max({60, StringPixelWidth(font, labels.front()) + 16,
-                StringPixelWidth(font, labels.at(1)) + 16});
+  // never under 60 pixels; the third sizes itself to its own label.
+  int button_width = 60;
+  for (const std::string_view label : labels | std::views::take(2)) {
+    button_width = std::max(button_width, StringPixelWidth(font, label) + 16);
+  }
   const int button_height = FontLineHeight(font) + 4;
 
   // The wrapped message decides the size of the box: 40 pixels of margin on
@@ -168,7 +165,7 @@ int MessageDialog::Show(const char* message, const char* label1,
   // caption, and 40 below (80 with buttons, for the button row), and the box
   // is never narrower than the buttons side by side. The copy is what gets
   // wrapped, since wrapping writes the line breaks into the text.
-  std::string wrapped_message = message != nullptr ? message : "";
+  std::string wrapped_message(message);
   int text_width = 0;
   int text_height = 0;
   const int line_count =
@@ -257,15 +254,21 @@ int MessageDialog::Show(const char* message, const char* label1,
   return picked_index;
 }
 
-int MessageDialog::Show(const int message, const int label1, const int label2,
-                        const int label3, const bool restore_screen) const {
-  return Show(TextString(message), label1, label2, label3, restore_screen);
+int MessageDialog::Show(const std::string_view message, const int label1,
+                        const int label2, const int label3,
+                        const bool restore_screen) const {
+  // A number without text ends the row: the buttons are the labels before it.
+  const std::array<std::string_view, 3> labels = {
+      TextStringView(label1), TextStringView(label2), TextStringView(label3)};
+  const base::ssize row_length =
+      std::ranges::find_if(labels, &std::string_view::empty) - labels.begin();
+  return Show(message, std::span(labels).first(base::ToSize(row_length)),
+              restore_screen);
 }
 
-int MessageDialog::Show(const char* message, const int label1, const int label2,
+int MessageDialog::Show(const int message, const int label1, const int label2,
                         const int label3, const bool restore_screen) const {
-  return Show(message, TextString(label1), TextString(label2),
-              TextString(label3), restore_screen);
+  return Show(TextStringView(message), label1, label2, label3, restore_screen);
 }
 
 }  // namespace ra

@@ -22,6 +22,9 @@
 #ifndef CNC_RED_ALERT_RA_UI_MESSAGE_DIALOG_H_
 #define CNC_RED_ALERT_RA_UI_MESSAGE_DIALOG_H_
 
+#include <span>
+#include <string_view>
+
 #include "ra/data/text_ids.h"
 
 namespace ra {
@@ -38,32 +41,35 @@ namespace ra {
 //
 // Example:
 //   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
+//   const std::array<std::string_view, 2> labels = {"Stop", "Continue"};
+//   MessageDialog().Show(message, labels);
 class MessageDialog {
  public:
   explicit MessageDialog(const int caption = TXT_NONE) : caption_(caption) {}
 
-  // Shows `message` with buttons labelled `label1`, `label2` and `label3` and
-  // waits for the player to pick one. A null or empty label means no such
-  // button, and a label is only looked at when the ones before it are present.
-  // `message` is wrapped to lines of at most 510 pixels, and a message of one
-  // line is centred. When `restore_screen` is true, the screen under the box is
-  // saved first and put back before returning.
+  // Shows `message` with one button for each of `labels`, at most three, and
+  // waits for the player to pick one. `message` is wrapped to lines of at most
+  // 510 pixels, and a message of one line is centred. When `restore_screen` is
+  // true, the screen under the box is saved first and put back before
+  // returning.
   //
-  // Returns which button was picked as its argument position: 0 for `label1`,
-  // 1 for `label2`, 2 for `label3`. With no buttons at all the box is drawn,
-  // the keyboard buffer is cleared and -1 is returned at once, leaving the box
-  // on screen unless `restore_screen` takes it down again.
-  int Show(const char* message, const char* label1,
-           const char* label2 = nullptr, const char* label3 = nullptr,
+  // Returns which button was picked as its index in `labels`. With no labels
+  // the box is drawn, the keyboard buffer is cleared and -1 is returned at
+  // once, leaving the box on screen unless `restore_screen` takes it down
+  // again. Informational boxes ignore which button was pressed.
+  // NOLINTNEXTLINE(modernize-use-nodiscard)
+  int Show(std::string_view message, std::span<const std::string_view> labels,
            bool restore_screen = false) const;
-  // The same, with the message and the labels given as text numbers; TXT_NONE
-  // means no such button.
-  // Informational boxes ignore which button was pressed.
+  // The same, with the labels as text numbers: `label1` is button 0, `label2`
+  // button 1 and `label3` button 2. TXT_NONE, or any number without text,
+  // means no such button and ends the row, so a label after it is not looked
+  // at.
+  // NOLINTNEXTLINE(modernize-use-nodiscard)
+  int Show(std::string_view message, int label1 = TXT_OK, int label2 = TXT_NONE,
+           int label3 = TXT_NONE, bool restore_screen = false) const;
+  // The same, with the message as a text number too.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   int Show(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
-           int label3 = TXT_NONE, bool restore_screen = false) const;
-  // The same, with the message as text and the labels as text numbers.
-  int Show(const char* message, int label1 = TXT_OK, int label2 = TXT_NONE,
            int label3 = TXT_NONE, bool restore_screen = false) const;
 
  private:

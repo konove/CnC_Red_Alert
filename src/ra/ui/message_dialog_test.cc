@@ -4,6 +4,10 @@
 
 #include "ra/ui/message_dialog.h"
 
+#include <initializer_list>
+#include <span>
+#include <string_view>
+
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -103,6 +107,14 @@ class MessageDialogTest : public UiFixture {
     return count;
   }
 
+  // Shows `message` with one button for each of `labels`.
+  static int Ask(const std::string_view message,
+                 const std::initializer_list<std::string_view> labels,
+                 const bool restore_screen = false) {
+    return MessageDialog().Show(
+        message, std::span(labels.begin(), labels.end()), restore_screen);
+  }
+
   // The number of the box's pixels that are `color`.
   static int CountInBox(const engine::gfx::PaletteIndex color) {
     PixelView& view = TheScreen().visible_view();
@@ -132,7 +144,7 @@ class MessageDialogTest : public UiFixture {
 TEST_F(MessageDialogTest, ReturnPicksTheFirstButton) {
   player().At(2).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 0);
   EXPECT_TRUE(player().finished());
 }
 
@@ -140,44 +152,44 @@ TEST_F(MessageDialogTest, EscPicksTheRightmostButton) {
   player().At(2).Key(KN_ESC);
 
   // The second button is on the right even when there is a third.
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 1);
 }
 
 TEST_F(MessageDialogTest, EscPicksALoneButton) {
   player().At(2).Key(KN_ESC);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
 }
 
 TEST_F(MessageDialogTest, AClickPicksTheButtonByItsArgumentPosition) {
   player().At(2).Click(kLeftX, kButtonsY);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 0);
 
   player().At(10).Click(kRightX, kButtonsY);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 1);
 
   player().At(20).Click(kCentreX, kButtonsY);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 2);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 2);
 }
 
 TEST_F(MessageDialogTest, ALoneButtonIsCentred) {
   player().At(2).Click(kCentreX, kButtonsY);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
 }
 
 TEST_F(MessageDialogTest, RightMovesTheHighlightInScreenOrder) {
   // Left to right the buttons are the first, the third and the second.
   player().At(2).Key(KN_RIGHT).At(3).Key(KN_RETURN);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 2);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 2);
 
   player().At(10).Key(KN_RIGHT).At(11).Key(KN_RIGHT).At(12).Key(KN_RETURN);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 1);
 }
 
 TEST_F(MessageDialogTest, TheHighlightWrapsAtEitherEnd) {
   player().At(2).Key(KN_LEFT).At(3).Key(KN_RETURN);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 1);
 
   player()
       .At(10)
@@ -188,13 +200,13 @@ TEST_F(MessageDialogTest, TheHighlightWrapsAtEitherEnd) {
       .Key(KN_RIGHT)
       .At(13)
       .Key(KN_RETURN);
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", "Maybe"), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No", "Maybe"}), 0);
 }
 
 TEST_F(MessageDialogTest, ALoneButtonKeepsTheHighlight) {
   player().At(2).Key(KN_RIGHT).At(3).Key(KN_LEFT).At(4).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
 }
 
 TEST_F(MessageDialogTest, TheFirstButtonStartsHighlightedEvenWhenAlone) {
@@ -219,8 +231,8 @@ TEST_F(MessageDialogTest, TheFirstButtonStartsHighlightedEvenWhenAlone) {
       .Do([&] { lone = CountInButtonSlot(kCentreX, kHighlight); })
       .Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
   EXPECT_GT(left, 0);
   EXPECT_EQ(right, 0);
   EXPECT_GT(lone, 0);
@@ -229,7 +241,7 @@ TEST_F(MessageDialogTest, TheFirstButtonStartsHighlightedEvenWhenAlone) {
 TEST_F(MessageDialogTest, OtherKeysAreIgnored) {
   player().At(2).Key(KN_A).At(3).Key(KN_ESC);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 1);
   EXPECT_TRUE(player().finished());
 }
 
@@ -238,39 +250,42 @@ TEST_F(MessageDialogTest, TheCancelFlagActsAsEscAndIsCleared) {
   // Never reached: the flag closes the box on the first frame.
   player().At(5).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 1);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 1);
   EXPECT_FALSE(TheGameState().cancel_msgbox());
   EXPECT_FALSE(player().finished());
 }
 
 TEST_F(MessageDialogTest, ALabelAfterAMissingOneMakesNoButton) {
+  SetText(TXT_OK, "OK");
+  SetText(TXT_YES, "Maybe");
   // The third label alone would be a second button for Esc to pick.
   player().At(2).Key(KN_ESC);
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK", nullptr, "Maybe"), 0);
+  EXPECT_EQ(MessageDialog().Show("Hi", TXT_OK, TXT_NONE, TXT_YES), 0);
 
+  // So would it after a number the table has no text for.
   player().At(10).Key(KN_ESC);
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK", "", "Maybe"), 0);
+  EXPECT_EQ(MessageDialog().Show("Hi", TXT_OK, TXT_NO, TXT_YES), 0);
 }
 
 TEST_F(MessageDialogTest, WithoutButtonsItReturnsAtOnceAndStaysUp) {
-  EXPECT_EQ(MessageDialog().Show("Hi", nullptr), -1);
-  EXPECT_EQ(MessageDialog().Show("Hi", ""), -1);
+  EXPECT_EQ(Ask("Hi", {}), -1);
+  EXPECT_EQ(MessageDialog().Show("Hi", TXT_NONE), -1);
 
   // The message is still on the screen.
   EXPECT_GT(CountInBox(kDialogColor), 0);
 }
 
-TEST_F(MessageDialogTest, ANullMessageIsAnEmptyBox) {
+TEST_F(MessageDialogTest, AnEmptyMessageIsAnEmptyBox) {
   player().At(2).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show(nullptr, "OK"), 0);
+  EXPECT_EQ(Ask("", {"OK"}), 0);
   EXPECT_EQ(LeftmostDialogColumn(kTextY), -1);
 }
 
 TEST_F(MessageDialogTest, AOneLineMessageIsCentred) {
   player().At(2).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "OK"), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
   // The text's ends are the same distance from the box's centre line, give or
   // take the pixel a glyph's shadow column adds.
   const int left = LeftmostDialogColumn(kTextY);
@@ -283,7 +298,7 @@ TEST_F(MessageDialogTest, ALongerMessageIsSetFlushLeft) {
   player().At(2).Key(KN_RETURN);
 
   // '@' asks for a line break.
-  EXPECT_EQ(MessageDialog().Show("Hi@there", "OK"), 0);
+  EXPECT_EQ(Ask("Hi@there", {"OK"}), 0);
   EXPECT_EQ(LeftmostDialogColumn(kTextY), kBoxX + 40);
   EXPECT_EQ(LeftmostDialogColumn(kTextY + 10), kBoxX + 40);
 }
@@ -293,7 +308,7 @@ TEST_F(MessageDialogTest, RestoreScreenPutsBackWhatTheBoxCovered) {
   TheScreen().visible_view().Clear(kBehind);
   player().At(2).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No", nullptr, true), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}, true), 0);
   EXPECT_EQ(CountInBox(kBehind), kBoxWidth * kBoxHeight);
 }
 
@@ -302,7 +317,7 @@ TEST_F(MessageDialogTest, WithoutRestoreScreenTheBoxStaysDrawn) {
   TheScreen().visible_view().Clear(kBehind);
   player().At(2).Key(KN_RETURN);
 
-  EXPECT_EQ(MessageDialog().Show("Hi", "Yes", "No"), 0);
+  EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 0);
   EXPECT_GT(CountInBox(kDialogColor), 0);
 }
 
@@ -313,6 +328,19 @@ TEST_F(MessageDialogTest, TextNumbersAreLookedUpInTheTextTable) {
   player().At(2).Key(KN_ESC);
 
   EXPECT_EQ(MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO), 1);
+}
+
+TEST_F(MessageDialogTest, AMessageNeedNotBeNullTerminated) {
+  player().At(2).Key(KN_RETURN);
+
+  // Only "Hi" is shown: it is centred, which a message of two lines is not.
+  EXPECT_EQ(Ask(std::string_view("Hi@there").substr(0, 2), {"OK"}), 0);
+  EXPECT_GT(LeftmostDialogColumn(kTextY), kBoxX + 40);
+}
+
+TEST_F(MessageDialogTest, MoreThanThreeLabelsAreAProgrammingError) {
+  // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
+  EXPECT_DEATH(Ask("Hi", {"1", "2", "3", "4"}), "Check failed");
 }
 
 TEST_F(MessageDialogTest, TheLabelsDefaultToASingleOk) {
