@@ -520,7 +520,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     ** If we're in editor mode & Changed is set, prompt for saving changes
     */
     if (TheDebugState().map_editor_active() && Changed) {
-      rc = WWMessageBox().Process("Save Changes?", TXT_YES, TXT_NO);
+      rc = MessageDialog().Show("Save Changes?", TXT_YES, TXT_NO);
       TheScreen().hidden_view().Clear();
       Flag_To_Redraw(true);
       Render();
@@ -724,7 +724,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         input = KN_NONE;
         break;
       }
-      rc = WWMessageBox().Process("Exit Scenario Editor?", TXT_YES, TXT_NO);
+      rc = MessageDialog().Show("Exit Scenario Editor?", TXT_YES, TXT_NO);
       TheScreen().hidden_view().Clear();
       Flag_To_Redraw(true);
       Render();
@@ -741,7 +741,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       **	If changed, prompt for saving
       */
       if (Changed) {
-        rc = WWMessageBox().Process("Save Changes?", TXT_YES, TXT_NO);
+        rc = MessageDialog().Show("Save Changes?", TXT_YES, TXT_NO);
         TheScreen().hidden_view().Clear();
         Flag_To_Redraw(true);
         Render();
@@ -1603,7 +1603,7 @@ void MapEditClass::Main_Menu() {
       */
       case 0:
         if (Changed) {
-          rc = WWMessageBox().Process("Save Changes?", TXT_YES, TXT_NO);
+          rc = MessageDialog().Show("Save Changes?", TXT_YES, TXT_NO);
           TheScreen().hidden_view().Clear();
           Flag_To_Redraw(true);
           Render();
@@ -1626,7 +1626,7 @@ void MapEditClass::Main_Menu() {
       */
       case 1:
         if (Changed) {
-          rc = WWMessageBox().Process("Save Changes?", TXT_YES, TXT_NO);
+          rc = MessageDialog().Show("Save Changes?", TXT_YES, TXT_NO);
           TheScreen().hidden_view().Clear();
           Flag_To_Redraw(true);
           Render();
@@ -1697,8 +1697,8 @@ void MapEditClass::Main_Menu() {
       */
       case 7:
         if (Changed) {
-          rc = WWMessageBox().Process("Save Changes?", TXT_YES, TXT_NO,
-                                      TXT_CANCEL);
+          rc = MessageDialog().Show("Save Changes?", TXT_YES, TXT_NO,
+                                    TXT_CANCEL);
           TheScreen().hidden_view().Clear();
           Flag_To_Redraw(true);
           Render();

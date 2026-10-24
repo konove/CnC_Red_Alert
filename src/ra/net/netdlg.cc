@@ -2907,7 +2907,7 @@ static int Net_Join_Dialog() {
     // can't 	play.  Try to bail gracefully.
     //.....................................................................
     if (TheSession().Options.ScenarioIndex == -1) {
-      WWMessageBox().Process(TXT_UNABLE_PLAY_WAAUGH);
+      MessageDialog().Show(TXT_UNABLE_PLAY_WAAUGH);
 
       base::FillBytes(base::ObjectBytes(TheSession().GPacket), 0,
                       sizeof(TheSession().GPacket));
@@ -3004,7 +3004,7 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   if (load_game) {
     if (!Load_Game(-1)) {
-      WWMessageBox().Process(TXT_ERROR_LOADING_GAME);
+      MessageDialog().Show(TXT_ERROR_LOADING_GAME);
       rc = -1;
     }
     game::TheGameClock().Advance();
@@ -5334,7 +5334,7 @@ static int Net_New_Dialog() {
 
   if (load_game) {
     if (!Load_Game(-1)) {
-      WWMessageBox().Process(TXT_ERROR_LOADING_GAME);
+      MessageDialog().Show(TXT_ERROR_LOADING_GAME);
       rc = 0;
     }
     game::TheGameClock().Advance();

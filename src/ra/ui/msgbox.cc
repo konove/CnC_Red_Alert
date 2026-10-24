@@ -58,9 +58,9 @@ using enum engine::window::KeyNumber;
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
-int WWMessageBox::Process(const char* message, const char* label1,
-                          const char* label2, const char* label3,
-                          bool restore_screen) const {
+int MessageDialog::Show(const char* message, const char* label1,
+                        const char* label2, const char* label3,
+                        bool restore_screen) const {
   int picked_index = -1;
   int picked_id = 0;
   // The buttons in screen order, left to right, for Left and Right to step
@@ -384,15 +384,15 @@ int WWMessageBox::Process(const char* message, const char* label1,
   return picked_index;
 }
 
-int WWMessageBox::Process(int message, int label1, int label2, int label3,
-                          bool restore_screen) const {
-  return Process(TextString(message), label1, label2, label3, restore_screen);
+int MessageDialog::Show(int message, int label1, int label2, int label3,
+                        bool restore_screen) const {
+  return Show(TextString(message), label1, label2, label3, restore_screen);
 }
 
-int WWMessageBox::Process(const char* message, int label1, int label2,
-                          int label3, bool restore_screen) const {
-  return Process(message, TextString(label1), TextString(label2),
-                 TextString(label3), restore_screen);
+int MessageDialog::Show(const char* message, int label1, int label2, int label3,
+                        bool restore_screen) const {
+  return Show(message, TextString(label1), TextString(label2),
+              TextString(label3), restore_screen);
 }
 
 }  // namespace ra

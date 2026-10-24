@@ -499,8 +499,8 @@ void GameOptionsClass::Process() {
 
         case kButtonQuit:
           if (TheSession().Type == GAME_NORMAL) {
-            switch (WWMessageBox().Process(TXT_CONFIRM_EXIT, TXT_ABORT,
-                                           TXT_CANCEL, TXT_RESTART)) {
+            switch (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_ABORT,
+                                         TXT_CANCEL, TXT_RESTART)) {
               case 1:
                 display = true;
                 break;
@@ -524,7 +524,7 @@ void GameOptionsClass::Process() {
             } else {
               display = true;
             }
-            // if (WWMessageBox().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) ==
+            // if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) ==
             // 0) { process = false; Queue_Exit();
             //} else {
             // display = true;

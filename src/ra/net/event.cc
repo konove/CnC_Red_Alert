@@ -984,7 +984,7 @@ void EventClass::Execute() {
         const engine::platform::Countdown<engine::platform::SystemTickSource>
             timer{int64_t{kTicksPerSecond} * 4};
 
-        WWMessageBox().Process(TXT_SAVING_GAME, TXT_NONE);
+        MessageDialog().Show(TXT_SAVING_GAME, TXT_NONE);
 
         Save_Game(-1, TextString(TXT_MULTIPLAYER_GAME));
 

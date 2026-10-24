@@ -355,12 +355,12 @@ int MapEditClass::Load_Scenario() {
     */
     if (!ReadScenarioIni(TheScenario().file_name())) {
       if (TheScenario().number() < 20 && TheScenario().file_name_at(2) == 'G') {
-        WWMessageBox().Process("Please insert Red Alert CD1");
+        MessageDialog().Show("Please insert Red Alert CD1");
       } else if (TheScenario().number() < 20 &&
                  TheScenario().file_name_at(2) == 'U') {
-        WWMessageBox().Process("Please insert Red Alert CD2");
+        MessageDialog().Show("Please insert Red Alert CD2");
       } else {
-        WWMessageBox().Process("Unable to read scenario!");
+        MessageDialog().Show("Unable to read scenario!");
       }
       TheScreen().hidden_view().Clear();
       Flag_To_Redraw(true);
@@ -415,7 +415,7 @@ int MapEditClass::Load_Scenario() {
     //	fp = fopen(fname, "rb");
     //	if (fp) {
     //		fclose(fp);
-    //		rc = WWMessageBox().Process("File exists. Replace?", TXT_YES,
+    //		rc = MessageDialog().Show("File exists. Replace?", TXT_YES,
     // TXT_NO); 		hidden_view.Clear();
     // Flag_To_Redraw(true); 		Render(); 		if (rc==1) {
     //			return(-1);
@@ -2578,7 +2578,7 @@ int MapEditClass::Load_Scenario() {
           /*
           **	Unable to create; issue warning
           */
-          WWMessageBox().Process("No more triggers available.");
+          MessageDialog().Show("No more triggers available.");
           TheScreen().hidden_view().Clear();
           Flag_To_Redraw(true);
           Render();

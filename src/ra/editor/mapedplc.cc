@@ -772,7 +772,7 @@ void MapEditClass::Start_Placement() {
   **	Error if no more objects available
   */
   if (!PendingObjectPtr) {
-    WWMessageBox().Process("No more objects of this type available.");
+    MessageDialog().Show("No more objects of this type available.");
     TheScreen().hidden_view().Clear();
     Flag_To_Redraw(true);
     Render();
@@ -1794,7 +1794,7 @@ void MapEditClass::Build_Base_To(int percent) {
     TheWorld().scenario_init()++;
     if (!obj->Unlimbo(base::At(TheWorld().base().nodes(), i).cell.Center())) {
       base::DeletePooled(obj);
-      WWMessageBox().Process("Unable to build base!");
+      MessageDialog().Show("Unable to build base!");
       TheWorld().scenario_init()--;
       return;
     }

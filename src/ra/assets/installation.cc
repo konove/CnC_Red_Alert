@@ -263,7 +263,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
       game::TheKeyboard().Clear();
 
       const engine::window::HardwareCursor::ShownScope shown(game::TheMouse());
-      if (WWMessageBox().Process(buffer, TXT_OK, TXT_CANCEL, TXT_NONE, true) ==
+      if (MessageDialog().Show(buffer, TXT_OK, TXT_CANCEL, TXT_NONE, true) ==
           1) {
         return false;
       }

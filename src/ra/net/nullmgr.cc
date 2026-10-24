@@ -347,7 +347,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
       status = Send_Modem_Command(token.c_str(), '\r', buffer, 81, 3000, 1);
 
       if (status < ASSUCCESS) {
-        if (WWMessageBox().Process(TXT_ERROR_NO_INIT, TXT_IGNORE, TXT_CANCEL)) {
+        if (MessageDialog().Show(TXT_ERROR_NO_INIT, TXT_IGNORE, TXT_CANCEL)) {
           return 0;
         }
         error_count++;
@@ -375,7 +375,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
       // Stop initialization only when the command failed and the user clicked
       // "Cancel" (Process returns true for it); success or "Ignore" continues.
       return result == kModemCmdOk || result == kModemCmd0 ||
-             !WWMessageBox().Process(errorMsgId, TXT_IGNORE, TXT_CANCEL);
+             !MessageDialog().Show(errorMsgId, TXT_IGNORE, TXT_CANCEL);
     };
 
     // 1. Flow Control
@@ -419,7 +419,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   status = Send_Modem_Command("ATS0=0", '\r', buffer, 81, DEFAULT_TIMEOUT,
                               INIT_COMMAND_RETRIES);
   if (status != kModemCmdOk) {
-    if (WWMessageBox().Process(TXT_ERROR_NO_DISABLE, TXT_IGNORE, TXT_CANCEL)) {
+    if (MessageDialog().Show(TXT_ERROR_NO_DISABLE, TXT_IGNORE, TXT_CANCEL)) {
       return 0;
     }
     error_count++;
@@ -429,7 +429,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   ** If we had an unreasonable number of ignored errors then return failure
   */
   if (error_count >= 3) {
-    WWMessageBox().Process(TXT_ERROR_TOO_MANY, TXT_OK);
+    MessageDialog().Show(TXT_ERROR_TOO_MANY, TXT_OK);
     return 0;
   }
 
@@ -809,7 +809,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
         process = false;
       } else if (std::string_view(comm_buffer).starts_with("ERRO")) {
         dialstatus = DIAL_ERROR;
-        WWMessageBox().Process(TXT_ERROR_ERROR, TXT_OK);
+        MessageDialog().Show(TXT_ERROR_ERROR, TXT_OK);
         process = false;
       }
     }
@@ -821,7 +821,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
           dialstatus = DIAL_CONNECTED;
         } else {
           dialstatus = DIAL_ERROR;
-          WWMessageBox().Process(TXT_ERROR_TIMEOUT, TXT_OK);
+          MessageDialog().Show(TXT_ERROR_TIMEOUT, TXT_OK);
         }
         process = false;
       } else {

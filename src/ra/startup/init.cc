@@ -713,8 +713,8 @@ bool Select_Game(bool /*fade*/) {
             if (TheWorld().ants_enabled()) {
               TheScenario().SetScenarioName("SCA01EA.INI");
             } else {
-              switch (WWMessageBox().Process(TXT_CHOOSE, TXT_ALLIES, TXT_CANCEL,
-                                             TXT_SOVIET)) {
+              switch (MessageDialog().Show(TXT_CHOOSE, TXT_ALLIES, TXT_CANCEL,
+                                           TXT_SOVIET)) {
                 case 2:
                   TheScenario().SetScenarioName("SCU01EA.INI");
                   break;
@@ -2050,7 +2050,7 @@ static void Init_CDROM_Access() {
           TheScreen().visible_page().view().Clear();
           ThePalettes().game_palette().Set();
           game::TheMouse().Show();
-          WWMessageBox().Process(TXT_CD_ERROR1, TXT_OK);
+          MessageDialog().Show(TXT_CD_ERROR1, TXT_OK);
           // ShutDownEngine();
           EmergencyExit(EXIT_FAILURE);
 
@@ -2058,8 +2058,7 @@ static void Init_CDROM_Access() {
           TheScreen().visible_page().view().Clear();
           ThePalettes().game_palette().Set();
           game::TheMouse().Show();
-          if (WWMessageBox().Process(TXT_CD_DIALOG_1, TXT_OK, TXT_CANCEL) ==
-              1) {
+          if (MessageDialog().Show(TXT_CD_DIALOG_1, TXT_OK, TXT_CANCEL) == 1) {
             // ShutDownEngine();
             EmergencyExit(EXIT_FAILURE);
           }

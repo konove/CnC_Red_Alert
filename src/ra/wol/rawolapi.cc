@@ -366,7 +366,7 @@ STDMETHODIMP RAChatEventSink::OnChannelCreate(HRESULT hRes,
 
   //	if( bJoined )
   //	{
-  //		WWMessageBox().Process( "RAChatEventSink::OnChannelCreate called
+  //		MessageDialog().Show( "RAChatEventSink::OnChannelCreate called
   // when bJoined is true!" ); 		Fatal( "RAChatEventSink::OnChannelCreate
   // called when bJoined is true!" );
   //	}
@@ -755,7 +755,7 @@ STDMETHODIMP RAChatEventSink::OnNetStatus(HRESULT hRes) {
       } else {
         if (!pOwner->bSelfDestruct) {
           //	Set flag for wolapi destruction.
-          WWMessageBox().Process(TXT_WOL_WOLAPIGONE);
+          MessageDialog().Show(TXT_WOL_WOLAPIGONE);
           pOwner->bSelfDestruct = true;
         }
       }
@@ -942,7 +942,7 @@ STDMETHODIMP RAChatEventSink::OnUpdateList(HRESULT hRes, Update* pUpdateList) {
   }
   //	debugprint( "%i updates\n", iUpdates );
 
-  if (WWMessageBox().Process(TXT_WOL_PATCHQUESTION, TXT_YES, TXT_NO) == 0) {
+  if (MessageDialog().Show(TXT_WOL_PATCHQUESTION, TXT_YES, TXT_NO) == 0) {
     //	Get the updates. (I ignore the concept of "optional" downloads here.)
     if (DownloadUpdates(pUpdateList, iUpdates)) {
       pOwner->hresPatchResults = PATCHDOWNLOADED;

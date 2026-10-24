@@ -79,7 +79,7 @@ int WOL_Main() {
       // debugprint( "Re-entering WOL_Main(),
       // pWolapi->bConnectionDown is true. Deleting old
       // WolapiObject...\n" );
-      WWMessageBox().Process(TXT_WOL_WOLAPIREINIT);
+      MessageDialog().Show(TXT_WOL_WOLAPIREINIT);
       //	Kill wolapi.
       TheNetwork().wolapi()->UnsetupCOMStuff();
       TheNetwork().wolapi().reset();
@@ -191,7 +191,7 @@ int WOL_Main() {
   }
 
   if (iLoginResult == -1) {
-    WWMessageBox().Process(TXT_WOL_DOWNLOADEXITWARNING);
+    MessageDialog().Show(TXT_WOL_DOWNLOADEXITWARNING);
     iReturn = -1;
   }
 
@@ -265,7 +265,7 @@ void HandleDLLFail() {
   //	if it was under 232,720 bytes. There is no system directory to look in
   //	here and no oleaut32.dll to find, so the advice that does not name a
   //	Windows component is the only one that could ever be right.
-  WWMessageBox().Process(TXT_WOL_DLLERROR_CALLUS);
+  MessageDialog().Show(TXT_WOL_DLLERROR_CALLUS);
 
   TheNetwork().wolapi().reset();
 }

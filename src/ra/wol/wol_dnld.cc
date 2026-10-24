@@ -227,7 +227,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
         break;
       }
       if (pDownloadSink->bFlagError) {
-        WWMessageBox().Process(TXT_WOL_DOWNLOADERROR);
+        MessageDialog().Show(TXT_WOL_DOWNLOADERROR);
         pDownloadSink->bFlagError = false;
         bReturn = false;
         break;

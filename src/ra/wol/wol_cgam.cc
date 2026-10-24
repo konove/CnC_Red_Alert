@@ -284,7 +284,7 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
 
       case engine::window::ButtonKey(kGaugePlayercount):
         if (PlayerCountGauge.value() != 0 && cgiReturn.bTournament) {
-          WWMessageBox().Process(TXT_WOL_TOURNAMENTPLAYERLIMIT);
+          MessageDialog().Show(TXT_WOL_TOURNAMENTPLAYERLIMIT);
           PlayerCountGauge.SetValue(0);
           display = true;
         }

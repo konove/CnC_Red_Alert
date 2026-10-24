@@ -775,11 +775,11 @@ static void Queue_AI_Multiplayer() {
       }
 
       if (rc == RC_NOT_RESPONDING) {
-        WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
       } else if (rc == RC_SCENARIO_MISMATCH) {
-        WWMessageBox().Process(TXT_SCENARIOS_DO_NOT_MATCH);
+        MessageDialog().Show(TXT_SCENARIOS_DO_NOT_MATCH);
       } else if (rc == RC_DOLIST_FULL) {
-        WWMessageBox().Process(TXT_QUEUE_FULL);
+        MessageDialog().Show(TXT_QUEUE_FULL);
       }
       Stop_Game();
       return;
@@ -892,11 +892,11 @@ static void Queue_AI_Multiplayer() {
       TheNetwork().reconnect_cancelled() = (rc == RC_CANCEL);
     }
     if (rc == RC_NOT_RESPONDING) {
-      WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+      MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
     } else if (rc == RC_SCENARIO_MISMATCH) {
-      WWMessageBox().Process(TXT_SCENARIOS_DO_NOT_MATCH);
+      MessageDialog().Show(TXT_SCENARIOS_DO_NOT_MATCH);
     } else if (rc == RC_DOLIST_FULL) {
-      WWMessageBox().Process(TXT_QUEUE_FULL);
+      MessageDialog().Show(TXT_QUEUE_FULL);
     }
     Stop_Game();
     return;
@@ -1105,8 +1105,8 @@ static RetcodeType Wait_For_Players(
         timeout_timer.Set(timeout);
       } else if (TheSession().Type == GAME_MODEM ||
                  TheSession().Type == GAME_NULL_MODEM) {
-        if (WWMessageBox().Process(TXT_ASK_EMERGENCY_SAVE_NOT_RESPONDING,
-                                   TXT_YES, TXT_NO, TXT_NONE) == 0) {
+        if (MessageDialog().Show(TXT_ASK_EMERGENCY_SAVE_NOT_RESPONDING, TXT_YES,
+                                 TXT_NO, TXT_NONE) == 0) {
           TheSession().EmergencySave = true;
           // absl::PrintF("Saving emergency game; frame:%d,
           // CRC:%d\n",Frame,GameCRC); Print_CRCs(NULL); absl::PrintF("Before
@@ -1170,8 +1170,8 @@ static RetcodeType Wait_For_Players(
         // Connection was lost
         //...............................................................
         if (rc == RC_HUNG_UP) {
-          if (WWMessageBox().Process(TXT_ASK_EMERGENCY_SAVE_HUNG_UP, TXT_YES,
-                                     TXT_NO, TXT_NONE) == 0) {
+          if (MessageDialog().Show(TXT_ASK_EMERGENCY_SAVE_HUNG_UP, TXT_YES,
+                                   TXT_NO, TXT_NONE) == 0) {
             TheSession().EmergencySave = true;
             // absl::PrintF("Saving emergency game; frame:%d,
             // CRC:%d\n",Frame,GameCRC); Print_CRCs(NULL); absl::PrintF("Before
@@ -3580,7 +3580,7 @@ static int Execute_DoList(
             TheSession().Type != GAME_SKIRMISH) {
           Dump_Packet_Too_Late_Stuff(&TheNetwork().do_list().at(j), net,
                                      their_frame, their_sent, their_recv);
-          WWMessageBox().Process(TXT_PACKET_TOO_LATE);
+          MessageDialog().Show(TXT_PACKET_TOO_LATE);
           return 0;
         }
 
@@ -3716,8 +3716,8 @@ static int Execute_DoList(
                                             .CRC) {
               Print_CRCs(&TheNetwork().do_list().at(j));
 
-              if (WWMessageBox().Process(TXT_OUT_OF_SYNC, TXT_CONTINUE,
-                                         TXT_STOP) == 0) {
+              if (MessageDialog().Show(TXT_OUT_OF_SYNC, TXT_CONTINUE,
+                                       TXT_STOP) == 0) {
                 if (TheSession().Type == GAME_MODEM ||
                     TheSession().Type == GAME_NULL_MODEM) {
                   Destroy_Null_Connection(static_cast<int>(house), -1);

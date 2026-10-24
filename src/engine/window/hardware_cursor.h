@@ -73,7 +73,7 @@ class HardwareCursor {
   // Example:
   //   {
   //     const HardwareCursor::ShownScope shown(TheMouse());
-  //     WWMessageBox().Process(TXT_CD_ERROR1, TXT_OK);
+  //     MessageDialog().Show(TXT_CD_ERROR1, TXT_OK);
   //   }
   class [[nodiscard]] ShownScope {
    public:

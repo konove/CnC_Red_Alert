@@ -1372,8 +1372,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
 
     switch (static_cast<int>(input)) {
       case engine::window::ButtonKey(kButtonDisconnect):
-        if (WWMessageBox().Process(TXT_WOL_CONFIRMLOGOUT, TXT_YES, TXT_NO) ==
-            0) {
+        if (MessageDialog().Show(TXT_WOL_CONFIRMLOGOUT, TXT_YES, TXT_NO) == 0) {
           //					debugprint( "Logging out from
           // gsup.\n" );
           ExitGameChannel();
@@ -1678,7 +1677,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
                 engine::platform::SystemMilliseconds() + 30000;
             nHostLastParamID++;
             InformAboutStart();
-            WWMessageBox().Process(TXT_WOL_WAITINGTOSTART, TXT_NONE);
+            MessageDialog().Show(TXT_WOL_WAITINGTOSTART, TXT_NONE);
             BindControls(false);
             SetPlayerReadyToGo(pWO->szMyName, "ready");
             PlaySoundEffect(VOC_GAME_CLOSED);
@@ -2435,7 +2434,7 @@ void WOL_GameSetupDialog::ProcessInform(char* inform_data) {
           pWO->SendGameOpt(szSend, pUserHost);
           //	Enter waiting mode.
           bWaitingToStart = true;
-          WWMessageBox().Process(TXT_WOL_WAITINGTOSTART, TXT_NONE);
+          MessageDialog().Show(TXT_WOL_WAITINGTOSTART, TXT_NONE);
           BindControls(false);
           //	If we are in a modal dialog, we must have arrived here through
           // ServiceRealTime()'s PumpMessages. 	Set global that will force edit

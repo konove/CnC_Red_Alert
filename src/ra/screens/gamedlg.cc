@@ -485,7 +485,7 @@ void GameControlsClass::Process() {
 
         case kButtonSound:
           if (!engine::audio::TheAudio().is_open()) {
-            WWMessageBox().Process(TextString(TXT_NO_SOUND_CARD));
+            MessageDialog().Show(TextString(TXT_NO_SOUND_CARD));
             process = true;
             display = true;
             refresh = true;

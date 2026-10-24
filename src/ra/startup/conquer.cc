@@ -730,8 +730,8 @@ bool RunFrame() {
 
   // Is there a memory trasher altering the map??
   if (TheDebugState().check_map() && (!TheMap().Validate())) {
-    if (WWMessageBox().Process(kLanguageText.map_error, kLanguageText.stop,
-                               kLanguageText.continue_button) == 0) {
+    if (MessageDialog().Show(kLanguageText.map_error, kLanguageText.stop,
+                             kLanguageText.continue_button) == 0) {
       TheGameState().active() = false;
     }
     TheMap().Validate();  // give debugger a chance to catch it

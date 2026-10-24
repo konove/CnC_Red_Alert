@@ -499,7 +499,7 @@ bool LoadScenario(const std::string_view name) {
   if (!ReadScenarioIni(name)) {
     ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
     game::TheMouse().Show();
-    WWMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
+    MessageDialog().Show(TXT_UNABLE_READ_SCENARIO);
     game::TheMouse().Hide();
     // Left raised, the rest of the session would play as if a scenario were
     // being placed: TeamType would ignore its team limit, for one.
@@ -678,7 +678,7 @@ void EndInDefeat() {
   ThePalettes().game_palette().Set();
   game::TheMouse().Show();
   if (!TheSession().Play &&
-      !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
+      !MessageDialog().Show(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
     game::TheMouse().Hide();
     game::TheKeyboard().Clear();
     StartScenario(TheScenario().file_name(), false);
@@ -795,7 +795,7 @@ void RestartMission() {
   message_timer.Set(int64_t{kTicksPerSecond} * 4);
   TheTheme().Queue_Song(THEME_QUIET);
 
-  WWMessageBox().Process(TXT_RESTARTING, TXT_NONE);
+  MessageDialog().Show(TXT_RESTARTING, TXT_NONE);
 
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheKeyboard().Clear();

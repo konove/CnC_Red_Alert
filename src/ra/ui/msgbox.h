@@ -37,13 +37,13 @@ namespace ra {
 // box clears the flag when it acts on it.
 //
 // Example:
-//   if (WWMessageBox().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
-class WWMessageBox {
+//   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
+class MessageDialog {
   // Text number of the caption drawn across the top; TXT_NONE for none.
   int caption_;
 
  public:
-  explicit WWMessageBox(int caption = TXT_NONE) : caption_(caption) {}
+  explicit MessageDialog(int caption = TXT_NONE) : caption_(caption) {}
 
   // Shows `message` with buttons labelled `label1`, `label2` and `label3` and
   // waits for the player to pick one. A null or empty label means no such
@@ -56,18 +56,18 @@ class WWMessageBox {
   // 1 for `label2`, 2 for `label3`. With no buttons at all the box is drawn,
   // the keyboard buffer is cleared and -1 is returned at once, leaving the box
   // on screen unless `restore_screen` takes it down again.
-  int Process(const char* message, const char* label1,
-              const char* label2 = nullptr, const char* label3 = nullptr,
-              bool restore_screen = false) const;
+  int Show(const char* message, const char* label1,
+           const char* label2 = nullptr, const char* label3 = nullptr,
+           bool restore_screen = false) const;
   // The same, with the message and the labels given as text numbers; TXT_NONE
   // means no such button.
   // Informational boxes ignore which button was pressed.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
-              int label3 = TXT_NONE, bool restore_screen = false) const;
+  int Show(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
+           int label3 = TXT_NONE, bool restore_screen = false) const;
   // The same, with the message as text and the labels as text numbers.
-  int Process(const char* message, int label1 = TXT_OK, int label2 = TXT_NONE,
-              int label3 = TXT_NONE, bool restore_screen = false) const;
+  int Show(const char* message, int label1 = TXT_OK, int label2 = TXT_NONE,
+           int label3 = TXT_NONE, bool restore_screen = false) const;
 };
 
 }  // namespace ra

@@ -351,7 +351,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       case engine::window::ButtonKey(kEditboxPass):
       case engine::window::ButtonKey(kButtonConnect): {
         if (std::string_view(szNameBuffer).empty()) {
-          WWMessageBox().Process(TXT_WOL_MISSINGNAME);
+          MessageDialog().Show(TXT_WOL_MISSINGNAME);
           firsttime = true;  //	Bloody hack.
           NameEdit.SetFocus();
           game::TheKeyboard().Clear();
@@ -359,7 +359,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
           break;
         }
         if (std::string_view(szPassBuffer).empty()) {
-          WWMessageBox().Process(TXT_WOL_MISSINGPASSWORD);
+          MessageDialog().Show(TXT_WOL_MISSINGPASSWORD);
           firsttime = true;  //	Bloody hack.
           PassEdit.SetFocus();
           game::TheKeyboard().Clear();
@@ -374,7 +374,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
           switch (hRes) {
             case E_FAIL:
               bBreak = true;
-              WWMessageBox().Process(TXT_WOL_CANTCONNECT);
+              MessageDialog().Show(TXT_WOL_CANTCONNECT);
               firsttime = true;  //	Bloody hack.
               NameEdit.SetFocus();
               game::TheKeyboard().Clear();
@@ -382,7 +382,7 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
               break;
             case USERCANCELLED:
               bBreak = true;
-              WWMessageBox().Process(TXT_WOL_LOGINCANCEL);
+              MessageDialog().Show(TXT_WOL_LOGINCANCEL);
               firsttime = true;  //	Bloody hack.
               NameEdit.SetFocus();
               game::TheKeyboard().Clear();
@@ -416,27 +416,27 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
               !bSaveNick(pWO, szNameBuffer, szPassBuffer,
                          PassEdit.bClearOnNextSetFocus)) {
             //	Nick/pass save failed.
-            WWMessageBox().Process(TXT_WOL_CANTSAVENICK);
+            MessageDialog().Show(TXT_WOL_CANTSAVENICK);
           }
           process = false;
         } else {
           switch (hRes) {
             case USERCANCELLED:
-              WWMessageBox().Process(TXT_WOL_LOGINCANCEL);
+              MessageDialog().Show(TXT_WOL_LOGINCANCEL);
               break;
             case CHAT_E_TIMEOUT:
-              WWMessageBox().Process(TXT_WOL_TIMEOUT);
+              MessageDialog().Show(TXT_WOL_TIMEOUT);
               break;
             case CHAT_E_BADPASS:
-              WWMessageBox().Process(TXT_WOL_BADPASS);
+              MessageDialog().Show(TXT_WOL_BADPASS);
               break;
             case CHAT_E_NICKINUSE:
-              WWMessageBox().Process(TXT_WOL_NICKINUSE);
+              MessageDialog().Show(TXT_WOL_NICKINUSE);
               break;
             case CHAT_E_CON_ERROR:
               //	This error value I pass back myself, when the emergency
               // timeout is hit.
-              WWMessageBox().Process(TXT_WOL_TIMEOUT);
+              MessageDialog().Show(TXT_WOL_TIMEOUT);
               break;
             default:
               break;

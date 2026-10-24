@@ -597,7 +597,7 @@ void WolapiObject::PrintMessage(const char* szText,
 HRESULT WolapiObject::GetChatServer() {
   //	Calls RequestServerList() to get a chat server ready for us to login to.
   //	Returns S_OK and sets pChatSink->pServer if successful.
-  WWMessageBox().Process(TXT_WOL_CONNECTING, TXT_NONE);
+  MessageDialog().Show(TXT_WOL_CONNECTING, TXT_NONE);
 
   // if( !( ::GetAsyncKeyState( VK_SHIFT ) & 0x8000 ) )			//
   // ajw - allow use of test servers
@@ -678,7 +678,7 @@ HRESULT WolapiObject::AttemptLogin(const char* szName, const char* szPass,
                                    bool bPassIsMangled) {
   //	If RequestConnection() succeeds, sets pChatSink->bConnected true and
   // returns S_OK. 	Else returns RequestConnection() error result.
-  WWMessageBox().Process(TXT_WOL_ATTEMPTLOGIN, TXT_NONE);
+  MessageDialog().Show(TXT_WOL_ATTEMPTLOGIN, TXT_NONE);
 
   //	debugprint( "~1\n" );
   base::SafeCopy(WolTextBuffer(pChatSink->pServer->login), szName);
@@ -752,9 +752,9 @@ void WolapiObject::Logout() {
   // would do if it 	failed - force the user to stay connected?
 
   if (bSelfDestruct) {
-    WWMessageBox().Process(TXT_WOL_ERRORLOGOUT, TXT_NONE);
+    MessageDialog().Show(TXT_WOL_ERRORLOGOUT, TXT_NONE);
   } else {
-    WWMessageBox().Process(TXT_WOL_ATTEMPTLOGOUT, TXT_NONE);
+    MessageDialog().Show(TXT_WOL_ATTEMPTLOGOUT, TXT_NONE);
   }
 
   //	debugprint( "RequestLogout()\n" );
@@ -992,7 +992,7 @@ HRESULT WolapiObject::ChannelJoin(Channel* pChannelToJoin) {
   //	Returns an HRESULT, the meaning of which is totally customized for my
   // own uses.
 
-  WWMessageBox().Process(TXT_WOL_WAIT, TXT_NONE);
+  MessageDialog().Show(TXT_WOL_WAIT, TXT_NONE);
 
   pChatSink->bRequestChannelJoinWait = true;
   pChatSink->hresRequestJoinResult = 0;
@@ -1048,7 +1048,7 @@ HRESULT WolapiObject::ChannelJoin(Channel* pChannelToJoin) {
 // NOLINTNEXTLINE(readability-make-member-function-const)
 bool WolapiObject::ChannelLeave() {
   //	Returns false upon total failure.
-  WWMessageBox().Process(TXT_WOL_WAIT, TXT_NONE);
+  MessageDialog().Show(TXT_WOL_WAIT, TXT_NONE);
 
   pChatSink->bRequestChannelLeaveWait = true;
   pChatSink->DeleteUserList();
@@ -1657,7 +1657,7 @@ bool WolapiObject::ChannelCreate(
     base::SafeCopy(WolTextBuffer(ChannelNew.key), szKey);
   }
 
-  WWMessageBox().Process(TXT_WOL_WAIT, TXT_NONE);
+  MessageDialog().Show(TXT_WOL_WAIT, TXT_NONE);
 
   pChatSink->bRequestChannelCreateWait = true;
 
@@ -1718,22 +1718,22 @@ void WolapiObject::DoFindPage() {
     switch (hRes) {
       case CHAT_S_FIND_NOTHERE:
         bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_FIND_NOTHERE);
+        MessageDialog().Show(TXT_WOL_FIND_NOTHERE);
         bPump_In_Call_Back = false;
         break;
       case CHAT_S_FIND_NOCHAN:
         bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_FIND_NOCHAN);
+        MessageDialog().Show(TXT_WOL_FIND_NOCHAN);
         bPump_In_Call_Back = false;
         break;
       case CHAT_S_FIND_OFF:
         bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_FIND_OFF);
+        MessageDialog().Show(TXT_WOL_FIND_OFF);
         bPump_In_Call_Back = false;
         break;
       case CHAT_E_TIMEOUT:
         bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_TIMEOUT);
+        MessageDialog().Show(TXT_WOL_TIMEOUT);
         bPump_In_Call_Back = false;
         break;
       case E_FAIL:
@@ -1751,7 +1751,7 @@ void WolapiObject::DoFindPage() {
           szFound = base::FormatRuntime(TXT_WOL_FOUNDIN, szChannel);
         }
         bPump_In_Call_Back = true;
-        WWMessageBox().Process(szFound.c_str());
+        MessageDialog().Show(szFound.c_str());
         bPump_In_Call_Back = false;
 
         break;
@@ -1769,13 +1769,13 @@ void WolapiObject::DoFindPage() {
         *MessDlg.szEdit) {
       switch (Page(FindPageDlg.szEdit, MessDlg.szEdit, true)) {
         case CHAT_S_PAGE_NOTHERE:
-          WWMessageBox().Process(TXT_WOL_PAGE_NOTHERE);
+          MessageDialog().Show(TXT_WOL_PAGE_NOTHERE);
           break;
         case CHAT_S_PAGE_OFF:
-          WWMessageBox().Process(TXT_WOL_PAGE_OFF);
+          MessageDialog().Show(TXT_WOL_PAGE_OFF);
           break;
         case CHAT_E_TIMEOUT:
-          WWMessageBox().Process(TXT_WOL_TIMEOUT);
+          MessageDialog().Show(TXT_WOL_TIMEOUT);
           break;
         case E_FAIL:
           GenericErrorMessage();
@@ -1800,7 +1800,7 @@ HRESULT WolapiObject::Locate(const char* szUser) {
   //	Returns HRESULT with possibly customized meanings.
 
   const std::string szMessage = base::FormatRuntime(TXT_WOL_LOCATING, szUser);
-  WWMessageBox().Process(szMessage.c_str(), TXT_NONE);
+  MessageDialog().Show(szMessage.c_str(), TXT_NONE);
 
   pChatSink->bRequestFindWait = true;
 
@@ -1842,7 +1842,7 @@ HRESULT WolapiObject::Page(const char* szUser, const char* szSend,
 
   if (bWaitForResult) {
     const std::string szMessage = base::FormatRuntime(TXT_WOL_PAGING, szUser);
-    WWMessageBox().Process(szMessage.c_str(), TXT_NONE);
+    MessageDialog().Show(szMessage.c_str(), TXT_NONE);
   }
 
   pChatSink->bRequestPageWait = true;
@@ -2008,7 +2008,7 @@ void WolapiObject::DoOptions() {
 //***********************************************************************************************
 bool WolapiObject::DoLadder() {
   bPump_In_Call_Back = true;
-  if (WWMessageBox().Process(TXT_WOL_LADDERSHELL, TXT_YES, TXT_NO) == 0) {
+  if (MessageDialog().Show(TXT_WOL_LADDERSHELL, TXT_YES, TXT_NO) == 0) {
     bPump_In_Call_Back = false;
     return SpawnBrowser(
         "http://www.westwood.com/westwoodonline/tournaments/redalert/"
@@ -2022,7 +2022,7 @@ bool WolapiObject::DoLadder() {
 //***********************************************************************************************
 bool WolapiObject::DoHelp() {
   bPump_In_Call_Back = true;
-  if (WWMessageBox().Process(TXT_WOL_HELPSHELL, TXT_YES, TXT_NO) == 0) {
+  if (MessageDialog().Show(TXT_WOL_HELPSHELL, TXT_YES, TXT_NO) == 0) {
     bPump_In_Call_Back = false;
     const char* szURL = nullptr;
     if (pChat->GetHelpURL(&szURL) == S_OK) {
@@ -2055,7 +2055,7 @@ bool WolapiObject::DoWebRegistration() {
   //	debugprint( "Registration app is '%s'\n", szPath );
 
   bPump_In_Call_Back = true;
-  if (WWMessageBox().Process(TXT_WOL_WEBREGISTRATIONSHELL, TXT_YES, TXT_NO) ==
+  if (MessageDialog().Show(TXT_WOL_WEBREGISTRATIONSHELL, TXT_YES, TXT_NO) ==
       0) {
     bPump_In_Call_Back = false;
     ::ShellExecute(nullptr, "open", szPath, nullptr, ".", SW_SHOW);
@@ -2077,7 +2077,7 @@ bool WolapiObject::DoGameAdvertising(const Channel* pChannel) {
   const std::string szQuestion = base::FormatRuntime(
       TXT_WOL_GAMEADVERTSHELL, NameOfGameType(pChannel->type));
   bPump_In_Call_Back = true;
-  if (WWMessageBox().Process(szQuestion.c_str(), TXT_YES, TXT_NO) == 0) {
+  if (MessageDialog().Show(szQuestion.c_str(), TXT_YES, TXT_NO) == 0) {
     bPump_In_Call_Back = false;
     return SpawnBrowser(szURL);
   }
@@ -2160,7 +2160,7 @@ bool WolapiObject::SpawnBrowser(const char* szURL) {
       const std::string szError =
           base::FormatRuntime(TXT_WOL_CANTLAUNCHBROWSER, szURL);
       game::TheMouse().Show();
-      WWMessageBox().Process(szError.c_str());
+      MessageDialog().Show(szError.c_str());
       return false;
     }
     //	(We return immediately after launching in this case.)
@@ -2901,7 +2901,7 @@ void WolapiObject::DeleteSavedChat() {
 void WolapiObject::GenericErrorMessage() {
   //	Displays generic "something bad happened" error message.
   bPump_In_Call_Back = true;
-  WWMessageBox().Process(TXT_WOL_ERRORMESSAGE);
+  MessageDialog().Show(TXT_WOL_ERRORMESSAGE);
   bPump_In_Call_Back = false;
 }
 
@@ -2951,7 +2951,7 @@ bool WolapiObject::GetLobbyChannels() {
   //	Modal version of UpdateChannels, for fetching lobby names.
 
   //	//	Returns false upon total failure.	ajxxx do same for other
-  // calls 	WWMessageBox().Process( TXT_WOL_WAIT, TXT_NONE );
+  // calls 	MessageDialog().Show( TXT_WOL_WAIT, TXT_NONE );
 
   pChatSink->bRequestChannelListForLobbiesWait = true;
   pChatSink->ChannelFilter = CHANNELFILTER_LOBBIES;

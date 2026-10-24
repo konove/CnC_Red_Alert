@@ -603,7 +603,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
     */
 
     if (bFirsttime && !pWO->bChatShownBefore) {
-      WWMessageBox().Process(TXT_WOL_FINDINGLOBBY, TXT_NONE);
+      MessageDialog().Show(TXT_WOL_FINDINGLOBBY, TXT_NONE);
       char szLobbyName[WOL_CHANNAME_LEN_MAX];
       if (pWO->GetNameOfBeginningLobby(szLobbyName)) {
         //				debugprint( "Found lobby to go into:
@@ -986,8 +986,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
         //	Note no break; here. Fall through if at top level.
         [[fallthrough]];
       case engine::window::ButtonKey(kButtonDisconnect):
-        if (WWMessageBox().Process(TXT_WOL_CONFIRMLOGOUT, TXT_YES, TXT_NO) ==
-            0) {
+        if (MessageDialog().Show(TXT_WOL_CONFIRMLOGOUT, TXT_YES, TXT_NO) == 0) {
           if (pWO->CurrentLevel == WOL_LEVEL_INCHATCHANNEL ||
               pWO->CurrentLevel == WOL_LEVEL_INLOBBY) {
             ExitChatChannel(pWO);
@@ -1280,13 +1279,13 @@ bool EnterChannel(WolapiObject* pWO, IconListClass& chatlist, Channel* pChannel,
       }
       case CHAT_E_TIMEOUT:
         pWO->bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_TIMEOUT);
+        MessageDialog().Show(TXT_WOL_TIMEOUT);
         pWO->bPump_In_Call_Back = false;
         bKeepTrying = false;
         break;
       case CHAT_E_CHANNELDOESNOTEXIST:
         pWO->bPump_In_Call_Back = true;
-        WWMessageBox().Process(TXT_WOL_CHANNELGONE);
+        MessageDialog().Show(TXT_WOL_CHANNELGONE);
         pWO->bPump_In_Call_Back = false;
         bKeepTrying = false;
         break;

@@ -266,7 +266,7 @@ bool LoadOptionsClass::Process() {
   */
   if ((Style == LOAD || Style == WWDELETE) && listbtn.Count() == 0) {
     Clear_List(&listbtn);
-    WWMessageBox().Process(TXT_NO_SAVES);
+    MessageDialog().Show(TXT_NO_SAVES);
     return false;
   }
 
@@ -408,13 +408,13 @@ bool LoadOptionsClass::Process() {
         if (Files.at(base::ToSize(game_idx)).Valid) {
           // Shown in case a load is ever slow; it no longer holds the screen
           // for a second, since loading takes milliseconds.
-          WWMessageBox().Process(TXT_LOADING, TXT_NONE);
+          MessageDialog().Show(TXT_LOADING, TXT_NONE);
           TheTheme().Fade_Out();
           const bool rc = Load_Game(game_num);  // return code
           game::TheKeyboard().Clear();
 
           if (!rc) {
-            WWMessageBox().Process(TXT_ERROR_LOADING_GAME);
+            MessageDialog().Show(TXT_ERROR_LOADING_GAME);
           } else {
             // "Mission loaded" plays over the fade into the mission rather
             // than holding the load screen until it finishes.
@@ -427,7 +427,7 @@ bool LoadOptionsClass::Process() {
             process = false;
           }
         } else {
-          WWMessageBox().Process(TXT_OBSOLETE_SAVEGAME);
+          MessageDialog().Show(TXT_OBSOLETE_SAVEGAME);
         }
         break;
 
@@ -438,14 +438,14 @@ bool LoadOptionsClass::Process() {
 
       case engine::window::ButtonKey(kButtonSave):
         if (std::string_view(game_descr).empty()) {
-          WWMessageBox().Process(TXT_MUSTENTER_DESCRIPTION);
+          MessageDialog().Show(TXT_MUSTENTER_DESCRIPTION);
           firsttime = true;
           display = true;
           break;
         }
         game_idx = listbtn.selected_index();
         if (FreeDiskSpace() < kSaveGameDiskSpace && game_idx == 0) {
-          WWMessageBox().Process(TXT_SPACE_CANT_SAVE);
+          MessageDialog().Show(TXT_SPACE_CANT_SAVE);
           firsttime = true;
           display = true;
           break;
@@ -456,7 +456,7 @@ bool LoadOptionsClass::Process() {
 
         game_num = Files.at(base::ToSize(game_idx)).Num;
         if (!Save_Game(game_num, game_descr)) {
-          WWMessageBox().Process(TXT_ERROR_SAVING_GAME);
+          MessageDialog().Show(TXT_ERROR_SAVING_GAME);
         } else {
           // "Mission saved" plays while the message is up, rather than
           // before it; it finishes after the dialog closes if need be.
@@ -464,7 +464,7 @@ bool LoadOptionsClass::Process() {
           engine::platform::Countdown<engine::platform::SystemTickSource> timer;
           timer.Set(int64_t{kTicksPerSecond} * 4);  // 60 ticks: one second
 
-          WWMessageBox().Process(TXT_GAME_WAS_SAVED, TXT_NONE, TXT_NONE);
+          MessageDialog().Show(TXT_GAME_WAS_SAVED, TXT_NONE, TXT_NONE);
 
           // Give the player a second to read the message.
           while (timer.HasTimeLeft()) {
@@ -485,8 +485,7 @@ bool LoadOptionsClass::Process() {
           break;
         }
         game_num = Files.at(base::ToSize(game_idx)).Num;
-        if (WWMessageBox().Process(TXT_DELETE_FILE_QUERY, TXT_YES, TXT_NO) ==
-            0) {
+        if (MessageDialog().Show(TXT_DELETE_FILE_QUERY, TXT_YES, TXT_NO) == 0) {
           absl::SNPrintF(fname, sizeof(fname), "SAVEGAME.%03d", game_num);
           // The list can show a lowercase save (savegame.001) that a
           // case-sensitive remove(fname) would miss; find the file the way

@@ -753,7 +753,7 @@ static int Reconnect_Null_Modem() {
 
         if (ReceivePacket.ID ==
             static_cast<unsigned char>(TheSession().ColorIdx)) {
-          WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+          MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
           retval = 0;
           break;
         }
@@ -1154,7 +1154,7 @@ GameType Select_Serial_Dialog() {
         case kButtonDial:
 
           if (selectsettings) {
-            WWMessageBox().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
 
             /*
             ** Remote-connect
@@ -1195,7 +1195,7 @@ GameType Select_Serial_Dialog() {
                 NullModemClass::Change_IRQ_Priority(0);
               }
             } else {
-              WWMessageBox().Process(TXT_SELECT_SETTINGS);
+              MessageDialog().Show(TXT_SELECT_SETTINGS);
             }
           }
 
@@ -1209,7 +1209,7 @@ GameType Select_Serial_Dialog() {
         case kButtonAnswer:
 
           if (selectsettings) {
-            WWMessageBox().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
           } else {
             /*
             ** Remote-connect
@@ -1230,7 +1230,7 @@ GameType Select_Serial_Dialog() {
                 NullModemClass::Change_IRQ_Priority(0);
               }
             } else {
-              WWMessageBox().Process(TXT_SELECT_SETTINGS);
+              MessageDialog().Show(TXT_SELECT_SETTINGS);
             }
           }
 
@@ -1267,7 +1267,7 @@ GameType Select_Serial_Dialog() {
                 break;
 
               case 3:
-                WWMessageBox().Process(TXT_MODEM_OR_LOOPBACK);
+                MessageDialog().Show(TXT_MODEM_OR_LOOPBACK);
                 break;
               default:
                 break;
@@ -1277,7 +1277,7 @@ GameType Select_Serial_Dialog() {
               NullModemClass::Change_IRQ_Priority(0);
             }
           } else {
-            WWMessageBox().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
           }
 
           if (process) {
@@ -2202,7 +2202,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                   }
                   break;
                 }
-                WWMessageBox().Process(TXT_INVALID_PORT_ADDRESS);
+                MessageDialog().Show(TXT_INVALID_PORT_ADDRESS);
                 port_edt.SetFocus();
                 display = REDRAW_ALL;
                 break;
@@ -2425,11 +2425,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             process = false;
             rc = 1;
           } else if (dpstatus == PORT_INVALID) {
-            WWMessageBox().Process(TXT_UNABLE_TO_OPEN_PORT);
+            MessageDialog().Show(TXT_UNABLE_TO_OPEN_PORT);
             firsttime = true;
             display = REDRAW_ALL;
           } else if (dpstatus == PORT_IRQ_INUSE) {
-            WWMessageBox().Process(TXT_IRQ_ALREADY_IN_USE);
+            MessageDialog().Show(TXT_IRQ_ALREADY_IN_USE);
             firsttime = true;
             display = REDRAW_ALL;
           }
@@ -3554,7 +3554,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             transmit = true;
             transmittime = 0;
           } else {
-            WWMessageBox().Process(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
+            MessageDialog().Show(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
             display = REDRAW_ALL;
           }
           if (input == engine::window::ButtonKey(kButtonLoad)) {
@@ -3811,7 +3811,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             ReceivePacket.Command != SERIAL_MESSAGE &&
             ReceivePacket.ID ==
                 static_cast<unsigned char>(TheSession().ModemType)) {
-          WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+          MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
 
           // to skip the other system not responding msg
           lastmsgtime = engine::platform::SystemTicks();
@@ -3843,7 +3843,7 @@ int Com_Scenario_Dialog(bool skirmish) {
               while (engine::platform::SystemTicks() - starttime < 60) {
                 TheNetwork().null_modem().Service();
               }
-              WWMessageBox().Process(TXT_USER_SIGNED_OFF);
+              MessageDialog().Show(TXT_USER_SIGNED_OFF);
 
               // to skip the other system not responding msg
               lastmsgtime = engine::platform::SystemTicks();
@@ -3886,7 +3886,7 @@ int Com_Scenario_Dialog(bool skirmish) {
               // system's range is too low for ours
               // ........................................................
               if (version == 0) {
-                WWMessageBox().Process(TXT_DESTGAME_OUTDATED);
+                MessageDialog().Show(TXT_DESTGAME_OUTDATED);
 
                 // to skip the other system not responding msg
                 lastmsgtime = engine::platform::SystemTicks();
@@ -3898,7 +3898,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                 // If the greatest-common-version comes back 0xffffffff,
                 // the other system's range is too high for ours
                 // ........................................................
-                WWMessageBox().Process(TXT_YOURGAME_OUTDATED);
+                MessageDialog().Show(TXT_YOURGAME_OUTDATED);
 
                 // to skip the other system not responding msg
                 lastmsgtime = engine::platform::SystemTicks();
@@ -3908,7 +3908,7 @@ int Com_Scenario_Dialog(bool skirmish) {
               } else {
                 if (ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
                         .CheatCheck != TheRules().rule_ini().UniqueId()) {
-                  WWMessageBox().Process(TXT_MISMATCH);
+                  MessageDialog().Show(TXT_MISMATCH);
 
                   // to skip the other system not responding msg
                   lastmsgtime = engine::platform::SystemTicks();
@@ -4055,7 +4055,7 @@ int Com_Scenario_Dialog(bool skirmish) {
 
       if (!skirmish &&
           engine::platform::SystemTicks() - lastmsgtime > msg_timeout) {
-        WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
         process = false;
         rc = 0;
 
@@ -4236,7 +4236,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             }
 
             if (ReceivePacket.Command == SERIAL_NO_SCENARIO) {
-              WWMessageBox().Process(TXT_NO_EXPANSION_SCENARIO, TXT_CANCEL);
+              MessageDialog().Show(TXT_NO_EXPANSION_SCENARIO, TXT_CANCEL);
               /*
               ** We have to recover from this somehow so restart the session.
               */
@@ -4350,7 +4350,7 @@ int Com_Scenario_Dialog(bool skirmish) {
 
   if (load_game && !skirmish) {
     if (!Load_Game(-1)) {
-      WWMessageBox().Process(TXT_ERROR_LOADING_GAME);
+      MessageDialog().Show(TXT_ERROR_LOADING_GAME);
       rc = 0;
     }
     game::TheGameClock().Advance();
@@ -5407,7 +5407,7 @@ int Com_Show_Scenario_Dialog() {
           ReceivePacket.Command != SERIAL_MESSAGE &&
           ReceivePacket.ID ==
               static_cast<unsigned char>(TheSession().ModemType)) {
-        WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
 
         // to skip the other system not responding msg
         rc = 0;
@@ -5438,7 +5438,7 @@ int Com_Show_Scenario_Dialog() {
             while (engine::platform::SystemTicks() - starttime < 60) {
               TheNetwork().null_modem().Service();
             }
-            WWMessageBox().Process(TXT_USER_SIGNED_OFF);
+            MessageDialog().Show(TXT_USER_SIGNED_OFF);
 
             // to skip the other system not responding msg
             lastmsgtime = engine::platform::SystemTicks();
@@ -5604,7 +5604,7 @@ int Com_Show_Scenario_Dialog() {
             // system's range is too low for ours
             // ........................................................
             if (version == 0) {
-              WWMessageBox().Process(TXT_DESTGAME_OUTDATED);
+              MessageDialog().Show(TXT_DESTGAME_OUTDATED);
 
               // to skip the other system not responding msg
               lastmsgtime = engine::platform::SystemTicks();
@@ -5616,7 +5616,7 @@ int Com_Show_Scenario_Dialog() {
               // If the greatest-common-version comes back 0xffffffff,
               // the other system's range is too high for ours
               // ........................................................
-              WWMessageBox().Process(TXT_YOURGAME_OUTDATED);
+              MessageDialog().Show(TXT_YOURGAME_OUTDATED);
 
               // to skip the other system not responding msg
               lastmsgtime = engine::platform::SystemTicks();
@@ -5631,7 +5631,7 @@ int Com_Show_Scenario_Dialog() {
             else {
               if (ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
                       .CheatCheck != TheRules().rule_ini().UniqueId()) {
-                WWMessageBox().Process(TXT_MISMATCH);
+                MessageDialog().Show(TXT_MISMATCH);
 
                 // to skip the other system not responding msg
                 lastmsgtime = engine::platform::SystemTicks();
@@ -5964,7 +5964,7 @@ int Com_Show_Scenario_Dialog() {
     // if we haven't received a msg for 10 seconds exit
 
     if (engine::platform::SystemTicks() - lastmsgtime > msg_timeout) {
-      WWMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+      MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
       process = false;
       rc = 0;
 
@@ -6095,7 +6095,7 @@ int Com_Show_Scenario_Dialog() {
 
   if (load_game) {
     if (!Load_Game(-1)) {
-      WWMessageBox().Process(TXT_ERROR_LOADING_GAME);
+      MessageDialog().Show(TXT_ERROR_LOADING_GAME);
       rc = 0;
     }
     game::TheGameClock().Advance();
@@ -6998,7 +6998,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheSession().ModemService = true;
           return connected;
         }
@@ -7015,14 +7015,14 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheSession().ModemService = true;
           return connected;
         }
         break;
 
       default:
-        WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+        MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
         TheSession().ModemService = true;
         return connected;
     }
@@ -7031,8 +7031,8 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
     NullModemClass::Remove_Modem_Echo();
     NullModemClass::Print_EchoBuf();
     TheNetwork().null_modem().Reset_EchoBuf();
-    WWMessageBox().Process(TXT_ERROR_IN_INITSTRING);
-    //		WWMessageBox().Process( "Error in the InitString." );
+    MessageDialog().Show(TXT_ERROR_IN_INITSTRING);
+    //		MessageDialog().Show( "Error in the InitString." );
     TheSession().ModemService = true;
     return connected;
   }
@@ -7078,29 +7078,29 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
       break;
 
     case DIAL_NO_CARRIER:
-      WWMessageBox().Process(TXT_NO_CARRIER);
+      MessageDialog().Show(TXT_NO_CARRIER);
       connected = false;
       break;
 
     case DIAL_BUSY:
-      WWMessageBox().Process(TXT_LINE_BUSY);
+      MessageDialog().Show(TXT_LINE_BUSY);
       connected = false;
       break;
 
     case DIAL_ERROR:
-      WWMessageBox().Process(TXT_NUMBER_INVALID);
+      MessageDialog().Show(TXT_NUMBER_INVALID);
       connected = false;
       break;
 
     case DIAL_NO_DIAL_TONE:
-      WWMessageBox().Process(TXT_NO_DIAL_TONE);
+      MessageDialog().Show(TXT_NO_DIAL_TONE);
       connected = false;
       break;
 
     case DIAL_CANCELED:
       TheNetwork().null_modem().Hangup_Modem();
       TheSession().ModemService = false;
-      WWMessageBox().Process(TXT_DIALING_CANCELED);
+      MessageDialog().Show(TXT_DIALING_CANCELED);
       connected = false;
       break;
     default:
@@ -7172,7 +7172,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheSession().ModemService = true;
           return connected;
         }
@@ -7189,14 +7189,14 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheSession().ModemService = true;
           return connected;
         }
         break;
 
       default:
-        WWMessageBox().Process(TXT_UNABLE_FIND_MODEM);
+        MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
         TheSession().ModemService = true;
         return connected;
     }
@@ -7204,7 +7204,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
     NullModemClass::Remove_Modem_Echo();
     NullModemClass::Print_EchoBuf();
     TheNetwork().null_modem().Reset_EchoBuf();
-    WWMessageBox().Process(TXT_ERROR_IN_INITSTRING);
+    MessageDialog().Show(TXT_ERROR_IN_INITSTRING);
     TheSession().ModemService = true;
     return connected;
   }
@@ -7242,22 +7242,22 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
       break;
 
     case DIAL_NO_CARRIER:
-      WWMessageBox().Process(TXT_NO_CARRIER);
+      MessageDialog().Show(TXT_NO_CARRIER);
       connected = false;
       break;
 
       //		case DIAL_BUSY:
-      //			WWMessageBox().Process(TXT_LINE_BUSY);
+      //			MessageDialog().Show(TXT_LINE_BUSY);
       //			connected = false;
       //			break;
 
     case DIAL_ERROR:
-      WWMessageBox().Process(TXT_NUMBER_INVALID);
+      MessageDialog().Show(TXT_NUMBER_INVALID);
       connected = false;
       break;
 
     case DIAL_CANCELED:
-      WWMessageBox().Process(TXT_ANSWERING_CANCELED);
+      MessageDialog().Show(TXT_ANSWERING_CANCELED);
       connected = false;
       break;
     case DialStatusType::DIAL_BUSY:

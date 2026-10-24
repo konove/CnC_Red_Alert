@@ -157,7 +157,7 @@ void MapEditClass::Handle_Teams(const char* caption) {
           /*
           **	Unable to create; issue warning
           */
-          WWMessageBox().Process("No more teams available.");
+          MessageDialog().Show("No more teams available.");
           TheScreen().hidden_view().Clear();
           Flag_To_Redraw(true);
           Render();
