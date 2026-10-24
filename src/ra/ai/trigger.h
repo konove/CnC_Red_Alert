@@ -25,21 +25,20 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <vector>
 
 #include "absl/base/attributes.h"
-#include "engine/gfx/pixel_buffer.h"
 #include "game/core/object_heap.h"
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
 #include "ra/core/defines.h"
-#include "ra/objects/object.h"
 
 class ArchiveReader;
 class ArchiveWriter;
 
 namespace ra {
+
+class ObjectClass;
 
 // A trigger in play. Each TriggerType the scenario defines has one, made by
 // FindOrMakeTrigger() when the scenario loads or the trigger is first attached;
