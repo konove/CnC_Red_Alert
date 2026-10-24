@@ -26,6 +26,7 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/direction.h"
+#include "game/ui/button_row.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
@@ -368,33 +369,15 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
           break;
 
         case KN_LEFT:
-          if (button_count > 1) {
-            buttons.at(base::ToSize(highlighted))->TurnOff();
-            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
-
-            highlighted--;
-            if (highlighted < 0) {
-              highlighted = button_count - 1;
-            }
-
-            buttons.at(base::ToSize(highlighted))->TurnOn();
-            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
-          }
+          highlighted = game::StepHighlight(
+              std::span(buttons).first(base::ToSize(button_count)), highlighted,
+              -1);
           break;
 
         case KN_RIGHT:
-          if (button_count > 1) {
-            buttons.at(base::ToSize(highlighted))->TurnOff();
-            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
-
-            highlighted++;
-            if (highlighted > button_count - 1) {
-              highlighted = 0;
-            }
-
-            buttons.at(base::ToSize(highlighted))->TurnOn();
-            buttons.at(base::ToSize(highlighted))->FlagToRedraw();
-          }
+          highlighted = game::StepHighlight(
+              std::span(buttons).first(base::ToSize(button_count)), highlighted,
+              1);
           break;
 
         // `buttons` runs left, "MORE", right when there are three, so the

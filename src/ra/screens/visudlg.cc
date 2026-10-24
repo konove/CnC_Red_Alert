@@ -41,6 +41,7 @@
 #include "ra/screens/visudlg.h"
 
 #include <iterator>
+#include <span>
 #include <string_view>
 
 #include "base/array.h"
@@ -51,6 +52,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/button_row.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
@@ -337,16 +339,13 @@ void VisualControlsClass::Process() {
               break;
           }
         } else {
-          base::At(buttons, curbutton)->TurnOff();
-          base::At(buttons, curbutton)->FlagToRedraw();
-
-          curbutton--;
-          if (curbutton < kButtonReset - kButtonBase) {
-            curbutton = kButtonOptions - kButtonBase;
-          }
-
-          base::At(buttons, curbutton)->TurnOn();
-          base::At(buttons, curbutton)->FlagToRedraw();
+          // The arrows step between Reset and Options, the buttons after
+          // the sliders.
+          constexpr int kFirstButton = kButtonReset - kButtonBase;
+          curbutton =
+              kFirstButton +
+              game::StepHighlight(std::span(buttons).subspan<kFirstButton>(),
+                                  curbutton - kFirstButton, -1);
         }
         break;
 
@@ -373,16 +372,13 @@ void VisualControlsClass::Process() {
               break;
           }
         } else {
-          base::At(buttons, curbutton)->TurnOff();
-          base::At(buttons, curbutton)->FlagToRedraw();
-
-          curbutton++;
-          if (curbutton > kButtonOptions - kButtonBase) {
-            curbutton = kButtonReset - kButtonBase;
-          }
-
-          base::At(buttons, curbutton)->TurnOn();
-          base::At(buttons, curbutton)->FlagToRedraw();
+          // The arrows step between Reset and Options, the buttons after
+          // the sliders.
+          constexpr int kFirstButton = kButtonReset - kButtonBase;
+          curbutton =
+              kFirstButton +
+              game::StepHighlight(std::span(buttons).subspan<kFirstButton>(),
+                                  curbutton - kFirstButton, 1);
         }
         break;
 

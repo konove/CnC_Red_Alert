@@ -46,13 +46,17 @@
 
 #include "ra/net/mplayer.h"
 
+#include <span>
+
 #include "absl/log/check.h"
 #include "base/array.h"
+#include "base/numeric.h"
 #include "base/point.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/net/ipxmgr.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/button_row.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
@@ -326,25 +330,15 @@ GameType Select_MPlayer_Game() {
         break;
 
       case KN_UP:
-        base::At(buttons, curbutton)->TurnOff();
-        base::At(buttons, curbutton)->FlagToRedraw();
-        curbutton--;
-        if (curbutton < 0) {
-          curbutton = num_of_buttons - 1;
-        }
-        base::At(buttons, curbutton)->TurnOn();
-        base::At(buttons, curbutton)->FlagToRedraw();
+        curbutton = game::StepHighlight(
+            std::span(buttons).first(base::ToSize(num_of_buttons)), curbutton,
+            -1);
         break;
 
       case KN_DOWN:
-        base::At(buttons, curbutton)->TurnOff();
-        base::At(buttons, curbutton)->FlagToRedraw();
-        curbutton++;
-        if (curbutton > num_of_buttons - 1) {
-          curbutton = 0;
-        }
-        base::At(buttons, curbutton)->TurnOn();
-        base::At(buttons, curbutton)->FlagToRedraw();
+        curbutton = game::StepHighlight(
+            std::span(buttons).first(base::ToSize(num_of_buttons)), curbutton,
+            1);
         break;
 
       case KN_RETURN:
@@ -629,21 +623,11 @@ int Surrender_Dialog(const char* text) {
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->TurnOff();
-        curbutton++;
-        if (curbutton > 1) {
-          curbutton = 0;
-        }
-        base::At(buttons, curbutton)->TurnOn();
+        curbutton = game::StepHighlight(buttons, curbutton, 1);
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->TurnOff();
-        curbutton--;
-        if (curbutton < 0) {
-          curbutton = 1;
-        }
-        base::At(buttons, curbutton)->TurnOn();
+        curbutton = game::StepHighlight(buttons, curbutton, -1);
         break;
 
       default:
@@ -813,21 +797,11 @@ int Abort_Dialog() {
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->TurnOff();
-        curbutton++;
-        if (curbutton > 1) {
-          curbutton = 0;
-        }
-        base::At(buttons, curbutton)->TurnOn();
+        curbutton = game::StepHighlight(buttons, curbutton, 1);
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->TurnOff();
-        curbutton--;
-        if (curbutton < 0) {
-          curbutton = 1;
-        }
-        base::At(buttons, curbutton)->TurnOn();
+        curbutton = game::StepHighlight(buttons, curbutton, -1);
         break;
 
       default:

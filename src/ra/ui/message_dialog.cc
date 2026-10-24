@@ -40,6 +40,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/button_row.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
@@ -73,7 +74,6 @@ constexpr int kButton3Id = 3;
 game::TextButton& WaitForPick(game::GadgetList& button_list,
                               std::span<game::TextButton* const> screen_order,
                               PixelView& view) {
-  const int button_count = static_cast<int>(std::ssize(screen_order));
   int highlighted = 0;
   game::TextButton* picked = nullptr;
   while (picked == nullptr) {
@@ -106,15 +106,12 @@ game::TextButton& WaitForPick(game::GadgetList& button_list,
                 const game::TextButton* button) { return button->id() == id; });
         break;
 
-      // Move the highlight one button along, wrapping at either end.
       case KN_LEFT:
+        highlighted = game::StepHighlight(screen_order, highlighted, -1);
+        break;
+
       case KN_RIGHT:
-        if (button_count > 1) {
-          base::At(screen_order, highlighted)->TurnOff();
-          const int step = key == KN_LEFT ? button_count - 1 : 1;
-          highlighted = (highlighted + step) % button_count;
-          base::At(screen_order, highlighted)->TurnOn();
-        }
+        highlighted = game::StepHighlight(screen_order, highlighted, 1);
         break;
 
       case KN_RETURN:

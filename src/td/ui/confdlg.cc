@@ -42,6 +42,7 @@
 #include "td/ui/confdlg.h"
 
 #include <algorithm>
+#include <span>
 
 #include "base/array.h"
 #include "base/flags.h"
@@ -52,6 +53,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/ui/button_row.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
@@ -218,29 +220,11 @@ bool ConfirmationClass::Process(const char* string) {
         break;
 
       case KN_LEFT:
-        base::At(buttons, curbutton)->TurnOff();
-        base::At(buttons, curbutton)->FlagToRedraw();
-
-        curbutton--;
-        if (curbutton < 0) {
-          curbutton = kNumOfButtons - 1;
-        }
-
-        base::At(buttons, curbutton)->TurnOn();
-        base::At(buttons, curbutton)->FlagToRedraw();
+        curbutton = game::StepHighlight(buttons, curbutton, -1);
         break;
 
       case KN_RIGHT:
-        base::At(buttons, curbutton)->TurnOff();
-        base::At(buttons, curbutton)->FlagToRedraw();
-
-        curbutton++;
-        if (curbutton > kNumOfButtons - 1) {
-          curbutton = 0;
-        }
-
-        base::At(buttons, curbutton)->TurnOn();
-        base::At(buttons, curbutton)->FlagToRedraw();
+        curbutton = game::StepHighlight(buttons, curbutton, 1);
         break;
 
       case KN_RETURN:
