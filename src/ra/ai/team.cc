@@ -152,42 +152,6 @@ static void SpringLeavesMapTriggers() {
   }
 }
 
-void TeamInstance::FreeAll() { TheObjectHeaps().team().FreeAll(); }
-
-void* TeamInstance::operator new(std::size_t /*unused*/) noexcept {
-  void* ptr = TheObjectHeaps().team().Allocate();
-  if (ptr != nullptr) {
-    static_cast<TeamInstance*>(ptr)->IsActive = true;
-  }
-  return ptr;
-}
-
-void TeamInstance::operator delete(void* ptr) {
-  if (ptr != nullptr) {
-    static_cast<TeamInstance*>(ptr)->IsActive = false;
-  }
-  TheObjectHeaps().team().Free(static_cast<TeamInstance*>(ptr));
-}
-
-TeamInstance::~TeamInstance() {
-  // Outside a running game the objects are being cleared wholesale, and the
-  // shell ObjectHeap::Load makes has no type yet.
-  if (TheGameState().active() && type_ != nullptr) {
-    while (first_member_ != nullptr) {
-      Remove(first_member_);
-    }
-
-    // The members just let go of the trigger, except the player's (Remove()
-    // leaves theirs attached), which keep it alive.
-    if (trigger_ != nullptr) {
-      if (trigger_->attach_count() == 0) {
-        base::DeletePooled(trigger_);
-      }
-      trigger_ = nullptr;
-    }
-  }
-}
-
 TeamInstance::TeamInstance(TeamType* type, HouseClass* owner)
     : AbstractClass(RTTI_TEAM, TheObjectHeaps().team().SlotIndexOf(this)),
       type_(type),
@@ -211,38 +175,153 @@ TeamInstance::TeamInstance(TeamType* type, HouseClass* owner)
   }
 }
 
-void TeamInstance::AssignMissionTarget(ra::Target new_target) {
+TeamInstance::~TeamInstance() {
+  // Outside a running game the objects are being cleared wholesale, and the
+  // shell ObjectHeap::Load makes has no type yet.
+  if (TheGameState().active() && type_ != nullptr) {
+    while (first_member_ != nullptr) {
+      Remove(first_member_);
+    }
+
+    // The members just let go of the trigger, except the player's (Remove()
+    // leaves theirs attached), which keep it alive.
+    if (trigger_ != nullptr) {
+      if (trigger_->attach_count() == 0) {
+        base::DeletePooled(trigger_);
+      }
+      trigger_ = nullptr;
+    }
+  }
+}
+
+void TeamInstance::operator delete(void* ptr) {
+  if (ptr != nullptr) {
+    static_cast<TeamInstance*>(ptr)->IsActive = false;
+  }
+  TheObjectHeaps().team().Free(static_cast<TeamInstance*>(ptr));
+}
+
+void* TeamInstance::operator new(std::size_t /*unused*/) noexcept {
+  void* ptr = TheObjectHeaps().team().Allocate();
+  if (ptr != nullptr) {
+    static_cast<TeamInstance*>(ptr)->IsActive = true;
+  }
+  return ptr;
+}
+
+void TeamInstance::FreeAll() { TheObjectHeaps().team().FreeAll(); }
+
+void TeamInstance::SuspendTeams(int survival_priority,
+                                const HouseClass* house) {
+  for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
+    TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
+
+    // The team itself stays, empty, and recruits again once the suspension
+    // ends.
+    if (team->house_ == house &&
+        team->type_->recruit_priority() < survival_priority) {
+      while (team->first_member_) {
+        team->Remove(team->first_member_);
+      }
+      team->is_altered_ = team->just_altered_ = true;
+      team->suspend_timer_.Set(TheRules().SuspendDelay * kTicksPerMinute);
+      team->is_suspended_ = true;
+    }
+  }
+}
+
+bool TeamInstance::HasEnteredMap() const {
+  const FootClass* member = first_member_;
+  while (member != nullptr) {
+    if (!member->IsLocked) {
+      return false;
+    }
+    member = dynamic_cast<FootClass*>(member->Next);
+  }
+  return true;
+}
+
+void TeamInstance::Remove(FootClass* foot) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
-  // Release the members still busy with the old mission target, so that the
-  // next order they get is not fighting a leftover one.
-  FootClass* member = first_member_;
-  if (mission_target_) {
-    while (member != nullptr) {
-      const bool tar = member->TarCom == mission_target_;
-      const bool nav = member->NavCom == mission_target_;
-      if (tar || nav) {
-        // Guard is the mission a member is easiest to move off.
-        member->Assign_Mission(MISSION_GUARD);
-        if (nav) {
-          member->Assign_Destination(ra::Target{});
-        }
-        if (tar) {
-          member->Assign_Target(ra::Target{});
-        }
-      }
-      member = member->Member;
-    }
+  // Not a member: the result is the same as removing it.
+  if (this != foot->Team) {
+    return;
   }
 
-  // A target_ other than the mission target is an attacker ReactToDamage()
-  // turned the team on; it is finished first, and target_ falls back to the new
-  // mission target once it is cleared.
-  if (target_ == mission_target_ || !target_) {
-    target_ = new_target;
+  // A player's member keeps the trigger: a reinforcement that breaks off its
+  // team still sets off the trigger it arrived with. The destructor keeps the
+  // trigger alive for it.
+  if (foot->Trigger == trigger_ && !foot->House->IsPlayerControl) {
+    foot->Attach_Trigger(nullptr);
   }
-  mission_target_ = new_target;
+
+  // Add() only takes the types the team type lists; should one get in anyway,
+  // the counts are left alone, but the object still leaves.
+  const int type_index = MemberTypeIndex(foot);
+  if (type_index >= 0) {
+    base::At(type_counts_, type_index)--;
+  }
+
+  // Unlink the object from the member list, noting on the way whether any
+  // member left is initiated. The scan stops once both are known.
+  bool any_initiated = false;
+  FootClass* previous = nullptr;
+  FootClass* current = first_member_;
+  bool found = false;
+  while (current != nullptr && (!found || !any_initiated)) {
+    if (current == foot) {
+      if (previous != nullptr) {
+        previous->Member = current->Member;
+      } else {
+        first_member_ = current->Member;
+      }
+      FootClass* next = current->Member;
+      current->Member = nullptr;
+      current->Team = nullptr;
+      current->mission_state().set_suspended(MISSION_NONE);
+      current->SuspendedNavCom = ra::Target{};
+      current->SuspendedTarCom = ra::Target{};
+      current = next;
+      size_--;
+      found = true;
+      risk_ -= foot->Risk();
+      continue;
+    }
+
+    any_initiated |= current->IsInitiated;
+
+    previous = current;
+    current = current->Member;
+  }
+
+  foot->Enter_Idle_Mode();
+
+  // A team needs an initiated member to have a center at all; without one the
+  // first member left becomes the one the others gather around.
+  if (!any_initiated && first_member_ != nullptr) {
+    first_member_->IsInitiated = true;
+    center_ = ra::Target{};
+  }
+
+  is_altered_ = just_altered_ = true;
+}
+
+void TeamInstance::Detach(ra::Target target) {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  // The members detach the target themselves; the team only forgets it.
+  if (target_ == target) {
+    target_ = ra::Target{};
+  }
+  if (mission_target_ == target) {
+    mission_target_ = ra::Target{};
+  }
+  if (trigger_ != nullptr && trigger_->AsTarget() == target) {
+    trigger_ = nullptr;
+  }
 }
 
 void TeamInstance::AI() {
@@ -589,387 +668,6 @@ void TeamInstance::AI() {
   }
 }
 
-bool TeamInstance::Add(FootClass* foot) {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-  if (!foot) {
-    return false;
-  }
-
-  const std::optional<int> type_index = JoinableTypeIndex(foot);
-  if (!type_index.has_value()) {
-    return false;
-  }
-
-  // JoinableTypeIndex() has checked that the old team's priority is lower.
-  if (foot->Team != nullptr) {
-    foot->Team->Remove(foot);
-  }
-
-  base::At(type_counts_, *type_index)++;
-  foot->IsInitiated = first_member_ == nullptr;
-  foot->Member = first_member_;
-  first_member_ = foot;
-  foot->Team = this;
-
-  if (trigger_ != nullptr) {
-    foot->Attach_Trigger(trigger_);
-  }
-
-  size_++;
-  risk_ += foot->Risk();
-  if (center_ == ra::Target{}) {
-    UpdateCenter();
-  }
-
-  is_altered_ = just_altered_ = true;
-  return true;
-}
-
-std::optional<int> TeamInstance::JoinableTypeIndex(FootClass* foot) const {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  // Already a member.
-  if (foot->Team == this) {
-    return std::nullopt;
-  }
-
-  // An object in radio contact is busy (docking, loading, being repaired) and
-  // is left alone.
-  if (!IsBreathing(foot) || foot->radio().InContact() ||
-      foot->House != house_) {
-    return std::nullopt;
-  }
-
-  // The rules say which missions a team may cut short ("Recruitable").
-  if (foot->mission_state().current() != MISSION_NONE &&
-      !MissionClass::Is_Recruitable_Mission(foot->mission_state().current())) {
-    return std::nullopt;
-  }
-
-  // A team can take a member only from a team of lower recruit priority.
-  if (foot->Team != nullptr &&
-      foot->Team->type()->recruit_priority() >= type_->recruit_priority()) {
-    return std::nullopt;
-  }
-
-  // An armed aircraft out of ammunition would only fly home to reload.
-  if (foot->What_Am_I() == RTTI_AIRCRAFT &&
-      foot->Techno_Type_Class()->PrimaryWeapon != nullptr && !foot->Ammo) {
-    return std::nullopt;
-  }
-
-  // The object's type must be one the team type lists...
-  const int type_index = MemberTypeIndex(foot);
-  if (type_index < 0) {
-    return std::nullopt;
-  }
-
-  // ...and the team must still need more of it.
-  if (std::cmp_greater_equal(base::At(type_counts_, type_index),
-                             base::At(type_->members(), type_index).quantity)) {
-    return std::nullopt;
-  }
-
-  return type_index;
-}
-
-int TeamInstance::MemberTypeIndex(const FootClass* foot) const {
-  return static_cast<int>(base::IndexOf(
-      type_->members(), foot->Techno_Type_Class(), &TeamMember::type));
-}
-
-void TeamInstance::Remove(FootClass* foot) {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  // Not a member: the result is the same as removing it.
-  if (this != foot->Team) {
-    return;
-  }
-
-  // A player's member keeps the trigger: a reinforcement that breaks off its
-  // team still sets off the trigger it arrived with. The destructor keeps the
-  // trigger alive for it.
-  if (foot->Trigger == trigger_ && !foot->House->IsPlayerControl) {
-    foot->Attach_Trigger(nullptr);
-  }
-
-  // Add() only takes the types the team type lists; should one get in anyway,
-  // the counts are left alone, but the object still leaves.
-  const int type_index = MemberTypeIndex(foot);
-  if (type_index >= 0) {
-    base::At(type_counts_, type_index)--;
-  }
-
-  // Unlink the object from the member list, noting on the way whether any
-  // member left is initiated. The scan stops once both are known.
-  bool any_initiated = false;
-  FootClass* previous = nullptr;
-  FootClass* current = first_member_;
-  bool found = false;
-  while (current != nullptr && (!found || !any_initiated)) {
-    if (current == foot) {
-      if (previous != nullptr) {
-        previous->Member = current->Member;
-      } else {
-        first_member_ = current->Member;
-      }
-      FootClass* next = current->Member;
-      current->Member = nullptr;
-      current->Team = nullptr;
-      current->mission_state().set_suspended(MISSION_NONE);
-      current->SuspendedNavCom = ra::Target{};
-      current->SuspendedTarCom = ra::Target{};
-      current = next;
-      size_--;
-      found = true;
-      risk_ -= foot->Risk();
-      continue;
-    }
-
-    any_initiated |= current->IsInitiated;
-
-    previous = current;
-    current = current->Member;
-  }
-
-  foot->Enter_Idle_Mode();
-
-  // A team needs an initiated member to have a center at all; without one the
-  // first member left becomes the one the others gather around.
-  if (!any_initiated && first_member_ != nullptr) {
-    first_member_->IsInitiated = true;
-    center_ = ra::Target{};
-  }
-
-  is_altered_ = just_altered_ = true;
-}
-
-void TeamInstance::Recruit(int type_index) {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-  // AI() recruits only for the types the team still needs.
-  DCHECK(std::cmp_greater(base::At(type_->members(), type_index).quantity,
-                          base::At(type_counts_, type_index)));
-
-  Coordinate origin = center_.AsCoordinate();
-  if (type_->origin() != -1) {
-    origin = base::At(TheScenario().Waypoint, type_->origin()).Center();
-  }
-
-  // Infantry and aircraft: the nearest one that may join. Unlike the vehicles
-  // and vessels these are not checked against the type, so the nearest of any
-  // type the team still needs is taken, not just of this one, as in the
-  // original game.
-  const auto recruit_nearest = [&](auto& heap) {
-    FootClass* best = nullptr;
-    int best_distance = -1;
-    for (int index = 0; index < heap.Count(); index++) {
-      FootClass* candidate = heap.ActiveAt(index);
-      const int distance = candidate->Distance(origin);
-      if ((distance < best_distance || best_distance == -1) &&
-          JoinableTypeIndex(candidate).has_value()) {
-        best = candidate;
-        best_distance = distance;
-      }
-    }
-    if (best) {
-      best->Assign_Target(ra::Target{});
-      Add(best);
-    }
-  };
-
-  // Vehicles and vessels of the type. The add sits inside the loop in the
-  // original game too: Add() refuses a member the team already has, so the
-  // first one that qualifies joins at once, and after it every later one that
-  // is nearer than the last to join, until the team has its quantity. Kept as
-  // shipped: the missions were tuned to it (T-31).
-  const TechnoTypeClass* const type =
-      base::At(type_->members(), type_index).type;
-  const auto recruit_each_nearer = [&](auto& heap) {
-    FootClass* best = nullptr;
-    int best_distance = -1;
-    for (int index = 0; index < heap.Count(); index++) {
-      auto* candidate = heap.ActiveAt(index);
-      if (candidate->Class == type) {
-        const int distance = candidate->Distance(origin);
-        if ((distance < best_distance || best_distance == -1) &&
-            JoinableTypeIndex(candidate).has_value()) {
-          best = candidate;
-          best_distance = distance;
-        }
-      }
-
-      if (best) {
-        best->Assign_Target(ra::Target{});
-        Add(best);
-
-        // A transport brings its passengers along, when the team needs them.
-        // Inside cargo, Next links the passengers.
-        FootClass* passenger = best->cargo().Attached_Object();
-        while (passenger) {
-          Add(passenger);
-          passenger = dynamic_cast<FootClass*>(passenger->Next);
-        }
-      }
-    }
-  };
-
-  switch (type->What_Am_I()) {
-    case RTTI_INFANTRYTYPE:
-      recruit_nearest(TheObjectHeaps().infantry());
-      break;
-    case RTTI_AIRCRAFTTYPE:
-      recruit_nearest(TheObjectHeaps().aircraft());
-      break;
-    case RTTI_UNITTYPE:
-      recruit_each_nearer(TheObjectHeaps().unit());
-      break;
-    case RTTI_VESSELTYPE:
-      recruit_each_nearer(TheObjectHeaps().vessel());
-      break;
-    // Nothing else can be a team member: a member type is a type, never
-    // an object.
-    case RTTIType::RTTI_NONE:
-    case RTTIType::RTTI_AIRCRAFT:
-    case RTTIType::RTTI_INFANTRY:
-    case RTTIType::RTTI_UNIT:
-    case RTTIType::RTTI_VESSEL:
-    case RTTIType::RTTI_ANIM:
-    case RTTIType::RTTI_ANIMTYPE:
-    case RTTIType::RTTI_BUILDING:
-    case RTTIType::RTTI_BUILDINGTYPE:
-    case RTTIType::RTTI_BULLET:
-    case RTTIType::RTTI_BULLETTYPE:
-    case RTTIType::RTTI_CELL:
-    case RTTIType::RTTI_FACTORY:
-    case RTTIType::RTTI_HOUSE:
-    case RTTIType::RTTI_HOUSETYPE:
-    case RTTIType::RTTI_OVERLAY:
-    case RTTIType::RTTI_OVERLAYTYPE:
-    case RTTIType::RTTI_SMUDGE:
-    case RTTIType::RTTI_SMUDGETYPE:
-    case RTTIType::RTTI_SPECIAL:
-    case RTTIType::RTTI_TEAM:
-    case RTTIType::RTTI_TEAMTYPE:
-    case RTTIType::RTTI_TEMPLATE:
-    case RTTIType::RTTI_TEMPLATETYPE:
-    case RTTIType::RTTI_TERRAIN:
-    case RTTIType::RTTI_TERRAINTYPE:
-    case RTTIType::RTTI_TRIGGER:
-    case RTTIType::RTTI_TRIGGERTYPE:
-    default:
-      break;
-  }
-}
-
-void TeamInstance::Detach(ra::Target target) {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  // The members detach the target themselves; the team only forgets it.
-  if (target_ == target) {
-    target_ = ra::Target{};
-  }
-  if (mission_target_ == target) {
-    mission_target_ = ra::Target{};
-  }
-  if (trigger_ != nullptr && trigger_->AsTarget() == target) {
-    trigger_ = nullptr;
-  }
-}
-
-void TeamInstance::UpdateCenter() {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  closest_member_ = ra::Target{};
-  center_ = ra::Target{};
-
-  const FootClass* member = first_member_;
-  if (member == nullptr) {
-    return;
-  }
-
-  // A team following friendlies centers on the nearest one. A team that is
-  // forming or regrouping is on no line (current_mission_ is -1).
-  if (current_mission_ >= 0 && current_mission_ < type_->mission_count() &&
-      base::At(type_->missions(), current_mission_).mission() ==
-          TeamMissionType::kHoundDog) {
-    // Nearest to the first member, that is: vehicles, then infantry, then
-    // vessels; aircraft are not followed.
-    const FootClass* closest = nullptr;
-    int closest_distance = 0;
-    const auto consider = [&](const auto& heap) {
-      for (int index = 0; index < heap.Count(); index++) {
-        const FootClass* friendly = heap.ActiveAt(index);
-        if (IsBreathing(friendly) && friendly->House->Is_Ally(house_) &&
-            friendly->Team != this) {
-          const int distance = member->Distance(friendly);
-          if (closest == nullptr || distance < closest_distance) {
-            closest_distance = distance;
-            closest = friendly;
-          }
-        }
-      }
-    };
-    consider(TheObjectHeaps().unit());
-    consider(TheObjectHeaps().infantry());
-    consider(TheObjectHeaps().vessel());
-
-    if (closest) {
-      center_ = closest->As_Target();
-      closest_member_ = first_member_->As_Target();
-    }
-
-  } else {
-    // The sums of the playing members' positions, in leptons.
-    int32_t x_sum = 0;
-    int32_t y_sum = 0;
-    // The distance from `closest` to target_; 0 until a member is counted.
-    int closest_distance = 0;
-    int playing_count = 0;
-    const FootClass* closest = nullptr;
-
-    // Only the playing members count: recruits still on their way would pull
-    // the center away from the team.
-    while (member != nullptr) {
-      if (IsPlaying(member)) {
-        x_sum += member->Coord.x();
-        y_sum += member->Coord.y();
-        playing_count++;
-
-        // TODO: 0 also stands for "none yet", so a member standing on the
-        // target is replaced by the next member counted, as in the original.
-        const int member_distance = member->Distance(target_);
-        if (!closest_distance || member_distance < closest_distance) {
-          closest_distance = member_distance;
-          closest = member;
-        }
-      }
-
-      member = member->Member;
-    }
-
-    // The first playing member sets `closest`, so there is one exactly when
-    // any member counted.
-    if (closest != nullptr) {
-      closest_member_ =
-          ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
-      center_ = ra::Target::FromCoordinate(Coordinate::FromLeptons(
-          x_sum / playing_count, y_sum / playing_count));
-
-      // A center the members cannot reach (water between them, a building)
-      // moves to the member nearest the target.
-      if (closest->Can_Enter_Cell(center_.AsCell()) != game::MOVE_OK) {
-        center_ = closest_member_;
-      }
-    }
-  }
-}
-
 void TeamInstance::ReactToDamage(game::ResultType result,
                                  TechnoClass* attacker) {
   DCHECK(IsActive);
@@ -1015,446 +713,75 @@ void TeamInstance::ReactToDamage(game::ResultType result,
   target_ = attacker->As_Target();
 }
 
-void TeamInstance::AttackTarget() {
+bool TeamInstance::Add(FootClass* foot) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  const bool spy_line =
-      base::At(type_->missions(), current_mission_).mission() ==
-      TeamMissionType::kSpy;
-  if (!target_) {
-    target_ = mission_target_;
+  if (!foot) {
+    return false;
   }
 
-  // A ground team attacking a cell attacks what is in it, or the bridge on
-  // it; an empty cell is no target. An aircraft team attacks the cell itself:
-  // that is how paratroopers and parabombs are dropped. A chrono tank on a spy
-  // line keeps the cell to teleport to.
-  if (target_.kind() == RTTI_CELL && first_member_ != nullptr &&
-      FindLeader()->What_Am_I() != RTTI_AIRCRAFT) {
-    const CellClass* cell = &TheMap().at(target_.AsCell());
-    const TemplateType template_type = cell->TType;
-    if (cell->Cell_Object()) {
-      target_ = cell->Cell_Object()->As_Target();
-    } else if (template_type != TEMPLATE_BRIDGE1 &&
-               template_type != TEMPLATE_BRIDGE2 &&
-               template_type != TEMPLATE_BRIDGE1H &&
-               template_type != TEMPLATE_BRIDGE2H &&
-               template_type != TEMPLATE_BRIDGE_1A &&
-               template_type != TEMPLATE_BRIDGE_1B &&
-               template_type != TEMPLATE_BRIDGE_2A &&
-               template_type != TEMPLATE_BRIDGE_2B &&
-               template_type != TEMPLATE_BRIDGE_3A &&
-               template_type != TEMPLATE_BRIDGE_3B &&
-               (!IsUnitOfType(first_member_, UNIT_CHRONOTANK) || !spy_line)) {
-      target_ = ra::Target{};
-    }
+  const std::optional<int> type_index = JoinableTypeIndex(foot);
+  if (!type_index.has_value()) {
+    return false;
   }
 
-  if (!target_) {
-    advance_mission_ = true;
-    return;
+  // JoinableTypeIndex() has checked that the old team's priority is lower.
+  if (foot->Team != nullptr) {
+    foot->Team->Remove(foot);
   }
 
-  FootClass* member = first_member_;
-  while (member != nullptr) {
-    GuideRecruit(member);
+  base::At(type_counts_, *type_index)++;
+  foot->IsInitiated = first_member_ == nullptr;
+  foot->Member = first_member_;
+  first_member_ = foot;
+  foot->Team = this;
 
-    if (IsPlaying(member)) {
-      if (spy_line && member->What_Am_I() == RTTI_INFANTRY &&
-          *dynamic_cast<InfantryClass*>(member) == INFANTRY_SPY) {
-        member->Assign_Mission(MISSION_CAPTURE);
-        member->Assign_Target(target_);
-      } else if (spy_line && IsUnitOfType(member, UNIT_CHRONOTANK)) {
-        auto* tank = dynamic_cast<UnitClass*>(member);
-        tank->Teleport_To(target_.AsCell());
-        tank->MoebiusCountDown.Set(TheRules().ChronoTankDuration *
-                                   kTicksPerMinute);
-        TheScenario().Do_BW_Fade();
-        PlaySoundEffectAt(VOC_CHRONOTANK1, member->Coord);
-        tank->Assign_Target(ra::Target{});
-        tank->Assign_Mission(MISSION_GUARD);
-      } else if (member->mission_state().current() != MISSION_ATTACK &&
-                 member->mission_state().current() != MISSION_ENTER &&
-                 member->mission_state().current() != MISSION_CAPTURE) {
-        member->Transmit_Message(RADIO_OVER_OUT);
-        member->Assign_Mission(MISSION_ATTACK);
-        member->Assign_Target(ra::Target{});
-        member->Assign_Destination(ra::Target{});
-      }
-      if (member->TarCom != target_) {
-        member->Assign_Target(target_);
-      }
-    }
-
-    member = member->Member;
+  if (trigger_ != nullptr) {
+    foot->Attach_Trigger(trigger_);
   }
+
+  size_++;
+  risk_ += foot->Risk();
+  if (center_ == ra::Target{}) {
+    UpdateCenter();
+  }
+
+  is_altered_ = just_altered_ = true;
+  return true;
 }
 
-bool TeamInstance::Regroup() {
+void TeamInstance::AssignMissionTarget(ra::Target new_target) {
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
+  // Release the members still busy with the old mission target, so that the
+  // next order they get is not fighting a leftover one.
   FootClass* member = first_member_;
-  bool all_gathered = true;
-
-  while (member != nullptr) {
-    GuideRecruit(member);
-
-    if (IsPlaying(member)) {
-      // A member too far out is sent back, unless it is guarding an area and
-      // fighting there, or already on its way somewhere.
-      if (member->Distance(center_) > TheRules().StrayDistance &&
-          (member->mission_state().current() != MISSION_GUARD_AREA ||
-           !member->TarCom)) {
-        if (!member->NavCom) {
-          member->Assign_Mission(MISSION_MOVE);
-          member->Assign_Destination(center_);
-
-          all_gathered = false;
-          if (!member->IsFormationMove) {
-            member->Assign_Mission(MISSION_MOVE);
-            const Cell dest = member->Adjust_Dest(center_.AsCell());
-            member->Assign_Destination(ra::Target::FromCell(dest));
-          } else {
-            // A formation moves as one, so it counts as regrouped.
-            all_gathered = true;
-          }
-        }
-      } else {
-        // Close enough: wait for the others.
-        if (member->mission_state().current() != MISSION_GUARD_AREA) {
-          member->Assign_Mission(MISSION_GUARD);
+  if (mission_target_) {
+    while (member != nullptr) {
+      const bool tar = member->TarCom == mission_target_;
+      const bool nav = member->NavCom == mission_target_;
+      if (tar || nav) {
+        // Guard is the mission a member is easiest to move off.
+        member->Assign_Mission(MISSION_GUARD);
+        if (nav) {
           member->Assign_Destination(ra::Target{});
         }
-      }
-    }
-
-    member = member->Member;
-  }
-  return all_gathered;
-}
-
-void TeamInstance::RunDoMission() {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  FootClass* member = first_member_;
-  const MissionType do_mission =
-      base::At(type_->missions(), current_mission_).unit_mission();
-
-  // A member with nothing to do is sent back when it is far from the center,
-  // and otherwise given the line's mission. One with a target or a
-  // destination is left to finish it.
-  while (member != nullptr) {
-    GuideRecruit(member);
-
-    if (IsPlaying(member) && !member->TarCom && !member->NavCom) {
-      if (member->Distance(center_) > TheRules().StrayDistance * 2) {
-        member->Assign_Mission(MISSION_MOVE);
-        member->Assign_Destination(center_);
-        member->Assign_Mission(MISSION_MOVE);
-        const Cell dest = member->Adjust_Dest(center_.AsCell());
-        member->Assign_Destination(ra::Target::FromCell(dest));
-      } else if (member->mission_state().current() != do_mission) {
-        member->ArchiveTarget = ra::Target{};
-        member->Assign_Mission(do_mission);
-        member->Assign_Target(ra::Target{});
-        member->Assign_Destination(ra::Target{});
-      }
-    }
-
-    member = member->Member;
-  }
-}
-
-void TeamInstance::MoveToTarget() {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  FootClass* member = first_member_;
-  bool finished = true;
-  bool any_playing = false;
-
-  // The script's next line, if it has one, is another move. current_mission_
-  // is -1 while the team is still forming.
-  const int next_mission = current_mission_ + 1;
-  const bool next_is_move =
-      next_mission >= 0 && next_mission < type_->mission_count() &&
-      base::At(type_->missions(), next_mission).mission() ==
-          TeamMissionType::kMove;
-
-  if (!target_) {
-    target_ = mission_target_;
-  }
-  // With nothing to move to, nobody can arrive.
-  if (!target_) {
-    return;
-  }
-
-  while (member != nullptr) {
-    // A recruit still closing in has not arrived.
-    if (GuideRecruit(member)) {
-      finished = false;
-    }
-
-    // Nor has a transport still unloading; it is left to finish.
-    const bool unloading =
-        member->mission_state().current() == MISSION_UNLOAD ||
-        member->mission_state().queued() == MISSION_UNLOAD;
-    if (unloading) {
-      finished = false;
-    }
-
-    if (IsPlaying(member) && !unloading) {
-      // How close counts as there: three times as far for aircraft, and
-      // for an attack dog with a target, its threat range, beyond which
-      // it gives the target up.
-      int stray_distance = TheRules().StrayDistance;
-      if (member->What_Am_I() == RTTI_AIRCRAFT) {
-        stray_distance *= 3;
-      }
-      if (member->What_Am_I() == RTTI_INFANTRY &&
-          dynamic_cast<const InfantryClass*>(member)->Class->IsDog) {
-        if (member->TarCom) {
-          stray_distance = member->Techno_Type_Class()->ThreatRange;
-          if (member->Distance(member->TarCom) > stray_distance) {
-            member->Assign_Target(ra::Target{});
-          }
+        if (tar) {
+          member->Assign_Target(ra::Target{});
         }
       }
-      any_playing = true;
-
-      int distance = member->Distance(target_);
-      if (member->IsFormationMove && (ra::Target::FromCell(Cell::Containing(
-                                          member->Coord)) != member->NavCom)) {
-        // A formation member must reach its own spot exactly.
-        distance = TheRules().StrayDistance + 1;
-      }
-
-      // A helicopter in the air must also be over the target cell itself,
-      // unless the next line moves it on anyway.
-      if (distance > stray_distance ||
-          (member->What_Am_I() == RTTI_AIRCRAFT && member->Height > 0 &&
-           Cell::Containing(member->Center_Coord()) != target_.AsCell() &&
-           !dynamic_cast<AircraftClass*>(member)->Class->IsFixedWing &&
-           !next_is_move)) {
-        bool on_formation_spot = false;
-
-        if (member->mission_state().current() != MISSION_MOVE) {
-          member->Assign_Mission(MISSION_MOVE);
-        }
-
-        if (member->NavCom != target_) {
-          // A formation member heads for its offset from the target, and
-          // stops when it is there.
-          if (target_.kind() == RTTI_CELL && member->IsFormationMove) {
-            const Cell formation_cell = member->Adjust_Dest(target_.AsCell());
-            if (Cell::Containing(member->Coord) != formation_cell) {
-              member->Assign_Destination(ra::Target::FromCell(formation_cell));
-            } else {
-              member->Assign_Mission(MISSION_GUARD);
-              member->Assign_Destination(ra::Target{});
-              on_formation_spot = true;
-            }
-          } else {
-            member->Assign_Destination(target_);
-          }
-        }
-
-        if (!on_formation_spot) {
-          finished = false;
-        }
-
-      } else {
-        // Close enough: stop.
-        // TODO: Distance() here is the team's own, from its unset Coord to
-        // the member's destination, as in the original; the member's
-        // distance was meant, so only a member with no destination stops.
-        if (member->mission_state().current() == MISSION_MOVE &&
-            (!member->NavCom ||
-             Distance(member->NavCom) < game::kCellWidthLeptons)) {
-          member->Assign_Destination(ra::Target{});
-          member->Enter_Idle_Mode();
-        }
-      }
-
-      // The line is not done while any member is still moving, so the
-      // members come to a stop before the next line starts.
-      if (member->NavCom) {
-        finished = false;
-      }
-    }
-
-    member = member->Member;
-  }
-
-  // With no playing member, nobody has arrived.
-  if (!any_playing) {
-    finished = false;
-  }
-
-  if (finished && is_moving_) {
-    advance_mission_ = true;
-  }
-}
-
-void TeamInstance::RunUnloadMission() {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  FootClass* member = first_member_;
-  bool finished = true;
-
-  while (member != nullptr) {
-    GuideRecruit(member);
-
-    if (IsPlaying(member)) {
-      // Unloading means dropping passengers, laying a mine (a minelayer with
-      // mines left) or setting off a MAD tank.
-      if (member->cargo().Is_Something_Attached() ||
-          (IsUnitOfType(member, UNIT_MINELAYER) && member->Ammo) ||
-          IsUnitOfType(member, UNIT_MAD)) {
-        if (member->cargo().Is_Something_Attached()) {
-          // Not done while anyone is still aboard.
-          finished = false;
-        }
-
-        // A minelayer standing on the mine it laid no longer holds the line
-        // open.
-        if (OrderUnloadOffBuilding(member)) {
-          finished = false;
-        }
-
-      } else {
-        // An empty loaner transport (one that brought reinforcements) leaves
-        // the team and the map.
-        // TODO: Remove() clears member->Member, so the walk ends here and the
-        // members after it are not looked at this frame; with nothing else
-        // holding the line open it ends. The same in the original and in
-        // td::TeamClass::Coordinate_Unload().
-        if (member->IsALoaner) {
-          Remove(member);
-          member->Assign_Mission(MISSION_RETREAT);
-          member->Commence();
-        }
-      }
-    }
-
-    member = member->Member;
-  }
-
-  if (finished) {
-    advance_mission_ = true;
-  }
-}
-
-void TeamInstance::RunLoadMission() {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  FootClass* member = first_member_;
-  const FootClass* transport = nullptr;
-
-  // The first member that carries passengers is the transport; a team should
-  // have only one.
-  while (member != nullptr) {
-    if (member->Techno_Type_Class()->Max_Passengers() > 0) {
-      transport = member;
-      break;
-    }
-    member = member->Member;
-  }
-
-  // With no transport the line could never finish.
-  if (transport == nullptr) {
-    advance_mission_ = true;
-    return;
-  }
-
-  // A transport in radio contact is taking a passenger aboard; the next one
-  // waits its turn.
-  if (transport->radio().InContact()) {
-    return;
-  }
-
-  // Send one member that is not boarding yet; the line is done when nobody
-  // outside the transport is left to send or on the way.
-  bool finished = true;
-  member = first_member_;
-  while (member != nullptr && size_ > 1) {
-    GuideRecruit(member);
-
-    if (IsPlaying(member) && member != transport) {
-      if (member->mission_state().current() != MISSION_ENTER) {
-        member->Assign_Mission(MISSION_ENTER);
-        member->Assign_Target(ra::Target{});
-        member->Assign_Destination(transport->As_Target());
-        finished = false;
-        break;
-      }
-      finished = false;
-    }
-
-    member = member->Member;
-  }
-
-  if (finished) {
-    advance_mission_ = true;
-  }
-}
-
-bool TeamInstance::GuideRecruit(FootClass* recruit) {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  if (IsBreathing(recruit) && !recruit->IsInitiated) {
-    if (recruit->Distance(center_) > TheRules().StrayDistance) {
-      if (!recruit->NavCom) {
-        recruit->Assign_Mission(MISSION_MOVE);
-        recruit->Assign_Target(ra::Target{});
-        recruit->IsFormationMove = false;
-        recruit->Assign_Destination(center_);
-      }
-      return true;
-    }
-    // Arrived: from now on it counts toward the center and takes orders.
-    recruit->IsInitiated = true;
-  }
-  return false;
-}
-
-bool TeamInstance::IsMember(const TechnoClass* techno) const {
-  DCHECK(IsActive);
-  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
-
-  const FootClass* member = first_member_;
-  while (member != nullptr) {
-    if (member == techno) {
-      return true;
-    }
-    member = member->Member;
-  }
-  return false;
-}
-
-void TeamInstance::SuspendTeams(int survival_priority,
-                                const HouseClass* house) {
-  for (int index = 0; index < TheObjectHeaps().team().Count(); index++) {
-    TeamInstance* team = TheObjectHeaps().team().ActiveAt(index);
-
-    // The team itself stays, empty, and recruits again once the suspension
-    // ends.
-    if (team->house_ == house &&
-        team->type_->recruit_priority() < survival_priority) {
-      while (team->first_member_) {
-        team->Remove(team->first_member_);
-      }
-      team->is_altered_ = team->just_altered_ = true;
-      team->suspend_timer_.Set(TheRules().SuspendDelay * kTicksPerMinute);
-      team->is_suspended_ = true;
+      member = member->Member;
     }
   }
+
+  // A target_ other than the mission target is an attacker ReactToDamage()
+  // turned the team on; it is finished first, and target_ falls back to the new
+  // mission target once it is cleared.
+  if (target_ == mission_target_ || !target_) {
+    target_ = new_target;
+  }
+  mission_target_ = new_target;
 }
 
 bool TeamInstance::IsLeavingMap() const {
@@ -1475,17 +802,6 @@ bool TeamInstance::IsLeavingMap() const {
     }
   }
   return false;
-}
-
-bool TeamInstance::HasEnteredMap() const {
-  const FootClass* member = first_member_;
-  while (member != nullptr) {
-    if (!member->IsLocked) {
-      return false;
-    }
-    member = dynamic_cast<FootClass*>(member->Next);
-  }
-  return true;
 }
 
 void TeamInstance::LimitTargetScans() {
@@ -1735,6 +1051,111 @@ void TeamInstance::RunLoopMission() {
   advance_mission_ = true;
 }
 
+void TeamInstance::RunLoadMission() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  FootClass* member = first_member_;
+  const FootClass* transport = nullptr;
+
+  // The first member that carries passengers is the transport; a team should
+  // have only one.
+  while (member != nullptr) {
+    if (member->Techno_Type_Class()->Max_Passengers() > 0) {
+      transport = member;
+      break;
+    }
+    member = member->Member;
+  }
+
+  // With no transport the line could never finish.
+  if (transport == nullptr) {
+    advance_mission_ = true;
+    return;
+  }
+
+  // A transport in radio contact is taking a passenger aboard; the next one
+  // waits its turn.
+  if (transport->radio().InContact()) {
+    return;
+  }
+
+  // Send one member that is not boarding yet; the line is done when nobody
+  // outside the transport is left to send or on the way.
+  bool finished = true;
+  member = first_member_;
+  while (member != nullptr && size_ > 1) {
+    GuideRecruit(member);
+
+    if (IsPlaying(member) && member != transport) {
+      if (member->mission_state().current() != MISSION_ENTER) {
+        member->Assign_Mission(MISSION_ENTER);
+        member->Assign_Target(ra::Target{});
+        member->Assign_Destination(transport->As_Target());
+        finished = false;
+        break;
+      }
+      finished = false;
+    }
+
+    member = member->Member;
+  }
+
+  if (finished) {
+    advance_mission_ = true;
+  }
+}
+
+void TeamInstance::RunUnloadMission() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  FootClass* member = first_member_;
+  bool finished = true;
+
+  while (member != nullptr) {
+    GuideRecruit(member);
+
+    if (IsPlaying(member)) {
+      // Unloading means dropping passengers, laying a mine (a minelayer with
+      // mines left) or setting off a MAD tank.
+      if (member->cargo().Is_Something_Attached() ||
+          (IsUnitOfType(member, UNIT_MINELAYER) && member->Ammo) ||
+          IsUnitOfType(member, UNIT_MAD)) {
+        if (member->cargo().Is_Something_Attached()) {
+          // Not done while anyone is still aboard.
+          finished = false;
+        }
+
+        // A minelayer standing on the mine it laid no longer holds the line
+        // open.
+        if (OrderUnloadOffBuilding(member)) {
+          finished = false;
+        }
+
+      } else {
+        // An empty loaner transport (one that brought reinforcements) leaves
+        // the team and the map.
+        // TODO: Remove() clears member->Member, so the walk ends here and the
+        // members after it are not looked at this frame; with nothing else
+        // holding the line open it ends. The same in the original and in
+        // td::TeamClass::Coordinate_Unload().
+        if (member->IsALoaner) {
+          Remove(member);
+          member->Assign_Mission(MISSION_RETREAT);
+          member->Commence();
+        }
+      }
+    }
+
+    member = member->Member;
+  }
+
+  if (finished) {
+    advance_mission_ = true;
+  }
+}
+
 void TeamInstance::RunInvulnerableMission() {
   FootClass* member = first_member_;
   while (member != nullptr) {
@@ -1814,6 +1235,531 @@ void TeamInstance::RunDeployMission() {
   }
 }
 
+bool TeamInstance::Regroup() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  FootClass* member = first_member_;
+  bool all_gathered = true;
+
+  while (member != nullptr) {
+    GuideRecruit(member);
+
+    if (IsPlaying(member)) {
+      // A member too far out is sent back, unless it is guarding an area and
+      // fighting there, or already on its way somewhere.
+      if (member->Distance(center_) > TheRules().StrayDistance &&
+          (member->mission_state().current() != MISSION_GUARD_AREA ||
+           !member->TarCom)) {
+        if (!member->NavCom) {
+          member->Assign_Mission(MISSION_MOVE);
+          member->Assign_Destination(center_);
+
+          all_gathered = false;
+          if (!member->IsFormationMove) {
+            member->Assign_Mission(MISSION_MOVE);
+            const Cell dest = member->Adjust_Dest(center_.AsCell());
+            member->Assign_Destination(ra::Target::FromCell(dest));
+          } else {
+            // A formation moves as one, so it counts as regrouped.
+            all_gathered = true;
+          }
+        }
+      } else {
+        // Close enough: wait for the others.
+        if (member->mission_state().current() != MISSION_GUARD_AREA) {
+          member->Assign_Mission(MISSION_GUARD);
+          member->Assign_Destination(ra::Target{});
+        }
+      }
+    }
+
+    member = member->Member;
+  }
+  return all_gathered;
+}
+
+void TeamInstance::AttackTarget() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  const bool spy_line =
+      base::At(type_->missions(), current_mission_).mission() ==
+      TeamMissionType::kSpy;
+  if (!target_) {
+    target_ = mission_target_;
+  }
+
+  // A ground team attacking a cell attacks what is in it, or the bridge on
+  // it; an empty cell is no target. An aircraft team attacks the cell itself:
+  // that is how paratroopers and parabombs are dropped. A chrono tank on a spy
+  // line keeps the cell to teleport to.
+  if (target_.kind() == RTTI_CELL && first_member_ != nullptr &&
+      FindLeader()->What_Am_I() != RTTI_AIRCRAFT) {
+    const CellClass* cell = &TheMap().at(target_.AsCell());
+    const TemplateType template_type = cell->TType;
+    if (cell->Cell_Object()) {
+      target_ = cell->Cell_Object()->As_Target();
+    } else if (template_type != TEMPLATE_BRIDGE1 &&
+               template_type != TEMPLATE_BRIDGE2 &&
+               template_type != TEMPLATE_BRIDGE1H &&
+               template_type != TEMPLATE_BRIDGE2H &&
+               template_type != TEMPLATE_BRIDGE_1A &&
+               template_type != TEMPLATE_BRIDGE_1B &&
+               template_type != TEMPLATE_BRIDGE_2A &&
+               template_type != TEMPLATE_BRIDGE_2B &&
+               template_type != TEMPLATE_BRIDGE_3A &&
+               template_type != TEMPLATE_BRIDGE_3B &&
+               (!IsUnitOfType(first_member_, UNIT_CHRONOTANK) || !spy_line)) {
+      target_ = ra::Target{};
+    }
+  }
+
+  if (!target_) {
+    advance_mission_ = true;
+    return;
+  }
+
+  FootClass* member = first_member_;
+  while (member != nullptr) {
+    GuideRecruit(member);
+
+    if (IsPlaying(member)) {
+      if (spy_line && member->What_Am_I() == RTTI_INFANTRY &&
+          *dynamic_cast<InfantryClass*>(member) == INFANTRY_SPY) {
+        member->Assign_Mission(MISSION_CAPTURE);
+        member->Assign_Target(target_);
+      } else if (spy_line && IsUnitOfType(member, UNIT_CHRONOTANK)) {
+        auto* tank = dynamic_cast<UnitClass*>(member);
+        tank->Teleport_To(target_.AsCell());
+        tank->MoebiusCountDown.Set(TheRules().ChronoTankDuration *
+                                   kTicksPerMinute);
+        TheScenario().Do_BW_Fade();
+        PlaySoundEffectAt(VOC_CHRONOTANK1, member->Coord);
+        tank->Assign_Target(ra::Target{});
+        tank->Assign_Mission(MISSION_GUARD);
+      } else if (member->mission_state().current() != MISSION_ATTACK &&
+                 member->mission_state().current() != MISSION_ENTER &&
+                 member->mission_state().current() != MISSION_CAPTURE) {
+        member->Transmit_Message(RADIO_OVER_OUT);
+        member->Assign_Mission(MISSION_ATTACK);
+        member->Assign_Target(ra::Target{});
+        member->Assign_Destination(ra::Target{});
+      }
+      if (member->TarCom != target_) {
+        member->Assign_Target(target_);
+      }
+    }
+
+    member = member->Member;
+  }
+}
+
+void TeamInstance::MoveToTarget() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  FootClass* member = first_member_;
+  bool finished = true;
+  bool any_playing = false;
+
+  // The script's next line, if it has one, is another move. current_mission_
+  // is -1 while the team is still forming.
+  const int next_mission = current_mission_ + 1;
+  const bool next_is_move =
+      next_mission >= 0 && next_mission < type_->mission_count() &&
+      base::At(type_->missions(), next_mission).mission() ==
+          TeamMissionType::kMove;
+
+  if (!target_) {
+    target_ = mission_target_;
+  }
+  // With nothing to move to, nobody can arrive.
+  if (!target_) {
+    return;
+  }
+
+  while (member != nullptr) {
+    // A recruit still closing in has not arrived.
+    if (GuideRecruit(member)) {
+      finished = false;
+    }
+
+    // Nor has a transport still unloading; it is left to finish.
+    const bool unloading =
+        member->mission_state().current() == MISSION_UNLOAD ||
+        member->mission_state().queued() == MISSION_UNLOAD;
+    if (unloading) {
+      finished = false;
+    }
+
+    if (IsPlaying(member) && !unloading) {
+      // How close counts as there: three times as far for aircraft, and
+      // for an attack dog with a target, its threat range, beyond which
+      // it gives the target up.
+      int stray_distance = TheRules().StrayDistance;
+      if (member->What_Am_I() == RTTI_AIRCRAFT) {
+        stray_distance *= 3;
+      }
+      if (member->What_Am_I() == RTTI_INFANTRY &&
+          dynamic_cast<const InfantryClass*>(member)->Class->IsDog) {
+        if (member->TarCom) {
+          stray_distance = member->Techno_Type_Class()->ThreatRange;
+          if (member->Distance(member->TarCom) > stray_distance) {
+            member->Assign_Target(ra::Target{});
+          }
+        }
+      }
+      any_playing = true;
+
+      int distance = member->Distance(target_);
+      if (member->IsFormationMove && (ra::Target::FromCell(Cell::Containing(
+                                          member->Coord)) != member->NavCom)) {
+        // A formation member must reach its own spot exactly.
+        distance = TheRules().StrayDistance + 1;
+      }
+
+      // A helicopter in the air must also be over the target cell itself,
+      // unless the next line moves it on anyway.
+      if (distance > stray_distance ||
+          (member->What_Am_I() == RTTI_AIRCRAFT && member->Height > 0 &&
+           Cell::Containing(member->Center_Coord()) != target_.AsCell() &&
+           !dynamic_cast<AircraftClass*>(member)->Class->IsFixedWing &&
+           !next_is_move)) {
+        bool on_formation_spot = false;
+
+        if (member->mission_state().current() != MISSION_MOVE) {
+          member->Assign_Mission(MISSION_MOVE);
+        }
+
+        if (member->NavCom != target_) {
+          // A formation member heads for its offset from the target, and
+          // stops when it is there.
+          if (target_.kind() == RTTI_CELL && member->IsFormationMove) {
+            const Cell formation_cell = member->Adjust_Dest(target_.AsCell());
+            if (Cell::Containing(member->Coord) != formation_cell) {
+              member->Assign_Destination(ra::Target::FromCell(formation_cell));
+            } else {
+              member->Assign_Mission(MISSION_GUARD);
+              member->Assign_Destination(ra::Target{});
+              on_formation_spot = true;
+            }
+          } else {
+            member->Assign_Destination(target_);
+          }
+        }
+
+        if (!on_formation_spot) {
+          finished = false;
+        }
+
+      } else {
+        // Close enough: stop.
+        // TODO: Distance() here is the team's own, from its unset Coord to
+        // the member's destination, as in the original; the member's
+        // distance was meant, so only a member with no destination stops.
+        if (member->mission_state().current() == MISSION_MOVE &&
+            (!member->NavCom ||
+             Distance(member->NavCom) < game::kCellWidthLeptons)) {
+          member->Assign_Destination(ra::Target{});
+          member->Enter_Idle_Mode();
+        }
+      }
+
+      // The line is not done while any member is still moving, so the
+      // members come to a stop before the next line starts.
+      if (member->NavCom) {
+        finished = false;
+      }
+    }
+
+    member = member->Member;
+  }
+
+  // With no playing member, nobody has arrived.
+  if (!any_playing) {
+    finished = false;
+  }
+
+  if (finished && is_moving_) {
+    advance_mission_ = true;
+  }
+}
+
+bool TeamInstance::GuideRecruit(FootClass* recruit) {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  if (IsBreathing(recruit) && !recruit->IsInitiated) {
+    if (recruit->Distance(center_) > TheRules().StrayDistance) {
+      if (!recruit->NavCom) {
+        recruit->Assign_Mission(MISSION_MOVE);
+        recruit->Assign_Target(ra::Target{});
+        recruit->IsFormationMove = false;
+        recruit->Assign_Destination(center_);
+      }
+      return true;
+    }
+    // Arrived: from now on it counts toward the center and takes orders.
+    recruit->IsInitiated = true;
+  }
+  return false;
+}
+
+void TeamInstance::RunDoMission() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  FootClass* member = first_member_;
+  const MissionType do_mission =
+      base::At(type_->missions(), current_mission_).unit_mission();
+
+  // A member with nothing to do is sent back when it is far from the center,
+  // and otherwise given the line's mission. One with a target or a
+  // destination is left to finish it.
+  while (member != nullptr) {
+    GuideRecruit(member);
+
+    if (IsPlaying(member) && !member->TarCom && !member->NavCom) {
+      if (member->Distance(center_) > TheRules().StrayDistance * 2) {
+        member->Assign_Mission(MISSION_MOVE);
+        member->Assign_Destination(center_);
+        member->Assign_Mission(MISSION_MOVE);
+        const Cell dest = member->Adjust_Dest(center_.AsCell());
+        member->Assign_Destination(ra::Target::FromCell(dest));
+      } else if (member->mission_state().current() != do_mission) {
+        member->ArchiveTarget = ra::Target{};
+        member->Assign_Mission(do_mission);
+        member->Assign_Target(ra::Target{});
+        member->Assign_Destination(ra::Target{});
+      }
+    }
+
+    member = member->Member;
+  }
+}
+
+void TeamInstance::UpdateCenter() {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  closest_member_ = ra::Target{};
+  center_ = ra::Target{};
+
+  const FootClass* member = first_member_;
+  if (member == nullptr) {
+    return;
+  }
+
+  // A team following friendlies centers on the nearest one. A team that is
+  // forming or regrouping is on no line (current_mission_ is -1).
+  if (current_mission_ >= 0 && current_mission_ < type_->mission_count() &&
+      base::At(type_->missions(), current_mission_).mission() ==
+          TeamMissionType::kHoundDog) {
+    // Nearest to the first member, that is: vehicles, then infantry, then
+    // vessels; aircraft are not followed.
+    const FootClass* closest = nullptr;
+    int closest_distance = 0;
+    const auto consider = [&](const auto& heap) {
+      for (int index = 0; index < heap.Count(); index++) {
+        const FootClass* friendly = heap.ActiveAt(index);
+        if (IsBreathing(friendly) && friendly->House->Is_Ally(house_) &&
+            friendly->Team != this) {
+          const int distance = member->Distance(friendly);
+          if (closest == nullptr || distance < closest_distance) {
+            closest_distance = distance;
+            closest = friendly;
+          }
+        }
+      }
+    };
+    consider(TheObjectHeaps().unit());
+    consider(TheObjectHeaps().infantry());
+    consider(TheObjectHeaps().vessel());
+
+    if (closest) {
+      center_ = closest->As_Target();
+      closest_member_ = first_member_->As_Target();
+    }
+
+  } else {
+    // The sums of the playing members' positions, in leptons.
+    int32_t x_sum = 0;
+    int32_t y_sum = 0;
+    // The distance from `closest` to target_; 0 until a member is counted.
+    int closest_distance = 0;
+    int playing_count = 0;
+    const FootClass* closest = nullptr;
+
+    // Only the playing members count: recruits still on their way would pull
+    // the center away from the team.
+    while (member != nullptr) {
+      if (IsPlaying(member)) {
+        x_sum += member->Coord.x();
+        y_sum += member->Coord.y();
+        playing_count++;
+
+        // TODO: 0 also stands for "none yet", so a member standing on the
+        // target is replaced by the next member counted, as in the original.
+        const int member_distance = member->Distance(target_);
+        if (!closest_distance || member_distance < closest_distance) {
+          closest_distance = member_distance;
+          closest = member;
+        }
+      }
+
+      member = member->Member;
+    }
+
+    // The first playing member sets `closest`, so there is one exactly when
+    // any member counted.
+    if (closest != nullptr) {
+      closest_member_ =
+          ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
+      center_ = ra::Target::FromCoordinate(Coordinate::FromLeptons(
+          x_sum / playing_count, y_sum / playing_count));
+
+      // A center the members cannot reach (water between them, a building)
+      // moves to the member nearest the target.
+      if (closest->Can_Enter_Cell(center_.AsCell()) != game::MOVE_OK) {
+        center_ = closest_member_;
+      }
+    }
+  }
+}
+
+void TeamInstance::Recruit(int type_index) {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+  // AI() recruits only for the types the team still needs.
+  DCHECK(std::cmp_greater(base::At(type_->members(), type_index).quantity,
+                          base::At(type_counts_, type_index)));
+
+  Coordinate origin = center_.AsCoordinate();
+  if (type_->origin() != -1) {
+    origin = base::At(TheScenario().Waypoint, type_->origin()).Center();
+  }
+
+  // Infantry and aircraft: the nearest one that may join. Unlike the vehicles
+  // and vessels these are not checked against the type, so the nearest of any
+  // type the team still needs is taken, not just of this one, as in the
+  // original game.
+  const auto recruit_nearest = [&](auto& heap) {
+    FootClass* best = nullptr;
+    int best_distance = -1;
+    for (int index = 0; index < heap.Count(); index++) {
+      FootClass* candidate = heap.ActiveAt(index);
+      const int distance = candidate->Distance(origin);
+      if ((distance < best_distance || best_distance == -1) &&
+          JoinableTypeIndex(candidate).has_value()) {
+        best = candidate;
+        best_distance = distance;
+      }
+    }
+    if (best) {
+      best->Assign_Target(ra::Target{});
+      Add(best);
+    }
+  };
+
+  // Vehicles and vessels of the type. The add sits inside the loop in the
+  // original game too: Add() refuses a member the team already has, so the
+  // first one that qualifies joins at once, and after it every later one that
+  // is nearer than the last to join, until the team has its quantity. Kept as
+  // shipped: the missions were tuned to it (T-31).
+  const TechnoTypeClass* const type =
+      base::At(type_->members(), type_index).type;
+  const auto recruit_each_nearer = [&](auto& heap) {
+    FootClass* best = nullptr;
+    int best_distance = -1;
+    for (int index = 0; index < heap.Count(); index++) {
+      auto* candidate = heap.ActiveAt(index);
+      if (candidate->Class == type) {
+        const int distance = candidate->Distance(origin);
+        if ((distance < best_distance || best_distance == -1) &&
+            JoinableTypeIndex(candidate).has_value()) {
+          best = candidate;
+          best_distance = distance;
+        }
+      }
+
+      if (best) {
+        best->Assign_Target(ra::Target{});
+        Add(best);
+
+        // A transport brings its passengers along, when the team needs them.
+        // Inside cargo, Next links the passengers.
+        FootClass* passenger = best->cargo().Attached_Object();
+        while (passenger) {
+          Add(passenger);
+          passenger = dynamic_cast<FootClass*>(passenger->Next);
+        }
+      }
+    }
+  };
+
+  switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+      recruit_nearest(TheObjectHeaps().infantry());
+      break;
+    case RTTI_AIRCRAFTTYPE:
+      recruit_nearest(TheObjectHeaps().aircraft());
+      break;
+    case RTTI_UNITTYPE:
+      recruit_each_nearer(TheObjectHeaps().unit());
+      break;
+    case RTTI_VESSELTYPE:
+      recruit_each_nearer(TheObjectHeaps().vessel());
+      break;
+    // Nothing else can be a team member: a member type is a type, never
+    // an object.
+    case RTTIType::RTTI_NONE:
+    case RTTIType::RTTI_AIRCRAFT:
+    case RTTIType::RTTI_INFANTRY:
+    case RTTIType::RTTI_UNIT:
+    case RTTIType::RTTI_VESSEL:
+    case RTTIType::RTTI_ANIM:
+    case RTTIType::RTTI_ANIMTYPE:
+    case RTTIType::RTTI_BUILDING:
+    case RTTIType::RTTI_BUILDINGTYPE:
+    case RTTIType::RTTI_BULLET:
+    case RTTIType::RTTI_BULLETTYPE:
+    case RTTIType::RTTI_CELL:
+    case RTTIType::RTTI_FACTORY:
+    case RTTIType::RTTI_HOUSE:
+    case RTTIType::RTTI_HOUSETYPE:
+    case RTTIType::RTTI_OVERLAY:
+    case RTTIType::RTTI_OVERLAYTYPE:
+    case RTTIType::RTTI_SMUDGE:
+    case RTTIType::RTTI_SMUDGETYPE:
+    case RTTIType::RTTI_SPECIAL:
+    case RTTIType::RTTI_TEAM:
+    case RTTIType::RTTI_TEAMTYPE:
+    case RTTIType::RTTI_TEMPLATE:
+    case RTTIType::RTTI_TEMPLATETYPE:
+    case RTTIType::RTTI_TERRAIN:
+    case RTTIType::RTTI_TERRAINTYPE:
+    case RTTIType::RTTI_TRIGGER:
+    case RTTIType::RTTI_TRIGGERTYPE:
+    default:
+      break;
+  }
+}
+
+bool TeamInstance::IsMember(const TechnoClass* techno) const {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  const FootClass* member = first_member_;
+  while (member != nullptr) {
+    if (member == techno) {
+      return true;
+    }
+    member = member->Member;
+  }
+  return false;
+}
+
 FootClass* TeamInstance::FindLeader() const {
   FootClass* leader = first_member_;
 
@@ -1830,6 +1776,60 @@ FootClass* TeamInstance::FindLeader() const {
   }
 
   return leader;
+}
+
+std::optional<int> TeamInstance::JoinableTypeIndex(FootClass* foot) const {
+  DCHECK(IsActive);
+  DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
+
+  // Already a member.
+  if (foot->Team == this) {
+    return std::nullopt;
+  }
+
+  // An object in radio contact is busy (docking, loading, being repaired) and
+  // is left alone.
+  if (!IsBreathing(foot) || foot->radio().InContact() ||
+      foot->House != house_) {
+    return std::nullopt;
+  }
+
+  // The rules say which missions a team may cut short ("Recruitable").
+  if (foot->mission_state().current() != MISSION_NONE &&
+      !MissionClass::Is_Recruitable_Mission(foot->mission_state().current())) {
+    return std::nullopt;
+  }
+
+  // A team can take a member only from a team of lower recruit priority.
+  if (foot->Team != nullptr &&
+      foot->Team->type()->recruit_priority() >= type_->recruit_priority()) {
+    return std::nullopt;
+  }
+
+  // An armed aircraft out of ammunition would only fly home to reload.
+  if (foot->What_Am_I() == RTTI_AIRCRAFT &&
+      foot->Techno_Type_Class()->PrimaryWeapon != nullptr && !foot->Ammo) {
+    return std::nullopt;
+  }
+
+  // The object's type must be one the team type lists...
+  const int type_index = MemberTypeIndex(foot);
+  if (type_index < 0) {
+    return std::nullopt;
+  }
+
+  // ...and the team must still need more of it.
+  if (std::cmp_greater_equal(base::At(type_counts_, type_index),
+                             base::At(type_->members(), type_index).quantity)) {
+    return std::nullopt;
+  }
+
+  return type_index;
+}
+
+int TeamInstance::MemberTypeIndex(const FootClass* foot) const {
+  return static_cast<int>(base::IndexOf(
+      type_->members(), foot->Techno_Type_Class(), &TeamMember::type));
 }
 
 }  // namespace ra

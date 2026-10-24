@@ -70,14 +70,14 @@ class TeamInstance : public AbstractClass {
   explicit TeamInstance(
       TeamType* type ABSL_ATTRIBUTE_LIFETIME_BOUND,
       HouseClass* owner ABSL_ATTRIBUTE_LIFETIME_BOUND = nullptr);
-  // Lets go of every member (in a running game) and deletes the team's
-  // trigger instance if no object holds it any more: only player
-  // reinforcements that broke off the team keep it alive.
-  ~TeamInstance() override;
   TeamInstance(const TeamInstance&) = delete;
   TeamInstance& operator=(const TeamInstance&) = delete;
   TeamInstance(TeamInstance&&) = delete;
   TeamInstance& operator=(TeamInstance&&) = delete;
+  // Lets go of every member (in a running game) and deletes the team's
+  // trigger instance if no object holds it any more: only player
+  // reinforcements that broke off the team keep it alive.
+  ~TeamInstance() override;
   // Returns the team to the team heap, marking it inactive.
   void operator delete(void* ptr);
   // Takes a team from the team heap and marks it active. Returns nullptr
@@ -171,6 +171,88 @@ class TeamInstance : public AbstractClass {
   void LimitTargetScans();
 
  private:
+  friend class game::ObjectHeap<TeamInstance>;
+
+  // Shell for ObjectHeap::Load; Serialize() supplies every value.
+  TeamInstance() = default;
+
+  // The script lines, one function each. Each orders the members for the
+  // current line and sets advance_mission_ once the line is done.
+
+  // Sets the formation the line names: each member's group, offset and
+  // speed. Done at once.
+  void RunFormationMission();
+  // Has the leader pick a target of the line's quarry type, when the team
+  // has no mission target, and attacks it. Done when there is nothing left
+  // to attack.
+  void RunAttackMission();
+  // Spies on (or, for a chrono tank team, teleports to) the building at the
+  // line's waypoint, or attacks the mission target when it is not a cell.
+  void RunSpyMission();
+  // Follows the nearest friendly object that is not in the team. Never done.
+  void RunFollowMission();
+  // Jumps to the script line the line names. Done at once.
+  void RunLoopMission();
+  // Puts every member onto the team's transport, one at a time. Done when no
+  // member is left to board, or at once when there is no transport.
+  void RunLoadMission();
+  // Unloads the transports, lays mines and sets off MAD tanks. A loaner
+  // transport with nothing left aboard leaves the team and the map.
+  void RunUnloadMission();
+  // Puts every member under the Iron Curtain. Done at once.
+  void RunInvulnerableMission();
+  // Sets the scenario global the line names. Done at once.
+  void RunSetGlobalMission();
+  // Moves to the line's waypoint, now and then stopping to attack the
+  // biggest threat in range.
+  void RunPatrolMission();
+  // Deploys the MCVs and lays mines.
+  void RunDeployMission();
+
+  // Gathers the members at center_: sends the far ones back and puts the rest
+  // on guard. Returns true when every playing member is there (or in a
+  // formation, which always counts as there).
+  bool Regroup();
+  // Attacks the team's target_: an object in a targeted cell becomes the
+  // target, and an empty cell that is not a bridge ends the line unless an
+  // aircraft leads the team. Spies capture, chrono tanks on a spy line
+  // teleport, and the others attack. Ends the line when there is no target.
+  void AttackTarget();
+  // Moves the members to the team's target_. Ends the line once every playing
+  // member is within the stray distance (or exactly on its formation spot)
+  // and has stopped.
+  void MoveToTarget();
+  // Sends `recruit`, still on its way, toward center_, or initiates it
+  // once it is within the stray distance. Returns true while it is still on
+  // its way.
+  bool GuideRecruit(FootClass* recruit);
+  // Gives every member the unit mission the line names, sending the ones far
+  // from center_ back first. Never done.
+  void RunDoMission();
+  // Works out the team's center into center_ and the cell of the playing member
+  // nearest target_ into closest_member_; both are Target{} when there is no
+  // member to work them out from. On a "follow friendlies" line the center is
+  // the nearest friendly object outside the team, and closest_member_ the first
+  // member.
+  void UpdateCenter();
+  // Recruits for the type's member `type_index`, nearest the team's origin
+  // waypoint (or its center) first.
+  void Recruit(int type_index);
+  // Returns true when `techno` is a member of this team.
+  bool IsMember(const TechnoClass* techno) const;
+  // Returns the first playing member with a weapon, or the first member when
+  // there is none; nullptr only for an empty team.
+  [[nodiscard]] FootClass* FindLeader() const;
+  // Returns foot's index in the type's member list if `foot` may join: alive
+  // and on the map, of the team's house, not in radio contact, on a mission a
+  // team may interrupt, not in a team of equal or higher recruit priority,
+  // armed with ammunition if it is an armed aircraft, and of a type the team
+  // still needs. Returns std::nullopt if it may not.
+  std::optional<int> JoinableTypeIndex(FootClass* foot) const;
+  // Returns foot's index in the type's member list, or -1 when its type is
+  // not listed.
+  [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
+
   // The type this team was made from: its member list, script and flags.
   TeamType* type_ = nullptr;
 
@@ -274,83 +356,6 @@ class TeamInstance : public AbstractClass {
   // of a minute, when the line starts. Only a guard line ends on it.
   engine::platform::Countdown<game::FrameTickSource> mission_timeout_;
 
-  // The script lines, one function each. Each orders the members for the
-  // current line and sets advance_mission_ once the line is done.
-
-  // Sets the formation the line names: each member's group, offset and
-  // speed. Done at once.
-  void RunFormationMission();
-  // Has the leader pick a target of the line's quarry type, when the team
-  // has no mission target, and attacks it. Done when there is nothing left
-  // to attack.
-  void RunAttackMission();
-  // Spies on (or, for a chrono tank team, teleports to) the building at the
-  // line's waypoint, or attacks the mission target when it is not a cell.
-  void RunSpyMission();
-  // Follows the nearest friendly object that is not in the team. Never done.
-  void RunFollowMission();
-  // Jumps to the script line the line names. Done at once.
-  void RunLoopMission();
-  // Puts every member onto the team's transport, one at a time. Done when no
-  // member is left to board, or at once when there is no transport.
-  void RunLoadMission();
-  // Unloads the transports, lays mines and sets off MAD tanks. A loaner
-  // transport with nothing left aboard leaves the team and the map.
-  void RunUnloadMission();
-  // Puts every member under the Iron Curtain. Done at once.
-  void RunInvulnerableMission();
-  // Sets the scenario global the line names. Done at once.
-  void RunSetGlobalMission();
-  // Moves to the line's waypoint, now and then stopping to attack the
-  // biggest threat in range.
-  void RunPatrolMission();
-  // Deploys the MCVs and lays mines.
-  void RunDeployMission();
-
-  // Gathers the members at center_: sends the far ones back and puts the rest
-  // on guard. Returns true when every playing member is there (or in a
-  // formation, which always counts as there).
-  bool Regroup();
-  // Attacks the team's target_: an object in a targeted cell becomes the
-  // target, and an empty cell that is not a bridge ends the line unless an
-  // aircraft leads the team. Spies capture, chrono tanks on a spy line
-  // teleport, and the others attack. Ends the line when there is no target.
-  void AttackTarget();
-  // Moves the members to the team's target_. Ends the line once every playing
-  // member is within the stray distance (or exactly on its formation spot)
-  // and has stopped.
-  void MoveToTarget();
-  // Sends `recruit`, still on its way, toward center_, or initiates it
-  // once it is within the stray distance. Returns true while it is still on
-  // its way.
-  bool GuideRecruit(FootClass* recruit);
-  // Gives every member the unit mission the line names, sending the ones far
-  // from center_ back first. Never done.
-  void RunDoMission();
-  // Works out the team's center into center_ and the cell of the playing member
-  // nearest target_ into closest_member_; both are Target{} when there is no
-  // member to work them out from. On a "follow friendlies" line the center is
-  // the nearest friendly object outside the team, and closest_member_ the first
-  // member.
-  void UpdateCenter();
-  // Recruits for the type's member `type_index`, nearest the team's origin
-  // waypoint (or its center) first.
-  void Recruit(int type_index);
-  // Returns true when `techno` is a member of this team.
-  bool IsMember(const TechnoClass* techno) const;
-  // Returns the first playing member with a weapon, or the first member when
-  // there is none; nullptr only for an empty team.
-  [[nodiscard]] FootClass* FindLeader() const;
-  // Returns foot's index in the type's member list if `foot` may join: alive
-  // and on the map, of the team's house, not in radio contact, on a mission a
-  // team may interrupt, not in a team of equal or higher recruit priority,
-  // armed with ammunition if it is an armed aircraft, and of a type the team
-  // still needs. Returns std::nullopt if it may not.
-  std::optional<int> JoinableTypeIndex(FootClass* foot) const;
-  // Returns foot's index in the type's member list, or -1 when its type is
-  // not listed.
-  [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
-
   // The newest member, the head of the list through FootClass::Member.
   // nullptr when the team is empty.
   FootClass* first_member_ = nullptr;
@@ -358,10 +363,6 @@ class TeamInstance : public AbstractClass {
   // How many members of each of the type's member types the team has, by
   // index into the type's members().
   uint8_t type_counts_[TeamType::kMaxMemberTypes] = {};
-
-  // Shell for ObjectHeap::Load; Serialize() supplies every value.
-  TeamInstance() = default;
-  friend class game::ObjectHeap<TeamInstance>;
 };
 
 extern template void TeamInstance::Serialize<ArchiveWriter>(ArchiveWriter&);
