@@ -572,8 +572,6 @@ void TeamClass::AI() {
           }
           if (dist < max) {
             cell = Fetch_A_Leader()->Safety_Point(Zone.AsCell(), cell, 2, 4);
-            //						cell =
-            // Member->Safety_Point(Zone.AsCell(), cell, 2, 4);
             if (cell != Cell::None()) {
               max = dist;
               dest = cell;
@@ -619,7 +617,6 @@ void TeamClass::AI() {
     }
     CurrentMission = -1;
     IsNextMission = true;
-    //		IsForcedActive = false;
   }
 
   /*
@@ -637,9 +634,6 @@ void TeamClass::AI() {
   */
   if ((!IsMoving || (!IsFullStrength && Class->is_reinforceable())) &&
       (!House->IsHuman || !IsHasBeen) && TheSession().Type == GAME_NORMAL) {
-    //	if ((!IsMoving || (!IsFullStrength && Class->IsReinforcable)) &&
-    //((/*!House->IsHuman ||*/ !IsHasBeen) && Session.Type == GAME_NORMAL))
-    //{
     for (int index = 0; index < Class->member_count(); index++) {
       if (std::cmp_less(base::At(Quantity, index),
                         base::At(Class->members(), index).quantity)) {
@@ -765,7 +759,6 @@ void TeamClass::AI() {
     **	mission in the list or disband the team.
     */
     const TeamMission* mission = &base::At(Class->missions(), CurrentMission);
-    //		FootClass	* member = Member;
 
     switch (mission->mission()) {
       case TeamMissionType::kPatrol:
@@ -846,7 +839,6 @@ void TeamClass::AI() {
     **	Check for mission time out condition. If the mission does in fact time
     *out, then *	flag it so that the team mission list will advance.
     */
-    //			case TeamMissionType::kUnload:
     if (mission->mission() == TeamMissionType::kGuard && TimeOut.IsFinished()) {
       IsNextMission = true;
     }
@@ -1574,13 +1566,8 @@ void TeamClass::Calc_Center(ra::Target& center,
       ** one of the team members.
       */
       if (closest->Can_Enter_Cell(center.AsCell()) != game::MOVE_OK) {
-        //				if (Class->Origin != -1) {
-        //					center =
-        // ra::As_Target(Scen.Waypoint[Class->Origin]);
-        //:} else {
         center =
             ra::Target::FromCell(Cell::Containing(closest->Center_Coord()));
-        //				}
       }
     }
 
@@ -1805,9 +1792,6 @@ bool TeamClass::Coordinate_Regroup() {
           (unit->mission_state().current() != MISSION_GUARD_AREA ||
            !unit->TarCom)) {
         if (!unit->NavCom) {
-          // TCTCTC
-          //				if (!unit->NavCom ||
-          // ra::Distance(unit->NavCom, Zone) > Rule.StrayDistance) {
           unit->Assign_Mission(MISSION_MOVE);
           unit->Assign_Destination(Zone);
 
@@ -1977,10 +1961,7 @@ void TeamClass::Coordinate_Move() {
           }
 
           if (dist > stray ||
-              (unit->What_Am_I() == RTTI_AIRCRAFT &&
-               //						(unit->In_Which_Layer()
-               //== LAYER_TOP &&
-               unit->Height > 0 &&
+              (unit->What_Am_I() == RTTI_AIRCRAFT && unit->Height > 0 &&
                Cell::Containing(unit->Center_Coord()) != Target.AsCell() &&
                !dynamic_cast<AircraftClass*>(unit)->Class->IsFixedWing &&
                !next_is_move)) {
@@ -2116,10 +2097,7 @@ bool TeamClass::Lagging_Units() {
       ** first unit.
       */
       if (unit->Distance(ClosestMember) > stray) {
-        // TCTCTC
         if (!unit->NavCom) {
-          //				if (!unit->NavCom ||
-          // ra::Distance(unit->NavCom, ClosestMember) > Rule.StrayDistance) {
           unit->Assign_Mission(MISSION_MOVE);
           unit->Assign_Destination(ClosestMember);
         }
