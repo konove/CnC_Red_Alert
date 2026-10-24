@@ -269,7 +269,6 @@ bool StartScenario(const std::string_view name, bool briefing) {
   // LoadScenario() has made sure the scenario's CD is in; from here on any
   // CD will do.
   TheGameState().required_cd() = -1;
-  TheTheme().Stop();
 
   if (briefing) {
     game::TheMouse().Hide();
