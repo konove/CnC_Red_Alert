@@ -382,21 +382,6 @@ bool Start_Scenario(char* name, bool briefing) {
   **	Play the winning movie and then start the next scenario.
   */
   TheGameState().required_cd() = -1;
-  //	if (RequiredCD != -2 && Session.Type == GAME_NORMAL) {
-  //		if (Scen.Scenario == 1)
-  //			RequiredCD = -1;
-  //		else {
-  //			 if((Scen.Scenario >= 20 && Scen.ScenarioName[2] == 'G'
-  //|| Scen.ScenarioName[2] == 'U') || Scen.ScenarioName[2] == 'A'
-  //				|| (Scen.ScenarioName[2] == 'M' && Scen.Scenario
-  //>= 25)) 		       	    RequiredCD = 2; 			 else
-  // if(Scen.ScenarioName[2] == 'U') 			    RequiredCD = 1;
-  // else if(Scen.ScenarioName[2] == 'G') 			    RequiredCD =
-  // 0;
-  //			}
-  //
-
-  //   	}
   TheTheme().Stop();
 
   if (briefing) {
@@ -516,7 +501,6 @@ bool Read_Scenario(char* name) {
     Fill_In_Data();
   } else {
     ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
-    //		Fade_Palette_To(GamePalette, kFadePaletteFast, ServiceRealTime);
     game::TheMouse().Show();
     WWMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
     game::TheMouse().Hide();
@@ -564,7 +548,6 @@ void Fill_In_Data() {
   */
   if (!TheDebugState().map_editor_active()) {
     TheMap().Activate(1);
-    //		if (Session.Type == GAME_NORMAL) {
     base::At(TheScenario().Views, 0) = base::At(TheScenario().Views, 1) =
         base::At(TheScenario().Views, 2) = base::At(TheScenario().Views, 3) =
             base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint);
@@ -572,7 +555,6 @@ void Fill_In_Data() {
         base::At(TheScenario().Waypoint, ScenarioClass::kHomeWaypoint)
             .Offset(-(MAP_CELL_W * 8) - 10)
             .Center());
-    //		}
   }
 
   /*
@@ -894,7 +876,6 @@ void Do_Win() {
   TheWorld().save_tanya() = TheWorld().is_tanya_dead();
   TheScenario().CarryOverTimer =
       static_cast<int>(TheScenario().MissionTimer.Remaining());
-  //	int timer = Scen.MissionTimer;
 
   /*
   **	Do the ending screens only if not playing back a recorded game.
@@ -969,8 +950,6 @@ void Do_Win() {
   /*
   ** Generate a new scenario filename
   */
-  //	Scen.Set_Scenario_Name(Scen.Scenario, Scen.ScenPlayer, Scen.ScenDir,
-  // Scen.ScenVar);
   Start_Scenario(TheScenario().ScenarioName);
 
   /*
@@ -982,11 +961,8 @@ void Do_Win() {
     TheScenario().MissionTimer.Start();
   }
 
-  //	PlayerPtr->NukePieces = nukes;
-
   TheMap().Render();
   ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
-  //	Fade_Palette_To(GamePalette, kFadePaletteFast, ServiceRealTime);
   game::TheMouse().Show();
 }
 
@@ -1314,8 +1290,6 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
       numbuttons = 2;
       b2char = static_cast<char>(toupper(b2txt.front()));
       bwidth = std::max(StringPixelWidth(font, b2txt) + 8, bwidth);
-      //			b1x = x + 10;
-      //// left side
 
       if (!b3txt.empty()) {
         numbuttons = 3;
@@ -1325,8 +1299,6 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
 
     } else {
       numbuttons = 1;
-      //			b1x = x + ((width - bwidth) >> 1);
-      //// centered
     }
   }
 
@@ -1641,9 +1613,6 @@ void ScenarioClass::Set_Scenario_Name(int scenario, ScenarioPlayerType player,
                                       game::ScenarioDirType dir,
                                       ScenarioVarType var) {
   Scenario = scenario;
-  //	ScenPlayer = player;
-  //	ScenDir = dir;
-  //	ScenVar = var;
 
   char c_player = 0;  // character representing player type
   char c_dir = 0;     // character representing direction type
@@ -1879,9 +1848,6 @@ void DropUnfilledTypeReferences() {
  * HISTORY: * 10/07/1992 JLB : Created.  V.Grippi added CS check 2/5/97 *
  *=============================================================================================*/
 bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
-  //	// full INI filename
-  //	char fname[engine::platform::kMaxFname+engine::platform::kMaxExt];
-
   TheWorld().scenario_init()++;
 
   Clear_Scenario();
@@ -1939,9 +1905,6 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
           if (TheScenario().Scenario >= 36 &&
               base::At(TheScenario().ScenarioName, 2) != 'A') {
             TheGameState().required_cd() = 3;
-#ifdef BOGUSCD
-            TheGameState().required_cd() = -1;
-#endif
           }
         } else {
           /*
@@ -1975,7 +1938,6 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
       ThePalettes().game_palette().Set(kFadePaletteFast, ServiceRealTime);
     }
     if (!Force_CD_Available(TheGameState().required_cd())) {
-      // ShutDownEngine();
       EmergencyExit(EXIT_FAILURE);
     }
   } else {
@@ -1988,10 +1950,7 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   /*
   **	Create scenario filename and read the file.
   */
-  //	absl::SNPrintF(fname, sizeof(fname), "%s.INI", root);
   engine::file::IniFile ini;
-  //	file.Cache();
-
   const auto file = OpenGameFile(fname);
   if (!file ||
       ini.LoadVerified(*file) == engine::file::IniLoadResult::kFailed) {
@@ -2012,18 +1971,6 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   }
 
   TheSession().Messages.Reset();
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
-  //	Session.Messages.Add_Message(nullptr, 0, nullptr, PCOLOR_GREEN,
-  // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW, 1);
   WeaponTypeClass::As_Pointer(WEAPON_FLAMER)->Sound = VOC_NONE;
   InfantryTypeClass::As_Reference(INFANTRY_THIEF).IsDoubleOwned = false;
   InfantryTypeClass::As_Reference(INFANTRY_E4).IsDoubleOwned = false;
@@ -2180,10 +2127,6 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   TheMap().Read_INI(ini);
   ServiceRealTime();
 
-  //	if (NewINIFormat < 2 || !ini.HasSection("MapPack")) {
-  //		Map.Read_Binary(root, &ScenarioCRC);
-  //	}
-
   /*
   **	Read in and place the 3D terrain objects.
   */
@@ -2258,7 +2201,7 @@ bool Read_Scenario_INI(const char* fname, bool /*unused*/) {
   **	- Remove any flag spot overlays lying around
   **	- If capture-the-flag is enabled, assign flags to cells.
   */
-  if (TheSession().Type != GAME_NORMAL /*|| Scen.ScenPlayer == SCEN_PLAYER_2PLAYER || Scen.ScenPlayer == SCEN_PLAYER_MPLAYER*/) {
+  if (TheSession().Type != GAME_NORMAL) {
     /*
     **	If Ghosts are disabled and we're not editing, remove computer players
     **	(Must be done after all objects are read in from the INI)
@@ -2382,7 +2325,6 @@ void Write_Scenario_INI(const char* fname) {
     if (!std::string_view(TheScenario().BriefingText).empty()) {
       ini.PutTextBlock("Briefing", TheScenario().BriefingText);
     }
-    //	absl::SNPrintF(fname, sizeof(fname), "%s.INI", root);
     if (const auto rawfile = OpenDiskFile(fname, FileAccess::kWrite)) {
       ini.SaveWithDigest(*rawfile);
     }
@@ -2426,7 +2368,6 @@ void Assign_Houses() {
     color_used.at(static_cast<PlayerColorType>(i)) = false;
   }
 
-  //	debugprint( "Assign_Houses()\n" );
   //------------------------------------------------------------------------
   // Assign each player in 'Players' to a multiplayer house.  Players will
   // be sorted by their chosen color value (this value must be unique among
@@ -2486,9 +2427,6 @@ void Assign_Houses() {
     // Record where we placed this player
     //.....................................................................
     TheSession().Players.at(index)->ID = house;
-
-    //		debugprint( "Assigned ID of %i to %s\n", house,
-    // Session.Players[index]->Name );
   }
 
   //------------------------------------------------------------------------
@@ -2514,10 +2452,6 @@ void Assign_Houses() {
     //.....................................................................
     // Set up the house
     //.....................................................................
-    //		housep->Control.MaxUnit = 80;
-    //		housep->Control.MaxInfantry = 60;
-    //		housep->Control.MaxBuilding = 60;
-    //		housep->Control.MaxVessel = 60;
     housep->IsHuman = false;
     housep->IsStarted = true;
 
@@ -2530,7 +2464,6 @@ void Assign_Houses() {
     housep->Init_Data(static_cast<PlayerColorType>(color), pref_house,
                       TheSession().Options.Credits);
     housep->Control.TechLevel = base::At(build_tech, TheWorld().build_level());
-    //		housep->Control.TechLevel = BuildLevel;
 
     DifficultyLevel difficulty = TheScenario().CDifficulty;
 
@@ -2619,14 +2552,8 @@ static void Create_Units(bool official) {
       {0, 1, INFANTRY_E1, 1, INFANTRY_E1},
       {2, 1, INFANTRY_E3, 1, INFANTRY_E2},
       {4, 1, INFANTRY_E3, 1, INFANTRY_E4},
-
-      // removed because of bug B478 (inappropriate infantry given in a bases
-      // off scenario).
-      //		{5,	1,INFANTRY_RENOVATOR,	1,INFANTRY_RENOVATOR},
-      //		{6,	1,INFANTRY_SPY,			1,INFANTRY_DOG},
-      //		{10,	1,INFANTRY_THIEF,
-      // 1,INFANTRY_DOG}, 		{12,	1,INFANTRY_MEDIC,
-      // 2,INFANTRY_DOG}
+      // Engineers, spies, thieves, medics and dogs were dropped from this
+      // table: bug B478, inappropriate infantry given in a bases-off game.
   };
   static int
       num_infantry[std::size(itable)];  // # of each type of infantry to create
@@ -2734,9 +2661,6 @@ static void Create_Units(bool official) {
   }
 
   for (int waycount = 0; waycount < look_for; waycount++) {
-    //	for (int waycount = 0; waycount < max(4,
-    // Session.Players.Count()+Session.Options.AIPlayers); waycount++)
-    // {
     if (base::At(TheScenario().Waypoint, waycount) != Cell::None()) {
       base::At(waypts, num_waypts) = base::At(TheScenario().Waypoint, waycount);
       base::At(taken, num_waypts) = false;
@@ -2749,9 +2673,6 @@ static void Create_Units(bool official) {
   *randomly assign *	starting points until there is enough.
   */
   const int deficiency = look_for - num_waypts;
-  //	int deficiency = (Session.Players.Count() +
-  // Session.Options.AIPlayers) -
-  // num_waypts;
   if (deficiency > 0) {
     for (int index = 0; index < deficiency; index++) {
       Cell trycell = Cell::FromXY(
