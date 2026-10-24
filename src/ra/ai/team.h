@@ -157,15 +157,6 @@ class TeamInstance : public AbstractClass {
   // its old team first. The first member is initiated at once; later ones must
   // reach the team before they take part. Returns whether it was added.
   bool Add(FootClass* foot);
-  // Returns foot's index in the type's member list if `foot` may join: alive
-  // and on the map, of the team's house, not in radio contact, on a mission a
-  // team may interrupt, not in a team of equal or higher recruit priority,
-  // armed with ammunition if it is an armed aircraft, and of a type the team
-  // still needs. Returns std::nullopt if it may not.
-  std::optional<int> JoinableTypeIndex(FootClass* foot) const;
-  // Returns foot's index in the type's member list, or -1 when its type is
-  // not listed.
-  [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
   // Makes `new_target` the target of the current script line. Members
   // heading for or aiming at the old mission target are put on guard and
   // lose it. The team's target_ follows unless it is dealing with something
@@ -350,6 +341,15 @@ class TeamInstance : public AbstractClass {
   // Returns the first playing member with a weapon, or the first member when
   // there is none; nullptr only for an empty team.
   [[nodiscard]] FootClass* FindLeader() const;
+  // Returns foot's index in the type's member list if `foot` may join: alive
+  // and on the map, of the team's house, not in radio contact, on a mission a
+  // team may interrupt, not in a team of equal or higher recruit priority,
+  // armed with ammunition if it is an armed aircraft, and of a type the team
+  // still needs. Returns std::nullopt if it may not.
+  std::optional<int> JoinableTypeIndex(FootClass* foot) const;
+  // Returns foot's index in the type's member list, or -1 when its type is
+  // not listed.
+  [[nodiscard]] int MemberTypeIndex(const FootClass* foot) const;
 
   // The newest member, the head of the list through FootClass::Member.
   // nullptr when the team is empty.
