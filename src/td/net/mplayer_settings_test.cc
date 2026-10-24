@@ -279,6 +279,64 @@ TEST_F(MultiPlayerSettingsTest, NoInitStringsHaveNoDisplayOrder) {
   EXPECT_TRUE(InitStringDisplayOrder().empty());
 }
 
+// The indexes past the deleted string move down with their strings, and the
+// ones that named it move to the first string.
+TEST_F(MultiPlayerSettingsTest, DeletingAnInitStringKeepsTheOtherIndexes) {
+  AddInitString("ATZ");
+  AddInitString("AT&F");
+  AddInitString("AT&K3");
+  AddInitString("ATX4");
+  TheNetwork().serial_defaults().InitStringIndex = 3;
+  PhoneEntryClass& before = AddPhone("BOB", "555");
+  before.Settings.InitStringIndex = 0;
+  PhoneEntryClass& deleted = AddPhone("SUE", "556");
+  deleted.Settings.InitStringIndex = 1;
+  PhoneEntryClass& after = AddPhone("TOM", "557");
+  after.Settings.InitStringIndex = 2;
+  PhoneEntryClass& none = AddPhone("ANN", "558");
+  none.Settings.InitStringIndex = -1;
+  SerialSettingsType editing{};
+  editing.InitStringIndex = 3;
+
+  DeleteInitString(1, &editing);
+
+  ASSERT_EQ(TheNetwork().init_strings().size(), 3U);
+  EXPECT_EQ(InitString(1), "AT&K3");
+  EXPECT_EQ(TheNetwork().serial_defaults().InitStringIndex, 2);
+  EXPECT_EQ(before.Settings.InitStringIndex, 0);
+  EXPECT_EQ(deleted.Settings.InitStringIndex, 0);
+  EXPECT_EQ(after.Settings.InitStringIndex, 1);
+  EXPECT_EQ(none.Settings.InitStringIndex, -1);
+  EXPECT_EQ(editing.InitStringIndex, 2);
+}
+
+// The dialog may be changing the stored settings themselves, which must move
+// once, not twice.
+TEST_F(MultiPlayerSettingsTest, DeletingAnInitStringMovesEachIndexOnce) {
+  AddInitString("ATZ");
+  AddInitString("AT&F");
+  AddInitString("AT&K3");
+  TheNetwork().serial_defaults().InitStringIndex = 2;
+  PhoneEntryClass& phone = AddPhone("BOB", "555");
+  phone.Settings.InitStringIndex = 2;
+
+  DeleteInitString(0, &TheNetwork().serial_defaults());
+  DeleteInitString(0, &phone.Settings);
+
+  EXPECT_EQ(TheNetwork().serial_defaults().InitStringIndex, 0);
+  EXPECT_EQ(phone.Settings.InitStringIndex, 0);
+}
+
+TEST_F(MultiPlayerSettingsTest, DeletingTheLastInitStringSendsNone) {
+  AddInitString("ATZ");
+  TheNetwork().serial_defaults().InitStringIndex = 0;
+
+  DeleteInitString(0, nullptr);
+
+  EXPECT_TRUE(TheNetwork().init_strings().empty());
+  EXPECT_EQ(TheNetwork().serial_defaults().InitStringIndex, -1);
+}
+
 // An entry with no value is not stored, and the readers' defaults for it are
 // what the old reader returned for the empty value it kept.
 TEST_F(MultiPlayerSettingsTest, EmptyTextsReadBackAsTheirDefaults) {

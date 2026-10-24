@@ -2752,8 +2752,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       case engine::window::ButtonKey(kButtonDelete):
 
         if (std::ssize(TheNetwork().init_strings()) && initstr_index != -1) {
-          TheNetwork().init_strings().erase(
-              TheNetwork().init_strings().begin() + initstr_index);
+          DeleteInitString(initstr_index, settings);
           initstr_order = Build_Init_String_Listbox(&initstrlist, &initstr_edt,
                                                     initstrbuf, &initstr_index);
         }

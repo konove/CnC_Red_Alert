@@ -39,6 +39,13 @@ void WriteMultiPlayerSettings(engine::file::IniFile& ini);
 // their text, for a list box to show the strings in. The list itself keeps the
 // order CONQUER.INI gives it, which every InitStringIndex counts in.
 std::vector<int> InitStringDisplayOrder();
+// Erases init string `index`, which must be in range, from
+// TheNetwork().init_strings(), and keeps every index into the list naming the
+// string it named: the serial defaults', each phone book entry's and
+// `*editing`'s, a copy of settings a dialog is changing (may be nullptr, or one
+// of the others). An index that named the erased string moves to the first
+// string, or to -1, send none, when the list is now empty.
+void DeleteInitString(int index, SerialSettingsType* editing);
 void Read_Scenario_Descriptions();
 void Free_Scenario_Descriptions();
 void Computer_Message();

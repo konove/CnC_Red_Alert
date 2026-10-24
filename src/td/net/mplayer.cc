@@ -817,6 +817,35 @@ std::vector<int> InitStringDisplayOrder() {
   return order;
 }
 
+void DeleteInitString(const int index, SerialSettingsType* const editing) {
+  std::vector<std::unique_ptr<char[]>>& strings = TheNetwork().init_strings();
+  static_cast<void>(base::At(strings, index));  // Checks the range.
+  strings.erase(strings.begin() + index);
+
+  // The first string is what ValidInitStringIndex() gives an index the file
+  // names but the list lost.
+  const int fallback = strings.empty() ? -1 : 0;
+  const auto renumber = [index, fallback](SerialSettingsType& settings) {
+    if (settings.InitStringIndex == index) {
+      settings.InitStringIndex = fallback;
+    } else if (settings.InitStringIndex > index) {
+      --settings.InitStringIndex;
+    }
+  };
+  // Each settings once: `editing` may be one of the stored ones.
+  SerialSettingsType& defaults = TheNetwork().serial_defaults();
+  bool editing_done = editing == nullptr || editing == &defaults;
+  renumber(defaults);
+  for (const std::unique_ptr<PhoneEntryClass>& phone :
+       TheNetwork().phone_book()) {
+    renumber(phone->Settings);
+    editing_done = editing_done || editing == &phone->Settings;
+  }
+  if (!editing_done) {
+    renumber(*editing);
+  }
+}
+
 /***********************************************************************************************
  * Read_Scenario_Descriptions -- reads multi-player scenario #'s # descriptions
  **
