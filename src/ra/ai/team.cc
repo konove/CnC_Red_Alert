@@ -1023,46 +1023,44 @@ void TeamInstance::ReactToDamage(game::ResultType result,
   DCHECK(IsActive);
   DCHECK_HEAP_SLOT(TheObjectHeaps().team(), this);
 
-  if (result != game::RESULT_NONE && !Class->is_suicide()) {
-    if (!IsMoving) {
-      // A forming team does not react. The original left a note that it
-      // should run to a better hiding place or break up into hunting units.
-
-    } else {
-      // Aircraft and transport ships do not turn on attackers; the team is led
-      // by its newest member here, not by FindLeader().
-      if (attacker && !IsMember(attacker) && first_member_ &&
-          first_member_->What_Am_I() != RTTI_AIRCRAFT &&
-          (first_member_->What_Am_I() != RTTI_VESSEL ||
-           *dynamic_cast<VesselClass*>(first_member_) != VESSEL_TRANSPORT)) {
-        if (Target != attacker->As_Target()) {
-          // Keep a target that can shoot back and is in range of the team:
-          // switching between armed targets would never finish either.
-          if (Target) {
-            const TechnoClass* target_techno = Target.AsTechno();
-
-            if ((target_techno &&
-                 dynamic_cast<const TechnoTypeClass&>(target_techno->Class_Of())
-                         .PrimaryWeapon != nullptr) &&
-                target_techno->In_Range(Zone.AsCoordinate(), 0)) {
-              return;
-            }
-          }
-
-          // Ground members cannot fight an aircraft or a ship, so they ignore
-          // it. (Aircraft are ignored by every team that gets here.)
-          if (attacker->What_Am_I() == RTTI_AIRCRAFT ||
-              (attacker->What_Am_I() == RTTI_VESSEL &&
-               (first_member_->What_Am_I() == RTTI_UNIT ||
-                first_member_->What_Am_I() == RTTI_INFANTRY))) {
-            return;
-          }
-
-          Target = attacker->As_Target();
-        }
-      }
-    }
+  // A forming team does not react. The original left a note that it should
+  // run to a better hiding place or break up into hunting units.
+  if (result == game::RESULT_NONE || Class->is_suicide() || !IsMoving) {
+    return;
   }
+  if (attacker == nullptr || IsMember(attacker) ||
+      attacker->As_Target() == Target || first_member_ == nullptr) {
+    return;
+  }
+
+  // Aircraft and transport ships do not turn on attackers; the team is led by
+  // its newest member here, not by FindLeader().
+  if (first_member_->What_Am_I() == RTTI_AIRCRAFT ||
+      (first_member_->What_Am_I() == RTTI_VESSEL &&
+       *dynamic_cast<VesselClass*>(first_member_) == VESSEL_TRANSPORT)) {
+    return;
+  }
+
+  // Keep a target that can shoot back and is in range of the team: switching
+  // between armed targets would never finish either.
+  const TechnoClass* target_techno = Target.AsTechno();
+  if (target_techno != nullptr &&
+      dynamic_cast<const TechnoTypeClass&>(target_techno->Class_Of())
+              .PrimaryWeapon != nullptr &&
+      target_techno->In_Range(Zone.AsCoordinate(), 0)) {
+    return;
+  }
+
+  // Ground members cannot fight an aircraft or a ship, so they ignore it.
+  // (Aircraft are ignored by every team that gets here.)
+  if (attacker->What_Am_I() == RTTI_AIRCRAFT ||
+      (attacker->What_Am_I() == RTTI_VESSEL &&
+       (first_member_->What_Am_I() == RTTI_UNIT ||
+        first_member_->What_Am_I() == RTTI_INFANTRY))) {
+    return;
+  }
+
+  Target = attacker->As_Target();
 }
 
 void TeamInstance::AttackTarget() {
