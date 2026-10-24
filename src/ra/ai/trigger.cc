@@ -50,9 +50,6 @@ TriggerInstance::TriggerInstance(TriggerType* type) : TriggerInstance() {
   RearmEvent2();
 }
 
-TriggerInstance::TriggerInstance()
-    : rtti_(RTTI_TRIGGER), ID(TheObjectHeaps().trigger().SlotIndexOf(this)) {}
-
 TriggerInstance::~TriggerInstance() {
   // Fill_In_Data() counts each trigger type with an "allow win" action
   // against its house's win (Blockage); a trigger going away releases its
@@ -192,6 +189,12 @@ bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
   return false;
 }
 
+Target TriggerInstance::AsTarget() const {
+  DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
+
+  return Target::Make(RTTI_TRIGGER, ID);
+}
+
 void TriggerInstance::RearmEvent1() { type_->event1.Reset(event1_state_); }
 
 void TriggerInstance::RearmEvent2() { type_->event2.Reset(event2_state_); }
@@ -212,11 +215,8 @@ void TriggerInstance::operator delete(void* pointer) {
   TheObjectHeaps().trigger().Free(static_cast<TriggerInstance*>(pointer));
 }
 
-Target TriggerInstance::AsTarget() const {
-  DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
-
-  return Target::Make(RTTI_TRIGGER, ID);
-}
+TriggerInstance::TriggerInstance()
+    : rtti_(RTTI_TRIGGER), ID(TheObjectHeaps().trigger().SlotIndexOf(this)) {}
 
 TriggerInstance* FindOrMakeTrigger(TriggerType* type) {
   if (!type) {

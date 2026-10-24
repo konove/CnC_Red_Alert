@@ -56,13 +56,13 @@ class TriggerInstance {
   // Makes the trigger for `type` with both events armed. Returns through
   // operator new, which yields nullptr when the heap is full.
   explicit TriggerInstance(TriggerType* type ABSL_ATTRIBUTE_LIFETIME_BOUND);
-  // Lifts the hold this trigger kept on its house's win, if its first action
-  // is "allow win", and starts the pause before the win.
-  ~TriggerInstance();
   TriggerInstance(const TriggerInstance&) = delete;
   TriggerInstance& operator=(const TriggerInstance&) = delete;
   TriggerInstance(TriggerInstance&&) = delete;
   TriggerInstance& operator=(TriggerInstance&&) = delete;
+  // Lifts the hold this trigger kept on its house's win, if its first action
+  // is "allow win", and starts the pause before the win.
+  ~TriggerInstance();
 
   // Frees every trigger, for a new scenario. The destructors do not run:
   // the houses whose win they would release are being cleared too.
@@ -151,10 +151,11 @@ class TriggerInstance {
   void operator delete(void* pointer);
 
  private:
+  friend class game::ObjectHeap<TriggerInstance>;
+
   // Shell for ObjectHeap::Load: a fully initialized object with no
   // trigger type, filled in by Serialize().
   TriggerInstance();
-  friend class game::ObjectHeap<TriggerInstance>;
 
   // Always RTTI_TRIGGER.
   RTTIType rtti_;
