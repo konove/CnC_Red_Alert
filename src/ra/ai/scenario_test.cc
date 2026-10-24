@@ -181,12 +181,12 @@ TEST_F(ScenarioTest, ChangingTheVariantKeepsTheNumber) {
 }
 
 TEST_F(ScenarioTest, AScenarioNameSplitsIntoItsParts) {
-  const ScenarioNameParts parts = ParseScenarioName("SCU05WB.INI");
+  const auto [scenario, player, dir, var] = ParseScenarioName("SCU05WB.INI");
 
-  EXPECT_EQ(parts.scenario, 5);
-  EXPECT_EQ(parts.player, SCEN_PLAYER_USSR);
-  EXPECT_EQ(parts.dir, game::SCEN_DIR_WEST);
-  EXPECT_EQ(parts.var, SCEN_VAR_B);
+  EXPECT_EQ(scenario, 5);
+  EXPECT_EQ(player, SCEN_PLAYER_USSR);
+  EXPECT_EQ(dir, game::SCEN_DIR_WEST);
+  EXPECT_EQ(var, SCEN_VAR_B);
 }
 
 TEST_F(ScenarioTest, ASpanishOrUnknownSideIsReadAsSuch) {
@@ -202,12 +202,12 @@ TEST_F(ScenarioTest, AParsedNameFrom100UpReadsBase36) {
 }
 
 TEST_F(ScenarioTest, ANameTooShortToParseGivesTheDefaults) {
-  const ScenarioNameParts parts = ParseScenarioName("SCG01E");
+  const auto [scenario, player, dir, var] = ParseScenarioName("SCG01E");
 
-  EXPECT_EQ(parts.scenario, 0);
-  EXPECT_EQ(parts.player, SCEN_PLAYER_NONE);
-  EXPECT_EQ(parts.dir, game::SCEN_DIR_NONE);
-  EXPECT_EQ(parts.var, SCEN_VAR_NONE);
+  EXPECT_EQ(scenario, 0);
+  EXPECT_EQ(player, SCEN_PLAYER_NONE);
+  EXPECT_EQ(dir, game::SCEN_DIR_NONE);
+  EXPECT_EQ(var, SCEN_VAR_NONE);
 }
 
 TEST_F(ScenarioTest, AGlobalOutOfRangeIsNeitherSetNorRead) {
@@ -485,7 +485,7 @@ void LoadWritten(const std::string_view file_name, engine::file::IniFile& ini) {
 }
 
 TEST_F(ScenarioWorldTest, WritingTheScenarioWritesItsBasicSection) {
-  if (!config::kCheatKeysEnabled) {
+  if constexpr (!config::kCheatKeysEnabled) {
     GTEST_SKIP() << "only the scenario editor's builds write scenarios";
   }
   TheScenario().set_title("Written");
@@ -530,7 +530,7 @@ TEST_F(ScenarioWorldTest, WritingTheScenarioWritesItsBasicSection) {
 }
 
 TEST_F(ScenarioWorldTest, WritingTheScenarioKeepsTheOtherSections) {
-  if (!config::kCheatKeysEnabled) {
+  if constexpr (!config::kCheatKeysEnabled) {
     GTEST_SKIP() << "only the scenario editor's builds write scenarios";
   }
   WriteGameFile("OUT.INI", "[Basic]\nStale=1\n[Notes]\nKept=yes\n");

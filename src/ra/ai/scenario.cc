@@ -175,9 +175,10 @@ static void Announce(const char* text, const VoxType voice) {
   const int center_x =
       TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
   PixelView& view = TheScreen().visible_view();
-  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
-                     game::kTransparentBlack, FontType::kVcr,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
+  TextPrinter(view, {.scheme = &ThePalettes().color_remaps().at(PCOLOR_RED),
+                     .back = game::kTransparentBlack,
+                     .font = FontType::kVcr,
+                     .flags = TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
       .Print(text, {center_x, 180});
   engine::platform::Countdown<engine::platform::SystemTickSource>
       announcement_timer;
@@ -216,8 +217,9 @@ namespace {
 // Clears `ref` when it names a slot of `heap` that holds no object. `owner`
 // and `field` say where it was read from, for the log.
 template <class T>
-void DropIfUnfilled(T*& ref, game::ObjectHeap<T>& heap, std::string_view owner,
-                    std::string_view field) {
+void DropIfUnfilled(T*& ref, game::ObjectHeap<T>& heap,
+                    const std::string_view owner,
+                    const std::string_view field) {
   if (ref == nullptr) {
     return;
   }
@@ -256,9 +258,10 @@ Scenario::Scenario() : auto_sonar_timer_(kAutoSonarPeriod) {
   std::ranges::fill(waypoints_, Cell::None());
 }
 
-void Scenario::SetScenarioName(int number, ScenarioPlayerType player,
-                               game::ScenarioDirType direction,
-                               ScenarioVarType variant) {
+void Scenario::SetScenarioName(const int number,
+                               const ScenarioPlayerType player,
+                               const game::ScenarioDirType direction,
+                               const ScenarioVarType variant) {
   number_ = number;
 
   char side_letter = 0;       // character representing player type
@@ -378,7 +381,7 @@ void Scenario::SetScenarioVariant(const ScenarioVarType variant) {
                  MissionWithVariant(file_name_, VariantLetter(variant)));
 }
 
-bool Scenario::SetGlobal(int global, bool value) {
+bool Scenario::SetGlobal(const int global, const bool value) {
   if (global < 0 || global >= std::ssize(globals_)) {
     return false;
   }
@@ -432,7 +435,7 @@ void Scenario::UpdateGrayFade() {
     const Fixed saturation =
         TheOptions().Get_Saturation() *
         Fixed(static_cast<int>(kGrayFadeTime - fade_timer_.Remaining()),
-              static_cast<int>(kGrayFadeTime));
+              kGrayFadeTime);
     TheOptions().ShowPalette(saturation);
   }
   if (fading_to_gray_) {
@@ -536,7 +539,7 @@ bool LoadScenario(const std::string_view name) {
   return true;
 }
 
-bool StartScenario(const std::string_view name, bool briefing) {
+bool StartScenario(const std::string_view name, const bool briefing) {
   TheTheme().Stop();
   TheWorld().is_tanya_dead() = TheWorld().save_tanya();
   if (!LoadScenario(name)) {

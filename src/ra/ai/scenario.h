@@ -35,6 +35,7 @@
 #include "engine/platform/platform.h"
 #include "engine/platform/timer.h"
 #include "game/core/game_clock.h"
+#include "game/sim/enums.h"
 #include "ra/core/cell.h"
 #include "ra/core/defines.h"
 
@@ -139,13 +140,13 @@ class Scenario {
 
   // The difficulty of the human player.
   [[nodiscard]] DifficultyLevel difficulty() const { return difficulty_; }
-  void set_difficulty(DifficultyLevel value) { difficulty_ = value; }
+  void set_difficulty(const DifficultyLevel value) { difficulty_ = value; }
 
   // The difficulty of the computer players.
   [[nodiscard]] DifficultyLevel computer_difficulty() const {
     return computer_difficulty_;
   }
-  void set_computer_difficulty(DifficultyLevel value) {
+  void set_computer_difficulty(const DifficultyLevel value) {
     computer_difficulty_ = value;
   }
 
@@ -161,10 +162,10 @@ class Scenario {
   }
 
   // Waypoint `index` (IsWaypoint()), or Cell::None() when it is unassigned.
-  [[nodiscard]] Cell waypoint(int index) const {
+  [[nodiscard]] Cell waypoint(const int index) const {
     return base::At(waypoints_, index);
   }
-  void set_waypoint(int index, Cell cell) {
+  void set_waypoint(const int index, const Cell cell) {
     base::At(waypoints_, index) = cell;
   }
   // Unassigns every waypoint.
@@ -193,22 +194,22 @@ class Scenario {
 
   // The scenario number, read back from the file name.
   [[nodiscard]] int number() const { return number_; }
-  void set_number(int value) { number_ = value; }
+  void set_number(const int value) { number_ = value; }
 
   // The theater of the scenario's map.
   [[nodiscard]] TheaterType theater() const { return theater_; }
-  void set_theater(TheaterType value) { theater_ = value; }
+  void set_theater(const TheaterType value) { theater_ = value; }
 
   // The scenario's file name, e.g. "SCG01EA.INI".
   [[nodiscard]] std::string_view file_name() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return file_name_;
   }
-  void set_file_name(std::string_view text) {
+  void set_file_name(const std::string_view text) {
     base::SafeCopy(file_name_, text);
   }
   // Character `index` of the file name, '\0' past its end.
-  [[nodiscard]] char file_name_at(int index) const {
+  [[nodiscard]] char file_name_at(const int index) const {
     return base::At(file_name_, index);
   }
 
@@ -216,27 +217,27 @@ class Scenario {
   [[nodiscard]] std::string_view title() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return title_;
   }
-  void set_title(std::string_view text) { base::SafeCopy(title_, text); }
+  void set_title(const std::string_view text) { base::SafeCopy(title_, text); }
 
   // Played before the briefing movie when the mission starts.
   [[nodiscard]] VQType intro_movie() const { return intro_movie_; }
-  void set_intro_movie(VQType value) { intro_movie_ = value; }
+  void set_intro_movie(const VQType value) { intro_movie_ = value; }
 
   // The briefing. Without one, the briefing text is shown instead.
   [[nodiscard]] VQType briefing_movie() const { return briefing_movie_; }
-  void set_briefing_movie(VQType value) { briefing_movie_ = value; }
+  void set_briefing_movie(const VQType value) { briefing_movie_ = value; }
 
   // Played when the mission is won.
   [[nodiscard]] VQType win_movie() const { return win_movie_; }
-  void set_win_movie(VQType value) { win_movie_ = value; }
+  void set_win_movie(const VQType value) { win_movie_ = value; }
 
   // Played when the mission is lost.
   [[nodiscard]] VQType lose_movie() const { return lose_movie_; }
-  void set_lose_movie(VQType value) { lose_movie_ = value; }
+  void set_lose_movie(const VQType value) { lose_movie_ = value; }
 
   // Played right after the briefing, just before the game.
   [[nodiscard]] VQType action_movie() const { return action_movie_; }
-  void set_action_movie(VQType value) { action_movie_ = value; }
+  void set_action_movie(const VQType value) { action_movie_ = value; }
 
   // The full briefing text, shown again when the player asks to restate the
   // mission objectives.
@@ -244,84 +245,88 @@ class Scenario {
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return briefing_text_;
   }
-  void set_briefing_text(std::string_view text) {
+  void set_briefing_text(const std::string_view text) {
     base::SafeCopy(briefing_text_, text);
   }
 
   // The theme started with the action movie; it keeps playing into the game.
   // THEME_NONE queues the first theme instead.
   [[nodiscard]] ThemeType action_theme() const { return action_theme_; }
-  void set_action_theme(ThemeType value) { action_theme_ = value; }
+  void set_action_theme(const ThemeType value) { action_theme_ = value; }
 
   // The fraction of carryover_credits() the next scenario's player starts
   // with.
   [[nodiscard]] Fixed carryover_fraction() const { return carryover_fraction_; }
-  void set_carryover_fraction(Fixed value) { carryover_fraction_ = value; }
+  void set_carryover_fraction(const Fixed value) {
+    carryover_fraction_ = value;
+  }
 
   // The credits the player had at the end of the previous scenario.
   [[nodiscard]] int carryover_credits() const { return carryover_credits_; }
-  void set_carryover_credits(int value) { carryover_credits_ = value; }
+  void set_carryover_credits(const int value) { carryover_credits_ = value; }
 
   // The most money that carries over whatever carryover_fraction() says; -1
   // means no limit.
   [[nodiscard]] int carryover_cap() const { return carryover_cap_; }
-  void set_carryover_cap(int value) { carryover_cap_ = value; }
+  void set_carryover_cap(const int value) { carryover_cap_ = value; }
 
   // How far, in percent, the computer's base is to be built up at the start.
   [[nodiscard]] int base_percent() const { return base_percent_; }
-  void set_base_percent(int value) { base_percent_ = value; }
+  void set_base_percent(const int value) { base_percent_ = value; }
 
   // Trigger global `index` (0..29): flags triggers set and test, kept for the
   // whole mission.
-  [[nodiscard]] bool global(int index) const {
+  [[nodiscard]] bool global(const int index) const {
     return base::At(globals_, index);
   }
   // Clears every global, without the trigger handling SetGlobal() does.
   void ClearGlobals() { std::ranges::fill(globals_, false); }
 
   // Bookmarked map view `index` (0..kBookmarkCount - 1).
-  [[nodiscard]] Cell bookmark(int index) const {
+  [[nodiscard]] Cell bookmark(const int index) const {
     return base::At(bookmarks_, index);
   }
-  void set_bookmark(int index, Cell cell) {
+  void set_bookmark(const int index, const Cell cell) {
     base::At(bookmarks_, index) = cell;
   }
   // Points every bookmark at `cell`.
-  void ResetBookmarks(Cell cell) { std::ranges::fill(bookmarks_, cell); }
+  void ResetBookmarks(const Cell cell) { std::ranges::fill(bookmarks_, cell); }
 
   // The number of intact bridges in the current game.
   [[nodiscard]] int bridge_count() const { return bridge_count_; }
-  void set_bridge_count(int value) { bridge_count_ = value; }
+  void set_bridge_count(const int value) { bridge_count_ = value; }
 
   // The mission timer carried into the next scenario (when it inherits the
   // timer) and restored when the scenario restarts.
   [[nodiscard]] int carryover_timer() const { return carryover_timer_; }
-  void set_carryover_timer(int value) { carryover_timer_ = value; }
+  void set_carryover_timer(const int value) { carryover_timer_ = value; }
 
   // Set when a bridge is destroyed, for the triggers that wait on one.
   [[nodiscard]] bool bridge_changed() const { return bridge_changed_; }
-  void set_bridge_changed(bool value) { bridge_changed_ = value; }
+  void set_bridge_changed(const bool value) { bridge_changed_ = value; }
 
   // Set when a global changes, so the global-change trigger events are
   // checked.
   [[nodiscard]] bool global_changed() const { return global_changed_; }
-  void set_global_changed(bool value) { global_changed_ = value; }
+  void set_global_changed(const bool value) { global_changed_ = value; }
 
   // Whether the buildings and units of this scenario are recorded at the end
   // for a later scenario to recreate.
   [[nodiscard]] bool carries_over() const { return carries_over_; }
-  void set_carries_over(bool value) { carries_over_ = value; }
+  void set_carries_over(const bool value) { carries_over_ = value; }
 
   // Whether this scenario starts by recreating the objects an earlier one
   // recorded.
   [[nodiscard]] bool inherits_objects() const { return inherits_objects_; }
-  void set_inherits_objects(bool value) { inherits_objects_ = value; }
+  void set_inherits_objects(const bool value) { inherits_objects_ = value; }
 
   // Whether Tanya or a civilian entering a transport is evacuated.
   [[nodiscard]] bool evacuates_civilians() const {
     return evacuates_civilians_;
   }
-  void set_evacuates_civilians(bool value) { evacuates_civilians_ = value; }
+  void set_evacuates_civilians(const bool value) {
+    evacuates_civilians_ = value;
+  }
 
   // Whether the chronosphere palette fade runs back towards colour.
   [[nodiscard]] bool fading_to_color() const { return fading_to_color_; }
@@ -329,41 +334,43 @@ class Scenario {
   // Whether this is the side's last mission: winning it plays the ending and
   // the credits.
   [[nodiscard]] bool is_last_mission() const { return is_last_mission_; }
-  void set_is_last_mission(bool value) { is_last_mission_ = value; }
+  void set_is_last_mission(const bool value) { is_last_mission_ = value; }
 
   // Whether the mission countdown carries over from the previous scenario.
   [[nodiscard]] bool inherits_timer() const { return inherits_timer_; }
-  void set_inherits_timer(bool value) { inherits_timer_ = value; }
+  void set_inherits_timer(const bool value) { inherits_timer_ = value; }
 
   // Whether the spy plane stays unavailable even where it would otherwise
   // appear.
   [[nodiscard]] bool no_spy_plane() const { return no_spy_plane_; }
-  void set_no_spy_plane(bool value) { no_spy_plane_ = value; }
+  void set_no_spy_plane(const bool value) { no_spy_plane_ = value; }
 
   // Whether the score screen (and the "mission accomplished" voice) is
   // skipped when the scenario is won.
   [[nodiscard]] bool skips_score() const { return skips_score_; }
-  void set_skips_score(bool value) { skips_score_ = value; }
+  void set_skips_score(const bool value) { skips_score_ = value; }
 
   // Whether winning returns to the main menu instead of going on to another
   // scenario.
   [[nodiscard]] bool is_one_time_only() const { return is_one_time_only_; }
-  void set_is_one_time_only(bool value) { is_one_time_only_ = value; }
+  void set_is_one_time_only(const bool value) { is_one_time_only_ = value; }
 
   // Whether the map selection is skipped: the next scenario is this one's
   // variant B.
   [[nodiscard]] bool skips_map_selection() const {
     return skips_map_selection_;
   }
-  void set_skips_map_selection(bool value) { skips_map_selection_ = value; }
+  void set_skips_map_selection(const bool value) {
+    skips_map_selection_ = value;
+  }
 
   // Whether trucks drop wood crates when they explode.
   [[nodiscard]] bool trucks_drop_crates() const { return trucks_drop_crates_; }
-  void set_trucks_drop_crates(bool value) { trucks_drop_crates_ = value; }
+  void set_trucks_drop_crates(const bool value) { trucks_drop_crates_ = value; }
 
   // Whether the starting money is put in the silos as ore.
   [[nodiscard]] bool fills_silos() const { return fills_silos_; }
-  void set_fills_silos(bool value) { fills_silos_ = value; }
+  void set_fills_silos(const bool value) { fills_silos_ = value; }
 
   // The period of the end-game check for an automatic sonar pulse, which
   // reveals a player who has nothing but submarines left.
@@ -380,13 +387,17 @@ class Scenario {
   [[nodiscard]] bool local_proposes_draw() const {
     return local_proposes_draw_;
   }
-  void set_local_proposes_draw(bool value) { local_proposes_draw_ = value; }
+  void set_local_proposes_draw(const bool value) {
+    local_proposes_draw_ = value;
+  }
 
   // Whether the other player of a two-player game has offered a draw.
   [[nodiscard]] bool other_proposes_draw() const {
     return other_proposes_draw_;
   }
-  void set_other_proposes_draw(bool value) { other_proposes_draw_ = value; }
+  void set_other_proposes_draw(const bool value) {
+    other_proposes_draw_ = value;
+  }
 
  private:
   RandomClass sync_rng_;
