@@ -72,6 +72,34 @@ TEST_F(BriefingBoxTest, ReturnOnTheHighlightedMoreButtonTurnsThePage) {
   EXPECT_TRUE(player().finished());
 }
 
+// A page holds at most 511 characters, and "MORE" shows while 512 or more
+// are left. Of 1023 characters with no space to break at, the second page
+// starts at the 512th and so still has 512: it has "MORE" too, and the right
+// arrow pressed twice reaches the right-hand button.
+TEST_F(BriefingBoxTest, APageCutWithoutASpaceLosesNoCharacter) {
+  player().At(kFirstPageKeys).Key(KN_RIGHT);
+  player().At(kFirstPageKeys + 2).Key(KN_RETURN);
+  player().At(kNextPageKeys).Key(KN_RIGHT);
+  player().At(kNextPageKeys + 2).Key(KN_RIGHT);
+  player().At(kNextPageKeys + 4).Key(KN_RETURN);
+
+  EXPECT_EQ(Show(std::string(1023, 'X')), TXT_VIDEO);
+
+  EXPECT_TRUE(player().finished());
+}
+
+// 511 characters with no space fill the first page, and the space after them
+// is skipped, which leaves the second page empty.
+TEST_F(BriefingBoxTest, AnEmptyLastPageStillShowsItsButtons) {
+  player().At(kFirstPageKeys).Key(KN_RIGHT);
+  player().At(kFirstPageKeys + 2).Key(KN_RETURN);
+  player().At(kNextPageKeys).Key(KN_RETURN);
+
+  EXPECT_EQ(Show(std::string(511, 'X') + " "), TXT_RESUME_MISSION);
+
+  EXPECT_TRUE(player().finished());
+}
+
 TEST_F(BriefingBoxTest, EscWithTwoButtonsDoesNothing) {
   player().At(kFirstPageKeys).Key(KN_ESC);
   player().At(kFirstPageKeys + 2).Key(KN_RETURN);

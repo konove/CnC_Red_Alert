@@ -339,7 +339,6 @@ BriefingAction Restate_Mission();
 // Shows a briefing message box with up to two buttons. Long text is
 // automatically paginated with a "MORE" button. Fades to black on first page.
 // Returns the text ID of the button that was clicked (left_btn or right_btn).
-// `msg` must not be empty.
 int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
                            bool fade_to_black = true);
 

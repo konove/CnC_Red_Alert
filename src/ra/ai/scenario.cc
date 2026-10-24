@@ -1097,10 +1097,9 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   int yprint = y + 25;
   // Type the page out. '\r' is a break Format_Window_String() made and '@'
   // one the author wrote; character 20 is Westwood's space-tab code, which is
-  // not drawn. A key press stops the pauses at the line breaks. The loop
-  // reads the first character before testing for the end, hence the
-  // non-empty `msg`.
-  do {
+  // not drawn. A key press stops the pauses at the line breaks. A page can
+  // be empty: one cut just before the message's last character, a space.
+  for (; base::At(buffer, bufindex) != '\0'; ++bufindex) {
     char bufprint[2];
     base::At(bufprint, 1) = 0;
     base::At(bufprint, 0) = base::At(buffer, bufindex);
@@ -1125,7 +1124,7 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
         ServiceRealTime();
       } while (!game::TheKeyboard().Peek() && cd.HasTimeLeft());
     }
-  } while (base::At(buffer, ++bufindex));
+  }
 
   game::TheMouse().Show();
   game::TheKeyboard().Clear();
@@ -1263,12 +1262,13 @@ int ShowBriefingMessageBox(std::string_view msg, int left_btn, int right_btn,
   }
 
   // Handle MORE button - recurse to show next page (no fade on subsequent
-  // pages).
-  // TODO: bug - the + 1 skips the space the page was cut at, but a page cut
-  // with no space in it loses its next character instead.
+  // pages). The next page starts after the space this one was cut at; a page
+  // cut with no space in it has none to skip.
   if (retval == morebutton - 1 && msg.size() > page_text.size()) {
-    return ShowBriefingMessageBox(msg.substr(page_text.size() + 1), left_btn,
-                                  right_btn, /*fade_to_black=*/false);
+    const size_t next_page =
+        page_text.size() + (msg.at(page_text.size()) == ' ' ? 1 : 0);
+    return ShowBriefingMessageBox(msg.substr(next_page), left_btn, right_btn,
+                                  /*fade_to_black=*/false);
   }
 
   // Restore the screen.
