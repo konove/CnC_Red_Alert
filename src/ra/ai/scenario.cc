@@ -43,6 +43,7 @@
 #include "base/array.h"
 #include "base/buffer.h"
 #include "base/enum_array.h"
+#include "base/fixed.h"
 #include "base/flags.h"
 #include "base/numeric.h"
 #include "base/point.h"
@@ -174,33 +175,21 @@ static void RecordCarryover(const game::ObjectHeap<T>& heap) {
 static engine::platform::Countdown<engine::platform::SystemTickSource>
     announcement_timer;
 
+// The period of the end-game check for an automatic sonar pulse.
+static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
+
 // The tech level each multiplayer build level (the lobby's 1..10) gives a
 // house; the two are not the same scale.
 static constexpr std::array<int, 11> kBuildLevelTech = {
     2, 2,  // Tech level 0 and 1 are the same (tech 0 is never used).
     4, 5, 7, 8, 9, 10, 11, 12, 13};
 
-ScenarioClass::ScenarioClass()
-    :
-
-      MissionTimer(0),
-      // Not seeded from the rules: Scen is built before Game installs them,
-      // and ClearScenario() zeroes this at the start of every scenario
-      // anyway. LogicClass::AI() refills it from Rule.ShroudRate.
-      ShroudTimer(0),
-
-      CarryOverPercent(0),
-#define AUTOSONAR_PERIOD (int64_t{kTicksPerSecond} * 40)
-      FadeTimer(0),
-      AutoSonarTimer(AUTOSONAR_PERIOD) {
-  for (int index = 0; index < std::ssize(Waypoint); index++) {
-    base::At(Waypoint, index) = Cell::None();
-  }
-  base::SafeCopy(Description, "");
-  base::SafeCopy(ScenarioName, "");
-  base::SafeCopy(BriefingText, "");
-  base::FillBytes(base::ObjectBytes(GlobalFlags), '\0', sizeof(GlobalFlags));
-  base::FillBytes(base::ObjectBytes(Views), '\0', sizeof(Views));
+// The other members start empty, zero or stopped from their initializers.
+// The shroud timer is not seeded from the rules: the scenario is built before
+// Game installs them, and ClearScenario() zeroes it at the start of every
+// scenario anyway. LogicClass::AI() refills it from Rule.ShroudRate.
+ScenarioClass::ScenarioClass() : AutoSonarTimer(kAutoSonarPeriod) {
+  std::ranges::fill(Waypoint, Cell::None());
 }
 
 void ScenarioClass::StartGrayFade() {
@@ -589,54 +578,68 @@ void ClearScenario() {
   TheScenario().bOtherProposesDraw = false;
 }
 
-void EndInVictory() {
+// The start every ending shares: the normal mouse, hidden, the quiet theme,
+// and in a multiplayer game its name cleared, so ServiceRealTime() stops
+// answering game queries for it.
+static void BeginEnding() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
   TheTheme().Queue_Song(THEME_QUIET);
-
-  // Clear a multiplayer game's name, so ServiceRealTime() stops answering
-  // game queries for it.
   if (TheSession().Type != GAME_NORMAL) {
     base::At(TheSession().GameName, 0) = 0;
   }
+}
 
-  // The horizontal centre of the tactical view, for the announcement.
+// Prints `text` across the middle of the tactical view and says `voice` over
+// it, then waits until three seconds have passed and the speech is over.
+static void Announce(const char* text, const VoxType voice) {
   const int center_x =
       TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
+  PixelView& view = TheScreen().visible_view();
+  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
+                     game::kTransparentBlack, FontType::kVcr,
+                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
+      .Print(text, {center_x, 180});
+  announcement_timer.Set(int64_t{kTimerSecond} * 3);
+  // Let whatever is being said finish before the announcement.
+  while (IsSpeaking()) {
+  }
+  Speak(voice);
+  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
+    ServiceRealTime();
+  }
+}
+
+// Scores a multiplayer game, unless a recording is being played back, and
+// ends it.
+static void EndMultiplayerGame() {
+  if (!TheSession().Play) {
+    TheSession().GamesPlayed++;
+    Multi_Score_Presentation();
+    TheSession().CurGame++;
+    if (TheSession().CurGame >= MAX_MULTI_GAMES) {
+      TheSession().CurGame = MAX_MULTI_GAMES - 1;
+    }
+  }
+  TheGameState().active() = false;
+  game::TheMouse().Show();
+}
+
+void EndInVictory() {
+  BeginEnding();
 
   // Announce the win, unless this campaign mission skips the score (the ant
   // missions announce it anyway).
   if (TheSession().Type != GAME_NORMAL || !TheScenario().IsSkipScore ||
       TheWorld().ants_enabled()) {
-    PixelView& view = TheScreen().visible_view();
     TheMap().Flag_To_Redraw(true);
     TheMap().Render();
-    TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
-                       game::kTransparentBlack, FontType::kVcr,
-                       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-        .Print(TXT_SCENARIO_WON, {center_x, 180});
-    announcement_timer.Set(int64_t{kTimerSecond} * 3);
-    // Let whatever is being said finish before the announcement.
-    while (IsSpeaking()) {
-    }
-    Speak(VOX_ACCOMPLISHED);
-    while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
-      ServiceRealTime();
-    }
+    Announce(TextString(TXT_SCENARIO_WON), VOX_ACCOMPLISHED);
   }
 
   // A multiplayer game ends here, with its score.
   if (TheSession().Type != GAME_NORMAL) {
-    if (!TheSession().Play) {
-      TheSession().GamesPlayed++;
-      Multi_Score_Presentation();
-      TheSession().CurGame++;
-      if (TheSession().CurGame >= MAX_MULTI_GAMES) {
-        TheSession().CurGame = MAX_MULTI_GAMES - 1;
-      }
-    }
-    TheGameState().active() = false;
-    game::TheMouse().Show();
+    EndMultiplayerGame();
     return;
   }
 
@@ -722,48 +725,13 @@ void EndInVictory() {
 }
 
 void EndInDefeat() {
-  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
-  game::TheMouse().Hide();
+  BeginEnding();
 
-  TheTheme().Queue_Song(THEME_QUIET);
-
-  // Clear a multiplayer game's name, so ServiceRealTime() stops answering
-  // game queries for it.
-  if (TheSession().Type != GAME_NORMAL) {
-    base::At(TheSession().GameName, 0) = 0;
-  }
-
-  // The horizontal centre of the tactical view, for the announcement.
-  const int center_x =
-      TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
-
-  // Announce the loss.
-  PixelView& view = TheScreen().visible_view();
-  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
-                     game::kTransparentBlack, FontType::kVcr,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-      .Print(TXT_SCENARIO_LOST, {center_x, 180});
-  announcement_timer.Set(int64_t{kTimerSecond} * 3);
-  // Let whatever is being said finish before the announcement.
-  while (IsSpeaking()) {
-  }
-  Speak(VOX_FAIL);
-  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
-    ServiceRealTime();
-  }
+  Announce(TextString(TXT_SCENARIO_LOST), VOX_FAIL);
 
   // A multiplayer game ends here, with its score.
   if (TheSession().Type != GAME_NORMAL) {
-    if (!TheSession().Play) {
-      TheSession().GamesPlayed++;
-      Multi_Score_Presentation();
-      TheSession().CurGame++;
-      if (TheSession().CurGame >= MAX_MULTI_GAMES) {
-        TheSession().CurGame = MAX_MULTI_GAMES - 1;
-      }
-    }
-    TheGameState().active() = false;
-    game::TheMouse().Show();
+    EndMultiplayerGame();
     return;
   }
 
@@ -802,47 +770,11 @@ void EndInDefeat() {
 // Follows EndInVictory() and EndInDefeat(); only a multiplayer game can end in
 // a draw.
 void EndInDraw() {
-  TheMap().Set_Default_Mouse(MOUSE_NORMAL);
-  game::TheMouse().Hide();
+  BeginEnding();
 
-  TheTheme().Queue_Song(THEME_QUIET);
+  Announce(TXT_WOL_DRAW, VOX_CONTROL_EXIT);
 
-  // Clear a multiplayer game's name, so ServiceRealTime() stops answering
-  // game queries for it.
-  if (TheSession().Type != GAME_NORMAL) {
-    base::At(TheSession().GameName, 0) = 0;
-  }
-
-  // The horizontal centre of the tactical view, for the announcement.
-  const int center_x =
-      TheMap().TacPixelX + (Lepton_To_Pixel(TheMap().TacLeptonWidth) / 2);
-
-  // Announce the draw.
-  PixelView& view = TheScreen().visible_view();
-  TextPrinter(view, {&ThePalettes().color_remaps().at(PCOLOR_RED),
-                     game::kTransparentBlack, FontType::kVcr,
-                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_DROPSHADOW})
-      .Print(TXT_WOL_DRAW, {center_x, 180});
-  announcement_timer.Set(int64_t{kTimerSecond} * 3);
-  // Let whatever is being said finish before the announcement.
-  while (IsSpeaking()) {
-  }
-  Speak(VOX_CONTROL_EXIT);
-  while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
-    ServiceRealTime();
-  }
-
-  // Score the game, unless a recording is being played back, and end it.
-  if (!TheSession().Play) {
-    TheSession().GamesPlayed++;
-    Multi_Score_Presentation();
-    TheSession().CurGame++;
-    if (TheSession().CurGame >= MAX_MULTI_GAMES) {
-      TheSession().CurGame = MAX_MULTI_GAMES - 1;
-    }
-  }
-  TheGameState().active() = false;
-  game::TheMouse().Show();
+  EndMultiplayerGame();
 }
 
 void RestartMission() {
@@ -1423,6 +1355,24 @@ void ScenarioClass::SetScenarioName(int number, ScenarioPlayerType player,
   }
 }
 
+// Reads a scenario number written as two digits, or, from 100 up, as two
+// base-36 characters of either case, the first always a letter. Anything
+// shorter than two characters is read as digits.
+static int ParseScenarioNumber(const std::string_view digits) {
+  if (digits.size() != 2 || (digits.front() <= '9' && digits.back() <= '9')) {
+    return base::ParseIntegerOr<int>(digits, 0);
+  }
+  const char high = digits.front();
+  const char low = digits.back();
+  // A letter of either case counts from 'A'.
+  const auto letter_value = [](const char c) {
+    return c >= 'a' && c <= 'z' ? c - 'a' : c - 'A';
+  };
+  const int high_value = high <= '9' ? high - '0' : letter_value(high);
+  const int low_value = low <= '9' ? low - '0' : letter_value(low) + 10;
+  return (36 * high_value) + low_value;
+}
+
 // The variants are lettered from 'A' in enum order.
 static char VariantLetter(const ScenarioVarType variant) {
   return static_cast<char>('A' + static_cast<int>(variant));
@@ -1444,32 +1394,9 @@ void ScenarioClass::SetScenarioVariant(const ScenarioVarType variant) {
 
 void ScenarioClass::SetScenarioName(const std::string_view name) {
   base::SafeCopy(ScenarioName, name);
-  base::At(ScenarioName, std::ssize(ScenarioName) - 1) = '\0';
-
-  // Two digits, or the base-36 pair SetScenarioName() writes from 100 up.
-  char digits[3];
-  base::CopyBytes(base::ObjectBytes(digits),
-                  std::as_bytes(base::Suffix(ScenarioName, 3)), 2);
-  base::At(digits, 2) = '\0';
-  if (base::At(digits, 0) > '9' || base::At(digits, 1) > '9') {
-    char high_digit = base::At(digits, 0);
-    char low_digit = base::At(digits, 1);
-    if (high_digit <= '9') {
-      high_digit -= '0';
-    } else {
-      high_digit -= 'A';
-    }
-
-    if (low_digit <= '9') {
-      low_digit -= '0';
-    } else {
-      low_digit = static_cast<char>(low_digit - 'A' + 10);
-    }
-
-    Scenario = (36 * high_digit) + low_digit;
-  } else {
-    Scenario = base::ParseIntegerOr<int>(digits, 0);
-  }
+  const std::string_view stored(ScenarioName);
+  Scenario = ParseScenarioNumber(stored.size() > 3 ? stored.substr(3, 2)
+                                                   : std::string_view{});
 }
 
 namespace {
@@ -2084,7 +2011,6 @@ static void CreateStartingUnits(bool is_official_map) {
   int unit_rows = 0;
   int infantry_rows = 0;
   TechnoClass* object = nullptr;  // newly-created object
-  int scaleval = 0;            // value to scale # units or infantry
 
   // Every house uses the local player's tech level, which comes from the
   // lobby's build level.
@@ -2233,7 +2159,6 @@ static void CreateStartingUnits(bool is_official_map) {
     // With bases on, every house also gets an MCV, which carries its flag in
     // capture-the-flag.
     if (TheSession().Options.Bases) {
-      scaleval = 1;
       object = base::NewPooled<UnitClass>(UNIT_MCV, house_id);
       if ((!object->Unlimbo(start_cell.Center(), game::Direction::kNorth)) &&
           (!PlaceObjectNear(object, start_cell))) {
@@ -2248,8 +2173,6 @@ static void CreateStartingUnits(bool is_official_map) {
           house->Flag_Attach(dynamic_cast<UnitClass*>(object), true);
         }
       }
-    } else {
-      scaleval = 1;
     }
 
     // The vehicles, each row gathered round its own point near the start. A
@@ -2257,8 +2180,7 @@ static void CreateStartingUnits(bool is_official_map) {
     for (int i = 0; i < unit_rows; i++) {
       gather_cell = ScatterWithinMap(start_cell, 4);
 
-      for (int copy = 0; copy < unit_counts.at(base::ToSize(i)) * scaleval;
-           copy++) {
+      for (int copy = 0; copy < unit_counts.at(base::ToSize(i)); copy++) {
         if (!IsSovietHouse(house->ActLike)) {
           for (const auto unit_type :
                base::At(kUnitsByTechLevel, i).ally_types) {
@@ -2300,8 +2222,7 @@ static void CreateStartingUnits(bool is_official_map) {
     for (int i = 0; i < infantry_rows; i++) {
       gather_cell = ScatterWithinMap(start_cell, 4);
 
-      for (int copy = 0; copy < infantry_counts.at(base::ToSize(i)) * scaleval;
-           copy++) {
+      for (int copy = 0; copy < infantry_counts.at(base::ToSize(i)); copy++) {
         if (!IsSovietHouse(house->ActLike)) {
           for (int soldier = 0;
                soldier < base::At(kInfantryByTechLevel, i).ally_count;
@@ -2497,56 +2418,21 @@ ScenarioNameParts ParseScenarioName(const std::string_view name) {
     return parts;
   }
 
-  // The number: two digits, or the base-36 pair used from 100 up.
-  const std::string_view number = name.substr(3, 2);
-  char high_digit = number.front();
-  char low_digit = number.back();
-  if (high_digit <= '9' && low_digit <= '9') {
-    parts.scenario = base::ParseIntegerOr<int>(number, 0);
-  } else {
-    if (high_digit <= '9') {
-      high_digit -= '0';
-    } else {
-      if (high_digit >= 'a' && high_digit <= 'z') {
-        high_digit -= 'a';
-      } else {
-        high_digit -= 'A';
-      }
-    }
-    if (low_digit <= '9') {
-      low_digit -= '0';
-    } else {
-      if (low_digit >= 'a' && low_digit <= 'z') {
-        low_digit = static_cast<char>(low_digit - 'a' + 10);
-      } else {
-        low_digit = static_cast<char>(low_digit - 'A' + 10);
-      }
-    }
-    parts.scenario = (36 * high_digit) + low_digit;
-  }
+  parts.scenario = ParseScenarioNumber(name.substr(3, 2));
 
   // The side, by the house prefix; anything else reads as the Allies.
   parts.player = SCEN_PLAYER_GREECE;
   if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix) {
     parts.player = SCEN_PLAYER_SPAIN;
   }
-  if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix) {
-    parts.player = SCEN_PLAYER_GREECE;
-  }
   if (name.at(2) == HouseTypeClass::As_Reference(HOUSE_USSR).Prefix) {
     parts.player = SCEN_PLAYER_USSR;
   }
 
   // The direction: anything but 'E' reads as west.
-  parts.dir = game::SCEN_DIR_EAST;
-  if (name.at(5) == 'E') {
-    parts.dir = game::SCEN_DIR_EAST;
-  } else {
-    parts.dir = game::SCEN_DIR_WEST;
-  }
+  parts.dir = name.at(5) == 'E' ? game::SCEN_DIR_EAST : game::SCEN_DIR_WEST;
 
   // The variant, lettered from A.
-  parts.var = SCEN_VAR_A;
   parts.var = static_cast<ScenarioVarType>(name.at(6) - 'A' +
                                            static_cast<int>(SCEN_VAR_A));
   return parts;
