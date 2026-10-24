@@ -39,7 +39,7 @@ template class game::ObjectHeap<ra::SmudgeClass>;
 template class game::ObjectHeap<ra::TeamClass>;
 template class game::ObjectHeap<ra::TemplateClass>;
 template class game::ObjectHeap<ra::TerrainClass>;
-template class game::ObjectHeap<ra::TriggerClass>;
+template class game::ObjectHeap<ra::TriggerInstance>;
 template class game::ObjectHeap<ra::UnitClass>;
 template class game::ObjectHeap<ra::VesselClass>;
 template class game::ObjectHeap<ra::AircraftTypeClass>;

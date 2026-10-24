@@ -306,7 +306,7 @@ TeamType* Target::AsTeamType() const {
                                  : nullptr;
 }
 
-TriggerClass* Target::AsTrigger() const {
+TriggerInstance* Target::AsTrigger() const {
   return kind() == RTTI_TRIGGER ? TheObjectHeaps().trigger().Slot(value())
                                 : nullptr;
 }

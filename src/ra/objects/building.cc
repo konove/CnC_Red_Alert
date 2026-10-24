@@ -5872,7 +5872,7 @@ void BuildingClass::Read_INI(engine::file::IniFile& ini) {
       if (b) {
         TriggerType* tp = TriggerType::FromName(trigname);
         if (tp) {
-          TriggerClass* tt = FindOrMakeTrigger(tp);
+          TriggerInstance* tt = FindOrMakeTrigger(tp);
           if (tt) {
             tt->AttachCount++;
             b->Trigger = tt;

@@ -91,7 +91,7 @@ constexpr int64_t kTicksPerTimerUnit = kTicksPerMinute / 10;
 // it. Stepping back (as TriggerActionType::kDestroyTrigger does) would kill
 // objects that survive today.
 template <class Heap>
-void DestroyObjectsAttachedTo(Heap& heap, const TriggerClass* trigger) {
+void DestroyObjectsAttachedTo(Heap& heap, const TriggerInstance* trigger) {
   for (int index = 0; index < heap.Count(); index++) {
     auto* object = heap.ActiveAt(index);
     if (object->Trigger == trigger) {
@@ -192,7 +192,7 @@ int SoundValue(const int value) {
 }
 
 // kNone, and the two types that are not carried out here: kAllowWin, which
-// TriggerClass and the scenario's win check look for by type, and the unused
+// TriggerInstance and the scenario's win check look for by type, and the unused
 // kWinLose. Also what a type number that is no action becomes.
 class NoAction final : public TriggerAction {
  public:
@@ -299,7 +299,7 @@ class DestroyObjectAction final : public TriggerAction {
 
     // Destroy all objects that have this trigger attached to them.
     if (context.trigger_id != -1) {
-      const TriggerClass* sprung_trigger =
+      const TriggerInstance* sprung_trigger =
           TheObjectHeaps().trigger().Slot(context.trigger_id);
       DestroyObjectsAttachedTo(TheObjectHeaps().unit(), sprung_trigger);
       DestroyObjectsAttachedTo(TheObjectHeaps().infantry(), sprung_trigger);
@@ -547,7 +547,7 @@ class TriggerReferenceAction : public TriggerAction {
 };
 
 // Destroys every trigger of the type. The springing trigger may be among
-// them; TriggerClass::Spring() checks for that when Perform() returns.
+// them; TriggerInstance::Spring() checks for that when Perform() returns.
 class DestroyTriggerAction final : public TriggerReferenceAction {
  public:
   explicit DestroyTriggerAction(TriggerType* trigger_type)
@@ -563,7 +563,7 @@ class DestroyTriggerAction final : public TriggerReferenceAction {
     // Deleting a trigger closes the gap in the heap's in-use list, so the
     // index is stepped back to look at the trigger that moved into it.
     for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-      TriggerClass* trigger = TheObjectHeaps().trigger().ActiveAt(index);
+      TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
       if (trigger->Class == trigger_type()) {
         Detach_This_From_All(trigger->AsTarget());
         base::DeletePooled(trigger);
@@ -586,7 +586,7 @@ class ForceTriggerAction final : public TriggerReferenceAction {
     return TriggerActionType::kForceTrigger;
   }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    if (TriggerClass* forced_trigger = FindOrMakeTrigger(trigger_type());
+    if (TriggerInstance* forced_trigger = FindOrMakeTrigger(trigger_type());
         forced_trigger != nullptr) {
       forced_trigger->Spring(TriggerEventType::kAny, nullptr, Cell{}, true);
     }

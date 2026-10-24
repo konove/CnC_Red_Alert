@@ -18,7 +18,7 @@
 
 // The trigger type: a scenario's description of one trigger - the events that
 // spring it, the actions it then performs, the house it belongs to and how
-// long it lives. TriggerClass (trigger.h) is the live instance that objects,
+// long it lives. TriggerInstance (trigger.h) is the live instance that objects,
 // cells and houses attach to. The scenario editor's dialog for a trigger type
 // lives here too.
 

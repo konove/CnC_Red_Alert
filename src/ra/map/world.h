@@ -91,13 +91,14 @@ class World {
 
   // The triggers that fire on a game event rather than on a cell or an
   // object, and the id counters that name new ones.
-  std::vector<TriggerClass*>& logic_triggers() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::vector<TriggerInstance*>& logic_triggers()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return logic_triggers_;
   }
-  std::vector<TriggerClass*>& map_triggers() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::vector<TriggerInstance*>& map_triggers() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return map_triggers_;
   }
-  base::EnumArray<HousesType, std::vector<TriggerClass*>>& house_triggers()
+  base::EnumArray<HousesType, std::vector<TriggerInstance*>>& house_triggers()
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return house_triggers_;
   }
@@ -200,9 +201,9 @@ class World {
   ChronalVortexClass chronal_vortex_;
 
   std::vector<ObjectClass*> current_object_;
-  std::vector<TriggerClass*> logic_triggers_;
-  std::vector<TriggerClass*> map_triggers_;
-  base::EnumArray<HousesType, std::vector<TriggerClass*>> house_triggers_;
+  std::vector<TriggerInstance*> logic_triggers_;
+  std::vector<TriggerInstance*> map_triggers_;
+  base::EnumArray<HousesType, std::vector<TriggerInstance*>> house_triggers_;
   int map_trigger_id_ = 0;
   int logic_trigger_id_ = 0;
 

@@ -271,8 +271,9 @@ TEST_F(TriggerEventTest, AChangedGlobalRestartsTheOtherEventsCountdown) {
   auto* const time_first = base::NewPooled<TriggerType>();
   time_first->event1 = time;
   time_first->event2 = global;
-  auto* const waits_global_first = base::NewPooled<TriggerClass>(global_first);
-  auto* const waits_time_first = base::NewPooled<TriggerClass>(time_first);
+  auto* const waits_global_first =
+      base::NewPooled<TriggerInstance>(global_first);
+  auto* const waits_time_first = base::NewPooled<TriggerInstance>(time_first);
   waits_global_first->Event2.timer.Set(0);
   waits_time_first->Event1.timer.Set(0);
 

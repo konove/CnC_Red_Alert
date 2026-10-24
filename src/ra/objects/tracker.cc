@@ -129,7 +129,7 @@ void Detach_This_From_All(Target target, bool all) {
     */
     if (target.AsTriggerType() != nullptr) {
       for (int j = 0; j < TheObjectHeaps().trigger().Count(); j++) {
-        const TriggerClass* tp = TheObjectHeaps().trigger().ActiveAt(j);
+        const TriggerInstance* tp = TheObjectHeaps().trigger().ActiveAt(j);
 
         if (tp->Class->As_Target() == target) {
           Detach_This_From_All(tp->AsTarget());

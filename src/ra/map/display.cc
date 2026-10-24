@@ -4037,8 +4037,8 @@ void DisplayClass::Shroud_Cell(Cell cell /*KO, bool shadeit*/) {
  *                                                                                             *
  * OUTPUT:  none *
  *                                                                                             *
- * WARNINGS:   The TriggerClass INI data must have been read before calling this
- *function.     *
+ * WARNINGS:   The TriggerInstance INI data must have been read before calling
+ * this function.     *
  *                                                                                             *
  * HISTORY: * 05/27/1994 JLB : Created. *
  *=============================================================================================*/
@@ -4128,7 +4128,7 @@ void DisplayClass::Read_INI(engine::file::IniFile& ini) {
         Cell::FromIndex(base::ParseIntegerOr<int16_t>(cellentry, 0));
 
     if (tp != nullptr && (*this).at(cell).Trigger == nullptr) {
-      TriggerClass* tt = FindOrMakeTrigger(tp);
+      TriggerInstance* tt = FindOrMakeTrigger(tp);
       if (tt) {
         tt->AttachCount++;
         tt->Cell = cell;
@@ -4197,7 +4197,7 @@ void DisplayClass::Write_INI(engine::file::IniFile& ini) {
   for (int cell_index = 0; cell_index < MAP_CELL_TOTAL; ++cell_index) {
     const Cell cell = Cell::FromIndex(cell_index);
     if ((*this).at(cell).Trigger != nullptr) {
-      const TriggerClass* tp = (*this).at(cell).Trigger;
+      const TriggerInstance* tp = (*this).at(cell).Trigger;
       if (tp != nullptr) {
         /*
         **	Generate entry name.

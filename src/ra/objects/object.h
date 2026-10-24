@@ -59,7 +59,7 @@ class BuildingClass;
 class HouseClass;
 class ObjectTypeClass;
 class TechnoClass;
-class TriggerClass;
+class TriggerInstance;
 
 /**********************************************************************
 **	Every game object (that can exist on the map) is ultimately derived from
@@ -134,7 +134,7 @@ class ObjectClass : public AbstractClass {
   ** Every object can be assigned a trigger; the same trigger can be assigned
   ** to multiple objects.
   */
-  TriggerClass* Trigger = nullptr;
+  TriggerInstance* Trigger = nullptr;
 
   /*
   **	This is the current strength of this object.
@@ -232,7 +232,7 @@ class ObjectClass : public AbstractClass {
   virtual void Detach_All(bool all = true);
   virtual void Record_The_Kill(TechnoClass* /*unused*/);
   virtual bool Paradrop(Coordinate coord);
-  bool Attach_Trigger(TriggerClass* trigger);
+  bool Attach_Trigger(TriggerInstance* trigger);
 
   /*
   **	Display and rendering support functionality. Supports imagery and how

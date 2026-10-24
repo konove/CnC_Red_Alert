@@ -1461,7 +1461,7 @@ bool FootClass::Per_Cell_Process(PCPType why) {
     **	Trigger event associated with the player entering the cell.
     */
     if (Cloak != game::CLOAKED) {
-      TriggerClass* trigger = TheMap().at(Coord).Trigger;
+      TriggerInstance* trigger = TheMap().at(Coord).Trigger;
       if (trigger != nullptr) {
         trigger->Spring(TriggerEventType::kPlayerEntered, this,
                         Cell::Containing(Coord));

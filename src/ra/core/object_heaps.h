@@ -86,7 +86,7 @@ class ObjectHeaps {
   game::ObjectHeap<TerrainClass>& terrain() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return terrain_;
   }
-  game::ObjectHeap<TriggerClass>& trigger() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  game::ObjectHeap<TriggerInstance>& trigger() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return trigger_;
   }
   game::ObjectHeap<UnitClass>& unit() ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -119,7 +119,7 @@ class ObjectHeaps {
   game::ObjectHeap<TeamType> team_type_;
   game::ObjectHeap<TemplateClass> tmplate_;
   game::ObjectHeap<TerrainClass> terrain_;
-  game::ObjectHeap<TriggerClass> trigger_;
+  game::ObjectHeap<TriggerInstance> trigger_;
   game::ObjectHeap<UnitClass> unit_;
   game::ObjectHeap<VesselClass> vessel_;
   game::ObjectHeap<TriggerType> trigger_type_;

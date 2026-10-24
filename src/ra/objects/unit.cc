@@ -4757,7 +4757,7 @@ void UnitClass::Read_INI(engine::file::IniFile& ini) {
           unit->Trigger = nullptr;
           TriggerType* tp = TriggerType::FromName(tokens.Next());
           if (tp != nullptr) {
-            TriggerClass* tt = FindOrMakeTrigger(tp);
+            TriggerInstance* tt = FindOrMakeTrigger(tp);
             if (tt != nullptr) {
               tt->AttachCount++;
               unit->Trigger = tt;

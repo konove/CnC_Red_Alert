@@ -201,7 +201,7 @@ class MapEditClass : public MouseClass {
   static bool Verify_House(HousesType house, const ObjectTypeClass* objtype);
   static HousesType Cycle_House(HousesType curhouse,
                                 const ObjectTypeClass* objtype);
-  //		int Trigger_Needs_Team(TriggerClass *trigger);
+  //		int Trigger_Needs_Team(TriggerInstance *trigger);
   [[noreturn]] static void Fatal(int txt);
 
   /*

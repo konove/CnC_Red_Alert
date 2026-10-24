@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// TriggerClass: making, springing and destroying the triggers in play.
+// TriggerInstance: making, springing and destroying the triggers in play.
 
 #include "ra/ai/trigger.h"
 
@@ -45,7 +45,7 @@
 
 namespace ra {
 
-TriggerClass::TriggerClass(TriggerType* type)
+TriggerInstance::TriggerInstance(TriggerType* type)
     : rtti_(RTTI_TRIGGER),
       ID(TheObjectHeaps().trigger().SlotIndexOf(this)),
       Class(type) {
@@ -53,10 +53,10 @@ TriggerClass::TriggerClass(TriggerType* type)
   Class->event2.Reset(Event2);
 }
 
-TriggerClass::TriggerClass()
+TriggerInstance::TriggerInstance()
     : rtti_(RTTI_TRIGGER), ID(TheObjectHeaps().trigger().SlotIndexOf(this)) {}
 
-TriggerClass::~TriggerClass() {
+TriggerInstance::~TriggerInstance() {
   // Fill_In_Data() counts each trigger type with an "allow win" action
   // against its house's win (Blockage); a trigger going away releases its
   // count, and BorrowedTime holds the win back four more seconds for effect.
@@ -78,10 +78,10 @@ TriggerClass::~TriggerClass() {
   ID = -1;
 }
 
-void TriggerClass::FreeAll() { TheObjectHeaps().trigger().FreeAll(); }
+void TriggerInstance::FreeAll() { TheObjectHeaps().trigger().FreeAll(); }
 
-bool TriggerClass::Spring(TriggerEventType event, ObjectClass* object,
-                          ra::Cell cell, bool forced) {
+bool TriggerInstance::Spring(TriggerEventType event, ObjectClass* object,
+                             ra::Cell cell, bool forced) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
   const bool event1_happened =
@@ -204,29 +204,29 @@ bool TriggerClass::Spring(TriggerEventType event, ObjectClass* object,
   return false;
 }
 
-void* TriggerClass::operator new(std::size_t /*unused*/) noexcept {
+void* TriggerInstance::operator new(std::size_t /*unused*/) noexcept {
   void* slot = TheObjectHeaps().trigger().Allocate();
   if (slot) {
-    static_cast<TriggerClass*>(slot)->is_active_ = true;
+    static_cast<TriggerInstance*>(slot)->is_active_ = true;
   }
 
   return slot;
 }
 
-void TriggerClass::operator delete(void* pointer) {
+void TriggerInstance::operator delete(void* pointer) {
   if (pointer) {
-    static_cast<TriggerClass*>(pointer)->is_active_ = false;
+    static_cast<TriggerInstance*>(pointer)->is_active_ = false;
   }
-  TheObjectHeaps().trigger().Free(static_cast<TriggerClass*>(pointer));
+  TheObjectHeaps().trigger().Free(static_cast<TriggerInstance*>(pointer));
 }
 
-Target TriggerClass::AsTarget() const {
+Target TriggerInstance::AsTarget() const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
   return Target::Make(RTTI_TRIGGER, ID);
 }
 
-TriggerClass* FindOrMakeTrigger(TriggerType* type) {
+TriggerInstance* FindOrMakeTrigger(TriggerType* type) {
   if (!type) {
     return nullptr;
   }
@@ -238,11 +238,11 @@ TriggerClass* FindOrMakeTrigger(TriggerType* type) {
   }
 
   // No trigger was found, so make one.
-  return base::NewPooled<TriggerClass>(type);
+  return base::NewPooled<TriggerInstance>(type);
 }
 
-void EraseTrigger(std::vector<TriggerClass*>& triggers, int& cursor,
-                  const TriggerClass* trigger) {
+void EraseTrigger(std::vector<TriggerInstance*>& triggers, int& cursor,
+                  const TriggerInstance* trigger) {
   const base::ssize index = base::IndexOf(triggers, trigger);
   if (index < 0) {
     return;
@@ -256,7 +256,7 @@ void EraseTrigger(std::vector<TriggerClass*>& triggers, int& cursor,
   }
 }
 
-void TriggerClass::Detach(Target target, bool /*unused*/) const {
+void TriggerInstance::Detach(Target target, bool /*unused*/) const {
   if (target.kind() == RTTI_TRIGGERTYPE) {
     DCHECK(Class != target.AsTriggerType());
   }

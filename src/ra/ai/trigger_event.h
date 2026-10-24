@@ -120,7 +120,7 @@ NeedType EventNeed(TriggerEventType event);
 const char* EventName(TriggerEventType event);
 
 // The state one trigger keeps for one of its events, which a trigger type's
-// TriggerEvent reads and writes; TriggerClass holds one for each of its two
+// TriggerEvent reads and writes; TriggerInstance holds one for each of its two
 // events.
 struct TriggerEventState {
   // Set when an event that happens at a moment (a structure being built, an

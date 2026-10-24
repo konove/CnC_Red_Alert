@@ -201,7 +201,7 @@ class TeamClass : public AbstractClass {
   **	If there is a trigger that should be attached to every member of this
   *team, then *	it is pointed to by this.
   */
-  TriggerClass* Trigger = nullptr;
+  TriggerInstance* Trigger = nullptr;
 
   //------------------------------------------------------------
   explicit TeamClass(TeamType* type ABSL_ATTRIBUTE_LIFETIME_BOUND,

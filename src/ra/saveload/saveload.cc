@@ -166,7 +166,7 @@ template <class Archive>
 // Appending invalidates the elements, not the vector the reference names.
 // NOLINTBEGIN(clang-diagnostic-lifetime-safety-invalidation)
 static void SerializeTriggerList(Archive& ar,
-                                 std::vector<TriggerClass*>& list) {
+                                 std::vector<TriggerInstance*>& list) {
   // NOLINTEND(clang-diagnostic-lifetime-safety-invalidation)
   auto count = static_cast<int32_t>(list.size());
   ar(count);

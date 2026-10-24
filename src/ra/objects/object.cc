@@ -1758,9 +1758,9 @@ bool ObjectClass::Paradrop(Coordinate coord) {
  *                                                                                             *
  * HISTORY: * 05/06/1996 JLB : Created. *
  *=============================================================================================*/
-bool ObjectClass::Attach_Trigger(TriggerClass* trigger) {
+bool ObjectClass::Attach_Trigger(TriggerInstance* trigger) {
   if (Trigger != nullptr) {
-    TriggerClass* tptr = Trigger;
+    TriggerInstance* tptr = Trigger;
     tptr->AttachCount--;
     Trigger = nullptr;
   }

@@ -335,7 +335,7 @@ bool ScenarioClass::Set_Global_To(int global, bool value) {
       *elapsed time event associated, it *	will be reset at this time.
       */
       for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
-        TriggerClass* tp = TheObjectHeaps().trigger().ActiveAt(index);
+        TriggerInstance* tp = TheObjectHeaps().trigger().ActiveAt(index);
         if ((tp->Class->event1.type() == TriggerEventType::kGlobalSet ||
              tp->Class->event1.type() == TriggerEventType::kGlobalClear) &&
             tp->Class->event1.value() == global) {
@@ -774,7 +774,7 @@ void Clear_Scenario() {
   ObjectClass::Init();
   TeamType::FreeAll();
   TeamClass::Init();
-  TriggerClass::FreeAll();
+  TriggerInstance::FreeAll();
   TriggerType::DestroyAll();
   AircraftClass::Init();
   AnimClass::Init();

@@ -2537,13 +2537,12 @@ int MapEditClass::Load_Scenario() {
    *   11/29/1994 BR : Created.                                              *
    *=========================================================================*/
   void MapEditClass::Handle_Triggers() {
-
     /*
     **	Trigger dialog processing loop:
     **	- Invoke the trigger selection dialog. If a trigger's selected, break
     **	  & return
     **	- If user wants to edit the current trigger, do so
-    **	- If user wants to create new trigger, new a TriggerClass & edit it
+    **	- If user wants to create new trigger, new a TriggerInstance & edit it
     **	- If user wants to delete trigger, delete the current trigger
     **	- Keep looping until 'OK'
     */

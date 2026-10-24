@@ -26,7 +26,7 @@ class TeamClass;
 class TeamType;
 class TechnoClass;
 class TechnoTypeClass;
-class TriggerClass;
+class TriggerInstance;
 class TriggerType;
 class UnitClass;
 class VesselClass;
@@ -182,7 +182,7 @@ class Target {
   [[nodiscard]] InfantryClass* absl_nullable AsInfantry() const;
   [[nodiscard]] TeamClass* absl_nullable AsTeam() const;
   [[nodiscard]] TeamType* absl_nullable AsTeamType() const;
-  [[nodiscard]] TriggerClass* absl_nullable AsTrigger() const;
+  [[nodiscard]] TriggerInstance* absl_nullable AsTrigger() const;
   [[nodiscard]] TriggerType* absl_nullable AsTriggerType() const;
   [[nodiscard]] UnitClass* absl_nullable AsUnit() const;
   [[nodiscard]] VesselClass* absl_nullable AsVessel() const;

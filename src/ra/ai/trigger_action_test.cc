@@ -509,10 +509,10 @@ TEST_F(TriggerActionGameTest, TheOtherHouseWinningMeansThePlayerLoses) {
 
 TEST_F(TriggerActionGameTest, DestroyTriggerDeletesEveryTriggerOfTheType) {
   auto* other_type = base::NewPooled<TriggerType>();
-  base::NewPooled<TriggerClass>(trigger_type_);
-  const TriggerClass* kept = base::NewPooled<TriggerClass>(other_type);
-  base::NewPooled<TriggerClass>(trigger_type_);
-  base::NewPooled<TriggerClass>(trigger_type_);
+  base::NewPooled<TriggerInstance>(trigger_type_);
+  const TriggerInstance* kept = base::NewPooled<TriggerInstance>(other_type);
+  base::NewPooled<TriggerInstance>(trigger_type_);
+  base::NewPooled<TriggerInstance>(trigger_type_);
   ASSERT_EQ(TheObjectHeaps().trigger().Count(), 4);
 
   EXPECT_TRUE(Perform({.type = TriggerActionType::kDestroyTrigger,
@@ -527,9 +527,9 @@ TEST_F(TriggerActionGameTest, DestroyTriggerDeletesEveryTriggerOfTheType) {
 // sprung whichever side of it the destroyed ones were.
 TEST_F(TriggerActionGameTest, DestroyTriggerKeepsTheListCursorsInPlace) {
   auto* other_type = base::NewPooled<TriggerType>();
-  auto* before = base::NewPooled<TriggerClass>(trigger_type_);
-  auto* sprung = base::NewPooled<TriggerClass>(other_type);
-  auto* after = base::NewPooled<TriggerClass>(trigger_type_);
+  auto* before = base::NewPooled<TriggerInstance>(trigger_type_);
+  auto* sprung = base::NewPooled<TriggerInstance>(other_type);
+  auto* after = base::NewPooled<TriggerInstance>(trigger_type_);
   TheWorld().logic_triggers() = {before, sprung, after};
   TheWorld().logic_trigger_id() = 1;
   TheWorld().map_triggers() = {sprung, after};
@@ -538,9 +538,9 @@ TEST_F(TriggerActionGameTest, DestroyTriggerKeepsTheListCursorsInPlace) {
   EXPECT_TRUE(Perform({.type = TriggerActionType::kDestroyTrigger,
                        .trigger_type = trigger_type_}));
 
-  ASSERT_EQ(TheWorld().logic_triggers(), std::vector<TriggerClass*>{sprung});
+  ASSERT_EQ(TheWorld().logic_triggers(), std::vector<TriggerInstance*>{sprung});
   EXPECT_EQ(TheWorld().logic_trigger_id(), 0);
-  ASSERT_EQ(TheWorld().map_triggers(), std::vector<TriggerClass*>{sprung});
+  ASSERT_EQ(TheWorld().map_triggers(), std::vector<TriggerInstance*>{sprung});
   EXPECT_EQ(TheWorld().map_trigger_id(), 0);
 }
 
@@ -560,7 +560,7 @@ TEST_F(TriggerActionGameTest, ClobberingAHouseDetachesItsTriggers) {
 }
 
 TEST_F(TriggerActionGameTest, DestroyTriggerWithNoTypeDeletesNothing) {
-  base::NewPooled<TriggerClass>(trigger_type_);
+  base::NewPooled<TriggerInstance>(trigger_type_);
   EXPECT_TRUE(Perform(Record(TriggerActionType::kDestroyTrigger)));
   EXPECT_EQ(TheObjectHeaps().trigger().Count(), 1);
 }
@@ -637,8 +637,8 @@ TEST_F(TriggerActionGameTest, DestroyObjectIgnoresAnObjectAlreadyDead) {
 
 TEST_F(TriggerActionGameTest, DestroyObjectKillsEverythingTheTriggerIsOn) {
   UnitTypeClass::As_Reference(UNIT_JEEP).MaxStrength = 100;
-  auto* trigger = base::NewPooled<TriggerClass>(trigger_type_);
-  auto* other = base::NewPooled<TriggerClass>(trigger_type_);
+  auto* trigger = base::NewPooled<TriggerInstance>(trigger_type_);
+  auto* other = base::NewPooled<TriggerInstance>(trigger_type_);
   auto* attached = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_USSR);
   auto* bystander = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_USSR);
   attached->Trigger = trigger;

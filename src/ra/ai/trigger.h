@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// TriggerClass, a scenario trigger in play: the live instance of a
+// TriggerInstance, a scenario trigger in play: the live instance of a
 // TriggerType, with the state its events keep between checks and what it is
 // attached to.
 
@@ -48,11 +48,11 @@ namespace ra {
 // destroyed with base::DeletePooled() or by Spring().
 //
 // Example:
-//   TriggerClass* trigger = FindOrMakeTrigger(trigger_type);
+//   TriggerInstance* trigger = FindOrMakeTrigger(trigger_type);
 //   if (trigger != nullptr && trigger->Spring(TriggerEventType::kTime)) {
 //     // The trigger went off and is gone; do not use `trigger` again.
 //   }
-class TriggerClass {
+class TriggerInstance {
  public:
   // Always RTTI_TRIGGER.
   RTTIType rtti_;
@@ -70,14 +70,14 @@ class TriggerClass {
 
   // Makes the trigger for `type` with both events armed. Returns through
   // operator new, which yields nullptr when the heap is full.
-  explicit TriggerClass(TriggerType* type ABSL_ATTRIBUTE_LIFETIME_BOUND);
+  explicit TriggerInstance(TriggerType* type ABSL_ATTRIBUTE_LIFETIME_BOUND);
   // Lifts the hold this trigger kept on its house's win, if its first action
   // is "allow win", and starts the pause before the win.
-  ~TriggerClass();
-  TriggerClass(const TriggerClass&) = delete;
-  TriggerClass& operator=(const TriggerClass&) = delete;
-  TriggerClass(TriggerClass&&) = delete;
-  TriggerClass& operator=(TriggerClass&&) = delete;
+  ~TriggerInstance();
+  TriggerInstance(const TriggerInstance&) = delete;
+  TriggerInstance& operator=(const TriggerInstance&) = delete;
+  TriggerInstance(TriggerInstance&&) = delete;
+  TriggerInstance& operator=(TriggerInstance&&) = delete;
 
   // Frees every trigger, for a new scenario. The destructors do not run:
   // the houses whose win they would release are being cleared too.
@@ -153,24 +153,24 @@ class TriggerClass {
  private:
   // Shell for ObjectHeap::Load: a fully initialized object with no
   // trigger type, filled in by Serialize().
-  TriggerClass();
-  friend class game::ObjectHeap<TriggerClass>;
+  TriggerInstance();
+  friend class game::ObjectHeap<TriggerInstance>;
 };
 
 // Returns the trigger made from `type`, making one when there is none
 // yet. Returns nullptr when `type` is nullptr, or when there is no
 // trigger yet and the trigger heap is full.
-TriggerClass* FindOrMakeTrigger(TriggerType* type);
+TriggerInstance* FindOrMakeTrigger(TriggerType* type);
 
 // Removes `trigger` from `triggers`, a list the AI walks with `cursor` as its
 // index, and steps `cursor` back when the removal moves the trigger it points
 // at down a slot, so the walk goes on with the trigger after it. Does nothing
 // if `trigger` is not in the list.
-void EraseTrigger(std::vector<TriggerClass*>& triggers, int& cursor,
-                  const TriggerClass* trigger);
+void EraseTrigger(std::vector<TriggerInstance*>& triggers, int& cursor,
+                  const TriggerInstance* trigger);
 
-extern template void TriggerClass::Serialize<ArchiveWriter>(ArchiveWriter&);
-extern template void TriggerClass::Serialize<ArchiveReader>(ArchiveReader&);
+extern template void TriggerInstance::Serialize<ArchiveWriter>(ArchiveWriter&);
+extern template void TriggerInstance::Serialize<ArchiveReader>(ArchiveReader&);
 
 }  // namespace ra
 

@@ -346,7 +346,7 @@ TeamClass::TeamClass(TeamType* type, HouseClass* owner)
   **	create an instance of that trigger and attach it to the team.
   */
   if (Class->trigger() != nullptr) {
-    Trigger = base::NewPooled<TriggerClass>(Class->trigger());
+    Trigger = base::NewPooled<TriggerInstance>(Class->trigger());
   }
 }
 
@@ -513,7 +513,8 @@ void TeamClass::AI() {
         if (IsLeaveMap) {
           for (int index = 0; index < std::ssize(TheWorld().logic_triggers());
                index++) {
-            TriggerClass* trig = base::At(TheWorld().logic_triggers(), index);
+            TriggerInstance* trig =
+                base::At(TheWorld().logic_triggers(), index);
             if (trig->Spring(TriggerEventType::kLeavesMap)) {
               index--;
               if (std::ssize(TheWorld().logic_triggers()) == 0) {
@@ -660,7 +661,7 @@ void TeamClass::AI() {
     if (IsLeaveMap) {
       for (int index = 0; index < std::ssize(TheWorld().logic_triggers());
            index++) {
-        TriggerClass* trig = base::At(TheWorld().logic_triggers(), index);
+        TriggerInstance* trig = base::At(TheWorld().logic_triggers(), index);
         if (trig->Spring(TriggerEventType::kLeavesMap)) {
           index--;
           if (std::ssize(TheWorld().logic_triggers()) == 0) {

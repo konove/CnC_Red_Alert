@@ -145,7 +145,7 @@ class CellClass {
   **	This is the trigger ID for any trigger that might be attached to
   **	this cell.
   */
-  TriggerClass* Trigger = nullptr;
+  TriggerInstance* Trigger = nullptr;
 
   /*
   **	This contains the icon number and set to use for the base

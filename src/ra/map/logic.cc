@@ -104,7 +104,7 @@ void LogicClass::AI() {
   for (TheWorld().logic_trigger_id() = 0;
        TheWorld().logic_trigger_id() < std::ssize(TheWorld().logic_triggers());
        TheWorld().logic_trigger_id()++) {
-    TriggerClass* trig =
+    TriggerInstance* trig =
         base::At(TheWorld().logic_triggers(), TheWorld().logic_trigger_id());
 
     /*

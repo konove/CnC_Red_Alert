@@ -1650,7 +1650,7 @@ void MapEditClass::Place_Trigger(int x, int y) {
   const TriggerAttachment a1 = CurTrigger->AttachesTo();
   if (object && base::Any(a1 & TriggerAttachment::kObject)) {
     if (CurTrigger) {
-      TriggerClass* tt = FindOrMakeTrigger(CurTrigger);
+      TriggerInstance* tt = FindOrMakeTrigger(CurTrigger);
       if (tt) {
         object->Trigger = tt;
       }
@@ -1660,7 +1660,7 @@ void MapEditClass::Place_Trigger(int x, int y) {
     **	Assign trigger to a cell
     */
     if (base::Any(a1 & TriggerAttachment::kCell) && CurTrigger) {
-      TriggerClass* tt = FindOrMakeTrigger(CurTrigger);
+      TriggerInstance* tt = FindOrMakeTrigger(CurTrigger);
       TheMap().at(cell).Trigger = tt;
     }
     //			CellTriggers[cell] = CurTrigger;
