@@ -601,6 +601,13 @@ class SessionClass {
   // for a list box to show the strings in. The list itself keeps the order
   // the INI file gives it, which every InitStringIndex counts in.
   [[nodiscard]] std::vector<int> InitStringDisplayOrder() const;
+  // Erases init string `index`, which must be in range, from InitStrings, and
+  // keeps every index into the list naming the string it named: the serial
+  // defaults', each phone book entry's and `*editing`'s, a copy of settings a
+  // dialog is changing (may be nullptr, or one of the others). An index that
+  // named the erased string moves to the first string, or to -1, send none,
+  // when the list is now empty.
+  void DeleteInitString(int index, SerialSettingsType* editing);
   void Read_Scenario_Descriptions();
   void Free_Scenario_Descriptions();
 

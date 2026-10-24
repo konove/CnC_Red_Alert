@@ -815,6 +815,33 @@ std::vector<int> SessionClass::InitStringDisplayOrder() const {
   return order;
 }
 
+void SessionClass::DeleteInitString(const int index,
+                                    SerialSettingsType* const editing) {
+  InitStrings.Delete(index);
+
+  // The first string is the one the dialog selects when its own index falls
+  // off the end of the list.
+  const int fallback = InitStrings.Count() == 0 ? -1 : 0;
+  const auto renumber = [index, fallback](SerialSettingsType& settings) {
+    if (settings.InitStringIndex == index) {
+      settings.InitStringIndex = fallback;
+    } else if (settings.InitStringIndex > index) {
+      --settings.InitStringIndex;
+    }
+  };
+  // Each settings once: `editing` may be one of the stored ones.
+  bool editing_done = editing == nullptr || editing == &SerialDefaults;
+  renumber(SerialDefaults);
+  for (base::ssize i = 0; i < PhoneBook.Count(); i++) {
+    SerialSettingsType& settings = PhoneBook.at(i)->Settings;
+    renumber(settings);
+    editing_done = editing_done || editing == &settings;
+  }
+  if (!editing_done) {
+    renumber(*editing);
+  }
+}
+
 /*
 ** Certain missions are 126x126 size, and those can't be downloaded to a
 ** non-Aftermath player, so this function checks to see if the map in

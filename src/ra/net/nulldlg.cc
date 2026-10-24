@@ -2323,7 +2323,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
       case engine::window::ButtonKey(kButtonDelete):
 
         if (TheSession().InitStrings.Count() && initstr_index != -1) {
-          TheSession().InitStrings.Delete(initstr_index);
+          TheSession().DeleteInitString(initstr_index, settings);
           initstr_order = Build_Init_String_Listbox(&initstrlist, &initstr_edt,
                                                     initstrbuf, &initstr_index);
         }
