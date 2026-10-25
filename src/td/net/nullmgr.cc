@@ -405,7 +405,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
       ** Handle error case.
       */
       if (status < ASSUCCESS) {
-        if (CCMessageBox().Process(TXT_ERROR_NO_INIT, TXT_IGNORE, TXT_CANCEL)) {
+        if (MessageDialog().Process(TXT_ERROR_NO_INIT, TXT_IGNORE,
+                                    TXT_CANCEL)) {
           return 0;
         }
         error_count++;
@@ -435,8 +436,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
         status = Send_Modem_Command(send_string, '\r', buffer, 81,
                                     DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_FLOW_CONTROL_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_FLOW_CONTROL_RESPONSE, TXT_IGNORE,
+                                    TXT_CANCEL)) {
           return 0;
         }
       }
@@ -451,8 +452,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
         status = Send_Modem_Command(send_string, '\r', buffer, 81,
                                     DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_FLOW_CONTROL_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_FLOW_CONTROL_RESPONSE, TXT_IGNORE,
+                                    TXT_CANCEL)) {
           return 0;
         }
       }
@@ -468,8 +469,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
             TheNetwork().modem_registry()->Get_Modem_Compression_Enable());
         Send_Modem_Command(send_string, '\r', buffer, 81, DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_COMPRESSION_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_COMPRESSION_RESPONSE, TXT_IGNORE,
+                                    TXT_CANCEL)) {
           return 0;
         }
       }
@@ -480,8 +481,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
             TheNetwork().modem_registry()->Get_Modem_Compression_Disable());
         Send_Modem_Command(send_string, '\r', buffer, 81, DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_COMPRESSION_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_COMPRESSION_RESPONSE, TXT_IGNORE,
+                                    TXT_CANCEL)) {
           return 0;
         }
       }
@@ -497,8 +498,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
             TheNetwork().modem_registry()->Get_Modem_Error_Correction_Enable());
         Send_Modem_Command(send_string, '\r', buffer, 81, DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_ERROR_CORRECTION_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_ERROR_CORRECTION_RESPONSE,
+                                    TXT_IGNORE, TXT_CANCEL)) {
           return 0;
         }
       }
@@ -510,8 +511,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
                              ->Get_Modem_Error_Correction_Disable());
         Send_Modem_Command(send_string, '\r', buffer, 81, DEFAULT_TIMEOUT, 1);
         if ((status != kModemCmdOk && status != kModemCmd0) &&
-            CCMessageBox().Process(TXT_NO_ERROR_CORRECTION_RESPONSE, TXT_IGNORE,
-                                   TXT_CANCEL)) {
+            MessageDialog().Process(TXT_NO_ERROR_CORRECTION_RESPONSE,
+                                    TXT_IGNORE, TXT_CANCEL)) {
           return 0;
         }
       }
@@ -523,7 +524,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   status = Send_Modem_Command("ATS0=0", '\r', buffer, 81, DEFAULT_TIMEOUT,
                               INIT_COMMAND_RETRIES);
   if (status != kModemCmdOk) {
-    if (CCMessageBox().Process(TXT_ERROR_NO_DISABLE, TXT_IGNORE, TXT_CANCEL)) {
+    if (MessageDialog().Process(TXT_ERROR_NO_DISABLE, TXT_IGNORE, TXT_CANCEL)) {
       return 0;
     }
     error_count++;
@@ -533,7 +534,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   ** If we had an unreasonable number of ignored errors then return failure
   */
   if (error_count >= 3) {
-    CCMessageBox().Process(TXT_ERROR_TOO_MANY, TXT_OK);
+    MessageDialog().Process(TXT_ERROR_TOO_MANY, TXT_OK);
     return 0;
   }
 
@@ -978,7 +979,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
         process = false;
       } else if (std::string_view(comm_buffer).starts_with("ERRO")) {
         dialstatus = DIAL_ERROR;
-        CCMessageBox().Process("Error - Modem returned error status.", TXT_OK);
+        MessageDialog().Process("Error - Modem returned error status.", TXT_OK);
         process = false;
       }
     }
@@ -991,8 +992,8 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
           dialstatus = DIAL_CONNECTED;
         } else {
           dialstatus = DIAL_ERROR;
-          CCMessageBox().Process("Error - TIme out waiting for connect.",
-                                 TXT_OK);
+          MessageDialog().Process("Error - TIme out waiting for connect.",
+                                  TXT_OK);
         }
         process = false;
       } else {

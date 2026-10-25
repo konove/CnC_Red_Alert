@@ -473,15 +473,15 @@ bool Do_The_Internet_Menu_Thang() {
       if (!Spawn_WChat(true)) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
-        CCMessageBox().Process(TXT_ERROR_UNABLE_TO_RUN_WCHAT, TXT_OK);
+        MessageDialog().Process(TXT_ERROR_UNABLE_TO_RUN_WCHAT, TXT_OK);
         view.Clear();
         return false;
       }
     } else {
       Load_Title_Page(true);
       Set_Palette(ThePalettes().title_palette());
-      if (CCMessageBox().Process(TXT_EXPLAIN_REGISTRATION, TXT_REGISTER,
-                                 TXT_CANCEL)) {
+      if (MessageDialog().Process(TXT_EXPLAIN_REGISTRATION, TXT_REGISTER,
+                                  TXT_CANCEL)) {
         view.Clear();
         return false;
       }

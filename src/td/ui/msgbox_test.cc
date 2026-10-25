@@ -1,4 +1,4 @@
-// Tests for CCMessageBox, played by a script on a headless screen: which
+// Tests for MessageDialog, played by a script on a headless screen: which
 // button each key and click picks, and what the box draws.
 
 #include "td/ui/msgbox.h"
@@ -25,13 +25,13 @@ namespace {
 using engine::window::KN_ESC;
 using engine::window::KN_RETURN;
 
-class CCMessageBoxTest : public UiFixture {
+class MessageDialogTest : public UiFixture {
  protected:
   // Shows `message` with `labels` as the buttons, in screen order.
   static int Ask(const std::string_view message,
                  const std::initializer_list<std::string_view> labels) {
-    return CCMessageBox().Process(message,
-                                  std::span(labels.begin(), labels.end()));
+    return MessageDialog().Process(message,
+                                   std::span(labels.begin(), labels.end()));
   }
 
   // Every pixel of the visible screen, row by row.
@@ -43,19 +43,19 @@ class CCMessageBoxTest : public UiFixture {
   }
 };
 
-TEST_F(CCMessageBoxTest, EscPicksALoneButton) {
+TEST_F(MessageDialogTest, EscPicksALoneButton) {
   player().At(2).Key(KN_ESC);
 
   EXPECT_EQ(Ask("Hi", {"OK"}), 0);
 }
 
-TEST_F(CCMessageBoxTest, EscPicksTheRightOfTwoButtons) {
+TEST_F(MessageDialogTest, EscPicksTheRightOfTwoButtons) {
   player().At(2).Key(KN_ESC);
 
   EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 1);
 }
 
-TEST_F(CCMessageBoxTest, AMessageNumberWithoutTextDrawsAnEmptyBox) {
+TEST_F(MessageDialogTest, AMessageNumberWithoutTextDrawsAnEmptyBox) {
   SetText(TXT_OK, "OK");
   std::vector<uint8_t> empty;
   std::vector<uint8_t> null;
@@ -70,7 +70,7 @@ TEST_F(CCMessageBoxTest, AMessageNumberWithoutTextDrawsAnEmptyBox) {
   EXPECT_EQ(Ask("", {"OK"}), 0);
   // Past the end of the text table, so Text_String() has nothing for it.
   constexpr int kNoSuchText = 9999;
-  EXPECT_EQ(CCMessageBox().Process(kNoSuchText, TXT_OK), 0);
+  EXPECT_EQ(MessageDialog().Process(kNoSuchText, TXT_OK), 0);
   EXPECT_EQ(null, empty);
 }
 

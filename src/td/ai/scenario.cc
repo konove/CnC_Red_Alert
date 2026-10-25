@@ -237,7 +237,7 @@ bool Read_Scenario(char* root) {
   } else {
     Fade_Palette_To(ThePalettes().game_palette(), kFadePaletteFast, Call_Back);
     game::TheMouse().Show();
-    CCMessageBox().Process(TXT_UNABLE_READ_SCENARIO);
+    MessageDialog().Process(TXT_UNABLE_READ_SCENARIO);
     game::TheMouse().Hide();
     // Left raised, the rest of the session would play as if a scenario were
     // being placed.
@@ -648,7 +648,7 @@ void Do_Lose() {
   Set_Palette(ThePalettes().game_palette());
   game::TheMouse().Show();
   if (!TheSession().playback_game() &&
-      !CCMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
+      !MessageDialog().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
     game::TheMouse().Hide();
     game::TheKeyboard().Clear();
     Start_Scenario(TheWorld().scenario_name(), false);
@@ -681,7 +681,7 @@ void Do_Lose() {
 void Do_Restart() {
   {
     const engine::window::HardwareCursor::ShownScope shown(game::TheMouse());
-    CCMessageBox().Process(TXT_RESTARTING, TXT_NONE);
+    MessageDialog().Process(TXT_RESTARTING, TXT_NONE);
     TheMap().Set_Default_Mouse(MOUSE_NORMAL);
     game::TheKeyboard().Clear();
     Start_Scenario(TheWorld().scenario_name(), false);
@@ -716,7 +716,7 @@ bool Restate_Mission(const char* name, int right_btn, int left_btn) {
     base::SafeAppend(fname, ".CPS");
 
     if (GameFile(fname).IsAvailable()) {
-      CCMessageBox box(TXT_NONE, true);
+      MessageDialog box(TXT_NONE, true);
       return (box.Process(fname, right_btn, left_btn));
     }
 #else
@@ -749,7 +749,7 @@ bool Restate_Mission(const char* name, int right_btn, int left_btn) {
 
       const engine::window::HardwareCursor::ShownScope shown(game::TheMouse());
       const int button =
-          CCMessageBox(TXT_OBJECTIVE).Process(_buff, right_btn, left_btn);
+          MessageDialog(TXT_OBJECTIVE).Process(_buff, right_btn, left_btn);
       return button != 0 || !brief;
     }
 #endif

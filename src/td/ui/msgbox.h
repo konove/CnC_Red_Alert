@@ -42,13 +42,13 @@ namespace td {
 // options menu's quit box (td/screens/goptions.cc) is written for this.
 //
 // Example:
-//   if (CCMessageBox().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
-class CCMessageBox {
+//   if (MessageDialog().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
+class MessageDialog {
   // Text number of the caption drawn across the top; TXT_NONE for none.
   int Caption;
 
  public:
-  explicit CCMessageBox(int caption = TXT_NONE) : Caption(caption) {}
+  explicit MessageDialog(int caption = TXT_NONE) : Caption(caption) {}
 
   // Shows `message` with one button for each of `labels`, at most three and
   // none empty, given in screen order from the left, and waits for the player

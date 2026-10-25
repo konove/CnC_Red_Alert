@@ -437,7 +437,7 @@ void GameControlsClass::Process() {
 
         case kButtonSound:
           if (!engine::audio::TheAudio().is_open()) {
-            CCMessageBox().Process(TXT_NO_SOUND_CARD);
+            MessageDialog().Process(TXT_NO_SOUND_CARD);
             process = true;
             display = true;
             refresh = true;

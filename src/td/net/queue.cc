@@ -676,11 +676,11 @@ static void Queue_AI_Multiplayer() {
 
     if (rc != RC_NORMAL) {
       if (rc == RC_NOT_RESPONDING) {
-        CCMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
       } else if (rc == RC_SCENARIO_MISMATCH) {
-        CCMessageBox().Process(TXT_SCENARIOS_DO_NOT_MATCH);
+        MessageDialog().Process(TXT_SCENARIOS_DO_NOT_MATCH);
       } else if (rc == RC_DOLIST_FULL) {
-        CCMessageBox().Process(TXT_QUEUE_FULL);
+        MessageDialog().Process(TXT_QUEUE_FULL);
       }
       Stop_Game();
       return;
@@ -781,11 +781,11 @@ static void Queue_AI_Multiplayer() {
 
   if (rc != RC_NORMAL) {
     if (rc == RC_NOT_RESPONDING) {
-      CCMessageBox().Process(TXT_SYSTEM_NOT_RESPONDING);
+      MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
     } else if (rc == RC_SCENARIO_MISMATCH) {
-      CCMessageBox().Process(TXT_SCENARIOS_DO_NOT_MATCH);
+      MessageDialog().Process(TXT_SCENARIOS_DO_NOT_MATCH);
     } else if (rc == RC_DOLIST_FULL) {
-      CCMessageBox().Process(TXT_QUEUE_FULL);
+      MessageDialog().Process(TXT_QUEUE_FULL);
     }
     Stop_Game();
     return;
@@ -3189,7 +3189,7 @@ static int Execute_DoList(
 #ifndef DEMO
           Dump_Packet_Too_Late_Stuff(&TheNetwork().do_list().at(j));
 #endif  // DEMO
-          CCMessageBox().Process(TXT_PACKET_TOO_LATE);
+          MessageDialog().Process(TXT_PACKET_TOO_LATE);
           return 0;
         }
 
@@ -3288,8 +3288,8 @@ static int Execute_DoList(
                                             .data<EventClass::FrameInfoData>()
                                             .CRC) {
               Print_CRCs(&TheNetwork().do_list().at(j));
-              if (CCMessageBox().Process(TXT_OUT_OF_SYNC, TXT_CONTINUE,
-                                         TXT_STOP) == 0) {
+              if (MessageDialog().Process(TXT_OUT_OF_SYNC, TXT_CONTINUE,
+                                          TXT_STOP) == 0) {
                 if (TheSession().type() == GAME_MODEM ||
                     TheSession().type() == GAME_NULL_MODEM) {
                   Destroy_Null_Connection(

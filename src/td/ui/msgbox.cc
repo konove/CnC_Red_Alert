@@ -62,9 +62,9 @@ using enum engine::window::KeyNumber;
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
-int CCMessageBox::Process(const std::string_view message,
-                          const std::span<const std::string_view> labels,
-                          const bool preserve) const {
+int MessageDialog::Process(const std::string_view message,
+                           const std::span<const std::string_view> labels,
+                           const bool preserve) const {
   CHECK_LE(std::ssize(labels), 3);
   CHECK(std::ranges::none_of(labels, &std::string_view::empty));
   // The picked button's place from the left, 0 to 2; -1 until one is picked.
@@ -341,9 +341,9 @@ int CCMessageBox::Process(const std::string_view message,
   return retval;
 }
 
-int CCMessageBox::Process(const std::string_view message, const int b1txt,
-                          const int b2txt, const int b3txt,
-                          const bool preserve) const {
+int MessageDialog::Process(const std::string_view message, const int b1txt,
+                           const int b2txt, const int b3txt,
+                           const bool preserve) const {
   // A number without text ends the row: the buttons are the labels before it.
   const std::array<std::string_view, 3> texts = {
       TextStringView(b1txt), TextStringView(b2txt), TextStringView(b3txt)};
@@ -356,8 +356,8 @@ int CCMessageBox::Process(const std::string_view message, const int b1txt,
                  preserve);
 }
 
-int CCMessageBox::Process(const int message, const int b1txt, const int b2txt,
-                          const int b3txt, const bool preserve) const {
+int MessageDialog::Process(const int message, const int b1txt, const int b2txt,
+                           const int b3txt, const bool preserve) const {
   return Process(TextStringView(message), b1txt, b2txt, b3txt, preserve);
 }
 
