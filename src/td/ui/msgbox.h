@@ -44,9 +44,6 @@ namespace td {
 // Example:
 //   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
 class MessageDialog {
-  // Text number of the caption drawn across the top; TXT_NONE for none.
-  int caption_;
-
  public:
   explicit MessageDialog(int caption = TXT_NONE) : caption_(caption) {}
 
@@ -76,6 +73,10 @@ class MessageDialog {
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   int Show(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
            int label3 = TXT_NONE, bool restore_screen = false) const;
+
+ private:
+  // Text number of the caption drawn across the top; TXT_NONE for none.
+  int caption_;
 };
 
 }  // namespace td
