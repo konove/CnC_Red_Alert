@@ -120,9 +120,9 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // The wrapped message decides the size of the box: 20 pixels of margin on
   // each side of a text column at least 50 wide, and 30 more in height (60
   // with buttons, for the button row) for the caption and the margins.
-  // TODO: SafeCopy() ignores a null `msg`, which the text-number overload
-  // passes for a number the table has no text for, and then only the last
-  // byte of buffer[] is set: the box wraps and prints whatever the stack held.
+  // A null `msg`, which the text-number overload passes for a number the
+  // table has no text for, is an empty message.
+  base::At(buffer, 0) = 0;
   base::At(buffer, BUFFSIZE - 1) = 0;
   base::SafeCopy(std::span(buffer).first(BUFFSIZE - 1), msg);
   int width = 0;
