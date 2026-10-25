@@ -12,12 +12,12 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "engine/window/scripted_player.h"
+#include "game/ui/gadget_list.h"
 #include "gtest/gtest.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
-#include "ra/startup/game_state.h"
 #include "ra/startup/ui_test_util.h"
 #include "ra/ui/color_scheme.h"
 
@@ -245,13 +245,14 @@ TEST_F(MessageDialogTest, OtherKeysAreIgnored) {
   EXPECT_TRUE(player().finished());
 }
 
-TEST_F(MessageDialogTest, TheCancelFlagActsAsEscAndIsCleared) {
-  TheGameState().cancel_msgbox() = true;
-  // Never reached: the flag closes the box on the first frame.
+TEST_F(MessageDialogTest, ARequestedCancelActsAsEsc) {
+  // Requested from inside the loop, as WOL does from its callbacks.
+  player().At(2).Do([] { game::GadgetList::RequestCancel(); });
+  // Never reached: the cancel closes the box first.
   player().At(5).Key(KN_RETURN);
 
   EXPECT_EQ(Ask("Hi", {"Yes", "No"}), 1);
-  EXPECT_FALSE(TheGameState().cancel_msgbox());
+  EXPECT_FALSE(game::GadgetList::TakeCancelRequest());
   EXPECT_FALSE(player().finished());
 }
 

@@ -298,9 +298,11 @@ const char* SimpleEditDlgClass::Show() {
       bReturnDown = false;
     }
 
-    //	I really hate to do this, but...      ajw
-    if (TheGameState().cancel_msgbox()) {
-      TheGameState().cancel_msgbox() = false;
+    // An Esc that is not held any more acts at once: a tap over before it
+    // was seen above, or the cancel WOL requests through
+    // game::GadgetList::RequestCancel().
+    if (input == engine::window::KN_ESC &&
+        !engine::window::KeyBuffer::IsDown(engine::window::KN_ESC)) {
       input = engine::window::ButtonKey(kButtonCancel);
     }
 

@@ -48,7 +48,6 @@
 #include "ra/data/text_ids.h"
 #include "ra/objects/type.h"
 #include "ra/startup/conquer.h"
-#include "ra/startup/game_state.h"
 #include "ra/ui/iconlist.h"
 #include "ra/wol/chatdefs.h"
 #include "ra/wol/wolapi.h"
@@ -2130,10 +2129,10 @@ bool WolapiObject::SpawnBrowser(const char* szURL) {
         ServiceRealTime();
         engine::platform::SleepMs(200);
         ::GetExitCodeProcess(pi.hProcess, &dwActive);
-        if (dwActive != STILL_ACTIVE || TheGameState().cancel_msgbox()) {
+        // This loop reads no input, so it takes a requested cancel itself.
+        if (dwActive != STILL_ACTIVE || game::GadgetList::TakeCancelRequest()) {
           //	Either user closed the browser app, or game is starting and we
           // should return focus to game.
-          TheGameState().cancel_msgbox() = false;
           engine::window::TheDisplay().Restore();
           break;
         }

@@ -34,7 +34,6 @@
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
 #include "ra/startup/conquer.h"
-#include "ra/startup/game_state.h"
 #include "ra/ui/bigcheck.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/ui_skin.h"
@@ -216,8 +215,10 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
     **	Process input.
     */
 
-    if (TheGameState().cancel_msgbox()) {
-      TheGameState().cancel_msgbox() = false;
+    // An Esc that is not held any more acts at once: a tap over before it
+    // was seen above, or the cancel WOL requests through
+    // game::GadgetList::RequestCancel(). Like Esc, it closes the dialog as OK.
+    if (input == KN_ESC && !engine::window::KeyBuffer::IsDown(KN_ESC)) {
       input = engine::window::ButtonKey(kButtonOk);
     }
     switch (static_cast<int>(input)) {

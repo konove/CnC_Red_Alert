@@ -49,7 +49,6 @@
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
 #include "ra/startup/conquer.h"
-#include "ra/startup/game_state.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/ui_skin.h"
@@ -78,18 +77,11 @@ game::TextButton& WaitForPick(game::GadgetList& button_list,
   game::TextButton* picked = nullptr;
   while (picked == nullptr) {
     // Keep sound, the network and the screen alive while the box waits; this
-    // is also where WOL may set the cancel flag checked below.
+    // is also where WOL may request the cancel Input() reports as Esc.
     ServiceRealTime();
 
     // Fetch and process input.
-    engine::window::KeyNumber key = button_list.Input(view).key;
-    // A cancel requested from outside the loop (see the class comment) is
-    // taken as Esc.
-    //	I really hate to do this, but...      ajw
-    if (TheGameState().cancel_msgbox()) {
-      TheGameState().cancel_msgbox() = false;
-      key = KN_ESC;
-    }
+    const engine::window::KeyNumber key = button_list.Input(view).key;
     switch (static_cast<int>(key)) {
       // Esc picks the rightmost button.
       case KN_ESC:

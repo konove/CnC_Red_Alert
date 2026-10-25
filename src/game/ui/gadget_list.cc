@@ -72,6 +72,10 @@ void GadgetList::Clear() {
 
 engine::window::InputEvent GadgetList::Input(PixelView& view) {
   drew_in_input_ = false;
+  // A requested cancel leaves the real input in the buffer for later.
+  if (TakeCancelRequest()) {
+    return engine::window::InputEvent{.key = engine::window::KN_ESC};
+  }
   bool forced = false;
   if (last_input_ != this) {
     if (last_input_ != nullptr) {
@@ -96,6 +100,12 @@ engine::window::InputEvent GadgetList::Input(PixelView& view) {
 }
 
 void GadgetList::SetKeyHook(KeyHook hook) { key_hook() = std::move(hook); }
+
+void GadgetList::RequestCancel() { cancel_requested_ = true; }
+
+bool GadgetList::TakeCancelRequest() {
+  return std::exchange(cancel_requested_, false);
+}
 
 void GadgetList::DrawAll(PixelView& view, bool forced) {
   for (base::ssize i = 0; i < std::ssize(gadgets_); ++i) {

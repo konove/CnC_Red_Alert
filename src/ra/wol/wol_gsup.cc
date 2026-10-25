@@ -2463,7 +2463,7 @@ void WOL_GameSetupDialog::ProcessInform(char* inform_data) {
         // ServiceRealTime()'s PumpMessages. Set global that will 	force a
         // cancel out of the dialog.
         if (pWO->bPump_In_Call_Back) {
-          TheGameState().cancel_msgbox() = true;
+          game::GadgetList::RequestCancel();
         }
         break;
       case WOL_GAMEOPT_INFGO:
@@ -2473,7 +2473,7 @@ void WOL_GameSetupDialog::ProcessInform(char* inform_data) {
         // ServiceRealTime()'s PumpMessages. Set global that will 	force a
         // cancel out of the dialog.
         if (pWO->bPump_In_Call_Back) {
-          TheGameState().cancel_msgbox() = true;
+          game::GadgetList::RequestCancel();
         }
         break;
       case WOL_GAMEOPT::WOL_GAMEOPT_REQCOLOR:
@@ -3388,7 +3388,7 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
   // ServiceRealTime()'s PumpMessages. Set global that will 	force a cancel
   // out of the dialog.
   if (pWO->bPump_In_Call_Back) {
-    TheGameState().cancel_msgbox() = true;
+    game::GadgetList::RequestCancel();
   }
 
   bHostWaitingForGoTrigger = false;

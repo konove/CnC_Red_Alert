@@ -86,6 +86,15 @@ class GadgetList {
   // K this way), replacing the one set before. An empty hook, the default,
   // does nothing.
   static void SetKeyHook(KeyHook hook);
+  // Makes the next Input(), of whichever list, report KN_ESC without reading
+  // anything, once: how code that runs inside a dialog's input loop (WOL,
+  // whose server answered before the player did) takes that dialog down. Ask
+  // only while such a loop runs, since the request waits for the next Input()
+  // wherever it is.
+  static void RequestCancel();
+  // Takes back a cancel requested and not yet reported, and returns whether
+  // there was one: for a loop that waits without reading input.
+  static bool TakeCancelRequest();
 
   // Draws every gadget on `view`; with `forced` false only those flagged to
   // be redrawn.
@@ -152,6 +161,10 @@ class GadgetList {
 
   // The hook SetKeyHook() set; empty when none is.
   static KeyHook& key_hook();
+
+  // Whether a cancel is requested and not yet reported.
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+  static inline bool cancel_requested_ = false;
 
   // The list Input() ran on last; nullptr when the next call is to draw
   // everything.

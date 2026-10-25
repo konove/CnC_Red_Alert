@@ -472,6 +472,35 @@ TEST_F(GadgetListTest, TheKeyHookSeesEveryKeyBeforeTheGadgets) {
   EXPECT_THAT(seen, ElementsAre(engine::window::KN_A, engine::window::KN_NONE));
 }
 
+TEST_F(GadgetListTest, ARequestedCancelIsReportedOnceAsEsc) {
+  Control keys(5, base::Rect{0, 0, 10, 10}, Gadget::InputFlags::kKeyboard);
+  list_.Add(keys);
+  TypeA();
+  GadgetList::RequestCancel();
+
+  EXPECT_EQ(list_.Input(view_).key, engine::window::KN_ESC);
+  // The key typed meanwhile was left for the next call.
+  EXPECT_EQ(list_.Input(view_).key, engine::window::ButtonKey(5));
+  EXPECT_FALSE(GadgetList::TakeCancelRequest());
+}
+
+TEST_F(GadgetListTest, ARequestedCancelGoesToWhicheverListAsksFirst) {
+  GadgetList other;
+  GadgetList::RequestCancel();
+
+  EXPECT_EQ(other.Input(view_).key, engine::window::KN_ESC);
+  EXPECT_TRUE(list_.Input(view_).IsEmpty());
+}
+
+TEST_F(GadgetListTest, TakeCancelRequestTakesItBackOnce) {
+  EXPECT_FALSE(GadgetList::TakeCancelRequest());
+  GadgetList::RequestCancel();
+
+  EXPECT_TRUE(GadgetList::TakeCancelRequest());
+  EXPECT_FALSE(GadgetList::TakeCancelRequest());
+  EXPECT_TRUE(list_.Input(view_).IsEmpty());
+}
+
 TEST_F(GadgetListTest, FlagToRedrawMakesTheNextInputDrawEverything) {
   list_.Add(a_);
   list_.Input(view_);

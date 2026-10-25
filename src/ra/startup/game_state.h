@@ -81,17 +81,13 @@ class GameState {
   }
 
   // Dialog plumbing: whether the options menu needs redrawing, the key or
-  // click a menu did not understand and handed back, and the two flags a
-  // message box watches so another thread of control can take it down or stop
-  // it from appearing.
+  // click a menu did not understand and handed back, and the flag with which
+  // WOL greys out a SimpleEditDlgClass (ra/ui/seditdlg.h) while it waits.
   bool& redraw_options_menu() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return redraw_options_menu_;
   }
   engine::window::InputEvent& unknown_input() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return unknown_input_;
-  }
-  bool& cancel_msgbox() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return cancel_msgbox_;
   }
   bool& disable_msgbox() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return disable_msgbox_;
@@ -125,7 +121,6 @@ class GameState {
 
   bool redraw_options_menu_ = false;
   engine::window::InputEvent unknown_input_;
-  bool cancel_msgbox_ = false;
   bool disable_msgbox_ = false;
   bool tab_key_pressed_ = false;
 };

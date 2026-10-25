@@ -35,9 +35,8 @@ namespace ra {
 // alone), the second on the right and the third between them. Enter picks the
 // highlighted button, which starts as the first and moves with the Left and
 // Right keys in screen order; Esc picks the rightmost one (the second, or the
-// first when it is alone). GameState::cancel_msgbox() works like Esc, so that
-// WOL can take a box down when the server answers before the player does; the
-// box clears the flag when it acts on it.
+// first when it is alone), and so does game::GadgetList::RequestCancel(), with
+// which WOL takes a box down when the server answers before the player does.
 //
 // Example:
 //   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
