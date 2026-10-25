@@ -16,29 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header:   F:\projects\c&c\vcs\code\msgbox.cpv   2.18   16 Oct 1995 16:50:48
- * JOE_BOSTIC  $ */
-/***********************************************************************************************
- ***             C O N F I D E N T I A L  ---  W E S T W O O D   S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : OPTIONS.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : June 8, 1994 *
- *                                                                                             *
- *                  Last Update : August 24, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * CCMessageBox::Process -- Handles all the options graphic
- *interface.                         * CCMessageBox::Process -- Displays message
- *box.                                              *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// The message box: its layout, drawing and input loop.
 
 #include "td/ui/msgbox.h"
 
@@ -75,43 +53,35 @@ namespace td {
 
 using enum engine::window::KeyNumber;
 
-/***********************************************************************************************
- * CCMessageBox::Process -- pops up a message with yes/no, etc *
- *                                                                                             *
- * This function displays a dialog box with a one-line message, and * up to two
- *buttons. The 2nd button is optional. The buttons default * to "OK" and
- *nothing, respectively. The hotkeys for the buttons are * RETURN and ESCAPE. *
- *                                                                                             *
- * INPUT: * msg         message to display * b1txt         text for 1st button *
- *      b2txt         text for 2nd button; NULL = no 2nd button *
- *                                                                                             *
- * OUTPUT: * # of button selected (0 = 1st) *
- *                                                                                             *
- * WARNINGS: * 'msg' text must be <= 38 chars * 'b1txt' and 'b2txt' must each be
- *<= 18 chars                                           *
- *                                                                                             *
- * HISTORY: * 11/08/1994 BR : Created. * 05/18/1995 JLB : Uses new font and
- *dialog style.                                          * 08/24/1995 JLB :
- *Handles three buttons.                                                   *
- *=============================================================================================*/
+// Gadget ids of the three buttons. The button list reports a click on one as
+// the id with BUTTON_FLAG set (engine::window::ButtonKey()), in place of a key.
 #define BUTTON_1 1
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
 int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
                           const char* b3txt, bool preserve) const {
+// The message is copied here to be wrapped, which writes line breaks into it.
 #define BUFFSIZE (511)
   char buffer[BUFFSIZE];
-  int retval = -1;   // The pressed button's index: 0, 1 or 2.
-  bool process = false;        // loop while true
-  engine::window::KeyNumber input = KN_NONE;  // user input
+  // The picked button's place from the left, 0 to 2; -1 until one is picked.
+  int retval = -1;
+  bool process = false;
+  engine::window::KeyNumber input = KN_NONE;
+  // The gadget id of the picked place, as realval[] maps it; 0 for none yet.
   int selection = 0;
   bool pressed = false;
+  // The highlighted button, as an index into buttons[].
   int curbutton = 0;
+  // The buttons in screen order, left to right, which Left and Right walk.
   game::TextButton* buttons[3];
+  // What the box covered, when `preserve` asks for it back.
   std::vector<uint8_t> back;
+  // A gadget id for each place in buttons[], from the left: with three
+  // buttons 1, 3, 2. Only the first `numbuttons` entries are set.
   int realval[5];
 
+  // The layout is in 320x200 pixels, doubled on a 640x400 screen.
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
   // A missing or empty button text means no such button.
@@ -121,18 +91,14 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
 
   PixelView& view = TheScreen().visible_view();
 
-  /*
-  **	Examine the optional button parameters. Fetch the width and starting
-  **	characters for each.
-  */
+  // Count the buttons and size them: the first two share one width, wide
+  // enough for either label and never under 30 pixels; the third sizes itself
+  // to its own label.
   const FontStyle font = TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW);
   int bwidth = 0;   // button width
   int bheight = 0;  // button height
   int numbuttons = 0;
   if (!button1_text.empty()) {
-    /*
-    **	Build the button list.
-    */
     bheight = FontLineHeight(font) + (2 * factor);
     bwidth = std::max<int>(StringPixelWidth(font, button1_text) + (8 * factor),
                            30 * factor);
@@ -151,10 +117,12 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     }
   }
 
-  /*
-  **	Determine the dimensions of the text to be used for the dialog box.
-  **	These dimensions will control how the dialog box looks.
-  */
+  // The wrapped message decides the size of the box: 20 pixels of margin on
+  // each side of a text column at least 50 wide, and 30 more in height (60
+  // with buttons, for the button row) for the caption and the margins.
+  // TODO: SafeCopy() ignores a null `msg`, which the text-number overload
+  // passes for a number the table has no text for, and then only the last
+  // byte of buffer[] is set: the box wraps and prints whatever the stack held.
   base::At(buffer, BUFFSIZE - 1) = 0;
   base::SafeCopy(std::span(buffer).first(BUFFSIZE - 1), msg);
   int width = 0;
@@ -169,10 +137,10 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   const int x = (TheScreen().visible_view().width() - width) / 2;
   const int y = (TheScreen().visible_view().height() - height) / 2;
 
-  /*
-  **	Initialize the button structures. All are initialized, even though one
-  *(or none) may *	actually be added to the button list.
-  */
+  // All three buttons are built, although only those with a label go into the
+  // button list. They sit 5 pixels above the bottom edge: the first on the
+  // left (centred when alone), the second on the right, and the third centred
+  // between them once its own width is known.
   game::TextButton button1(
       kUiSkin, BUTTON_1, button1_text, FontType::k6PointGradient,
       TPF_USE_GRAD_PAL | TPF_NOSHADOW,
@@ -197,9 +165,9 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   game::GadgetList buttonlist;
   curbutton = 0;
 
-  /*
-  **	Add and inialize the buttons to the button list.
-  */
+  // Add the buttons that have labels and put them in screen order, left to
+  // right, for the input loop. The first is highlighted; a lone button is not,
+  // though Enter still picks it.
   if (numbuttons) {
     buttonlist.Add(button1);
     base::At(buttons, 0) = &button1;
@@ -220,9 +188,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     }
   }
 
-  /*
-  **	Draw the dialog.
-  */
+  // Draw the box, after saving what it covers when the caller asked for that.
   const TextPrinter message(
       view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
              TPF_USE_GRAD_PAL | TPF_NOSHADOW});
@@ -235,33 +201,27 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   Dialog_Box(view, x, y, width, height);
   Draw_Caption(view, Caption, x, y, width);
 
-  /*
-  **	Draw the caption.
-  */
+  // Draw the body of the message, below the caption.
   message.Print(buffer, {x + (20 * factor), y + (25 * factor)});
-  /*
-  **	Redraw the buttons.
-  */
   if (!buttonlist.empty()) {
     buttonlist.DrawAll(view);
   }
   game::TheMouse().Show();
 
-  /*
-  **	Main Processing Loop.
-  */
+  // Wait for a button. A box without buttons stays up for a while instead.
   if (!buttonlist.empty()) {
     process = true;
     pressed = false;
     while (process) {
-      /*
-      **	Invoke game callback.
-      */
+      // Keep sound, the network and the screen alive while the box waits.
       Call_Back();
 
-      /*
-      **	Fetch and process input.
-      */
+      // Fetch and process input. Every case leaves in `selection` the gadget
+      // id realval[] gives a place on the screen, which the switch below turns
+      // back into the place, so a click on a button id reads realval[] as if
+      // the id were a place: with three buttons, a click on the second (right)
+      // button reports place 2 and one on the third (middle) place 1, which is
+      // where they are.
       input = buttonlist.Input(view).key;
       switch (static_cast<int>(input)) {
         case BUTTON_1 | BUTTON_FLAG:
@@ -269,6 +229,11 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           pressed = true;
           break;
 
+        // Esc picks the rightmost button: place 2 when there are three.
+        // TODO: with one or two buttons this reads realval[2], which only a
+        // three-button box sets, so the pick is whatever the stack held: Esc
+        // usually does nothing, or picks an arbitrary button. It should read
+        // realval[numbuttons - 1], as Red Alert's box did.
         case KN_ESC:
           if (numbuttons > 2) {
             selection = base::At(realval, 1);
@@ -289,6 +254,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           pressed = true;
           break;
 
+        // Move the highlight one button along, wrapping at either end.
         case KN_LEFT:
           if (numbuttons > 1) {
             base::At(buttons, curbutton)->TurnOff();
@@ -319,6 +285,8 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           }
           break;
 
+        // Enter picks the highlighted place; BUTTON_1 + place is turned back
+        // into the place below.
         case KN_RETURN:
           selection = curbutton + BUTTON_1;
           pressed = true;
@@ -328,6 +296,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           break;
       }
 
+      // Turn the pick back into its place from the left.
       if (pressed) {
         switch (selection) {
           case BUTTON_1:
@@ -353,10 +322,8 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     }
 
   } else {
-    /*
-    **	Delay for a brief moment so that the dialog box will be visible long
-    **	enough to read the text.
-    */
+    // Keep a box without buttons up for four seconds so that it can be read,
+    // then drop the keys pressed meanwhile.
     const engine::platform::Countdown<engine::platform::SystemTickSource> timer{
         int64_t{kTicksPerSecond} * 4};
     while (timer.HasTimeLeft()) {
@@ -365,9 +332,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     game::TheKeyboard().Clear();
   }
 
-  /*
-  **	Restore the screen if necessary.
-  */
+  // Put back what the box covered, when the caller asked for that.
   if (preserve) {
     game::TheMouse().Hide();
     TheScreen().visible_view().CopyFromBuffer(base::Rect{x, y, width, height},
@@ -378,44 +343,11 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   return retval;
 }
 
-/***********************************************************************************************
- * CCMessageBox::Process -- this one takes integer text arguments *
- *                                                                                             *
- * INPUT: * msg         message to display * b1txt         text for 1st button *
- *      b2txt         text for 2nd button; NULL = no 2nd button *
- *                                                                                             *
- * OUTPUT: * # of button selected (0 = 1st) *
- *                                                                                             *
- * WARNINGS: * 'msg' text must be <= 38 chars * 'b1txt' and 'b2txt' must each be
- *<= 18 chars                                           *
- *                                                                                             *
- * HISTORY: * 12/12/1994 BR : Created. * 06/18/1995 JLB : Simplified. *
- *=============================================================================================*/
 int CCMessageBox::Process(int msg, int b1txt, int b2txt, int b3txt,
                           bool preserve) const {
   return Process(Text_String(msg), b1txt, b2txt, b3txt, preserve);
 }
 
-/***********************************************************************************************
- * CCMessageBox::Process -- Displays message box. *
- *                                                                                             *
- *    This routine will display a message box and wait for player input. It
- *varies from the    * other message box functions only in the type of
- *parameters it takes.                     *
- *                                                                                             *
- * INPUT:   msg   -- Pointer to text string for the message itself. *
- *                                                                                             *
- *          b1txt -- Text number for the "ok" button. *
- *                                                                                             *
- *          b2txt -- Text number for the "cancel" button. *
- *                                                                                             *
- * OUTPUT:  Returns with the button selected. "true" if "OK" was pressed, and
- *"false" if       * "CANCEL" was pressed. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 06/18/1995 JLB : Created. *
- *=============================================================================================*/
 int CCMessageBox::Process(const char* msg, int b1txt, int b2txt, int b3txt,
                           bool preserve) const {
   return Process(msg, Text_String(b1txt), Text_String(b2txt),
