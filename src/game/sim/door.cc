@@ -73,9 +73,9 @@ void Door::StartAnimation(const State state, const int frames_per_stage,
   // Without a frame an open door would be on frame -1.
   DCHECK_GE(frame_count, 1);
   DCHECK_GT(frames_per_stage, 0);
-  // Read the frame before the state it depends on changes. The clamp only
+  // Read the frame before the state it depends on changes. The limit only
   // matters when a door turns round with a different frame count.
-  const int frame = std::clamp(Frame(), 0, frame_count - 1);
+  const int frame = std::min(Frame(), frame_count - 1);
   stage_ = state == State::kOpening ? frame : frame_count - 1 - frame;
   state_ = state;
   frame_count_ = frame_count;

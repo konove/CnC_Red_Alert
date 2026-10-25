@@ -31,8 +31,10 @@ class Door {
   template <class Archive>
   void Serialize(Archive& ar) {
     ar(stage_, countdown_, frames_per_stage_, frame_count_, state_);
-    if (Archive::kIsReading && !IsConsistent()) {
-      *this = Door();
+    if constexpr (Archive::kIsReading) {
+      if (!IsConsistent()) {
+        *this = Door();
+      }
     }
   }
 

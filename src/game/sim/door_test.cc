@@ -14,6 +14,16 @@ namespace game {
 
 namespace {
 
+// Loads a door from a saved game's bytes.
+Door ReadDoor(std::span<const std::byte> bytes) {
+  Door door;
+  SpanSource source(bytes);
+  ArchiveReader reader(source);
+  door.Serialize(reader);
+  EXPECT_TRUE(reader.ok());
+  return door;
+}
+
 TEST(DoorTest, OpensThroughEveryStageThenStops) {
   Door door;
   EXPECT_TRUE(door.IsClosed());
@@ -121,11 +131,7 @@ TEST(DoorTest, SerializeRoundTripsTheAnimation) {
   door.Serialize(writer);
   ASSERT_TRUE(writer.ok());
 
-  Door loaded;
-  SpanSource source{std::span<const std::byte>(bytes)};
-  ArchiveReader reader(source);
-  loaded.Serialize(reader);
-  ASSERT_TRUE(reader.ok());
+  Door loaded = ReadDoor(bytes);
   EXPECT_TRUE(loaded.IsOpening());
   EXPECT_EQ(loaded.Frame(), 1);
   // The loaded door is half-way through its second stage.
@@ -141,12 +147,7 @@ Door LoadDoor(int32_t stage, int32_t countdown, int32_t frames_per_stage,
   ArchiveWriter writer(sink);
   writer(stage, countdown, frames_per_stage, frame_count, state);
   EXPECT_TRUE(writer.ok());
-  Door door;
-  SpanSource source{std::span<const std::byte>(bytes)};
-  ArchiveReader reader(source);
-  door.Serialize(reader);
-  EXPECT_TRUE(reader.ok());
-  return door;
+  return ReadDoor(bytes);
 }
 
 constexpr int32_t kClosed = 0;
