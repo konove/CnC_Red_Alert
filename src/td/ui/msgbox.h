@@ -42,42 +42,40 @@ namespace td {
 // options menu's quit box (td/screens/goptions.cc) is written for this.
 //
 // Example:
-//   if (MessageDialog().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
+//   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
 class MessageDialog {
   // Text number of the caption drawn across the top; TXT_NONE for none.
-  int Caption;
+  int caption_;
 
  public:
-  explicit MessageDialog(int caption = TXT_NONE) : Caption(caption) {}
+  explicit MessageDialog(int caption = TXT_NONE) : caption_(caption) {}
 
   // Shows `message` with one button for each of `labels`, at most three and
   // none empty, given in screen order from the left, and waits for the player
   // to pick one. `message` is wrapped to lines of at most 255 pixels (510 on
-  // a 640-wide screen). When `preserve` is true, the screen under the box is
-  // saved first and put back before returning.
+  // a 640-wide screen). When `restore_screen` is true, the screen under the box
+  // is saved first and put back before returning.
   //
   // Returns the picked button's index in `labels`, which is its place from
   // the left. With no labels the box stays up for four seconds, the keyboard
   // buffer is cleared and -1 is returned, leaving the box on screen unless
-  // `preserve` takes it down again.
+  // `restore_screen` takes it down again.
   // Informational boxes ignore which button was pressed.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(std::string_view message,
-              std::span<const std::string_view> labels,
-              bool preserve = false) const;
-  // The same, with the labels as text numbers: `b1txt` on the left, `b2txt`
-  // on the right and `b3txt` between them, so a pick of `b3txt` returns 1 and
-  // one of `b2txt` returns 2 when all three are there (see the class comment).
+  int Show(std::string_view message, std::span<const std::string_view> labels,
+           bool restore_screen = false) const;
+  // The same, with the labels as text numbers: `label1` on the left, `label2`
+  // on the right and `label3` between them, so a pick of `label3` returns 1 and
+  // one of `label2` returns 2 when all three are there (see the class comment).
   // TXT_NONE, or any number without text, means no such button and ends the
   // row, so a label after it is not looked at.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(std::string_view message, int b1txt = TXT_OK,
-              int b2txt = TXT_NONE, int b3txt = TXT_NONE,
-              bool preserve = false) const;
+  int Show(std::string_view message, int label1 = TXT_OK, int label2 = TXT_NONE,
+           int label3 = TXT_NONE, bool restore_screen = false) const;
   // The same, with the message as a text number too.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(int message, int b1txt = TXT_OK, int b2txt = TXT_NONE,
-              int b3txt = TXT_NONE, bool preserve = false) const;
+  int Show(int message, int label1 = TXT_OK, int label2 = TXT_NONE,
+           int label3 = TXT_NONE, bool restore_screen = false) const;
 };
 
 }  // namespace td

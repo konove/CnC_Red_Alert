@@ -302,7 +302,7 @@ int MapEditClass::Load_Scenario() {
   ------------------------------ Read the INI ------------------------------
   */
   if (!Read_Scenario_Ini(TheWorld().scenario_name())) {
-    MessageDialog().Process("Unable to read scenario!");
+    MessageDialog().Show("Unable to read scenario!");
     TheScreen().hidden_page().view().Clear();
     Flag_To_Redraw(true);
     Render();
@@ -354,7 +354,7 @@ int MapEditClass::Save_Scenario() {
   Set_Scenario_Name(fname, scen_num, player, dir, var);
   std::error_code exists_error;
   if (std::filesystem::exists(fname, exists_error)) {
-    rc = MessageDialog().Process("File exists. Replace?", TXT_YES, TXT_NO);
+    rc = MessageDialog().Show("File exists. Replace?", TXT_YES, TXT_NO);
     TheScreen().hidden_page().view().Clear();
     Flag_To_Redraw(true);
     Render();
@@ -2119,7 +2119,7 @@ void MapEditClass::Handle_Triggers() {
         /*
         ................. Unable to create; issue warning ..................
         */
-        MessageDialog().Process("No more triggers available.");
+        MessageDialog().Show("No more triggers available.");
         TheScreen().hidden_page().view().Clear();
         Flag_To_Redraw(true);
         Render();

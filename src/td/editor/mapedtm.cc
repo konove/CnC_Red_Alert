@@ -162,7 +162,7 @@ void MapEditClass::Handle_Teams(const char* caption) {
           /*
           ................. Unable to create; issue warning ..................
           */
-          MessageDialog().Process("No more teams available.");
+          MessageDialog().Show("No more teams available.");
           TheScreen().hidden_page().view().Clear();
           Flag_To_Redraw(true);
           Render();

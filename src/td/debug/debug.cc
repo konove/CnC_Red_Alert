@@ -337,7 +337,7 @@ void Debug_Key(unsigned input) {
 
       case Shift(KN_F1):  // quick load/save for debugging
         if (!Save_Game(0, "Command & Conquer Save Game File")) {
-          MessageDialog().Process("Error saving game!");
+          MessageDialog().Show("Error saving game!");
           ShutDownEngine();
           exit(EXIT_SUCCESS);
         }
@@ -345,7 +345,7 @@ void Debug_Key(unsigned input) {
 
       case Shift(KN_F2):  // quick load/save for debugging
         if (!Load_Game(0)) {
-          MessageDialog().Process("Error loading game!");
+          MessageDialog().Show("Error loading game!");
           ShutDownEngine();
           exit(EXIT_SUCCESS);
         }

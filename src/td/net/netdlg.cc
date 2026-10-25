@@ -1491,7 +1491,7 @@ static int Net_Join_Dialog() {
         .................. Force user to enter a name ...................
         */
         if (std::string_view(namebuf).empty()) {
-          MessageDialog().Process(TXT_NAME_ERROR);
+          MessageDialog().Show(TXT_NAME_ERROR);
           display = REDRAW_ALL;
           break;
         }
@@ -1503,7 +1503,7 @@ static int Net_Join_Dialog() {
           if (absl::EqualsIgnoreCase(
                   TheNetwork().games().at(base::ToSize(i))->Name, namebuf)) {
             found = 1;
-            MessageDialog().Process(TXT_GAMENAME_MUSTBE_UNIQUE);
+            MessageDialog().Show(TXT_GAMENAME_MUSTBE_UNIQUE);
             display = REDRAW_ALL;
             break;
           }
@@ -1861,7 +1861,7 @@ static int Net_Join_Dialog() {
     play.  Try to bail gracefully.
     .....................................................................*/
     if (TheSession().scenario_index() == -1) {
-      MessageDialog().Process(TXT_UNABLE_PLAY_WAAUGH);
+      MessageDialog().Show(TXT_UNABLE_PLAY_WAAUGH);
 
       //
       // Remove myself from the player list box
@@ -2126,7 +2126,7 @@ static bool Request_To_Join(const char* playername, int join_index,
   */
   if (std::ssize(TheNetwork().games()) == 0 ||
       join_index > std::ssize(TheNetwork().games()) || join_index < 0) {
-    MessageDialog().Process(TXT_NOTHING_TO_JOIN);
+    MessageDialog().Show(TXT_NOTHING_TO_JOIN);
     return false;
   }
 
@@ -2134,7 +2134,7 @@ static bool Request_To_Join(const char* playername, int join_index,
   ----------------------- Force user to enter a name -----------------------
   */
   if (std::string_view(playername).empty()) {
-    MessageDialog().Process(TXT_NAME_ERROR);
+    MessageDialog().Show(TXT_NAME_ERROR);
     return false;
   }
 
@@ -2142,7 +2142,7 @@ static bool Request_To_Join(const char* playername, int join_index,
   ------------------------- The game must be open --------------------------
   */
   if (!TheNetwork().games().at(base::ToSize(join_index))->IsOpen) {
-    MessageDialog().Process(TXT_GAME_IS_CLOSED);
+    MessageDialog().Show(TXT_GAME_IS_CLOSED);
     return false;
   }
 
@@ -2152,7 +2152,7 @@ static bool Request_To_Join(const char* playername, int join_index,
   for (int i = 0; i < std::ssize(TheNetwork().players()); i++) {
     if (absl::EqualsIgnoreCase(
             playername, TheNetwork().players().at(base::ToSize(i))->Name)) {
-      MessageDialog().Process(TXT_NAME_MUSTBE_UNIQUE);
+      MessageDialog().Show(TXT_NAME_MUSTBE_UNIQUE);
       return false;
     }
   }
@@ -2171,11 +2171,11 @@ static bool Request_To_Join(const char* playername, int join_index,
   v = Version_Number();
 #endif
   if (TheNetwork().games().at(base::ToSize(join_index))->Version > v) {
-    MessageDialog().Process(TXT_YOURGAME_OUTDATED);
+    MessageDialog().Show(TXT_YOURGAME_OUTDATED);
     return false;
   }
   if (TheNetwork().games().at(base::ToSize(join_index))->Version < v) {
-    MessageDialog().Process(TXT_DESTGAME_OUTDATED);
+    MessageDialog().Show(TXT_DESTGAME_OUTDATED);
     return false;
   }
 
@@ -3399,12 +3399,12 @@ static int Net_New_Dialog() {
       case engine::window::ButtonKey(kButtonReject):
         index = playerlist.selected_index();
         if (index == 0) {
-          MessageDialog().Process(TXT_CANT_REJECT_SELF, TXT_OOPS);
+          MessageDialog().Show(TXT_CANT_REJECT_SELF, TXT_OOPS);
           display = REDRAW_ALL;
           break;
         }
         if (index < 0 || index >= playerlist.Count()) {
-          MessageDialog().Process(TXT_SELECT_PLAYER_REJECT, TXT_OOPS);
+          MessageDialog().Show(TXT_SELECT_PLAYER_REJECT, TXT_OOPS);
           display = REDRAW_ALL;
           break;
         }
@@ -3611,7 +3611,7 @@ static int Net_New_Dialog() {
           rc = 1;
           process = false;
         } else {
-          MessageDialog().Process(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
+          MessageDialog().Show(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
           display = REDRAW_ALL;
         }
         break;
@@ -4839,7 +4839,7 @@ static int Net_Fake_New_Dialog() {
             rc = 1;
             process = false;
           } else {
-            MessageDialog().Process(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
+            MessageDialog().Show(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
             display = REDRAW_ALL;
           }
         }
@@ -5567,7 +5567,7 @@ static int Net_Fake_Join_Dialog() {
     play.  Try to bail gracefully.
     .....................................................................*/
     if (TheSession().scenario_index() == -1) {
-      MessageDialog().Process(TXT_UNABLE_PLAY_WAAUGH);
+      MessageDialog().Show(TXT_UNABLE_PLAY_WAAUGH);
 
       //
       // Remove myself from the player list box

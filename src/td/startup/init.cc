@@ -349,7 +349,7 @@ bool Init_Game() {
     // the same error.
     Set_Palette(ThePalettes().game_palette());
     game::TheMouse().Show();
-    MessageDialog().Process(TXT_CD_ERROR1, TXT_OK);
+    MessageDialog().Show(TXT_CD_ERROR1, TXT_OK);
     ShutDown();
     exit(EXIT_FAILURE);
   }

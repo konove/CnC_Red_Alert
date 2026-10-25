@@ -504,11 +504,11 @@ void GameOptionsClass::Process() {
         case kButtonQuit:
           if (TheSession().type() == GAME_NORMAL) {
 #ifdef JAPANESE
-            switch (MessageDialog().Process(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO,
-                                            TXT_RESTART)) {
+            switch (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO,
+                                         TXT_RESTART)) {
 #else
-            switch (MessageDialog().Process(TXT_CONFIRM_EXIT, TXT_ABORT,
-                                            TXT_CANCEL, TXT_RESTART)) {
+            switch (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_ABORT,
+                                         TXT_CANCEL, TXT_RESTART)) {
 #endif
               case 2:
                 display = true;

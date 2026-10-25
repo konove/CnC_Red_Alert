@@ -276,7 +276,7 @@ bool LoadOptionsClass::Process() {
   */
   if ((Style == LOAD || Style == WWDELETE) && listbtn.Count() == 0) {
     Clear_List(&listbtn);
-    MessageDialog().Process(TXT_NO_SAVES);
+    MessageDialog().Show(TXT_NO_SAVES);
     return false;
   }
 
@@ -401,9 +401,9 @@ bool LoadOptionsClass::Process() {
         game_idx = listbtn.selected_index();
         game_num = Files.at(base::ToSize(game_idx))->Num;
         if (Files.at(base::ToSize(game_idx))->Valid) {
-          MessageDialog().Process(TXT_LOADING, TXT_NONE);
+          MessageDialog().Show(TXT_LOADING, TXT_NONE);
           if (!Load_Game(game_num)) {
-            MessageDialog().Process(TXT_ERROR_LOADING_GAME);
+            MessageDialog().Show(TXT_ERROR_LOADING_GAME);
           } else {
             game::TheMouse().Hide();
             TheScreen().visible_page().view().Clear();
@@ -412,7 +412,7 @@ bool LoadOptionsClass::Process() {
             process = false;
           }
         } else {
-          MessageDialog().Process(TXT_OBSOLETE_SAVEGAME);
+          MessageDialog().Show(TXT_OBSOLETE_SAVEGAME);
         }
         break;
 
@@ -421,17 +421,17 @@ bool LoadOptionsClass::Process() {
       */
       case engine::window::ButtonKey(kButtonSave):
         if (std::string_view(game_descr).empty()) {
-          MessageDialog().Process(TXT_MUSTENTER_DESCRIPTION);
+          MessageDialog().Show(TXT_MUSTENTER_DESCRIPTION);
           firsttime = true;
           display = true;
           break;
         }
         game_idx = listbtn.selected_index();
         if (FreeDiskSpace() < SAVE_GAME_DISK_SPACE && game_idx == 0) {
-          //					MessageDialog().Process("Insuficent
+          //					MessageDialog().Show("Insuficent
           // disk space to save a game.  Please delete a previous save to free
           // up some disk space and try again.");
-          MessageDialog().Process(TXT_SPACE_CANT_SAVE);
+          MessageDialog().Show(TXT_SPACE_CANT_SAVE);
           firsttime = true;
           display = true;
           break;
@@ -439,9 +439,9 @@ bool LoadOptionsClass::Process() {
 
         game_num = Files.at(base::ToSize(game_idx))->Num;
         if (!Save_Game(game_num, game_descr)) {
-          MessageDialog().Process(TXT_ERROR_SAVING_GAME);
+          MessageDialog().Show(TXT_ERROR_SAVING_GAME);
         } else {
-          MessageDialog().Process(TXT_GAME_WAS_SAVED, TXT_NONE, TXT_NONE);
+          MessageDialog().Show(TXT_GAME_WAS_SAVED, TXT_NONE, TXT_NONE);
         }
         process = false;
         break;
@@ -453,8 +453,7 @@ bool LoadOptionsClass::Process() {
       case engine::window::ButtonKey(kButtonDelete):
         game_idx = listbtn.selected_index();
         game_num = Files.at(base::ToSize(game_idx))->Num;
-        if (MessageDialog().Process(TXT_DELETE_FILE_QUERY, TXT_YES, TXT_NO) ==
-            0) {
+        if (MessageDialog().Show(TXT_DELETE_FILE_QUERY, TXT_YES, TXT_NO) == 0) {
           absl::SNPrintF(fname, sizeof(fname), "SAVEGAME.%03d", game_num);
           // The list can show a lowercase save (savegame.001) that a
           // case-sensitive remove(fname) would miss; find the file the way

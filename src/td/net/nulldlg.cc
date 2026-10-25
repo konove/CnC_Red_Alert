@@ -780,7 +780,7 @@ static int Reconnect_Null_Modem() {
         // are we getting our own packets back??
 
         if (ReceivePacket.ID == TheSession().local_id()) {
-          MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
+          MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
           retval = 0;
           break;
         }
@@ -1228,7 +1228,7 @@ GameType Select_Serial_Dialog() {
         case kButtonDial:
 
           if (selectsettings) {
-            MessageDialog().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
           } else if (Phone_Dialog()) {
             /*
             ** Remote-connect
@@ -1276,7 +1276,7 @@ GameType Select_Serial_Dialog() {
                 NullModemClass::Change_IRQ_Priority(0);
               }
             } else {
-              MessageDialog().Process(TXT_SELECT_SETTINGS);
+              MessageDialog().Show(TXT_SELECT_SETTINGS);
             }
           }
 
@@ -1290,7 +1290,7 @@ GameType Select_Serial_Dialog() {
         case kButtonAnswer:
 
           if (selectsettings) {
-            MessageDialog().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
           } else {
             /*
             ** Remote-connect
@@ -1313,7 +1313,7 @@ GameType Select_Serial_Dialog() {
                 NullModemClass::Change_IRQ_Priority(0);
               }
             } else {
-              MessageDialog().Process(TXT_SELECT_SETTINGS);
+              MessageDialog().Show(TXT_SELECT_SETTINGS);
             }
           }
 
@@ -1327,7 +1327,7 @@ GameType Select_Serial_Dialog() {
         case kButtonNullmodem:
 
           if (selectsettings) {
-            MessageDialog().Process(TXT_SELECT_SETTINGS);
+            MessageDialog().Show(TXT_SELECT_SETTINGS);
           } else {
             /*
             ** Otherwise, remote-connect; save values if we're recording
@@ -1356,7 +1356,7 @@ GameType Select_Serial_Dialog() {
                   break;
 
                 case 3:
-                  MessageDialog().Process(TXT_MODEM_OR_LOOPBACK);
+                  MessageDialog().Show(TXT_MODEM_OR_LOOPBACK);
                   break;
                 default:
                   break;
@@ -1366,7 +1366,7 @@ GameType Select_Serial_Dialog() {
                 NullModemClass::Change_IRQ_Priority(0);
               }
             } else {
-              MessageDialog().Process(TXT_SELECT_SETTINGS);
+              MessageDialog().Show(TXT_SELECT_SETTINGS);
             }
           }
 
@@ -2519,7 +2519,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
                   }
                   break;
                 }
-                MessageDialog().Process(TXT_INVALID_PORT_ADDRESS);
+                MessageDialog().Show(TXT_INVALID_PORT_ADDRESS);
                 port_edt.SetFocus();
                 display = REDRAW_ALL;
                 break;
@@ -2903,11 +2903,11 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
             process = false;
             rc = 1;
           } else if (dpstatus == PORT_INVALID) {
-            MessageDialog().Process(TXT_INVALID_SETTINGS);
+            MessageDialog().Show(TXT_INVALID_SETTINGS);
             firsttime = 1;
             display = REDRAW_ALL;
           } else if (dpstatus == PORT_IRQ_INUSE) {
-            MessageDialog().Process(TXT_IRQ_ALREADY_IN_USE);
+            MessageDialog().Show(TXT_IRQ_ALREADY_IN_USE);
             firsttime = 1;
             display = REDRAW_ALL;
           }
@@ -3929,7 +3929,7 @@ int Com_Scenario_Dialog() {
             transmittime = 0;
 
           } else {
-            MessageDialog().Process(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
+            MessageDialog().Show(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
             display = REDRAW_ALL;
           }
         }
@@ -4211,7 +4211,7 @@ int Com_Scenario_Dialog() {
           ReceivePacket.Command != SERIAL_MESSAGE &&
           ReceivePacket.ID ==
               static_cast<unsigned char>(TheNetwork().modem_game_type())) {
-        MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
 
         // to skip the other system not responding msg
         lastmsgtime = engine::platform::SystemTicks();
@@ -4251,7 +4251,7 @@ int Com_Scenario_Dialog() {
             while (engine::platform::SystemTicks() - starttime < 60) {
               TheNetwork().null_modem().Service();
             }
-            MessageDialog().Process(TXT_USER_SIGNED_OFF);
+            MessageDialog().Show(TXT_USER_SIGNED_OFF);
 
             // to skip the other system not responding msg
             lastmsgtime = engine::platform::SystemTicks();
@@ -4296,7 +4296,7 @@ int Com_Scenario_Dialog() {
             version = Version_Number();
 #endif
             if (ReceivePacket.Version > version) {
-              MessageDialog().Process(TXT_YOURGAME_OUTDATED);
+              MessageDialog().Show(TXT_YOURGAME_OUTDATED);
 
               // to skip the other system not responding msg
               lastmsgtime = engine::platform::SystemTicks();
@@ -4305,7 +4305,7 @@ int Com_Scenario_Dialog() {
               rc = 0;
             } else {
               if (ReceivePacket.Version < version) {
-                MessageDialog().Process(TXT_DESTGAME_OUTDATED);
+                MessageDialog().Show(TXT_DESTGAME_OUTDATED);
 
                 // to skip the other system not responding msg
                 lastmsgtime = engine::platform::SystemTicks();
@@ -4389,7 +4389,7 @@ int Com_Scenario_Dialog() {
     // if we haven't received a msg for 10 seconds exit
 
     if (engine::platform::SystemTicks() - lastmsgtime > msg_timeout) {
-      MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
+      MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
       process = false;
       rc = 0;
 
@@ -5368,7 +5368,7 @@ int Com_Show_Scenario_Dialog() {
           ReceivePacket.Command != SERIAL_MESSAGE &&
           ReceivePacket.ID ==
               static_cast<unsigned char>(TheNetwork().modem_game_type())) {
-        MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
+        MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
 
         // to skip the other system not responding msg
         rc = 0;
@@ -5406,7 +5406,7 @@ int Com_Show_Scenario_Dialog() {
             while (engine::platform::SystemTicks() - starttime < 60) {
               TheNetwork().null_modem().Service();
             }
-            MessageDialog().Process(TXT_USER_SIGNED_OFF);
+            MessageDialog().Show(TXT_USER_SIGNED_OFF);
 
             // to skip the other system not responding msg
             lastmsgtime = engine::platform::SystemTicks();
@@ -5494,7 +5494,7 @@ int Com_Show_Scenario_Dialog() {
             version = Version_Number();
 #endif
             if (ReceivePacket.Version > version) {
-              MessageDialog().Process(TXT_YOURGAME_OUTDATED);
+              MessageDialog().Show(TXT_YOURGAME_OUTDATED);
 
               // to skip the other system not responding msg
               lastmsgtime = engine::platform::SystemTicks();
@@ -5503,7 +5503,7 @@ int Com_Show_Scenario_Dialog() {
               rc = 0;
             } else {
               if (ReceivePacket.Version < version) {
-                MessageDialog().Process(TXT_DESTGAME_OUTDATED);
+                MessageDialog().Show(TXT_DESTGAME_OUTDATED);
 
                 // to skip the other system not responding msg
                 lastmsgtime = engine::platform::SystemTicks();
@@ -5604,7 +5604,7 @@ int Com_Show_Scenario_Dialog() {
     // TcpipManagerClass::CONNECTION_LOST)) {
 
     if (engine::platform::SystemTicks() - lastmsgtime > msg_timeout) {
-      MessageDialog().Process(TXT_SYSTEM_NOT_RESPONDING);
+      MessageDialog().Show(TXT_SYSTEM_NOT_RESPONDING);
       process = false;
       rc = 0;
 
@@ -6722,7 +6722,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheNetwork().modem_service() = true;
           return connected;
         }
@@ -6739,14 +6739,14 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheNetwork().modem_service() = true;
           return connected;
         }
         break;
 
       default:
-        MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+        MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
         TheNetwork().modem_service() = true;
         return connected;
     }
@@ -6754,7 +6754,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
     NullModemClass::Remove_Modem_Echo();
     NullModemClass::Print_EchoBuf();
     TheNetwork().null_modem().Reset_EchoBuf();
-    MessageDialog().Process(TXT_ERROR_IN_INITSTRING);
+    MessageDialog().Show(TXT_ERROR_IN_INITSTRING);
     TheNetwork().modem_service() = true;
     return connected;
   }
@@ -6799,29 +6799,29 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
       break;
 
     case DIAL_NO_CARRIER:
-      MessageDialog().Process(TXT_NO_CARRIER);
+      MessageDialog().Show(TXT_NO_CARRIER);
       connected = false;
       break;
 
     case DIAL_BUSY:
-      MessageDialog().Process(TXT_LINE_BUSY);
+      MessageDialog().Show(TXT_LINE_BUSY);
       connected = false;
       break;
 
     case DIAL_ERROR:
-      MessageDialog().Process(TXT_NUMBER_INVALID);
+      MessageDialog().Show(TXT_NUMBER_INVALID);
       connected = false;
       break;
 
     case DIAL_NO_DIAL_TONE:
-      MessageDialog().Process(TXT_NO_DIAL_TONE);
+      MessageDialog().Show(TXT_NO_DIAL_TONE);
       connected = false;
       break;
 
     case DIAL_CANCELED:
       TheNetwork().null_modem().Hangup_Modem();
       TheNetwork().modem_service() = false;
-      MessageDialog().Process(TXT_DIALING_CANCELED);
+      MessageDialog().Show(TXT_DIALING_CANCELED);
       connected = false;
       break;
     default:
@@ -6897,7 +6897,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheNetwork().modem_service() = true;
           return connected;
         }
@@ -6914,14 +6914,14 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
           NullModemClass::Remove_Modem_Echo();
           NullModemClass::Print_EchoBuf();
           TheNetwork().null_modem().Reset_EchoBuf();
-          MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+          MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
           TheNetwork().modem_service() = true;
           return connected;
         }
         break;
 
       default:
-        MessageDialog().Process(TXT_UNABLE_FIND_MODEM);
+        MessageDialog().Show(TXT_UNABLE_FIND_MODEM);
         TheNetwork().modem_service() = true;
         return connected;
     }
@@ -6930,7 +6930,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
     NullModemClass::Remove_Modem_Echo();
     NullModemClass::Print_EchoBuf();
     TheNetwork().null_modem().Reset_EchoBuf();
-    MessageDialog().Process(TXT_ERROR_IN_INITSTRING);
+    MessageDialog().Show(TXT_ERROR_IN_INITSTRING);
     TheNetwork().modem_service() = true;
     return connected;
   }
@@ -6966,27 +6966,27 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
       break;
 
     case DIAL_NO_CARRIER:
-      MessageDialog().Process(TXT_NO_CARRIER);
+      MessageDialog().Show(TXT_NO_CARRIER);
       connected = false;
       break;
 
     case DIAL_BUSY:
-      MessageDialog().Process(TXT_LINE_BUSY);
+      MessageDialog().Show(TXT_LINE_BUSY);
       connected = false;
       break;
 
     case DIAL_ERROR:
-      MessageDialog().Process(TXT_NUMBER_INVALID);
+      MessageDialog().Show(TXT_NUMBER_INVALID);
       connected = false;
       break;
 
     case DIAL_NO_DIAL_TONE:
-      MessageDialog().Process(TXT_NO_DIAL_TONE);
+      MessageDialog().Show(TXT_NO_DIAL_TONE);
       connected = false;
       break;
 
     case DIAL_CANCELED:
-      MessageDialog().Process(TXT_ANSWERING_CANCELED);
+      MessageDialog().Show(TXT_ANSWERING_CANCELED);
       connected = false;
       break;
     default:

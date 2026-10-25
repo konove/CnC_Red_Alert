@@ -30,8 +30,8 @@ class MessageDialogTest : public UiFixture {
   // Shows `message` with `labels` as the buttons, in screen order.
   static int Ask(const std::string_view message,
                  const std::initializer_list<std::string_view> labels) {
-    return MessageDialog().Process(message,
-                                   std::span(labels.begin(), labels.end()));
+    return MessageDialog().Show(message,
+                                std::span(labels.begin(), labels.end()));
   }
 
   // Every pixel of the visible screen, row by row.
@@ -70,7 +70,7 @@ TEST_F(MessageDialogTest, AMessageNumberWithoutTextDrawsAnEmptyBox) {
   EXPECT_EQ(Ask("", {"OK"}), 0);
   // Past the end of the text table, so Text_String() has nothing for it.
   constexpr int kNoSuchText = 9999;
-  EXPECT_EQ(MessageDialog().Process(kNoSuchText, TXT_OK), 0);
+  EXPECT_EQ(MessageDialog().Show(kNoSuchText, TXT_OK), 0);
   EXPECT_EQ(null, empty);
 }
 
