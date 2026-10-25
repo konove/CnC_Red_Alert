@@ -9,7 +9,10 @@
 
 namespace td {
 
-inline const char* Text_String(int index) {
+// Returns the text for the text number `index`, or an empty view when the
+// table has no such entry. The view is followed by a null character and stays
+// valid while the text table is loaded.
+inline std::string_view TextStringView(const int index) {
   // can't find a conquer.eng that contains these
   switch (index) {
     case TXT_READING_IMAGE_DATA:
@@ -41,13 +44,12 @@ inline const char* Text_String(int index) {
     default:
       break;
   }
-  return Extract_String(TheAssets().system_strings(), index).data();
+  return Extract_String(TheAssets().system_strings(), index);
 }
 
-// The same as a string_view, empty when the table has no such entry.
-inline std::string_view TextStringView(const int index) {
-  const char* const text = Text_String(index);
-  return text != nullptr ? std::string_view(text) : std::string_view();
+// The same as a C string, or nullptr when the table has no such entry.
+inline const char* Text_String(const int index) {
+  return TextStringView(index).data();
 }
 
 }  // namespace td
