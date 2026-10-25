@@ -176,7 +176,7 @@
 #include "td/startup/startup.h"
 #include "td/startup/startup_options.h"
 #include "td/startup/winstub.h"
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 #include "td/ui/msglist.h"
 
 #ifdef _WIN32

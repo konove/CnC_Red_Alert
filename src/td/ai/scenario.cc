@@ -107,7 +107,7 @@
 #include "td/startup/startup.h"
 #include "td/startup/winstub.h"
 #include "td/ui/dialog.h"
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 
 namespace td {
 

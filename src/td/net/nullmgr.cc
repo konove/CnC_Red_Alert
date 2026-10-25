@@ -99,7 +99,7 @@
 #include "td/startup/init.h"
 #include "td/startup/winstub.h"
 #include "td/ui/dialog.h"
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 #include "td/ui/ui_skin.h"
 
 #ifdef _WIN32

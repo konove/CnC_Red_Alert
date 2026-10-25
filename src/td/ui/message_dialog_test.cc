@@ -1,7 +1,7 @@
 // Tests for MessageDialog, played by a script on a headless screen: which
 // button each key and click picks, and what the box draws.
 
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 
 #include <cstdint>
 #include <initializer_list>

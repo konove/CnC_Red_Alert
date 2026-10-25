@@ -87,7 +87,7 @@
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
 #include "td/ui/dialog.h"
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 #include "td/ui/ui_skin.h"
 
 namespace td {

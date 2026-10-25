@@ -18,7 +18,7 @@
 
 // The message box: its layout, drawing and input loop.
 
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 
 #include <algorithm>
 #include <array>

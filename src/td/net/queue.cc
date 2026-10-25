@@ -128,7 +128,7 @@
 #include "td/startup/conquer.h"
 #include "td/startup/game_state.h"
 #include "td/startup/winstub.h"
-#include "td/ui/msgbox.h"
+#include "td/ui/message_dialog.h"
 #include "td/ui/msglist.h"
 
 namespace td {
