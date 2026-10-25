@@ -229,19 +229,11 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
           pressed = true;
           break;
 
-        // Esc picks the rightmost button: place 2 when there are three.
-        // TODO: with one or two buttons this reads realval[2], which only a
-        // three-button box sets, so the pick is whatever the stack held: Esc
-        // usually does nothing, or picks an arbitrary button. It should read
-        // realval[numbuttons - 1], as Red Alert's box did.
+        // Esc picks the rightmost button: place 2 when there are three, whose
+        // gadget id realval[1] holds.
         case KN_ESC:
-          if (numbuttons > 2) {
-            selection = base::At(realval, 1);
-            pressed = true;
-          } else {
-            selection = base::At(realval, 2);
-            pressed = true;
-          }
+          selection = base::At(realval, numbuttons > 2 ? 1 : numbuttons - 1);
+          pressed = true;
           break;
 
         case BUTTON_2 | BUTTON_FLAG:

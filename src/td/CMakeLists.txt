@@ -185,6 +185,16 @@ add_gtest(
 target_compile_definitions(td_text_printer_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_text_printer_test)
 
+# Plays CCMessageBox's keys and clicks on UiFixture's headless screen.
+add_gtest(
+    NAME td_msgbox_test
+    SOURCES ui/msgbox_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS td_engine base
+)
+target_compile_definitions(td_msgbox_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_msgbox_test)
+
 # Plays the developer options dialog in a real Game.
 add_gtest(
     NAME td_special_options_test
