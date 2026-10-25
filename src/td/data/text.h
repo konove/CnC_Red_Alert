@@ -1,6 +1,8 @@
 #ifndef CNC_RED_ALERT_TD_DATA_TEXT_H_
 #define CNC_RED_ALERT_TD_DATA_TEXT_H_
 
+#include <string_view>
+
 #include "engine/file/string_table.h"
 #include "td/assets/assets.h"
 #include "td/startup/conquer.h"
@@ -40,6 +42,12 @@ inline const char* Text_String(int index) {
       break;
   }
   return Extract_String(TheAssets().system_strings(), index).data();
+}
+
+// The same as a string_view, empty when the table has no such entry.
+inline std::string_view TextStringView(const int index) {
+  const char* const text = Text_String(index);
+  return text != nullptr ? std::string_view(text) : std::string_view();
 }
 
 }  // namespace td

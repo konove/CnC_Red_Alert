@@ -57,7 +57,6 @@
 #include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/data/options.h"
-#include "td/data/text.h"
 #include "td/net/event.h"
 #include "td/net/network.h"
 #include "td/net/session.h"
@@ -438,7 +437,7 @@ void GameControlsClass::Process() {
 
         case kButtonSound:
           if (!engine::audio::TheAudio().is_open()) {
-            CCMessageBox().Process(Text_String(TXT_NO_SOUND_CARD));
+            CCMessageBox().Process(TXT_NO_SOUND_CARD);
             process = true;
             display = true;
             refresh = true;

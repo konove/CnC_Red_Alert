@@ -21,17 +21,20 @@
 #include "td/ui/msgbox.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
-#include <cstring>
+#include <iterator>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
+#include "absl/log/check.h"
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "base/strings/safe_string.h"
+#include "base/types.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
@@ -59,11 +62,11 @@ using enum engine::window::KeyNumber;
 #define BUTTON_2 2
 #define BUTTON_3 3
 #define BUTTON_FLAG 0x8000
-int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
-                          const char* b3txt, bool preserve) const {
-// The message is copied here to be wrapped, which writes line breaks into it.
-#define BUFFSIZE (511)
-  char buffer[BUFFSIZE];
+int CCMessageBox::Process(const std::string_view message,
+                          const std::span<const std::string_view> labels,
+                          const bool preserve) const {
+  CHECK_LE(std::ssize(labels), 3);
+  CHECK(std::ranges::none_of(labels, &std::string_view::empty));
   // The picked button's place from the left, 0 to 2; -1 until one is picked.
   int retval = -1;
   bool process = false;
@@ -84,10 +87,15 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // The layout is in 320x200 pixels, doubled on a 640x400 screen.
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
-  // A missing or empty button text means no such button.
-  const std::string_view button1_text = b1txt != nullptr ? b1txt : "";
-  const std::string_view button2_text = b2txt != nullptr ? b2txt : "";
-  const std::string_view button3_text = b3txt != nullptr ? b3txt : "";
+  // The labels by gadget id: button 1 on the left, button 2 on the right and,
+  // with three, button 3 between them. An empty one means no such button.
+  const base::ssize count = std::ssize(labels);
+  const std::string_view button1_text =
+      count > 0 ? base::At(labels, 0) : std::string_view();
+  const std::string_view button2_text =
+      count > 1 ? base::At(labels, count - 1) : std::string_view();
+  const std::string_view button3_text =
+      count > 2 ? base::At(labels, 1) : std::string_view();
 
   PixelView& view = TheScreen().visible_view();
 
@@ -120,15 +128,13 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   // The wrapped message decides the size of the box: 20 pixels of margin on
   // each side of a text column at least 50 wide, and 30 more in height (60
   // with buttons, for the button row) for the caption and the margins.
-  // A null `msg`, which the text-number overload passes for a number the
-  // table has no text for, is an empty message.
-  base::At(buffer, 0) = 0;
-  base::At(buffer, BUFFSIZE - 1) = 0;
-  base::SafeCopy(std::span(buffer).first(BUFFSIZE - 1), msg);
+  // The copy is what gets wrapped, since wrapping writes the line breaks into
+  // the text.
+  std::string wrapped_message(message);
   int width = 0;
   int height = 0;
 
-  Format_Window_String(font, buffer, 255 * factor, width, height);
+  Format_Window_String(font, wrapped_message, 255 * factor, width, height);
 
   width = std::max(width, 50 * factor);
   width += 40 * factor;
@@ -189,7 +195,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   }
 
   // Draw the box, after saving what it covers when the caller asked for that.
-  const TextPrinter message(
+  const TextPrinter body(
       view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
              TPF_USE_GRAD_PAL | TPF_NOSHADOW});
   game::TheMouse().Hide();
@@ -202,7 +208,7 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   Draw_Caption(view, Caption, x, y, width);
 
   // Draw the body of the message, below the caption.
-  message.Print(buffer, {x + (20 * factor), y + (25 * factor)});
+  body.Print(wrapped_message, {x + (20 * factor), y + (25 * factor)});
   if (!buttonlist.empty()) {
     buttonlist.DrawAll(view);
   }
@@ -335,15 +341,24 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   return retval;
 }
 
-int CCMessageBox::Process(int msg, int b1txt, int b2txt, int b3txt,
-                          bool preserve) const {
-  return Process(Text_String(msg), b1txt, b2txt, b3txt, preserve);
+int CCMessageBox::Process(const std::string_view message, const int b1txt,
+                          const int b2txt, const int b3txt,
+                          const bool preserve) const {
+  // A number without text ends the row: the buttons are the labels before it.
+  const std::array<std::string_view, 3> texts = {
+      TextStringView(b1txt), TextStringView(b2txt), TextStringView(b3txt)};
+  const base::ssize count =
+      std::ranges::find_if(texts, &std::string_view::empty) - texts.begin();
+  // Put three in screen order, the third between the first and the second.
+  const std::array<std::string_view, 3> labels =
+      count == 3 ? std::array{texts.at(0), texts.at(2), texts.at(1)} : texts;
+  return Process(message, std::span(labels).first(base::ToSize(count)),
+                 preserve);
 }
 
-int CCMessageBox::Process(const char* msg, int b1txt, int b2txt, int b3txt,
-                          bool preserve) const {
-  return Process(msg, Text_String(b1txt), Text_String(b2txt),
-                 Text_String(b3txt), preserve);
+int CCMessageBox::Process(const int message, const int b1txt, const int b2txt,
+                          const int b3txt, const bool preserve) const {
+  return Process(TextStringView(message), b1txt, b2txt, b3txt, preserve);
 }
 
 }  // namespace td

@@ -22,6 +22,9 @@
 #ifndef CNC_RED_ALERT_TD_UI_MSGBOX_H_
 #define CNC_RED_ALERT_TD_UI_MSGBOX_H_
 
+#include <span>
+#include <string_view>
+
 #include "td/startup/conquer.h"
 
 namespace td {
@@ -47,27 +50,33 @@ class CCMessageBox {
  public:
   explicit CCMessageBox(int caption = TXT_NONE) : Caption(caption) {}
 
-  // Shows `msg` with buttons labelled `b1txt`, `b2txt` and `b3txt` and waits
-  // for the player to pick one. A null or empty label means no such button,
-  // and a label is only looked at when the ones before it are present. `msg`
-  // is wrapped to lines of at most 255 pixels (510 on a 640-wide screen), and
-  // at most 510 characters of it are shown. When `preserve` is true, the screen
-  // under the box is saved first and put back before returning.
+  // Shows `message` with one button for each of `labels`, at most three and
+  // none empty, given in screen order from the left, and waits for the player
+  // to pick one. `message` is wrapped to lines of at most 255 pixels (510 on
+  // a 640-wide screen). When `preserve` is true, the screen under the box is
+  // saved first and put back before returning.
   //
-  // Returns the picked button's place from the left: 0 for the left one, then
-  // 1 and 2 (see the class comment). With no buttons at all the box stays up
-  // for four seconds, the keyboard buffer is cleared and -1 is returned,
-  // leaving the box on screen unless `preserve` takes it down again.
-  int Process(const char* msg, const char* b1txt, const char* b2txt = nullptr,
-              const char* b3txt = nullptr, bool preserve = false) const;
-  // The same, with the message and the labels given as text numbers; TXT_NONE
-  // means no such button.
+  // Returns the picked button's index in `labels`, which is its place from
+  // the left. With no labels the box stays up for four seconds, the keyboard
+  // buffer is cleared and -1 is returned, leaving the box on screen unless
+  // `preserve` takes it down again.
   // Informational boxes ignore which button was pressed.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
-  int Process(int msg, int b1txt = TXT_OK, int b2txt = TXT_NONE,
-              int b3txt = TXT_NONE, bool preserve = false) const;
-  // The same, with the message as text and the labels as text numbers.
-  int Process(const char* msg, int b1txt = TXT_OK, int b2txt = TXT_NONE,
+  int Process(std::string_view message,
+              std::span<const std::string_view> labels,
+              bool preserve = false) const;
+  // The same, with the labels as text numbers: `b1txt` on the left, `b2txt`
+  // on the right and `b3txt` between them, so a pick of `b3txt` returns 1 and
+  // one of `b2txt` returns 2 when all three are there (see the class comment).
+  // TXT_NONE, or any number without text, means no such button and ends the
+  // row, so a label after it is not looked at.
+  // NOLINTNEXTLINE(modernize-use-nodiscard)
+  int Process(std::string_view message, int b1txt = TXT_OK,
+              int b2txt = TXT_NONE, int b3txt = TXT_NONE,
+              bool preserve = false) const;
+  // The same, with the message as a text number too.
+  // NOLINTNEXTLINE(modernize-use-nodiscard)
+  int Process(int message, int b1txt = TXT_OK, int b2txt = TXT_NONE,
               int b3txt = TXT_NONE, bool preserve = false) const;
 };
 

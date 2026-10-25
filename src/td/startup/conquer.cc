@@ -65,6 +65,7 @@
 #include "td/startup/conquer.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -1953,7 +1954,8 @@ bool Main_Loop() {
       stop_msg = "Stop";
       continue_msg = "Continue";
     }
-    if (CCMessageBox().Process(error_msg, stop_msg, continue_msg) == 0) {
+    const std::array<std::string_view, 2> labels = {stop_msg, continue_msg};
+    if (CCMessageBox().Process(error_msg, labels) == 0) {
       TheGameState().active() = false;
     }
     TheMap().Validate();  // give debugger a chance to catch it
@@ -2865,7 +2867,7 @@ bool Force_CD_Available(int cd) {
       {
         const engine::window::HardwareCursor::ShownScope shown(
             game::TheMouse());
-        if (CCMessageBox().Process(prompt.c_str(), TXT_OK, TXT_CANCEL, TXT_NONE,
+        if (CCMessageBox().Process(prompt, TXT_OK, TXT_CANCEL, TXT_NONE,
                                    true) == 1) {
           TheGameState().in_main_loop() = old_in_main_loop;
           return false;
