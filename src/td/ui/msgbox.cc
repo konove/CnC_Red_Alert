@@ -28,6 +28,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "absl/log/check.h"
@@ -64,6 +65,10 @@ namespace {
 // The button list reports a click on one as engine::window::ButtonKey(id), in
 // place of a key, and a gadget id of 0 means none.
 constexpr int kFirstButtonId = 1;
+
+// The font and print flags of the message and of the button labels.
+constexpr FontType kFont = FontType::k6PointGradient;
+constexpr TextPrintType kFlags = TPF_USE_GRAD_PAL | TPF_NOSHADOW;
 
 // Runs the box's input loop until the player picks one of `screen_order`'s
 // buttons, all of which are in `button_list`, and returns its place from the
@@ -114,7 +119,7 @@ int MessageDialog::Show(const std::string_view message,
   CHECK_LE(std::ssize(labels), 3);
   CHECK(std::ranges::none_of(labels, &std::string_view::empty));
   PixelView& view = TheScreen().visible_view();
-  const FontStyle font = TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW);
+  const FontStyle font = TextFontStyle(kFont, kFlags);
   const int button_count = static_cast<int>(std::ssize(labels));
 
   // The layout is in 320x200 pixels, doubled on a 640x400 screen.
@@ -150,24 +155,24 @@ int MessageDialog::Show(const std::string_view message,
   // the last on the right, and a middle one centred between them.
   const int button_y = box.bottom() - (button_height + (5 * scale));
   std::array<std::optional<game::TextButton>, 3> buttons;
-  std::array<game::TextButton*, 3> screen_order{};
+  std::vector<game::TextButton*> screen_order;
   game::GadgetList button_list;
   for (int place = 0; place < button_count; ++place) {
     const bool middle = button_count == 3 && place == 1;
     game::TextButton& button =
-        buttons.at(base::ToSize(place))
+        base::At(buttons, place)
             .emplace(kUiSkin, kFirstButtonId + place, base::At(labels, place),
-                     FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-                     base::Point{0, button_y}, middle ? -1 : button_width);
+                     kFont, kFlags, base::Point{0, button_y},
+                     middle ? -1 : button_width);
+    // A lone or middle button is centred.
     int x = box.x() + ((box.width() - button.width()) / 2);
-    if (button_count > 1 && place == 0) {
-      x = box.x() + (10 * scale);
-    } else if (button_count > 1 && place == button_count - 1) {
-      x = box.right() - (button.width() + (10 * scale));
+    if (button_count > 1 && !middle) {
+      x = place == 0 ? box.x() + (10 * scale)
+                     : box.right() - (button.width() + (10 * scale));
     }
     button.SetPosition(base::Point{x, button_y});
     button_list.Add(button);
-    screen_order.at(base::ToSize(place)) = &button;
+    screen_order.push_back(&button);
   }
   // The first of two or three buttons is highlighted; a lone button is not,
   // though Enter still picks it.
@@ -186,9 +191,8 @@ int MessageDialog::Show(const std::string_view message,
   Draw_Caption(view, caption_, box.x(), box.y(), box.width());
 
   // Draw the body of the message, below the caption.
-  const TextPrinter body(
-      view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
-             TPF_USE_GRAD_PAL | TPF_NOSHADOW});
+  const TextPrinter body(view,
+                         {kCcGreen, game::kTransparentBlack, kFont, kFlags});
   body.Print(wrapped_message, {box.x() + (20 * scale), box.y() + (25 * scale)});
 
   button_list.DrawAll(view);
@@ -198,9 +202,7 @@ int MessageDialog::Show(const std::string_view message,
   // instead, so that it can be read, then drops the keys pressed meanwhile.
   int picked = -1;
   if (button_count > 0) {
-    picked = WaitForPick(
-        button_list, std::span(screen_order).first(base::ToSize(button_count)),
-        view);
+    picked = WaitForPick(button_list, screen_order, view);
   } else {
     const engine::platform::Countdown<engine::platform::SystemTickSource> timer{
         int64_t{kTicksPerSecond} * 4};
@@ -223,13 +225,14 @@ int MessageDialog::Show(const std::string_view message, const int label1,
                         const int label2, const int label3,
                         const bool restore_screen) const {
   // A number without text ends the row: the buttons are the labels before it.
-  const std::array<std::string_view, 3> texts = {
+  std::array<std::string_view, 3> labels = {
       TextStringView(label1), TextStringView(label2), TextStringView(label3)};
   const base::ssize count =
-      std::ranges::find_if(texts, &std::string_view::empty) - texts.begin();
+      std::ranges::find_if(labels, &std::string_view::empty) - labels.begin();
   // Put three in screen order, the third between the first and the second.
-  const std::array<std::string_view, 3> labels =
-      count == 3 ? std::array{texts.at(0), texts.at(2), texts.at(1)} : texts;
+  if (count == 3) {
+    std::swap(labels.at(1), labels.at(2));
+  }
   return Show(message, std::span(labels).first(base::ToSize(count)),
               restore_screen);
 }

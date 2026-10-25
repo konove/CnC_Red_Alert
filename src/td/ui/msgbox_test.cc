@@ -33,8 +33,7 @@ class MessageDialogTest : public UiFixture {
   // Shows `message` with `labels` as the buttons, in screen order.
   static int Ask(const std::string_view message,
                  const std::initializer_list<std::string_view> labels) {
-    return MessageDialog().Show(message,
-                                std::span(labels.begin(), labels.end()));
+    return MessageDialog().Show(message, labels);
   }
 
   // Every pixel of the visible screen, row by row.
