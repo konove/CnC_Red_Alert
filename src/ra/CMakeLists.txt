@@ -319,6 +319,18 @@ target_compile_definitions(ra_message_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_message_dialog_test)
 apply_language_setting(ra_message_dialog_test)
 
+# Plays SimpleEditDlgClass's Esc and WOL's requested cancel on UiFixture's
+# headless screen.
+add_gtest(
+    NAME ra_seditdlg_test
+    SOURCES ui/seditdlg_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS ra_engine base
+)
+target_compile_definitions(ra_seditdlg_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_seditdlg_test)
+apply_language_setting(ra_seditdlg_test)
+
 # Prints with TextPrinter onto a page of its own, in UiFixture's block font.
 add_gtest(
     NAME ra_text_printer_test
