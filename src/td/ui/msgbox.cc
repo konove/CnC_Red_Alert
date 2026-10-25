@@ -75,11 +75,6 @@ namespace td {
 
 using enum engine::window::KeyNumber;
 
-#ifdef JAPANESE
-CCMessageBox::CCMessageBox(int caption, bool pict)
-    : Caption(caption), IsPicture(pict) {}
-#endif
-
 /***********************************************************************************************
  * CCMessageBox::Process -- pops up a message with yes/no, etc *
  *                                                                                             *
@@ -106,7 +101,6 @@ CCMessageBox::CCMessageBox(int caption, bool pict)
 int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
                           const char* b3txt, bool preserve) const {
 #define BUFFSIZE (511)
-  // #define BUFFSIZE (255)
   char buffer[BUFFSIZE];
   int retval = -1;   // The pressed button's index: 0, 1 or 2.
   bool process = false;        // loop while true
@@ -116,7 +110,6 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
   int curbutton = 0;
   game::TextButton* buttons[3];
   std::vector<uint8_t> back;
-  bool display = false;  // display level
   int realval[5];
 
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
@@ -169,15 +162,8 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
 
   Format_Window_String(font, buffer, 255 * factor, width, height);
 
-  // BG #ifdef JAPANESE
-  // BG 	if(!IsPicture) {
-  // BG #else
   width = std::max(width, 50 * factor);
   width += 40 * factor;
-  // BG #endif
-  // BG #ifdef JAPANESE
-  // BG 	}
-  // BG #endif
   height += numbuttons == 0 ? 30 * factor : 60 * factor;
 
   const int x = (TheScreen().visible_view().width() - width) / 2;
@@ -246,29 +232,13 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     TheScreen().visible_view().CopyToBuffer(base::Rect{x, y, width, height},
                                             std::span(back));
   }
-  // display = true;
-#ifdef JAPANESE
-  if (IsPicture) {
-    if (const auto file = OpenGameFile(msg)) {
-      CopyPictureToPage(engine::gfx::ReadCpsImage(*file),
-                        TheScreen().sys_mem_page());
-    }
-    PixelView& picture = TheScreen().sys_mem_page().view();
-    picture.BlitTo(TheScreen().visible_view(),
-                   base::Rect{0, 0, picture.width(), picture.height()}, 160,
-                   100);
-  } else {
-#endif
-    Dialog_Box(view, x, y, width, height);
-    Draw_Caption(view, Caption, x, y, width);
+  Dialog_Box(view, x, y, width, height);
+  Draw_Caption(view, Caption, x, y, width);
 
-    /*
-    **	Draw the caption.
-    */
-    message.Print(buffer, {x + (20 * factor), y + (25 * factor)});
-#ifdef JAPANESE
-  }
-#endif
+  /*
+  **	Draw the caption.
+  */
+  message.Print(buffer, {x + (20 * factor), y + (25 * factor)});
   /*
   **	Redraw the buttons.
   */
@@ -284,43 +254,6 @@ int CCMessageBox::Process(const char* msg, const char* b1txt, const char* b2txt,
     process = true;
     pressed = false;
     while (process) {
-
-      if (display) {
-        display = false;
-
-        game::TheMouse().Hide();
-
-#ifdef JAPANESE
-        if (IsPicture) {
-          if (const auto file = OpenGameFile(msg)) {
-            CopyPictureToPage(engine::gfx::ReadCpsImage(*file),
-                              TheScreen().sys_mem_page());
-          }
-          PixelView& picture = TheScreen().sys_mem_page().view();
-          picture.BlitTo(TheScreen().visible_view(),
-                         base::Rect{0, 0, picture.width(), picture.height()},
-                         160, 100);
-        } else {
-#endif
-          Dialog_Box(view, x, y, width, height);
-          Draw_Caption(view, Caption, x, y, width);
-
-          /*
-          **	Draw the caption.
-          */
-          message.Print(buffer, {x + (20 * factor), y + (25 * factor)});
-#ifdef JAPANESE
-        }
-#endif
-        /*
-        **	Redraw the buttons.
-        */
-        if (!buttonlist.empty()) {
-          buttonlist.DrawAll(view);
-        }
-        game::TheMouse().Show();
-      }
-
       /*
       **	Invoke game callback.
       */

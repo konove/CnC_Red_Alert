@@ -47,15 +47,9 @@ namespace td {
 
 class CCMessageBox {
   int Caption;
-#ifdef JAPANESE
-  bool IsPicture;
-#endif
+
  public:
-#ifdef JAPANESE
-  CCMessageBox(int caption = TXT_NONE, bool pict = false);
-#else
   explicit CCMessageBox(int caption = TXT_NONE) : Caption(caption) {}
-#endif
   int Process(const char* msg, const char* b1txt, const char* b2txt = nullptr,
               const char* b3txt = nullptr, bool preserve = false) const;
   // Informational boxes ignore which button was pressed.
