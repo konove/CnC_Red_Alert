@@ -24,6 +24,10 @@ namespace game {
 //   while (!door.IsOpen()) door.AI();
 class Door {
  public:
+  // The most frames a door's animation can have. The longest door art has 17;
+  // a saved door with more is damaged.
+  static constexpr int kMaxFrameCount = 32;
+
   Door() = default;
 
   // Saved-game support. A door loaded with values no door can have (a
@@ -32,9 +36,7 @@ class Door {
   void Serialize(Archive& ar) {
     ar(stage_, countdown_, frames_per_stage_, frame_count_, state_);
     if constexpr (Archive::kIsReading) {
-      if (!IsConsistent()) {
-        *this = Door();
-      }
+      CloseIfInconsistent();
     }
   }
 
@@ -52,9 +54,9 @@ class Door {
   // Starts opening a closed or closing door, advancing one stage every
   // `frames_per_stage` calls of AI(). A closed door is open
   // `frames_per_stage` * `frame_count` calls later, a closing one sooner by
-  // the frames it has not yet closed. Both arguments must be positive, or the
-  // door never opens. Returns false, and changes nothing, if it is already
-  // open or opening.
+  // the frames it has not yet closed. `frames_per_stage` must be positive and
+  // `frame_count` from 1 to kMaxFrameCount; a CHECK fails otherwise. Returns
+  // false, and changes nothing, if it is already open or opening.
   bool Open(int frames_per_stage, int frame_count);
 
   // Starts closing an open or opening door, as Open() opens one. Returns
@@ -76,6 +78,10 @@ class Door {
   // Returns whether the members hold what Open(), Close() and AI() can leave
   // in them. The archive reads `state_` as a number without checking it.
   [[nodiscard]] bool IsConsistent() const;
+
+  // Closes the door and stops it, as a new door, if IsConsistent() fails; in
+  // debug builds it logs the values it threw away.
+  void CloseIfInconsistent();
 
   // Starts the animation towards `state` (opening or closing) at the stage
   // that shows the frame the door shows now.
