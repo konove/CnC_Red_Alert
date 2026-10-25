@@ -67,7 +67,7 @@ namespace {
 constexpr int kFirstButtonId = 1;
 
 // The font and print flags of the message and of the button labels.
-constexpr FontType kFont = FontType::k6PointGradient;
+constexpr auto kFont = FontType::k6PointGradient;
 constexpr TextPrintType kFlags = TPF_USE_GRAD_PAL | TPF_NOSHADOW;
 
 // Runs the box's input loop until the player picks one of `screen_order`'s
@@ -76,7 +76,7 @@ constexpr TextPrintType kFlags = TPF_USE_GRAD_PAL | TPF_NOSHADOW;
 // several; Left and Right move the highlight, Enter picks it, Esc picks the
 // rightmost button and a click the one clicked.
 int WaitForPick(game::GadgetList& button_list,
-                std::span<game::TextButton* const> screen_order,
+                const std::span<game::TextButton* const> screen_order,
                 PixelView& view) {
   int highlighted = 0;
   for (;;) {

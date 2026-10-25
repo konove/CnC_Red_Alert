@@ -45,7 +45,7 @@ namespace td {
 //   if (MessageDialog().Show(TXT_CONFIRM_EXIT, TXT_YES, TXT_NO) == 0) {...}
 class MessageDialog {
  public:
-  explicit MessageDialog(int caption = TXT_NONE) : caption_(caption) {}
+  explicit MessageDialog(const int caption = TXT_NONE) : caption_(caption) {}
 
   // Shows `message` with one button for each of `labels`, at most three and
   // none empty, given in screen order from the left, and waits for the player
