@@ -918,9 +918,9 @@ GameType Select_Serial_Dialog() {
   const int d_dialog_w = 320;                     // dialog width
   const int d_dialog_h = 188;                     // dialog height
   const int d_dialog_x = (640 - d_dialog_w) / 2;  // dialog x-coord
+  // Like the main menu it replaces on the title screen (y 150 to 350), it
+  // sits below the logo rather than in the middle of the screen.
   const int d_dialog_y = 160;
-  //	int d_dialog_y = ((136 * 2 - d_dialog_h) / 2);	// dialog
-  // y-coord
   const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
 
   const int d_txt6_h = 14;  // ht of 6-pt text
@@ -1346,6 +1346,8 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
 
   const int d_dialog_h = 200;                     // dialog height
   const int d_dialog_x = 320 - (d_dialog_w / 2);  // dialog x-coord
+  // It opens over the title screen, so like the main menu (y 150 to 350) it
+  // sits below the logo rather than in the middle of the screen.
   const int d_dialog_y = 200 - (d_dialog_h / 4);  // dialog y-coord
 
   const int d_compression_w = 50;

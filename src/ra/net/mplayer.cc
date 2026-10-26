@@ -104,8 +104,10 @@ GameType Select_MPlayer_Game() {
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
   const int d_dialog_w = 380;
-  //	The Westwood Online button makes the dialog taller, and it recentres
-  //	rather than keeping the fixed y the smaller one used.
+  //	It replaces the main menu on the title screen and, like it (y 150 to
+  //	350), sits below the logo rather than in the middle of the screen. The
+  //	Westwood Online button makes it taller, and it is then centred on y 255,
+  //	the middle of the screen below the logo, instead of starting at 180.
   int d_dialog_h = config::kWolapiEnabled ? 178 : 156;  //	ajw
   const int d_dialog_y = config::kWolapiEnabled ? (510 - d_dialog_h) / 2 : 180;
   const int d_dialog_x = (640 - d_dialog_w) / 2;

@@ -89,6 +89,8 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
   const int d_dialog_w = config::kIsFrench ? 320 : 300;  // dialog width
   const int d_dialog_h = 170;                            // dialog height
   const int d_dialog_x = ((640 - d_dialog_w) / 2);
+  //	Centred on y 255, the middle of the title screen below its logo, which
+  //	is about where the main menu and the multiplayer dialogs sit as well.
   const int d_dialog_y = ((510 - d_dialog_h) / 2);
 
   const int top_margin = 0;
