@@ -24,6 +24,7 @@
 
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -108,19 +109,17 @@ constexpr std::array<Option, 10> kOptions = {{
 
 void RunSpecialOptionsDialog() {
   // The dialog, centred on the 320x200 screen the game was laid out for.
-  constexpr int kDialogWidth = 236;
-  constexpr int kDialogHeight = 162;
-  constexpr int kDialogX = (320 - kDialogWidth) / 2;
-  constexpr int kDialogY = (200 - kDialogHeight) / 2;
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(236, 162, Screen::kWidth / 2, Screen::kHeight / 2);
 
   // OK sits in the bottom left corner and Cancel in the bottom right.
-  constexpr int kOkButtonX = kDialogX + 5;
-  constexpr int kCancelButtonX = kDialogX + kDialogWidth - 50;
-  constexpr int kButtonY = kDialogY + kDialogHeight - 15;
+  constexpr int kOkButtonX = kDialog.x() + 5;
+  constexpr int kCancelButtonX = kDialog.right() - 50;
+  constexpr int kButtonY = kDialog.bottom() - 15;
 
   // The check boxes form a column, each with its label to the right.
-  constexpr int kCheckBoxX = kDialogX + 7;
-  constexpr int kFirstCheckBoxY = kDialogY + 20;
+  constexpr int kCheckBoxX = kDialog.x() + 7;
+  constexpr int kFirstCheckBoxY = kDialog.y() + 20;
   constexpr int kCheckBoxSpacing = 10;
   constexpr int kLabelOffsetX = 10;  // From the box's left edge.
 
@@ -180,8 +179,10 @@ void RunSpecialOptionsDialog() {
       redraw = false;
 
       game::TheMouse().Hide();
-      Dialog_Box(view, kDialogX, kDialogY, kDialogWidth, kDialogHeight);
-      Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialogX, kDialogY, kDialogWidth);
+      Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                 kDialog.height());
+      Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialog.x(), kDialog.y(),
+                   kDialog.width());
 
       for (int index = 0; index < std::ssize(kOptions); ++index) {
         const game::CheckBox& check_box = *check_boxes.at(base::ToSize(index));

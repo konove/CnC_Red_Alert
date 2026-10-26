@@ -70,6 +70,7 @@
 #include "base/enum_array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "base/strings/tokenizer.h"
@@ -143,12 +144,9 @@ GameType Select_MPlayer_Game() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 190 * factor;
-  const int d_dialog_h = 26 * 4 * factor;
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;
-  //	d_dialog_y = ((200 - d_dialog_h) / 2),
-  const int d_dialog_y = ((136 * factor) - d_dialog_h) / 2;
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
+  const base::Rect dialog = base::Rect::CenteredIn(
+      190 * factor, 26 * 4 * factor, 320 * factor, 136 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);
 
   const int d_txt6_h = 11 * factor;
   const int d_margin = 7 * factor;
@@ -156,7 +154,7 @@ GameType Select_MPlayer_Game() {
   const int d_modemserial_w = 80 * factor;
   const int d_modemserial_h = 9 * factor;
   const int d_modemserial_x = d_dialog_cx - (d_modemserial_w / 2);
-  const int d_modemserial_y = d_dialog_y + d_margin + d_txt6_h + d_margin;
+  const int d_modemserial_y = dialog.y() + d_margin + d_txt6_h + d_margin;
   const int d_ipx_w = 80 * factor;
   const int d_ipx_h = 9 * factor;
   const int d_ipx_x = d_dialog_cx - (d_ipx_w / 2);
@@ -277,9 +275,10 @@ GameType Select_MPlayer_Game() {
         /*
         ..................... Draw the background .......................
         */
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-        Draw_Caption(view, TXT_SELECT_MPLAYER_GAME, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
+        Draw_Caption(view, TXT_SELECT_MPLAYER_GAME, dialog.x(), dialog.y(),
+                     dialog.width());
       }
       /*
       .......................... Redraw buttons ..........................
@@ -1101,11 +1100,10 @@ int Surrender_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 170 * factor;                       // dialog width
-  const int d_dialog_h = 53 * factor;                        // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // centered x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // coord of x-center
+  const base::Rect dialog = base::Rect::CenteredIn(170 * factor, 53 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx =
+      dialog.x() + (dialog.width() / 2);  // coord of x-center
 
   const int d_margin = 5 * factor;      // margin width/height
   const int d_topmargin = 20 * factor;  // top margin
@@ -1113,13 +1111,12 @@ int Surrender_Dialog() {
   const int d_ok_w = 45 * factor;                                  // ok width
   const int d_ok_h = 9 * factor;                                   // ok height
   const int d_ok_x = d_dialog_cx - d_ok_w - (5 * factor);          // ok x
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin;  // ok y
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin;          // ok y
 
   const int d_cancel_w = 45 * factor;                 // cancel width
   const int d_cancel_h = 9 * factor;                  // cancel height
   const int d_cancel_x = d_dialog_cx + (5 * factor);  // cancel x
-  const int d_cancel_y =
-      d_dialog_y + d_dialog_h - d_cancel_h - d_margin;  // cancel y
+  const int d_cancel_y = dialog.bottom() - d_cancel_h - d_margin;  // cancel y
 
   /*........................................................................
   Button enumerations
@@ -1192,8 +1189,9 @@ int Surrender_Dialog() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         /*
         ....................... Draw the captions .......................
@@ -1202,7 +1200,7 @@ int Surrender_Dialog() {
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(Text_String(TXT_SURRENDER),
-                   {d_dialog_cx, d_dialog_y + d_topmargin});
+                   {d_dialog_cx, dialog.y() + d_topmargin});
       }
 
       /*

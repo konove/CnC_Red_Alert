@@ -91,10 +91,8 @@ void VisualControlsClass::Process() {
   constexpr int kNumOfButtons = 6;
 
   // Make them resolution independent
-  const int option_width = kOptionWidth * 2;    // Width of dialog box.
-  const int option_height = kOptionHeight * 2;  // Height of dialog box.
-  const int option_x = kOptionX * 2;
-  const int option_y = kOptionY * 2;
+  const base::Rect option{kOption.x() * 2, kOption.y() * 2, kOption.width() * 2,
+                          kOption.height() * 2};
   const int text_y = kTextY * 2;
   const int slider_x = kSliderX * 2;
   const int slider_y = kSliderY * 2;
@@ -128,9 +126,9 @@ void VisualControlsClass::Process() {
   /*
   **	Centers options button.
   */
-  optionsbtn.SetPosition(base::Point{
-      option_x + (option_width - optionsbtn.width() - 30), optionsbtn.y()});
-  resetbtn.SetPosition(base::Point{option_x + 30, resetbtn.y()});
+  optionsbtn.SetPosition(
+      base::Point{option.right() - optionsbtn.width() - 30, optionsbtn.y()});
+  resetbtn.SetPosition(base::Point{option.x() + 30, resetbtn.y()});
 
   game::GadgetList gadgets;
   gadgets.Add(optionsbtn);
@@ -181,9 +179,7 @@ void VisualControlsClass::Process() {
   **	This causes left mouse button clicking within the confines of the dialog
   *to *	be ignored if it wasn't recognized by any other button or slider.
   */
-  game::Gadget dialog(
-      base::Rect{option_x, option_y, option_width, option_height},
-      game::Gadget::InputFlags::kLeftPress);
+  game::Gadget dialog(option, game::Gadget::InputFlags::kLeftPress);
   gadgets.Add(dialog);
 
   /*
@@ -236,8 +232,9 @@ void VisualControlsClass::Process() {
     */
     if (display) {
       game::TheMouse().Hide();
-      Dialog_Box(view, option_x, option_y, option_width, option_height);
-      Draw_Caption(view, TXT_VISUAL_CONTROLS, option_x, option_y, option_width);
+      Dialog_Box(view, option.x(), option.y(), option.width(), option.height());
+      Draw_Caption(view, TXT_VISUAL_CONTROLS, option.x(), option.y(),
+                   option.width());
       game::TheMouse().Show();
       display = false;
       partial = true;

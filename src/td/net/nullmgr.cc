@@ -71,6 +71,7 @@
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "base/strings/tokenizer.h"
@@ -309,8 +310,8 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   width += 40 * factor;
   height += 60 * factor;
 
-  const int x = (view.width() - width) / 2;
-  const int y = (view.height() - height) / 2;
+  const base::Rect box =
+      base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   /*
   ............................ Draw the dialog .............................
@@ -320,13 +321,13 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
     Load_Title_Page(true);
   }
 
-  Dialog_Box(view, x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view,
               {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-      .Print(buffer, {x + (20 * factor), y + (25 * factor)});
+      .Print(buffer, {box.x() + (20 * factor), box.y() + (25 * factor)});
 
   game::TheMouse().Show();
 
@@ -608,17 +609,18 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   width += 40 * factor;
   height += 60 * factor;
 
-  const int x = (view.width() - width) / 2;
-  const int y = (view.height() - height) / 2;
+  const base::Rect box =
+      base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{
-          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
-                         (8 * factor))) /
-               2),
-          y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
+      base::Point{box.x() + ((box.width() -
+                              (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                               (8 * factor))) /
+                             2),
+                  box.y() + box.height() -
+                      (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
 
   // Timer_Test(__LINE__, __FILE__);
 
@@ -644,8 +646,8 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
 
   // Timer_Test(__LINE__, __FILE__);
 
-  Dialog_Box(view, x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   // Timer_Test(__LINE__, __FILE__);
 
@@ -653,7 +655,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
               {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                TPF_USE_GRAD_PAL | TPF_NOSHADOW})
       .Print(buffer,
-             {(view.width() / 2) - (text_width / 2), y + (25 * factor)});
+             {(view.width() / 2) - (text_width / 2), box.y() + (25 * factor)});
 
   // Timer_Test(__LINE__, __FILE__);
 
@@ -842,17 +844,18 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   width += 40 * factor;
   height += 60 * factor;
 
-  int x = (view.width() - width) / 2;
-  int y = (view.height() - height) / 2;
+  base::Rect box =
+      base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{
-          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
-                         (8 * factor))) /
-               2),
-          y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
+      base::Point{box.x() + ((box.width() -
+                              (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                               (8 * factor))) /
+                             2),
+                  box.y() + box.height() -
+                      (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
 
   // Load_Picture("TITLE.CPS", HidPage, HidPage, Palette, BM_DEFAULT);
 
@@ -899,17 +902,17 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
         /*
         ..................... Draw the background .......................
         */
-        Dialog_Box(view, x, y, width, height);
+        Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
         /*
         ....................... Draw the labels .........................
         */
-        Draw_Caption(view, TXT_NONE, x, y, width);
+        Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print(text_buffer,
-                   {(view.width() / 2) - (text_width / 2), y + (25 * factor)});
+            .Print(text_buffer, {(view.width() / 2) - (text_width / 2),
+                                 box.y() + (25 * factor)});
 
         Commands.DrawAll(view);
       }
@@ -949,8 +952,8 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
         width += 40 * factor;
         height += 60 * factor;
 
-        x = (view.width() - width) / 2;
-        y = (view.height() - height) / 2;
+        box =
+            base::Rect::CenteredIn(width, height, view.width(), view.height());
 
         // PortKillTime( Port, 100 );
 

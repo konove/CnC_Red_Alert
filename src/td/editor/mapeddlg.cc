@@ -450,17 +450,17 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 400;                         // dialog width
-  constexpr int kDialogH = 328;                         // dialog height
-  constexpr int kDialogX = ((640 - kDialogW) / 2);      // centered x-coord
-  constexpr int kDialogY = ((400 - kDialogH) / 2);      // centered y-coord
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);  // coord of x-center
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(400, 328, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx =
+      kDialog.x() + (kDialog.width() / 2);              // coord of x-center
   constexpr int kTxt8H = 22;                            // ht of 8-pt text
   constexpr int kMargin = 14;                           // margin width/height
   constexpr int kScenW = 90;                            // Scenario # width
   constexpr int kScenH = 18;                            // Scenario # height
   constexpr int kScenX = kDialogCx + 5;                 // Scenario # x
-  constexpr int kScenY = kDialogY + kMargin + kTxt8H + kMargin;  // Scenario # y
+  constexpr int kScenY =
+      kDialog.y() + kMargin + kTxt8H + kMargin;           // Scenario # y
   constexpr int kVaraW = 26;                              // Version A width
   constexpr int kVaraH = 18;                              // Version A height
   constexpr int kVaraX = kDialogCx - ((kVaraW * 5) / 2);  // Version A x
@@ -506,12 +506,11 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
   constexpr int kOkW = 90;                                // OK width
   constexpr int kOkH = 18;                                // OK height
   constexpr int kOkX = kDialogCx - kOkW - 5;              // OK x
-  constexpr int kOkY = kDialogY + kDialogH - kOkH - kMargin;  // OK y
+  constexpr int kOkY = kDialog.bottom() - kOkH - kMargin;     // OK y
   constexpr int kCancelW = 90;                                // Cancel width
   constexpr int kCancelH = 18;                                // Cancel height
   constexpr int kCancelX = kDialogCx + 5;                     // Cancel x
-  constexpr int kCancelY =
-      kDialogY + kDialogH - kCancelH - kMargin;  // Cancel y
+  constexpr int kCancelY = kDialog.bottom() - kCancelH - kMargin;  // Cancel y
   /*........................................................................
   Button enumerations
   ........................................................................*/
@@ -722,8 +721,9 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ....................... Draw the captions .......................
@@ -731,7 +731,8 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
         const TextPrinter label(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW});
-        label.With(TPF_CENTER).Print(caption, {kDialogCx, kDialogY + kMargin});
+        label.With(TPF_CENTER)
+            .Print(caption, {kDialogCx, kDialog.y() + kMargin});
 
         label.With(TPF_RIGHT).Print("Scenario", {kDialogCx - 5, kScenY});
       }
@@ -921,25 +922,24 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 480;                         // dialog width
-  constexpr int kDialogH = 280;                         // dialog height
-  constexpr int kDialogX = ((640 - kDialogW) / 2);      // centered x-coord
-  constexpr int kDialogY = ((400 - kDialogH) / 2);      // centered y-coord
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);  // coord of x-center
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(480, 280, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx =
+      kDialog.x() + (kDialog.width() / 2);              // coord of x-center
   constexpr int kMargin = 14;                           // margin width/height
-  constexpr int kBordX1 = kDialogX + (((kDialogW / 2) - MAP_CELL_W) / 2);
-  constexpr int kBordY1 = kDialogY + 10;
+  constexpr int kBordX1 =
+      kDialog.x() + (((kDialog.width() / 2) - MAP_CELL_W) / 2);
+  constexpr int kBordY1 = kDialog.y() + 10;
   constexpr int kBordX2 = kBordX1 + MAP_CELL_W + 1;
   constexpr int kBordY2 = kBordY1 + MAP_CELL_H + 1;
   constexpr int kOkW = 90;                                    // OK width
   constexpr int kOkH = 18;                                    // OK height
   constexpr int kOkX = kDialogCx - kOkW - 5;                  // OK x
-  constexpr int kOkY = kDialogY + kDialogH - kOkH - kMargin;  // OK y
+  constexpr int kOkY = kDialog.bottom() - kOkH - kMargin;     // OK y
   constexpr int kCancelW = 90;                                // Cancel width
   constexpr int kCancelH = 18;                                // Cancel height
   constexpr int kCancelX = kDialogCx + 5;                     // Cancel x
-  constexpr int kCancelY =
-      kDialogY + kDialogH - kCancelH - kMargin;  // Cancel y
+  constexpr int kCancelY = kDialog.bottom() - kCancelH - kMargin;  // Cancel y
   /*........................................................................
   Button enumerations:
   ........................................................................*/
@@ -1035,8 +1035,9 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         /*
         .......................... Background ...........................
         */
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ..................... Draw the map border .......................
@@ -1060,7 +1061,7 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         Draw the map "key"
         ...............................................................*/
         txt_x = kDialogCx;
-        txt_y = kDialogY + 8;
+        txt_y = kDialog.y() + 8;
         TextPrinter(view, {game::kLightGrey, game::kTransparentBlack,
                            FontType::k6Point, TPF_DROPSHADOW})
             .Print("Clear Terrain", {txt_x, txt_y});
@@ -1099,20 +1100,20 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         /*
         .................. Draw the coordinate labels ...................
         */
-        txt_x = kDialogX + (kDialogW / 8);
-        txt_y = kDialogY + kDialogH - kOkH - 10 - 33;
+        txt_x = kDialog.x() + (kDialog.width() / 8);
+        txt_y = kDialog.bottom() - kOkH - 10 - 33;
         const TextPrinter centered(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW});
         centered.Print("X", {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         centered.Print("Y", {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         centered.Print("Width", {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         centered.Print("Height", {txt_x, txt_y});
 
         view.Unlock();
@@ -1216,13 +1217,13 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         /*
         ..................... Erase old coordinates .....................
         */
-        txt_x = kDialogX + (kDialogW / 8);
-        txt_y = kDialogY + kDialogH - kOkH - 10 - 22;
+        txt_x = kDialog.x() + (kDialog.width() / 8);
+        txt_y = kDialog.bottom() - kOkH - 10 - 22;
         constexpr TextPrintType kCoordFlags =
             TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW;
         // Every row of a glyph: a fill shorter than the font leaves the
         // bottom of the old digits behind.
-        view.FillRect(base::Rect{kDialogX + 7, txt_y, kDialogW - 14,
+        view.FillRect(base::Rect{kDialog.x() + 7, txt_y, kDialog.width() - 14,
                                  FontMaxHeight(TextFontStyle(
                                      FontType::k6PointGradient, kCoordFlags))},
                       game::kBlack);
@@ -1236,15 +1237,15 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
                    kCoordFlags});
         centered.Print(txt, {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         absl::SNPrintF(txt, sizeof(txt), "%d", map_y1 - kBordY1 - 1);
         centered.Print(txt, {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         absl::SNPrintF(txt, sizeof(txt), "%d", map_x2 - map_x1 + 1);
         centered.Print(txt, {txt_x, txt_y});
 
-        txt_x += (kDialogW - 20) / 4;
+        txt_x += (kDialog.width() - 20) / 4;
         absl::SNPrintF(txt, sizeof(txt), "%d", map_y2 - map_y1 + 1);
         centered.Print(txt, {txt_x, txt_y});
       }
@@ -1495,25 +1496,23 @@ int MapEditClass::Scenario_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 544;
-  constexpr int kDialogH = 320;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(544, 320, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
   constexpr int kTheaterW = 200;
   constexpr int kTheaterH = 68;
-  constexpr int kTheaterX = kDialogX + kMargin;
-  constexpr int kTheaterY = kDialogY + kMargin + kTxt8H;
+  constexpr int kTheaterX = kDialog.x() + kMargin;
+  constexpr int kTheaterY = kDialog.y() + kMargin + kTxt8H;
   constexpr int kLevelW = 80;
   constexpr int kLevelH = 18;
   constexpr int kLevelX = kTheaterX + kTheaterW - kLevelW;
   constexpr int kLevelY = kTheaterY + kTheaterH + kMargin;
   constexpr int kGdicredW = 120;
   constexpr int kGdicredH = 18;
-  constexpr int kGdicredX = kDialogX + kDialogW - kMargin - kGdicredW;
-  constexpr int kGdicredY = kDialogY + kMargin + kTxt8H;
+  constexpr int kGdicredX = kDialog.right() - kMargin - kGdicredW;
+  constexpr int kGdicredY = kDialog.y() + kMargin + kTxt8H;
   constexpr int kNodcredW = 120;
   constexpr int kNodcredH = 18;
   constexpr int kNodcredX = kGdicredX;
@@ -1559,11 +1558,11 @@ int MapEditClass::Scenario_Dialog() {
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
   constexpr int kOkX = kDialogCx - kOkW - 5;
-  constexpr int kOkY = kDialogY + kDialogH - kOkH - kMargin;
+  constexpr int kOkY = kDialog.bottom() - kOkH - kMargin;
   constexpr int kCancelW = 90;
   constexpr int kCancelH = 18;
   constexpr int kCancelX = kDialogCx + 5;
-  constexpr int kCancelY = kDialogY + kDialogH - kCancelH - kMargin;
+  constexpr int kCancelY = kDialog.bottom() - kCancelH - kMargin;
   /*........................................................................
   Button enumerations:
   ........................................................................*/
@@ -1808,8 +1807,9 @@ int MapEditClass::Scenario_Dialog() {
         /*
         ..................... Draw the background .......................
         */
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ....................... Draw the labels .........................
@@ -2183,33 +2183,32 @@ int MapEditClass::Select_Trigger() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 640;
-  constexpr int kDialogH = 290;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(640, 290, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
   constexpr int kListW = 612;
   constexpr int kListH = 208;
-  constexpr int kListX = kDialogX + kMargin;
-  constexpr int kListY = kDialogY + kMargin + kTxt8H;
+  constexpr int kListX = kDialog.x() + kMargin;
+  constexpr int kListY = kDialog.y() + kMargin + kTxt8H;
   constexpr int kEditW = 90;
   constexpr int kEditH = 18;
-  constexpr int kEditX = kDialogX + (kDialogW / 8) - (kEditW / 2);
-  constexpr int kEditY = kDialogY + kDialogH - kMargin - kEditH;
+  constexpr int kEditX = kDialog.x() + (kDialog.width() / 8) - (kEditW / 2);
+  constexpr int kEditY = kDialog.bottom() - kMargin - kEditH;
   constexpr int kNewW = 90;
   constexpr int kNewH = 18;
-  constexpr int kNewX = kDialogX + ((kDialogW / 8) * 3) - (kNewW / 2);
-  constexpr int kNewY = kDialogY + kDialogH - kMargin - kNewH;
+  constexpr int kNewX = kDialog.x() + ((kDialog.width() / 8) * 3) - (kNewW / 2);
+  constexpr int kNewY = kDialog.bottom() - kMargin - kNewH;
   constexpr int kDeleteW = 90;
   constexpr int kDeleteH = 18;
-  constexpr int kDeleteX = kDialogX + ((kDialogW / 8) * 5) - (kDeleteW / 2);
-  constexpr int kDeleteY = kDialogY + kDialogH - kMargin - kDeleteH;
+  constexpr int kDeleteX =
+      kDialog.x() + ((kDialog.width() / 8) * 5) - (kDeleteW / 2);
+  constexpr int kDeleteY = kDialog.bottom() - kMargin - kDeleteH;
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
-  constexpr int kOkX = kDialogX + ((kDialogW / 8) * 7) - (kOkW / 2);
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkX = kDialog.x() + ((kDialog.width() / 8) * 7) - (kOkW / 2);
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
 
   /*........................................................................
   Button enumerations:
@@ -2389,8 +2388,9 @@ int MapEditClass::Select_Trigger() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ....................... Draw the captions .......................
@@ -2398,7 +2398,7 @@ int MapEditClass::Select_Trigger() {
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print("Triggers", {kDialogCx, kDialogY + kMargin});
+            .Print("Triggers", {kDialogCx, kDialog.y() + kMargin});
       }
 
       /*
@@ -2514,21 +2514,19 @@ int MapEditClass::Edit_Trigger() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 528;
-  constexpr int kDialogH = 376;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(528, 376, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
   constexpr int kEventW = 240;
   constexpr int kEventH = 88;
-  constexpr int kEventX = kDialogX + kMargin;
-  constexpr int kEventY = kDialogY + kMargin + kTxt8H + kMargin + kTxt8H;
+  constexpr int kEventX = kDialog.x() + kMargin;
+  constexpr int kEventY = kDialog.y() + kMargin + kTxt8H + kMargin + kTxt8H;
   constexpr int kActionW = 240;
   constexpr int kActionH = 88;
-  constexpr int kActionX = kDialogX + kDialogW - kMargin - kActionW;
-  constexpr int kActionY = kDialogY + kMargin + kTxt8H + kMargin + kTxt8H;
+  constexpr int kActionX = kDialog.right() - kMargin - kActionW;
+  constexpr int kActionY = kDialog.y() + kMargin + kTxt8H + kMargin + kTxt8H;
   constexpr int kNameW = 80;
   constexpr int kNameH = 18;
   constexpr int kNameX = kEventX + (kEventW / 2) - 10;
@@ -2585,11 +2583,11 @@ int MapEditClass::Edit_Trigger() {
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
   constexpr int kOkX = kDialogCx - 5 - kOkW;
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
   constexpr int kCancelW = 90;
   constexpr int kCancelH = 18;
   constexpr int kCancelX = kDialogCx + 5;
-  constexpr int kCancelY = kDialogY + kDialogH - kMargin - kCancelH;
+  constexpr int kCancelY = kDialog.bottom() - kMargin - kCancelH;
 
   /*........................................................................
   Button enumerations:
@@ -2818,8 +2816,9 @@ int MapEditClass::Edit_Trigger() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ....................... Draw the captions .......................
@@ -2829,7 +2828,7 @@ int MapEditClass::Edit_Trigger() {
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW});
         const TextPrinter centered = label.With(TPF_CENTER);
         const TextPrinter right_label = label.With(TPF_RIGHT);
-        centered.Print("Trigger Editor", {kDialogCx, kDialogY + kMargin});
+        centered.Print("Trigger Editor", {kDialogCx, kDialog.y() + kMargin});
 
         centered.Print("Events", {kEventX + (kEventW / 2), kEventY - kTxt8H});
 
@@ -3085,25 +3084,23 @@ int MapEditClass::Import_Triggers() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 480;
-  constexpr int kDialogH = 290;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(480, 290, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
   constexpr int kListW = 452;
   constexpr int kListH = 208;
-  constexpr int kListX = kDialogX + kMargin;
-  constexpr int kListY = kDialogY + kMargin + kTxt8H;
+  constexpr int kListX = kDialog.x() + kMargin;
+  constexpr int kListY = kDialog.y() + kMargin + kTxt8H;
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
   constexpr int kOkX = kDialogCx - kOkW - 5;
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
   constexpr int kCancelW = 90;
   constexpr int kCancelH = 18;
   constexpr int kCancelX = kDialogCx + 5;
-  constexpr int kCancelY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kCancelY = kDialog.bottom() - kMargin - kOkH;
   /*........................................................................
   Button enumerations:
   ........................................................................*/
@@ -3240,15 +3237,16 @@ int MapEditClass::Import_Triggers() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
         /*
         ....................... Draw the captions .......................
         */
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print("Import Triggers", {kDialogCx, kDialogY + kMargin});
+            .Print("Import Triggers", {kDialogCx, kDialog.y() + kMargin});
       }
       /*
       ........................ Redraw the buttons ........................
@@ -3366,25 +3364,23 @@ int MapEditClass::Import_Teams() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 528;
-  constexpr int kDialogH = 290;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(528, 290, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
   constexpr int kListW = 500;
   constexpr int kListH = 208;
-  constexpr int kListX = kDialogX + kMargin;
-  constexpr int kListY = kDialogY + kMargin + kTxt8H;
+  constexpr int kListX = kDialog.x() + kMargin;
+  constexpr int kListY = kDialog.y() + kMargin + kTxt8H;
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
   constexpr int kOkX = kDialogCx - kOkW - 5;
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
   constexpr int kCancelW = 90;
   constexpr int kCancelH = 18;
   constexpr int kCancelX = kDialogCx + 5;
-  constexpr int kCancelY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kCancelY = kDialog.bottom() - kMargin - kOkH;
   /*........................................................................
   Button enumerations:
   ........................................................................*/
@@ -3523,15 +3519,16 @@ int MapEditClass::Import_Teams() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
         /*
         ....................... Draw the captions .......................
         */
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print("Import Teams", {kDialogCx, kDialogY + kMargin});
+            .Print("Import Teams", {kDialogCx, kDialog.y() + kMargin});
       }
       /*
       ........................ Redraw the buttons ........................

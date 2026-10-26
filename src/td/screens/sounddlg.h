@@ -41,6 +41,8 @@
 #ifndef CNC_RED_ALERT_TD_SCREENS_SOUNDDLG_H_
 #define CNC_RED_ALERT_TD_SCREENS_SOUNDDLG_H_
 
+#include "base/rect.h"
+
 namespace td {
 
 class SoundControlsClass {
@@ -50,9 +52,6 @@ class SoundControlsClass {
   static constexpr int kOptionWidth = 292;
 #endif
   static constexpr int kOptionHeight = 146;
-
-  static constexpr int kOptionX = (320 - kOptionWidth) / 2;
-  static constexpr int kOptionY = (200 - kOptionHeight) / 2;
 
   static constexpr int kListboxX = 1;
   static constexpr int kListboxY = 54;
@@ -115,11 +114,7 @@ class SoundControlsClass {
   int Init();
 
  private:
-  int Option_Width = 0;
-  int Option_Height = 0;
-
-  int Option_X = 0;
-  int Option_Y = 0;
+  base::Rect option_box_;  // The dialog, centred on the screen by Init().
 
   int Listbox_X = 0;
   int Listbox_Y = 0;

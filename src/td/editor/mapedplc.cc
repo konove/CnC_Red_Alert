@@ -141,35 +141,34 @@ int MapEditClass::Placement_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 480;
-  constexpr int kDialogH = 360;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  [[maybe_unused]] constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(480, 360, Screen::kWidth, Screen::kHeight);
+  [[maybe_unused]] constexpr int kDialogCx =
+      kDialog.x() + (kDialog.width() / 2);
 
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
 
   constexpr int kPictureW = 304;  // must be divisible by 8!
   constexpr int kPictureH = 210;
-  constexpr int kPictureX = kDialogX + 16;  // must start on a byte boundary!
-  constexpr int kPictureY = kDialogY + kMargin + kTxt8H + kMargin;
+  constexpr int kPictureX = kDialog.x() + 16;  // must start on a byte boundary!
+  constexpr int kPictureY = kDialog.y() + kMargin + kTxt8H + kMargin;
   constexpr int kPictureCx = kPictureX + (kPictureW / 2);
 
   constexpr int kGdiW = 90;
   constexpr int kGdiH = 18;
-  constexpr int kGdiX = kDialogX + kMargin;
-  constexpr int kGdiY = kDialogY + kMargin;
+  constexpr int kGdiX = kDialog.x() + kMargin;
+  constexpr int kGdiY = kDialog.y() + kMargin;
 
   constexpr int kNodW = 90;
   constexpr int kNodH = 18;
   constexpr int kNodX = kGdiX + kGdiW;
-  constexpr int kNodY = kDialogY + kMargin;
+  constexpr int kNodY = kDialog.y() + kMargin;
 
   constexpr int kNeutralW = 90;
   constexpr int kNeutralH = 18;
   constexpr int kNeutralX = kNodX + kNodW;
-  constexpr int kNeutralY = kDialogY + kMargin;
+  constexpr int kNeutralY = kDialog.y() + kMargin;
 
   constexpr int kMulti1W = 44;
   constexpr int kMulti1H = 18;
@@ -203,53 +202,53 @@ int MapEditClass::Placement_Dialog() {
 
   constexpr int kTemplateW = 140;
   constexpr int kTemplateH = 18;
-  constexpr int kTemplateX = kDialogX + kDialogW - kMargin - kTemplateW;
+  constexpr int kTemplateX = kDialog.right() - kMargin - kTemplateW;
   constexpr int kTemplateY = kPictureY;
 
   constexpr int kOverlayW = 140;
   constexpr int kOverlayH = 18;
-  constexpr int kOverlayX = kDialogX + kDialogW - kMargin - kOverlayW;
+  constexpr int kOverlayX = kDialog.right() - kMargin - kOverlayW;
   constexpr int kOverlayY = kTemplateY + kTemplateH;
 
   constexpr int kSmudgeW = 140;
   constexpr int kSmudgeH = 18;
-  constexpr int kSmudgeX = kDialogX + kDialogW - kMargin - kSmudgeW;
+  constexpr int kSmudgeX = kDialog.right() - kMargin - kSmudgeW;
   constexpr int kSmudgeY = kOverlayY + kOverlayH;
 
   constexpr int kTerrainW = 140;
   constexpr int kTerrainH = 18;
-  constexpr int kTerrainX = kDialogX + kDialogW - kMargin - kTerrainW;
+  constexpr int kTerrainX = kDialog.right() - kMargin - kTerrainW;
   constexpr int kTerrainY = kSmudgeY + kSmudgeH;
 
   constexpr int kUnitW = 140;
   constexpr int kUnitH = 18;
-  constexpr int kUnitX = kDialogX + kDialogW - kMargin - kUnitW;
+  constexpr int kUnitX = kDialog.right() - kMargin - kUnitW;
   constexpr int kUnitY = kTerrainY + kTerrainH;
 
   constexpr int kInfantryW = 140;
   constexpr int kInfantryH = 18;
-  constexpr int kInfantryX = kDialogX + kDialogW - kMargin - kInfantryW;
+  constexpr int kInfantryX = kDialog.right() - kMargin - kInfantryW;
   constexpr int kInfantryY = kUnitY + kUnitH;
 
   constexpr int kAircraftW = 140;
   constexpr int kAircraftH = 18;
-  constexpr int kAircraftX = kDialogX + kDialogW - kMargin - kAircraftW;
+  constexpr int kAircraftX = kDialog.right() - kMargin - kAircraftW;
   constexpr int kAircraftY = kInfantryY + kInfantryH;
 
   constexpr int kBuildingW = 140;
   constexpr int kBuildingH = 18;
-  constexpr int kBuildingX = kDialogX + kDialogW - kMargin - kBuildingW;
+  constexpr int kBuildingX = kDialog.right() - kMargin - kBuildingW;
   constexpr int kBuildingY = kAircraftY + kAircraftH;
 
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
   constexpr int kOkX = kPictureCx - kOkW - 5;
-  constexpr int kOkY = kDialogY + kDialogH - kOkH - kMargin;
+  constexpr int kOkY = kDialog.bottom() - kOkH - kMargin;
 
   constexpr int kCancelW = 90;
   constexpr int kCancelH = 18;
   constexpr int kCancelX = kPictureCx + 5;
-  constexpr int kCancelY = kDialogY + kDialogH - kCancelH - kMargin;
+  constexpr int kCancelY = kDialog.bottom() - kCancelH - kMargin;
 
   /*........................................................................
   Grid Dimensions
@@ -257,10 +256,8 @@ int MapEditClass::Placement_Dialog() {
   constexpr int kGridsize = 10;
   constexpr int kGridblockW = 6;
   constexpr int kGridblockH = 6;
-  constexpr int kGridX =
-      kDialogX + kDialogW - (kGridsize * kGridblockW) - kMargin;
-  constexpr int kGridY =
-      kDialogY + kDialogH - (kGridsize * kGridblockH) - kMargin;
+  constexpr int kGridX = kDialog.right() - (kGridsize * kGridblockW) - kMargin;
+  constexpr int kGridY = kDialog.bottom() - (kGridsize * kGridblockH) - kMargin;
   /*........................................................................
   Button enumerations:
   ........................................................................*/
@@ -497,8 +494,9 @@ int MapEditClass::Placement_Dialog() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
       }
 
       /*------------------------------------------------------------------

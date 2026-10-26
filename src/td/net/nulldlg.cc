@@ -322,17 +322,18 @@ int Test_Null_Modem() {
   width += 40 * factor;
   height += 60 * factor;
 
-  const int x = ((320 * factor) - width) / 2;
-  const int y = ((200 * factor) - height) / 2;
+  const base::Rect box =
+      base::Rect::CenteredIn(width, height, 320 * factor, 200 * factor);
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
-          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
-                         (8 * factor))) /
+          box.x() +
+              ((box.width() - (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                               (8 * factor))) /
                2),
-          y + height - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
+          box.bottom() - (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
 
   /*
   ------------------------------- Initialize -------------------------------
@@ -353,13 +354,13 @@ int Test_Null_Modem() {
   game::TheMouse().Hide();
   Load_Title_Page(true);
 
-  Dialog_Box(view, x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view,
               {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-      .Print(buffer, {x + (20 * factor), y + (25 * factor)});
+      .Print(buffer, {box.x() + (20 * factor), box.y() + (25 * factor)});
 
   commands.DrawAll(view);
   game::TheMouse().ForceShow();
@@ -681,16 +682,17 @@ static int Reconnect_Null_Modem() {
   width += 40;
   height += 60;
 
-  const int x = (320 - width) / 2;
-  const int y = (200 - height) / 2;
+  const base::Rect box = base::Rect::CenteredIn(
+      width, height, Screen::kWidth / 2, Screen::kHeight / 2);
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
       TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
       base::Point{
-          x + ((width - (StringPixelWidth(font, Text_String(TXT_CANCEL)) + 8)) /
-               2),
-          y + height - (FontLineHeight(font) + 2) - 5});
+          box.x() + ((box.width() -
+                      (StringPixelWidth(font, Text_String(TXT_CANCEL)) + 8)) /
+                     2),
+          box.bottom() - (FontLineHeight(font) + 2) - 5});
 
   /*
   ------------------------------- Initialize -------------------------------
@@ -710,13 +712,13 @@ static int Reconnect_Null_Modem() {
   */
   game::TheMouse().Hide();
 
-  Dialog_Box(view, x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view,
               {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-      .Print(buffer, {x + 20, y + 25});
+      .Print(buffer, {box.x() + 20, box.y() + 25});
 
   commands.DrawAll(view);
   game::TheMouse().Show();
@@ -953,13 +955,9 @@ GameType Select_Serial_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 160 * factor;                       // dialog width
-  const int d_dialog_h = 94 * factor;                        // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  //		D_DIALOG_Y = ((200 - D_DIALOG_H) / 2),
-  //// dialog y-coord
-  const int d_dialog_y = ((136 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(160 * factor, 94 * factor,
+                                                   320 * factor, 136 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 11 * factor;  // ht of 6-pt text
   const int d_margin = 7;            // margin width/height
@@ -967,7 +965,7 @@ GameType Select_Serial_Dialog() {
   const int d_dial_w = 90 * factor;
   const int d_dial_h = 9 * factor;
   const int d_dial_x = d_dialog_cx - (d_dial_w / 2);
-  const int d_dial_y = d_dialog_y + d_margin + d_txt6_h + d_margin;
+  const int d_dial_y = dialog.y() + d_margin + d_txt6_h + d_margin;
 
   const int d_answer_w = 90 * factor;
   const int d_answer_h = 9 * factor;
@@ -1131,7 +1129,8 @@ GameType Select_Serial_Dialog() {
         /*
         ..................... Draw the background .......................
         */
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*
         ..................... Redraw the buttons .......................
@@ -1140,8 +1139,8 @@ GameType Select_Serial_Dialog() {
         /*
         ....................... Draw the labels .........................
         */
-        Draw_Caption(view, TXT_SELECT_SERIAL_GAME, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_SELECT_SERIAL_GAME, dialog.x(), dialog.y(),
+                     dialog.width());
       }
       game::TheMouse().Show();
       display = REDRAW_NONE;
@@ -1432,35 +1431,33 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 340;                     // dialog width
-  const int d_dialog_h = 170;                     // dialog height
-  const int d_dialog_x = 320 - (d_dialog_w / 2);  // dialog x-coord
-  const int d_dialog_y = 200 - (d_dialog_h / 2);  // dialog y-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(340, 170, Screen::kWidth, Screen::kHeight);
 
   const int d_compression_w = 50;
   const int d_compression_h = 18;
-  const int d_compression_x = d_dialog_x + (d_dialog_w / 2) + 40;
-  const int d_compression_y = d_dialog_y + 30;
+  const int d_compression_x = dialog.x() + (dialog.width() / 2) + 40;
+  const int d_compression_y = dialog.y() + 30;
 
   const int d_errorcorrection_w = 50;
   const int d_errorcorrection_h = 18;
-  const int d_errorcorrection_x = d_dialog_x + (d_dialog_w / 2) + 40;
-  const int d_errorcorrection_y = d_dialog_y + 52;
+  const int d_errorcorrection_x = dialog.x() + (dialog.width() / 2) + 40;
+  const int d_errorcorrection_y = dialog.y() + 52;
 
   const int d_hardwareflowcontrol_w = 50;
   const int d_hardwareflowcontrol_h = 18;
-  const int d_hardwareflowcontrol_x = d_dialog_x + (d_dialog_w / 2) + 40;
-  const int d_hardwareflowcontrol_y = d_dialog_y + 74;
+  const int d_hardwareflowcontrol_x = dialog.x() + (dialog.width() / 2) + 40;
+  const int d_hardwareflowcontrol_y = dialog.y() + 74;
 
   const int d_default_w = 100;
   const int d_default_h = 18;
-  const int d_default_x = d_dialog_x + (d_dialog_w / 2) - (d_default_w / 2);
-  const int d_default_y = d_dialog_y + 110;
+  const int d_default_x = dialog.x() + (dialog.width() / 2) - (d_default_w / 2);
+  const int d_default_y = dialog.y() + 110;
 
   const int d_ok_w = 100;
   const int d_ok_h = 18;
-  const int d_ok_x = d_dialog_x + (d_dialog_w / 2) - (d_ok_w / 2);
-  const int d_ok_y = d_dialog_y + d_dialog_h - 24;
+  const int d_ok_x = dialog.x() + (dialog.width() / 2) - (d_ok_w / 2);
+  const int d_ok_y = dialog.bottom() - 24;
 
   constexpr int kButtonCompression = 100;
   constexpr int kButtonErrorCorrection = 101;
@@ -1544,13 +1541,14 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_MODEM_INITIALISATION, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_MODEM_INITIALISATION, dialog.x(), dialog.y(),
+                     dialog.width());
 
         const TextPrinter right_label(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
@@ -1685,11 +1683,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 301 * factor;                       // dialog width
-  const int d_dialog_h = 200 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(301 * factor, 200 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = (6 * factor) + 1;  // ht of 6-pt text
   const int d_margin = 5 * factor;        // margin width/height
@@ -1697,9 +1693,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 #ifdef EDIT_IRQ
   int d_portlist_w = 80 * factor;
   int d_portlist_h = 35 * factor;
-  int d_portlist_x = d_dialog_x + (d_dialog_w / 6) - (d_portlist_w / 2);
+  int d_portlist_x = dialog.x() + (dialog.width() / 6) - (d_portlist_w / 2);
   int d_portlist_y =
-      d_dialog_y + ((d_margin + d_txt6_h) * 2) + d_margin + 10 * factor;
+      dialog.y() + ((d_margin + d_txt6_h) * 2) + d_margin + 10 * factor;
 
   int d_port_w = ((PORTBUF_MAX - 1) * 6 * factor) + 4 * factor;
   int d_port_h = 9 * factor;
@@ -1708,7 +1704,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   int d_irqlist_w = 80 * factor;
   int d_irqlist_h = 35 * factor;
-  int d_irqlist_x = d_dialog_x + (d_dialog_w / 2) - (d_irqlist_w / 2);
+  int d_irqlist_x = dialog.x() + (dialog.width() / 2) - (d_irqlist_w / 2);
   int d_irqlist_y = d_portlist_y;
 
   int d_irq_w = ((IRQBUF_MAX - 1) * 6 * factor) + 3 * factor;
@@ -1718,7 +1714,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   int d_baudlist_w = 80 * factor;
   int d_baudlist_h = 35 * factor;
-  int d_baudlist_x = d_dialog_x + ((d_dialog_w * 5) / 6) - (d_baudlist_w / 2);
+  int d_baudlist_x =
+      dialog.x() + ((dialog.width() * 5) / 6) - (d_baudlist_w / 2);
   int d_baudlist_y = d_portlist_y;
 
   int d_baud_w = ((BAUDBUF_MAX - 1) * 6 * factor) + 3 * factor;
@@ -1732,7 +1729,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_initstrlist_h = 21 * factor;
   const int d_initstrlist_x = d_dialog_cx - (d_initstrlist_w / 2);
   const int d_initstrlist_y =
-      d_dialog_y + ((d_margin + d_txt6_h) * 2) + d_margin + (10 * factor) +
+      dialog.y() + ((d_margin + d_txt6_h) * 2) + d_margin + (10 * factor) +
       (35 * factor) + ((d_margin + d_txt6_h) * 2) + d_margin + (4 * factor);
 
   const int d_initstr_w = ((INITSTRBUF_MAX - 1) * 6 * factor) + (3 * factor);
@@ -1745,7 +1742,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_portlist_h = 35 * factor;
   const int d_portlist_x = d_initstrlist_x;
   const int d_portlist_y =
-      d_dialog_y + ((d_margin + d_txt6_h) * 2) + d_margin + (10 * factor);
+      dialog.y() + ((d_margin + d_txt6_h) * 2) + d_margin + (10 * factor);
 
   const int d_port_w = d_portlist_w;
   const int d_port_h = 9 * factor;
@@ -1754,7 +1751,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   const int d_baudlist_w = 80 * factor;
   const int d_baudlist_h = 35 * factor;
-  int d_baudlist_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_baudlist_w / 2);
+  int d_baudlist_x = dialog.x() + (dialog.width() * 5 / 6) - (d_baudlist_w / 2);
   d_baudlist_x -= 32;
   const int d_baudlist_y = d_portlist_y;
 
@@ -1779,9 +1776,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
 #ifdef FRENCH
   int d_delete_x =
-      14 * factor + d_dialog_x + ((d_dialog_w * 3) / 4) - (d_delete_w / 2);
+      14 * factor + dialog.x() + ((dialog.width() * 3) / 4) - (d_delete_w / 2);
 #else
-  const int d_delete_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_delete_w / 2);
+  const int d_delete_x =
+      dialog.x() + (dialog.width() * 3 / 4) - (d_delete_w / 2);
 #endif
   const int d_delete_y = d_initstr_y - d_add_h - (3 * factor);
 
@@ -1799,19 +1797,18 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   const int d_tone_w = 80 * factor;
   const int d_tone_h = 9 * factor;
-  const int d_tone_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_tone_w / 2);
+  const int d_tone_x = dialog.x() + (dialog.width() * 3 / 4) - (d_tone_w / 2);
   const int d_tone_y = d_cwaitstrlist_y;
 
   const int d_pulse_w = 80 * factor;
   const int d_pulse_h = 9 * factor;
-  const int d_pulse_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_pulse_w / 2);
+  const int d_pulse_x = dialog.x() + (dialog.width() * 3 / 4) - (d_pulse_w / 2);
   const int d_pulse_y = d_tone_y + d_tone_h + d_margin;
 
   const int d_save_w = 40 * factor;
   const int d_save_h = 9 * factor;
-  const int d_save_x = d_dialog_x + (d_dialog_w / 5) - (d_save_w / 2);
-  const int d_save_y =
-      d_dialog_y + d_dialog_h - d_save_h - d_margin - (2 * factor);
+  const int d_save_x = dialog.x() + (dialog.width() / 5) - (d_save_w / 2);
+  const int d_save_y = dialog.bottom() - d_save_h - d_margin - (2 * factor);
 
 #if (defined(GERMAN) || defined(FRENCH))
   int d_cancel_w = 50 * factor;
@@ -1819,9 +1816,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_cancel_w = 40 * factor;
 #endif
   const int d_cancel_h = 9 * factor;
-  const int d_cancel_x = d_dialog_x + (d_dialog_w * 4 / 5) - (d_cancel_w / 2);
-  const int d_cancel_y =
-      d_dialog_y + d_dialog_h - d_cancel_h - d_margin - (2 * factor);
+  const int d_cancel_x =
+      dialog.x() + (dialog.width() * 4 / 5) - (d_cancel_w / 2);
+  const int d_cancel_y = dialog.bottom() - d_cancel_h - d_margin - (2 * factor);
 
 #if (defined(GERMAN) || defined(FRENCH))
   int d_advanced_w = 50 * factor;
@@ -1829,9 +1826,10 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_advanced_w = 40 * factor;
 #endif
   const int d_advanced_h = 9 * factor;
-  const int d_advanced_x = d_dialog_x + (d_dialog_w / 2) - (d_advanced_w / 2);
+  const int d_advanced_x =
+      dialog.x() + (dialog.width() / 2) - (d_advanced_w / 2);
   const int d_advanced_y =
-      d_dialog_y + d_dialog_h - d_advanced_h - d_margin - (2 * factor);
+      dialog.bottom() - d_advanced_h - d_margin - (2 * factor);
 
   /*........................................................................
   Button Enumerations
@@ -2362,12 +2360,14 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_SETTINGS, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_SETTINGS, dialog.x(), dialog.y(),
+                     dialog.width());
 
         const TextPrinter label(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
@@ -3063,11 +3063,9 @@ int Com_Scenario_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 290 * factor;                       // dialog width
-  const int d_dialog_h = 190 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(290 * factor, 190 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = (6 * factor) + 1;  // ht of 6-pt text
   const int d_margin1 = 5 * factor;       // margin width/height
@@ -3075,8 +3073,8 @@ int Com_Scenario_Dialog() {
 
   const int d_name_w = 70 * factor;
   const int d_name_h = 9 * factor;
-  const int d_name_x = d_dialog_x + (108 * factor);
-  const int d_name_y = d_dialog_y + d_margin1 + d_txt6_h + d_txt6_h + d_margin1;
+  const int d_name_x = dialog.x() + (108 * factor);
+  const int d_name_y = dialog.y() + d_margin1 + d_txt6_h + d_txt6_h + d_margin1;
 
   const int d_credits_w = ((CREDITSBUF_MAX - 1) * 6 * factor) + (3 * factor);
   const int d_credits_h = 9 * factor;
@@ -3085,8 +3083,8 @@ int Com_Scenario_Dialog() {
 
   const int d_gdi_w = 30 * factor;
   const int d_gdi_h = 9 * factor;
-  const int d_gdi_x = d_dialog_cx + (d_dialog_w / 4);
-  const int d_gdi_y = d_dialog_y + d_margin1 + d_txt6_h + d_txt6_h + d_margin1;
+  const int d_gdi_x = d_dialog_cx + (dialog.width() / 4);
+  const int d_gdi_y = dialog.y() + d_margin1 + d_txt6_h + d_txt6_h + d_margin1;
 
   const int d_nod_w = 30 * factor;
   const int d_nod_h = 9 * factor;
@@ -3172,9 +3170,9 @@ int Com_Scenario_Dialog() {
   const int d_cancel_x = d_ghosts_x + (d_ghosts_w / 2) - (d_cancel_w / 2);
   const int d_cancel_y = d_tiberium_y + d_tiberium_h + d_margin1;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2);
+  const int d_message_w = dialog.width() - (d_margin1 * 2);
   const int d_message_h = 34 * factor;
-  const int d_message_x = d_dialog_x + d_margin1;
+  const int d_message_x = dialog.x() + d_margin1;
   const int d_message_y = d_cancel_y + d_cancel_h + d_margin1;
 
   const int d_send_w = 80 * factor;
@@ -3520,22 +3518,23 @@ int Com_Scenario_Dialog() {
       .................. Redraw backgound & dialog box ...................
       */
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
 #ifdef FORCE_WINSOCK
         if (TheNetwork().winsock().Get_Connected()) {
-          Draw_Caption(view, TXT_HOST_INTERNET_GAME, d_dialog_x, d_dialog_y,
-                       d_dialog_w);
+          Draw_Caption(view, TXT_HOST_INTERNET_GAME, dialog.x(), dialog.y(),
+                       dialog.width());
         } else {
-          Draw_Caption(view, TXT_HOST_SERIAL_GAME, d_dialog_x, d_dialog_y,
-                       d_dialog_w);
+          Draw_Caption(view, TXT_HOST_SERIAL_GAME, dialog.x(), dialog.y(),
+                       dialog.width());
         }
 #else
-        Draw_Caption(view, TXT_HOST_SERIAL_GAME, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_HOST_SERIAL_GAME, dialog.x(), dialog.y(),
+                     dialog.width());
 #endif  // FORCE_WINSOCK
 
         right_label.Print(TXT_YOUR_NAME,
@@ -3591,8 +3590,8 @@ int Com_Scenario_Dialog() {
                  BOXSTYLE_GREEN_BORDER, true);
         TheSession().messages().Draw(view);
 
-        view.FillRect(base::Rect{d_dialog_x + (2 * factor), d_opponent_y,
-                                 d_dialog_w - (6 * factor), d_txt6_h},
+        view.FillRect(base::Rect{dialog.x() + (2 * factor), d_opponent_y,
+                                 dialog.width() - (6 * factor), d_txt6_h},
                       game::kBlack);
 
         if (parms_received) {
@@ -4593,11 +4592,9 @@ int Com_Show_Scenario_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 306 * factor;                       // dialog width
-  const int d_dialog_h = 187 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(306 * factor, 187 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = (6 * factor) + 1;  // ht of 6-pt text
   const int d_margin1 = 5 * factor;       // margin width/height
@@ -4606,7 +4603,7 @@ int Com_Show_Scenario_Dialog() {
   const int d_name_w = 70 * factor;
   const int d_name_h = 9 * factor;
   const int d_name_x = d_dialog_cx;
-  const int d_name_y = d_dialog_y + d_margin1 + d_txt6_h + d_txt6_h;
+  const int d_name_y = dialog.y() + d_margin1 + d_txt6_h + d_txt6_h;
 
   const int d_gdi_w = 30 * factor;
   const int d_gdi_h = 9 * factor;
@@ -4637,9 +4634,9 @@ int Com_Show_Scenario_Dialog() {
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
   const int d_cancel_y = d_ghosts_y + d_txt6_h + d_margin1;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2);
+  const int d_message_w = dialog.width() - (d_margin1 * 2);
   const int d_message_h = 34 * factor;
-  const int d_message_x = d_dialog_x + d_margin1;
+  const int d_message_x = dialog.x() + d_margin1;
   const int d_message_y = d_cancel_y + d_cancel_h + d_margin1;
 
   const int d_send_w = 80 * factor;
@@ -4825,22 +4822,23 @@ int Com_Show_Scenario_Dialog() {
       .................. Redraw backgound & dialog box ...................
       */
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
 #ifdef FORCE_WINSOCK
         if (TheNetwork().winsock().Get_Connected()) {
-          Draw_Caption(view, TXT_JOIN_INTERNET_GAME, d_dialog_x, d_dialog_y,
-                       d_dialog_w);
+          Draw_Caption(view, TXT_JOIN_INTERNET_GAME, dialog.x(), dialog.y(),
+                       dialog.width());
         } else {
-          Draw_Caption(view, TXT_JOIN_SERIAL_GAME, d_dialog_x, d_dialog_y,
-                       d_dialog_w);
+          Draw_Caption(view, TXT_JOIN_SERIAL_GAME, dialog.x(), dialog.y(),
+                       dialog.width());
         }
 #else
-        Draw_Caption(view, TXT_JOIN_SERIAL_GAME, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_JOIN_SERIAL_GAME, dialog.x(), dialog.y(),
+                     dialog.width());
 #endif  // FORCE_WINSOCK
 
         right_label.Print(TXT_YOUR_NAME,
@@ -4884,8 +4882,8 @@ int Com_Show_Scenario_Dialog() {
                  BOXSTYLE_GREEN_BORDER, true);
         TheSession().messages().Draw(view);
 
-        view.FillRect(base::Rect{d_dialog_x + (2 * factor), d_opponent_y,
-                                 d_dialog_w - (6 * factor),
+        view.FillRect(base::Rect{dialog.x() + (2 * factor), d_opponent_y,
+                                 dialog.width() - (6 * factor),
                                  d_ghosts_y + d_txt6_h - d_opponent_y},
                       game::kBlack);
 
@@ -5747,11 +5745,9 @@ static int Phone_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 280 * factor;                       // dialog width
-  const int d_dialog_h = 150 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(280 * factor, 150 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 11 * factor;  // ht of 6-pt text
   const int d_margin = 7 * factor;   // margin width/height
@@ -5759,7 +5755,7 @@ static int Phone_Dialog() {
   const int d_phonelist_w = 268 * factor;
   const int d_phonelist_h = 87 * factor;
   const int d_phonelist_x = d_dialog_cx - (d_phonelist_w / 2);
-  const int d_phonelist_y = d_dialog_y + d_margin + d_txt6_h + (11 * factor);
+  const int d_phonelist_y = dialog.y() + d_margin + d_txt6_h + (11 * factor);
 
   const int d_add_w = 45 * factor;
   const int d_add_h = 9 * factor;
@@ -5942,12 +5938,14 @@ static int Phone_Dialog() {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_PHONE_LIST, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_PHONE_LIST, dialog.x(), dialog.y(),
+                     dialog.width());
       }
       /*
       .......................... Redraw buttons ..........................
@@ -6358,11 +6356,9 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 230 * factor;                       // dialog width
-  const int d_dialog_h = 105 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((136 * factor) - d_dialog_h) / 2;  // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(230 * factor, 105 * factor,
+                                                   320 * factor, 136 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_margin = 7 * factor;  // margin width/height
 
@@ -6370,14 +6366,14 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
       ((PhoneEntryClass::kPhoneMaxName - 1) * 6) + (3 * factor);
   const int d_name_h = 9 * factor;
   const int d_name_x =
-      d_dialog_x + ((d_dialog_w - d_name_w) * 3 / 4) - (5 * factor);
-  const int d_name_y = d_dialog_y + (25 * factor);
+      dialog.x() + ((dialog.width() - d_name_w) * 3 / 4) - (5 * factor);
+  const int d_name_y = dialog.y() + (25 * factor);
 
   const int d_number_w =
       ((PhoneEntryClass::kPhoneMaxNum - 1) * 6) + (3 * factor);
   const int d_number_h = 9 * factor;
   const int d_number_x =
-      d_dialog_x + ((d_dialog_w - d_number_w) * 3 / 4) - (5 * factor);
+      dialog.x() + ((dialog.width() - d_number_w) * 3 / 4) - (5 * factor);
   const int d_number_y = d_name_y + d_name_h + d_margin;
 
 #if (defined(GERMAN) || defined(FRENCH))
@@ -6405,7 +6401,7 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
 #endif
   const int d_save_h = 9 * factor;
   const int d_save_x = d_dialog_cx - d_margin - d_save_w;
-  const int d_save_y = d_dialog_y + d_dialog_h - d_margin - d_save_h;
+  const int d_save_y = dialog.bottom() - d_margin - d_save_h;
 
 #if (defined(GERMAN) || defined(FRENCH))
   int d_cancel_w = 55 * factor;
@@ -6414,7 +6410,7 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
 #endif
   const int d_cancel_h = 9 * factor;
   const int d_cancel_x = d_dialog_cx + d_margin;
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_margin - d_cancel_h;
+  const int d_cancel_y = dialog.bottom() - d_margin - d_cancel_h;
 
   /*........................................................................
   Button Enumerations
@@ -6546,13 +6542,14 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_PHONE_LISTING, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_PHONE_LISTING, dialog.x(), dialog.y(),
+                     dialog.width());
 
         const TextPrinter right_label(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,

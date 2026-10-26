@@ -139,21 +139,20 @@ bool LoadOptionsClass::Process() {
   **	Dialog & button dimensions
   */
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
-  const int d_dialog_w = 250 * factor;
-  const int d_dialog_h = 156 * factor;
-  const int d_dialog_x = (TheScreen().visible_view().width() - d_dialog_w) / 2;
-  const int d_dialog_y = (TheScreen().visible_view().height() - d_dialog_h) / 2;
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
+  const base::Rect dialog = base::Rect::CenteredIn(
+      250 * factor, 156 * factor, TheScreen().visible_view().width(),
+      TheScreen().visible_view().height());
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);
   const int d_txt8_h = 11 * factor;
   const int d_margin = 7 * factor;
 
-  const int d_list_w = d_dialog_w - (d_margin * 2);
+  const int d_list_w = dialog.width() - (d_margin * 2);
   const int d_list_h = 104 * factor;
-  const int d_list_x = d_dialog_x + d_margin;
-  const int d_list_y = d_dialog_y + d_margin + d_txt8_h + d_margin;
+  const int d_list_x = dialog.x() + d_margin;
+  const int d_list_y = dialog.y() + d_margin + d_txt8_h + d_margin;
 
-  const int d_edit_w = d_dialog_w - (d_margin * 2);
-  const int d_edit_x = d_dialog_x + d_margin;
+  const int d_edit_w = dialog.width() - (d_margin * 2);
+  const int d_edit_x = dialog.x() + d_margin;
   const int d_edit_y =
       d_list_y + d_list_h - (30 * factor) + d_margin + d_txt8_h;
 
@@ -164,7 +163,7 @@ bool LoadOptionsClass::Process() {
 #endif
   const int d_button_h = 13 * factor;
   const int d_button_x = d_dialog_cx - d_button_w - d_margin;
-  const int d_button_y = d_dialog_y + d_dialog_h - d_button_h - d_margin;
+  const int d_button_y = dialog.bottom() - d_button_h - d_margin;
 
 #ifdef german
   int d_cancel_w = 50 * factor;
@@ -173,7 +172,7 @@ bool LoadOptionsClass::Process() {
 #endif
   const int d_cancel_h = 13 * factor;
   const int d_cancel_x = d_dialog_cx + d_margin;
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_cancel_h - d_margin;
+  const int d_cancel_y = dialog.bottom() - d_cancel_h - d_margin;
   /*
   **	Button enumerations
   */
@@ -330,8 +329,8 @@ bool LoadOptionsClass::Process() {
       /*
       **	Display the dialog box.
       */
-      Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-      Draw_Caption(view, caption, d_dialog_x, d_dialog_y, d_dialog_w);
+      Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(), dialog.height());
+      Draw_Caption(view, caption, dialog.x(), dialog.y(), dialog.width());
 
       if (Style == SAVE) {
         TextPrinter(

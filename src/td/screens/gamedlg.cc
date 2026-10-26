@@ -88,43 +88,40 @@ void GameControlsClass::Process() {
   /*
   **	Dialog & button dimensions
   */
-  const int d_dialog_w = 232 * factor;  // dialog width
-  const int d_dialog_h = 141 * factor;  // dialog height
-  const int d_dialog_x =
-      (TheScreen().visible_view().width() - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = (TheScreen().visible_view().height() - d_dialog_h) /
-                         2;                               // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(
+      232 * factor, 141 * factor, TheScreen().visible_view().width(),
+      TheScreen().visible_view().height());
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
   const int d_top_margin = 30 * factor;
 
   const int d_txt6_h = 7 * factor;   // ht of 6-pt text
   const int d_margin1 = 5 * factor;  // large margin
 
-  const int d_speed_w = d_dialog_w - (20 * factor);
+  const int d_speed_w = dialog.width() - (20 * factor);
   const int d_speed_h = 6 * factor;
-  const int d_speed_x = d_dialog_x + (10 * factor);
-  const int d_speed_y = d_dialog_y + d_top_margin + d_margin1 + d_txt6_h;
+  const int d_speed_x = dialog.x() + (10 * factor);
+  const int d_speed_y = dialog.y() + d_top_margin + d_margin1 + d_txt6_h;
 
-  const int d_scroll_w = d_dialog_w - (20 * factor);
+  const int d_scroll_w = dialog.width() - (20 * factor);
   const int d_scroll_h = 6 * factor;
-  const int d_scroll_x = d_dialog_x + (10 * factor);
+  const int d_scroll_x = dialog.x() + (10 * factor);
   const int d_scroll_y =
       d_speed_y + d_speed_h + d_txt6_h + (d_margin1 * 2) + d_txt6_h;
 
-  const int d_visual_w = d_dialog_w - (40 * factor);
+  const int d_visual_w = dialog.width() - (40 * factor);
   const int d_visual_h = 9 * factor;
-  const int d_visual_x = d_dialog_x + (20 * factor);
+  const int d_visual_x = dialog.x() + (20 * factor);
   const int d_visual_y = d_scroll_y + d_scroll_h + d_txt6_h + (d_margin1 * 2);
 
-  const int d_sound_w = d_dialog_w - (40 * factor);
+  const int d_sound_w = dialog.width() - (40 * factor);
   const int d_sound_h = 9 * factor;
-  const int d_sound_x = d_dialog_x + (20 * factor);
+  const int d_sound_x = dialog.x() + (20 * factor);
   const int d_sound_y = d_visual_y + d_visual_h + d_margin1;
 
   const int d_ok_w = 20 * factor;
   const int d_ok_h = 9 * factor;
   const int d_ok_x = d_dialog_cx - (d_ok_w / 2);
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin1;
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin1;
 
   /*
   **	Button Enumerations
@@ -240,8 +237,9 @@ void GameControlsClass::Process() {
     */
     if (display) {
       game::TheMouse().Hide();
-      Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-      Draw_Caption(view, TXT_GAME_CONTROLS, d_dialog_x, d_dialog_y, d_dialog_w);
+      Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(), dialog.height());
+      Draw_Caption(view, TXT_GAME_CONTROLS, dialog.x(), dialog.y(),
+                   dialog.width());
       game::TheMouse().Show();
       display = false;
       refresh = true;

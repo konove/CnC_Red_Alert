@@ -217,39 +217,39 @@ int MapEditClass::Select_Team(const char* caption) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 528;                         // dialog width
-  constexpr int kDialogH = 290;                         // dialog height
-  constexpr int kDialogX = ((640 - kDialogW) / 2);      // centered x-coord
-  constexpr int kDialogY = ((400 - kDialogH) / 2);      // centered y-coord
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);  // coord of x-center
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(528, 290, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx =
+      kDialog.x() + (kDialog.width() / 2);  // coord of x-center
 
   constexpr int kTxt8H = 22;   // ht of 8-pt text
   constexpr int kMargin = 14;  // margin width/height
 
   constexpr int kListW = 500;
   constexpr int kListH = 208;
-  constexpr int kListX = kDialogX + kMargin;
-  constexpr int kListY = kDialogY + kMargin + kTxt8H;
+  constexpr int kListX = kDialog.x() + kMargin;
+  constexpr int kListY = kDialog.y() + kMargin + kTxt8H;
 
   constexpr int kEditW = 90;
   constexpr int kEditH = 18;
-  constexpr int kEditX = kDialogX + (kDialogW / 8) - (kEditW / 2);
-  constexpr int kEditY = kDialogY + kDialogH - kMargin - kEditH;
+  constexpr int kEditX = kDialog.x() + (kDialog.width() / 8) - (kEditW / 2);
+  constexpr int kEditY = kDialog.bottom() - kMargin - kEditH;
 
   constexpr int kNewW = 90;
   constexpr int kNewH = 18;
-  constexpr int kNewX = kDialogX + ((kDialogW / 8) * 3) - (kNewW / 2);
-  constexpr int kNewY = kDialogY + kDialogH - kMargin - kNewH;
+  constexpr int kNewX = kDialog.x() + ((kDialog.width() / 8) * 3) - (kNewW / 2);
+  constexpr int kNewY = kDialog.bottom() - kMargin - kNewH;
 
   constexpr int kDeleteW = 90;
   constexpr int kDeleteH = 18;
-  constexpr int kDeleteX = kDialogX + ((kDialogW / 8) * 5) - (kDeleteW / 2);
-  constexpr int kDeleteY = kDialogY + kDialogH - kMargin - kDeleteH;
+  constexpr int kDeleteX =
+      kDialog.x() + ((kDialog.width() / 8) * 5) - (kDeleteW / 2);
+  constexpr int kDeleteY = kDialog.bottom() - kMargin - kDeleteH;
 
   constexpr int kOkW = 90;
   constexpr int kOkH = 18;
-  constexpr int kOkX = kDialogX + ((kDialogW / 8) * 7) - (kOkW / 2);
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkX = kDialog.x() + ((kDialog.width() / 8) * 7) - (kOkW / 2);
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
 
   constexpr int kTeamtxtLen = 43;  // max length of a team entry
 
@@ -430,8 +430,9 @@ int MapEditClass::Select_Team(const char* caption) {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
         /*
         ....................... Draw the captions .......................
@@ -439,7 +440,7 @@ int MapEditClass::Select_Team(const char* caption) {
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print(caption, {kDialogCx, kDialogY + kMargin});
+            .Print(caption, {kDialogCx, kDialog.y() + kMargin});
       }
       /*
       ........................ Redraw the buttons ........................
@@ -557,38 +558,36 @@ int MapEditClass::Edit_Team() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  constexpr int kDialogW = 516;
-  constexpr int kDialogH = 376;
-  constexpr int kDialogX = ((640 - kDialogW) / 2);
-  constexpr int kDialogY = ((400 - kDialogH) / 2);
-  constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(516, 376, Screen::kWidth, Screen::kHeight);
+  constexpr int kDialogCx = kDialog.x() + (kDialog.width() / 2);
 
   constexpr int kTxt8H = 22;
   constexpr int kMargin = 14;
 
   constexpr int kNameW = 120;
   constexpr int kNameH = 18;
-  constexpr int kNameX = kDialogX + kMargin + 100;
-  constexpr int kNameY = kDialogY + kMargin + kTxt8H;
+  constexpr int kNameX = kDialog.x() + kMargin + 100;
+  constexpr int kNameY = kDialog.y() + kMargin + kTxt8H;
 
   constexpr int kPriorityW = 120;
   constexpr int kPriorityH = 18;
-  constexpr int kPriorityX = kDialogX + kMargin + 100;
+  constexpr int kPriorityX = kDialog.x() + kMargin + 100;
   constexpr int kPriorityY = kNameY + kNameH;
 
   constexpr int kMaxnumW = 120;
   constexpr int kMaxnumH = 18;
-  constexpr int kMaxnumX = kDialogX + kMargin + 100;
+  constexpr int kMaxnumX = kDialog.x() + kMargin + 100;
   constexpr int kMaxnumY = kPriorityY + kPriorityH;
 
   constexpr int kInitnumW = 120;
   constexpr int kInitnumH = 18;
-  constexpr int kInitnumX = kDialogX + kMargin + 100;
+  constexpr int kInitnumX = kDialog.x() + kMargin + 100;
   constexpr int kInitnumY = kMaxnumY + kMaxnumH;
 
   constexpr int kFearW = 120;
   constexpr int kFearH = 18;
-  constexpr int kFearX = kDialogX + kMargin + 100;
+  constexpr int kFearX = kDialog.x() + kMargin + 100;
   constexpr int kFearY = kInitnumY + kInitnumH;
 
   constexpr int kGdiW = 100;
@@ -628,8 +627,8 @@ int MapEditClass::Edit_Team() {
 
   constexpr int kRoundaboutW = 130;
   constexpr int kRoundaboutH = 18;
-  constexpr int kRoundaboutX = kDialogX + kDialogW - kMargin - kRoundaboutW;
-  constexpr int kRoundaboutY = kDialogY + kMargin + kTxt8H - 10;
+  constexpr int kRoundaboutX = kDialog.right() - kMargin - kRoundaboutW;
+  constexpr int kRoundaboutY = kDialog.y() + kMargin + kTxt8H - 10;
 
   constexpr int kLearningW = kRoundaboutW;
   constexpr int kLearningH = 18;
@@ -663,12 +662,12 @@ int MapEditClass::Edit_Team() {
 
   constexpr int kMission1W = 180;
   constexpr int kMission1H = 128;
-  constexpr int kMission1X = kDialogX + kMargin;
+  constexpr int kMission1X = kDialog.x() + kMargin;
   constexpr int kMission1Y = kReinforceY + kReinforceH + kMargin;
 
   constexpr int kMission2W = 180;
   constexpr int kMission2H = 128;
-  constexpr int kMission2X = kDialogX + kDialogW - kMargin - kMission2W;
+  constexpr int kMission2X = kDialog.right() - kMargin - kMission2W;
   constexpr int kMission2Y = kMission1Y;
 
   constexpr int kAddW = 100;
@@ -693,18 +692,20 @@ int MapEditClass::Edit_Team() {
 
   constexpr int kMembersW = 100;
   constexpr int kMembersH = 18;
-  constexpr int kMembersX = kDialogX + (kDialogW / 6) - (kMembersW / 2);
-  constexpr int kMembersY = kDialogY + kDialogH - kMargin - kMembersH;
+  constexpr int kMembersX =
+      kDialog.x() + (kDialog.width() / 6) - (kMembersW / 2);
+  constexpr int kMembersY = kDialog.bottom() - kMargin - kMembersH;
 
   constexpr int kCancelW = 100;
   constexpr int kCancelH = 18;
-  constexpr int kCancelX = kDialogX + ((kDialogW / 6) * 3) - (kCancelW / 2);
-  constexpr int kCancelY = kDialogY + kDialogH - kMargin - kCancelH;
+  constexpr int kCancelX =
+      kDialog.x() + ((kDialog.width() / 6) * 3) - (kCancelW / 2);
+  constexpr int kCancelY = kDialog.bottom() - kMargin - kCancelH;
 
   constexpr int kOkW = 100;
   constexpr int kOkH = 18;
-  constexpr int kOkX = kDialogX + ((kDialogW / 6) * 5) - (kOkW / 2);
-  constexpr int kOkY = kDialogY + kDialogH - kMargin - kOkH;
+  constexpr int kOkX = kDialog.x() + ((kDialog.width() / 6) * 5) - (kOkW / 2);
+  constexpr int kOkY = kDialog.bottom() - kMargin - kOkH;
 
   /*........................................................................
   Button enumerations:
@@ -1045,9 +1046,10 @@ int MapEditClass::Edit_Team() {
       */
       game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(view, kDialogX, kDialogY, kDialogW, kDialogH);
+        Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
+                   kDialog.height());
 
-        Draw_Caption(view, TXT_NONE, kDialogX, kDialogY, kDialogW);
+        Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
         /*
         ....................... Draw the captions .......................
         */
@@ -1056,7 +1058,7 @@ int MapEditClass::Edit_Team() {
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW});
         const TextPrinter right_label = label.With(TPF_RIGHT);
         label.With(TPF_CENTER)
-            .Print("Team Edit", {kDialogCx, kDialogY + kMargin});
+            .Print("Team Edit", {kDialogCx, kDialog.y() + kMargin});
 
         right_label.Print("Name", {kNameX - 5, kNameY});
 
@@ -1446,9 +1448,8 @@ int MapEditClass::Edit_Team() {
 /*
 **	Dialog & button dimensions
 */
-constexpr int kDialogW = 608;
-constexpr int kDialogX = ((640 - kDialogW) / 2);
-constexpr int kDialogCx = kDialogX + (kDialogW / 2);
+constexpr int kDialogWidth = 608;
+constexpr int kDialogCx = Screen::kWidth / 2;  // The dialog is centred.
 
 constexpr int kTxt6H = 14;
 constexpr int kMargin = 14;
@@ -1637,7 +1638,7 @@ int MapEditClass::Team_Members(HousesType house) {
   **	Compute picture rows & cols.
   */
   const int numcols =
-      (kDialogW - 16) / kPictureW;  // # units displayed horizontally
+      (kDialogWidth - 16) / kPictureW;  // # units displayed horizontally
   const int numrows =
       (maxclasses + numcols - 1) / numcols;  // # units displayed vertically
 
@@ -1645,18 +1646,20 @@ int MapEditClass::Team_Members(HousesType house) {
   //	Dialog's height = top margin + label + picture rows +
   // margin + label + margin + btn
   //
-  int dlg_h = (kMargin + kTxt6H + kMargin + (numrows * kRowH) + kMargin +
-               kTxt6H + kMargin + kOkH + kMargin);  // dialog height
-  dlg_h = std::min(dlg_h, 400);
-  const int dlg_y = (400 - dlg_h) / 2;
+  const int dialog_height =
+      std::min(kMargin + kTxt6H + kMargin + (numrows * kRowH) + kMargin +
+                   kTxt6H + kMargin + kOkH + kMargin,
+               Screen::kHeight);
+  const base::Rect dialog = base::Rect::CenteredIn(
+      kDialogWidth, dialog_height, Screen::kWidth, Screen::kHeight);
   const int dlg_picture_top =
-      dlg_y + kMargin + kTxt6H + kMargin;  // coord of top of pictures
-  const int msg_y = dlg_y + kMargin + kTxt6H + kMargin + (numrows * kRowH) +
-                    kMargin;  // y-coord for object names
+      dialog.y() + kMargin + kTxt6H + kMargin;  // coord of top of pictures
+  const int msg_y = dialog.y() + kMargin + kTxt6H + kMargin +
+                    (numrows * kRowH) + kMargin;  // y-coord for object names
 
-  okbtn.SetPosition(base::Point{okbtn.x(), dlg_y + dlg_h - kMargin - kOkH});
+  okbtn.SetPosition(base::Point{okbtn.x(), dialog.bottom() - kMargin - kOkH});
   cancelbtn.SetPosition(
-      base::Point{cancelbtn.x(), dlg_y + dlg_h - kMargin - kCancelH});
+      base::Point{cancelbtn.x(), dialog.bottom() - kMargin - kCancelH});
 
   /*
   **	Draw to SeenBuff.
@@ -1706,12 +1709,13 @@ int MapEditClass::Team_Members(HousesType house) {
         /*
         **	Display the constant background of this dialog.
         */
-        Dialog_Box(view, kDialogX, dlg_y, kDialogW, dlg_h);
-        Draw_Caption(view, TXT_NONE, kDialogX, dlg_y, kDialogW);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print("Team Members", {kDialogCx, dlg_y + kMargin});
+            .Print("Team Members", {kDialogCx, dialog.y() + kMargin});
 
         //
         //	Draw the objects.
@@ -1721,7 +1725,7 @@ int MapEditClass::Team_Members(HousesType house) {
           //	Display the object along with any count value for it.
           //
           Draw_Member(view, teamclass.at(base::ToSize(i)), i,
-                      teamcount.at(base::ToSize(i)), house, kDialogX + 16,
+                      teamcount.at(base::ToSize(i)), house, dialog.x() + 16,
                       dlg_picture_top);
         }
 
@@ -1730,7 +1734,7 @@ int MapEditClass::Team_Members(HousesType house) {
                              FontType::k6PointGradient,
                              TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
               .Print(teamclass.at(base::ToSize(curclass))->Full_Name(),
-                     {kDialogX + (kDialogW / 2), msg_y});
+                     {dialog.x() + (dialog.width() / 2), msg_y});
         }
       }
 
@@ -1789,7 +1793,7 @@ int MapEditClass::Team_Members(HousesType house) {
         /*
         **	Compute new 'curclass' based on mouse position.
         */
-        i = ((game::TheMouse().x() - 16 - kDialogX) / kPictureW) +
+        i = ((game::TheMouse().x() - 16 - dialog.x()) / kPictureW) +
             (((game::TheMouse().y() - dlg_picture_top) / kRowH) * numcols);
 
         /*
@@ -1802,15 +1806,16 @@ int MapEditClass::Team_Members(HousesType house) {
           **	Clear out the previously printed name of the item.
           */
           game::TheMouse().Hide();
-          view.FillRect(base::Rect{kDialogX + 8, msg_y, kDialogW - 16, kTxt6H},
-                        game::kBlack);
+          view.FillRect(
+              base::Rect{dialog.x() + 8, msg_y, dialog.width() - 16, kTxt6H},
+              game::kBlack);
 
           if (static_cast<unsigned>(curclass) < static_cast<unsigned>(maxclasses)) {
             TextPrinter(view, {kCcGreen, game::kTransparentBlack,
                                FontType::k6PointGradient,
                                TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW})
                 .Print(teamclass.at(base::ToSize(curclass))->Full_Name(),
-                       {kDialogX + (kDialogW / 2), msg_y});
+                       {dialog.x() + (dialog.width() / 2), msg_y});
           }
 
           /*
@@ -1860,8 +1865,8 @@ int MapEditClass::Team_Members(HousesType house) {
         **	Update number label.
         */
         Draw_Member(view, teamclass.at(base::ToSize(curclass)), curclass,
-                    teamcount.at(base::ToSize(curclass)), house, kDialogX + 16,
-                    dlg_picture_top);
+                    teamcount.at(base::ToSize(curclass)), house,
+                    dialog.x() + 16, dlg_picture_top);
       }
 
     } else {
@@ -1893,8 +1898,8 @@ int MapEditClass::Team_Members(HousesType house) {
         **	Update number label.
         */
         Draw_Member(view, teamclass.at(base::ToSize(curclass)), curclass,
-                    teamcount.at(base::ToSize(curclass)), house, kDialogX + 16,
-                    dlg_picture_top);
+                    teamcount.at(base::ToSize(curclass)), house,
+                    dialog.x() + 16, dlg_picture_top);
       }
     }
   }
@@ -1953,7 +1958,7 @@ int MapEditClass::Team_Members(HousesType house) {
 void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
                                int index, int quant, HousesType house,
                                int pic_x, int pic_y) {
-  const int numcols = (kDialogW - 32) / kPictureW;
+  const int numcols = (kDialogWidth - 32) / kPictureW;
   const int col = index % numcols;
   const int row = index / numcols;
   const int x = pic_x + (col * kPictureW);

@@ -178,10 +178,8 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
 bool Expansion_Dialog() {
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
-  const int option_width = 236 * factor;
-  const int option_height = 162 * factor;
-  const int option_x = ((320 * factor) - option_width) / 2;
-  const int option_y = ((200 * factor) - option_height) / 2;
+  const base::Rect option = base::Rect::CenteredIn(236 * factor, 162 * factor,
+                                                   320 * factor, 200 * factor);
 
   game::GadgetList buttons;
 
@@ -196,18 +194,18 @@ bool Expansion_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  game::TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient,
-                      TPF_NOSHADOW,
-                      base::Point{option_x + (25 * factor),
-                                  option_y + option_height - (15 * factor)});
-  game::TextButton cancel(
-      kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
-      base::Point{option_x + option_width - (50 * factor),
-                  option_y + option_height - (15 * factor)});
+  game::TextButton ok(
+      kUiSkin, 200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{option.x() + (25 * factor), option.bottom() - (15 * factor)});
+  game::TextButton cancel(kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient,
+                          TPF_NOSHADOW,
+                          base::Point{option.right() - (50 * factor),
+                                      option.bottom() - (15 * factor)});
   EListClass list(
       kUiSkin, 202,
-      base::Rect{option_x + (10 * factor), option_y + (20 * factor),
-                 option_width - (20 * factor), option_height - (40 * factor)},
+      base::Rect{option.x() + (10 * factor), option.y() + (20 * factor),
+                 option.width() - (20 * factor),
+                 option.height() - (40 * factor)},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
   buttons.Add(ok);
@@ -258,9 +256,9 @@ bool Expansion_Dialog() {
       */
       Load_Title_Page(true);
 
-      Dialog_Box(view, option_x, option_y, option_width, option_height);
-      Draw_Caption(view, TXT_MISSION_DESCRIPTION, option_x, option_y,
-                   option_width);
+      Dialog_Box(view, option.x(), option.y(), option.width(), option.height());
+      Draw_Caption(view, TXT_MISSION_DESCRIPTION, option.x(), option.y(),
+                   option.width());
       buttons.DrawAll(view);
       game::TheMouse().Show();
     }
@@ -315,10 +313,8 @@ bool Expansion_Dialog() {
 bool Bonus_Dialog() {
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
-  const int option_width = 236 * factor;
-  const int option_height = 162 * factor;
-  const int option_x = ((320 * factor) - option_width) / 2;
-  const int option_y = ((200 * factor) - option_height) / 2;
+  const base::Rect option = base::Rect::CenteredIn(236 * factor, 162 * factor,
+                                                   320 * factor, 200 * factor);
 
   game::GadgetList buttons;
 
@@ -333,18 +329,18 @@ bool Bonus_Dialog() {
     down_button = Hires_Retrieve("BTN-DN2.SHP");
   }
 
-  game::TextButton ok(kUiSkin, 200, TXT_OK, FontType::k6PointGradient,
-                      TPF_NOSHADOW,
-                      base::Point{option_x + (25 * factor),
-                                  option_y + option_height - (15 * factor)});
-  game::TextButton cancel(
-      kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient, TPF_NOSHADOW,
-      base::Point{option_x + option_width - (50 * factor),
-                  option_y + option_height - (15 * factor)});
+  game::TextButton ok(
+      kUiSkin, 200, TXT_OK, FontType::k6PointGradient, TPF_NOSHADOW,
+      base::Point{option.x() + (25 * factor), option.bottom() - (15 * factor)});
+  game::TextButton cancel(kUiSkin, 201, TXT_CANCEL, FontType::k6PointGradient,
+                          TPF_NOSHADOW,
+                          base::Point{option.right() - (50 * factor),
+                                      option.bottom() - (15 * factor)});
   EListClass list(
       kUiSkin, 202,
-      base::Rect{option_x + (10 * factor), option_y + (20 * factor),
-                 option_width - (20 * factor), option_height - (40 * factor)},
+      base::Rect{option.x() + (10 * factor), option.y() + (20 * factor),
+                 option.width() - (20 * factor),
+                 option.height() - (40 * factor)},
       FontType::k6PointGradient, TPF_NOSHADOW, up_button, down_button);
 
   buttons.Add(ok);
@@ -402,8 +398,9 @@ bool Bonus_Dialog() {
       */
       Load_Title_Page(true);
 
-      Dialog_Box(view, option_x, option_y, option_width, option_height);
-      Draw_Caption(view, TXT_BONUS_MISSIONS, option_x, option_y, option_width);
+      Dialog_Box(view, option.x(), option.y(), option.width(), option.height());
+      Draw_Caption(view, TXT_BONUS_MISSIONS, option.x(), option.y(),
+                   option.width());
       buttons.DrawAll(view);
       game::TheMouse().Show();
     }

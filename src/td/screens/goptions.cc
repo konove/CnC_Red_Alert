@@ -102,17 +102,16 @@ using enum engine::window::KeyNumber;
 void GameOptionsClass::Adjust_Variables_For_Resolution() {
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
-  OptionWidth = (216 + 8) * factor;
-  OptionHeight = 100 * factor;
-  OptionX = (TheScreen().visible_view().width() - OptionWidth) / 2;
-  OptionY = (TheScreen().visible_view().height() - OptionHeight) / 2;
+  option_box_ = base::Rect::CenteredIn((216 + 8) * factor, 100 * factor,
+                                       TheScreen().visible_view().width(),
+                                       TheScreen().visible_view().height());
   ButtonWidth = 130 * factor;
   OButtonHeight = 9 * factor;
   CaptionYPos = 5 * factor;
   ButtonY = 21 * factor;
   Border1Len = 72 * factor;
   Border2Len = 16 * factor;
-  ButtonResumeY = OptionHeight - (15 * factor);
+  ButtonResumeY = option_box_.height() - (15 * factor);
 }
 /***********************************************************************************************
  * OptionsClass::Process -- Handles all the options graphic interface. *
@@ -187,10 +186,9 @@ void GameOptionsClass::Process() {
     }
 
     if (index < 5) {
-      y = ((TheScreen().visible_view().height() - OptionHeight) / 2) + ButtonY +
-          ((OButtonHeight + 2) * index);
+      y = option_box_.y() + ButtonY + ((OButtonHeight + 2) * index);
     } else {
-      y = OptionY + ButtonResumeY;
+      y = option_box_.y() + ButtonResumeY;
     }
 
     game::TextButton* const g =
@@ -215,8 +213,8 @@ void GameOptionsClass::Process() {
   */
   for (game::Gadget* const g : buttons.gadgets()) {
     g->set_width(std::max(maxwidth, 90 * resfactor));
-    g->SetPosition(
-        base::Point{OptionX + ((OptionWidth - g->width()) / 2), g->y()});
+    g->SetPosition(base::Point{
+        option_box_.x() + ((option_box_.width() - g->width()) / 2), g->y()});
   }
 #ifdef FRENCH
   buttonsel[kButtonResume - 1]->Width = 104 * resfactor;
@@ -224,14 +222,15 @@ void GameOptionsClass::Process() {
   base::At(buttonsel, kButtonResume - 1)->set_width(90 * resfactor);
 #endif
   game::TextButton* const resume = base::At(buttonsel, kButtonResume - 1);
-  resume->SetPosition(base::Point{OptionX + (5 * resfactor), resume->y()});
+  resume->SetPosition(
+      base::Point{option_box_.x() + (5 * resfactor), resume->y()});
 
   if (TheSession().type() == GAME_NORMAL) {
     game::TextButton* const restate = base::At(buttonsel, kButtonRestate - 1);
     restate->set_width(90 * resfactor);
-    restate->SetPosition(base::Point{
-        OptionX + OptionWidth - (restate->width() + (5 * resfactor)),
-        restate->y()});
+    restate->SetPosition(
+        base::Point{option_box_.right() - (restate->width() + (5 * resfactor)),
+                    restate->y()});
   }
 
   /*
@@ -239,8 +238,7 @@ void GameOptionsClass::Process() {
   *to *	be ignored if it wasn't recognized by any other button or slider.
   */
   buttons.Add(*gadgets.emplace_back(std::make_unique<game::Gadget>(
-      base::Rect{OptionX, OptionY, OptionWidth, OptionHeight},
-      game::Gadget::InputFlags::kLeftPress)));
+      option_box_, game::Gadget::InputFlags::kLeftPress)));
 
   /*
   **	This cause a right click anywhere or a left click outside the dialog
@@ -288,8 +286,8 @@ void GameOptionsClass::Process() {
       /*
       **	Reset up the window.  Window x-coords are in bytes not pixels.
       */
-      Set_Window(static_cast<int>(WINDOW_EDITOR), OptionX, OptionY, OptionWidth,
-                 OptionHeight);
+      Set_Window(static_cast<int>(WINDOW_EDITOR), option_box_.x(),
+                 option_box_.y(), option_box_.width(), option_box_.height());
       game::TheMouse().Hide();
 
       /*
@@ -301,7 +299,8 @@ void GameOptionsClass::Process() {
       /*
       **	Draw the arrows border if requested.
       */
-      Draw_Caption(view, TXT_OPTIONS, OptionX, OptionY, OptionWidth);
+      Draw_Caption(view, TXT_OPTIONS, option_box_.x(), option_box_.y(),
+                   option_box_.width());
 
       /*
       **	Display the version number at the bottom of the dialog box.

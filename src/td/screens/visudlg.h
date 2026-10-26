@@ -41,6 +41,9 @@
 #ifndef CNC_RED_ALERT_TD_SCREENS_VISUDLG_H_
 #define CNC_RED_ALERT_TD_SCREENS_VISUDLG_H_
 
+#include "base/rect.h"
+#include "td/assets/screen.h"
+
 namespace td {
 
 class VisualControlsClass {
@@ -54,20 +57,18 @@ class VisualControlsClass {
   static constexpr int kButtonReset = 5;
   static constexpr int kButtonOptions = 6;
 
-  // Layout constants.
-  static constexpr int kOptionWidth = 216;
-  static constexpr int kOptionHeight = 122;
-  static constexpr int kOptionX = (320 - kOptionWidth) / 2;
-  static constexpr int kOptionY = (200 - kOptionHeight) / 2;
-  static constexpr int kTextX = kOptionX + 28;
-  static constexpr int kTextY = kOptionY + 30;
-  static constexpr int kSliderX = kOptionX + 105;
-  static constexpr int kSliderY = kOptionY + 30;
+  // Layout constants, for the 320x200 screen the dialog was laid out for.
+  static constexpr base::Rect kOption =
+      base::Rect::CenteredIn(216, 122, Screen::kWidth / 2, Screen::kHeight / 2);
+  static constexpr int kTextX = kOption.x() + 28;
+  static constexpr int kTextY = kOption.y() + 30;
+  static constexpr int kSliderX = kOption.x() + 105;
+  static constexpr int kSliderY = kOption.y() + 30;
   static constexpr int kSliderWidth = 70;
   static constexpr int kSliderHeight = 5;
   static constexpr int kSliderYSpacing = 11;
-  static constexpr int kButtonX = kOptionX + 63;
-  static constexpr int kButtonY = kOptionY + 102;
+  static constexpr int kButtonX = kOption.x() + 63;
+  static constexpr int kButtonY = kOption.y() + 102;
 
  public:
   VisualControlsClass() = default;

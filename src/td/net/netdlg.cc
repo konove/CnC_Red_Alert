@@ -821,11 +821,9 @@ static int Net_Join_Dialog() {
   Dialog & button dimensions
   ........................................................................*/
   /* ###Change collision detected! C:\PROJECTS\CODE\NETDLG.CPP... */
-  const int d_dialog_w = 287 * factor;                       // dialog width
-  const int d_dialog_h = 198 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(287 * factor, 198 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = (6 * factor) + 1;  // ht of 6-pt text
   const int d_margin1 = 5 * factor;       // large margin
@@ -834,7 +832,7 @@ static int Net_Join_Dialog() {
   const int d_name_w = 70 * factor;
   const int d_name_h = 9 * factor;
   const int d_name_x = d_dialog_cx - (10 * factor);
-  const int d_name_y = d_dialog_y + d_margin1 + d_txt6_h + d_txt6_h;
+  const int d_name_y = dialog.y() + d_margin1 + d_txt6_h + d_txt6_h;
 
   const int d_gdi_w = 30 * factor;
   const int d_gdi_h = 9 * factor;
@@ -852,13 +850,12 @@ static int Net_Join_Dialog() {
 
   const int d_gamelist_w = 160 * factor;
   const int d_gamelist_h = 27 * factor;
-  const int d_gamelist_x = d_dialog_x + d_margin1;
+  const int d_gamelist_x = dialog.x() + d_margin1;
   const int d_gamelist_y = d_color_y + d_color_h + d_margin1 + d_txt6_h;
 
   const int d_playerlist_w = 106 * factor;
   const int d_playerlist_h = 27 * factor;
-  const int d_playerlist_x =
-      d_dialog_x + d_dialog_w - d_margin1 - d_playerlist_w;
+  const int d_playerlist_x = dialog.right() - d_margin1 - d_playerlist_w;
   const int d_playerlist_y = d_color_y + d_color_h + d_margin1 + d_txt6_h;
 
   const int d_msg1_y = d_gamelist_y + d_gamelist_h + d_margin1;
@@ -869,7 +866,7 @@ static int Net_Join_Dialog() {
 
   const int d_join_w = 40 * factor;
   const int d_join_h = 9 * factor;
-  const int d_join_x = d_dialog_x + (d_dialog_w / 6) - (d_join_w / 2);
+  const int d_join_x = dialog.x() + (dialog.width() / 6) - (d_join_w / 2);
   const int d_join_y = d_msg5_y + d_txt6_h + d_margin1;
 
 #if (defined(GERMAN) || defined(FRENCH))
@@ -883,12 +880,12 @@ static int Net_Join_Dialog() {
 
   const int d_new_w = 40 * factor;
   const int d_new_h = 9 * factor;
-  const int d_new_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_new_w / 2);
+  const int d_new_x = dialog.x() + (dialog.width() * 5 / 6) - (d_new_w / 2);
   const int d_new_y = d_msg5_y + d_txt6_h + d_margin1;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2);
+  const int d_message_w = dialog.width() - (d_margin1 * 2);
   const int d_message_h = 34 * factor;
-  const int d_message_x = d_dialog_x + d_margin1;
+  const int d_message_x = dialog.x() + d_margin1;
   const int d_message_y = d_cancel_y + d_cancel_h + d_margin1;
 
   const int d_send_w = 80 * factor;
@@ -1094,13 +1091,14 @@ static int Net_Join_Dialog() {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_JOIN_NETWORK_GAME, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_JOIN_NETWORK_GAME, dialog.x(), dialog.y(),
+                     dialog.width());
 
         right_label.Print(TXT_YOUR_NAME, {d_name_x - 5, d_name_y + 1});
 
@@ -1190,7 +1188,7 @@ static int Net_Join_Dialog() {
                  BOXSTYLE_GREEN_BORDER, true);
         TheSession().messages().Draw(view);
 
-        view.FillRect(base::Rect{d_dialog_x + 2, d_msg1_y, d_dialog_w - 6,
+        view.FillRect(base::Rect{dialog.x() + 2, d_msg1_y, dialog.width() - 6,
                                  d_msg5_y + d_txt6_h - d_msg1_y},
                       game::kBlack);
 
@@ -1232,7 +1230,7 @@ static int Net_Join_Dialog() {
           p = Text_String(TXT_COUNT);
           absl::SNPrintF(txt, sizeof(txt), "%s %d", p,
                          TheSession().unit_count());
-          label.Print(txt, {d_dialog_x + (d_dialog_w / 4) -
+          label.Print(txt, {dialog.x() + (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg3_y});
 
@@ -1243,7 +1241,7 @@ static int Net_Join_Dialog() {
           } else {
             absl::SNPrintF(txt, sizeof(txt), "%s **", p);
           }
-          label.Print(txt, {d_dialog_x + d_dialog_w - (d_dialog_w / 4) -
+          label.Print(txt, {dialog.right() - (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg3_y});
 
@@ -1256,7 +1254,7 @@ static int Net_Join_Dialog() {
           } else {
             absl::SNPrintF(txt, sizeof(txt), "%s %s", p, Text_String(TXT_OFF));
           }
-          label.Print(txt, {d_dialog_x + (d_dialog_w / 4) -
+          label.Print(txt, {dialog.x() + (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg4_y});
 
@@ -1270,7 +1268,7 @@ static int Net_Join_Dialog() {
             absl::SNPrintF(txt, sizeof(txt), "%s %s", p, Text_String(TXT_OFF));
           }
 
-          label.Print(txt, {d_dialog_x + (d_dialog_w / 4) -
+          label.Print(txt, {dialog.x() + (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg5_y});
 
@@ -1284,7 +1282,7 @@ static int Net_Join_Dialog() {
             absl::SNPrintF(txt, sizeof(txt), "%s %s", p, Text_String(TXT_OFF));
           }
 
-          label.Print(txt, {d_dialog_x + d_dialog_w - (d_dialog_w / 4) -
+          label.Print(txt, {dialog.right() - (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg4_y});
 
@@ -1303,7 +1301,7 @@ static int Net_Join_Dialog() {
                              Text_String(TXT_OFF));
             }
           }
-          label.Print(txt, {d_dialog_x + d_dialog_w - (d_dialog_w / 4) -
+          label.Print(txt, {dialog.right() - (dialog.width() / 4) -
                                 StringPixelWidth(label_font, p),
                             d_msg5_y});
 
@@ -2872,11 +2870,9 @@ static int Net_New_Dialog() {
   ........................................................................*/
   // D_DIALOG_W = 281;
   // // dialog width
-  const int d_dialog_w = 287 * factor;                       // dialog width
-  const int d_dialog_h = 177 * factor;                       // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(287 * factor, 177 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = (6 * factor) + 1;  // ht of 6-pt text
   const int d_margin1 = 5 * factor;       // margin width/height
@@ -2885,14 +2881,13 @@ static int Net_New_Dialog() {
   // d_playerlist_w = 100;
   const int d_playerlist_w = 106 * factor;
   const int d_playerlist_h = 27 * factor;
-  const int d_playerlist_x = d_dialog_x + d_margin1;
-  const int d_playerlist_y = d_dialog_y + d_margin1 + (d_txt6_h * 3);
+  const int d_playerlist_x = dialog.x() + d_margin1;
+  const int d_playerlist_y = dialog.y() + d_margin1 + (d_txt6_h * 3);
 
   const int d_scenariolist_w = 162 * factor;
   const int d_scenariolist_h = 27 * factor;
-  const int d_scenariolist_x =
-      d_dialog_x + d_dialog_w - d_margin1 - d_scenariolist_w;
-  const int d_scenariolist_y = d_dialog_y + d_margin1 + (d_txt6_h * 3);
+  const int d_scenariolist_x = dialog.right() - d_margin1 - d_scenariolist_w;
+  const int d_scenariolist_y = dialog.y() + d_margin1 + (d_txt6_h * 3);
 
 #if (defined(GERMAN) || defined(FRENCH))
   int d_reject_w = 55 * factor;
@@ -2971,9 +2966,9 @@ static int Net_New_Dialog() {
       d_dialog_cx + d_margin2 + (d_goodies_w / 2) - (d_cancel_w / 2);
   const int d_cancel_y = d_ghosts_y + d_ghosts_h + d_margin1;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2);
+  const int d_message_w = dialog.width() - (d_margin1 * 2);
   const int d_message_h = 34 * factor;
-  const int d_message_x = d_dialog_x + d_margin1;
+  const int d_message_x = dialog.x() + d_margin1;
   const int d_message_y = d_cancel_y + d_cancel_h + d_margin1;
 
   const int d_send_w = 80 * factor;
@@ -3311,13 +3306,14 @@ static int Net_New_Dialog() {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_NETGAME_SETUP, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Draw_Caption(view, TXT_NETGAME_SETUP, dialog.x(), dialog.y(),
+                     dialog.width());
 
         label.With(TPF_CENTER)
             .Print(TXT_PLAYERS, {d_playerlist_x + (d_playerlist_w / 2),
@@ -4491,18 +4487,16 @@ static int Net_Fake_New_Dialog() {
   PixelView& view = TheScreen().visible_view();
   const int factor = view.width() == 320 ? 1 : 2;
 
-  const int d_dialog_w = 120 * factor;                       // dialog width
-  const int d_dialog_h = 80 * factor;                        // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(120 * factor, 80 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   // d_playerlist_w = 100;
   const int d_playerlist_w = 106 * factor;
   const int d_playerlist_h = 27 * factor;
   // int d_playerlist_x = 10 * factor;	//off screen
   const int d_playerlist_x = 500 * factor;  // 10 * factor;	//off screen
-  const int d_playerlist_y = d_dialog_y + 20;
+  const int d_playerlist_y = dialog.y() + 20;
 
 #if (defined(GERMAN) || defined(FRENCH))
   int d_cancel_w = 50 * factor;
@@ -4511,7 +4505,7 @@ static int Net_Fake_New_Dialog() {
 #endif
   const int d_cancel_h = 9 * factor;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - (20 * factor);
+  const int d_cancel_y = dialog.bottom() - (20 * factor);
 
 #if (defined(GERMAN) || defined(FRENCH))
   int width = 160 * factor;
@@ -4532,8 +4526,8 @@ static int Net_Fake_New_Dialog() {
                        buffer, view.height(), width, height);
 
 #if (defined(GERMAN) || defined(FRENCH))
-  d_dialog_w = width + 25 * factor;
-  d_dialog_x = ((320 * factor - d_dialog_w) / 2);  // dialog x-coord
+  dialog = base::Rect::CenteredIn(width + 25 * factor, dialog.height(),
+                                  320 * factor, 200 * factor);
   d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
 #endif
 
@@ -4699,18 +4693,19 @@ static int Net_Fake_New_Dialog() {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(buffer,
-                   {d_dialog_cx - (width / 2), d_dialog_y + (25 * factor)});
+                   {d_dialog_cx - (width / 2), dialog.y() + (25 * factor)});
       }
 
       /*
@@ -5097,16 +5092,14 @@ static int Net_Fake_Join_Dialog() {
   Dialog & button dimensions
   ........................................................................*/
   /* ###Change collision detected! C:\PROJECTS\CODE\NETDLG.CPP... */
-  const int d_dialog_w = 120 * factor;                       // dialog width
-  const int d_dialog_h = 80 * factor;                        // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(120 * factor, 80 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_gamelist_w = 160 * factor;
   const int d_gamelist_h = 27 * factor;
   const int d_gamelist_x = 500 * factor;  // Off screen
-  const int d_gamelist_y = d_dialog_y + 20;
+  const int d_gamelist_y = dialog.y() + 20;
 
   const int d_playerlist_w = 106 * factor;
   const int d_playerlist_h = 27 * factor;
@@ -5120,7 +5113,7 @@ static int Net_Fake_Join_Dialog() {
 #endif
   const int d_cancel_h = 9 * factor;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - (20 * factor);
+  const int d_cancel_y = dialog.bottom() - (20 * factor);
 
   bool ready_to_go = false;
 
@@ -5140,8 +5133,8 @@ static int Net_Fake_Join_Dialog() {
                        buffer, view.height(), width, height);
 
 #if (defined(GERMAN) || defined(FRENCH))
-  d_dialog_w = width + 25 * factor;
-  d_dialog_x = ((320 * factor - d_dialog_w) / 2);  // dialog x-coord
+  dialog = base::Rect::CenteredIn(width + 25 * factor, dialog.height(),
+                                  320 * factor, 200 * factor);
   d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
 #endif
 
@@ -5275,18 +5268,19 @@ static int Net_Fake_Join_Dialog() {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(view, d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
+                   dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         TextPrinter(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(buffer,
-                   {d_dialog_cx - (width / 2), d_dialog_y + (25 * factor)});
+                   {d_dialog_cx - (width / 2), dialog.y() + (25 * factor)});
 
         /*
         .................... Rebuild the button list ....................

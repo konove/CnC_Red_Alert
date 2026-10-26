@@ -42,6 +42,7 @@
 #define CNC_RED_ALERT_TD_SCREENS_GOPTIONS_H_
 
 #include "base/installed.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "td/data/options.h"
 
@@ -64,10 +65,7 @@ class GameOptionsClass : public OptionsClass {
   void Process();
 
  private:
-  int OptionWidth = 0;
-  int OptionHeight = 0;
-  int OptionX = 0;
-  int OptionY = 0;
+  base::Rect option_box_;  // The dialog, centred on the screen.
   int ButtonWidth = 0;
   int OButtonHeight = 0;
   int CaptionYPos = 0;
