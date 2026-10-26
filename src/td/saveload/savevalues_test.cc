@@ -121,10 +121,10 @@ TEST(TdSaveValuesTest, FlightPreservesFractionalDistanceAndSpeed) {
 }
 
 TEST(TdSaveValuesTest, DoorResumesOpening) {
-  game::Door door;
-  ASSERT_TRUE(door.Open(2, 3));
+  game::Door door(3);
+  ASSERT_TRUE(door.Open(2));
   door.AI();
-  game::Door loaded;
+  game::Door loaded(3);
   Restore(loaded, Save(door));
   EXPECT_TRUE(loaded.IsOpening());
   for (int frame = 0; frame < 10; ++frame) {

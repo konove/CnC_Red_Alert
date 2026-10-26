@@ -194,7 +194,7 @@ class BuildingClass final : public TechnoClass {
     return ptr;
   }
   void operator delete(void* ptr);
-  BuildingClass() { IsActive = true; }
+  BuildingClass();
   BuildingClass(StructType type, HousesType house);
   ~BuildingClass() override;
   BuildingClass(const BuildingClass&) = delete;

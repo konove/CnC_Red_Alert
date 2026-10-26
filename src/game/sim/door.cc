@@ -1,11 +1,13 @@
 #include "game/sim/door.h"
 
-#include <algorithm>
-
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 
 namespace game {
+
+Door::Door(const int frame_count) : frame_count_(frame_count) {
+  CHECK_GE(frame_count, 1);
+}
 
 bool Door::AI() {
   if (state_ != State::kOpening && state_ != State::kClosing) {
@@ -37,25 +39,25 @@ int Door::Frame() const {
   }
 }
 
-bool Door::Open(const int frames_per_stage, const int frame_count) {
+bool Door::Open(const int frames_per_stage) {
   if (state_ != State::kClosed && state_ != State::kClosing) {
     return false;
   }
-  StartAnimation(State::kOpening, frames_per_stage, frame_count);
+  StartAnimation(State::kOpening, frames_per_stage);
   return true;
 }
 
-bool Door::Close(const int frames_per_stage, const int frame_count) {
+bool Door::Close(const int frames_per_stage) {
   if (state_ != State::kOpen && state_ != State::kOpening) {
     return false;
   }
-  StartAnimation(State::kClosing, frames_per_stage, frame_count);
+  StartAnimation(State::kClosing, frames_per_stage);
   return true;
 }
 
 bool Door::IsConsistent() const {
-  const bool frame_count_ok =
-      frame_count_ >= 1 && frame_count_ <= kMaxFrameCount;
+  // Only a door without frames can fail this: the frame count is not loaded.
+  const bool frame_count_ok = frame_count_ >= 1;
   switch (state_) {
     case State::kClosed:
       return true;
@@ -80,22 +82,21 @@ void Door::CloseIfInconsistent() {
                 << ", frames per stage " << frames_per_stage_
                 << ", frame count " << frame_count_ << ", state "
                 << static_cast<int>(state_);
-  *this = Door();
+  stage_ = 0;
+  countdown_ = 0;
+  frames_per_stage_ = 0;
+  state_ = State::kClosed;
 }
 
-void Door::StartAnimation(const State state, const int frames_per_stage,
-                          const int frame_count) {
+void Door::StartAnimation(const State state, const int frames_per_stage) {
   // Checked in release builds too: the frame is a shape index in the draw
   // code, and without a frame an open door would be on frame -1.
-  CHECK_GE(frame_count, 1);
-  CHECK_LE(frame_count, kMaxFrameCount);
+  CHECK_GE(frame_count_, 1);
   CHECK_GT(frames_per_stage, 0);
-  // Read the frame before the state it depends on changes. The limit only
-  // matters when a door turns round with a different frame count.
-  const int frame = std::min(Frame(), frame_count - 1);
-  stage_ = state == State::kOpening ? frame : frame_count - 1 - frame;
+  // Read the frame before the state it depends on changes.
+  const int frame = Frame();
+  stage_ = state == State::kOpening ? frame : frame_count_ - 1 - frame;
   state_ = state;
-  frame_count_ = frame_count;
   countdown_ = frames_per_stage;
   frames_per_stage_ = frames_per_stage;
 }

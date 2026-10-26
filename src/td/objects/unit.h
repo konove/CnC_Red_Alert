@@ -107,7 +107,7 @@ class UnitClass final : public DriveClass {
     return ptr;
   }
   void operator delete(void* ptr);
-  UnitClass() { IsActive = true; }
+  UnitClass();
   UnitClass(UnitType classid, HousesType house);
   ~UnitClass() override;
   UnitClass(const UnitClass&) = delete;

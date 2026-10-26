@@ -134,8 +134,9 @@ class UnitClass final : public DriveClass {
   game::Heading SecondaryFacing;
 
  protected:
-  // Shell for ObjectHeap::Load; Serialize() supplies every value.
-  UnitClass() = default;
+  // Shell for ObjectHeap::Load; Serialize() supplies every value but the
+  // door's frame count, which the constructor sets.
+  UnitClass();
   friend class game::ObjectHeap<UnitClass>;
 
  public:

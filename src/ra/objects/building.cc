@@ -189,6 +189,14 @@
 
 namespace ra {
 
+namespace {
+
+// The war factory's door, the only building door, has four frames for each
+// damage state.
+constexpr int kDoorFrames = 4;
+
+}  // namespace
+
 using engine::gfx::ShapeFlags;
 
 // SAM site launcher states kept in Status.
@@ -2075,6 +2083,10 @@ void BuildingClass::operator delete(void* ptr) {
   TheObjectHeaps().building().Free(static_cast<BuildingClass*>(ptr));
 }
 
+BuildingClass::BuildingClass() : ActLike(HOUSE_NONE) {
+  door() = game::Door(kDoorFrames);
+}
+
 /***********************************************************************************************
  * BuildingClass::BuildingClass -- Constructor for buildings. *
  *                                                                                             *
@@ -2102,6 +2114,7 @@ BuildingClass::BuildingClass(StructType type, HousesType house)
       Class(TheTypeHeaps().building().ActiveAt(static_cast<int>(type))),
       ActLike(House->ActLike),
       WhoLastHurtMe(house) {
+  door() = game::Door(kDoorFrames);
   House->Tracking_Add(this);
   IsSecondShot = !Class->Is_Two_Shooter();
   Strength = Class->MaxStrength;
@@ -5219,7 +5232,6 @@ int BuildingClass::Mission_Unload() {
     constexpr int kOpen = 2;
     constexpr int kLeave = 3;
     constexpr int kClose = 4;
-    constexpr int kDoorFrames = 4;
     constexpr int kDoorRate = 8;
     UnitClass* unit = nullptr;
     switch (mission_state().step()) {
@@ -5235,7 +5247,7 @@ int BuildingClass::Mission_Unload() {
           unit->Assign_Mission(MISSION_GUARD);
           unit->Commence();
         }
-        door().Open(kDoorRate, kDoorFrames);
+        door().Open(kDoorRate);
         mission_state().set_step(kClearBib);
         break;
 
@@ -5283,7 +5295,7 @@ int BuildingClass::Mission_Unload() {
             unit->Set_Speed(128);
             mission_state().set_step(kLeave);
           } else {
-            door().Close(kDoorRate, kDoorFrames);
+            door().Close(kDoorRate);
             mission_state().set_step(kClose);
           }
         }
@@ -5294,7 +5306,7 @@ int BuildingClass::Mission_Unload() {
       */
       case kLeave:
         if (!IsTethered) {
-          door().Close(kDoorRate, kDoorFrames);
+          door().Close(kDoorRate);
           mission_state().set_step(kClose);
         } else {
           //					if (radio().InContact() &&

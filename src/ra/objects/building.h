@@ -230,8 +230,9 @@ class BuildingClass : public TechnoClass {
   */
   engine::platform::Countdown<game::FrameTickSource> PlacementDelay{0};
 
-  // Shell for ObjectHeap::Load; Serialize() supplies every value.
-  BuildingClass() : ActLike(HOUSE_NONE) {}
+  // Shell for ObjectHeap::Load; Serialize() supplies every value but the
+  // door's frame count, which the constructor sets.
+  BuildingClass();
   friend class game::ObjectHeap<BuildingClass>;
 
   /*---------------------------------------------------------------------

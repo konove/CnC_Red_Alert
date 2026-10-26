@@ -1773,7 +1773,7 @@ bool Select_Game(bool fade) {
       building->target_flash().Process();  // 23 left, brightened.
       building->animation().set_stage(7);
       building->animation().SetFramesPerStage(13);
-      building->door().Open(7, 17);
+      building->door().Open(7);
     }
     if (TheStartupOptions().world_test) {
       if (TheObjectHeaps().unit().Count() == 0) {

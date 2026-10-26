@@ -207,6 +207,11 @@
 
 namespace td {
 
+// The weapons factory's door, the only building door, has ten frames for each
+// damage state; it moves a stage every two game frames.
+constexpr int kDoorFrames = 10;
+constexpr int kDoorRate = 2;
+
 constexpr int kSamUnderground =
     0;  // Launcher is underground and awaiting orders.
 constexpr int kSamRising =
@@ -2059,6 +2064,11 @@ void BuildingClass::operator delete(void* ptr) {
   TheObjectHeaps().building().Free(static_cast<BuildingClass*>(ptr));
 }
 
+BuildingClass::BuildingClass() {
+  IsActive = true;
+  door() = game::Door(kDoorFrames);
+}
+
 /***********************************************************************************************
  * BuildingClass::BuildingClass -- Constructor for buildings. *
  *                                                                                             *
@@ -2085,6 +2095,7 @@ BuildingClass::BuildingClass(StructType type, HousesType house)
       Class(&BuildingTypeClass::As_Reference(type)),
       ActLike(House->ActLike),
       WhoLastHurtMe(house) {
+  door() = game::Door(kDoorFrames);
   PlacementDelay.Set(0);
 
   CountDown.Set(0);
@@ -5178,7 +5189,7 @@ int BuildingClass::Mission_Unload() {
           unit->Assign_Mission(MISSION_GUARD);
           unit->Commence();
         }
-        door().Open(2, 10);
+        door().Open(kDoorRate);
         mission_state().set_step(kOpen);
         break;
 
@@ -5193,7 +5204,7 @@ int BuildingClass::Mission_Unload() {
             unit->Set_Speed(128);
             mission_state().set_step(kLeave);
           } else {
-            door().Close(2, 10);
+            door().Close(kDoorRate);
             mission_state().set_step(kClose);
           }
         }
@@ -5201,7 +5212,7 @@ int BuildingClass::Mission_Unload() {
 
       case kLeave:
         if (!IsTethered) {
-          door().Close(2, 10);
+          door().Close(kDoorRate);
           mission_state().set_step(kClose);
         }
         break;

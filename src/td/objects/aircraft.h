@@ -70,7 +70,7 @@ class AircraftClass : public FootClass {
   // objects compare directly against their type ID.
   // NOLINTNEXTLINE(*-explicit-constructor)
   operator AircraftType() const { return Class->Type; }
-  AircraftClass() { IsActive = true; }
+  AircraftClass();
   AircraftClass(AircraftType classid, HousesType house);
   ~AircraftClass() override;
   AircraftClass(const AircraftClass&) = delete;

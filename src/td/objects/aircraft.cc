@@ -164,6 +164,15 @@
 
 namespace td {
 
+namespace {
+
+// A transport's door opens and closes over three frames, a stage every five
+// game frames.
+constexpr int kDoorFrames = 3;
+constexpr int kDoorRate = 5;
+
+}  // namespace
+
 using engine::gfx::ShapeFlags;
 
 /*
@@ -263,6 +272,11 @@ void AircraftClass::operator delete(void* ptr) {
   TheObjectHeaps().aircraft().Free(static_cast<AircraftClass*>(ptr));
 }
 
+AircraftClass::AircraftClass() {
+  IsActive = true;
+  door() = game::Door(kDoorFrames);
+}
+
 /***********************************************************************************************
  * AircraftClass::AircraftClass -- The constructor for aircraft objects. *
  *                                                                                             *
@@ -284,6 +298,7 @@ AircraftClass::AircraftClass(AircraftType classid, HousesType house)
     : FootClass(house),
       Class(&AircraftTypeClass::As_Reference(classid)),
       SecondaryFacing(PrimaryFacing) {
+  door() = game::Door(kDoorFrames);
   /*
   **	For two shooters, clear out the second shot flag -- it will be set the
   *first time *	the object fires. For non two shooters, set the flag since it
@@ -2542,7 +2557,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
     */
     case RADIO_IM_IN:
       if (cargo().How_Many() == Class->Max_Passengers()) {
-        door().Close(5, 3);
+        door().Close(kDoorRate);
       }
 
       /*
@@ -2566,7 +2581,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
         FootClass::Receive_Message(from, message, param);
 
         if (!IsTethered && !IsLanding && !IsTakingOff && Altitude == 0) {
-          door().Open(5, 3);
+          door().Open(kDoorRate);
 
           /*
           **	If the potential passenger needs someplace to go, then figure
@@ -2720,7 +2735,7 @@ bool AircraftClass::Process_Take_Off() {
   IsTakingOff = true;
   switch (Altitude) {
     case 0:
-      door().Close(5, 3);
+      door().Close(kDoorRate);
       PrimaryFacing = SecondaryFacing;
       break;
 

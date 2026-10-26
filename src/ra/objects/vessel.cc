@@ -126,6 +126,16 @@
 
 namespace ra {
 
+namespace {
+
+// The LST's door is shapes 0-4 of its art, a stage every five game frames.
+constexpr int kLstDoorFrames = 5;
+constexpr int kLstDoorRate = 5;
+
+}  // namespace
+
+VesselClass::VesselClass() { door() = game::Door(kLstDoorFrames); }
+
 /***********************************************************************************************
  * VesselClass::VesselClass -- Constructor for vessel class objects. *
  *                                                                                             *
@@ -147,6 +157,7 @@ VesselClass::VesselClass(VesselType classid, HousesType house)
                  house),
       Class(TheTypeHeaps().vessel().ActiveAt(static_cast<int>(classid))),
       SecondaryFacing(PrimaryFacing) {
+  door() = game::Door(kLstDoorFrames);
   House->Tracking_Add(this);
 
   /*
@@ -1673,7 +1684,7 @@ void VesselClass::LST_Open_Door() {
   DCHECK(IsActive);
 
   if (!IsDriving && !IsRotating) {
-    door().Open(5, 5);
+    door().Open(kLstDoorRate);
   }
 }
 
@@ -1694,7 +1705,7 @@ void VesselClass::LST_Close_Door() {
   DCHECK_HEAP_SLOT(TheObjectHeaps().vessel(), this);
   DCHECK(IsActive);
 
-  door().Close(5, 5);
+  door().Close(kLstDoorRate);
 }
 
 /***********************************************************************************************
