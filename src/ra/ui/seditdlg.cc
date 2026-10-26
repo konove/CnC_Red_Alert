@@ -100,15 +100,14 @@ const char* SimpleEditDlgClass::Show() {
   const int y_margin = 20;  // margin width/height
   const int d_gap_y = 10;
 
-  const int d_dialog_w = iDialogWidth;
-  int d_dialog_h = !szPrompt2.empty() ? 58 + (2 * d_gap_y) + (2 * y_margin)
-                                      : 38 + d_gap_y + (2 * y_margin);
+  int height = !szPrompt2.empty() ? 58 + (2 * d_gap_y) + (2 * y_margin)
+                                  : 38 + d_gap_y + (2 * y_margin);
   if (!szTitle.empty()) {
-    d_dialog_h += 20 + (2 * d_gap_y);
+    height += 20 + (2 * d_gap_y);
   }
-  const int d_dialog_x = ((640 - d_dialog_w) / 2);
-  const int d_dialog_y = ((400 - d_dialog_h) / 2);
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // coord of x-center
+  const base::Rect dialog = base::Rect::CenteredIn(
+      iDialogWidth, height, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // x-center
 
   /*
           if( szTitle )
@@ -123,27 +122,27 @@ const char* SimpleEditDlgClass::Show() {
   // The prompts print in kTextFont; see the Fancy_Text_Print() calls below.
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
   const int d_prompt_w = StringPixelWidth(font, szPrompt.c_str());
-  const int d_prompt_x = d_dialog_x + x_margin;
-  const int d_prompt_y = !szTitle.empty() ? (d_dialog_y + (3 * d_gap_y) + 20)
-                                          : (d_dialog_y + d_gap_y);
+  const int d_prompt_x = dialog.x() + x_margin;
+  const int d_prompt_y = !szTitle.empty() ? (dialog.y() + (3 * d_gap_y) + 20)
+                                          : (dialog.y() + d_gap_y);
 
-  const int d_edit_w = d_dialog_w - d_prompt_w - (2 * x_margin);
-  const int d_edit_x = d_dialog_x + d_prompt_w + x_margin;
+  const int d_edit_w = dialog.width() - d_prompt_w - (2 * x_margin);
+  const int d_edit_x = dialog.x() + d_prompt_w + x_margin;
   const int d_edit_y = d_prompt_y;
 
   const int d_prompt2_w =
       !szPrompt2.empty() ? StringPixelWidth(font, szPrompt2.c_str()) : 0;
   const int d_prompt2_h = 20;
-  const int d_prompt2_x = d_dialog_x + x_margin;
+  const int d_prompt2_x = dialog.x() + x_margin;
   const int d_prompt2_y = d_prompt_y + d_prompt2_h + d_gap_y;
 
-  const int d_edit2_w = d_dialog_w - d_prompt2_w - (2 * x_margin);
-  const int d_edit2_x = d_dialog_x + d_prompt2_w + x_margin;
+  const int d_edit2_w = dialog.width() - d_prompt2_w - (2 * x_margin);
+  const int d_edit2_x = dialog.x() + d_prompt2_w + x_margin;
   const int d_edit2_y = d_prompt2_y;
 
   const int d_ok_w = 80;
   const int d_ok_h = 18;
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - y_margin;
+  const int d_ok_y = dialog.bottom() - d_ok_h - y_margin;
   const int d_cancel_w = 80;
   const int d_cancel_y = d_ok_y;
 
@@ -244,9 +243,10 @@ const char* SimpleEditDlgClass::Show() {
       **	Display the dialog box.
       */
       game::TheMouse().Hide();
-      Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+      Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
       if (!szTitle.empty()) {
-        Draw_Caption(view, szTitle.c_str(), d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, szTitle.c_str(), dialog.x(), dialog.y(),
+                     dialog.width());
       }
 
       /*

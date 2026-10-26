@@ -52,6 +52,7 @@
 #include "base/array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/net/ipxmgr.h"
 #include "engine/window/hardware_cursor.h"
@@ -493,22 +494,20 @@ int Surrender_Dialog(const char* text) {
   //------------------------------------------------------------------------
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
-  constexpr int kDDialogW = 480;                           // dialog width
-  constexpr int kDDialogH = 126;                           // dialog height
-  constexpr int kDDialogX = (640 - kDDialogW) / 2;         // centered x-coord
-  constexpr int kDDialogY = (400 - kDDialogH) / 2;         // centered y-coord
-  constexpr int kDDialogCx = kDDialogX + (kDDialogW / 2);  // coord of x-center
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(480, 126, Screen::kWidth, Screen::kHeight);
+  constexpr int kDDialogCx = kDialog.x() + (kDialog.width() / 2);  // x-center
   constexpr int kDMargin = 10;                    // margin width/height
   constexpr int kDTopmargin = 40;                 // top margin
   constexpr int kDOkW = 90;                       // OK width
   constexpr int kDOkH = 18;                       // OK height
   constexpr int kDOkX = kDDialogCx - kDOkW - 10;  // OK x
-  constexpr int kDOkY = kDDialogY + kDDialogH - kDOkH - (kDMargin * 2);  // OK y
+  constexpr int kDOkY = kDialog.bottom() - kDOkH - (kDMargin * 2);  // OK y
   constexpr int kDCancelW = 90;               // Cancel width
   constexpr int kDCancelH = 18;               // Cancel height
   constexpr int kDCancelX = kDDialogCx + 10;  // Cancel x
   constexpr int kDCancelY =
-      kDDialogY + kDDialogH - kDCancelH - (kDMargin * 2);  // Cancel y
+      kDialog.bottom() - kDCancelH - (kDMargin * 2);  // Cancel y
 
   //------------------------------------------------------------------------
   //	Button enumerations
@@ -571,8 +570,8 @@ int Surrender_Dialog(const char* text) {
       //	Display the dialog box
       //..................................................................
       game::TheMouse().Hide();
-      Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-      Draw_Caption(view, TXT_NONE, kDDialogX, kDDialogY, kDDialogW);
+      Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
+      Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
       //...............................................................
       //	Draw the captions
@@ -580,7 +579,7 @@ int Surrender_Dialog(const char* text) {
       // Stalemate games.
       TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont,
                          TPF_CENTER | kTextFlags})
-          .Print(text, {kDDialogCx, kDDialogY + kDTopmargin});
+          .Print(text, {kDDialogCx, kDialog.y() + kDTopmargin});
 
       //..................................................................
       //	Redraw the buttons
@@ -666,23 +665,19 @@ int Abort_Dialog() {
   //------------------------------------------------------------------------
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
-  constexpr int kDDialogW = 340;                           // dialog width
-  constexpr int kDDialogH = 126;                           // dialog height
-  constexpr int kDDialogX = (640 - kDDialogW) / 2;         // centered x-coord
-  constexpr int kDDialogY = (400 - kDDialogH) / 2;         // centered y-coord
-  constexpr int kDDialogCx = kDDialogX + (kDDialogW / 2);  // coord of x-center
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(340, 126, Screen::kWidth, Screen::kHeight);
+  constexpr int kDDialogCx = kDialog.x() + (kDialog.width() / 2);  // x-center
   constexpr int kDMargin = 10;                      // margin width/height
   constexpr int kDTopmargin = 40;                   // top margin
   constexpr int kDYesW = 90;                        // YES width
   constexpr int kDYesH = 18;                        // YES height
   constexpr int kDYesX = kDDialogCx - kDYesW - 10;  // YES x
-  constexpr int kDYesY =
-      kDDialogY + kDDialogH - kDYesH - (kDMargin * 2);  // YES y
+  constexpr int kDYesY = kDialog.bottom() - kDYesH - (kDMargin * 2);  // YES y
   constexpr int kDNoW = 90;                             // Cancel width
   constexpr int kDNoH = 18;                             // Cancel height
   constexpr int kDNoX = kDDialogCx + 10;                // Cancel x
-  constexpr int kDNoY =
-      kDDialogY + kDDialogH - kDNoH - (kDMargin * 2);  // Cancel y
+  constexpr int kDNoY = kDialog.bottom() - kDNoH - (kDMargin * 2);  // Cancel y
 
   //------------------------------------------------------------------------
   //	Button enumerations
@@ -745,8 +740,8 @@ int Abort_Dialog() {
       //	Display the dialog box
       //..................................................................
       game::TheMouse().Hide();
-      Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-      Draw_Caption(view, TXT_NONE, kDDialogX, kDDialogY, kDDialogW);
+      Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
+      Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
       //...............................................................
       //	Draw the captions
@@ -754,7 +749,7 @@ int Abort_Dialog() {
       TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont,
                          TPF_CENTER | kTextFlags})
           .Print(TextString(TXT_CONFIRM_EXIT),
-                 {kDDialogCx, kDDialogY + kDTopmargin});
+                 {kDDialogCx, kDialog.y() + kDTopmargin});
 
       //..................................................................
       //	Redraw the buttons

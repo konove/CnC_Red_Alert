@@ -93,46 +93,43 @@ void GameControlsClass::Process() {
   /*
   **	Dialog & button dimensions
   */
-  const int d_dialog_w = 464;                                // dialog width
-  int d_dialog_h = 282;                                      // dialog height
-  const int d_dialog_x =
-      (TheScreen().visible_view().width() - d_dialog_w) / 2;  // dialog x-coord
-  int d_dialog_y = (TheScreen().visible_view().height() - d_dialog_h) /
-                   2;                                     // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  PixelView& view = TheScreen().visible_view();
+  base::Rect dialog =
+      base::Rect::CenteredIn(464, 282, view.width(), view.height());
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
   const int d_top_margin = 50;
 
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 10;     // large margin
 
-  const int d_speed_w = d_dialog_w - 68;
+  const int d_speed_w = dialog.width() - 68;
   const int d_speed_h = 12;
-  const int d_speed_x = d_dialog_x + 34;
+  const int d_speed_x = dialog.x() + 34;
   // The German captions sit a little higher.
   constexpr int kGermanOffsetY = config::kIsGerman ? 4 : 0;
   const int d_speed_y =
-      d_dialog_y + d_top_margin + d_margin1 + d_txt6_h - kGermanOffsetY;
+      dialog.y() + d_top_margin + d_margin1 + d_txt6_h - kGermanOffsetY;
 
-  const int d_scroll_w = d_dialog_w - 68;
+  const int d_scroll_w = dialog.width() - 68;
   const int d_scroll_h = 12;
-  const int d_scroll_x = d_dialog_x + 34;
+  const int d_scroll_x = dialog.x() + 34;
   const int d_scroll_y = d_speed_y + d_speed_h + d_txt6_h + (d_margin1 * 2) +
                          d_txt6_h - kGermanOffsetY;
 
-  const int d_visual_w = d_dialog_w - 80;
+  const int d_visual_w = dialog.width() - 80;
   const int d_visual_h = 18;
-  const int d_visual_x = d_dialog_x + 40;
+  const int d_visual_x = dialog.x() + 40;
   const int d_visual_y = d_scroll_y + d_scroll_h + d_txt6_h + (d_margin1 * 2);
 
-  const int d_sound_w = d_dialog_w - 80;
+  const int d_sound_w = dialog.width() - 80;
   const int d_sound_h = 18;
-  const int d_sound_x = d_dialog_x + 40;
+  const int d_sound_x = dialog.x() + 40;
   const int d_sound_y = d_visual_y + d_visual_h + d_margin1;
 
   const int d_ok_w = 40;
   const int d_ok_h = 18;
   const int d_ok_x = d_dialog_cx - (d_ok_w / 2);
-  int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin1 - 8;
+  int d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 8;
 
   const int d_wol_x = d_sound_x;
   const int d_wol_y = d_sound_y + d_sound_h + d_margin1;
@@ -145,11 +142,11 @@ void GameControlsClass::Process() {
                            !TheNetwork().wolapi()->bConnectionDown;
   if (bShowWolapi) {
     //	Enlarge dialog and shift ok button down.
-    d_dialog_h += d_wol_h + d_margin1;
-    d_dialog_y = ((TheScreen().visible_view().height() - d_dialog_h) /
-                  2);  // centered y-coord
+    dialog = base::Rect::CenteredIn(dialog.width(),
+                                    dialog.height() + d_wol_h + d_margin1,
+                                    view.width(), view.height());
     // d_ok_y += d_wol_h + d_margin1;
-    d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin1 - 8;
+    d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 8;
   }
 
   /*
@@ -204,11 +201,6 @@ void GameControlsClass::Process() {
   game::TextButton wol_btn(kUiSkin, kButtonWolapi, TXT_WOL_OPTTITLE,
                            kButtonFont, kButtonFlags,
                            base::Point{d_wol_x, d_wol_y}, d_wol_w, d_wol_h);
-
-  /*
-  **	Various Inits.
-  */
-  PixelView& view = TheScreen().visible_view();
 
   /*
   **	Build button list
@@ -275,8 +267,9 @@ void GameControlsClass::Process() {
       TheMap().Flag_To_Redraw(true);
       TheMap().Render();
 
-      Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-      Draw_Caption(view, TXT_GAME_CONTROLS, d_dialog_x, d_dialog_y, d_dialog_w);
+      Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
+      Draw_Caption(view, TXT_GAME_CONTROLS, dialog.x(), dialog.y(),
+                   dialog.width());
       game::TheMouse().Show();
       display = false;
       refresh = true;

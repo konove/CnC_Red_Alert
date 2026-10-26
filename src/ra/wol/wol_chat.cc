@@ -121,22 +121,20 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   //------------------------------------------------------------------------
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
-  const int d_dialog_w = 640;                       // dialog width
-  const int d_dialog_h = 400;                       // dialog height
-  const int d_dialog_x = ((640 - d_dialog_w) / 2);  // dialog x-coord
-  const int d_dialog_y = ((400 - d_dialog_h) / 2);  // centered y-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
 
   const int d_margin1 = 34;  // large margin
   const int d_margin2 = 14;  // small margin
 
   const int d_chatlist_w = 340;
-  const int d_chatlist_x = d_dialog_x + d_margin1;
-  const int d_chatlist_y = d_dialog_y + d_margin2 + d_margin1 + 27;
+  const int d_chatlist_x = dialog.x() + d_margin1;
+  const int d_chatlist_y = dialog.y() + d_margin2 + d_margin1 + 27;
   const int d_chatlist_h = 337 - d_chatlist_y;
 
   d_chanlist_w = 227;
   d_chanlist_h = 100;
-  d_chanlist_x = d_dialog_x + d_dialog_w - (d_margin1 + d_chanlist_w);
+  d_chanlist_x = dialog.right() - (d_margin1 + d_chanlist_w);
   d_chanlist_y = d_chatlist_y;
 
   d_userlist_w = d_chanlist_w;
@@ -147,7 +145,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   d_userlist_h = d_chatlist_y + d_chatlist_h - d_userlist_y;
 
   const int d_action_w = 100;
-  const int d_action_x = d_dialog_x + 500;
+  const int d_action_x = dialog.x() + 500;
   const int d_action_y = 365;
 
   //	int d_chanpriv_w = 60;
@@ -161,16 +159,16 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   //	int d_cgame_y = d_action_y;
 
   const int d_back_w = 100;
-  const int d_back_x = d_dialog_x + 100;
+  const int d_back_x = dialog.x() + 100;
   const int d_back_y = d_action_y;
 
   const int d_join_w = 100;
-  const int d_join_x = d_dialog_x + 210;
+  const int d_join_x = dialog.x() + 210;
   const int d_join_y = d_action_y;
 
   const int d_create_w = 100;
   const int d_create_x =
-      d_dialog_x + 320;  //((d_dialog_w * 5) / 6) - (d_create_w / 2);
+      dialog.x() + 320;  //((d_dialog_w * 5) / 6) - (d_create_w / 2);
   const int d_create_y = d_action_y;
 
   const int d_send_w = d_chanlist_x + d_chanlist_w - d_chatlist_x;
@@ -638,7 +636,7 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
           pToolTipHitLast->Unshow(view);
         }
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         //...............................................................
         //	Dialog & Field labels

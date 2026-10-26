@@ -52,28 +52,26 @@
 namespace ra {
 
 bool Get_Broadcast_Addresses() {
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 320;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 320, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_margin2 = 14;  // small margin
 
   const int d_ip_address_list_w = 600;
   const int d_ip_address_list_h = ((20 * 6) + 3) * 2;  // 6 rows high
   const int d_ip_address_list_x = d_dialog_cx - (d_ip_address_list_w / 2);
-  const int d_ip_address_list_y = d_margin2 + d_dialog_y;
+  const int d_ip_address_list_y = d_margin2 + dialog.y();
 
   const int d_ok_w = 80;
   const int d_ok_h = 18;
-  const int d_ok_x = d_dialog_cx + (d_dialog_w / 4);
-  const int d_ok_y = d_dialog_y + d_dialog_h - 40;
+  const int d_ok_x = d_dialog_cx + (dialog.width() / 4);
+  const int d_ok_y = dialog.y() + dialog.height() - 40;
 
   const int d_cancel_w = config::kIsEnglish ? 80 : 100;
   const int d_cancel_h = 18;
-  const int d_cancel_x = d_dialog_cx - (d_dialog_w / 4);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - 40;
+  const int d_cancel_x = d_dialog_cx - (dialog.width() / 4);
+  const int d_cancel_y = dialog.y() + dialog.height() - 40;
 
   //------------------------------------------------------------------------
   //	Button Enumerations
@@ -172,7 +170,7 @@ bool Get_Broadcast_Addresses() {
       if (display >= REDRAW_BACKGROUND) {
         Load_Title_Page(true);
         ThePalettes().title_palette().Set();  // GamePalette.Set();
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         //...............................................................
         //	Dialog & Field labels
@@ -180,7 +178,7 @@ bool Get_Broadcast_Addresses() {
         TextPrinter(view,
                     {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
             .Print("IP Addresses",
-                   {d_dialog_cx - (width / 2), d_dialog_y + 50});
+                   {d_dialog_cx - (width / 2), dialog.y() + 50});
 
         //...............................................................
         //	Rebuild the button list

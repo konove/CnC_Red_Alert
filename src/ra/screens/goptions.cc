@@ -185,10 +185,9 @@ void GameOptionsClass::Process() {
     }
 
     if (index < 6) {
-      y = ((TheScreen().visible_view().height() - OptionHeight) / 2) + ButtonY +
-          ((OButtonHeight + 2) * index);
+      y = option_box_.y() + ButtonY + ((OButtonHeight + 2) * index);
     } else {
-      y = OptionY + ButtonResumeY;
+      y = option_box_.y() + ButtonResumeY;
     }
 
     game::TextButton* g = nullptr;
@@ -255,18 +254,18 @@ void GameOptionsClass::Process() {
   */
   for (game::Gadget* const g : buttons.gadgets()) {
     g->set_width(std::max(maxwidth, 180));
-    g->SetPosition(
-        base::Point{OptionX + ((OptionWidth - g->width()) / 2), g->y()});
+    g->SetPosition(base::Point{
+        option_box_.x() + ((option_box_.width() - g->width()) / 2), g->y()});
   }
   game::TextButton* const resume = buttonsel[kButtonResume - 1];
   resume->set_width(180);
-  resume->SetPosition(base::Point{OptionX + 34, resume->y()});
+  resume->SetPosition(base::Point{option_box_.x() + 34, resume->y()});
 
   if (TheSession().Type == GAME_NORMAL) {
     game::TextButton* const restate = buttonsel[kButtonRestate - 1];
     restate->set_width(180);
     restate->SetPosition(base::Point{
-        OptionX + OptionWidth - (restate->width() + 34), restate->y()});
+        option_box_.right() - (restate->width() + 34), restate->y()});
   }
 
   /*
@@ -274,8 +273,7 @@ void GameOptionsClass::Process() {
   *to *	be ignored if it wasn't recognized by any other button or slider.
   */
   const auto dialog_area = std::make_unique<game::Gadget>(
-      base::Rect{OptionX, OptionY, OptionWidth, OptionHeight},
-      game::Gadget::InputFlags::kLeftPress);
+      option_box_, game::Gadget::InputFlags::kLeftPress);
   buttons.Add(*dialog_area);
 
   /*
@@ -327,12 +325,14 @@ void GameOptionsClass::Process() {
       /*
       **	Draw the background.
       */
-      Dialog_Box(OptionX, OptionY, OptionWidth, OptionHeight);
+      Dialog_Box(option_box_.x(), option_box_.y(), option_box_.width(),
+                 option_box_.height());
 
       /*
       **	Draw the arrows border if requested.
       */
-      Draw_Caption(view, TXT_OPTIONS, OptionX, OptionY, OptionWidth);
+      Draw_Caption(view, TXT_OPTIONS, option_box_.x(), option_box_.y(),
+                   option_box_.width());
 
       /*
       **	Display the version number at the bottom of the dialog box.
@@ -341,8 +341,8 @@ void GameOptionsClass::Process() {
                          FontType::kEditor, TPF_NOSHADOW | TPF_RIGHT})
           .Print(absl::StrFormat("%s\rV%s", TheScenario().file_name(),
                                  Version_Name()),
-                 {OptionX + OptionWidth - 50,
-                  OptionY + OptionHeight -
+                 {option_box_.right() - 50,
+                  option_box_.bottom() -
                       (TheSession().Type == GAME_NORMAL ? 64 : 48)});
 
       buttons.DrawAll(view);
@@ -598,17 +598,16 @@ void GameOptionsClass::Process() {
 }
 
 void GameOptionsClass::Adjust_Variables_For_Resolution() {
-  OptionWidth = (216 + 8) * 2;
-  OptionHeight = 222;
-  OptionX = (TheScreen().visible_view().width() - OptionWidth) / 2;
-  OptionY = (TheScreen().visible_view().height() - OptionHeight) / 2;
+  option_box_ = base::Rect::CenteredIn((216 + 8) * 2, 222,
+                                       TheScreen().visible_view().width(),
+                                       TheScreen().visible_view().height());
   ButtonWidth = 260;
   OButtonHeight = 18;
   CaptionYPos = 10;
   ButtonY = 42;
   Border1Len = 144;
   Border2Len = 32;
-  ButtonResumeY = OptionHeight - 38;
+  ButtonResumeY = option_box_.height() - 38;
 }
 
 }  // namespace ra

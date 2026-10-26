@@ -141,34 +141,33 @@ bool LoadOptionsClass::Process() {
   /*
   **	Dialog & button dimensions
   */
-  const int d_dialog_w = 500;                             // dialog width
-  const int d_dialog_h = 312;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // centered x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // coord of x-center
+  constexpr base::Rect dialog =
+      base::Rect::CenteredIn(500, 312, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx =
+      dialog.x() + (dialog.width() / 2);  // coord of x-center
 
   const int d_txt8_h = 22;  // ht of 8-pt text
   const int d_margin = 14;  // margin width/height
   const int x_margin = 32;  // margin width/height
 
-  const int d_list_w = d_dialog_w - (x_margin * 2);
+  const int d_list_w = dialog.width() - (x_margin * 2);
   const int d_list_h = 208;
-  const int d_list_x = d_dialog_x + x_margin;
-  const int d_list_y = d_dialog_y + d_margin + d_txt8_h + d_margin;
+  const int d_list_x = dialog.x() + x_margin;
+  const int d_list_y = dialog.y() + d_margin + d_txt8_h + d_margin;
 
-  const int d_edit_w = d_dialog_w - (x_margin * 2);
-  const int d_edit_x = d_dialog_x + x_margin;
+  const int d_edit_w = dialog.width() - (x_margin * 2);
+  const int d_edit_x = dialog.x() + x_margin;
   const int d_edit_y = d_list_y + d_list_h - 60 + d_margin + d_txt8_h;
 
   const int d_button_w = config::kIsEnglish ? 80 : 100;
   const int d_button_h = 26;
   const int d_button_x = d_dialog_cx - d_button_w - d_margin;
-  const int d_button_y = d_dialog_y + d_dialog_h - d_button_h - d_margin;
+  const int d_button_y = dialog.bottom() - d_button_h - d_margin;
 
   const int d_cancel_w = config::kIsEnglish ? 80 : 120;
   const int d_cancel_h = 26;
   const int d_cancel_x = d_dialog_cx + d_margin;
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_cancel_h - d_margin;
+  const int d_cancel_y = dialog.bottom() - d_cancel_h - d_margin;
 
   /*
   **	Button enumerations
@@ -310,8 +309,8 @@ bool LoadOptionsClass::Process() {
       **	Display the dialog box.
       */
       game::TheMouse().Hide();
-      Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-      Draw_Caption(view, caption, d_dialog_x, d_dialog_y, d_dialog_w);
+      Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
+      Draw_Caption(view, caption, dialog.x(), dialog.y(), dialog.width());
 
       if (Style == SAVE) {
         TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,

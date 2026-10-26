@@ -1943,19 +1943,18 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   /*
   **	Dialog & button dimensions
   */
-  constexpr int kDialogW = 100;                     // dialog width
-  constexpr int kDialogH = 56;                      // dialog height
-  constexpr int kDialogX = ((320 - kDialogW) / 2);  // centered x-coord
-  constexpr int kDialogY = ((200 - kDialogH) / 2);  // centered y-coord
+  // Centred on a 320x200 screen, not on the 640x400 one it draws on.
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(100, 56, Screen::kWidth / 2, Screen::kHeight / 2);
   constexpr int kMargin = 7;                        // margin width/height
-  constexpr int kEditW = kDialogW - (kMargin * 2);
-  constexpr int kEditX = kDialogX + kMargin;
-  constexpr int kEditY = kDialogY + 20;
-  constexpr int kButtonX = kDialogX + kMargin;
-  constexpr int kButtonY = kDialogY + 40;
+  constexpr int kEditW = kDialog.width() - (kMargin * 2);
+  constexpr int kEditX = kDialog.x() + kMargin;
+  constexpr int kEditY = kDialog.y() + 20;
+  constexpr int kButtonX = kDialog.x() + kMargin;
+  constexpr int kButtonY = kDialog.y() + 40;
   constexpr int kButtonW = 40;
-  constexpr int kCancelX = kDialogX + 53;
-  constexpr int kCancelY = kDialogY + 40;
+  constexpr int kCancelX = kDialog.x() + 53;
+  constexpr int kCancelY = kDialog.y() + 40;
   constexpr int kCancelW = 40;
 
   /*
@@ -2024,7 +2023,7 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
       **	Display the dialog box.
       */
       game::TheMouse().Hide();
-      Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
+      Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
       //				Draw_Caption(caption, kDialogX,
       // kDialogY, kDialogW);
 

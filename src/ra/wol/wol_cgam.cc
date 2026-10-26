@@ -71,18 +71,16 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
   /*
   **	Dialog & button dimensions
   */
-  const int d_dialog_w = 300;  // dialog width
-  const int d_dialog_h = 270;  // dialog height
-  const int d_dialog_x = ((640 - d_dialog_w) / 2);
-  const int d_dialog_y = ((400 - d_dialog_h) / 2);
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // coord of x-center
+  const base::Rect dialog =
+      base::Rect::CenteredIn(300, 270, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // x-center
 
   const int d_margin = 14;  // margin width/height
 
   const int d_gaugeplayers_w = 140;
   const int d_gaugeplayers_h = 18;
   const int d_gaugeplayers_x = d_dialog_cx - (d_gaugeplayers_w / 2);
-  const int d_gaugeplayers_y = d_dialog_y + d_margin + 42;
+  const int d_gaugeplayers_y = dialog.y() + d_margin + 42;
 
   const int d_checktourn_w = 150;
   const int d_checktourn_h = 18;
@@ -111,11 +109,12 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
 
   const int d_ok_w = 60;
   const int d_ok_h = 26;
-  const int d_ok_x = d_dialog_x + (d_dialog_w / 3) - (d_ok_w / 2);
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin;
+  const int d_ok_x = dialog.x() + (dialog.width() / 3) - (d_ok_w / 2);
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin;
 
   const int d_cancel_w = 80;
-  const int d_cancel_x = d_dialog_x + ((d_dialog_w * 2) / 3) - (d_cancel_w / 2);
+  const int d_cancel_x =
+      dialog.x() + ((dialog.width() * 2) / 3) - (d_cancel_w / 2);
   const int d_cancel_y = d_ok_y;
 
   /*
@@ -230,8 +229,9 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
       **	Display the dialog box.
       */
       game::TheMouse().Hide();
-      Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-      Draw_Caption(view, TXT_WOL_CG_TITLE, d_dialog_x, d_dialog_y, d_dialog_w);
+      Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
+      Draw_Caption(view, TXT_WOL_CG_TITLE, dialog.x(), dialog.y(),
+                   dialog.width());
       //			Fancy_Text_Print( TXT_WOL_CG_PLAYERS,
       // d_gaugeplayers_x - 2*2, d_gaugeplayers_y,
       //								Get_Color_Scheme(),

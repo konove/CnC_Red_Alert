@@ -141,11 +141,8 @@ void SoundControlsClass::Process() {
   /*
   ** Adjust dialog controls for resolution
   */
-  const int option_width = kOptionWidth * 2;
-  const int option_height = kOptionHeight * 2;
-
-  const int option_x = kOptionX * 2;
-  const int option_y = kOptionY * 2;
+  const base::Rect option{kOption.x() * 2, kOption.y() * 2, kOption.width() * 2,
+                          kOption.height() * 2};
 
   const int listbox_x = kListboxX * 2;
   const int listbox_y = kListboxY * 2;
@@ -184,38 +181,39 @@ void SoundControlsClass::Process() {
   /*
   **	List box that holds the score text strings.
   */
-  MusicListClass listbox(kUiSkin, 0,
-                         base::Rect{option_x + listbox_x, option_y + listbox_y,
-                                    listbox_w, listbox_h});
+  MusicListClass listbox(
+      kUiSkin, 0,
+      base::Rect{option.x() + listbox_x, option.y() + listbox_y, listbox_w,
+                 listbox_h});
 
   /*
   **	Return to options menu button.
   */
   game::TextButton returnto(
       kUiSkin, kButtonOptions, TXT_OK, kButtonFont, kButtonFlags,
-      base::Point{option_x + button_x, option_y + button_y}, button_width);
+      base::Point{option.x() + button_x, option.y() + button_y}, button_width);
   //	TextButton returnto(kButtonOptions, TXT_OPTIONS_MENU, kTpfButton,
 
   /*
   **	Stop playing button.
   */
-  game::ShapeButton stopbtn(kUiSkin, kButtonStop,
-                            MixArchive::RetrieveData("BTN-ST.SHP"),
-                            base::Point{option_x + stop_x, option_y + stop_y});
+  game::ShapeButton stopbtn(
+      kUiSkin, kButtonStop, MixArchive::RetrieveData("BTN-ST.SHP"),
+      base::Point{option.x() + stop_x, option.y() + stop_y});
 
   /*
   **	Start playing button.
   */
-  game::ShapeButton playbtn(kUiSkin, kButtonPlay,
-                            MixArchive::RetrieveData("BTN-PL.SHP"),
-                            base::Point{option_x + play_x, option_y + play_y});
+  game::ShapeButton playbtn(
+      kUiSkin, kButtonPlay, MixArchive::RetrieveData("BTN-PL.SHP"),
+      base::Point{option.x() + play_x, option.y() + play_y});
 
   /*
   **	Shuffle control.
   */
   game::TextButton shufflebtn(
       kUiSkin, kButtonShuffle, TXT_OFF, kButtonFont, kButtonFlags,
-      base::Point{option_x + shuffle_x, option_y + shuffle_y}, onoff_width);
+      base::Point{option.x() + shuffle_x, option.y() + shuffle_y}, onoff_width);
   //	TextButton shufflebtn(kButtonShuffle, TXT_OFF, kTpfButton,
   // option_x+shuffle_x, option_y+shuffle_y, kOnoffWidth);
 
@@ -224,28 +222,28 @@ void SoundControlsClass::Process() {
   */
   game::TextButton repeatbtn(
       kUiSkin, kButtonRepeat, TXT_OFF, kButtonFont, kButtonFlags,
-      base::Point{option_x + repeat_x, option_y + repeat_y}, onoff_width);
+      base::Point{option.x() + repeat_x, option.y() + repeat_y}, onoff_width);
 
   /*
   **	Music volume slider.
   */
   game::Slider music(kUiSkin, kSliderMusic,
-                     base::Rect{option_x + mslider_x, option_y + mslider_y,
+                     base::Rect{option.x() + mslider_x, option.y() + mslider_y,
                                 mslider_w, mslider_height});
 
   /*
   **	Sound volume slider.
   */
-  game::Slider sound(kUiSkin, kSliderSound,
-                     base::Rect{option_x + fxslider_x, option_y + fxslider_y,
-                                fxslider_w, fxslider_height});
+  game::Slider sound(
+      kUiSkin, kSliderSound,
+      base::Rect{option.x() + fxslider_x, option.y() + fxslider_y, fxslider_w,
+                 fxslider_height});
 
   /*
   **	Causes left mouse clicks inside the dialog area, but not on any
   **	particular button, to be ignored.
   */
-  game::Gadget area(base::Rect{option_x, option_y, option_width, option_height},
-                    game::Gadget::InputFlags::kLeftPress);
+  game::Gadget area(option, game::Gadget::InputFlags::kLeftPress);
 
   /*
   **	Causes right clicks anywhere or left clicks outside of the dialog
@@ -359,25 +357,26 @@ void SoundControlsClass::Process() {
       /*
       **	Draw the background.
       */
-      Dialog_Box(option_x, option_y, option_width, option_height);
+      Dialog_Box(option.x(), option.y(), option.width(), option.height());
 
-      Draw_Caption(view, TXT_SOUND_CONTROLS, option_x, option_y, option_width);
+      Draw_Caption(view, TXT_SOUND_CONTROLS, option.x(), option.y(),
+                   option.width());
 
       /*
       ** Draw the Music, Speech & Sound titles.
       */
       const TextPrinter right_label(view, {scheme, game::kTransparentBlack,
                                            kTextFont, kTextFlags | TPF_RIGHT});
-      right_label.Print(TXT_MUSIC_VOLUME,
-                        {option_x + mslider_x - 10, option_y + mslider_y - 4});
-      right_label.Print(TXT_SOUND_VOLUME, {option_x + fxslider_x - 10,
-                                           option_y + fxslider_y - 4});
+      right_label.Print(TXT_MUSIC_VOLUME, {option.x() + mslider_x - 10,
+                                           option.y() + mslider_y - 4});
+      right_label.Print(TXT_SOUND_VOLUME, {option.x() + fxslider_x - 10,
+                                           option.y() + fxslider_y - 4});
 
-      right_label.Print(TXT_SHUFFLE, {option_x + shuffle_x - 10 +
+      right_label.Print(TXT_SHUFFLE, {option.x() + shuffle_x - 10 +
                                           (config::kIsEnglish ? 0 : 4),
-                                      option_y + shuffle_y + 2});
-      right_label.Print(TXT_REPEAT,
-                        {option_x + repeat_x - 10, option_y + repeat_y + 2});
+                                      option.y() + shuffle_y + 2});
+      right_label.Print(
+          TXT_REPEAT, {option.x() + repeat_x - 10, option.y() + repeat_y + 2});
 
       gadgets.DrawAll(view);
       game::TheMouse().Show();

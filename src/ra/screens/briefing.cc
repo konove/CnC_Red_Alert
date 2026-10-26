@@ -16,6 +16,7 @@
 #include "base/enum_array.h"
 #include "base/numeric.h"
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/file/game_file.h"
 #include "engine/file/mix_archive.h"
@@ -216,29 +217,29 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   // Room for the margins, and for the row of buttons when there is one.
   box_height += button_count == 0 ? 30 : 60;
 
-  const int box_x = (view.width() - box_width) / 2;
-  const int box_y = (view.height() - box_height) / 2;
+  const base::Rect box = base::Rect::CenteredIn(box_width, box_height,
+                                                view.width(), view.height());
 
   // Build all three buttons; only the ones with a text join the list. A lone
   // left button is centred.
   game::TextButton left_button(
       kUiSkin, kLeftButton, left_text, kButtonFont, kButtonFlags,
       base::Point{
-          box_x + (button_count == 1 ? (box_width - button_width) / 2 : 10),
-          box_y + box_height - (button_height + 5)},
+          box.x() + (button_count == 1 ? (box.width() - button_width) / 2 : 10),
+          box.bottom() - (button_height + 5)},
       button_width);
 
-  game::TextButton right_button(
-      kUiSkin, kRightButton, right_text, kButtonFont, kButtonFlags,
-      base::Point{box_x + box_width - (button_width + 10),
-                  box_y + box_height - (button_height + 5)},
-      button_width);
+  game::TextButton right_button(kUiSkin, kRightButton, right_text, kButtonFont,
+                                kButtonFlags,
+                                base::Point{box.right() - (button_width + 10),
+                                            box.bottom() - (button_height + 5)},
+                                button_width);
 
   game::TextButton more_button(
       kUiSkin, kMoreButton, more_text, kButtonFont, kButtonFlags,
-      base::Point{0, box_y + box_height - (button_height + 5)});
+      base::Point{0, box.bottom() - (button_height + 5)});
   more_button.SetPosition(base::Point{
-      box_x + ((box_width - more_button.width()) / 2), more_button.y()});
+      box.x() + ((box.width() - more_button.width()) / 2), more_button.y()});
 
   game::GadgetList gadgets;
   // The highlighted button, as an index into `buttons`.
@@ -292,15 +293,15 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   // closer and lines two pixels closer.
   FontStyle typing_font = TextFontStyle(kButtonFont, kButtonFlags);
   std::ranges::copy(kPaperInkColors, typing_font.palette.begin());
-  int cursor_x = box_x + 20;
-  int cursor_y = box_y + 25;
+  int cursor_x = box.x() + 20;
+  int cursor_y = box.y() + 25;
   // Type the page out. '\r' is a break Format_Window_String() made and '@'
   // one the author wrote; character 20 is Westwood's space-tab code, which is
   // not drawn. A key press stops the pauses at the line breaks. A page can
   // be empty: one cut just before the message's last character, a space.
   for (const char& ch : page) {
     if (ch == '\r' || ch == '@') {
-      cursor_x = box_x + 20;
+      cursor_x = box.x() + 20;
       cursor_y += FontLineHeight(typing_font);
 
     } else {

@@ -40,25 +40,27 @@
 #ifndef CNC_RED_ALERT_RA_SCREENS_SOUNDDLG_H_
 #define CNC_RED_ALERT_RA_SCREENS_SOUNDDLG_H_
 
+#include "base/rect.h"
+#include "ra/assets/screen.h"
 #include "ra/core/config.h"
 
 namespace ra {
 
 class SoundControlsClass {
-  static constexpr int kOptionWidth = config::kIsFrench ? 308 : 292;
-  static constexpr int kOptionHeight = 146;
-
-  static constexpr int kOptionX = (320 - kOptionWidth) / 2;
-  static constexpr int kOptionY = (200 - kOptionHeight) / 2;
+  // The dialog, centred on the 320x200 screen the layout was made for;
+  // Process() doubles it, like every constant below.
+  static constexpr base::Rect kOption =
+      base::Rect::CenteredIn(config::kIsFrench ? 308 : 292, 146,
+                             Screen::kWidth / 2, Screen::kHeight / 2);
 
   static constexpr int kListboxX = 17;
   static constexpr int kListboxY = 54;
-  static constexpr int kListboxW = kOptionWidth - (kListboxX * 2);
+  static constexpr int kListboxW = kOption.width() - (kListboxX * 2);
   static constexpr int kListboxH = 72;
 
   static constexpr int kButtonWidth = 70;
   static constexpr int kButtonX =
-      kOptionWidth - (kButtonWidth + 17);  // Options button x pos
+      kOption.width() - (kButtonWidth + 17);  // Options button x pos
   static constexpr int kButtonY = 128;     // Options button y pos
 
   static constexpr int kStopX = 17;   // Stop button X.

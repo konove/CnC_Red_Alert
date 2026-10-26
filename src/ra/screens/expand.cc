@@ -269,10 +269,9 @@ static const char* const kFrenchMissionNames[] = {
                           : std::span<const char* const>(kFrenchMissionNames);
 inline constexpr int kMissionNameOffset = 20;
 
-#define kOptionWidth 560
-#define kOptionHeight 332
-#define kOptionX ((640 - kOptionWidth) / 2)
-#define kOptionY ((400 - kOptionHeight) / 2)
+// The dialog, centred on the screen.
+constexpr base::Rect kOption =
+    base::Rect::CenteredIn(560, 332, Screen::kWidth, Screen::kHeight);
 
 struct EObjectClass {
   HousesType House;
@@ -378,16 +377,15 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
 {
   game::GadgetList buttons;
 
-  game::TextButton ok(
-      kUiSkin, 200, TXT_OK, kButtonFont, kButtonFlags,
-      base::Point{kOptionX + 40, kOptionY + kOptionHeight - 50});
+  game::TextButton ok(kUiSkin, 200, TXT_OK, kButtonFont, kButtonFlags,
+                      base::Point{kOption.x() + 40, kOption.bottom() - 50});
   game::TextButton cancel(
       kUiSkin, 201, TXT_CANCEL, kButtonFont, kButtonFlags,
-      base::Point{kOptionX + kOptionWidth - 85, kOptionY + kOptionHeight - 50});
+      base::Point{kOption.right() - 85, kOption.bottom() - 50});
 
   EListClass list(kUiSkin, 202,
-                  base::Rect{kOptionX + 35, kOptionY + 30, kOptionWidth - 70,
-                             kOptionHeight - 85},
+                  base::Rect{kOption.x() + 35, kOption.y() + 30,
+                             kOption.width() - 70, kOption.height() - 85},
                   kButtonFont, kButtonFlags,
                   MixArchive::RetrieveData("BTN-UP.SHP"),
                   MixArchive::RetrieveData("BTN-DN.SHP"));
@@ -485,13 +483,13 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
       Load_Title_Page();
       ThePalettes().title_palette().Set();
 
-      Dialog_Box(kOptionX, kOptionY, kOptionWidth, kOptionHeight);
+      Dialog_Box(kOption.x(), kOption.y(), kOption.width(), kOption.height());
       if (bCounterstrike) {
-        Draw_Caption(view, TXT_WOL_CS_MISSIONS, kOptionX, kOptionY,
-                     kOptionWidth);
+        Draw_Caption(view, TXT_WOL_CS_MISSIONS, kOption.x(), kOption.y(),
+                     kOption.width());
       } else {
-        Draw_Caption(view, TXT_WOL_AM_MISSIONS, kOptionX, kOptionY,
-                     kOptionWidth);
+        Draw_Caption(view, TXT_WOL_AM_MISSIONS, kOption.x(), kOption.y(),
+                     kOption.width());
       }
       buttons.DrawAll(view);
       game::TheMouse().Show();

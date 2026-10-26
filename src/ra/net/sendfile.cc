@@ -262,21 +262,19 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
   /*
   ** Dialog & button dimensions
   */
-  const int d_dialog_w = 400;                             // dialog width
-  const int d_dialog_h = 180;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(400, 180, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_cancel_w = config::kIsEnglish ? 80 : 100;
   const int d_cancel_h = 18;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - 40;
+  const int d_cancel_y = dialog.y() + dialog.height() - 40;
 
   const int d_progress_w = 200;
   const int d_progress_h = 20;
   const int d_progress_x = (view.width() / 2) - (d_progress_w / 2);
-  const int d_progress_y = d_dialog_y + 90;
+  const int d_progress_y = dialog.y() + 90;
 
   int width = 0;
   int height = 0;
@@ -387,18 +385,18 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*
         ** Dialog & Field labels
         */
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         TextPrinter(
             view, {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(info_string.c_str(),
-                   {d_dialog_cx - (width / 2), d_dialog_y + 50});
+                   {d_dialog_cx - (width / 2), dialog.y() + 50});
 
         game::TheMouse().Show();
       }
@@ -527,21 +525,19 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   */
   const int factor = view.width() == 320 ? 1 : 2;
 
-  const int d_dialog_w = 240 * factor;                       // dialog width
-  const int d_dialog_h = 90 * factor;                        // dialog height
-  const int d_dialog_x = ((320 * factor) - d_dialog_w) / 2;  // dialog x-coord
-  const int d_dialog_y = ((200 * factor) - d_dialog_h) / 2;  // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);     // center x-coord
+  const base::Rect dialog = base::Rect::CenteredIn(240 * factor, 90 * factor,
+                                                   320 * factor, 200 * factor);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_cancel_w = (config::kIsEnglish ? 40 : 50) * factor;
   const int d_cancel_h = 9 * factor;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - (20 * factor);
+  const int d_cancel_y = dialog.y() + dialog.height() - (20 * factor);
 
   const int d_progress_w = 100 * factor;
   const int d_progress_h = 10 * factor;
   const int d_progress_x = (view.width() / 2) - (d_progress_w / 2);
-  const int d_progress_y = d_dialog_y + (45 * factor);
+  const int d_progress_y = dialog.y() + (45 * factor);
 
   int width = 0;
   int height = 0;
@@ -708,18 +704,18 @@ bool Send_Remote_File(const char* file_name, int gametype) {
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*
         ** Dialog & Field labels
         */
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         TextPrinter(
             view, {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(info_string.c_str(),
-                   {d_dialog_cx - (width / 2), d_dialog_y + (25 * factor)});
+                   {d_dialog_cx - (width / 2), dialog.y() + (25 * factor)});
 
         game::TheMouse().Show();
       }

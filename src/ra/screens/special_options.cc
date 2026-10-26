@@ -19,6 +19,7 @@
 #include "ra/screens/special_options.h"
 
 #include "base/point.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -48,19 +49,17 @@ using enum engine::window::KeyNumber;
 
 void RunSpecialOptionsDialog() {
   // The dialog, centred on the screen.
-  constexpr int kDialogWidth = 472;
-  constexpr int kDialogHeight = 324;
-  constexpr int kDialogX = (Screen::kWidth - kDialogWidth) / 2;
-  constexpr int kDialogY = (Screen::kHeight - kDialogHeight) / 2;
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(472, 324, Screen::kWidth, Screen::kHeight);
 
   // OK sits in the bottom left corner and Cancel in the bottom right.
-  constexpr int kOkButtonX = kDialogX + 30;
-  constexpr int kCancelButtonX = kDialogX + kDialogWidth - 120;
-  constexpr int kButtonY = kDialogY + kDialogHeight - 30;
+  constexpr int kOkButtonX = kDialog.x() + 30;
+  constexpr int kCancelButtonX = kDialog.right() - 120;
+  constexpr int kButtonY = kDialog.bottom() - 30;
 
   // The check box, with its label to the right.
-  constexpr int kCheckBoxX = kDialogX + 34;
-  constexpr int kCheckBoxY = kDialogY + 40;
+  constexpr int kCheckBoxX = kDialog.x() + 34;
+  constexpr int kCheckBoxY = kDialog.y() + 40;
   constexpr int kLabelOffsetX = 20;  // From the box's left edge.
 
   // Gadget ids; Input() reports a clicked button as ButtonKey(id).
@@ -110,8 +109,9 @@ void RunSpecialOptionsDialog() {
       redraw = false;
 
       game::TheMouse().Hide();
-      Dialog_Box(kDialogX, kDialogY, kDialogWidth, kDialogHeight);
-      Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialogX, kDialogY, kDialogWidth);
+      Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
+      Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialog.x(), kDialog.y(),
+                   kDialog.width());
 
       TextPrinter(view,
                   {Get_Color_Scheme(), game::kTransparentBlack,

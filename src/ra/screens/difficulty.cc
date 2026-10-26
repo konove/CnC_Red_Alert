@@ -74,28 +74,26 @@ DifficultyChoice DifficultyForLevel(const int level) {
 
 DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   // The dialog, centred on the screen.
-  constexpr int kDialogWidth = 500;
-  constexpr int kDialogHeight = 160;
-  constexpr int kDialogX = (Screen::kWidth - kDialogWidth) / 2;
-  constexpr int kDialogY = (Screen::kHeight - kDialogHeight) / 2;
+  constexpr base::Rect kDialog =
+      base::Rect::CenteredIn(500, 160, Screen::kWidth, Screen::kHeight);
 
   // The prompt, the slider and the OK button's right edge all keep this far
   // from the dialog's sides.
   constexpr int kMargin = 40;
 
-  constexpr int kPromptX = kDialogX + kMargin;
-  constexpr int kPromptY = kDialogY + 30;
-  constexpr int kPromptWrapWidth = kDialogWidth - 120;
+  constexpr int kPromptX = kDialog.x() + kMargin;
+  constexpr int kPromptY = kDialog.y() + 30;
+  constexpr int kPromptWrapWidth = kDialog.width() - 120;
 
-  constexpr int kSliderX = kDialogX + kMargin;
-  constexpr int kSliderY = kDialogY + kDialogHeight - 58;
-  constexpr int kSliderWidth = kDialogWidth - (2 * kMargin);
+  constexpr int kSliderX = kDialog.x() + kMargin;
+  constexpr int kSliderY = kDialog.bottom() - 58;
+  constexpr int kSliderWidth = kDialog.width() - (2 * kMargin);
   constexpr int kSliderHeight = 16;
   constexpr int kSliderLabelY = kSliderY - 18;  // The ends' and middle's names.
 
   constexpr int kButtonWidth = 60;
-  constexpr int kButtonX = kDialogX + kDialogWidth - kMargin - kButtonWidth;
-  constexpr int kButtonY = kDialogY + kDialogHeight - 36;
+  constexpr int kButtonX = kDialog.right() - kMargin - kButtonWidth;
+  constexpr int kButtonY = kDialog.bottom() - 36;
 
   // Gadget ids; Input() reports a clicked button as ButtonKey(id).
   constexpr int kOkButtonId = 1;
@@ -136,7 +134,7 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   gadgets.Add(slider);
 
   game::TheMouse().Hide();
-  Dialog_Box(kDialogX, kDialogY, kDialogWidth, kDialogHeight);
+  Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
   TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                      FontType::k6PointGradient, TPF_NOSHADOW})
       .Print(prompt.c_str(), {kPromptX, kPromptY});

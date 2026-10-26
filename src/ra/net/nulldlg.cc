@@ -349,15 +349,16 @@ int Test_Null_Modem() {
   width += 80;
   height += 120;
 
-  const int x = (TheScreen().visible_view().width() - width) / 2;
-  const int y = (TheScreen().visible_view().height() - height) / 2;
+  const base::Rect box =
+      base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
-          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
-               2),
-          y + height - (FontLineHeight(font) + 4) - 20});
+          box.x() + ((box.width() -
+                      (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+                     2),
+          box.y() + box.height() - (FontLineHeight(font) + 4) - 20});
 
   process = true;
 
@@ -375,11 +376,11 @@ int Test_Null_Modem() {
   game::TheMouse().Hide();
   Load_Title_Page(true);
 
-  Dialog_Box(x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view, {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
-      .Print(buffer, {x + 40, y + 50});
+      .Print(buffer, {box.x() + 40, box.y() + 50});
 
   commands.DrawAll(view);
   game::TheMouse().ForceShow();
@@ -661,15 +662,16 @@ static int Reconnect_Null_Modem() {
   width += 80;
   height += 120;
 
-  const int x = (TheScreen().visible_view().width() - width) / 2;
-  const int y = (TheScreen().visible_view().height() - height) / 2;
+  const base::Rect box =
+      base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
       base::Point{
-          x + ((width - (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
-               2),
-          y + height - (FontLineHeight(font) + 4) - 20});
+          box.x() + ((box.width() -
+                      (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+                     2),
+          box.y() + box.height() - (FontLineHeight(font) + 4) - 20});
 
   process = true;
 
@@ -686,11 +688,11 @@ static int Reconnect_Null_Modem() {
   */
   game::TheMouse().Hide();
 
-  Dialog_Box(x, y, width, height);
-  Draw_Caption(view, TXT_NONE, x, y, width);
+  Dialog_Box(box.x(), box.y(), box.width(), box.height());
+  Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view, {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
-      .Print(buffer, {x + 40, y + 50});
+      .Print(buffer, {box.x() + 40, box.y() + 50});
 
   commands.DrawAll(view);
   game::TheMouse().Show();
@@ -1598,11 +1600,9 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /*
   ** Dialog & button dimensions
   */
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 400;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 14;  // ht of 6-pt text
   const int d_margin = 10;  // margin width/height
@@ -1611,7 +1611,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_portlist_h = 66;
   const int d_portlist_x = 0x45;
   const int d_portlist_y =
-      d_dialog_y + ((d_margin + d_txt6_h) * 2) + d_margin + 20;
+      dialog.y() + ((d_margin + d_txt6_h) * 2) + d_margin + 20;
 
   const int d_port_w = d_portlist_w;
   const int d_port_x = 0x45;
@@ -1622,7 +1622,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   const int d_baudlist_w = 160;
   const int d_baudlist_h = 66;
-  int d_baudlist_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_baudlist_w / 2);
+  int d_baudlist_x = dialog.x() + (dialog.width() * 5 / 6) - (d_baudlist_w / 2);
   d_baudlist_x -= 32;
   const int d_baudlist_y = d_irqlist_y;
 
@@ -1649,8 +1649,8 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   const int d_add_y = d_initstr_y - d_add_h - 6;
 
   const int d_delete_w = 90;
-  const int d_delete_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_delete_w / 2) +
-                         (config::kIsFrench ? 10 : 0);
+  const int d_delete_x = dialog.x() + (dialog.width() * 3 / 4) -
+                         (d_delete_w / 2) + (config::kIsFrench ? 10 : 0);
   const int d_delete_h = 18;
   const int d_delete_y = d_initstr_y - d_add_h - 6;
 
@@ -1667,29 +1667,32 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
 
   const int d_tone_w = 160;
   const int d_tone_h = 18;
-  const int d_tone_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_tone_w / 2);
+  const int d_tone_x = dialog.x() + (dialog.width() * 3 / 4) - (d_tone_w / 2);
   const int d_tone_y = d_cwaitstrlist_y;
 
   const int d_pulse_w = 160;
   const int d_pulse_h = 18;
-  const int d_pulse_x = d_dialog_x + (d_dialog_w * 3 / 4) - (d_pulse_w / 2);
+  const int d_pulse_x = dialog.x() + (dialog.width() * 3 / 4) - (d_pulse_w / 2);
   const int d_pulse_y = d_tone_y + d_tone_h + d_margin;
 
   const int d_save_w = config::kIsFrench ? 160 : 80;
   const int d_save_h = 18;
-  const int d_save_x = d_dialog_x + (d_dialog_w / 5) - (d_save_w / 2);
-  const int d_save_y = d_dialog_y + d_dialog_h - d_save_h - d_margin - 8;
+  const int d_save_x = dialog.x() + (dialog.width() / 5) - (d_save_w / 2);
+  const int d_save_y = dialog.y() + dialog.height() - d_save_h - d_margin - 8;
 
   const int d_cancel_w = 100;
   const int d_cancel_h = 18;
-  const int d_cancel_x = d_dialog_x + (d_dialog_w * 4 / 5) - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_cancel_h - d_margin - 8;
+  const int d_cancel_x =
+      dialog.x() + (dialog.width() * 4 / 5) - (d_cancel_w / 2);
+  const int d_cancel_y =
+      dialog.y() + dialog.height() - d_cancel_h - d_margin - 8;
 
   const int d_advanced_w = config::kIsEnglish ? 80 : 100;
   const int d_advanced_h = 18;
-  const int d_advanced_x = d_dialog_x + (d_dialog_w / 2) - (d_advanced_w / 2);
+  const int d_advanced_x =
+      dialog.x() + (dialog.width() / 2) - (d_advanced_w / 2);
   const int d_advanced_y =
-      d_dialog_y + d_dialog_h - d_advanced_h - d_margin - 8;
+      dialog.y() + dialog.height() - d_advanced_h - d_margin - 8;
 
   /*
   ** Button Enumerations
@@ -2060,12 +2063,13 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
         Load_Title_Page(true);
         ThePalettes().title_palette().Set();
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*
         ** Dialog & Field labels
         */
-        Draw_Caption(view, TXT_SETTINGS, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_SETTINGS, dialog.x(), dialog.y(),
+                     dialog.width());
 
         const TextPrinter label(
             view, {scheme, game::kTransparentBlack, kTextFont, kTextFlags});
@@ -2560,11 +2564,9 @@ int Com_Scenario_Dialog(bool skirmish) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 400;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 10;     // margin width/height
@@ -2572,8 +2574,8 @@ int Com_Scenario_Dialog(bool skirmish) {
 
   const int d_name_w = 140;
   const int d_name_h = 18;
-  const int d_name_x = d_dialog_x + (d_dialog_w / 4) - (d_name_w / 2);
-  const int d_name_y = d_dialog_y + d_margin2 + d_txt6_h + 2;
+  const int d_name_x = dialog.x() + (dialog.width() / 4) - (d_name_w / 2);
+  const int d_name_y = dialog.y() + d_margin2 + d_txt6_h + 2;
 
 #ifdef OLDWAY
   int d_gdi_w = 80;
@@ -2595,11 +2597,11 @@ int Com_Scenario_Dialog(bool skirmish) {
   const int d_color_w = 20;
   const int d_color_h = 18;
   const int d_color_y = d_name_y;
-  const int d_color_x = d_dialog_x + (d_dialog_w / 4 * 3) - (d_color_w * 3);
+  const int d_color_x = dialog.x() + (dialog.width() / 4 * 3) - (d_color_w * 3);
 
   const int d_playerlist_w = 236;
   const int d_playerlist_h = (6 * 12) + 6;  // 6 rows high
-  const int d_playerlist_x = d_dialog_x + d_margin1 + d_margin1 + 10;
+  const int d_playerlist_x = dialog.x() + d_margin1 + d_margin1 + 10;
   const int d_playerlist_y =
       d_color_y + d_color_h + d_margin2 + 4 /*KO + d_txt6_h*/;
 
@@ -2610,12 +2612,12 @@ int Com_Scenario_Dialog(bool skirmish) {
     d_scenariolist_h *= 2;
   }
 
-  int d_scenariolist_x = d_dialog_x + d_dialog_w - d_margin1 - d_margin1 -
+  int d_scenariolist_x = dialog.x() + dialog.width() - d_margin1 - d_margin1 -
                          d_scenariolist_w - 10;
   const int d_scenariolist_y = d_color_y + d_color_h + d_margin2 + 4;
 
   if (skirmish) {
-    d_scenariolist_x = d_dialog_x + ((d_dialog_w - d_scenariolist_w) / 2);
+    d_scenariolist_x = dialog.x() + ((dialog.width() - d_scenariolist_w) / 2);
   }
 
   const int d_count_w = 50;
@@ -2646,33 +2648,34 @@ int Com_Scenario_Dialog(bool skirmish) {
 
   const int d_options_w = 212;
   const int d_options_h = (5 * 12) + 8;
-  const int d_options_x = d_dialog_x + d_dialog_w - 298;
+  const int d_options_x = dialog.x() + dialog.width() - 298;
   const int d_options_y = d_scenariolist_y + d_scenariolist_h + d_margin1 - 4;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2) - 40;
+  const int d_message_w = dialog.width() - (d_margin1 * 2) - 40;
   const int d_message_h = (8 * d_txt6_h) + 6;  // 4 rows high
-  const int d_message_x = d_dialog_x + d_margin1 + 20;
+  const int d_message_x = dialog.x() + d_margin1 + 20;
   const int d_message_y = d_options_y + d_options_h + 4;
 
-  const int d_send_w = d_dialog_w - (d_margin1 * 2) - 40;
+  const int d_send_w = dialog.width() - (d_margin1 * 2) - 40;
   const int d_send_h = 18;
-  const int d_send_x = d_dialog_x + d_margin1 + 20;
+  const int d_send_x = dialog.x() + d_margin1 + 20;
   const int d_send_y = d_message_y + d_message_h;
 
   const int d_ok_w = 90;
   const int d_ok_h = 18;
-  const int d_ok_x = d_dialog_x + (d_dialog_w / 6) - (d_ok_w / 2);
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin1 - 12;
+  const int d_ok_x = dialog.x() + (dialog.width() / 6) - (d_ok_w / 2);
+  const int d_ok_y = dialog.y() + dialog.height() - d_ok_h - d_margin1 - 12;
 
   const int d_cancel_w = 90;
   const int d_cancel_h = 18;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_cancel_h - d_margin1 - 12;
+  const int d_cancel_y =
+      dialog.y() + dialog.height() - d_cancel_h - d_margin1 - 12;
 
   const int d_load_w = 90;
   const int d_load_h = 18;
-  const int d_load_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_load_w / 2);
-  const int d_load_y = d_dialog_y + d_dialog_h - d_load_h - d_margin1 - 12;
+  const int d_load_x = dialog.x() + (dialog.width() * 5 / 6) - (d_load_w / 2);
+  const int d_load_y = dialog.y() + dialog.height() - d_load_h - d_margin1 - 12;
 
   /*........................................................................
   Button Enumerations
@@ -2851,7 +2854,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       kUiSkin, kButtonDifficulty,
       base::Rect{d_name_x,
                  optionlist.y() + optionlist.height() + d_margin1 + d_margin1,
-                 d_dialog_w - ((d_name_x - d_dialog_x) * 2), 16});
+                 dialog.width() - ((d_name_x - dialog.x()) * 2), 16});
   if (TheRules().IsFineDifficulty) {
     difficulty.SetMaximum(5);
     difficulty.SetValue(2);
@@ -3148,7 +3151,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         .................. Redraw backgound & dialog box ...................
         */
         if (display >= REDRAW_BACKGROUND) {
-          Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+          Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
           /*...............................................................
           Dialog & Field labels
@@ -3166,7 +3169,7 @@ int Com_Scenario_Dialog(bool skirmish) {
           heading.Print(TXT_SIDE_COLON,
                         {d_house_x + (d_house_w / 2), d_house_y - d_txt6_h});
 #endif
-          heading.Print(TXT_COLOR_COLON, {d_dialog_x + (d_dialog_w / 4 * 3),
+          heading.Print(TXT_COLOR_COLON, {dialog.x() + (dialog.width() / 4 * 3),
                                           d_color_y - d_txt6_h});
           if (!skirmish) {
             heading.Print(TXT_PLAYERS, {d_playerlist_x + (d_playerlist_w / 2),
@@ -4513,11 +4516,9 @@ int Com_Show_Scenario_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 400;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 10;     // margin width/height
@@ -4525,8 +4526,8 @@ int Com_Show_Scenario_Dialog() {
 
   const int d_name_w = 140;
   const int d_name_h = 18;
-  const int d_name_x = d_dialog_x + (d_dialog_w / 4) - (d_name_w / 2);
-  const int d_name_y = d_dialog_y + d_margin1 + d_margin2 + d_txt6_h + 2;
+  const int d_name_x = dialog.x() + (dialog.width() / 4) - (d_name_w / 2);
+  const int d_name_y = dialog.y() + d_margin1 + d_margin2 + d_txt6_h + 2;
 
 #ifdef OLDWAY
   int d_gdi_w = 80;
@@ -4550,14 +4551,14 @@ int Com_Show_Scenario_Dialog() {
 
   const int d_color_w = 20;
   const int d_color_h = 18;
-  const int d_color_x = d_dialog_x + (d_dialog_w / 4 * 3) - (d_color_w * 3);
+  const int d_color_x = dialog.x() + (dialog.width() / 4 * 3) - (d_color_w * 3);
   const int d_color_y = d_name_y;
 
   const int d_scenario_y = d_name_y + d_name_h + d_margin2;
 
   const int d_gamelist_w = 320;
   const int d_gamelist_h = (6 * 12) + 6;  // 6 rows high
-  const int d_gamelist_x = d_dialog_x + d_margin1 + 20;
+  const int d_gamelist_x = dialog.x() + d_margin1 + 20;
   const int d_gamelist_y =
       d_scenario_y + d_txt6_h + d_margin2 + d_txt6_h + d_margin2;
 
@@ -4565,7 +4566,7 @@ int Com_Show_Scenario_Dialog() {
   const int d_playerlist_w = 236;
   const int d_playerlist_h = (6 * 12) + 6;  // 6 rows high
   const int d_playerlist_x =
-      d_dialog_x + d_dialog_w - d_margin1 - d_margin1 - d_playerlist_w - 10;
+      dialog.x() + dialog.width() - d_margin1 - d_margin1 - d_playerlist_w - 10;
   const int d_playerlist_y = d_gamelist_y;
 
   const int d_count_w = 50;
@@ -4595,9 +4596,9 @@ int Com_Show_Scenario_Dialog() {
   const int d_options_y =
       d_playerlist_y + d_playerlist_h + d_margin1 - d_margin2;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2) - 40;
+  const int d_message_w = dialog.width() - (d_margin1 * 2) - 40;
   const int d_message_h = (7 * d_txt6_h) + 6;  // 7 rows high
-  const int d_message_x = d_gamelist_x;        // d_dialog_x + d_margin1 + 20;
+  const int d_message_x = d_gamelist_x;        // dialog.x() + d_margin1 + 20;
   const int d_message_y =
       d_options_y + d_options_h + d_margin2 /*KO + d_margin1*/;
 
@@ -4948,7 +4949,7 @@ int Com_Show_Scenario_Dialog() {
       .................. Redraw backgound & dialog box ...................
       */
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*...............................................................
         Dialog & Field labels
@@ -4967,7 +4968,7 @@ int Com_Show_Scenario_Dialog() {
         heading.Print(TXT_SIDE_COLON,
                       {d_house_x + (d_house_w / 2), d_house_y - d_txt6_h});
 #endif
-        heading.Print(TXT_COLOR_COLON, {d_dialog_x + (d_dialog_w / 4 * 3),
+        heading.Print(TXT_COLOR_COLON, {dialog.x() + (dialog.width() / 4 * 3),
                                         d_color_y - d_txt6_h});
         const TextPrinter right_label(
             view, {scheme, game::kTransparentBlack, kTextFont,
@@ -6129,11 +6130,9 @@ static int Phone_Dialog() {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 560;                             // dialog width
-  const int d_dialog_h = 320;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(560, 320, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 14;  // ht of 6-pt text
   const int d_margin = 14;  // margin width/height
@@ -6141,7 +6140,7 @@ static int Phone_Dialog() {
   const int d_phonelist_w = 496;
   const int d_phonelist_h = 174;
   const int d_phonelist_x = d_dialog_cx - (d_phonelist_w / 2);
-  const int d_phonelist_y = d_dialog_y + d_margin + d_txt6_h + 22;
+  const int d_phonelist_y = dialog.y() + d_margin + d_txt6_h + 22;
 
   const int d_add_w = 90;
   const int d_add_h = 18;
@@ -6286,12 +6285,13 @@ static int Phone_Dialog() {
         Load_Title_Page(true);
         ThePalettes().title_palette().Set();
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*...............................................................
         Dialog & Field labels
         ...............................................................*/
-        Draw_Caption(view, TXT_PHONE_LIST, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_PHONE_LIST, dialog.x(), dialog.y(),
+                     dialog.width());
         phonelist.DrawIfNeeded(view, true);
       }
       /*
@@ -6670,22 +6670,21 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
-  const int d_dialog_w = 460;                             // dialog width
-  const int d_dialog_h = 220;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (272 - d_dialog_h) / 2;          // dialog y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(460, 220, Screen::kWidth, 272);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_margin = 14;  // margin width/height
 
   const int d_name_w = ((PhoneEntryClass::PHONE_MAX_NAME - 1) * 12) + 6;
   const int d_name_h = 18;
-  const int d_name_x = d_dialog_x + ((d_dialog_w - d_name_w) * 3 / 4) - 10;
-  const int d_name_y = d_dialog_y + 50;
+  const int d_name_x = dialog.x() + ((dialog.width() - d_name_w) * 3 / 4) - 10;
+  const int d_name_y = dialog.y() + 50;
 
   const int d_number_w = ((PhoneEntryClass::PHONE_MAX_NUM - 1) * 12) + 6;
   const int d_number_h = 18;
-  const int d_number_x = d_dialog_x + ((d_dialog_w - d_number_w) * 3 / 4) - 10;
+  const int d_number_x =
+      dialog.x() + ((dialog.width() - d_number_w) * 3 / 4) - 10;
   const int d_number_y = d_name_y + d_name_h + d_margin;
 
   const int d_default_w = 260;
@@ -6701,12 +6700,13 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   const int d_save_w = 110;
   const int d_save_h = 18;
   const int d_save_x = d_dialog_cx - d_margin - d_save_w;
-  const int d_save_y = d_dialog_y + d_dialog_h - d_margin - d_save_h - 10;
+  const int d_save_y = dialog.y() + dialog.height() - d_margin - d_save_h - 10;
 
   const int d_cancel_w = 110;
   const int d_cancel_h = 18;
   const int d_cancel_x = d_dialog_cx + d_margin;
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_margin - d_cancel_h - 10;
+  const int d_cancel_y =
+      dialog.y() + dialog.height() - d_margin - d_cancel_h - 10;
 
   /*........................................................................
   Button Enumerations
@@ -6827,9 +6827,9 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
         Load_Title_Page(true);
         ThePalettes().title_palette().Set();
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
-        Draw_Caption(view, TXT_PHONE_LISTING, d_dialog_x, d_dialog_y,
-                     d_dialog_w);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
+        Draw_Caption(view, TXT_PHONE_LISTING, dialog.x(), dialog.y(),
+                     dialog.width());
 
         /*...............................................................
         Dialog & Field labels

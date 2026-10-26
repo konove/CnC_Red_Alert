@@ -519,19 +519,18 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Dialog & button dimensions
     */
-    constexpr int kDDialogW = 200;                      // dialog width
-    constexpr int kDDialogH = 164;                      // dialog height
-    constexpr int kDDialogX = ((320 - kDDialogW) / 2);  // centered x-coord
-    constexpr int kDDialogY = ((200 - kDDialogH) / 2);  // centered y-coord
+    // Centred on a 320x200 screen, not on the 640x400 one it draws on.
+    constexpr base::Rect kDDialog = base::Rect::CenteredIn(
+        200, 164, Screen::kWidth / 2, Screen::kHeight / 2);
     constexpr int kDDialogCx =
-        kDDialogX + (kDDialogW / 2);         // coord of x-center
+        kDDialog.x() + (kDDialog.width() / 2);  // coord of x-center
     constexpr int kDTxt8H = 11;              // ht of 8-pt text
     constexpr int kDMargin = 7;              // margin width/height
     constexpr int kDScenW = 45;              // Scenario # width
     constexpr int kDScenH = 9;               // Scenario # height
     constexpr int kDScenX = kDDialogCx + 5;  // Scenario # x
     constexpr int kDScenY =
-        kDDialogY + kDMargin + kDTxt8H + kDMargin;  // Scenario # y
+        kDDialog.y() + kDMargin + kDTxt8H + kDMargin;  // Scenario # y
     constexpr int kDVaraW = 13;                     // Version A width
     constexpr int kDVaraH = 9;                      // Version A height
     constexpr int kDVaraX = kDDialogCx - ((kDVaraW * 5) / 2);  // Version A x
@@ -577,13 +576,12 @@ int MapEditClass::Load_Scenario() {
     constexpr int kDOkW = 45;                                  // OK width
     constexpr int kDOkH = 9;                                   // OK height
     constexpr int kDOkX = kDDialogCx - kDOkW - 5;              // OK x
-    constexpr int kDOkY =
-        kDDialogY + kDDialogH - kDOkH - (kDMargin + 15);  // OK y
+    constexpr int kDOkY = kDDialog.bottom() - kDOkH - (kDMargin + 15);  // OK y
     constexpr int kDCancelW = 45;                         // Cancel width
     constexpr int kDCancelH = 9;                          // Cancel height
     constexpr int kDCancelX = kDDialogCx + 5;             // Cancel x
     constexpr int kDCancelY =
-        kDDialogY + kDDialogH - kDCancelH - (kDMargin + 15);  // Cancel y
+        kDDialog.bottom() - kDCancelH - (kDMargin + 15);  // Cancel y
 
     /*
     **	Button enumerations
@@ -810,8 +808,10 @@ int MapEditClass::Load_Scenario() {
       */
       if (display) {
         game::TheMouse().Hide();
-        Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-        Draw_Caption(view, caption, kDDialogX, kDDialogY, kDDialogW);
+        Dialog_Box(kDDialog.x(), kDDialog.y(), kDDialog.width(),
+                   kDDialog.height());
+        Draw_Caption(view, caption, kDDialog.x(), kDDialog.y(),
+                     kDDialog.width());
         TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                            FontType::kEditor, TPF_RIGHT | TPF_NOSHADOW})
             .Print("Scenario", {kDDialogCx - 5, kDScenY});
@@ -1666,18 +1666,16 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Dialog & button dimensions
     */
-    constexpr int kDDialogW = 640;
-    constexpr int kDDialogH = 400;
-    constexpr int kDDialogX = ((640 - kDDialogW) / 2);
-    constexpr int kDDialogY = ((400 - kDDialogH) / 2);
+    // The dialog covers the screen.
+    constexpr base::Rect kDDialog{0, 0, Screen::kWidth, Screen::kHeight};
     constexpr int kDOkW = 45;
     constexpr int kDOkH = 9;
-    constexpr int kDOkX = kDDialogX + 30;
-    constexpr int kDOkY = kDDialogY + kDDialogH - 30;
+    constexpr int kDOkX = kDDialog.x() + 30;
+    constexpr int kDOkY = kDDialog.bottom() - 30;
     constexpr int kDCancelW = 45;
     constexpr int kDCancelH = 9;
-    constexpr int kDCancelX = kDDialogX + kDDialogW - (kDCancelW + 30);
-    constexpr int kDCancelY = kDDialogY + kDDialogH - 30;
+    constexpr int kDCancelX = kDDialog.right() - (kDCancelW + 30);
+    constexpr int kDCancelY = kDDialog.bottom() - 30;
 
     /*
     **	Button enumerations:
@@ -1724,7 +1722,7 @@ int MapEditClass::Load_Scenario() {
     DropListClass theaterbtn(
         kUiSkin, kListTheater, theatertext, sizeof(theatertext) - 1,
         FontType::kEditor, TPF_NOSHADOW,
-        base::Rect{kDDialogX + 30, kDDialogY + 30, 65, 8 * 5},
+        base::Rect{kDDialog.x() + 30, kDDialog.y() + 30, 65, 8 * 5},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const TheaterType t : magic_enum::enum_values<TheaterType>()) {
@@ -1944,7 +1942,7 @@ int MapEditClass::Load_Scenario() {
     */
     game::ListBox housebtn(
         kUiSkin, kButtonHouse,
-        base::Rect{kDDialogX + 30, kDDialogY + 105, 55, 7 * 10},
+        base::Rect{kDDialog.x() + 30, kDDialog.y() + 105, 55, 7 * 10},
         FontType::kEditor, TPF_NOSHADOW,
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
@@ -1959,7 +1957,8 @@ int MapEditClass::Load_Scenario() {
     char basetext[35];
     DropListClass basebtn(
         kUiSkin, kButtonBase, basetext, sizeof(basetext), FontType::kEditor,
-        TPF_NOSHADOW, base::Rect{kDDialogX + 30, kDDialogY + 80, 65, 7 * 10},
+        TPF_NOSHADOW,
+        base::Rect{kDDialog.x() + 30, kDDialog.y() + 80, 65, 7 * 10},
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
@@ -2186,9 +2185,10 @@ int MapEditClass::Load_Scenario() {
         /*
         **	Draw the background
         */
-        Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-        Draw_Caption(view, TXT_SCENARIO_OPTIONS, kDDialogX, kDDialogY,
-                     kDDialogW);
+        Dialog_Box(kDDialog.x(), kDDialog.y(), kDDialog.width(),
+                   kDDialog.height());
+        Draw_Caption(view, TXT_SCENARIO_OPTIONS, kDDialog.x(), kDDialog.y(),
+                     kDDialog.width());
 
         /*
         **	Display the text that doesn't need drawing except when the

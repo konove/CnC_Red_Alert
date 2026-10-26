@@ -68,11 +68,9 @@ bool WOL_Download_Dialog(IDownload* pDownload,
   /*
   ** Dialog & button dimensions
   */
-  const int d_dialog_w = 400;                             // dialog width
-  const int d_dialog_h = 180;                             // dialog height
-  const int d_dialog_x = ((640 - d_dialog_w) / 2);        // dialog x-coord
-  const int d_dialog_y = ((400 - d_dialog_h) / 2);        // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(400, 180, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_margin = 34;
   const int d_txt6_h = 15;
@@ -80,13 +78,13 @@ bool WOL_Download_Dialog(IDownload* pDownload,
   const int d_cancel_w = config::kIsEnglish ? 80 : 100;
   const int d_cancel_h = 18;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - 40;
+  const int d_cancel_y = dialog.bottom() - 40;
 
   const int d_progress_w = 200;
   const int d_progress_h = 20;
   const int d_progress_x =
       (TheScreen().visible_view().width() / 2) - (d_progress_w / 2);
-  const int d_progress_y = d_dialog_y + 90;
+  const int d_progress_y = dialog.y() + 90;
 
   //	int	width;
   //	int	height;
@@ -122,20 +120,20 @@ bool WOL_Download_Dialog(IDownload* pDownload,
 
   StaticButtonClass StatTitle(
       0, szTitle, kTextFont, TPF_CENTER | kTextFlags,
-      base::Point{d_dialog_x + d_margin, d_dialog_y + 28},
-      d_dialog_w - (2 * d_margin), d_txt6_h);
+      base::Point{dialog.x() + d_margin, dialog.y() + 28},
+      dialog.width() - (2 * d_margin), d_txt6_h);
   StaticButtonClass StatStatus(
       0, "", kTextFont, TPF_CENTER | kTextFlags,
-      base::Point{d_dialog_x + d_margin, d_dialog_y + 49},
-      d_dialog_w - (2 * d_margin), d_txt6_h);
+      base::Point{dialog.x() + d_margin, dialog.y() + 49},
+      dialog.width() - (2 * d_margin), d_txt6_h);
   StaticButtonClass StatBytes(
       0, "", kTextFont, TPF_CENTER | kTextFlags,
-      base::Point{d_dialog_x + d_margin, d_dialog_y + 71},
-      d_dialog_w - (2 * d_margin), d_txt6_h);
+      base::Point{dialog.x() + d_margin, dialog.y() + 71},
+      dialog.width() - (2 * d_margin), d_txt6_h);
   StaticButtonClass StatTime(
       0, "", kTextFont, TPF_CENTER | kTextFlags,
-      base::Point{d_dialog_x + d_margin, d_dialog_y + 117},
-      d_dialog_w - (2 * d_margin), d_txt6_h);
+      base::Point{dialog.x() + d_margin, dialog.y() + 117},
+      dialog.width() - (2 * d_margin), d_txt6_h);
 
   enum class RedrawType {
     REDRAW_NONE = 0,
@@ -176,12 +174,12 @@ bool WOL_Download_Dialog(IDownload* pDownload,
         Load_Title_Page(true);
         Set_Palette(ThePalettes().title_palette());
 
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         /*
         ** Dialog & Field labels
         */
-        Draw_Caption(view, TXT_NONE, d_dialog_x, d_dialog_y, d_dialog_w);
+        Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
 
         //				Fancy_Text_Print(info_string,
         // d_dialog_cx-width/2, d_dialog_y + 25*2,

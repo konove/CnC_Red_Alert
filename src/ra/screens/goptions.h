@@ -41,6 +41,7 @@
 #define CNC_RED_ALERT_RA_SCREENS_GOPTIONS_H_
 
 #include "base/installed.h"
+#include "base/rect.h"
 #include "ra/core/config.h"
 #include "ra/data/options.h"
 
@@ -57,10 +58,6 @@ class GameOptionsClass : public OptionsClass {
   static constexpr int kButtonRestate = kButtonResume + 1;
   static constexpr int kButtonCount = kButtonRestate + 1;
 
-  static constexpr int kOptionWidth = 216 + 8;
-  static constexpr int kOptionHeight = 100;
-  static constexpr int kOptionX = (320 - (216 + 8)) / 2;
-  static constexpr int kOptionY = (200 - 100) / 2;
   static constexpr int kButtonWidth = config::kIsFrench ? 142 : 130;
   static constexpr int kNumberOfButtons = 6;  //	ajw Not used.
   static constexpr int kCaptionYPos = 5;
@@ -75,10 +72,7 @@ class GameOptionsClass : public OptionsClass {
   void Process();
 
  private:
-  int OptionWidth = 0;
-  int OptionHeight = 0;
-  int OptionX = 0;
-  int OptionY = 0;
+  base::Rect option_box_;  // The dialog, centred in the visible view.
   int ButtonWidth = 0;
   int OButtonHeight = 0;
   int CaptionYPos = 0;

@@ -1370,11 +1370,9 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 400;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 34;     // large margin
@@ -1382,8 +1380,8 @@ static int Net_Join_Dialog() {
 
   const int d_name_w = 140;
   const int d_name_h = 18;
-  const int d_name_x = d_dialog_x + (d_dialog_w / 4) - (d_name_w / 2);
-  const int d_name_y = d_dialog_y + d_margin2 + d_txt6_h + 4;
+  const int d_name_x = dialog.x() + (dialog.width() / 4) - (d_name_w / 2);
+  const int d_name_y = dialog.y() + d_margin2 + d_txt6_h + 4;
 
 #ifdef OLDWAY
   int d_gdi_w = 80;
@@ -1405,19 +1403,18 @@ static int Net_Join_Dialog() {
   const int d_color_w = 20;
   const int d_color_h = 18;
   const int d_color_y = d_name_y;
-  const int d_color_x = d_dialog_x + (d_dialog_w / 4 * 3) - (d_color_w * 3);
+  const int d_color_x = dialog.x() + (dialog.width() / 4 * 3) - (d_color_w * 3);
 
   const int d_gamelist_w = 310;
   const int d_gamelist_h = ((6 * 6) + 3) * 2;  // 6 rows high
-  const int d_gamelist_x = d_dialog_x + d_margin1 - 4;
+  const int d_gamelist_x = dialog.x() + d_margin1 - 4;
   const int d_gamelist_y =
       d_color_y + d_color_h + d_margin2 + 4 /*KO + d_txt6_h + d_margin2*/;
 
   // BG		int d_playerlist_w = 113 *2;
   const int d_playerlist_w = 236;
   const int d_playerlist_h = ((6 * 6) + 3) * 2;  // 6 rows high
-  const int d_playerlist_x =
-      d_dialog_x + d_dialog_w - (d_margin1 + d_playerlist_w - 4);
+  const int d_playerlist_x = dialog.right() - (d_margin1 + d_playerlist_w - 4);
   const int d_playerlist_y =
       d_color_y + d_color_h + d_margin2 + 4 /*KO + d_txt6_h + d_margin2*/;
 
@@ -1446,27 +1443,27 @@ static int Net_Join_Dialog() {
   const int d_options_x = d_playerlist_x;
   const int d_options_y = d_playerlist_y + d_playerlist_h + d_margin2 - 4;
 
-  const int d_message1_w = d_dialog_w - (d_margin1 * 2) + 8;
+  const int d_message1_w = dialog.width() - (d_margin1 * 2) + 8;
   const int d_message1_h = (14 * d_txt6_h) + 6;
-  const int d_message1_x = d_dialog_x + ((d_dialog_w - d_message1_w) / 2);
-  const int d_message1_y = d_dialog_y + d_dialog_h - (54 + d_message1_h);
+  const int d_message1_x = dialog.x() + ((dialog.width() - d_message1_w) / 2);
+  const int d_message1_y = dialog.bottom() - (54 + d_message1_h);
 
   const int d_message2_w = d_message1_w;
   const int d_message2_h = (8 * d_txt6_h) + 6;
   const int d_message2_x = d_message1_x;
-  const int d_message2_y = d_dialog_y + d_dialog_h - (54 + d_message2_h);
+  const int d_message2_y = dialog.bottom() - (54 + d_message2_h);
 
   const int d_join_w = config::kIsFrench ? 120 : 80;
   const int d_join_h = 18;
-  const int d_join_x = d_dialog_x + (d_dialog_w / 6) - (d_join_w / 2);
-  const int d_join_y = d_dialog_y + d_dialog_h - d_join_h - 16;
+  const int d_join_x = dialog.x() + (dialog.width() / 6) - (d_join_w / 2);
+  const int d_join_y = dialog.bottom() - d_join_h - 16;
 
   const int d_cancel_w = 100;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
   const int d_cancel_y = d_join_y;
 
   const int d_new_w = config::kIsFrench ? 120 : 80;
-  const int d_new_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_new_w / 2);
+  const int d_new_x = dialog.x() + (dialog.width() * 5 / 6) - (d_new_w / 2);
   const int d_new_y = d_join_y;
 
   const int d_send_w = d_message1_w;
@@ -1615,8 +1612,8 @@ static int Net_Join_Dialog() {
       kTextFlags, MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
   StaticButtonClass descrip(0, "", kTextFont, TPF_CENTER | kTextFlags,
-                            base::Point{d_dialog_x + 32, d_name_y},
-                            d_dialog_w - 64, d_txt6_h + 1);
+                            base::Point{dialog.x() + 32, d_name_y},
+                            dialog.width() - 64, d_txt6_h + 1);
   StaticButtonClass staticcount(
       0, "     ", kTextFont, kTextFlags,
       base::Point{d_count_x + d_count_w + 4, d_count_y});
@@ -1792,7 +1789,7 @@ static int Net_Join_Dialog() {
       //..................................................................
       if (display >= REDRAW_BACKGROUND) {
         housebtn.Collapse();
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         //...............................................................
         //	Dialog & Field labels
@@ -1819,7 +1816,7 @@ static int Net_Join_Dialog() {
                         {d_house_x + (d_house_w / 2), d_house_y - d_txt6_h});
 #endif
 
-          heading.Print(TXT_COLOR_COLON, {d_dialog_x + (d_dialog_w / 4 * 3),
+          heading.Print(TXT_COLOR_COLON, {dialog.x() + (dialog.width() / 4 * 3),
                                           d_color_y - d_txt6_h});
         } else {
           //...............................................................
@@ -1843,7 +1840,7 @@ static int Net_Join_Dialog() {
                    : &ThePalettes().color_remaps().at(TheSession().ColorIdx),
                game::kTransparentBlack, kTextFont, TPF_CENTER | kTextFlags})
               .Print(playing.c_str(),
-                     {d_dialog_cx, d_dialog_y + d_margin2 + 2});
+                     {d_dialog_cx, dialog.y() + d_margin2 + 2});
         }
 
         //...............................................................
@@ -4161,11 +4158,9 @@ static int Net_New_Dialog() {
   //------------------------------------------------------------------------
   //	Dialog & button dimensions
   //------------------------------------------------------------------------
-  const int d_dialog_w = 640;                             // dialog width
-  const int d_dialog_h = 400;                             // dialog height
-  const int d_dialog_x = (640 - d_dialog_w) / 2;          // dialog x-coord
-  const int d_dialog_y = (400 - d_dialog_h) / 2;          // centered y-coord
-  const int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);  // center x-coord
+  const base::Rect dialog =
+      base::Rect::CenteredIn(640, 400, Screen::kWidth, Screen::kHeight);
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
 
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 10;     // margin width/height
@@ -4174,13 +4169,13 @@ static int Net_New_Dialog() {
   // BG	int d_playerlist_w = 118*2;
   const int d_playerlist_w = 248;
   const int d_playerlist_h = (6 * d_txt6_h) + 6;  // 6 rows high
-  const int d_playerlist_x = d_dialog_x + d_margin1 + d_margin1 + 10;
-  const int d_playerlist_y = d_dialog_y + d_margin1 + d_txt6_h + 6;
+  const int d_playerlist_x = dialog.x() + d_margin1 + d_margin1 + 10;
+  const int d_playerlist_y = dialog.y() + d_margin1 + d_txt6_h + 6;
 
   const int d_scenariolist_w = 324;
   const int d_scenariolist_h = (6 * d_txt6_h) + 6;  // 6 rows high
   const int d_scenariolist_x =
-      d_dialog_x + d_dialog_w - d_margin1 - d_margin1 - d_scenariolist_w - 10;
+      dialog.right() - d_margin1 - d_margin1 - d_scenariolist_w - 10;
   const int d_scenariolist_y = d_playerlist_y;
 
   const int d_reject_w = 110;
@@ -4217,31 +4212,31 @@ static int Net_New_Dialog() {
       d_scenariolist_x + ((d_scenariolist_w - d_options_w) / 2);
   const int d_options_y = d_scenariolist_y + d_scenariolist_h + d_margin1;
 
-  const int d_message_w = d_dialog_w - (d_margin1 * 2) - 40;
+  const int d_message_w = dialog.width() - (d_margin1 * 2) - 40;
   const int d_message_h = (kNumMessages * d_txt6_h) + 6;  // 10 rows high
-  const int d_message_x = d_dialog_x + d_margin1 + 20;
-  const int d_message_y = d_dialog_y + d_dialog_h - (54 + d_message_h);
+  const int d_message_x = dialog.x() + d_margin1 + 20;
+  const int d_message_y = dialog.bottom() - (54 + d_message_h);
   //	int d_message_y = d_options_y + d_options_h + d_margin1;
 
-  const int d_send_w = d_dialog_w - (d_margin1 * 2) - 40;
+  const int d_send_w = dialog.width() - (d_margin1 * 2) - 40;
   const int d_send_h = 18;
-  const int d_send_x = d_dialog_x + d_margin1 + 20;
+  const int d_send_x = dialog.x() + d_margin1 + 20;
   const int d_send_y = d_message_y + d_message_h;
 
   const int d_ok_w = 100;
   const int d_ok_h = 18;
-  const int d_ok_x = d_dialog_x + (d_dialog_w / 6) - (d_ok_w / 2);
-  const int d_ok_y = d_dialog_y + d_dialog_h - d_ok_h - d_margin1 - 6;
+  const int d_ok_x = dialog.x() + (dialog.width() / 6) - (d_ok_w / 2);
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 6;
 
   const int d_cancel_w = 100;
   const int d_cancel_h = 18;
   const int d_cancel_x = d_dialog_cx - (d_cancel_w / 2);
-  const int d_cancel_y = d_dialog_y + d_dialog_h - d_cancel_h - d_margin1 - 6;
+  const int d_cancel_y = dialog.bottom() - d_cancel_h - d_margin1 - 6;
 
   const int d_load_w = 100;
   const int d_load_h = 18;
-  const int d_load_x = d_dialog_x + (d_dialog_w * 5 / 6) - (d_load_w / 2);
-  const int d_load_y = d_dialog_y + d_dialog_h - d_load_h - d_margin1 - 6;
+  const int d_load_x = dialog.x() + (dialog.width() * 5 / 6) - (d_load_w / 2);
+  const int d_load_y = dialog.bottom() - d_load_h - d_margin1 - 6;
 
   //------------------------------------------------------------------------
   //	Button Enumerations
@@ -4565,7 +4560,7 @@ static int Net_New_Dialog() {
       //	Redraw backgound & dialog box
       //..................................................................
       if (display >= REDRAW_BACKGROUND) {
-        Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+        Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
 
         //...............................................................
         //	Dialog & Field labels
