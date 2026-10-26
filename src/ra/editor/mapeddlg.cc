@@ -519,9 +519,8 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Dialog & button dimensions
     */
-    // Centred on a 320x200 screen, not on the 640x400 one it draws on.
-    constexpr base::Rect kDDialog = base::Rect::CenteredIn(
-        200, 164, Screen::kWidth / 2, Screen::kHeight / 2);
+    constexpr base::Rect kDDialog =
+        base::Rect::CenteredIn(200, 164, Screen::kWidth, Screen::kHeight);
     constexpr int kDDialogCx =
         kDDialog.x() + (kDDialog.width() / 2);  // coord of x-center
     constexpr int kDTxt8H = 11;              // ht of 8-pt text

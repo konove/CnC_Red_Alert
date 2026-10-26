@@ -1,0 +1,10 @@
+# The scenario editor's Load Scenario dialog, which picks a scenario by its
+# number, version, side and direction, and Cancel, which closes it.
+# args: -EDITOR
+at 201 rclick 400 150
+at 241 key DOWN
+at 251 key RETURN
+at 300 shot pick_scenario
+at 301 key ESC
+at 340 shot cancelled
+at 341 quit

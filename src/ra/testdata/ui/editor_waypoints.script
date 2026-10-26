@@ -35,7 +35,7 @@ at 389 type F
 at 400 shot name_typed
 # Return does nothing while the edit box has the keys; OK it is.
 at 401 key RETURN
-at 420 click 136 116
+at 420 click 296 216
 at 460 shot waypoint_bf
 at 461 press 250 120
 at 464 release 250 120

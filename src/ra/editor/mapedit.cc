@@ -1943,9 +1943,8 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
   /*
   **	Dialog & button dimensions
   */
-  // Centred on a 320x200 screen, not on the 640x400 one it draws on.
   constexpr base::Rect kDialog =
-      base::Rect::CenteredIn(100, 56, Screen::kWidth / 2, Screen::kHeight / 2);
+      base::Rect::CenteredIn(100, 56, Screen::kWidth, Screen::kHeight);
   constexpr int kMargin = 7;                        // margin width/height
   constexpr int kEditW = kDialog.width() - (kMargin * 2);
   constexpr int kEditX = kDialog.x() + kMargin;

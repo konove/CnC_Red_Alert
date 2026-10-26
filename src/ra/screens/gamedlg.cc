@@ -93,14 +93,22 @@ void GameControlsClass::Process() {
   /*
   **	Dialog & button dimensions
   */
-  PixelView& view = TheScreen().visible_view();
-  base::Rect dialog =
-      base::Rect::CenteredIn(464, 282, view.width(), view.height());
-  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
-  const int d_top_margin = 50;
-
   const int d_txt6_h = 12 + 1;  // ht of 6-pt text
   const int d_margin1 = 10;     // large margin
+
+  //	The Westwood Online options button only appears while connected, in a
+  //	row of its own that makes the dialog taller.
+  const bool bShowWolapi = config::kWolapiEnabled &&
+                           TheNetwork().wolapi() != nullptr &&
+                           !TheNetwork().wolapi()->bConnectionDown;
+  const int d_wol_h = 18;
+
+  PixelView& view = TheScreen().visible_view();
+  const base::Rect dialog =
+      base::Rect::CenteredIn(464, 282 + (bShowWolapi ? d_wol_h + d_margin1 : 0),
+                             view.width(), view.height());
+  const int d_dialog_cx = dialog.x() + (dialog.width() / 2);  // center x-coord
+  const int d_top_margin = 50;
 
   const int d_speed_w = dialog.width() - 68;
   const int d_speed_h = 12;
@@ -129,25 +137,11 @@ void GameControlsClass::Process() {
   const int d_ok_w = 40;
   const int d_ok_h = 18;
   const int d_ok_x = d_dialog_cx - (d_ok_w / 2);
-  int d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 8;
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 8;
 
   const int d_wol_x = d_sound_x;
   const int d_wol_y = d_sound_y + d_sound_h + d_margin1;
   const int d_wol_w = d_sound_w;
-  const int d_wol_h = d_sound_h;
-
-  //	The Westwood Online options button only appears while connected.
-  const bool bShowWolapi = config::kWolapiEnabled &&
-                           TheNetwork().wolapi() != nullptr &&
-                           !TheNetwork().wolapi()->bConnectionDown;
-  if (bShowWolapi) {
-    //	Enlarge dialog and shift ok button down.
-    dialog = base::Rect::CenteredIn(dialog.width(),
-                                    dialog.height() + d_wol_h + d_margin1,
-                                    view.width(), view.height());
-    // d_ok_y += d_wol_h + d_margin1;
-    d_ok_y = dialog.bottom() - d_ok_h - d_margin1 - 8;
-  }
 
   /*
   **	Button Enumerations
