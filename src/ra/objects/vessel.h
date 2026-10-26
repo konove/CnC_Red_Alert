@@ -185,7 +185,7 @@ class VesselClass : public DriveClass {
   game::Heading SecondaryFacing;
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value but the
-  // door's frame count, which the constructor sets.
+  // door's frame count and rate, which the constructor sets.
   VesselClass();
   friend class game::ObjectHeap<VesselClass>;
 };

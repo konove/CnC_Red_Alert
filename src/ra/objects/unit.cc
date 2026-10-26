@@ -312,7 +312,7 @@ UnitClass::~UnitClass() {
   ID = -1;
 }
 
-UnitClass::UnitClass() { door() = game::Door(kApcDoorFrames); }
+UnitClass::UnitClass() { door() = game::Door(kApcDoorFrames, kApcDoorRate); }
 
 /***********************************************************************************************
  * UnitClass::UnitClass -- Constructor for units. *
@@ -335,7 +335,7 @@ UnitClass::UnitClass(UnitType classid, HousesType house)
     : DriveClass(RTTI_UNIT, TheObjectHeaps().unit().SlotIndexOf(this), house),
       Class(TheTypeHeaps().unit().ActiveAt(static_cast<int>(classid))),
       SecondaryFacing(PrimaryFacing) {
-  door() = game::Door(kApcDoorFrames);
+  door() = game::Door(kApcDoorFrames, kApcDoorRate);
   Reload.Set(0);
   House->Tracking_Add(this);
   Ammo = Class->MaxAmmo;
@@ -4044,7 +4044,7 @@ void UnitClass::APC_Close_Door() {
   DCHECK_HEAP_SLOT(TheObjectHeaps().unit(), this);
   DCHECK(IsActive);
 
-  door().Close(kApcDoorRate);
+  door().Close();
 }
 
 /***********************************************************************************************
@@ -4067,10 +4067,10 @@ void UnitClass::APC_Open_Door() {
   if (!IsDriving && !IsRotating) {
     if (PrimaryFacing.current() == game::Direction::kNorthWest ||
         PrimaryFacing.current() == game::Direction::kNorthEast) {
-      door().Open(kApcDoorRate);
+      door().Open();
     } else {
       // The door is not drawn at the other facings, so do not wait for it.
-      door().Open(1);
+      door().OpenFast();
     }
   }
 }

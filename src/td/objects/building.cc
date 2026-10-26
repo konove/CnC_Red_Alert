@@ -2066,7 +2066,7 @@ void BuildingClass::operator delete(void* ptr) {
 
 BuildingClass::BuildingClass() {
   IsActive = true;
-  door() = game::Door(kDoorFrames);
+  door() = game::Door(kDoorFrames, kDoorRate);
 }
 
 /***********************************************************************************************
@@ -2095,7 +2095,7 @@ BuildingClass::BuildingClass(StructType type, HousesType house)
       Class(&BuildingTypeClass::As_Reference(type)),
       ActLike(House->ActLike),
       WhoLastHurtMe(house) {
-  door() = game::Door(kDoorFrames);
+  door() = game::Door(kDoorFrames, kDoorRate);
   PlacementDelay.Set(0);
 
   CountDown.Set(0);
@@ -5189,7 +5189,7 @@ int BuildingClass::Mission_Unload() {
           unit->Assign_Mission(MISSION_GUARD);
           unit->Commence();
         }
-        door().Open(kDoorRate);
+        door().Open();
         mission_state().set_step(kOpen);
         break;
 
@@ -5204,7 +5204,7 @@ int BuildingClass::Mission_Unload() {
             unit->Set_Speed(128);
             mission_state().set_step(kLeave);
           } else {
-            door().Close(kDoorRate);
+            door().Close();
             mission_state().set_step(kClose);
           }
         }
@@ -5212,7 +5212,7 @@ int BuildingClass::Mission_Unload() {
 
       case kLeave:
         if (!IsTethered) {
-          door().Close(kDoorRate);
+          door().Close();
           mission_state().set_step(kClose);
         }
         break;

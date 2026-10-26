@@ -134,7 +134,9 @@ constexpr int kLstDoorRate = 5;
 
 }  // namespace
 
-VesselClass::VesselClass() { door() = game::Door(kLstDoorFrames); }
+VesselClass::VesselClass() {
+  door() = game::Door(kLstDoorFrames, kLstDoorRate);
+}
 
 /***********************************************************************************************
  * VesselClass::VesselClass -- Constructor for vessel class objects. *
@@ -157,7 +159,7 @@ VesselClass::VesselClass(VesselType classid, HousesType house)
                  house),
       Class(TheTypeHeaps().vessel().ActiveAt(static_cast<int>(classid))),
       SecondaryFacing(PrimaryFacing) {
-  door() = game::Door(kLstDoorFrames);
+  door() = game::Door(kLstDoorFrames, kLstDoorRate);
   House->Tracking_Add(this);
 
   /*
@@ -1684,7 +1686,7 @@ void VesselClass::LST_Open_Door() {
   DCHECK(IsActive);
 
   if (!IsDriving && !IsRotating) {
-    door().Open(kLstDoorRate);
+    door().Open();
   }
 }
 
@@ -1705,7 +1707,7 @@ void VesselClass::LST_Close_Door() {
   DCHECK_HEAP_SLOT(TheObjectHeaps().vessel(), this);
   DCHECK(IsActive);
 
-  door().Close(kLstDoorRate);
+  door().Close();
 }
 
 /***********************************************************************************************

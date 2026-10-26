@@ -135,7 +135,7 @@ class UnitClass final : public DriveClass {
 
  protected:
   // Shell for ObjectHeap::Load; Serialize() supplies every value but the
-  // door's frame count, which the constructor sets.
+  // door's frame count and rate, which the constructor sets.
   UnitClass();
   friend class game::ObjectHeap<UnitClass>;
 

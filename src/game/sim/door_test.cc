@@ -15,11 +15,11 @@ namespace game {
 
 namespace {
 
-// Loads a door of `frame_count` frames from a saved game's bytes, or returns
-// nullopt if they cannot be read.
+// Loads a door of `frame_count` frames that opens at a stage a call from a
+// saved game's bytes, or returns nullopt if they cannot be read.
 std::optional<Door> ReadDoor(std::span<const std::byte> bytes,
                              const int frame_count) {
-  Door door(frame_count);
+  Door door(frame_count, /*frames_per_stage=*/1);
   SpanSource source(bytes);
   ArchiveReader reader(source);
   door.Serialize(reader);
@@ -30,11 +30,12 @@ std::optional<Door> ReadDoor(std::span<const std::byte> bytes,
 }
 
 TEST(DoorTest, OpensThroughEveryStageThenStops) {
-  Door door(3);
+  Door door(3, 1);
   EXPECT_TRUE(door.IsClosed());
-  ASSERT_TRUE(door.Open(1));
+  ASSERT_TRUE(door.Open());
   EXPECT_TRUE(door.IsOpening());
-  EXPECT_FALSE(door.Open(1));  // Already opening.
+  EXPECT_FALSE(door.Open());      // Already opening.
+  EXPECT_FALSE(door.OpenFast());  // Likewise.
   // The third step finishes the opening, and the open door stays on frame 2.
   for (int frame = 1; frame <= 2; ++frame) {
     door.AI();
@@ -49,8 +50,8 @@ TEST(DoorTest, OpensThroughEveryStageThenStops) {
 }
 
 TEST(DoorTest, AStageLastsFramesPerStageCalls) {
-  Door door(2);
-  ASSERT_TRUE(door.Open(3));
+  Door door(2, 3);
+  ASSERT_TRUE(door.Open());
   for (int stage = 1; stage <= 2; ++stage) {
     EXPECT_FALSE(door.AI());
     EXPECT_FALSE(door.AI());
@@ -62,12 +63,12 @@ TEST(DoorTest, AStageLastsFramesPerStageCalls) {
 }
 
 TEST(DoorTest, ClosingCountsTheStagesDown) {
-  Door door(2);
-  door.Open(1);
+  Door door(2, 1);
+  door.Open();
   door.AI();
   door.AI();
   ASSERT_TRUE(door.IsOpen());
-  ASSERT_TRUE(door.Close(1));
+  ASSERT_TRUE(door.Close());
   EXPECT_EQ(door.Frame(), 1);
   door.AI();
   EXPECT_EQ(door.Frame(), 0);
@@ -75,21 +76,50 @@ TEST(DoorTest, ClosingCountsTheStagesDown) {
   door.AI();
   EXPECT_TRUE(door.IsClosed());
   EXPECT_EQ(door.Frame(), 0);
-  EXPECT_FALSE(door.Close(1));  // Already closed.
+  EXPECT_FALSE(door.Close());  // Already closed.
+}
+
+TEST(DoorTest, OpenFastMovesAStageEveryCallAndCloseAtTheDoorsRate) {
+  Door door(3, 4);
+  ASSERT_TRUE(door.OpenFast());
+  EXPECT_TRUE(door.IsOpening());
+  for (int frame = 1; frame <= 2; ++frame) {
+    EXPECT_TRUE(door.AI());
+    EXPECT_EQ(door.Frame(), frame);
+  }
+  EXPECT_TRUE(door.AI());
+  ASSERT_TRUE(door.IsOpen());
+  EXPECT_FALSE(door.OpenFast());  // Already open.
+
+  // Closing goes back to the door's own four calls a stage.
+  ASSERT_TRUE(door.Close());
+  for (int call = 1; call <= 3; ++call) {
+    EXPECT_FALSE(door.AI());
+  }
+  EXPECT_TRUE(door.AI());
+  EXPECT_EQ(door.Frame(), 1);
+
+  // A closing door opens fast from the frame it shows.
+  ASSERT_TRUE(door.OpenFast());
+  EXPECT_EQ(door.Frame(), 1);
+  EXPECT_TRUE(door.AI());
+  EXPECT_EQ(door.Frame(), 2);
+  EXPECT_TRUE(door.AI());
+  EXPECT_TRUE(door.IsOpen());
 }
 
 TEST(DoorTest, TurningRoundCarriesOnFromTheFrameItShows) {
-  Door door(4);
-  door.Open(1);
+  Door door(4, 1);
+  door.Open();
   door.AI();
   ASSERT_EQ(door.Frame(), 1);
-  ASSERT_TRUE(door.Close(1));
+  ASSERT_TRUE(door.Close());
   EXPECT_FALSE(door.IsOpening());
   EXPECT_EQ(door.Frame(), 1);
-  EXPECT_FALSE(door.Close(1));  // Already closing.
+  EXPECT_FALSE(door.Close());  // Already closing.
   door.AI();
   EXPECT_EQ(door.Frame(), 0);
-  ASSERT_TRUE(door.Open(1));
+  ASSERT_TRUE(door.Open());
   EXPECT_TRUE(door.IsOpening());
   EXPECT_EQ(door.Frame(), 0);
   door.AI();
@@ -97,7 +127,7 @@ TEST(DoorTest, TurningRoundCarriesOnFromTheFrameItShows) {
   ASSERT_EQ(door.Frame(), 2);
   // Frames 2, 1 and 0 are left to close: a stage each, where a whole
   // animation takes four.
-  ASSERT_TRUE(door.Close(1));
+  ASSERT_TRUE(door.Close());
   for (int frame = 1; frame >= 0; --frame) {
     door.AI();
     EXPECT_EQ(door.Frame(), frame);
@@ -107,26 +137,22 @@ TEST(DoorTest, TurningRoundCarriesOnFromTheFrameItShows) {
   EXPECT_TRUE(door.IsClosed());
 }
 
-TEST(DoorDeathTest, ADoorNeedsFramesAndOpenAndCloseAPositiveRate) {
+TEST(DoorDeathTest, ADoorNeedsFramesAndAPositiveRate) {
   // The switches and formatted diagnostics are inside GoogleTest's macro.
   // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
-  EXPECT_DEATH(Door(0), "Check failed");
+  EXPECT_DEATH(Door(0, 1), "Check failed");
+  // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
+  EXPECT_DEATH(Door(1, 0), "Check failed");
   Door without_frames;
   // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
-  EXPECT_DEATH(without_frames.Open(1), "Check failed");
-  Door door(1);
+  EXPECT_DEATH(without_frames.Open(), "Check failed");
   // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
-  EXPECT_DEATH(door.Open(0), "Check failed");
-  ASSERT_TRUE(door.Open(1));
-  door.AI();
-  ASSERT_TRUE(door.IsOpen());
-  // NOLINTNEXTLINE(clang-diagnostic-switch-default,clang-diagnostic-unsafe-buffer-usage-in-libc-call)
-  EXPECT_DEATH(door.Close(-1), "Check failed");
+  EXPECT_DEATH(without_frames.OpenFast(), "Check failed");
 }
 
 TEST(DoorTest, SerializeRoundTripsTheAnimation) {
-  Door door(4);
-  door.Open(2);
+  Door door(4, 2);
+  door.Open();
   for (int call = 0; call < 3; ++call) {
     door.AI();
   }
@@ -136,6 +162,7 @@ TEST(DoorTest, SerializeRoundTripsTheAnimation) {
   door.Serialize(writer);
   ASSERT_TRUE(writer.ok());
 
+  // Loaded into a door of another rate, it keeps the animation's.
   std::optional<Door> loaded = ReadDoor(bytes, 4);
   ASSERT_TRUE(loaded.has_value());
   EXPECT_TRUE(loaded->IsOpening());
@@ -143,6 +170,31 @@ TEST(DoorTest, SerializeRoundTripsTheAnimation) {
   // The loaded door is half-way through its second stage.
   EXPECT_TRUE(loaded->AI());
   EXPECT_EQ(loaded->Frame(), 2);
+  EXPECT_FALSE(loaded->AI());
+  EXPECT_TRUE(loaded->AI());
+  EXPECT_EQ(loaded->Frame(), 3);
+}
+
+TEST(DoorTest, ALoadedFastOpeningKeepsItsRate) {
+  Door door(3, 4);
+  door.OpenFast();
+  door.AI();
+  std::array<std::byte, 64> bytes{};
+  SpanSink sink(bytes);
+  ArchiveWriter writer(sink);
+  door.Serialize(writer);
+  ASSERT_TRUE(writer.ok());
+
+  Door loaded(3, 4);
+  SpanSource source(bytes);
+  ArchiveReader reader(source);
+  loaded.Serialize(reader);
+  ASSERT_TRUE(reader.ok());
+  EXPECT_EQ(loaded.Frame(), 1);
+  EXPECT_TRUE(loaded.AI());
+  EXPECT_EQ(loaded.Frame(), 2);
+  EXPECT_TRUE(loaded.AI());
+  EXPECT_TRUE(loaded.IsOpen());
 }
 
 // Writes the five numbers a saved game holds for a door, or returns nullopt
@@ -186,7 +238,7 @@ void ExpectClosedAndStill(std::optional<Door> door) {
   EXPECT_FALSE(door->AI());
   EXPECT_TRUE(door->IsClosed());
   // And it opens like a new door of three frames.
-  ASSERT_TRUE(door->Open(1));
+  ASSERT_TRUE(door->Open());
   EXPECT_TRUE(door->AI());
   EXPECT_EQ(door->Frame(), 1);
   EXPECT_TRUE(door->AI());

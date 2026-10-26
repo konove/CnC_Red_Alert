@@ -274,7 +274,7 @@ void AircraftClass::operator delete(void* ptr) {
 
 AircraftClass::AircraftClass() {
   IsActive = true;
-  door() = game::Door(kDoorFrames);
+  door() = game::Door(kDoorFrames, kDoorRate);
 }
 
 /***********************************************************************************************
@@ -298,7 +298,7 @@ AircraftClass::AircraftClass(AircraftType classid, HousesType house)
     : FootClass(house),
       Class(&AircraftTypeClass::As_Reference(classid)),
       SecondaryFacing(PrimaryFacing) {
-  door() = game::Door(kDoorFrames);
+  door() = game::Door(kDoorFrames, kDoorRate);
   /*
   **	For two shooters, clear out the second shot flag -- it will be set the
   *first time *	the object fires. For non two shooters, set the flag since it
@@ -2557,7 +2557,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
     */
     case RADIO_IM_IN:
       if (cargo().How_Many() == Class->Max_Passengers()) {
-        door().Close(kDoorRate);
+        door().Close();
       }
 
       /*
@@ -2581,7 +2581,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
         FootClass::Receive_Message(from, message, param);
 
         if (!IsTethered && !IsLanding && !IsTakingOff && Altitude == 0) {
-          door().Open(kDoorRate);
+          door().Open();
 
           /*
           **	If the potential passenger needs someplace to go, then figure
@@ -2735,7 +2735,7 @@ bool AircraftClass::Process_Take_Off() {
   IsTakingOff = true;
   switch (Altitude) {
     case 0:
-      door().Close(kDoorRate);
+      door().Close();
       PrimaryFacing = SecondaryFacing;
       break;
 

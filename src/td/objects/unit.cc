@@ -1131,7 +1131,7 @@ UnitClass::~UnitClass() {
 
 UnitClass::UnitClass() {
   IsActive = true;
-  door() = game::Door(kApcDoorFrames);
+  door() = game::Door(kApcDoorFrames, kApcDoorRate);
 }
 
 /***********************************************************************************************
@@ -1153,7 +1153,7 @@ UnitClass::UnitClass() {
  *=============================================================================================*/
 UnitClass::UnitClass(UnitType classid, HousesType house)
     : DriveClass(classid, house) {
-  door() = game::Door(kApcDoorFrames);
+  door() = game::Door(kApcDoorFrames, kApcDoorRate);
   Reload.Set(0);
   Ammo = Class->MaxAmmo;
   IsCloakable = Class->IsCloakable;
@@ -4024,7 +4024,7 @@ int UnitClass::Pip_Count() const {
  *=============================================================================================*/
 void UnitClass::APC_Close_Door() {
   Validate();
-  door().Close(kApcDoorRate);
+  door().Close();
 }
 
 /***********************************************************************************************
@@ -4045,10 +4045,10 @@ void UnitClass::APC_Open_Door() {
   if (!IsDriving && !IsRotating) {
     if (PrimaryFacing.current() == game::Direction::kNorthWest ||
         PrimaryFacing.current() == game::Direction::kNorthEast) {
-      door().Open(kApcDoorRate);
+      door().Open();
     } else {
       // The door is not drawn at the other facings, so do not wait for it.
-      door().Open(1);
+      door().OpenFast();
     }
   }
 }

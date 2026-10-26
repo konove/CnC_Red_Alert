@@ -295,7 +295,7 @@ class AircraftClass : public FootClass {
   FlyClass flight_;
 
   // Shell for ObjectHeap::Load; Serialize() supplies every value but the
-  // door's frame count, which the constructor sets.
+  // door's frame count and rate, which the constructor sets.
   AircraftClass();
   friend class game::ObjectHeap<AircraftClass>;
 };

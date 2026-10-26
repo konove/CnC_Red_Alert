@@ -296,7 +296,7 @@ void AircraftClass::operator delete(void* ptr) {
   TheObjectHeaps().aircraft().Free(static_cast<AircraftClass*>(ptr));
 }
 
-AircraftClass::AircraftClass() { door() = game::Door(kDoorFrames); }
+AircraftClass::AircraftClass() { door() = game::Door(kDoorFrames, kDoorRate); }
 
 /***********************************************************************************************
  * AircraftClass::AircraftClass -- The constructor for aircraft objects. *
@@ -320,7 +320,7 @@ AircraftClass::AircraftClass(AircraftType classid, HousesType house)
                 house),
       Class(TheTypeHeaps().aircraft().ActiveAt(static_cast<int>(classid))),
       SecondaryFacing(PrimaryFacing) {
-  door() = game::Door(kDoorFrames);
+  door() = game::Door(kDoorFrames, kDoorRate);
   /*
   **	For two shooters, clear out the second shot flag -- it will be set the
   *first time *	the object fires. For non two shooters, set the flag since it
@@ -2863,7 +2863,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
     */
     case RADIO_IM_IN:
       if (cargo().How_Many() == Class->Max_Passengers()) {
-        door().Close(kDoorRate);
+        door().Close();
       }
 
       /*
@@ -2885,7 +2885,7 @@ RadioMessageType AircraftClass::Receive_Message(TechnoClass* from,
         FootClass::Receive_Message(from, message, param);
 
         if (!IsTethered && !IsLanding && !IsTakingOff && Height == 0) {
-          door().Open(kDoorRate);
+          door().Open();
 
           /*
           **	If the potential passenger needs someplace to go, then figure
@@ -3055,7 +3055,7 @@ bool AircraftClass::Process_Take_Off() {
   } else {
     switch (Height) {
       case 0:
-        door().Close(kDoorRate);
+        door().Close();
         PrimaryFacing = SecondaryFacing;
         break;
 
