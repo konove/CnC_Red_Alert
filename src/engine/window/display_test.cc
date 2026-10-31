@@ -5,6 +5,7 @@
 #include "engine/window/display.h"
 
 #include <SDL.h>
+#include <SDL_error.h>
 #include <SDL_events.h>
 #include <SDL_pixels.h>
 #include <SDL_render.h>
@@ -453,9 +454,15 @@ void PushQuitEvent() {
 }
 
 // Pumps a Display that has no window: the loop needs only SDL's event queue.
+// Each test starts SDL and shuts it down again, so no test sees the events
+// another left in the queue, and the HeadlessDisplay tests below still run in
+// a process where SDL is not started.
 class DisplayEventsTest : public ::testing::Test {
  protected:
-  void SetUp() override { SDL_Init(SDL_INIT_EVENTS); }
+  void SetUp() override {
+    ASSERT_EQ(SDL_Init(SDL_INIT_EVENTS), 0) << SDL_GetError();
+  }
+  void TearDown() override { SDL_Quit(); }
 
   RecordingClient client_;
 };
