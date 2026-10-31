@@ -847,15 +847,20 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   base::Rect box =
       base::Rect::CenteredIn(width, height, view.width(), view.height());
 
+  // The Cancel button sits at the bottom centre of `dialog`.
+  const auto cancel_position = [&font, factor](const base::Rect& dialog) {
+    return base::Point{
+        dialog.x() + ((dialog.width() -
+                       (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
+                        (8 * factor))) /
+                      2),
+        dialog.y() + dialog.height() - (FontLineHeight(font) + (2 * factor)) -
+            (5 * factor)};
+  };
+
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, FontType::k6PointGradient,
-      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW,
-      base::Point{box.x() + ((box.width() -
-                              (StringPixelWidth(font, Text_String(TXT_CANCEL)) +
-                               (8 * factor))) /
-                             2),
-                  box.y() + box.height() -
-                      (FontLineHeight(font) + (2 * factor)) - (5 * factor)});
+      TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW, cancel_position(box));
 
   // Load_Picture("TITLE.CPS", HidPage, HidPage, Palette, BM_DEFAULT);
 
@@ -954,6 +959,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
         box =
             base::Rect::CenteredIn(width, height, view.width(), view.height());
+        cancelbtn.SetPosition(cancel_position(box));
 
         // PortKillTime( Port, 100 );
 
