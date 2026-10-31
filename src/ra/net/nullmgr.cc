@@ -692,13 +692,17 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   base::Rect box =
       base::Rect::CenteredIn(width, height, view.width(), view.height());
 
-  game::TextButton cancelbtn(
-      kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
-      base::Point{
-          box.x() + ((box.width() -
-                      (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
-                     2),
-          box.y() + box.height() - (FontLineHeight(font) + 4) - 20});
+  // The Cancel button sits at the bottom centre of `dialog`.
+  const auto cancel_position = [&font](const base::Rect& dialog) {
+    return base::Point{
+        dialog.x() + ((dialog.width() -
+                       (StringPixelWidth(font, TextString(TXT_CANCEL)) + 16)) /
+                      2),
+        dialog.y() + dialog.height() - (FontLineHeight(font) + 4) - 20};
+  };
+
+  game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,
+                             kButtonFlags, cancel_position(box));
 
   /*------------------------------------------------------------------------
   Initialize
@@ -794,6 +798,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
         box =
             base::Rect::CenteredIn(width, height, view.width(), view.height());
+        cancelbtn.SetPosition(cancel_position(box));
 
         static constexpr unsigned char kAnswerCommand[] = {'A', 'T', 'A', '\r'};
         SerialPort->Write_To_Serial_Port(
