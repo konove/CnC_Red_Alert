@@ -138,14 +138,8 @@ bool WOLEditClass::Action(InputFlags flags, engine::window::KeyNumber& key,
     }
 
   } else {
-    //	ajw added
-    //		if( key == ( KN_ESC | kKeyReleaseBit ) && ( key & kKeyAltBit )
-    //)
-    //		{
-    // ClearFocus();
     flags = InputFlags::kNone;
     key = KN_NONE;
-    //		}
   }
 
   // This reimplements EditField::Action with WOL-specific key handling rather
