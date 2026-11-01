@@ -843,7 +843,6 @@ int Main_Menu(int timeout) {
   bool display = true;
   bool process = true;
   while (process) {
-
     /*
     **	If timeout expires, bail
     */

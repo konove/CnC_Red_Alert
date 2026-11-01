@@ -711,7 +711,6 @@ int Main_Menu(int32_t /*unused*/) {
   bool display = true;
   bool process = true;
   while (process) {
-
     /*
     **	If timeout expires, bail
     */

@@ -1073,7 +1073,6 @@ static int Net_Join_Dialog() {
   ---------------------------- Processing loop -----------------------------
   */
   while (process) {
-
     /*
     ...................... Refresh display if needed ......................
     */
@@ -4680,7 +4679,6 @@ static int Net_Fake_New_Dialog() {
   */
   CCDebugString("C&C95 - Entering join dialogue loop\n");
   while (process) {
-
     /*
     ...................... Refresh display if needed ......................
     */
@@ -5255,7 +5253,6 @@ static int Net_Fake_Join_Dialog() {
   */
   CCDebugString("C&C95 - Entering join dialogue loop\n");
   while (process) {
-
     /*
     ...................... Refresh display if needed ......................
     */

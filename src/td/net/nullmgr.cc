@@ -891,7 +891,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   process = true;
   int delay = 60000;
   while (process) {
-
     /*
     ...................... Refresh display if needed ......................
     */

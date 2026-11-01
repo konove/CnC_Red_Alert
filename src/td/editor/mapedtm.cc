@@ -415,7 +415,6 @@ int MapEditClass::Select_Team(const char* caption) {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1031,7 +1030,6 @@ int MapEditClass::Edit_Team() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1691,7 +1689,6 @@ int MapEditClass::Team_Members(HousesType house) {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     **	Invoke game callback.
     */

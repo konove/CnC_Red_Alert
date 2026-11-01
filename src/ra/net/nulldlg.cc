@@ -1441,7 +1441,6 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   ** Main process loop
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -3105,7 +3104,6 @@ int Com_Scenario_Dialog(bool skirmish) {
     retry_setup = false;
 
     while (process) {
-
       if ((!skirmish) &&
           (!ok_button_added && gameoptions && kludge_timer.IsFinished())) {
         commands.Add(okbtn);
@@ -4917,7 +4915,6 @@ int Com_Show_Scenario_Dialog() {
 
   bool process = true;  // process while true
   while (process) {
-
     /*
     ** Kludge to make sure we redraw the message input line when it loses focus.
     ** If we dont do this then the cursor doesnt disappear.

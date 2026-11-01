@@ -485,7 +485,6 @@ int Test_Null_Modem() {
   -------------------------- Main Processing Loop --------------------------
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -728,7 +727,6 @@ static int Reconnect_Null_Modem() {
   */
   int64_t starttime = lastmsgtime = engine::platform::SystemTicks();
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1110,7 +1108,6 @@ GameType Select_Serial_Dialog() {
   process = true;
   bool pressed = false;
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1523,7 +1520,6 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
   ** Main process loop
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -2331,7 +2327,6 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   ---------------------------- Processing loop -----------------------------
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -3499,7 +3494,6 @@ int Com_Scenario_Dialog() {
   game::TheMouse().ForceShow();
 
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -4803,7 +4797,6 @@ int Com_Show_Scenario_Dialog() {
   game::TheMouse().ForceShow();
 
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -5920,7 +5913,6 @@ static int Phone_Dialog() {
   ---------------------------- Processing loop -----------------------------
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -6524,7 +6516,6 @@ static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   ---------------------------- Processing loop -----------------------------
   */
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */

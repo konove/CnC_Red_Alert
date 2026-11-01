@@ -706,7 +706,6 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1017,7 +1016,6 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // Loop while true
   while (process) {
-
     /*
     ------------------------ Invoke game callback -------------------------
     */
@@ -1792,7 +1790,6 @@ int MapEditClass::Scenario_Dialog() {
   RedrawType display = REDRAW_ALL;  // true = re-draw everything
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -2373,7 +2370,6 @@ int MapEditClass::Select_Trigger() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -2801,7 +2797,6 @@ int MapEditClass::Edit_Trigger() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -3223,7 +3218,6 @@ int MapEditClass::Import_Triggers() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -3505,7 +3499,6 @@ int MapEditClass::Import_Teams() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */

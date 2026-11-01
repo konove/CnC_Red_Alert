@@ -798,7 +798,6 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
   //	Processing loop
   //------------------------------------------------------------------------
   while (bProcess) {
-
     //	Check for change of house. Occurs on first loop and when user changes
     // house.
     if (HousePrevious != TheSession().House) {

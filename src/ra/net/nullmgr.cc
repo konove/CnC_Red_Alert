@@ -562,7 +562,6 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   process = true;
   int delay = ModemWaitCarrier;
   while (process) {
-
     delay = SerialPort->Get_Modem_Result(delay, buffer.c_str(), 81);
 
     /*.....................................................................
@@ -731,7 +730,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   process = true;
   int delay = 60000;
   while (process) {
-
     /*.....................................................................
     Refresh display if needed
     .....................................................................*/

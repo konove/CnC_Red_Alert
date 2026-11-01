@@ -480,7 +480,6 @@ int MapEditClass::Placement_Dialog() {
   RedrawType display = REDRAW_ALL;  // display level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */

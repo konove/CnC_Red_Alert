@@ -257,7 +257,6 @@ GameType Select_MPlayer_Game() {
   bool process = true;              // loop while true
   bool pressed = false;
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */
@@ -1171,7 +1170,6 @@ int Surrender_Dialog() {
   RedrawType display = REDRAW_ALL;  // requested redraw level
   bool process = true;              // loop while true
   while (process) {
-
     /*
     ........................ Invoke game callback .........................
     */

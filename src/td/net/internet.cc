@@ -502,7 +502,6 @@ bool Do_The_Internet_Menu_Thang() {
   bool display = true;
 
   while (process) {
-
     if (display) {
       game::TheMouse().Hide();
       /*

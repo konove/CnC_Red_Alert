@@ -260,7 +260,6 @@ void GameOptionsClass::Process() {
   bool process = true;
   pressed = false;
   while (process) {
-
     /*
     **	Invoke game callback.
     */

@@ -469,7 +469,6 @@ bool Expansion_Dialog(bool bCounterstrike)  //	If not bCounterstrike, then this
   bool okval = true;
 
   while (process) {
-
     ServiceRealTime();
 
     if (display) {

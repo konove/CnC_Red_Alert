@@ -692,7 +692,6 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   int block_number = 0;
 
   while (process) {
-
     PumpWolapi();
 
     if (display != REDRAW_NONE) {

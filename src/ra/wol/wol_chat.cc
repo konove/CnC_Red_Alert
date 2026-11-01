@@ -460,7 +460,6 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
   //	Processing loop
   //------------------------------------------------------------------------
   while (process) {
-
     //	Regularly check for incoming messages from wolapi.
     if (engine::platform::SystemMilliseconds() > pWO->dwTimeNextWolapiPump) {
       /*

@@ -1754,7 +1754,6 @@ static int Net_Join_Dialog() {
   //	Processing loop
   //------------------------------------------------------------------------
   while (process) {
-
     /*
     ** Kludge to make sure we redraw the message input line when it loses focus.
     ** If we dont do this then the cursor doesnt disappear.
@@ -4549,7 +4548,6 @@ static int Net_New_Dialog() {
   //	Processing loop
   //------------------------------------------------------------------------
   while (process) {
-
     //.....................................................................
     //	Refresh display if needed
     //.....................................................................
