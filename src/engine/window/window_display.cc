@@ -196,7 +196,7 @@ void WindowDisplay::Unlock() {
   // The game drew on the surface, so it is what the window shows from now on,
   // over a backdrop or instead of a movie frame.
   if (!backdrop_) {
-    DropScaledFrame();
+    FreeScaledFrame();
   }
   Present(false);
 }
@@ -337,7 +337,7 @@ void WindowDisplay::PresentBackdrop(const std::span<const uint8_t> frame,
 
 void WindowDisplay::ClearBackdrop() {
   if (backdrop_) {
-    DropScaledFrame();
+    FreeScaledFrame();
   }
 }
 
@@ -420,8 +420,6 @@ bool WindowDisplay::UploadScaledFrame() {
   SDL_UnlockTexture(static_cast<SDL_Texture*>(scaled_frame_texture_));
   return true;
 }
-
-void WindowDisplay::DropScaledFrame() { FreeScaledFrame(); }
 
 void WindowDisplay::FreeScaledFrame() {
   if (scaled_frame_texture_ != nullptr) {

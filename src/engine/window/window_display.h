@@ -81,7 +81,6 @@ class WindowDisplay : public Display {
 
   void PresentScaledFrame(std::span<const uint8_t> frame, int width,
                           int height) override;
-  void DropScaledFrame() override;
   void PresentBackdrop(std::span<const uint8_t> frame, int width,
                        int height) override;
   void ClearBackdrop() override;
@@ -146,9 +145,11 @@ class WindowDisplay : public Display {
   // Presents the renderer, after WaitForPresentSlot().
   void PresentFrame();
 
-  // What ResetVideoMode() and DropScaledFrame() do, apart from cancelling a
-  // redraw, as plain functions the destructor can call.
+  // What ResetVideoMode() does, apart from cancelling a redraw, as a plain
+  // function the destructor can call.
   void FreeVideoMode();
+  // Drops the scaled frame, a movie frame or a backdrop, so the next present
+  // shows the surface alone.
   void FreeScaledFrame();
 
   // Stores `frame` as the scaled frame, a backdrop if `backdrop`, and

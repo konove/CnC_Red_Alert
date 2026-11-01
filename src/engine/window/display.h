@@ -110,15 +110,12 @@ class Display : public PixelSurface {
   // SetVideoMode(), or if `frame` holds fewer than width * height pixels.
   virtual void PresentScaledFrame(std::span<const uint8_t> frame, int width,
                                   int height) = 0;
-  // Drops the scaled frame, so the next present shows the surface again.
-  // Unlock() calls it as soon as anything draws.
-  virtual void DropScaledFrame() = 0;
 
   // Presents `frame` stretched to the window like PresentScaledFrame(), but
   // as a backdrop: the surface is drawn over it with color 0 see-through, and
   // drawing on the surface keeps the backdrop and is presented over it. It
-  // stays until ClearBackdrop(), DropScaledFrame() or a movie frame. Rejects
-  // the frames PresentScaledFrame() does.
+  // stays until ClearBackdrop() or a movie frame. Rejects the frames
+  // PresentScaledFrame() does.
   virtual void PresentBackdrop(std::span<const uint8_t> frame, int width,
                                int height) = 0;
   // Drops the scaled frame if it is a backdrop, so the next present shows the

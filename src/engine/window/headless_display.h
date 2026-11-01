@@ -64,7 +64,6 @@ class HeadlessDisplay final : public Display {
                           int height) override;
   void PresentBackdrop(std::span<const uint8_t> frame, int width,
                        int height) override;
-  void DropScaledFrame() override {}
   void ClearBackdrop() override {}
 
   // The surface: there are no scaled frames to show over or under it.
