@@ -761,7 +761,6 @@ int Main_Menu(int32_t /*unused*/) {
     **	Get and process player input.
     */
     const engine::window::InputEvent input_event = commands.Input(view);
-    const engine::window::KeyNumber input = input_event.key;
 
     // A click on the logo shows who made the game; a Shift-click in the top
     // right corner starts the ant missions.
@@ -784,7 +783,7 @@ int Main_Menu(int32_t /*unused*/) {
     /*
     **	Dispatch the input to be processed.
     */
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       case engine::window::ButtonKey(kButtonExpand):
       case engine::window::ButtonKey(kButtonExpandAm):
       case engine::window::ButtonKey(kButtonStart):
@@ -792,7 +791,7 @@ int Main_Menu(int32_t /*unused*/) {
       case engine::window::ButtonKey(kButtonMulti):
       case engine::window::ButtonKey(kButtonIntro):
       case engine::window::ButtonKey(kButtonExit):
-        retval = (input & 0x7FFF) - kButtonExpand;
+        retval = (input_event.key & 0x7FFF) - kButtonExpand;
         process = false;
         break;
 

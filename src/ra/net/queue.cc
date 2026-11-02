@@ -1000,8 +1000,6 @@ static RetcodeType Wait_For_Players(
   // Other misc variables
   //........................................................................
   engine::window::KeyNumber input = engine::window::KN_NONE;  // for user input
-  int x = 0;
-  int y = 0;  // for map input
   RetcodeType rc = RC_NORMAL;
 
   //------------------------------------------------------------------------
@@ -1258,7 +1256,7 @@ static RetcodeType Wait_For_Players(
     ServiceRealTime();
     if (!first_time && TheGameState().special_dialog() == SDLG_NONE &&
         reconnect_dlg == 0) {
-      input = TheMap().Input(x, y).key;
+      input = TheMap().Input().key;
       if (input) {
         Keyboard_Process(input);
       }

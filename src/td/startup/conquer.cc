@@ -1593,10 +1593,7 @@ static void Sync_Delay() {
     Call_Back();
 
     if (TheGameState().special_dialog() == SDLG_NONE) {
-      engine::window::KeyNumber input = KN_NONE;
-      int x = 0;
-      int y = 0;
-      input = TheMap().Input(x, y).key;
+      engine::window::KeyNumber input = TheMap().Input().key;
       if (input) {
         Keyboard_Process(input);
       }
@@ -1623,8 +1620,6 @@ static void Sync_Delay() {
 
 bool Main_Loop() {
   engine::window::KeyNumber input = KN_NONE;  // Player input.
-  int x = 0;
-  int y = 0;
 
   //	InMainLoop = true;
 
@@ -1681,7 +1676,7 @@ bool Main_Loop() {
   if ((!TheSession().playback_game()) &&
       (TheGameState().special_dialog() == SDLG_NONE &&
        TheGameState().in_focus())) {
-    input = TheMap().Input(x, y).key;
+    input = TheMap().Input().key;
     if (input) {
       Keyboard_Process(input);
     }
@@ -1986,11 +1981,7 @@ bool Map_Edit_Loop() {
   /*
   **	Get user input (keys, mouse clicks).
   */
-  engine::window::KeyNumber input = KN_NONE;
-
-  int x = 0;
-  int y = 0;
-  input = TheMap().Input(x, y).key;
+  engine::window::KeyNumber input = TheMap().Input().key;
 
   /*
   **	Process keypress.

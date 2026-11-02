@@ -776,31 +776,30 @@ void SidebarClass::Draw_It(PixelView& view, bool complete) {
  *key toggles sidebar.                                               *
  *=============================================================================================*/
 void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
-  engine::window::KeyNumber& input = event.key;
   bool redraw = false;
 
   /*
   **	Toggle the sidebar in and out with the <TAB> key.
   */
-  if (input == KN_TAB) {
+  if (event.key == KN_TAB) {
     Activate(-1);
   }
 
   if (!TheDebugState().map_editor_active()) {
-    base::At(Column, 0).AI(input, x, y);
-    base::At(Column, 1).AI(input, x, y);
+    base::At(Column, 0).AI(event.key, x, y);
+    base::At(Column, 1).AI(event.key, x, y);
   }
 
   if (IsSidebarActive && !TheDebugState().map_editor_active()) {
-    if (input == KN_DOWN) {
+    if (event.key == KN_DOWN) {
       redraw |= base::At(Column, 0).Scroll(false);
       redraw |= base::At(Column, 1).Scroll(false);
-      input = KN_NONE;
+      event.key = KN_NONE;
     }
-    if (input == KN_UP) {
+    if (event.key == KN_UP) {
       redraw |= base::At(Column, 0).Scroll(true);
       redraw |= base::At(Column, 1).Scroll(true);
-      input = KN_NONE;
+      event.key = KN_NONE;
     }
   }
 
@@ -815,11 +814,11 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
       Activate_Repair(0);
     }
 
-    if (input == engine::window::ButtonKey(kButtonRepair)) {
+    if (event.key == engine::window::ButtonKey(kButtonRepair)) {
       Repair_Mode_Control(-1);
     }
 
-    if (input == engine::window::ButtonKey(kButtonZoom)) {
+    if (event.key == engine::window::ButtonKey(kButtonZoom)) {
       /*
       ** If radar is active, cycle as follows:
       ** Zoomed => not zoomed
@@ -844,7 +843,7 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
       }
     }
 
-    if (input == engine::window::ButtonKey(kButtonUpgrade)) {
+    if (event.key == engine::window::ButtonKey(kButtonUpgrade)) {
       Sell_Mode_Control(-1);
     }
 

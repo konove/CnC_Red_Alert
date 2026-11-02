@@ -1256,7 +1256,6 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
     ------------------------- Process user input --------------------------
     */
     const engine::window::InputEvent input_event = commands.Input(view);
-    const engine::window::KeyNumber input = input_event.key;
     /*.....................................................................
     Normal button processing: This is done when the mouse button is NOT
     being held down ('grabbed' is 0).
@@ -1288,7 +1287,7 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         }
       }
 
-      switch (static_cast<int>(input)) {
+      switch (static_cast<int>(input_event.key)) {
         case KN_RETURN:
         case engine::window::ButtonKey(kButtonOk):
           cancel = false;

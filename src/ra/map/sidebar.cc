@@ -819,7 +819,6 @@ void SidebarClass::Draw_It(PixelView& view, bool complete) {
  *key toggles sidebar.                                               *
  *=============================================================================================*/
 void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
-  engine::window::KeyNumber& input = event.key;
   const bool redraw = false;
 
   /*
@@ -829,8 +828,8 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
     Activate(1);  // Force the sidebar always on in Win95 mode
   }
   if (!TheDebugState().map_editor_active()) {
-    base::At(Column, 0).AI(input, x, y);
-    base::At(Column, 1).AI(input, x, y);
+    base::At(Column, 0).AI(event.key, x, y);
+    base::At(Column, 1).AI(event.key, x, y);
   }
 
   if (IsSidebarActive) {
@@ -844,15 +843,15 @@ void SidebarClass::AI(engine::window::InputEvent& event, int x, int y) {
       Activate_Repair(0);
     }
 
-    if (input == engine::window::ButtonKey(kButtonRepair)) {
+    if (event.key == engine::window::ButtonKey(kButtonRepair)) {
       Repair_Mode_Control(-1);
     }
 
-    if (input == engine::window::ButtonKey(kButtonZoom)) {
+    if (event.key == engine::window::ButtonKey(kButtonZoom)) {
       Zoom_Mode_Control();
     }
 
-    if (input == engine::window::ButtonKey(kButtonUpgrade)) {
+    if (event.key == engine::window::ButtonKey(kButtonUpgrade)) {
       Sell_Mode_Control(-1);
     }
 

@@ -1512,7 +1512,6 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
-  engine::window::KeyNumber input = KN_NONE;
   const int cbox_x[] = {
       d_color_x,
       d_color_x + d_color_w,
@@ -2017,10 +2016,9 @@ static int Net_Join_Dialog() {
     //.....................................................................
     //	Get user input
     //.....................................................................
-    const engine::window::InputEvent input_event = commands.Input(view);
-    input = input_event.key;
+    engine::window::InputEvent input_event = commands.Input(view);
 
-    if (input & KN_BUTTON) {
+    if (input_event.key & KN_BUTTON) {
       housebtn.Collapse();
       display = REDRAW_BACKGROUND;
     }
@@ -2075,7 +2073,7 @@ static int Net_Join_Dialog() {
       }
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       //..................................................................
       //	User clicks on the game list:
       //..................................................................
@@ -2345,7 +2343,7 @@ static int Net_Join_Dialog() {
         //...............................................................
         //	Service keyboard input for any message being edited.
         //...............................................................
-        i = TheSession().Messages.Input(input);
+        i = TheSession().Messages.Input(input_event.key);
 
         //...............................................................
         //	If 'Input' returned 1, it means refresh the message display; 2

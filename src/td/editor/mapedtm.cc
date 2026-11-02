@@ -1749,7 +1749,6 @@ int MapEditClass::Team_Members(HousesType house) {
     **	Get user input.
     */
     const engine::window::InputEvent input_event = commands.Input(view);
-    const engine::window::KeyNumber input = input_event.key;
 
     // The mouse buttons set or clear the 'held' values that step the member
     // count while a button is down.
@@ -1770,7 +1769,7 @@ int MapEditClass::Team_Members(HousesType house) {
     /*
     **	Process input.
     */
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       /*
       **	OK: save values & return.
       */

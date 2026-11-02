@@ -3211,7 +3211,6 @@ int Com_Scenario_Dialog() {
   ........................................................................*/
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
-  engine::window::KeyNumber input = KN_NONE;
 
   char namebuf[MPLAYER_NAME_MAX] = {0};  // buffer for player's name
   char credbuf[CREDITSBUF_MAX];          // for credit edit box
@@ -3647,8 +3646,7 @@ int Com_Scenario_Dialog() {
     /*
     ........................... Get user input ............................
     */
-    const engine::window::InputEvent input_event = commands.Input(view);
-    input = input_event.key;
+    engine::window::InputEvent input_event = commands.Input(view);
 
     /*
     ---------------------------- Process input ----------------------------
@@ -3674,7 +3672,7 @@ int Com_Scenario_Dialog() {
       changed = 1;
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       /*------------------------------------------------------------------
       User edits the name field; retransmit new game options
       ------------------------------------------------------------------*/
@@ -3934,7 +3932,7 @@ int Com_Scenario_Dialog() {
       case KN_ESC:
         if ((!ready_to_go) &&
             (TheSession().messages().Get_Edit_Buf() != nullptr)) {
-          TheSession().messages().Input(input);
+          TheSession().messages().Input(input_event.key);
           display = std::max(display, REDRAW_MESSAGE);
           break;
         }
@@ -3959,9 +3957,9 @@ int Com_Scenario_Dialog() {
         F4/SEND/'M' = send a message
         ...............................................................*/
         if (TheSession().messages().Get_Edit_Buf() == nullptr) {
-          if (input == KN_M ||
-              input == engine::window::ButtonKey(kButtonSend) ||
-              input == KN_F4) {
+          if (input_event.key == KN_M ||
+              input_event.key == engine::window::ButtonKey(kButtonSend) ||
+              input_event.key == KN_F4) {
             base::FillBytes(base::ObjectBytes(txt), 0, 80);
 
             base::SafeCopy(txt, Text_String(TXT_MESSAGE));  // "Message:"
@@ -3981,8 +3979,8 @@ int Com_Scenario_Dialog() {
             break;
           }
         } else {
-          if (input == engine::window::ButtonKey(kButtonSend)) {
-            input = KN_RETURN;
+          if (input_event.key == engine::window::ButtonKey(kButtonSend)) {
+            input_event.key = KN_RETURN;
           }
         }
 
@@ -3996,7 +3994,7 @@ int Com_Scenario_Dialog() {
         /*...............................................................
         Service keyboard input for any message being edited.
         ...............................................................*/
-        i = TheSession().messages().Input(input);
+        i = TheSession().messages().Input(input_event.key);
 
         /*...............................................................
         If 'Input' returned 1, it means refresh the message display.
@@ -4665,7 +4663,6 @@ int Com_Show_Scenario_Dialog() {
   ........................................................................*/
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
-  engine::window::KeyNumber input = KN_NONE;
 
   char namebuf[MPLAYER_NAME_MAX] = {0};  // buffer for player's name
   const int cbox_x[] = {d_dialog_cx,
@@ -5046,8 +5043,7 @@ int Com_Show_Scenario_Dialog() {
     /*
     ........................... Get user input ............................
     */
-    const engine::window::InputEvent input_event = commands.Input(view);
-    input = input_event.key;
+    engine::window::InputEvent input_event = commands.Input(view);
 
     /*
     ---------------------------- Process input ----------------------------
@@ -5082,7 +5078,7 @@ int Com_Show_Scenario_Dialog() {
       }
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       /*------------------------------------------------------------------
       House Buttons: set the player's desired House
       ------------------------------------------------------------------*/
@@ -5123,7 +5119,7 @@ int Com_Show_Scenario_Dialog() {
       case KN_ESC:
         if ((!ready_to_go) &&
             (TheSession().messages().Get_Edit_Buf() != nullptr)) {
-          TheSession().messages().Input(input);
+          TheSession().messages().Input(input_event.key);
           display = REDRAW_MESSAGE;
           break;
         }
@@ -5145,9 +5141,9 @@ int Com_Show_Scenario_Dialog() {
           F4/SEND/'M' = send a message
           ...............................................................*/
           if (TheSession().messages().Get_Edit_Buf() == nullptr) {
-            if (input == KN_M ||
-                input == engine::window::ButtonKey(kButtonSend) ||
-                input == KN_F4) {
+            if (input_event.key == KN_M ||
+                input_event.key == engine::window::ButtonKey(kButtonSend) ||
+                input_event.key == KN_F4) {
               base::FillBytes(base::ObjectBytes(txt), 0, 80);
 
               base::SafeCopy(txt, Text_String(TXT_MESSAGE));  // "Message:"
@@ -5165,8 +5161,8 @@ int Com_Show_Scenario_Dialog() {
               break;
             }
           } else {
-            if (input == engine::window::ButtonKey(kButtonSend)) {
-              input = KN_RETURN;
+            if (input_event.key == engine::window::ButtonKey(kButtonSend)) {
+              input_event.key = KN_RETURN;
             }
           }
 
@@ -5181,7 +5177,7 @@ int Com_Show_Scenario_Dialog() {
           Re-draw the messages & service keyboard input for any message
           being edited.
           ...............................................................*/
-          i = TheSession().messages().Input(input);
+          i = TheSession().messages().Input(input_event.key);
 
           /*...............................................................
           If 'Input' returned 1, it means refresh the message display.

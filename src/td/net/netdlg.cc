@@ -924,7 +924,6 @@ static int Net_Join_Dialog() {
   ........................................................................*/
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
-  engine::window::KeyNumber input = KN_NONE;
   const int cbox_x[] = {d_gdi_x,
                         d_gdi_x + d_color_w,
                         d_gdi_x + (d_color_w * 2),
@@ -1321,8 +1320,7 @@ static int Net_Join_Dialog() {
     /*
     ........................... Get user input ............................
     */
-    const engine::window::InputEvent input_event = commands.Input(view);
-    input = input_event.key;
+    engine::window::InputEvent input_event = commands.Input(view);
 
     /*
     ---------------------------- Process input ----------------------------
@@ -1344,7 +1342,7 @@ static int Net_Join_Dialog() {
       display = REDRAW_COLORS;
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       /*------------------------------------------------------------------
       User clicks on the game list:
       - If we've joined a game, don't allow the selected item to change;
@@ -1403,7 +1401,7 @@ static int Net_Join_Dialog() {
       ------------------------------------------------------------------*/
       case KN_ESC:
         if (TheSession().messages().Get_Edit_Buf() != nullptr) {
-          TheSession().messages().Input(input);
+          TheSession().messages().Input(input_event.key);
           display = REDRAW_MESSAGE;
           break;
         }
@@ -1529,9 +1527,9 @@ static int Net_Join_Dialog() {
         F4/SEND/'M' = edit a message
         ...............................................................*/
         if (TheSession().messages().Get_Edit_Buf() == nullptr) {
-          if ((input == KN_M && joinstate == JOIN_CONFIRMED) ||
-              input == engine::window::ButtonKey(kButtonSend) ||
-              input == KN_F4) {
+          if ((input_event.key == KN_M && joinstate == JOIN_CONFIRMED) ||
+              input_event.key == engine::window::ButtonKey(kButtonSend) ||
+              input_event.key == KN_F4) {
             base::FillBytes(base::ObjectBytes(txt), 0, 80);
 
             base::SafeCopy(txt, Text_String(TXT_TO_ALL));  // "To All:"
@@ -1551,13 +1549,13 @@ static int Net_Join_Dialog() {
 
             break;
           }
-        } else if (input == engine::window::ButtonKey(kButtonSend)) {
+        } else if (input_event.key == engine::window::ButtonKey(kButtonSend)) {
           /*...............................................................
           If we're already editing a message and the user clicks on
           'Send', translate our input to a Return so Messages.Input()
           will work properly.
           ...............................................................*/
-            input = KN_RETURN;
+          input_event.key = KN_RETURN;
         }
 
         /*...............................................................
@@ -1570,7 +1568,7 @@ static int Net_Join_Dialog() {
         /*...............................................................
         Service keyboard input for any message being edited.
         ...............................................................*/
-        i = TheSession().messages().Input(input);
+        i = TheSession().messages().Input(input_event.key);
 
         /*...............................................................
         If 'Input' returned 1, it means refresh the message display.

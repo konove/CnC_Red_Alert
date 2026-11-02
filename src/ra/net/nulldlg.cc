@@ -2720,7 +2720,6 @@ int Com_Scenario_Dialog(bool skirmish) {
   ........................................................................*/
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
-  engine::window::KeyNumber input = KN_NONE;
 
   const int playertabs[] = {77 * 2};     // tabs for player list box
   const int optiontabs[] = {8};          // tabs for player list box
@@ -3274,8 +3273,7 @@ int Com_Scenario_Dialog(bool skirmish) {
       */
       messages_have_focus = TheSession().Messages.Has_Edit_Focus();
       const bool droplist_is_dropped = housebtn.IsDropped;
-      const engine::window::InputEvent input_event = commands.Input(view);
-      input = input_event.key;
+      engine::window::InputEvent input_event = commands.Input(view);
 
       /*
       ** Sort out the input focus between the name edit box and the message
@@ -3297,7 +3295,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         display = REDRAW_BACKGROUND;
       }
 
-      if ((input & KN_BUTTON) && housebtn.IsDropped) {
+      if ((input_event.key & KN_BUTTON) && housebtn.IsDropped) {
         housebtn.Collapse();
         display = REDRAW_BACKGROUND;
       }
@@ -3334,7 +3332,7 @@ int Com_Scenario_Dialog(bool skirmish) {
         }
       }
 
-      switch (static_cast<int>(input)) {
+      switch (static_cast<int>(input_event.key)) {
         /*------------------------------------------------------------------
         User edits the name field; retransmit new game options
         ------------------------------------------------------------------*/
@@ -3560,7 +3558,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             MessageDialog().Show(TXT_ONLY_ONE, TXT_OOPS, TXT_NONE);
             display = REDRAW_ALL;
           }
-          if (input == engine::window::ButtonKey(kButtonLoad)) {
+          if (input_event.key == engine::window::ButtonKey(kButtonLoad)) {
             load_game = true;
           }
           break;
@@ -3590,7 +3588,7 @@ int Com_Scenario_Dialog(bool skirmish) {
             /*...............................................................
             Service keyboard input for any message being edited.
             ...............................................................*/
-            i = TheSession().Messages.Input(input);
+            i = TheSession().Messages.Input(input_event.key);
 
             /*...............................................................
             If 'Input' returned 1, it means refresh the message display; 2
@@ -5100,8 +5098,7 @@ int Com_Show_Scenario_Dialog() {
     */
     messages_have_focus = TheSession().Messages.Has_Edit_Focus();
     const bool droplist_is_dropped = housebtn.IsDropped;
-    const engine::window::InputEvent input_event = commands.Input(view);
-    engine::window::KeyNumber input = input_event.key;
+    engine::window::InputEvent input_event = commands.Input(view);
 
     /*
     ** Sort out the input focus between the name edit box and the message system
@@ -5182,7 +5179,7 @@ int Com_Show_Scenario_Dialog() {
       }
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
 #ifdef OLDWAY
       /*------------------------------------------------------------------
       House Buttons: set the player's desired House
@@ -5245,7 +5242,7 @@ int Com_Show_Scenario_Dialog() {
         /*...............................................................
         Service keyboard input for any message being edited.
         ...............................................................*/
-        i = TheSession().Messages.Input(input);
+        i = TheSession().Messages.Input(input_event.key);
 
         /*...............................................................
         If 'Input' returned 1, it means refresh the message display; 2

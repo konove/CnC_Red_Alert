@@ -163,10 +163,7 @@ static void CyclePalette() {
 
 // Reads one input event from the map and dispatches any keypress.
 static void ProcessInput() {
-  engine::window::KeyNumber input = engine::window::KN_NONE;
-  int x = 0;
-  int y = 0;
-  input = TheMap().Input(x, y).key;
+  engine::window::KeyNumber input = TheMap().Input().key;
   if (input != engine::window::KN_NONE) {
     Keyboard_Process(input);
   }

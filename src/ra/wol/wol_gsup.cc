@@ -563,7 +563,6 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
 
   display = REDRAW_ALL;  // redraw level
   bProcess = true;       // process while true
-  engine::window::KeyNumber input = KN_NONE;
 
   int64_t timeWaitingToStartTimeout = 0;  //	Set when the wait begins.
 
@@ -1273,13 +1272,11 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
     }
 
     engine::window::InputEvent input_event = commands.Input(view);
-    input = input_event.key;
 
     if (bHackFocus) {
       pEditSend->SetFocus();
       pEditSend->FlagToRedraw();
       input_event = commands.Input(view);
-      input = input_event.key;
       bHackFocus = false;
     }
 
@@ -1369,7 +1366,7 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
       }
     }
 
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(input_event.key)) {
       case engine::window::ButtonKey(kButtonDisconnect):
         if (MessageDialog().Show(TXT_WOL_CONFIRMLOGOUT, TXT_YES, TXT_NO) == 0) {
           //					debugprint( "Logging out from

@@ -1389,7 +1389,6 @@ int MapEditClass::Load_Scenario() {
       **	Process user input
       */
       const engine::window::InputEvent input_event = commands.Input(view);
-      const engine::window::KeyNumber input = input_event.key;
 
       /*
       **	Normal button processing: This is done when the mouse button is
@@ -1422,7 +1421,7 @@ int MapEditClass::Load_Scenario() {
           }
         }
 
-        switch (static_cast<int>(input)) {
+        switch (static_cast<int>(input_event.key)) {
           case KN_RETURN:
           case engine::window::ButtonKey(kButtonOk):
             cancel = false;

@@ -559,7 +559,6 @@ bool MapEditClass::Add_To_List(const ObjectTypeClass* object) {
  *   10/20/1994 BR : Created.                                              *
  *=========================================================================*/
 void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
-  engine::window::KeyNumber& input = event.key;
   int rc = 0;
   Cell cell{};
   int found = 0;      // for removing a waypoint label
@@ -568,8 +567,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
   /*------------------------------------------------------------------------
   Trap 'F2' regardless of whether we're in game or editor mode
   ------------------------------------------------------------------------*/
-  if (TheDebugState().developer_mode() &&
-      (/*(input == KN_F2 && Session == GAME_SOLO) ||*/ input == Ctrl(KN_F2))) {
+  if (TheDebugState().developer_mode() && event.key == Ctrl(KN_F2)) {
     TheWorld().scenario_init() = 0;
 
     /*
@@ -588,7 +586,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         ................ If save cancelled, abort game ..................
         */
         if (Save_Scenario() != 0) {
-          input = KN_NONE;
+          event.key = KN_NONE;
         } else {
           Changed = false;
           Go_Editor(!TheDebugState().map_editor_active());
@@ -687,7 +685,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
   }
 
   /*------------------------------------------------------------------------
-  Trap special editing keys; if one is detected, set 'input' to 0 to
+  Trap special editing keys; if one is detected, clear the event's key to
   prevent a conflict with parent's AI().
   ------------------------------------------------------------------------*/
   // A right-click pops up the main menu.
@@ -721,7 +719,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     event = {};
   }
 
-  switch (static_cast<int>(input)) {
+  switch (static_cast<int>(event.key)) {
     /*---------------------------------------------------------------------
     F6 = toggle passable/impassable display
     ---------------------------------------------------------------------*/
@@ -729,7 +727,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       TheDebugState().set_show_passability(!TheDebugState().show_passability());
       TheScreen().hidden_page().view().Clear();
       Flag_To_Redraw(true);
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -749,7 +747,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         */
         Start_Placement();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -766,7 +764,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         } else {
           Cancel_Placement();
         }
-        input = KN_NONE;
+        event.key = KN_NONE;
         break;
       }
       /*
@@ -774,7 +772,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       */
       if (CurTrigger) {
         Stop_Trigger_Placement();
-        input = KN_NONE;
+        event.key = KN_NONE;
         break;
       }
       rc = MessageDialog().Show("Exit Scenario Editor?", TXT_YES, TXT_NO);
@@ -786,7 +784,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       .......... User doesn't want to exit; return to editor ..........
       */
       if (rc == 1) {
-        input = KN_NONE;
+        event.key = KN_NONE;
         break;
       }
 
@@ -807,7 +805,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           .............. If save cancelled, abort exit ..............
           */
           if (Save_Scenario() != 0) {
-            input = KN_NONE;
+            event.key = KN_NONE;
             break;
           }
           Changed = false;
@@ -823,7 +821,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (PendingObject) {
         Place_Prev();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -833,7 +831,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (PendingObject) {
         Place_Next();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -843,7 +841,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (PendingObject) {
         Place_Prev_Category();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -853,7 +851,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (PendingObject) {
         Place_Next_Category();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -878,7 +876,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         Flag_To_Redraw(true);
         Render();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -913,7 +911,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       (*this).at(Cell::Containing(TacticalCoord)).IsWaypoint = true;
       Flag_Cell(Cell::Containing(TacticalCoord));
       Changed = true;
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -953,7 +951,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       (*this).at(TheWorld().current_cell()).IsWaypoint = true;
       Flag_Cell(TheWorld().current_cell());
       Changed = true;
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -988,7 +986,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (TheWorld().current_cell().index() != 0) {
         // Key numbers are SDL scancodes, which run from A to Z and from 1 to 9
         // in order, whatever the keyboard layout types.
-        waypt_idx = KeyCode(input) - KN_A;
+        waypt_idx = KeyCode(event.key) - KN_A;
         /*...............................................................
         Unflag cell for this waypoint if there is one
         ...............................................................*/
@@ -1005,7 +1003,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         Changed = true;
         Flag_Cell(TheWorld().current_cell());
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1019,7 +1017,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       If there's a current cell, place the flag & waypoint there.
       ------------------------------------------------------------------*/
       if (TheWorld().current_cell().index() != 0) {
-        waypt_idx = KeyCode(input) - KN_1;
+        waypt_idx = KeyCode(event.key) - KN_1;
         house =
             static_cast<HousesType>(static_cast<int>(HOUSE_MULTI1) + waypt_idx);
         if (HouseClass::As_Pointer(house)) {
@@ -1032,7 +1030,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         waypoint.
         ------------------------------------------------------------------*/
         if (!TheWorld().current_object().empty()) {
-          waypt_idx = KeyCode(input) - KN_1;
+          waypt_idx = KeyCode(event.key) - KN_1;
           house = static_cast<HousesType>(static_cast<int>(HOUSE_MULTI1) +
                                           waypt_idx);
           if (HouseClass::As_Pointer(house) &&
@@ -1045,7 +1043,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           }
         }
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1090,7 +1088,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         Changed = true;
         Flag_Cell(TheWorld().current_cell());
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1101,7 +1099,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       if (PendingObject) {
         Toggle_House();
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1164,14 +1162,14 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           }
         }
         LastClickTime = engine::platform::SystemTicks();
-        input = KN_NONE;
+        event.key = KN_NONE;
       } else {
         /*
         -------------------------- Left Button UP --------------------------
         */
         LMouseDown = false;
         GrabbedObject = nullptr;
-        input = KN_NONE;
+        event.key = KN_NONE;
       }
       break;
 
@@ -1183,10 +1181,10 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     case Shift(Alt(KN_LEFT)):
     case Shift(Alt(KN_RIGHT)):
       if (std::ssize(TheWorld().current_object())) {
-        base::At(TheWorld().current_object(), 0)->Move(KN_To_Facing(input));
+        base::At(TheWorld().current_object(), 0)->Move(KN_To_Facing(event.key));
         Changed = true;
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1247,7 +1245,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
           Changed = true;
         }
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1255,7 +1253,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
     ---------------------------------------------------------------------*/
     case KN_TAB:
       Select_Next();
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1271,7 +1269,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
       /*..................................................................
       Convert input value into a house value; assume HOUSE_GOOD is 0
       ..................................................................*/
-      house = static_cast<HousesType>(ButtonId(input) - kPopupGdi);
+      house = static_cast<HousesType>(ButtonId(event.key) - kPopupGdi);
       /*..................................................................
       If that house doesn't own this object, try to transfer it
       ..................................................................*/
@@ -1284,7 +1282,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
                         Buttons, kPopupGdi);
       TheScreen().hidden_page().view().Clear();
       Flag_To_Redraw(true);
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1305,7 +1303,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         }
       }
       Flag_To_Redraw(true);
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1343,7 +1341,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         */
         absl::SNPrintF(HealthBuf, sizeof(HealthBuf), "%d", strength);
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1374,7 +1372,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         }
       }
 
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     /*---------------------------------------------------------------------
@@ -1387,7 +1385,7 @@ void MapEditClass::AI(engine::window::InputEvent& event, int x, int y) {
         TheScreen().hidden_page().view().Clear();
         Flag_To_Redraw(true);
       }
-      input = KN_NONE;
+      event.key = KN_NONE;
       break;
 
     default:

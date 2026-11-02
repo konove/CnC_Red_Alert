@@ -110,9 +110,8 @@ class GScreenClass {
   virtual void Init_Theater(TheaterType theater);  // Theater-specific inits
 
   // Reads one input event, if any, runs it through the map's gadgets and
-  // AI(), and returns what is left of it. Called every game tick. Sets `x`
-  // and `y` to the mouse's position.
-  virtual engine::window::InputEvent Input(int& x, int& y);
+  // AI(), and returns what is left of it. Called every game tick.
+  virtual engine::window::InputEvent Input();
 
   // Lets each map layer act on `event`, with the mouse at `x`, `y`. A layer
   // that uses up the event's key sets it to KN_NONE.

@@ -249,26 +249,10 @@ void GScreenClass::Flag_To_Redraw(bool complete) {
   }
 }
 
-/***********************************************************************************************
- * GScreenClass::Input -- Fetches input and processes gadgets. *
- *                                                                                             *
- *    This routine will fetch the keyboard/mouse input and dispatch this through
- *the gadget    * system. *
- *                                                                                             *
- * INPUT:   key      -- Reference to the key code (for future examination). *
- *                                                                                             *
- *          x,y      -- Reference to mouse coordinates (for future examination).
- **
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/19/1995 JLB : Created. *
- *=============================================================================================*/
-engine::window::InputEvent GScreenClass::Input(int& x, int& y) {
-  x = game::TheMouse().x();
-  y = game::TheMouse().y();
+// The layers see the mouse where it was before the gadgets took the event.
+engine::window::InputEvent GScreenClass::Input() {
+  const int x = game::TheMouse().x();
+  const int y = game::TheMouse().y();
 
   engine::window::InputEvent event;
   if (!Buttons.empty()) {
