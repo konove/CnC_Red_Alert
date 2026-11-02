@@ -62,7 +62,7 @@ void WOLEditClass::DrawText(PixelView& view, const char* text) {
   const int text_width = StringPixelWidth(style, text);
   if (HasFocus() &&  //	strlen(text) < MaxLength &&
       text_width + StringPixelWidth(style, "_") < width() - 2) {
-    printer.PrintClipped("_", {x() + 1 + text_width, y() + 1}, -1);
+    printer.Print("_", {x() + 1 + text_width, y() + 1});
   }
 }
 

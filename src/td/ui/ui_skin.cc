@@ -158,8 +158,7 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
     if (focused && std::cmp_less(text.size(), max_length) &&
         StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
             width - 2) {
-      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
-                           -1);
+      printer.Print("_", {x + 1 + StringPixelWidth(style, text), y + 1});
     }
   } else {
     const TextPrinter printer(
@@ -171,8 +170,7 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
         StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
             width - 2) {
       // `focused` holds here, so the printer is the blue one.
-      printer.PrintClipped("_", {x + 1 + StringPixelWidth(style, text), y + 1},
-                           -1);
+      printer.Print("_", {x + 1 + StringPixelWidth(style, text), y + 1});
     }
   }
 }

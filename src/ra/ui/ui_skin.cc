@@ -140,8 +140,8 @@ void UiSkin::DrawEditText(PixelView& view, const std::string_view text,
   if (focused && std::cmp_less(text.size(), max_length) &&
       StringPixelWidth(style, text) + StringPixelWidth(style, "_") <
           width - 2) {
-    printer.PrintClipped(
-        "_", {at.x() + 1 + StringPixelWidth(style, text), at.y() + 1}, -1);
+    printer.Print("_",
+                  {at.x() + 1 + StringPixelWidth(style, text), at.y() + 1});
   }
 }
 

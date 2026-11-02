@@ -331,6 +331,18 @@ target_compile_definitions(ra_seditdlg_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_seditdlg_test)
 apply_language_setting(ra_seditdlg_test)
 
+# Draws edit field text with UiSkin onto a page of its own, in UiFixture's
+# block font.
+add_gtest(
+    NAME ra_ui_skin_test
+    SOURCES ui/ui_skin_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS ra_engine
+)
+target_compile_definitions(ra_ui_skin_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_ui_skin_test)
+apply_language_setting(ra_ui_skin_test)
+
 # Prints with TextPrinter onto a page of its own, in UiFixture's block font.
 add_gtest(
     NAME ra_text_printer_test
