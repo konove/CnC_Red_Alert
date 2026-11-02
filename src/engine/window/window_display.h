@@ -17,6 +17,7 @@
 #include "engine/gfx/pixel_surface.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
+#include "engine/window/sdl_util.h"
 
 namespace engine::window {
 
@@ -43,8 +44,8 @@ class WindowDisplay : public Display {
   // Adopts an SDL_Window and SDL_Renderer the caller made and keeps owning,
   // and drops the game's events. For tests that need a renderer without a
   // game window.
-  WindowDisplay(void* window ABSL_ATTRIBUTE_LIFETIME_BOUND,
-                void* renderer ABSL_ATTRIBUTE_LIFETIME_BOUND);
+  WindowDisplay(SDL_Window* window ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                SDL_Renderer* renderer ABSL_ATTRIBUTE_LIFETIME_BOUND);
   ~WindowDisplay() override;
 
   WindowDisplay(const WindowDisplay&) = delete;
@@ -165,21 +166,21 @@ class WindowDisplay : public Display {
   // scaled_frame_texture_. Returns false if SDL refused the texture.
   bool UploadScaledFrame();
 
-  // SDL types, held as void* so that this header pulls in no SDL headers.
-  void* window_ = nullptr;    // SDL_Window*, the program's one window
-  void* renderer_ = nullptr;  // SDL_Renderer*, what presents it
-  // Whether this Display created window_ and renderer_ and must destroy them.
-  bool owns_window_ = false;
-  // SDL_Surface*, the 8-bit pixels the game draws on; null before
-  // SetVideoMode().
-  void* palette_surface_ = nullptr;
-  // SDL_Texture*, the surface converted to ARGB for presenting, with alpha
-  // blending so that it can be drawn over a backdrop; null exactly when
-  // palette_surface_ is.
-  void* window_texture_ = nullptr;
-  // SDL_Texture* holding the scaled frame, stretched to the window when
-  // presented; null while the surface is what the window shows.
-  void* scaled_frame_texture_ = nullptr;
+  // The window and renderer that Init() created, null for ones a test lent
+  // the adopting constructor. Declared in this order so that the renderer is
+  // destroyed before its window.
+  SdlPtr<SDL_Window> owned_window_;
+  SdlPtr<SDL_Renderer> owned_renderer_;
+  SDL_Window* window_ = nullptr;      // the program's one window
+  SDL_Renderer* renderer_ = nullptr;  // what presents it
+  // The 8-bit pixels the game draws on; null before SetVideoMode().
+  SdlPtr<SDL_Surface> palette_surface_;
+  // The surface converted to ARGB for presenting, with alpha blending so that
+  // it can be drawn over a backdrop; null exactly when palette_surface_ is.
+  SdlPtr<SDL_Texture> window_texture_;
+  // The scaled frame, stretched to the window when presented; null while the
+  // surface is what the window shows.
+  SdlPtr<SDL_Texture> scaled_frame_texture_;
   int scaled_frame_width_ = 0;
   int scaled_frame_height_ = 0;
   // The paletted pixels behind scaled_frame_texture_, scaled_frame_width_ x
@@ -207,7 +208,7 @@ class ScriptedWindowDisplay final : public WindowDisplay {
  public:
   // As WindowDisplay's: for the game, and adopting a renderer for tests.
   explicit ScriptedWindowDisplay(DisplayClient& client);
-  ScriptedWindowDisplay(void* window, void* renderer);
+  ScriptedWindowDisplay(SDL_Window* window, SDL_Renderer* renderer);
 
   [[nodiscard]] bool redraw_pending() const override;
 

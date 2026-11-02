@@ -30,6 +30,7 @@
 #include "engine/gfx/pixel_surface.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
+#include "engine/window/sdl_util.h"
 
 namespace engine::window {
 
@@ -59,7 +60,7 @@ WindowDisplay::WindowDisplay() = default;
 
 WindowDisplay::WindowDisplay(DisplayClient& client) : Display(client) {}
 
-WindowDisplay::WindowDisplay(void* window, void* renderer)
+WindowDisplay::WindowDisplay(SDL_Window* window, SDL_Renderer* renderer)
     : window_(window), renderer_(renderer) {}
 
 WindowDisplay::~WindowDisplay() {
@@ -67,15 +68,6 @@ WindowDisplay::~WindowDisplay() {
   // virtual functions: whatever derived from this is already gone.
   WindowDisplay::CancelRedraw();
   FreeVideoMode();
-  if (!owns_window_) {
-    return;
-  }
-  if (renderer_ != nullptr) {
-    SDL_DestroyRenderer(static_cast<SDL_Renderer*>(renderer_));
-  }
-  if (window_ != nullptr) {
-    SDL_DestroyWindow(static_cast<SDL_Window*>(window_));
-  }
 }
 
 bool WindowDisplay::Init(const char* title, int width, int height) {
@@ -87,34 +79,34 @@ bool WindowDisplay::Init(const char* title, int width, int height) {
   constexpr Uint32 kWindowFlags = Uint32{SDL_WINDOW_RESIZABLE} |
                                   Uint32{SDL_WINDOW_ALLOW_HIGHDPI} |
                                   Uint32{SDL_WINDOW_HIDDEN};
-  SDL_Window* window = SDL_CreateWindow(
+  SdlPtr<SDL_Window> window(SDL_CreateWindow(
       title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-      width * kWindowScale, height * kWindowScale, kWindowFlags);
-  if (window == nullptr) {
+      width * kWindowScale, height * kWindowScale, kWindowFlags));
+  if (!window) {
     return false;
   }
 
-  SDL_Renderer* renderer =
-      SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC);
-  if (renderer == nullptr) {
-    SDL_DestroyWindow(window);
+  SdlPtr<SDL_Renderer> renderer(
+      SDL_CreateRenderer(window.get(), -1, SDL_RENDERER_PRESENTVSYNC));
+  if (!renderer) {
     return false;
   }
 
-  window_ = window;
-  renderer_ = renderer;
-  owns_window_ = true;
+  owned_window_ = std::move(window);
+  owned_renderer_ = std::move(renderer);
+  window_ = owned_window_.get();
+  renderer_ = owned_renderer_.get();
 
   // Keep the logical size at the game's resolution and let SDL scale to the
   // window.
-  SDL_RenderSetLogicalSize(renderer, width, height);
-  SDL_RenderSetIntegerScale(renderer, SDL_TRUE);
-  SDL_ShowWindow(window);
+  SDL_RenderSetLogicalSize(renderer_, width, height);
+  SDL_RenderSetIntegerScale(renderer_, SDL_TRUE);
+  SDL_ShowWindow(window_);
 
   // Sometimes the window is not created until it has content, so we get stuck
   // waiting for a focus it can never get because it does not exist.
-  SDL_RenderClear(renderer);
-  SDL_RenderPresent(renderer);
+  SDL_RenderClear(renderer_);
+  SDL_RenderPresent(renderer_);
   return true;
 }
 
@@ -124,35 +116,29 @@ void WindowDisplay::SetIcon(engine::gfx::IcoImage icon) {
     return;
   }
   // The surface borrows the pixels; SDL_SetWindowIcon copies them.
-  SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormatFrom(
+  const SdlPtr<SDL_Surface> surface(SDL_CreateRGBSurfaceWithFormatFrom(
       icon.rgba.data(), icon.width, icon.height, 32, icon.width * 4,
-      SDL_PIXELFORMAT_RGBA32);
-  if (surface == nullptr) {
+      SDL_PIXELFORMAT_RGBA32));
+  if (!surface) {
     return;
   }
-  SDL_SetWindowIcon(static_cast<SDL_Window*>(window_), surface);
-  SDL_FreeSurface(surface);
+  SDL_SetWindowIcon(window_, surface.get());
 }
 
 bool WindowDisplay::SetVideoMode(const int width, const int height) {
   ResetVideoMode();
-  SDL_Texture* texture = SDL_CreateTexture(
-      static_cast<SDL_Renderer*>(renderer_), SDL_PIXELFORMAT_ARGB8888,
-      SDL_TEXTUREACCESS_STREAMING, width, height);
-  SDL_Surface* surface = SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0);
-  if (texture == nullptr || surface == nullptr) {
-    if (texture != nullptr) {
-      SDL_DestroyTexture(texture);
-    }
-    if (surface != nullptr) {
-      SDL_FreeSurface(surface);
-    }
+  SdlPtr<SDL_Texture> texture(
+      SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888,
+                        SDL_TEXTUREACCESS_STREAMING, width, height));
+  SdlPtr<SDL_Surface> surface(
+      SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
+  if (!texture || !surface) {
     return false;
   }
   // Opaque everywhere unless a backdrop is up, so blending only matters then.
-  SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
-  window_texture_ = texture;
-  palette_surface_ = surface;
+  SDL_SetTextureBlendMode(texture.get(), SDL_BLENDMODE_BLEND);
+  window_texture_ = std::move(texture);
+  palette_surface_ = std::move(surface);
   return true;
 }
 
@@ -163,35 +149,24 @@ void WindowDisplay::ResetVideoMode() {
 
 void WindowDisplay::FreeVideoMode() {
   FreeScaledFrame();
-  if (window_texture_ != nullptr) {
-    SDL_DestroyTexture(static_cast<SDL_Texture*>(window_texture_));
-    window_texture_ = nullptr;
-  }
-  if (palette_surface_ != nullptr) {
-    SDL_FreeSurface(static_cast<SDL_Surface*>(palette_surface_));
-    palette_surface_ = nullptr;
-  }
+  window_texture_.reset();
+  palette_surface_.reset();
 }
 
 std::optional<PixelSurface::Pixels> WindowDisplay::Lock() {
-  auto* surface = static_cast<SDL_Surface*>(palette_surface_);
-  if (surface == nullptr || SDL_LockSurface(surface) != 0) {
+  if (!palette_surface_ || SDL_LockSurface(palette_surface_.get()) != 0) {
     return std::nullopt;
   }
-  // SDL_LockSurface exposes pitch bytes for each of the surface's rows until
-  // it is unlocked.
-  const auto bytes =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(static_cast<uint8_t*>(surface->pixels),
-                base::ToSize(surface->pitch) * base::ToSize(surface->h));
-  return Pixels{.bytes = bytes, .pitch = surface->pitch};
+  // The bytes stay valid until the surface is unlocked.
+  return Pixels{.bytes = SurfaceBytes(*palette_surface_),
+                .pitch = palette_surface_->pitch};
 }
 
 void WindowDisplay::Unlock() {
   if (palette_surface_ == nullptr) {
     return;
   }
-  SDL_UnlockSurface(static_cast<SDL_Surface*>(palette_surface_));
+  SDL_UnlockSurface(palette_surface_.get());
   // The game drew on the surface, so it is what the window shows from now on,
   // over a backdrop or instead of a movie frame.
   if (!backdrop_) {
@@ -214,7 +189,7 @@ void WindowDisplay::FrameEnded() {
 }
 
 void WindowDisplay::Present(const bool end_frame) {
-  auto* renderer = static_cast<SDL_Renderer*>(renderer_);
+  SDL_Renderer* renderer = renderer_;
   // A movie frame stays up until the game draws again (the mission map
   // select keeps the movie's last frame on screen indefinitely), and only an
   // end of frame presents it.
@@ -226,8 +201,7 @@ void WindowDisplay::Present(const bool end_frame) {
     }
 
     SDL_RenderClear(renderer);
-    SDL_RenderCopy(renderer, static_cast<SDL_Texture*>(scaled_frame_texture_),
-                   nullptr, nullptr);
+    SDL_RenderCopy(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
     PresentFrame();
     FrameEnded();
     return;
@@ -245,18 +219,16 @@ void WindowDisplay::Present(const bool end_frame) {
   UploadSurface(backdrop_);
   SDL_RenderClear(renderer);
   if (backdrop_) {
-    SDL_RenderCopy(renderer, static_cast<SDL_Texture*>(scaled_frame_texture_),
-                   nullptr, nullptr);
+    SDL_RenderCopy(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
   }
-  SDL_RenderCopy(renderer, static_cast<SDL_Texture*>(window_texture_), nullptr,
-                 nullptr);
+  SDL_RenderCopy(renderer, window_texture_.get(), nullptr, nullptr);
   PresentFrame();
   FrameEnded();
 }
 
 void WindowDisplay::UploadSurface(const bool see_through) {
-  auto* surface = static_cast<SDL_Surface*>(palette_surface_);
-  auto* window_texture = static_cast<SDL_Texture*>(window_texture_);
+  SDL_Surface* surface = palette_surface_.get();
+  SDL_Texture* window_texture = window_texture_.get();
   SDL_Surface* texture_surface = nullptr;
   if (SDL_LockTextureToSurface(window_texture, nullptr, &texture_surface) !=
       0) {
@@ -276,12 +248,8 @@ void WindowDisplay::SetPalette(const engine::gfx::Palette& palette) {
   if (palette_surface_ == nullptr) {
     return;
   }
-  SDL_Palette* sdl_palette =
-      static_cast<SDL_Surface*>(palette_surface_)->format->palette;
-  // SDL owns exactly ncolors entries in the surface palette.
-  const auto colors =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(sdl_palette->colors, base::ToSize(sdl_palette->ncolors));
+  SDL_Palette* sdl_palette = palette_surface_->format->palette;
+  const auto colors = PaletteColors(*sdl_palette);
 
   bool changed = false;
 
@@ -321,7 +289,7 @@ const void* WindowDisplay::palette() const {
   if (palette_surface_ == nullptr) {
     return nullptr;
   }
-  return static_cast<SDL_Surface*>(palette_surface_)->format->palette;
+  return palette_surface_->format->palette;
 }
 
 void WindowDisplay::PresentScaledFrame(const std::span<const uint8_t> frame,
@@ -358,14 +326,10 @@ void WindowDisplay::ShowScaledFrame(const std::span<const uint8_t> frame,
   // changes.
   if (scaled_frame_texture_ == nullptr || scaled_frame_width_ != width ||
       scaled_frame_height_ != height) {
-    if (scaled_frame_texture_ != nullptr) {
-      SDL_DestroyTexture(static_cast<SDL_Texture*>(scaled_frame_texture_));
-    }
-    scaled_frame_texture_ = SDL_CreateTexture(
-        static_cast<SDL_Renderer*>(renderer_), SDL_PIXELFORMAT_RGBA32,
-        SDL_TEXTUREACCESS_STREAMING, width, height);
-    SDL_SetTextureScaleMode(static_cast<SDL_Texture*>(scaled_frame_texture_),
-                            SDL_ScaleModeBest);
+    scaled_frame_texture_.reset(
+        SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32,
+                          SDL_TEXTUREACCESS_STREAMING, width, height));
+    SDL_SetTextureScaleMode(scaled_frame_texture_.get(), SDL_ScaleModeBest);
     scaled_frame_width_ = width;
     scaled_frame_height_ = height;
   }
@@ -386,13 +350,12 @@ bool WindowDisplay::UploadScaledFrame() {
   const std::span<const uint8_t> frame = scaled_frame_;
 
   // The surface's palette is already in 8-bit guns.
-  const auto* sdl_palette =
-      static_cast<SDL_Surface*>(palette_surface_)->format->palette;
+  const SDL_Palette& sdl_palette = *palette_surface_->format->palette;
 
   void* pixels = nullptr;
   int pitch = 0;
-  if (SDL_LockTexture(static_cast<SDL_Texture*>(scaled_frame_texture_), nullptr,
-                      &pixels, &pitch) != 0) {
+  if (SDL_LockTexture(scaled_frame_texture_.get(), nullptr, &pixels, &pitch) !=
+      0) {
     return false;
   }
   // SDL_LockTexture exposes pitch bytes for each texture row.
@@ -400,10 +363,7 @@ bool WindowDisplay::UploadScaledFrame() {
       // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
       std::span(static_cast<uint32_t*>(pixels),
                 base::ToSize(pitch / 4) * base::ToSize(scaled_frame_height_));
-  // SDL owns exactly ncolors entries in the surface palette.
-  const auto colors =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(sdl_palette->colors, base::ToSize(sdl_palette->ncolors));
+  const auto colors = PaletteColors(sdl_palette);
   for (int y = 0; y < scaled_frame_height_; y++) {
     for (int x = 0; x < scaled_frame_width_; x++) {
       const uint8_t idx =
@@ -416,14 +376,13 @@ bool WindowDisplay::UploadScaledFrame() {
           0xFFU << 24U | uint32_t{b} << 16U | uint32_t{g} << 8U | r;
     }
   }
-  SDL_UnlockTexture(static_cast<SDL_Texture*>(scaled_frame_texture_));
+  SDL_UnlockTexture(scaled_frame_texture_.get());
   return true;
 }
 
 void WindowDisplay::FreeScaledFrame() {
   if (scaled_frame_texture_ != nullptr) {
-    SDL_DestroyTexture(static_cast<SDL_Texture*>(scaled_frame_texture_));
-    scaled_frame_texture_ = nullptr;
+    scaled_frame_texture_.reset();
     scaled_frame_width_ = 0;
     scaled_frame_height_ = 0;
     scaled_frame_.clear();
@@ -432,7 +391,7 @@ void WindowDisplay::FreeScaledFrame() {
 }
 
 DisplayPicture WindowDisplay::Capture() const {
-  const auto* surface = static_cast<const SDL_Surface*>(palette_surface_);
+  const SDL_Surface* surface = palette_surface_.get();
   if (surface == nullptr) {
     return {};
   }
@@ -440,16 +399,9 @@ DisplayPicture WindowDisplay::Capture() const {
       .width = surface->w, .height = surface->h, .pixels = {}};
   picture.pixels.reserve(base::ToSize(surface->w) * base::ToSize(surface->h));
 
-  // SDL owns pitch bytes for each of the surface's rows.
-  const auto surface_bytes =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(static_cast<const uint8_t*>(surface->pixels),
-                base::ToSize(surface->pitch) * base::ToSize(surface->h));
   const std::span<const uint8_t> frame = scaled_frame_;
   for (int y = 0; y < surface->h; y++) {
-    const auto row =
-        surface_bytes.subspan(base::ToSize(y) * base::ToSize(surface->pitch),
-                              base::ToSize(surface->w));
+    const auto row = SurfaceRow(*surface, y);
     for (int x = 0; x < surface->w; x++) {
       uint8_t pixel = base::At(row, x);
       // A movie frame shows instead of the surface; a backdrop shows where
@@ -469,7 +421,7 @@ DisplayPicture WindowDisplay::Capture() const {
 
 void WindowDisplay::PresentFrame() {
   WaitForPresentSlot();
-  SDL_RenderPresent(static_cast<SDL_Renderer*>(renderer_));
+  SDL_RenderPresent(renderer_);
 }
 
 void WindowDisplay::WaitForPresentSlot() {
@@ -528,14 +480,12 @@ bool WindowDisplay::redraw_due() const {
 }
 
 void WindowDisplay::Restore() {
-  auto* window = static_cast<SDL_Window*>(window_);
-  SDL_RestoreWindow(window);
-  SDL_RaiseWindow(window);
+  SDL_RestoreWindow(window_);
+  SDL_RaiseWindow(window_);
 }
 
 bool WindowDisplay::HasInputFocus() const {
-  return (SDL_GetWindowFlags(static_cast<SDL_Window*>(window_)) &
-          SDL_WINDOW_INPUT_FOCUS) != 0;
+  return (SDL_GetWindowFlags(window_) & SDL_WINDOW_INPUT_FOCUS) != 0;
 }
 
 // SDL_RenderGetScale() is in the renderer's output pixels, which is what the
@@ -543,7 +493,7 @@ bool WindowDisplay::HasInputFocus() const {
 // widths converts it. A Display adopted without a window has no window units,
 // so its output pixels stand in for them.
 float WindowDisplay::PictureScale() const {
-  auto* renderer = static_cast<SDL_Renderer*>(renderer_);
+  SDL_Renderer* renderer = renderer_;
   if (renderer == nullptr) {
     return 1.0F;
   }
@@ -556,20 +506,20 @@ float WindowDisplay::PictureScale() const {
     return scale;
   }
   int window_width = 0;
-  SDL_GetWindowSize(static_cast<SDL_Window*>(window_), &window_width, nullptr);
+  SDL_GetWindowSize(window_, &window_width, nullptr);
   return scale * static_cast<float>(window_width) /
          static_cast<float>(output_width);
 }
 
 void WindowDisplay::ConfineMouse(const bool confine) {
-  SDL_SetWindowGrab(static_cast<SDL_Window*>(window_),
-                    confine ? SDL_TRUE : SDL_FALSE);
+  SDL_SetWindowGrab(window_, confine ? SDL_TRUE : SDL_FALSE);
 }
 
 ScriptedWindowDisplay::ScriptedWindowDisplay(DisplayClient& client)
     : WindowDisplay(client) {}
 
-ScriptedWindowDisplay::ScriptedWindowDisplay(void* window, void* renderer)
+ScriptedWindowDisplay::ScriptedWindowDisplay(SDL_Window* window,
+                                             SDL_Renderer* renderer)
     : WindowDisplay(window, renderer) {}
 
 void ScriptedWindowDisplay::ScheduleRedraw() { redraw_on_pump_ = true; }

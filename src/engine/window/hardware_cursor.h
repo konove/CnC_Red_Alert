@@ -28,28 +28,15 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "absl/base/attributes.h"
-
-class SDL_Cursor;
-class SDL_Surface;
+#include "engine/gfx/shape.h"
+#include "engine/window/sdl_util.h"
 
 namespace engine::window {
-
-// Deleters that let std::unique_ptr own SDL cursors and surfaces.
-struct SdlCursorDeleter {
-  void operator()(SDL_Cursor* cursor) const noexcept;
-};
-
-struct SdlSurfaceDeleter {
-  void operator()(SDL_Surface* surface) const noexcept;
-};
-
-using SdlCursorPtr = std::unique_ptr<SDL_Cursor, SdlCursorDeleter>;
-using SdlSurfacePtr = std::unique_ptr<SDL_Surface, SdlSurfaceDeleter>;
 
 // The hardware cursor that replaces the original's software cursor.
 //
@@ -165,10 +152,10 @@ class HardwareCursor {
   bool InstallCursor(SDL_Surface& surface, int hot_x, int hot_y);
 
   // The cursor SDL is showing, or null before the first SetShape().
-  SdlCursorPtr sdl_cursor_;
+  SdlPtr<SDL_Cursor> sdl_cursor_;
   // The scaled 8-bit image sdl_cursor_ was made from, kept so that
   // UpdatePalette() can recolor it and make the cursor again.
-  SdlSurfacePtr sdl_surface_;
+  SdlPtr<SDL_Surface> sdl_surface_;
   // The factor sdl_surface_ is scaled by, 0 before the first SetShape().
   int scale_ = 0;
 
@@ -234,6 +221,27 @@ MouseButtons& ExchangeCurrentMouseButtons(MouseButtons& buttons);
 // the mouse buttons in use.
 bool IsLeftButtonDown();
 bool IsRightButtonDown();
+
+// The steps of HardwareCursor::SetShape(), declared here for its tests.
+namespace internal {
+
+// Decodes the pixels of a 256-color shape: `data` is what follows the header,
+// LCW-compressed, and under the LCW the pixels are zero-run-length encoded. A
+// nonzero byte is a pixel, and a zero byte is followed by a count of
+// transparent (color 0) pixels to skip. Returns the width * original_height
+// pixels, or nullopt for data that runs out early or holds a zero or overlong
+// count. Bytes left over after the last pixel are ignored.
+std::optional<std::vector<uint8_t>> DecodeShapePixels(
+    const gfx::ShapeHeader& header, std::span<const std::byte> data);
+
+// Draws the `width`-pixel-wide image `src` into the 8-bit `surface`, scaled up
+// by the whole factor surface.w / width in both directions, nearest-neighbor
+// so that the pixel art stays crisp. `src` must hold surface.h / that factor
+// rows.
+void ScaleUpNearest(std::span<const uint8_t> src, int width,
+                    SDL_Surface& surface);
+
+}  // namespace internal
 
 }  // namespace engine::window
 

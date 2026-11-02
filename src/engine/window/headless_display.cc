@@ -16,6 +16,7 @@
 #include "engine/gfx/pixel_surface.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
+#include "engine/window/sdl_util.h"
 
 namespace engine::window {
 
@@ -23,11 +24,7 @@ HeadlessDisplay::HeadlessDisplay() = default;
 
 HeadlessDisplay::HeadlessDisplay(DisplayClient& client) : Display(client) {}
 
-HeadlessDisplay::~HeadlessDisplay() {
-  if (palette_surface_ != nullptr) {
-    SDL_FreeSurface(static_cast<SDL_Surface*>(palette_surface_));
-  }
-}
+HeadlessDisplay::~HeadlessDisplay() = default;
 
 bool HeadlessDisplay::Init(const char* /*title*/, int /*width*/,
                            int /*height*/) {
@@ -39,28 +36,18 @@ void HeadlessDisplay::SetIcon(engine::gfx::IcoImage /*icon*/) {}
 bool HeadlessDisplay::SetVideoMode(const int width, const int height) {
   ResetVideoMode();
   // Creating a surface needs no SDL subsystem.
-  palette_surface_ = SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0);
+  palette_surface_.reset(SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
   return palette_surface_ != nullptr;
 }
 
-void HeadlessDisplay::ResetVideoMode() {
-  if (palette_surface_ != nullptr) {
-    SDL_FreeSurface(static_cast<SDL_Surface*>(palette_surface_));
-    palette_surface_ = nullptr;
-  }
-}
+void HeadlessDisplay::ResetVideoMode() { palette_surface_.reset(); }
 
 std::optional<PixelSurface::Pixels> HeadlessDisplay::Lock() {
-  auto* surface = static_cast<SDL_Surface*>(palette_surface_);
-  if (surface == nullptr) {
+  if (!palette_surface_) {
     return std::nullopt;
   }
-  // A surface made by SDL_CreateRGBSurface owns pitch bytes for each row.
-  const auto bytes =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(static_cast<uint8_t*>(surface->pixels),
-                base::ToSize(surface->pitch) * base::ToSize(surface->h));
-  return Pixels{.bytes = bytes, .pitch = surface->pitch};
+  return Pixels{.bytes = SurfaceBytes(*palette_surface_),
+                .pitch = palette_surface_->pitch};
 }
 
 void HeadlessDisplay::Unlock() {}
@@ -69,14 +56,10 @@ void HeadlessDisplay::SetPalette(const engine::gfx::Palette& palette) {
   if (palette_surface_ == nullptr) {
     return;
   }
-  SDL_Palette* sdl_palette =
-      static_cast<SDL_Surface*>(palette_surface_)->format->palette;
-  // SDL owns exactly ncolors entries in the surface palette.
-  const auto colors =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(sdl_palette->colors, base::ToSize(sdl_palette->ncolors));
+  SDL_Palette& sdl_palette = *palette_surface_->format->palette;
+  const auto colors = PaletteColors(sdl_palette);
   for (int i = 0;
-       i < std::min(sdl_palette->ncolors, engine::gfx::Palette::kColorCount);
+       i < std::min(sdl_palette.ncolors, engine::gfx::Palette::kColorCount);
        i++) {
     SDL_Color& color = base::At(colors, base::ToSize(i));
     color.r = static_cast<Uint8>(palette.at(i).red());
@@ -89,7 +72,7 @@ const void* HeadlessDisplay::palette() const {
   if (palette_surface_ == nullptr) {
     return nullptr;
   }
-  return static_cast<SDL_Surface*>(palette_surface_)->format->palette;
+  return palette_surface_->format->palette;
 }
 
 void HeadlessDisplay::EndFrame() {
@@ -115,22 +98,15 @@ void HeadlessDisplay::PresentBackdrop(const std::span<const uint8_t> frame,
 }
 
 DisplayPicture HeadlessDisplay::Capture() const {
-  const auto* surface = static_cast<const SDL_Surface*>(palette_surface_);
+  const SDL_Surface* surface = palette_surface_.get();
   if (surface == nullptr) {
     return {};
   }
   DisplayPicture picture{
       .width = surface->w, .height = surface->h, .pixels = {}};
   picture.pixels.reserve(base::ToSize(surface->w) * base::ToSize(surface->h));
-  // A surface made by SDL_CreateRGBSurface owns pitch bytes for each row.
-  const auto bytes =
-      // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-      std::span(static_cast<const uint8_t*>(surface->pixels),
-                base::ToSize(surface->pitch) * base::ToSize(surface->h));
   for (int y = 0; y < surface->h; y++) {
-    const auto row =
-        bytes.subspan(base::ToSize(y) * base::ToSize(surface->pitch),
-                      base::ToSize(surface->w));
+    const auto row = SurfaceRow(*surface, y);
     picture.pixels.insert(picture.pixels.end(), row.begin(), row.end());
   }
   return picture;

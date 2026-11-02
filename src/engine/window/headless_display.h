@@ -12,6 +12,7 @@
 #include "engine/gfx/pixel_surface.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
+#include "engine/window/sdl_util.h"
 
 namespace engine::window {
 
@@ -87,10 +88,9 @@ class HeadlessDisplay final : public Display {
   void ConfineMouse(bool confine) override { mouse_confined_ = confine; }
 
  private:
-  // SDL_Surface*, held as void* so that this header pulls in no SDL headers;
-  // null before SetVideoMode(). A surface is plain memory to SDL, and its
+  // Null before SetVideoMode(). A surface is plain memory to SDL, and its
   // palette is what palette() hands out.
-  void* palette_surface_ = nullptr;
+  SdlPtr<SDL_Surface> palette_surface_;
   bool mouse_confined_ = false;
 };
 
