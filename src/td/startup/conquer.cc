@@ -499,7 +499,6 @@ void Main_Game() {
   game::TheKeyboard().Clear();
   game::TheKeyboard().Read();
   Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteMedium, NULL);
-//		ShowMouse();
 #else
 
   /*

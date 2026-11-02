@@ -1904,7 +1904,6 @@ bool Select_Game(bool fade) {
   TheMap().Flag_To_Redraw();
   Call_Back();
   TheMap().Render();
-  // ShowMouse();
 
   /*
   ** Special hack initialization of 'MPlayerMaxAhead' to accommodate the

@@ -178,7 +178,6 @@ bool Start_Scenario(char* root, bool briefing) {
     if (TheSession().type() == GAME_NORMAL && !GameFileExists(buffer)) {
       TheScreen().visible_page().view().Clear();
       Set_Palette(ThePalettes().game_palette());
-      //			ShowMouse();
       /*
       ** Show the mission briefing. Pretend we are inside the main loop so the
       *palette
@@ -188,7 +187,6 @@ bool Start_Scenario(char* root, bool briefing) {
       TheGameState().in_main_loop() = true;
       Restate_Mission(TheWorld().scenario_name(), TXT_OK, TXT_NONE);
       TheGameState().in_main_loop() = oldinmain;
-      //			HideMouse();
       if (TheWorld().transit_theme() == THEME_NONE) {
         TheTheme().Queue_Song(THEME_AOI);
       }

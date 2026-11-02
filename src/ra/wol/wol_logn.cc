@@ -250,13 +250,10 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       //------------------------------------------------------------------------
       game::TheMouse().Hide();
       Load_Title_Page(true);
-      //			ShowMouse();
 
       /*
       **	Display the dialog box.
       */
-      //			HideMouse();
-
       Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
       Draw_Caption(view, TXT_WOL_LOGINDIALOG, d_dialog_x, d_dialog_y,
                    d_dialog_w);

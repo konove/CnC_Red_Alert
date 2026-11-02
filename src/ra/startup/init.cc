@@ -356,12 +356,6 @@ bool Init_Game() {
   */
   Init_Color_Remaps();
 
-  /*
-  **	Get authorization to access the game.
-  */
-  //	Init_Authorization();
-  //	ShowMouse();
-
   PixelView& view = TheScreen().visible_view();
 
   /*
@@ -1230,8 +1224,6 @@ static void Play_Intro(bool sequenced) {
     TheScreen().visible_page().view().Clear();
     game::TheMouse().Show();
     Play_Movie(static_cast<VQType>(_counter--), THEME_NONE);
-
-    //		ShowMouse();
   } else {
     game::TheMouse().Hide();
     TheScreen().visible_page().view().Clear();

@@ -2114,16 +2114,10 @@ void Call_Back_Delay(Presentation& show, int time) {
   cd.Set(time);
   do {
     Call_Back();
-    // Animate_Score_Objs();
-
-    // if (MouseHideCount()){
-    // BlitList.Update();
-    //}else{
     Animate_Score_Objs();
     show.ShowPage();
     show.DrawTextRects();
     TheScreen().hidden_view().BlitTo(TheScreen().visible_view());
-    //}
   } while (cd.Remaining());
 }
 

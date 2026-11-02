@@ -208,8 +208,6 @@ void Debug_Key(unsigned input) {
         break;
 
       case KN_Z:
-        //				new AnimClass(ANIM_LZ_SMOKE,
-        // Map.Pixel_To_Coord(MouseX(), MouseY()));
         GDI_Ending();
         break;
 

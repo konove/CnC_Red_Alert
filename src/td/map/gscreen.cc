@@ -360,11 +360,6 @@ void GScreenClass::Render() {
   if (IsToUpdate || IsScreenToRedraw) {
     PixelView& view = TheScreen().hidden_view();
 
-    // if (IsToRedraw) {
-    //	HideMouse();
-    //	SeenBuff.CopyToBuffer(0, 0, 320, 200, ShadowPage);
-    //	ShowMouse();
-    // }
     Draw_It(view, IsScreenToRedraw);
 
     Buttons.DrawAll(view, false);
