@@ -149,8 +149,16 @@ class Display : public PixelSurface {
   // the mouse cursor in window units, which is what this sizes. 1 without a
   // renderer.
   [[nodiscard]] virtual float PictureScale() const = 0;
-  // Confines the mouse to the window, or releases it.
-  virtual void SetMouseGrab(bool grab) = 0;
+  // Confines the mouse to the window, or releases it. Grabbing does nothing
+  // while set_mouse_grab_disabled() is on. The games grab once the window is
+  // open, release on shutdown, and release and grab again as the window loses
+  // and regains focus.
+  void SetMouseGrab(bool grab);
+  // Leaves the mouse free to leave the window, for debugging: the games set it
+  // from the command line before they first grab.
+  void set_mouse_grab_disabled(bool disabled) {
+    mouse_grab_disabled_ = disabled;
+  }
 
  protected:
   // A Display whose event loop drops the game's events.
@@ -166,9 +174,14 @@ class Display : public PixelSurface {
   void NotifyFrameEnd();
   void NotifyPump();
 
+  // Confines the mouse to the window, or releases it, for SetMouseGrab(),
+  // which has already applied set_mouse_grab_disabled().
+  virtual void ConfineMouse(bool confine) = 0;
+
  private:
   DisplayClient* client_;                // never null
   DisplayObserver* observer_ = nullptr;  // nullptr when nobody watches
+  bool mouse_grab_disabled_ = false;
 };
 
 // The kinds of Display there are.

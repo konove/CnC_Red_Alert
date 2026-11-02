@@ -73,7 +73,6 @@
 #include "engine/gfx/text_window.h"
 #include "engine/platform/file_system.h"
 #include "engine/window/display.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/scripted_player.h"
 #include "game/ui/standard_colors.h"
 #include "td/core/special_flags.h"
@@ -181,7 +180,7 @@ static void ApplyStartupOptions(const StartupOptions& options) {
   TheSession().allow_attract() = options.attract;
   TheSession().solo() = options.solo_net_play;
 
-  engine::window::mouse_grab_disabled = options.no_mouse_grab;
+  engine::window::TheDisplay().set_mouse_grab_disabled(options.no_mouse_grab);
   TheGameState().spawned_from_chat() = options.spawned_from_wchat;
 #ifdef JAPANESE
   ForceEnglish = options.force_english;
@@ -314,7 +313,7 @@ static int Run(int argc, char* argv[])
       WindowList[0][kWindowHeight] = TheScreen().visible_view().height();
 
       CCDebugString("C&C95 - Grabbing the mouse.\n");
-      engine::window::HardwareCursor::GrabMouse();
+      engine::window::TheDisplay().SetMouseGrab(true);
 
       CCDebugString("C&C95 - Reading CONQUER.INI.\n");
       engine::file::IniFile conquer_ini;
@@ -412,7 +411,7 @@ void ShutDownEngine() {
   engine::audio::TheAudio().Close();
   CCDebugString("C&C95 - Returned from CloseAudio.\n");
   CCDebugString("C&C95 - Releasing the mouse.\n");
-  engine::window::HardwareCursor::ReleaseMouse();
+  engine::window::TheDisplay().SetMouseGrab(false);
 }
 
 void ShutDown() {

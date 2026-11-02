@@ -71,7 +71,6 @@
 #include "engine/platform/win32/win32_system.h"
 #include "engine/platform/win32/win32_types.h"
 #include "engine/window/display.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/scripted_player.h"
 #include "game/ui/standard_colors.h"
 #include "ra/assets/installation.h"
@@ -179,7 +178,7 @@ static void ApplyStartupOptions(const StartupOptions& options) {
     PaletteClass::DisableFades();
   }
   bNoMovies = options.no_movies;
-  engine::window::mouse_grab_disabled = options.no_mouse_grab;
+  engine::window::TheDisplay().set_mouse_grab_disabled(options.no_mouse_grab);
 }
 
 // Reads the config-file options that have to be known before the window and
@@ -394,7 +393,7 @@ static int Run(const int argc, char* argv[])
   base::At(WindowList[static_cast<int>(WINDOW_EDITOR)], kWindowHeight) =
       TheScreen().visible_view().height();
 
-  engine::window::HardwareCursor::GrabMouse();
+  engine::window::TheDisplay().SetMouseGrab(true);
 
   // SDL enumerates no CD drives, so there is no drive letter to record. -1
   // rather than 0 keeps "?:\" in the search path list: SearchPaths::Scan()
@@ -443,7 +442,7 @@ static int Run(const int argc, char* argv[])
 
 void ShutDownEngine() {
   engine::audio::TheAudio().Close();
-  engine::window::HardwareCursor::ReleaseMouse();
+  engine::window::TheDisplay().SetMouseGrab(false);
 }
 
 [[noreturn]] void EmergencyExit(const int exit_code) {

@@ -573,6 +573,30 @@ TEST(HeadlessDisplayTest, EndingAFrameTellsTheObserverThenPumpsTheClient) {
   EXPECT_EQ(observer.client_pumps_at_last_frame_end, 1);
 }
 
+TEST(HeadlessDisplayTest, GrabsAndReleasesTheMouse) {
+  HeadlessDisplay display;
+
+  display.SetMouseGrab(true);
+  EXPECT_TRUE(display.mouse_confined());
+  display.SetMouseGrab(false);
+  EXPECT_FALSE(display.mouse_confined());
+}
+
+TEST(HeadlessDisplayTest, ADisabledGrabLeavesTheMouseFreeButStillReleases) {
+  HeadlessDisplay display;
+  display.SetMouseGrab(true);
+
+  display.set_mouse_grab_disabled(true);
+  display.SetMouseGrab(false);
+  EXPECT_FALSE(display.mouse_confined());
+  display.SetMouseGrab(true);
+  EXPECT_FALSE(display.mouse_confined());
+
+  display.set_mouse_grab_disabled(false);
+  display.SetMouseGrab(true);
+  EXPECT_TRUE(display.mouse_confined());
+}
+
 TEST(HeadlessDisplayTest, DrawingAloneEndsNoFrame) {
   RecordingClient client;
   RecordingObserver observer(client);

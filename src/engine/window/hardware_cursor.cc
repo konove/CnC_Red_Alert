@@ -31,8 +31,6 @@
 
 namespace engine::window {
 
-bool mouse_grab_disabled = false;
-
 void SdlCursorDeleter::operator()(SDL_Cursor* cursor) const noexcept {
   SDL_FreeCursor(cursor);
 }
@@ -232,14 +230,6 @@ void HardwareCursor::ForceShow() {
   hide_count_ = std::min(hide_count_, 1);
   Show();
 }
-
-void HardwareCursor::GrabMouse() {
-  if (!mouse_grab_disabled) {
-    TheDisplay().SetMouseGrab(true);
-  }
-}
-
-void HardwareCursor::ReleaseMouse() { TheDisplay().SetMouseGrab(false); }
 
 void HardwareCursor::UpdatePalette() {
   const SDL_Palette* game_palette = GamePalette();

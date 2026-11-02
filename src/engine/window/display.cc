@@ -37,6 +37,13 @@ Display::Display(DisplayClient& client) : client_(&client) {}
 
 Display::~Display() = default;
 
+void Display::SetMouseGrab(const bool grab) {
+  if (grab && mouse_grab_disabled_) {
+    return;
+  }
+  ConfineMouse(grab);
+}
+
 void Display::NotifyFrameEnd() {
   if (observer_ != nullptr) {
     observer_->OnFrameEnd();

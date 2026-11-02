@@ -129,13 +129,6 @@ class HardwareCursor {
   [[nodiscard]] int x() const { return x_; }
   [[nodiscard]] int y() const { return y_; }
 
-  // Confines the mouse to the game window, unless mouse_grab_disabled is set,
-  // or releases it. Both act on TheDisplay(); the games grab once the window
-  // is open, release on shutdown, and release and grab again as the window
-  // loses and regains focus.
-  static void GrabMouse();
-  static void ReleaseMouse();
-
   // Recolors the cursor with the display's current palette. SDL copies the
   // colors into a cursor when it creates one, so this creates the cursor again.
   // While the cursor is hidden the work waits for Show(); fades change
@@ -241,10 +234,6 @@ MouseButtons& ExchangeCurrentMouseButtons(MouseButtons& buttons);
 // the mouse buttons in use.
 bool IsLeftButtonDown();
 bool IsRightButtonDown();
-
-// Leaves the mouse free to leave the window, for debugging. Set from the
-// command line before the window opens.
-extern bool mouse_grab_disabled;
 
 }  // namespace engine::window
 

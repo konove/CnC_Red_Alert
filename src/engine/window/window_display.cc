@@ -566,9 +566,9 @@ float WindowDisplay::PictureScale() const {
          static_cast<float>(output_width);
 }
 
-void WindowDisplay::SetMouseGrab(bool grab) {
+void WindowDisplay::ConfineMouse(const bool confine) {
   SDL_SetWindowGrab(static_cast<SDL_Window*>(window_),
-                    grab ? SDL_TRUE : SDL_FALSE);
+                    confine ? SDL_TRUE : SDL_FALSE);
 }
 
 ScriptedWindowDisplay::ScriptedWindowDisplay(DisplayClient& client)

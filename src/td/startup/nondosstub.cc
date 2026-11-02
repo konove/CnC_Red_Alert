@@ -21,7 +21,7 @@
 #include <cstring>
 
 #include "engine/audio/audio_mixer.h"
-#include "engine/window/hardware_cursor.h"
+#include "engine/window/display.h"
 #include "td/editor/mapedit.h"
 #include "td/map/world.h"
 #include "td/startup/winstub.h"
@@ -32,13 +32,13 @@ namespace td {
 // the music carries on from the same note when the focus comes back.
 void Focus_Loss() {
   engine::audio::TheAudio().Pause();
-  engine::window::HardwareCursor::ReleaseMouse();
+  engine::window::TheDisplay().SetMouseGrab(false);
 }
 
 void Focus_Restore() {
   TheMap().Flag_To_Redraw(true);
   engine::audio::TheAudio().Resume();
-  engine::window::HardwareCursor::GrabMouse();
+  engine::window::TheDisplay().SetMouseGrab(true);
 }
 
 }  // namespace td

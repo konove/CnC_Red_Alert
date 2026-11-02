@@ -78,13 +78,20 @@ class HeadlessDisplay final : public Display {
   void Restore() override {}
   [[nodiscard]] bool HasInputFocus() const override { return true; }
   [[nodiscard]] float PictureScale() const override { return 1.0F; }
-  void SetMouseGrab(bool /*grab*/) override {}
+
+  // Whether the mouse would be held in the window, had there been one.
+  [[nodiscard]] bool mouse_confined() const { return mouse_confined_; }
+
+ protected:
+  // Only remembers it for mouse_confined().
+  void ConfineMouse(bool confine) override { mouse_confined_ = confine; }
 
  private:
   // SDL_Surface*, held as void* so that this header pulls in no SDL headers;
   // null before SetVideoMode(). A surface is plain memory to SDL, and its
   // palette is what palette() hands out.
   void* palette_surface_ = nullptr;
+  bool mouse_confined_ = false;
 };
 
 }  // namespace engine::window

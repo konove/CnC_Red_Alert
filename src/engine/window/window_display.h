@@ -110,9 +110,10 @@ class WindowDisplay : public Display {
   // the largest that fits the window; on a high-DPI display a window unit
   // spans several screen pixels, so the result can be fractional.
   [[nodiscard]] float PictureScale() const override;
-  void SetMouseGrab(bool grab) override;
 
  protected:
+  void ConfineMouse(bool confine) override;
+
   // Arranges for drawing left in the surface to be presented if nothing ends
   // the frame first: arms a one-shot timer that posts the redraw event a
   // thirtieth of a second from now, unless one is already pending. The game

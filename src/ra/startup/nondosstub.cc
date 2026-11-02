@@ -20,7 +20,7 @@
 #include <cstring>
 
 #include "engine/audio/audio_mixer.h"
-#include "engine/window/hardware_cursor.h"
+#include "engine/window/display.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/world.h"
 #include "ra/startup/winstub.h"
@@ -31,13 +31,13 @@ namespace ra {
 // the music carries on from the same note when the focus comes back.
 void Focus_Loss() {
   engine::audio::TheAudio().Pause();
-  engine::window::HardwareCursor::ReleaseMouse();
+  engine::window::TheDisplay().SetMouseGrab(false);
 }
 
 void Focus_Restore() {
   TheMap().Flag_To_Redraw(true);
   engine::audio::TheAudio().Resume();
-  engine::window::HardwareCursor::GrabMouse();
+  engine::window::TheDisplay().SetMouseGrab(true);
 }
 
 }  // namespace ra

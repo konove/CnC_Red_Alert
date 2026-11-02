@@ -12,7 +12,7 @@ namespace game {
 
 // The two devices the player plays with. Both exist for the whole of a Game,
 // because the startup path reads keys before there is a window; the games grab
-// the mouse into the window once it is open (HardwareCursor::GrabMouse()).
+// the mouse into the window once it is open (Display::SetMouseGrab()).
 //
 // Game owns the one Input; everything else reaches it through TheKeyboard()
 // and TheMouse().
