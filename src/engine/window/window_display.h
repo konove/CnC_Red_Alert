@@ -4,6 +4,7 @@
 #ifndef CNC_RED_ALERT_ENGINE_WINDOW_WINDOW_DISPLAY_H_
 #define CNC_RED_ALERT_ENGINE_WINDOW_WINDOW_DISPLAY_H_
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <optional>
@@ -22,9 +23,8 @@ namespace engine::window {
 // Owns the one window the program opens, the SDL renderer that presents it,
 // and the 8-bit paletted surface the game draws the window's contents on.
 //
-// It also runs the SDL event loop: PumpEvents() presents the frames the
-// redraw timer asks for and hands every other event to the game's
-// DisplayClient.
+// It also runs the SDL event loop: PumpEvents() presents the frame the redraw
+// timer asks for and hands every event to the game's DisplayClient.
 //
 // Constructing one opens nothing: Init() creates the window once the
 // configured video mode is known, and SetVideoMode() the surface. A test
@@ -87,20 +87,18 @@ class WindowDisplay : public Display {
 
   [[nodiscard]] DisplayPicture Capture() const override;
 
-  // Posts the event that makes the event loop end the frame, so that drawing
-  // which scheduled a redraw is presented even if nothing else draws. Called
-  // from an SDL timer thread.
-  void PostRedrawEvent();
+  // Marks the scheduled redraw due, so that the next PumpEvents() ends the
+  // frame and drawing which scheduled a redraw is presented even if nothing
+  // else draws. Called from an SDL timer thread.
+  void MarkRedrawDue() { redraw_due_ = true; }
 
   // Whether the redraw timer is armed.
   [[nodiscard]] bool redraw_pending() const override;
 
-  // Drains SDL's event queue: runs the client's Pump(), then ends the frame
-  // on each redraw event and passes every other event to the client's
-  // HandleEvent(). Works before Init(), with no window to post events.
-  //
-  // Ending the frame presents, and presenting pumps again, so a redraw event
-  // runs a nested loop that drains the rest of the queue.
+  // Runs the client's Pump(), then, if a redraw is due, ends the frame,
+  // which pumps again, and returns; otherwise drains SDL's event queue into
+  // the client's HandleEvent(). Works before Init(), with no window to post
+  // events.
   void PumpEvents() override;
 
   void Restore() override;
@@ -123,9 +121,8 @@ class WindowDisplay : public Display {
   // Takes back a scheduled redraw. Called by whatever presents the window
   // first, and when the video mode goes.
   virtual void CancelRedraw();
-  // Called by PumpEvents() between pumping the client and polling SDL. Does
-  // nothing: the timer's event does the presenting.
-  virtual void PresentScheduledRedraw();
+  // Whether a scheduled redraw is due now: once the timer has fired.
+  [[nodiscard]] virtual bool redraw_due() const;
   // Called before every present. Holds the frame rate to 70 a second: with
   // working vsync the present itself waits for the display refresh and this
   // never sleeps. Without it (SDL's software renderer, used by the dummy
@@ -192,10 +189,11 @@ class WindowDisplay : public Display {
   // Whether the scaled frame is a backdrop, shown under the surface, rather
   // than a movie frame shown instead of it. False while there is none.
   bool backdrop_ = false;
-  // The SDL event type PostRedrawEvent() posts, 0 before Init().
-  uint32_t redraw_event_ = 0;
-  // SDL_TimerID of the pending redraw, 0 when none is armed.
+  // SDL_TimerID of the pending redraw, 0 when none is armed. It stays set
+  // after the timer fires, until the present that answers it.
   int redraw_timer_ = 0;
+  // Set by the redraw timer's thread when it fires; cleared with the timer.
+  std::atomic<bool> redraw_due_ = false;
   // The earliest time the next present may happen.
   std::chrono::steady_clock::time_point next_present_;
 };
@@ -216,7 +214,8 @@ class ScriptedWindowDisplay final : public WindowDisplay {
  protected:
   void ScheduleRedraw() override;
   void CancelRedraw() override;
-  void PresentScheduledRedraw() override;
+  // Whether drawing waits: the pump presents it at once.
+  [[nodiscard]] bool redraw_due() const override;
   void WaitForPresentSlot() override;
 
  private:

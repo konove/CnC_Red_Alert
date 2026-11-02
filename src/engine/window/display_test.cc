@@ -11,6 +11,7 @@
 #include <SDL_render.h>
 #include <SDL_stdinc.h>
 #include <SDL_surface.h>
+#include <SDL_timer.h>
 
 #include <array>
 #include <chrono>
@@ -180,6 +181,31 @@ TEST_F(DisplayTest, UnlockDefersThePresentToTheEndOfTheFrame) {
   EXPECT_TRUE(display().redraw_pending());
   display().EndFrame();
   EXPECT_FALSE(display().redraw_pending());
+}
+
+// The redraw timer only marks the redraw due; a pump presents it, ending one
+// frame, and disarms the timer.
+TEST_F(DisplayTest, APumpPresentsTheRedrawTheTimerAsksFor) {
+  display().SetPalette(PaletteWith(1, 63, 0, 0));
+  PixelBuffer page;
+  page.Init(2, 2, display());
+  page.view().Clear(engine::gfx::PaletteIndex{1});
+  ASSERT_TRUE(display().redraw_pending());
+  RecordingFrames frames;
+  display().set_observer(&frames);
+
+  // The timer fires a thirtieth of a second from now, on its own thread.
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (frames.ended == 0 && std::chrono::steady_clock::now() < deadline) {
+    display().PumpEvents();
+    SDL_Delay(1);
+  }
+
+  EXPECT_EQ(frames.ended, 1);
+  EXPECT_FALSE(display().redraw_pending());
+  EXPECT_EQ(ScreenColor(), (std::array<uint8_t, 3>{255, 0, 0}));
+  display().set_observer(nullptr);
 }
 
 // The window page drawn on through the Display: what it draws reaches the

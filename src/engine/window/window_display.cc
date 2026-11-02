@@ -43,13 +43,13 @@ constexpr int kWindowScale = 3;
 // at.
 constexpr Uint32 kRedrawDelayMs = 1000 / 30;
 
-// Runs on an SDL timer thread, so all it may do is post the event; the frame
-// is ended on the main thread by the event loop that picks the event up.
-// Returning 0 does not re-arm the timer - one pending redraw at a time is
-// enough, and the present that answers it cancels the timer. `display` is the
-// WindowDisplay that armed the timer, which cancels it before it goes.
-Uint32 PostRedraw(Uint32 /*interval*/, void* display) {
-  static_cast<WindowDisplay*>(display)->PostRedrawEvent();
+// Runs on an SDL timer thread, so all it may do is raise the flag; the frame
+// is ended on the main thread by the next event pump. Returning 0 does not
+// re-arm the timer - one pending redraw at a time is enough, and the present
+// that answers it cancels the timer. `display` is the WindowDisplay that armed
+// the timer, which cancels it before it goes.
+Uint32 OnRedrawTimer(Uint32 /*interval*/, void* display) {
+  static_cast<WindowDisplay*>(display)->MarkRedrawDue();
   return 0;
 }
 
@@ -104,7 +104,6 @@ bool WindowDisplay::Init(const char* title, int width, int height) {
   window_ = window;
   renderer_ = renderer;
   owns_window_ = true;
-  redraw_event_ = SDL_RegisterEvents(1);
 
   // Keep the logical size at the game's resolution and let SDL scale to the
   // window.
@@ -490,34 +489,25 @@ void WindowDisplay::WaitForPresentSlot() {
   }
 }
 
-// Pushes onto SDL's event queue, state that lives outside this object.
-// NOLINTNEXTLINE(readability-make-member-function-const)
-void WindowDisplay::PostRedrawEvent() {
-  SDL_Event event;
-  event.type = redraw_event_;
-  SDL_PushEvent(&event);
-}
-
+// Ending the frame pumps events itself, so a due redraw hands the queue to
+// that pump rather than to a loop nested inside this one's.
 void WindowDisplay::PumpEvents() {
   NotifyPump();
   client().Pump();
-  PresentScheduledRedraw();
+  if (palette_surface_ != nullptr && redraw_due()) {
+    EndFrame();
+    return;
+  }
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
-    // PostRedraw() posts this from its timer thread when drawing has waited in
-    // the surface long enough; the game never sees it.
-    if (redraw_event_ != 0 && event.type == redraw_event_) {
-      EndFrame();
-      continue;
-    }
     client().HandleEvent(event);
   }
 }
 
 void WindowDisplay::ScheduleRedraw() {
   if (redraw_timer_ == 0) {
-    redraw_timer_ = SDL_AddTimer(kRedrawDelayMs, PostRedraw, this);
+    redraw_timer_ = SDL_AddTimer(kRedrawDelayMs, OnRedrawTimer, this);
   }
 }
 
@@ -526,11 +516,16 @@ void WindowDisplay::CancelRedraw() {
     SDL_RemoveTimer(redraw_timer_);
     redraw_timer_ = 0;
   }
+  // SDL_RemoveTimer() does not wait for a callback already running, which
+  // may still set the flag; redraw_due() ignores it with no timer armed.
+  redraw_due_ = false;
 }
 
 bool WindowDisplay::redraw_pending() const { return redraw_timer_ != 0; }
 
-void WindowDisplay::PresentScheduledRedraw() {}
+bool WindowDisplay::redraw_due() const {
+  return redraw_timer_ != 0 && redraw_due_;
+}
 
 void WindowDisplay::Restore() {
   auto* window = static_cast<SDL_Window*>(window_);
@@ -583,11 +578,7 @@ void ScriptedWindowDisplay::CancelRedraw() { redraw_on_pump_ = false; }
 
 bool ScriptedWindowDisplay::redraw_pending() const { return redraw_on_pump_; }
 
-void ScriptedWindowDisplay::PresentScheduledRedraw() {
-  if (redraw_on_pump_) {
-    EndFrame();
-  }
-}
+bool ScriptedWindowDisplay::redraw_due() const { return redraw_on_pump_; }
 
 void ScriptedWindowDisplay::WaitForPresentSlot() {}
 
