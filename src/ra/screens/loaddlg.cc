@@ -308,7 +308,6 @@ bool LoadOptionsClass::Process() {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
       Draw_Caption(view, caption, dialog.x(), dialog.y(), dialog.width());
 
@@ -322,7 +321,6 @@ bool LoadOptionsClass::Process() {
       **	Redraw the buttons.
       */
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 
@@ -385,9 +383,7 @@ bool LoadOptionsClass::Process() {
         default:
           break;
       }
-      game::TheMouse().Hide();
       commands.DrawAll(view, true);
-      game::TheMouse().Show();
     }
 
     /*

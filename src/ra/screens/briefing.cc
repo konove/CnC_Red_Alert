@@ -334,10 +334,8 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
       if (buttons_need_drawing) {
         buttons_need_drawing = false;
 
-        game::TheMouse().Hide();
         // Redraw the buttons.
         gadgets.DrawAll(view);
-        game::TheMouse().Show();
       }
 
       // Invoke game callback.

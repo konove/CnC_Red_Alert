@@ -27,10 +27,8 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
@@ -133,7 +131,6 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   gadgets.Add(ok_button);
   gadgets.Add(slider);
 
-  game::TheMouse().Hide();
   Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
   TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                      FontType::k6PointGradient, TPF_NOSHADOW})
@@ -148,7 +145,6 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   label.With(TPF_CENTER)
       .Print(TXT_NORMAL, {slider.x() + (slider.width() / 2), kSliderLabelY});
   gadgets.DrawAll(view);
-  game::TheMouse().Show();
 
   engine::window::KeyNumber input = KN_NONE;
   while (input != KN_RETURN &&

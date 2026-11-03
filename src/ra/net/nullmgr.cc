@@ -78,12 +78,10 @@
 #include "engine/net/nullmgr.h"
 #include "engine/net/serial/modemreg.h"
 #include "engine/net/serial/wincomm.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "engine/window/wait_ticks.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "ra/assets/screen.h"
@@ -272,7 +270,6 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   /*------------------------------------------------------------------------
   Draw the dialog
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   if (!reconnect) {
     Load_Title_Page(true);
   }
@@ -289,7 +286,6 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
     message.Print(buffer, {box.x() + 40, box.y() + 25});
   }
 
-  game::TheMouse().Show();
 
   /*
   ** OK, lets not mess about any more. Just turn on echo, verbose, and result
@@ -521,7 +517,6 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   /*------------------------------------------------------------------------
   Draw the dialog
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   if (!reconnect) {
     Load_Title_Page(true);
   }
@@ -535,7 +530,6 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
              {(view.width() / 2) - (text_width / 2), box.y() + 50});
 
   Commands.DrawAll(view);
-  game::TheMouse().Show();
 
   /*
   ** Start waiting for connection response
@@ -734,7 +728,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
     Refresh display if needed
     .....................................................................*/
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*...............................................................
         Refresh the backdrop
@@ -760,7 +753,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
         Commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 

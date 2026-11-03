@@ -709,7 +709,6 @@ static int Reconnect_Null_Modem() {
   /*
   ............................ Draw the dialog .............................
   */
-  game::TheMouse().Hide();
 
   Dialog_Box(view, box.x(), box.y(), box.width(), box.height());
   Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
@@ -720,7 +719,6 @@ static int Reconnect_Null_Modem() {
       .Print(buffer, {box.x() + 20, box.y() + 25});
 
   commands.DrawAll(view);
-  game::TheMouse().Show();
 
   /*
   -------------------------- Main Processing Loop --------------------------
@@ -1117,7 +1115,6 @@ GameType Select_Serial_Dialog() {
     ...................... Refresh display if needed ......................
     */
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         ..................... Refresh the backdrop ......................
@@ -1139,7 +1136,6 @@ GameType Select_Serial_Dialog() {
         Draw_Caption(view, TXT_SELECT_SERIAL_GAME, dialog.x(), dialog.y(),
                      dialog.width());
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -2926,9 +2922,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save values into the Settings structure
@@ -3502,7 +3496,6 @@ int Com_Scenario_Dialog() {
     ...................... Refresh display if needed ......................
     */
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       const TextPrinter label(
           view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                  TPF_USE_GRAD_PAL | TPF_NOSHADOW});
@@ -3639,7 +3632,6 @@ int Com_Scenario_Dialog() {
         commands.FlagToRedraw();
       }
 
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -4527,9 +4519,7 @@ int Com_Scenario_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save any changes made to our options
@@ -5695,9 +5685,7 @@ int Com_Show_Scenario_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save any changes made to our options

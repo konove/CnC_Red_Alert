@@ -99,11 +99,9 @@
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
 #include "game/ui/gadget.h"
-#include "game/ui/input.h"
 #include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
 #include "magic_enum/magic_enum.hpp"
@@ -541,10 +539,8 @@ void RadarClass::Draw_It(PixelView& view, bool forced) {
         MouseClass::Zoom.DrawIfNeeded(view, true);
 
         if (TheScreen().IsVisible(&view)) {
-          game::TheMouse().Hide();
           view.BlitTo(TheScreen().visible_view(),
                       base::Rect{RadX, RadY, RadWidth, RadHeight}, RadX, RadY);
-          game::TheMouse().Show();
         }
       }
 

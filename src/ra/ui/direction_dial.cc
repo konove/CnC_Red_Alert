@@ -37,7 +37,6 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
-#include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
@@ -119,13 +118,6 @@ bool DirectionDial::Action(const InputFlags flags,
 void DirectionDial::Draw(PixelView& view) {
   const RemapControlType* scheme = Get_Color_Scheme();
 
-  // Hide the mouse while drawing on the visible page, so the software cursor
-  // does not save and restore pixels the drawing is changing.
-  const bool on_screen = TheScreen().IsVisible(&view);
-  if (on_screen) {
-    game::TheMouse().Hide();
-  }
-
   // Draw the background and the eight decorations.
   Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_DOWN, true);
   for (const auto& point : decoration_points_) {
@@ -137,10 +129,6 @@ void DirectionDial::Draw(PixelView& view) {
   view.DrawLine(center_x_ + 1, center_y_ + 1, tip[0] + 1, tip[1] + 1,
                 scheme->Shadow);
   view.DrawLine(center_x_, center_y_, tip[0], tip[1], scheme->Highlight);
-
-  if (on_screen) {
-    game::TheMouse().Show();
-  }
 }
 
 game::Direction DirectionDial::direction() const { return direction_; }

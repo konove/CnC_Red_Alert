@@ -46,11 +46,9 @@
 #include "base/rect.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
@@ -236,17 +234,14 @@ void GameControlsClass::Process() {
     **	Refresh display if needed.
     */
     if (display) {
-      game::TheMouse().Hide();
       Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(), dialog.height());
       Draw_Caption(view, TXT_GAME_CONTROLS, dialog.x(), dialog.y(),
                    dialog.width());
-      game::TheMouse().Show();
       display = false;
       refresh = true;
     }
 
     if (refresh) {
-      game::TheMouse().Hide();
       const TextPrinter label(
           view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                  TPF_USE_GRAD_PAL | TPF_NOSHADOW});
@@ -283,7 +278,6 @@ void GameControlsClass::Process() {
 
       commands.DrawAll(view);
 
-      game::TheMouse().Show();
       refresh = false;
     }
 

@@ -951,9 +951,7 @@ bool Select_Game(bool /*fade*/) {
           if (TheDebugState().developer_mode()) {
             Play_Intro(TheDebugState().developer_mode());
           } else {
-            game::TheMouse().Hide();
             TheScreen().visible_page().view().Clear();
-            game::TheMouse().Show();
             Play_Movie(VQ_INTRO_MOVIE, THEME_NONE,
                        true);  // no transition picture to briefing
             game::TheKeyboard().Clear();
@@ -1220,14 +1218,10 @@ static void Play_Intro(bool sequenced) {
     if (_counter == VQ_TITLE) {
       _counter--;
     }
-    game::TheMouse().Hide();
     TheScreen().visible_page().view().Clear();
-    game::TheMouse().Show();
     Play_Movie(static_cast<VQType>(_counter--), THEME_NONE);
   } else {
-    game::TheMouse().Hide();
     TheScreen().visible_page().view().Clear();
-    game::TheMouse().Show();
     Play_Movie(VQ_REDINTRO, THEME_NONE, false);
   }
 }

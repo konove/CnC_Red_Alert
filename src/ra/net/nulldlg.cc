@@ -686,7 +686,6 @@ static int Reconnect_Null_Modem() {
   /*
   ** Draw the dialog
   */
-  game::TheMouse().Hide();
 
   Dialog_Box(box.x(), box.y(), box.width(), box.height());
   Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
@@ -695,7 +694,6 @@ static int Reconnect_Null_Modem() {
       .Print(buffer, {box.x() + 40, box.y() + 50});
 
   commands.DrawAll(view);
-  game::TheMouse().Show();
 
   /*
   ** Main Processing Loop
@@ -1054,7 +1052,6 @@ GameType Select_Serial_Dialog() {
     */
 
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         ** Refresh the backdrop
@@ -1071,7 +1068,6 @@ GameType Select_Serial_Dialog() {
                      d_dialog_w);
       }
       commands.DrawAll(view);
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -2458,9 +2454,7 @@ static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save values into the Settings structure
@@ -3597,11 +3591,9 @@ int Com_Scenario_Dialog(bool skirmish) {
             also erases the cursor).
             ...............................................................*/
             if (i == 1 || i == 2) {
-              game::TheMouse().Hide();
               Draw_Box(view, d_send_x, d_send_y, d_send_w, d_send_h,
                        BOXSTYLE_BOX, true);
               TheSession().Messages.Draw(view);
-              game::TheMouse().Show();
             } else if (i == 3 || i == 4) {
               /*...............................................................
               If 'input' returned 3, it means send the current message.
@@ -4338,9 +4330,7 @@ int Com_Scenario_Dialog(bool skirmish) {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save any changes made to our options
@@ -5251,11 +5241,9 @@ int Com_Show_Scenario_Dialog() {
         also erases the cursor).
         ...............................................................*/
         if (i == 1 || i == 2) {
-          game::TheMouse().Hide();
           Draw_Box(view, d_send_x, d_send_y, d_send_w, d_send_h, BOXSTYLE_BOX,
                    true);
           TheSession().Messages.Draw(view);
-          game::TheMouse().Show();
         } else if (i == 3 || i == 4) {
           /*...............................................................
           If 'input' returned 3, it means send the current message.
@@ -6079,9 +6067,7 @@ int Com_Show_Scenario_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   /*------------------------------------------------------------------------
   Save any changes made to our options

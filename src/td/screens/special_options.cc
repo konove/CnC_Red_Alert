@@ -26,11 +26,9 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/checkbox.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "td/assets/screen.h"
@@ -179,7 +177,6 @@ void RunSpecialOptionsDialog() {
     if (redraw) {
       redraw = false;
 
-      game::TheMouse().Hide();
       Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                  kDialog.height());
       Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialog.x(), kDialog.y(),
@@ -194,7 +191,6 @@ void RunSpecialOptionsDialog() {
                    {check_box.region().right() + kLabelGapX, check_box.y()});
       }
       gadgets.DrawAll(view);
-      game::TheMouse().Show();
     }
 
     switch (static_cast<int>(gadgets.Input(view).key)) {

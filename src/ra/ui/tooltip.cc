@@ -176,7 +176,6 @@ void ToolTipClass::Show(PixelView& view) {
     }
 
     //	Save rect about to be corrupted.
-    game::TheMouse().Hide();
     SaveSurfaceRect(view, xShowUse, yShowUse, wShowUse, hShow, pSaveRect,
                     WINDOW_MAIN);
     //	Draw text.
@@ -187,7 +186,6 @@ void ToolTipClass::Show(PixelView& view) {
                 {Get_Color_Scheme(), game::kBlack, FontType::kType, TPF_NONE})
         .Print(szTipUse, {xShowUse, yShowUse});  // TPF_DROPSHADOW );
     Draw_Box(view, xShowUse, yShowUse, wShowUse, hShow, BOXSTYLE_BOX, false);
-    game::TheMouse().Show();
     bShowing = true;
   }
 }
@@ -228,10 +226,8 @@ void ToolTipClass::Unshow(PixelView& view) {
       yShowUse = yLastShow;
       wShowUse = wLastShow;
     }
-    game::TheMouse().Hide();
     RestoreSurfaceRect(view, xShowUse, yShowUse, wShowUse, hShow, pSaveRect,
                        WINDOW_MAIN);
-    game::TheMouse().Show();
     bShowing = false;
   }
 }

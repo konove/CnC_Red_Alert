@@ -571,7 +571,6 @@ int Surrender_Dialog(const char* text) {
       //..................................................................
       //	Display the dialog box
       //..................................................................
-      game::TheMouse().Hide();
       Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
       Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
@@ -587,7 +586,6 @@ int Surrender_Dialog(const char* text) {
       //	Redraw the buttons
       //..................................................................
       commands.FlagToRedraw();
-      game::TheMouse().Show();
     }
 
     //.....................................................................
@@ -741,7 +739,6 @@ int Abort_Dialog() {
       //..................................................................
       //	Display the dialog box
       //..................................................................
-      game::TheMouse().Hide();
       Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
       Draw_Caption(view, TXT_NONE, kDialog.x(), kDialog.y(), kDialog.width());
 
@@ -757,7 +754,6 @@ int Abort_Dialog() {
       //	Redraw the buttons
       //..................................................................
       commands.FlagToRedraw();
-      game::TheMouse().Show();
     }
 
     //.....................................................................

@@ -313,7 +313,6 @@ bool LoadOptionsClass::Process() {
     **	Refresh display if needed.
     */
     if (display) {
-      game::TheMouse().Hide();
       /*
       **	Redraw the map.
       */
@@ -343,7 +342,6 @@ bool LoadOptionsClass::Process() {
       **	Redraw the buttons.
       */
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 

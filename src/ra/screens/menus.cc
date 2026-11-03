@@ -403,7 +403,6 @@ int Check_Menu(PixelView& view, int menu, std::span<const char* const> text,
   }
 
   if (newitem != item) {
-    game::TheMouse().Hide();
     idx = Select_To_Entry(item, field, index);
     drawy = menuy + (item * menuskip);
     TextPrinter::Plain(view, normcol, game::kTransparentBlack,
@@ -414,7 +413,6 @@ int Check_Menu(PixelView& view, int menu, std::span<const char* const> text,
     TextPrinter::Plain(view, litcol, game::kTransparentBlack, FontType::k8Point,
                        TPF_DROPSHADOW)
         .Print(base::At(text, base::ToSize(idx)), {menux, drawy});
-    game::TheMouse().Show(); /* resurrect the mouse	*/
   }
 
   if (select != -1) {
@@ -750,9 +748,7 @@ int Main_Menu(int32_t /*unused*/) {
       /*
       **	Copy the menu to the visible page.
       */
-      game::TheMouse().Hide();
       hidden.BlitTo(view);
-      game::TheMouse().Show();
 
       display = false;
     }

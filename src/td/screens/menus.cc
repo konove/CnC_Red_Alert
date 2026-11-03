@@ -278,7 +278,6 @@ void Setup_Menu(PixelView& view, const MenuConfig& menu,
 
   const int font_height =
       FontMaxHeight(TextFontStyle(FontType::k8Point, TPF_DROPSHADOW));
-  game::TheMouse().Hide();
   for (int i = 0; i < item_count; i++) {
     const int text_index = Select_To_Entry(i, visible_items, bit_offset);
     const int draw_y = menu_y + (i * font_height) + (i * line_spacing);
@@ -289,7 +288,6 @@ void Setup_Menu(PixelView& view, const MenuConfig& menu,
         .Print(base::At(labels, base::ToSize(text_index)), {menu_x, draw_y});
   }
   MenuSkip = line_spacing;
-  game::TheMouse().Show();
   game::TheKeyboard().Clear();
 }
 
@@ -428,7 +426,6 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
   }
 
   if (newitem != item) {
-    game::TheMouse().Hide();
     idx = Select_To_Entry(item, field, index);
     drawy = menuy + (item * menuskip);
     TextPrinter(view, {normcol, game::kTransparentBlack, FontType::k8Point,
@@ -439,7 +436,6 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
     TextPrinter(view, {litcol, game::kTransparentBlack, FontType::k8Point,
                        TPF_DROPSHADOW})
         .Print(base::At(text, base::ToSize(idx)), {menux, drawy});
-    game::TheMouse().Show(); /* resurrect the mouse	*/
   }
 
   if (select != -1) {
@@ -888,9 +884,7 @@ int Main_Menu(int timeout) {
       /*
       **	Copy the menu to the visible page.
       */
-      game::TheMouse().Hide();
       TheScreen().hidden_view().BlitTo(TheScreen().visible_view());
-      game::TheMouse().Show();
 
       commands.DrawAll(view);
       display = false;

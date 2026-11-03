@@ -75,7 +75,6 @@
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
@@ -85,7 +84,6 @@
 #include "game/ui/widget_skin.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/palettes.h"
-#include "ra/assets/screen.h"
 #include "ra/core/defines.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/ui_skin.h"
@@ -1123,9 +1121,6 @@ void MessageListClass::Draw(PixelView& view) {
   char txt[2] = {0, 0};
 
   if (IsEdit) {
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Hide();
-    }
     EditLabel->DrawIfNeeded(view, true);
 
     if (CursorChar && EditCurPos - EditInitPos < MaxChars - 1 &&
@@ -1141,19 +1136,9 @@ void MessageListClass::Draw(PixelView& view) {
                                EditLabel->text()),
                        EditLabel->y()});
     }
-
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Show();
-    }
   }
   if (!MessageList.empty()) {
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Hide();
-    }
     MessageList.DrawAll(view);
-    if (TheScreen().IsVisible(&view)) {
-      game::TheMouse().Show();
-    }
   }
 
 }  // end of Draw

@@ -72,7 +72,6 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
-#include "td/assets/screen.h"
 #include "td/core/defines.h"
 #include "td/ui/dialog.h"
 
@@ -248,14 +247,6 @@ bool Dial8Class::Action(InputFlags flags, engine::window::KeyNumber& key,
  *=========================================================================*/
 void Dial8Class::Draw(PixelView& view) {
   /*
-  **	Hide the mouse.
-  */
-
-  if (TheScreen().IsVisible(&view)) {
-    game::TheMouse().Hide();
-  }
-
-  /*
   **	Draw background & decorations.
   */
   Draw_Box(view, x(), y(), width(), height(), BOXSTYLE_GREEN_DOWN, true);
@@ -275,13 +266,6 @@ void Dial8Class::Draw(PixelView& view) {
                 base::At(base::At(FaceLine, static_cast<int>(Facing)), 0),
                 base::At(base::At(FaceLine, static_cast<int>(Facing)), 1),
                 kCcGreenHighlight);
-
-  /*
-  **	Restore the mouse.
-  */
-  if (TheScreen().IsVisible(&view)) {
-    game::TheMouse().Show();
-  }
 }
 
 /***************************************************************************

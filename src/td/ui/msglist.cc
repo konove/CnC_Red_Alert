@@ -66,7 +66,6 @@
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
@@ -705,9 +704,7 @@ int MessageListClass::Input(engine::window::KeyNumber& input) {
  *=========================================================================*/
 void MessageListClass::Draw(PixelView& view) {
   if (!MessageList.empty()) {
-    game::TheMouse().Hide();
     MessageList.DrawAll(view);
-    game::TheMouse().Show();
   }
 }
 

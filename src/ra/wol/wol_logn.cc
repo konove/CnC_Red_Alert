@@ -248,7 +248,6 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
       //------------------------------------------------------------------------
       //	Clear screen
       //------------------------------------------------------------------------
-      game::TheMouse().Hide();
       Load_Title_Page(true);
 
       /*
@@ -271,7 +270,6 @@ int WOL_Login_Dialog(WolapiObject* pWO) {
                        {d_pass_x + (d_pass_w / 2), d_pass_y - 14});
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = false;
     }
 

@@ -141,11 +141,9 @@ static void RecordCarryover(const game::ObjectHeap<T>& heap) {
 // The period of the end-game check for an automatic sonar pulse.
 static constexpr int64_t kAutoSonarPeriod = int64_t{kTicksPerSecond} * 40;
 
-// Clears the screen, with the mouse hidden while it does.
+// Clears the visible screen.
 static void ClearScreen() {
-  game::TheMouse().Hide();
   TheScreen().visible_page().view().Clear();
-  game::TheMouse().Show();
 }
 
 // Starts the mission timer from the value carried into the scenario just

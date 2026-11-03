@@ -81,12 +81,10 @@
 #include "engine/net/nullmgr.h"
 #include "engine/net/serial/modemreg.h"
 #include "engine/net/serial/wincomm.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "engine/window/wait_ticks.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "td/assets/screen.h"
@@ -316,7 +314,6 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   /*
   ............................ Draw the dialog .............................
   */
-  game::TheMouse().Hide();
   if (!reconnect) {
     Load_Title_Page(true);
   }
@@ -329,7 +326,6 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
                TPF_USE_GRAD_PAL | TPF_NOSHADOW})
       .Print(buffer, {box.x() + (20 * factor), box.y() + (25 * factor)});
 
-  game::TheMouse().Show();
 
   /*
   ** OK, lets not mess about any more. Just turn on echo, verbose, and result
@@ -639,7 +635,6 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   /*
   ............................ Draw the dialog .............................
   */
-  game::TheMouse().Hide();
   if (!reconnect) {
     Load_Title_Page(true);
   }
@@ -662,7 +657,6 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   CCDebugString("C&C95 - About to draw buttons.\n");
   Commands.DrawAll(view);
   CCDebugString("C&C95 - About to show mouse.\n");
-  game::TheMouse().Show();
 
   // Timer_Test(__LINE__, __FILE__);
 
@@ -895,7 +889,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
     ...................... Refresh display if needed ......................
     */
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         ..................... Refresh the backdrop ......................
@@ -920,7 +913,6 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
         Commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 

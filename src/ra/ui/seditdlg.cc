@@ -32,7 +32,6 @@
 #include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
@@ -242,7 +241,6 @@ const char* SimpleEditDlgClass::Show() {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
       if (!szTitle.empty()) {
         Draw_Caption(view, szTitle.c_str(), dialog.x(), dialog.y(),
@@ -260,7 +258,6 @@ const char* SimpleEditDlgClass::Show() {
         prompt.Print(szPrompt2.c_str(), {d_prompt2_x, d_prompt2_y});
       }
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 

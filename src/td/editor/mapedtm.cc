@@ -427,7 +427,6 @@ int MapEditClass::Select_Team(const char* caption) {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -447,7 +446,6 @@ int MapEditClass::Select_Team(const char* caption) {
       if (display >= REDRAW_BUTTONS) {
         commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -1042,7 +1040,6 @@ int MapEditClass::Edit_Team() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -1074,7 +1071,6 @@ int MapEditClass::Edit_Team() {
       if (display >= REDRAW_BUTTONS) {
         commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -1701,7 +1697,6 @@ int MapEditClass::Team_Members(HousesType house) {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         **	Display the constant background of this dialog.
@@ -1741,7 +1736,6 @@ int MapEditClass::Team_Members(HousesType house) {
       if (display >= REDRAW_BUTTONS) {
         commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -1801,7 +1795,6 @@ int MapEditClass::Team_Members(HousesType house) {
           /*
           **	Clear out the previously printed name of the item.
           */
-          game::TheMouse().Hide();
           view.FillRect(
               base::Rect{dialog.x() + 8, msg_y, dialog.width() - 16, kTxt6H},
               game::kBlack);
@@ -1819,7 +1812,6 @@ int MapEditClass::Team_Members(HousesType house) {
           */
           lheld = 0;
           rheld = 0;
-          game::TheMouse().Show();
         }
         break;
     }
@@ -1967,7 +1959,6 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
   base::At(base::At(WindowList, static_cast<int>(WINDOW_EDITOR)),
            kWindowHeight) = 400;
 
-  game::TheMouse().Hide();
   Draw_Box(view, x, y, kPictureW, kPictureH, BOXSTYLE_GREEN_DOWN, true);
 
   ptr->Display(view, x + (kPictureW / 2), y + (kPictureH / 2), WINDOW_EDITOR,
@@ -1980,7 +1971,6 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
         .Print(absl::StrFormat("%d", quant), {x + 1, y + kPictureH - 16});
   }
 
-  game::TheMouse().Show();
 }
 
 /***************************************************************************

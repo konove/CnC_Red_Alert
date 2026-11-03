@@ -806,7 +806,6 @@ int MapEditClass::Load_Scenario() {
       **	Refresh display if needed
       */
       if (display) {
-        game::TheMouse().Hide();
         Dialog_Box(kDDialog.x(), kDDialog.y(), kDDialog.width(),
                    kDDialog.height());
         Draw_Caption(view, caption, kDDialog.x(), kDDialog.y(),
@@ -815,7 +814,6 @@ int MapEditClass::Load_Scenario() {
                            FontType::kEditor, TPF_RIGHT | TPF_NOSHADOW})
             .Print("Scenario", {kDDialogCx - 5, kDScenY});
         commands.DrawAll(view);
-        game::TheMouse().Show();
 
         display = false;
       }
@@ -2196,7 +2194,6 @@ int MapEditClass::Load_Scenario() {
       **	Refresh display if needed
       */
       if (display) {
-        game::TheMouse().Hide();
 
         /*
         **	Draw the background
@@ -2267,7 +2264,6 @@ int MapEditClass::Load_Scenario() {
         lose.Collapse();
         basebtn.Collapse();
         commands.DrawAll(view, true);
-        game::TheMouse().Show();
         display = false;
         dotext = true;
       }
@@ -2278,7 +2274,6 @@ int MapEditClass::Load_Scenario() {
       */
       if (dotext) {
         dotext = false;
-        game::TheMouse().Hide();
 
         absl::SNPrintF(statictechbuff, sizeof(statictechbuff), "%2d",
                        techlevel.value());
@@ -2300,7 +2295,6 @@ int MapEditClass::Load_Scenario() {
         smartiesstatic.Set_Text(staticsmartiesbuff);
         smartiesstatic.DrawIfNeeded(view);
 
-        game::TheMouse().Show();
       }
 
       /*
@@ -2792,12 +2786,10 @@ int MapEditClass::Load_Scenario() {
       **	Refresh display if requested.
       */
       if (display) {
-        game::TheMouse().Hide();
         Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
         Draw_Caption(view, TXT_TRIGGER_EDITOR, kDDialogX, kDDialogY, kDDialogW);
         commands.FlagToRedraw();
         commands.DrawAll(view);
-        game::TheMouse().Show();
         display = false;
       }
 

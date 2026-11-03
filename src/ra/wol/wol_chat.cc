@@ -625,7 +625,6 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
     //	Refresh display if needed
     //.....................................................................
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
 
       //..................................................................
       //	Redraw backgound & dialog box
@@ -666,7 +665,6 @@ int WOL_Chat_Dialog(WolapiObject* pWO) {
         }
       }
 
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 

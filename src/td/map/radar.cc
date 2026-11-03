@@ -98,11 +98,9 @@
 #include "base/unaligned.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/enums.h"
 #include "game/ui/gadget.h"
-#include "game/ui/input.h"
 #include "game/ui/shape_button.h"
 #include "game/ui/standard_colors.h"
 #include "td/assets/audio.h"
@@ -490,10 +488,8 @@ void RadarClass::Draw_It(PixelView& view, bool forced) {
         FullRedraw = false;
         IsRadarToRedraw = false;
         if (TheScreen().IsVisible(&view)) {
-          game::TheMouse().Hide();
           view.BlitTo(TheScreen().visible_view(),
                       base::Rect{RadX, RadY, RadWidth, RadHeight}, RadX, RadY);
-          game::TheMouse().Show();
         }
       }
 

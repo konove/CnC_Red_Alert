@@ -51,7 +51,6 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
@@ -320,7 +319,6 @@ void GameOptionsClass::Process() {
       TheMap().Flag_To_Redraw(true);
       TheMap().Render();
 
-      game::TheMouse().Hide();
 
       /*
       **	Draw the background.
@@ -347,7 +345,6 @@ void GameOptionsClass::Process() {
 
       buttons.DrawAll(view);
       TabClass::Hilite_Tab(view, 0);
-      game::TheMouse().Show();
       display = false;
       TheGameState().redraw_options_menu() = false;
     }

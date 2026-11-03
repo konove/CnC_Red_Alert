@@ -40,7 +40,6 @@
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button_row.h"
 #include "game/ui/gadget_list.h"
@@ -181,7 +180,6 @@ int MessageDialog::Show(const std::string_view message,
   }
 
   // Draw the box, after saving what it covers when the caller asked for that.
-  game::TheMouse().Hide();
   std::vector<uint8_t> saved_screen;
   if (restore_screen) {
     saved_screen.resize(base::ToSize(box.width() * box.height()));
@@ -196,7 +194,6 @@ int MessageDialog::Show(const std::string_view message,
   body.Print(wrapped_message, {box.x() + (20 * scale), box.y() + (25 * scale)});
 
   button_list.DrawAll(view);
-  game::TheMouse().Show();
 
   // Wait for a button. A box without buttons stays up for four seconds
   // instead, so that it can be read, then drops the keys pressed meanwhile.
@@ -214,9 +211,7 @@ int MessageDialog::Show(const std::string_view message,
 
   // Put back what the box covered, when the caller asked for that.
   if (restore_screen) {
-    game::TheMouse().Hide();
     view.CopyFromBuffer(box, saved_screen);
-    game::TheMouse().Show();
   }
   return picked;
 }

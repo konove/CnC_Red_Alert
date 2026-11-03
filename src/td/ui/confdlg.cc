@@ -51,13 +51,11 @@
 #include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button_row.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "td/assets/screen.h"
@@ -179,7 +177,6 @@ bool ConfirmationClass::Process(const char* string) {
     **	Refresh display if needed.
     */
     if (display) {
-      game::TheMouse().Hide();
 
       /*
       **	Draw the background.
@@ -195,7 +192,6 @@ bool ConfirmationClass::Process(const char* string) {
       **	Draw the titles.
       */
       gadgets.DrawAll(view);
-      game::TheMouse().Show();
       display = false;
     }
 

@@ -55,12 +55,10 @@
 #include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/list_box.h"
 #include "game/ui/shape_button.h"
 #include "game/ui/slider.h"
@@ -380,7 +378,6 @@ void SoundControlsClass::Process() {
     **	Refresh display if needed.
     */
     if (display) {
-      game::TheMouse().Hide();
 
       /*
       **	Draw the background.
@@ -408,7 +405,6 @@ void SoundControlsClass::Process() {
                                      option_box_.y() + Repeat_Y + 1});
 
       gadgets.DrawAll(view);
-      game::TheMouse().Show();
       display = false;
     }
 

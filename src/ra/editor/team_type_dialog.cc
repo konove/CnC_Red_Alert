@@ -38,14 +38,12 @@
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/stream/readline.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/object_heap.h"
 #include "game/ui/checkbox.h"
 #include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "magic_enum/magic_enum.hpp"
@@ -570,7 +568,6 @@ bool TeamType::Edit() {
       }
 
       // Display the dialog box
-      game::TheMouse().Hide();
       Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
 
       Draw_Caption(view, TXT_TEAM_EDIT, kDialogX, kDialogY, kDialogW);
@@ -610,7 +607,6 @@ bool TeamType::Edit() {
 
       // Redraw the buttons
       commands.DrawAll(view);
-      game::TheMouse().Show();
 
       redraw = false;
     }

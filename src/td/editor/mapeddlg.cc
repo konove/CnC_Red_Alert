@@ -718,7 +718,6 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -742,7 +741,6 @@ int MapEditClass::Pick_Scenario(const char* caption, int* scen_nump,
       if (display >= REDRAW_BUTTONS) {
         commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -1798,7 +1796,6 @@ int MapEditClass::Scenario_Dialog() {
     ...................... Refresh display if needed ......................
     */
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         ..................... Draw the background .......................
@@ -1836,7 +1833,6 @@ int MapEditClass::Scenario_Dialog() {
 
         centered.Print("NOD", {kNodnX + (kNodnW / 2), kNodnY - kTxt8H});
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -2381,7 +2377,6 @@ int MapEditClass::Select_Trigger() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -2402,7 +2397,6 @@ int MapEditClass::Select_Trigger() {
       if (display >= REDRAW_BUTTONS) {
         commands.DrawAll(view);
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -2808,7 +2802,6 @@ int MapEditClass::Edit_Trigger() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -2884,7 +2877,6 @@ int MapEditClass::Edit_Trigger() {
       if (display >= REDRAW_BUTTONS) {
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -3228,7 +3220,6 @@ int MapEditClass::Import_Triggers() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -3247,7 +3238,6 @@ int MapEditClass::Import_Triggers() {
       if (display >= REDRAW_BUTTONS) {
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -3509,7 +3499,6 @@ int MapEditClass::Import_Teams() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, kDialog.x(), kDialog.y(), kDialog.width(),
                    kDialog.height());
@@ -3528,7 +3517,6 @@ int MapEditClass::Import_Teams() {
       if (display >= REDRAW_BUTTONS) {
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 

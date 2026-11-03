@@ -50,13 +50,11 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button_row.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/slider.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
@@ -250,11 +248,9 @@ void VisualControlsClass::Process() {
     **	Refresh display if needed.
     */
     if (display) {
-      game::TheMouse().Hide();
       Dialog_Box(option.x(), option.y(), option.width(), option.height());
       Draw_Caption(view, TXT_VISUAL_CONTROLS, option.x(), option.y(),
                    option.width());
-      game::TheMouse().Show();
       display = false;
       partial = true;
     }
@@ -263,7 +259,6 @@ void VisualControlsClass::Process() {
     **	If just the buttons and captions need to be redrawn, then do so now.
     */
     if (partial) {
-      game::TheMouse().Hide();
 
       /*
       **	Draw the titles.
@@ -277,7 +272,6 @@ void VisualControlsClass::Process() {
                    {slider_x - 16, text_y + (i * slider_y_spacing)});
       }
       gadgets.DrawAll(view);
-      game::TheMouse().Show();
       partial = false;
     }
 

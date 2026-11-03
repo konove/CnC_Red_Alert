@@ -2013,9 +2013,7 @@ static int Net_Join_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   return rc;
 }
@@ -3420,14 +3418,12 @@ static int Net_New_Dialog() {
             countgauge.value() +
             base::At(TheSession().unit_count_min(), TheSession().bases());
 
-        game::TheMouse().Hide();
         view.FillRect(base::Rect{d_count_x + d_count_w + (2 * factor),
                                  d_count_y, 12 * factor, (6 * factor)},
                       game::kBlack);
 
         absl::SNPrintF(txt, sizeof(txt), "%d", TheSession().unit_count());
         label.Print(txt, {d_count_x + d_count_w + (2 * factor), d_count_y});
-        game::TheMouse().Show();
 
         transmit = 1;
         break;
@@ -3439,7 +3435,6 @@ static int Net_New_Dialog() {
         TheWorld().build_level() =
             std::min(levelgauge.value() + 1, MPLAYER_BUILD_LEVEL_MAX);
 
-        game::TheMouse().Hide();
         view.FillRect(base::Rect{d_level_x + d_level_w + (2 * factor),
                                  d_level_y, 12 * factor, (6 * factor)},
                       game::kBlack);
@@ -3450,7 +3445,6 @@ static int Net_New_Dialog() {
           absl::SNPrintF(txt, sizeof(txt), "**");
         }
         label.Print(txt, {d_level_x + d_level_w + (2 * factor), d_level_y});
-        game::TheMouse().Show();
 
         transmit = 1;
         break;
@@ -4061,9 +4055,7 @@ static int Net_New_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   return rc;
 }
@@ -4398,7 +4390,6 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
     x = (160 * factor) - (w / 2);
     y = (100 * factor) - (h / 2);
 
-    game::TheMouse().Hide();
     Dialog_Box(view, x, y, w, h);
 
     centered.Print(status.c_str(), {160 * factor, y + (d_margin * 2)});
@@ -4409,13 +4400,11 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
     centered.Print(
         buf3, {160 * factor, y + (d_margin * 2) + ((d_txt6_h + d_margin) * 2)});
 
-    game::TheMouse().Show();
 
   } else {
     /*------------------------------------------------------------------------
     Just update the timeout value on the dialog
     ------------------------------------------------------------------------*/
-    game::TheMouse().Hide();
 
     const std::string time_allowed =
         base::FormatRuntime(Text_String(TXT_TIME_ALLOWED), timeval + 1);
@@ -4427,7 +4416,6 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
     centered.Print(time_allowed.c_str(),
                    {160 * factor, y + (d_margin * 2) + d_txt6_h + d_margin});
 
-    game::TheMouse().Show();
   }
 }
 
@@ -5052,9 +5040,7 @@ static int Net_Fake_New_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   if (rc) {
     Wait_For_Focus();
@@ -5711,9 +5697,7 @@ static int Net_Fake_Join_Dialog() {
   /*------------------------------------------------------------------------
   Restore screen
   ------------------------------------------------------------------------*/
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   if (rc != -1) {
     Wait_For_Focus();

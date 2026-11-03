@@ -25,8 +25,6 @@
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
-#include "engine/window/hardware_cursor.h"
-#include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "ra/assets/shape_draw.h"
 #include "ra/core/defines.h"
@@ -39,7 +37,6 @@ using engine::gfx::ShapeFlags;
 
 //***********************************************************************************************
 void BigCheckBoxClass::Draw(PixelView& view) {
-  game::TheMouse().Hide();
 
   if (!is_on()) {
     if (!disabled()) {
@@ -68,7 +65,6 @@ void BigCheckBoxClass::Draw(PixelView& view) {
                     {x() + BIGCHECK_OFFSETX, y() + BIGCHECK_OFFSETY}, width(),
                     {});
 
-  game::TheMouse().Show();
 }
 
 }  // namespace ra

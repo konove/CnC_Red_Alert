@@ -2352,11 +2352,9 @@ static int Net_Join_Dialog() {
         // also erases the cursor).
         //...............................................................
         if (i == 1 || i == 2) {
-          game::TheMouse().Hide();
           Draw_Box(view, d_send_x, d_send_y, d_send_w, d_send_h, BOXSTYLE_BOX,
                    true);
           TheSession().Messages.Draw(view);
-          game::TheMouse().Show();
         } else if (i == 3 || i == 4) {
           //...............................................................
           //	If 'Input' returned 3, it means send the current message.
@@ -2989,9 +2987,7 @@ static int Net_Join_Dialog() {
   //------------------------------------------------------------------------
   //	Restore screen
   //------------------------------------------------------------------------
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   //------------------------------------------------------------------------
   // Load a game if the game owner told us to
@@ -4550,7 +4546,6 @@ static int Net_New_Dialog() {
     //	Refresh display if needed
     //.....................................................................
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
 
       //..................................................................
       //	Redraw backgound & dialog box
@@ -4651,7 +4646,6 @@ static int Net_New_Dialog() {
         // kTpfText);
       }
 
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -4934,11 +4928,9 @@ static int Net_New_Dialog() {
         // message display.
         //...............................................................
         if (i == 1 || i == 2) {
-          game::TheMouse().Hide();
           Draw_Box(view, d_send_x, d_send_y, d_send_w, d_send_h, BOXSTYLE_BOX,
                    true);  // (erase the cursor)
           TheSession().Messages.Draw(view);
-          game::TheMouse().Show();
         } else if (i == 3 || i == 4) {
           //...............................................................
           //	If 'input' returned 3, it means send the current message.
@@ -5319,9 +5311,7 @@ static int Net_New_Dialog() {
   //------------------------------------------------------------------------
   //	Restore screen
   //------------------------------------------------------------------------
-  game::TheMouse().Hide();
   Load_Title_Page(true);
-  game::TheMouse().Show();
 
   if (load_game) {
     if (!Load_Game(-1)) {
@@ -5835,7 +5825,6 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
     x = 320 - (w / 2);
     y = 200 - (h / 2);
 
-    game::TheMouse().Hide();
     Dialog_Box(x, y, w, h);
 
     const TextPrinter line(view, {scheme, game::kTransparentBlack, kTextFont,
@@ -5848,13 +5837,11 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
     line.Print(bForfeitWarning ? szNewCancelMessage : buf3,
                {320, y + (d_margin * 2) + ((d_txt6_h + d_margin) * 2)});
 
-    game::TheMouse().Show();
   }
   //------------------------------------------------------------------------
   //	Just update the timeout value on the dialog
   //------------------------------------------------------------------------
   else {
-    game::TheMouse().Hide();
 
     const std::string time_allowed =
         base::FormatRuntime(TextString(TXT_TIME_ALLOWED), timeval + 1);
@@ -5870,7 +5857,6 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
         .Print(time_allowed.c_str(),
                {320, y + (d_margin * 2) + d_txt6_h + d_margin});
 
-    game::TheMouse().Show();
   }
 } /* end of Net_Reconnect_Dialog */
 

@@ -169,12 +169,10 @@ bool WOL_Options_Dialog(WolapiObject* pWO, bool bCalledFromGame) {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
       Draw_Caption(view, TXT_WOL_OPTTITLE, dialog.x(), dialog.y(),
                    dialog.width());
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 

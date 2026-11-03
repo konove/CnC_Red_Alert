@@ -61,7 +61,6 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
 #include "engine/gfx/text_window.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
@@ -287,7 +286,6 @@ void GameOptionsClass::Process() {
       */
       Set_Window(static_cast<int>(WINDOW_EDITOR), option_box_.x(),
                  option_box_.y(), option_box_.width(), option_box_.height());
-      game::TheMouse().Hide();
 
       /*
       **	Draw the background.
@@ -341,7 +339,6 @@ void GameOptionsClass::Process() {
 
       buttons.DrawAll(view);
       TabClass::Hilite_Tab(view, 0);
-      game::TheMouse().Show();
       display = false;
     }
 

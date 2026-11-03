@@ -1991,7 +1991,6 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
       //				Draw_Caption(caption, kDialogX,
       // kDialogY, kDialogW);
@@ -2000,7 +1999,6 @@ bool MapEditClass::Get_Waypoint_Name(std::span<char> wayptname) {
       **	Redraw the buttons.
       */
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 

@@ -340,11 +340,9 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
     **	Refresh display if needed
     */
     if (display) {
-      game::TheMouse().Hide();
       Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
       Draw_Caption(view, TXT_TEAM_EDIT, kDialogX, kDialogY, kDialogW);
       commands.DrawAll(view);
-      game::TheMouse().Show();
       display = false;
     }
 
@@ -777,7 +775,6 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
           /*
           **	Clear out the previously printed name of the item.
           */
-          game::TheMouse().Hide();
           view.FillRect(base::Rect{kDialogX + 32, msg_y, kDialogW - 96, kTxt6H},
                         game::kBlack);
 
@@ -793,7 +790,6 @@ int MapEditClass::Team_Members(TeamType& team_type, HousesType house) {
           */
           lheld = 0;
           rheld = 0;
-          game::TheMouse().Show();
         }
         break;
     }
@@ -937,7 +933,6 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
   base::At(WindowList[static_cast<int>(WINDOW_EDITOR)], kWindowHeight) =
       kPictureH;
 
-  game::TheMouse().Hide();
   Draw_Box(view, x, y, kPictureW, kPictureH, BOXSTYLE_DOWN, true);
   // Display() draws relative to the window, which is this box.
   ptr->Display(view, kPictureW / 2, kPictureH / 2, WINDOW_EDITOR, house);
@@ -948,7 +943,6 @@ void MapEditClass::Draw_Member(PixelView& view, const TechnoTypeClass* ptr,
     //		Fancy_Text_Print("%d", x+1, y+kPictureH-8, scheme, TBLACK,
     // TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_DROPSHADOW, quant);
   }
-  game::TheMouse().Show();
 }
 
 }  // namespace ra

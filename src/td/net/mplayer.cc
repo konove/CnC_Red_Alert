@@ -79,7 +79,6 @@
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/net/ipxmgr.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/enums.h"
 #include "game/ui/gadget_list.h"
@@ -265,7 +264,6 @@ GameType Select_MPlayer_Game() {
     ...................... Refresh display if needed ......................
     */
     if (display != REDRAW_NONE) {
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         /*
         ..................... Refresh the backdrop ......................
@@ -285,7 +283,6 @@ GameType Select_MPlayer_Game() {
       if (display >= REDRAW_BUTTONS) {
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 
@@ -1185,7 +1182,6 @@ int Surrender_Dialog() {
       /*
       ...................... Display the dialog box ......................
       */
-      game::TheMouse().Hide();
       if (display >= REDRAW_BACKGROUND) {
         Dialog_Box(view, dialog.x(), dialog.y(), dialog.width(),
                    dialog.height());
@@ -1207,7 +1203,6 @@ int Surrender_Dialog() {
       if (display >= REDRAW_BUTTONS) {
         commands.FlagToRedraw();
       }
-      game::TheMouse().Show();
       display = REDRAW_NONE;
     }
 

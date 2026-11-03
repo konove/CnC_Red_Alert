@@ -228,7 +228,6 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
       /*
       **	Display the dialog box.
       */
-      game::TheMouse().Hide();
       Dialog_Box(dialog.x(), dialog.y(), dialog.width(), dialog.height());
       Draw_Caption(view, TXT_WOL_CG_TITLE, dialog.x(), dialog.y(),
                    dialog.width());
@@ -237,7 +236,6 @@ CREATEGAMEINFO WOL_CreateGame_Dialog(WolapiObject* pWO) {
       //								Get_Color_Scheme(),
       // TBLACK, kTpfText | TPF_RIGHT );
       commands.FlagToRedraw();
-      game::TheMouse().Show();
       display = false;
     }
 

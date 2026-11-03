@@ -59,12 +59,10 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/stream/byte_stream.h"
 #include "engine/stream/span_source.h"
-#include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/enums.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
-#include "game/ui/input.h"
 #include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
@@ -249,7 +247,6 @@ bool Expansion_Dialog() {
     if (display) {
       display = false;
 
-      game::TheMouse().Hide();
 
       /*
       **	Load the background picture.
@@ -260,7 +257,6 @@ bool Expansion_Dialog() {
       Draw_Caption(view, TXT_MISSION_DESCRIPTION, option.x(), option.y(),
                    option.width());
       buttons.DrawAll(view);
-      game::TheMouse().Show();
     }
 
     const engine::window::KeyNumber input = buttons.Input(view).key;
@@ -391,7 +387,6 @@ bool Bonus_Dialog() {
     if (display) {
       display = false;
 
-      game::TheMouse().Hide();
 
       /*
       **	Load the background picture.
@@ -402,7 +397,6 @@ bool Bonus_Dialog() {
       Draw_Caption(view, TXT_BONUS_MISSIONS, option.x(), option.y(),
                    option.width());
       buttons.DrawAll(view);
-      game::TheMouse().Show();
     }
 
     const engine::window::KeyNumber input = buttons.Input(view).key;
