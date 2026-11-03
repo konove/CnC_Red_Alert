@@ -3,12 +3,12 @@
 
 #include "game/ui/button.h"
 
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/ui_test_util.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -29,29 +29,20 @@ class TestButton : public Button {
   using Button::Action;
 };
 
-class ToggleTest : public testing::Test {
+class ToggleTest : public InputTest {
  protected:
   // Moves the mouse to `position`, as the event handlers report it.
   static void MoveMouse(const base::Point position) {
     TheMouse().RecordPosition(position.x(), position.y());
   }
 
-  // Calls Action() with `flags` at `position`, and returns the key it left.
-  KeyNumber Act(const InputFlags flags, const base::Point position) {
-    KeyNumber key = engine::window::KN_NONE;
-    button_.Action(flags, key, position);
-    return key;
-  }
-
   // Presses the button and lets it redraw, so that a test sees only the
   // redraws asked for after the press.
   void Press() {
-    Act(InputFlags::kLeftPress, kOver);
+    Act(button_, InputFlags::kLeftPress, kOver);
     button_.CancelRedraw();
   }
 
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   TestButton button_;
 };
 
@@ -60,9 +51,9 @@ class ToggleTest : public testing::Test {
 TEST_F(ToggleTest, ReleaseOverTheButtonFlipsItWhereverTheMouseIsNow) {
   button_.set_toggles(true);
   MoveMouse(kOver);
-  Act(InputFlags::kLeftPress, kOver);
+  Act(button_, InputFlags::kLeftPress, kOver);
   MoveMouse(kOff);
-  EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
+  EXPECT_EQ(Act(button_, InputFlags::kLeftRelease, kOver), ButtonKey(kId));
   EXPECT_TRUE(button_.is_on());
 }
 
@@ -72,9 +63,9 @@ TEST_F(ToggleTest, ReleaseOverTheButtonFlipsItWhereverTheMouseIsNow) {
 TEST_F(ToggleTest, ReleaseOffTheButtonIsNoClick) {
   button_.set_toggles(true);
   MoveMouse(kOver);
-  Act(InputFlags::kLeftPress, kOver);
+  Act(button_, InputFlags::kLeftPress, kOver);
   MoveMouse(kOff);
-  EXPECT_NE(Act(InputFlags::kLeftRelease, kOff), ButtonKey(kId));
+  EXPECT_NE(Act(button_, InputFlags::kLeftRelease, kOff), ButtonKey(kId));
   EXPECT_FALSE(button_.is_on());
   EXPECT_FALSE(button_.is_pressed());
   EXPECT_FALSE(button_.HoldsMouse());
@@ -140,9 +131,9 @@ TEST_F(ToggleTest, HeldButtonFollowsTheMouseOffAndBack) {
 
 TEST_F(ToggleTest, ReleaseAfterDraggingOffAndBackIsAClick) {
   Press();
-  Act(InputFlags::kNone, kOff);
-  Act(InputFlags::kNone, kOver);
-  EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
+  Act(button_, InputFlags::kNone, kOff);
+  Act(button_, InputFlags::kNone, kOver);
+  EXPECT_EQ(Act(button_, InputFlags::kLeftRelease, kOver), ButtonKey(kId));
   EXPECT_FALSE(button_.is_pressed());
   EXPECT_FALSE(button_.HoldsMouse());
 }
@@ -152,7 +143,7 @@ TEST_F(ToggleTest, ReleaseAfterDraggingOffAndBackIsAClick) {
 TEST_F(ToggleTest, ReleaseAfterDraggingOffIsNoClick) {
   button_.set_toggles(true);
   Press();
-  Act(InputFlags::kNone, kOff);
+  Act(button_, InputFlags::kNone, kOff);
   KeyNumber key = engine::window::KN_NONE;
   EXPECT_FALSE(button_.Action(InputFlags::kLeftRelease, key, kOff));
   EXPECT_NE(key, ButtonKey(kId));
@@ -173,24 +164,24 @@ TEST_F(ToggleTest, ReleaseWithoutAPressIsNoClick) {
 
 TEST_F(ToggleTest, ClickOnAButtonThatDoesNotToggleLeavesItsState) {
   Press();
-  EXPECT_EQ(Act(InputFlags::kLeftRelease, kOver), ButtonKey(kId));
+  EXPECT_EQ(Act(button_, InputFlags::kLeftRelease, kOver), ButtonKey(kId));
   EXPECT_FALSE(button_.is_on());
 }
 
 TEST_F(ToggleTest, EachClickOnAToggleFlipsIt) {
   button_.set_toggles(true);
   Press();
-  Act(InputFlags::kLeftRelease, kOver);
+  Act(button_, InputFlags::kLeftRelease, kOver);
   EXPECT_TRUE(button_.is_on());
   Press();
-  Act(InputFlags::kLeftRelease, kOver);
+  Act(button_, InputFlags::kLeftRelease, kOver);
   EXPECT_FALSE(button_.is_on());
 }
 
 // Any other event (a key, for a button holding the focus) is reported as the
 // button's ID without touching its look.
 TEST_F(ToggleTest, KeyIsReportedAsTheButtonsId) {
-  EXPECT_EQ(Act(InputFlags::kKeyboard, kOff), ButtonKey(kId));
+  EXPECT_EQ(Act(button_, InputFlags::kKeyboard, kOff), ButtonKey(kId));
   EXPECT_FALSE(button_.is_pressed());
   EXPECT_FALSE(button_.is_on());
 }

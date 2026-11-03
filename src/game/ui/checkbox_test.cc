@@ -12,6 +12,7 @@
 #include "game/ui/button.h"
 #include "game/ui/fake_widget_skin.h"
 #include "game/ui/gadget.h"
+#include "game/ui/ui_test_util.h"
 #include "game/ui/widget_skin.h"
 #include "gtest/gtest.h"
 
@@ -66,33 +67,28 @@ TEST_F(CheckBoxTest, DrawsItsRegionTickedOnlyWhileOn) {
 }
 
 TEST_F(CheckBoxTest, ClickTurnsTheBoxOnAndReportsIt) {
-  engine::window::KeyNumber key = engine::window::KN_NONE;
-  box_.Action(Gadget::InputFlags::kLeftPress, key, base::Point{12, 12});
-  key = engine::window::KN_NONE;
-  box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{12, 12});
+  Act(box_, Gadget::InputFlags::kLeftPress, base::Point{12, 12});
+  EXPECT_EQ(Act(box_, Gadget::InputFlags::kLeftRelease, base::Point{12, 12}),
+            engine::window::ButtonKey(kId));
   EXPECT_TRUE(box_.is_on());
-  EXPECT_EQ(key, engine::window::ButtonKey(kId));
 }
 
 // A release that did not end a press on the box (the press began elsewhere)
 // returns no ID, so the box must not change: the dialog would never learn of
 // it, and would apply a setting the box no longer shows.
 TEST_F(CheckBoxTest, ReleaseWithoutAPressLeavesTheBoxAlone) {
-  engine::window::KeyNumber key = engine::window::KN_NONE;
-  box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{12, 12});
+  EXPECT_NE(Act(box_, Gadget::InputFlags::kLeftRelease, base::Point{12, 12}),
+            engine::window::ButtonKey(kId));
   EXPECT_FALSE(box_.is_on());
-  EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
 // Released off the box, the click is no click: Button reports no ID for
 // it, so the box must stay as it was.
 TEST_F(CheckBoxTest, ReleaseOffTheBoxLeavesItAlone) {
-  engine::window::KeyNumber key = engine::window::KN_NONE;
-  box_.Action(Gadget::InputFlags::kLeftPress, key, base::Point{12, 12});
-  key = engine::window::KN_NONE;
-  box_.Action(Gadget::InputFlags::kLeftRelease, key, base::Point{40, 40});
+  Act(box_, Gadget::InputFlags::kLeftPress, base::Point{12, 12});
+  EXPECT_NE(Act(box_, Gadget::InputFlags::kLeftRelease, base::Point{40, 40}),
+            engine::window::ButtonKey(kId));
   EXPECT_FALSE(box_.is_on());
-  EXPECT_NE(key, engine::window::ButtonKey(kId));
 }
 
 }  // namespace

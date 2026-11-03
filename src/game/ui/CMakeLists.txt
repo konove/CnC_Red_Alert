@@ -33,6 +33,6 @@ add_gtest(
         SOURCES checkbox_test.cc control_test.cc edit_field_test.cc gadget_list_test.cc
                 gadget_test.cc gauge_test.cc button_test.cc button_row_test.cc list_box_test.cc
                 font_id_test.cc shape_button_test.cc slider_test.cc text_button_test.cc text_color_test.cc
-                text_label_test.cc widget_skin_test.cc
+                text_label_test.cc ui_test_util.cc widget_skin_test.cc
         LIBS game_ui
 )

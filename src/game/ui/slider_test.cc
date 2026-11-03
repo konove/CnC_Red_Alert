@@ -4,13 +4,13 @@
 
 #include <ranges>
 
-#include "base/installed.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/fake_widget_skin.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/ui_test_util.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -20,7 +20,7 @@ using engine::window::MouseButton;
 
 // A horizontal slider 102 pixels long from x = 10, running from 0 to 100 with
 // a thumb of 10, at 50: the thumb is drawn over x = 61 to 70.
-class SliderTest : public testing::Test {
+class SliderTest : public InputTest {
  protected:
   SliderTest() {
     slider_.SetMaximum(100);
@@ -32,7 +32,7 @@ class SliderTest : public testing::Test {
   // Presses the left button at `x` on the slider's middle row, and returns
   // the key the gadget list reports.
   engine::window::KeyNumber Press(const int x) {
-    EXPECT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, x, 14));
+    EXPECT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, x, 14));
     return gadgets_.Input(page_.view()).key;
   }
 
@@ -50,8 +50,6 @@ class SliderTest : public testing::Test {
   }
 
   FakeWidgetSkin skin_;
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 64};
   Slider slider_{skin_, 5, base::Rect{10, 10, 102, 8}};
   GadgetList gadgets_;
@@ -90,7 +88,7 @@ TEST_F(SliderTest, APressBeforeTheThumbPagesUp) {
 // The release that follows a page, on the bar, reports the slider's key.
 TEST_F(SliderTest, TheReleaseAfterAPageReportsTheSlider) {
   Press(100);
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 100, 14));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, true, 100, 14));
   EXPECT_EQ(gadgets_.Input(page_.view()).key, engine::window::ButtonKey(5));
   EXPECT_EQ(slider_.value(), 60);
 }
@@ -229,11 +227,11 @@ TEST_F(VerticalSliderTest, DrawsTheThumbDownTheBar) {
 }
 
 TEST_F(VerticalSliderTest, JudgesAPressByItsHeight) {
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, 4, 40));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, 4, 40));
   gadgets_.Input(page_.view());
   EXPECT_EQ(vertical_.value(), 40);
 
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, 4, 45));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, 4, 45));
   gadgets_.Input(page_.view());
   EXPECT_TRUE(vertical_.HoldsMouse());
   EXPECT_EQ(vertical_.value(), 40);

@@ -15,6 +15,7 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
+#include "game/ui/ui_test_util.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
@@ -60,20 +61,18 @@ class Probe : public Control {
   void OnRemoved(GadgetList& /*list*/) override { ++removed; }
 };
 
-class GadgetListTest : public testing::Test {
+class GadgetListTest : public InputTest {
  protected:
   // Queues a left press at `x`, 5.
   void Press(int x) {
-    ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, x, 5));
+    ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, x, 5));
   }
 
   // Queues the A key.
   void TypeA() {
-    ASSERT_TRUE(input_.keyboard().Put({.key = engine::window::KN_A}));
+    ASSERT_TRUE(input().keyboard().Put({.key = engine::window::KN_A}));
   }
 
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelView view_;
   // Declared before the list in some tests and after it in others; these are
   // destroyed after `list_`.
@@ -185,7 +184,7 @@ TEST_F(GadgetListTest, DisablingAHeldGadgetLetsGoOfTheMouse) {
 
   a_.Disable();
   EXPECT_FALSE(a_.HoldsMouse());
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 5, 5));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, true, 5, 5));
   list_.Input(view_);
   EXPECT_EQ(a_.actions, 1);
   Press(25);

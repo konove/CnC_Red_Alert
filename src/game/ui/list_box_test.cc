@@ -13,7 +13,6 @@
 
 #include "absl/base/attributes.h"
 #include "base/array.h"
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/unaligned.h"
@@ -26,6 +25,7 @@
 #include "game/ui/input.h"
 #include "game/ui/slider.h"
 #include "game/ui/text_print_type.h"
+#include "game/ui/ui_test_util.h"
 #include "game/ui/widget_skin.h"
 #include "gtest/gtest.h"
 
@@ -95,20 +95,10 @@ class TestList : public ListBox {
   using ListBox::visible_line_count;
 };
 
-class ListTest : public testing::Test {
+class ListTest : public InputTest {
  protected:
   FakeWidgetSkin skin_{kKeepsSelection, kLineHeight11};
 
-  // Calls Action() with `flags` at `position`, and returns the key it left.
-  static KeyNumber Act(TestList& list, const InputFlags flags,
-                       const base::Point position,
-                       KeyNumber key = engine::window::KN_NONE) {
-    list.Action(flags, key, position);
-    return key;
-  }
-
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 128};
 };
 

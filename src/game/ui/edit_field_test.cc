@@ -9,7 +9,6 @@
 #include <string>
 #include <string_view>
 
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
@@ -22,6 +21,7 @@
 #include "game/ui/input.h"
 #include "game/ui/text_color.h"
 #include "game/ui/text_print_type.h"
+#include "game/ui/ui_test_util.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -64,15 +64,15 @@ class TestEdit : public EditField {
   using EditField::TypeCharacter;
 };
 
-class EditFieldTest : public testing::Test {
+class EditFieldTest : public InputTest {
  protected:
   // Reads a keystroke of `key` that typed `character` from the keyboard, as
   // GadgetList does before it offers the key, so that TypedCharacter() finds
   // it. With no SDL keyboard the key number alone types nothing.
   void ReadKey(const KeyNumber key, const char character) {
-    input_.keyboard().Put(
+    input().keyboard().Put(
         engine::window::InputEvent{.key = key, .character = character});
-    input_.keyboard().Read();
+    input().keyboard().Read();
   }
 
   // Feeds that keystroke to the field and returns the key it leaves.
@@ -92,8 +92,6 @@ class EditFieldTest : public testing::Test {
     }
   }
 
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelView view_;
   char text_[8] = "ab";
   FakeWidgetSkin skin_;

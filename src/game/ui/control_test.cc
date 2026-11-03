@@ -5,7 +5,6 @@
 
 #include <vector>
 
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -13,6 +12,7 @@
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/ui_test_util.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
@@ -60,16 +60,14 @@ class Peer : public Gadget {
   KeyNumber replacement = engine::window::KN_NONE;
 };
 
-class ControlTest : public testing::Test {
+class ControlTest : public InputTest {
  protected:
   // Queues a left press at (`x`, `y`) and returns what the list makes of it.
   KeyNumber PressAt(const int x, const int y) {
-    EXPECT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, x, y));
+    EXPECT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, x, y));
     return list_.Input(view_).key;
   }
 
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelView view_;
   GadgetList list_;
 };

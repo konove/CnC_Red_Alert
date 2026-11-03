@@ -5,7 +5,6 @@
 
 #include <ranges>
 
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
@@ -15,6 +14,7 @@
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
+#include "game/ui/ui_test_util.h"
 #include "game/ui/widget_skin.h"
 #include "gtest/gtest.h"
 
@@ -70,20 +70,12 @@ class TestTriColorGauge : public TriColorGauge {
   using TriColorGauge::set_colorized;
 };
 
-class GaugeTest : public testing::Test {
+class GaugeTest : public InputTest {
  protected:
   // The last sunken box (the body) and raised box (the thumb) the skin was
   // asked to draw; empty if none was.
   [[nodiscard]] base::Rect Body() const { return LastBox(false); }
   [[nodiscard]] base::Rect ThumbBox() const { return LastBox(true); }
-
-  // Calls Action() with `flags` at `position`, and returns the key it left.
-  static KeyNumber Act(TestGauge& gauge, const InputFlags flags,
-                       const base::Point position) {
-    KeyNumber key = engine::window::KN_NONE;
-    gauge.Action(flags, key, position);
-    return key;
-  }
 
   // The colour of the bar's middle row at `x`.
   [[nodiscard]] PaletteIndex RowAt(const int x) const {
@@ -100,8 +92,6 @@ class GaugeTest : public testing::Test {
   }
 
   FakeWidgetSkin skin_;
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelBuffer page_{128, 64};
   PixelView& view_ = page_.view();
 };

@@ -6,7 +6,6 @@
 #include <optional>
 #include <utility>
 
-#include "base/installed.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -14,6 +13,7 @@
 #include "game/ui/control.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/input.h"
+#include "game/ui/ui_test_util.h"
 #include "gtest/gtest.h"
 
 namespace game {
@@ -43,16 +43,14 @@ class Probe : public Gadget {
   }
 };
 
-class GadgetTest : public testing::Test {
+class GadgetTest : public InputTest {
  protected:
   // Queues a left press at (`x`, `y`) and runs the list over it.
   engine::window::InputEvent PressAt(const int x, const int y) {
-    EXPECT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, false, x, y));
+    EXPECT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, false, x, y));
     return list_.Input(view_);
   }
 
-  Input input_{48, 48};
-  base::Installed<Input>::Scope input_scope_{input_};
   PixelView view_;
   Probe probe_;
   GadgetList list_;
@@ -194,7 +192,7 @@ TEST_F(GadgetTest, AStickyGadgetListensForTheLeftPressAndRelease) {
   PressAt(25, 25);
   EXPECT_TRUE(bare.HoldsMouse());
 
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 25, 25));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, true, 25, 25));
   list_.Input(view_);
   EXPECT_FALSE(bare.HoldsMouse());
 }
@@ -210,7 +208,7 @@ TEST_F(GadgetTest, AGadgetMadeStickyListensForTheLeftPressAndRelease) {
   PressAt(25, 25);
   EXPECT_TRUE(bare.HoldsMouse());
 
-  ASSERT_TRUE(input_.keyboard().PutClick(MouseButton::kLeft, true, 25, 25));
+  ASSERT_TRUE(input().keyboard().PutClick(MouseButton::kLeft, true, 25, 25));
   list_.Input(view_);
   EXPECT_FALSE(bare.HoldsMouse());
 }
