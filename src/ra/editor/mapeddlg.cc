@@ -1736,6 +1736,11 @@ int MapEditClass::Load_Scenario() {
         base::Point{theaterbtn.x() + theaterbtn.width() + 15, theaterbtn.y()},
         160);
 
+    // The check boxes form a column, one pixel apart, each with its label
+    // three pixels to its right.
+    constexpr int kCheckRowGap = 1;
+    constexpr int kCheckLabelGap = 3;
+
     /*
     **	Button that tells if this scenario should inherit buildings from the
     *previous.
@@ -1753,8 +1758,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Records scenario disposition into holding slot.
     */
-    game::CheckBox record(kUiSkin, kButtonRecord,
-                          base::Point{inherit.x(), inherit.y() + 8});
+    game::CheckBox record(
+        kUiSkin, kButtonRecord,
+        base::Point{inherit.x(), inherit.region().bottom() + kCheckRowGap});
     if (TheScenario().carries_over()) {
       record.TurnOn();
     } else {
@@ -1764,8 +1770,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Should Tanya/civilian be automatically evacuated?
     */
-    game::CheckBox tanya(kUiSkin, kButtonEvac,
-                         base::Point{record.x(), record.y() + 8});
+    game::CheckBox tanya(
+        kUiSkin, kButtonEvac,
+        base::Point{record.x(), record.region().bottom() + kCheckRowGap});
     if (TheScenario().evacuates_civilians()) {
       tanya.TurnOn();
     } else {
@@ -1775,8 +1782,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	End of game with with scenario?
     */
-    game::CheckBox endofgame(kUiSkin, kButtonEndofgame,
-                             base::Point{tanya.x(), tanya.y() + 8});
+    game::CheckBox endofgame(
+        kUiSkin, kButtonEndofgame,
+        base::Point{tanya.x(), tanya.region().bottom() + kCheckRowGap});
     if (TheScenario().is_last_mission()) {
       endofgame.TurnOn();
     } else {
@@ -1786,8 +1794,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Timer inherit logic.
     */
-    game::CheckBox timercarry(kUiSkin, kButtonTimer,
-                              base::Point{endofgame.x(), endofgame.y() + 8});
+    game::CheckBox timercarry(
+        kUiSkin, kButtonTimer,
+        base::Point{endofgame.x(), endofgame.region().bottom() + kCheckRowGap});
     if (TheScenario().inherits_timer()) {
       timercarry.TurnOn();
     } else {
@@ -1797,8 +1806,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Disable spy plane option?
     */
-    game::CheckBox nospyplane(kUiSkin, kButtonNospyplane,
-                              base::Point{timercarry.x(), timercarry.y() + 8});
+    game::CheckBox nospyplane(
+        kUiSkin, kButtonNospyplane,
+        base::Point{timercarry.x(),
+                    timercarry.region().bottom() + kCheckRowGap});
     if (TheScenario().no_spy_plane()) {
       nospyplane.TurnOn();
     } else {
@@ -1808,8 +1819,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Skip the score screen?
     */
-    game::CheckBox skipscore(kUiSkin, kButtonSkipscore,
-                             base::Point{nospyplane.x(), nospyplane.y() + 8});
+    game::CheckBox skipscore(
+        kUiSkin, kButtonSkipscore,
+        base::Point{nospyplane.x(),
+                    nospyplane.region().bottom() + kCheckRowGap});
     if (TheScenario().skips_score()) {
       skipscore.TurnOn();
     } else {
@@ -1820,8 +1833,9 @@ int MapEditClass::Load_Scenario() {
     **	Skip the map selection screen for next mission. Presume goes to
     **	variation "B"?
     */
-    game::CheckBox nomapsel(kUiSkin, kButtonNomapsel,
-                            base::Point{skipscore.x(), skipscore.y() + 8});
+    game::CheckBox nomapsel(
+        kUiSkin, kButtonNomapsel,
+        base::Point{skipscore.x(), skipscore.region().bottom() + kCheckRowGap});
     if (TheScenario().skips_map_selection()) {
       nomapsel.TurnOn();
     } else {
@@ -1831,8 +1845,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Return to main menu after mission completes?
     */
-    game::CheckBox onetime(kUiSkin, kButtonOnetime,
-                           base::Point{nomapsel.x(), nomapsel.y() + 8});
+    game::CheckBox onetime(
+        kUiSkin, kButtonOnetime,
+        base::Point{nomapsel.x(), nomapsel.region().bottom() + kCheckRowGap});
     if (TheScenario().is_one_time_only()) {
       onetime.TurnOn();
     } else {
@@ -1842,8 +1857,9 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Trucks carry a wood crate?
     */
-    game::CheckBox truckcrate(kUiSkin, kButtonTruckcrate,
-                              base::Point{onetime.x(), onetime.y() + 8});
+    game::CheckBox truckcrate(
+        kUiSkin, kButtonTruckcrate,
+        base::Point{onetime.x(), onetime.region().bottom() + kCheckRowGap});
     if (TheScenario().trucks_drop_crates()) {
       truckcrate.TurnOn();
     } else {
@@ -1853,8 +1869,10 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Transfer credits into tiberium storage at scenario start?
     */
-    game::CheckBox moneytib(kUiSkin, kButtonMoneytib,
-                            base::Point{truckcrate.x(), truckcrate.y() + 8});
+    game::CheckBox moneytib(
+        kUiSkin, kButtonMoneytib,
+        base::Point{truckcrate.x(),
+                    truckcrate.region().bottom() + kCheckRowGap});
     if (TheScenario().fills_silos()) {
       moneytib.TurnOn();
     } else {
@@ -2212,27 +2230,33 @@ int MapEditClass::Load_Scenario() {
         label.Print("Action:", {action.x(), action.y() - 7});
         label.Print("Win:", {win.x(), win.y() - 7});
         label.Print("Lose:", {lose.x(), lose.y() - 7});
-        label.Print("Store scenario?", {record.x() + 10, record.y()});
+        label.Print("Store scenario?",
+                    {record.region().right() + kCheckLabelGap, record.y()});
         label.Print("Inherit stored scenario?",
-                    {inherit.x() + 10, inherit.y()});
+                    {inherit.region().right() + kCheckLabelGap, inherit.y()});
         label.Print("Auto evac. Tanya (civilian)?",
-                    {tanya.x() + 10, tanya.y()});
-        label.Print("Last mission of game?",
-                    {endofgame.x() + 10, endofgame.y()});
-        label.Print("Inherit mission timer from last scenario?",
-                    {timercarry.x() + 10, timercarry.y()});
-        label.Print("Disable spy plane?",
-                    {nospyplane.x() + 10, nospyplane.y()});
-        label.Print("Skip the score screen?",
-                    {skipscore.x() + 10, skipscore.y()});
+                    {tanya.region().right() + kCheckLabelGap, tanya.y()});
+        label.Print(
+            "Last mission of game?",
+            {endofgame.region().right() + kCheckLabelGap, endofgame.y()});
+        label.Print(
+            "Inherit mission timer from last scenario?",
+            {timercarry.region().right() + kCheckLabelGap, timercarry.y()});
+        label.Print(
+            "Disable spy plane?",
+            {nospyplane.region().right() + kCheckLabelGap, nospyplane.y()});
+        label.Print(
+            "Skip the score screen?",
+            {skipscore.region().right() + kCheckLabelGap, skipscore.y()});
         label.Print("No map selection (force var 'B')?",
-                    {nomapsel.x() + 10, nomapsel.y()});
+                    {nomapsel.region().right() + kCheckLabelGap, nomapsel.y()});
         label.Print("Return to main menu after scenario finishes?",
-                    {onetime.x() + 10, onetime.y()});
-        label.Print("Truck carries wood crate?",
-                    {truckcrate.x() + 10, truckcrate.y()});
+                    {onetime.region().right() + kCheckLabelGap, onetime.y()});
+        label.Print(
+            "Truck carries wood crate?",
+            {truckcrate.region().right() + kCheckLabelGap, truckcrate.y()});
         label.Print("Initial money is transferred to silos?",
-                    {moneytib.x() + 10, moneytib.y()});
+                    {moneytib.region().right() + kCheckLabelGap, moneytib.y()});
 
         theaterbtn.Collapse();
         themebtn.Collapse();

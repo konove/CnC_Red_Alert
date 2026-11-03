@@ -60,7 +60,7 @@ void RunSpecialOptionsDialog() {
   // The check box, with its label to the right.
   constexpr int kCheckBoxX = kDialog.x() + 34;
   constexpr int kCheckBoxY = kDialog.y() + 40;
-  constexpr int kLabelOffsetX = 20;  // From the box's left edge.
+  constexpr int kLabelGapX = 13;  // Between the box and its label.
 
   // Gadget ids; Input() reports a clicked button as ButtonKey(id).
   constexpr int kSpeedBuildBoxId = 101;
@@ -116,7 +116,9 @@ void RunSpecialOptionsDialog() {
       TextPrinter(view,
                   {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-          .Print(TXT_SPEED_BUILD, {kCheckBoxX + kLabelOffsetX, kCheckBoxY});
+          .Print(TXT_SPEED_BUILD,
+                 {speed_build_box.region().right() + kLabelGapX,
+                  speed_build_box.y()});
       gadgets.DrawAll(view);
       game::TheMouse().Show();
     }

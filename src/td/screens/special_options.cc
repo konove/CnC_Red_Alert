@@ -120,8 +120,9 @@ void RunSpecialOptionsDialog() {
   // The check boxes form a column, each with its label to the right.
   constexpr int kCheckBoxX = kDialog.x() + 7;
   constexpr int kFirstCheckBoxY = kDialog.y() + 20;
-  constexpr int kCheckBoxSpacing = 10;
-  constexpr int kLabelOffsetX = 10;  // From the box's left edge.
+  constexpr int kCheckBoxGapY = 3;  // Between one box and the next.
+  constexpr int kCheckBoxSpacing = game::CheckBox::kSidePixels + kCheckBoxGapY;
+  constexpr int kLabelGapX = 3;  // Between a box and its label.
 
   // Gadget ids; Input() reports a clicked button as ButtonKey(id). The check
   // boxes count up from kFirstCheckBoxId.
@@ -190,7 +191,7 @@ void RunSpecialOptionsDialog() {
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_USE_GRAD_PAL | TPF_NOSHADOW})
             .Print(kOptions.at(base::ToSize(index)).label,
-                   {check_box.x() + kLabelOffsetX, check_box.y()});
+                   {check_box.region().right() + kLabelGapX, check_box.y()});
       }
       gadgets.DrawAll(view);
       game::TheMouse().Show();

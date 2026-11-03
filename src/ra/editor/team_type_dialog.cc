@@ -87,8 +87,7 @@ bool TeamType::Edit() {
   constexpr int kEditWidth = 40;
   constexpr int kCheckX = kDialogX + 35;  // Start of check box attribute list.
   constexpr int kCheckY = kNameY + 25;
-  constexpr int kCheckSpacingY =
-      9;  // Vertical spacing between check box lines.
+  constexpr int kCheckGapY = 2;  // Between one check box and the next.
   constexpr int kFieldSpacingX =
       9;  // Horizontal spacing between data entry fields.
   constexpr int kCancelW = 50;
@@ -248,28 +247,28 @@ bool TeamType::Edit() {
   // Suicide travel to target attribute.
   game::CheckBox suicide_check(
       kUiSkin, kButtonSuicide,
-      base::Point{kCheckX, roundabout_check.y() + kCheckSpacingY});
+      base::Point{kCheckX, roundabout_check.region().bottom() + kCheckGapY});
   set_check(suicide_check, is_suicide_);
   commands.AddAfter(suicide_check, name_edit);
 
   // Autocreate attribute for this team.
   game::CheckBox autocreate_check(
       kUiSkin, kButtonAuto,
-      base::Point{kCheckX, suicide_check.y() + kCheckSpacingY});
+      base::Point{kCheckX, suicide_check.region().bottom() + kCheckGapY});
   set_check(autocreate_check, is_autocreate_);
   commands.AddAfter(autocreate_check, name_edit);
 
   // Prebuild team members attribute for this team.
   game::CheckBox prebuilt_check(
       kUiSkin, kButtonPrebuilt,
-      base::Point{kCheckX, autocreate_check.y() + kCheckSpacingY});
+      base::Point{kCheckX, autocreate_check.region().bottom() + kCheckGapY});
   set_check(prebuilt_check, is_prebuilt_);
   commands.AddAfter(prebuilt_check, name_edit);
 
   // Reinforce this team in progress attribute.
   game::CheckBox reinforce_check(
       kUiSkin, kButtonReinforce,
-      base::Point{kCheckX, prebuilt_check.y() + kCheckSpacingY});
+      base::Point{kCheckX, prebuilt_check.region().bottom() + kCheckGapY});
   set_check(reinforce_check, is_reinforceable_);
   commands.AddAfter(reinforce_check, name_edit);
 
@@ -591,22 +590,23 @@ bool TeamType::Edit() {
                     {members_button.x() + members_button.width() + 3,
                      members_button.y() + 1});
 
-      // Horizontal spacing for check box description text.
-      constexpr int kCheckTextOffsetX = 8;
+      // Between a check box and its description.
+      constexpr int kCheckTextGapX = 1;
+      caption.Print("Use safest, possibly longer, route to target?",
+                    {roundabout_check.region().right() + kCheckTextGapX,
+                     roundabout_check.y()});
       caption.Print(
-          "Use safest, possibly longer, route to target?",
-          {roundabout_check.x() + kCheckTextOffsetX, roundabout_check.y()});
-      caption.Print("Charge toward target ignoring distractions?",
-                    {suicide_check.x() + kCheckTextOffsetX, suicide_check.y()});
-      caption.Print(
-          "Only 'Autocreate A.I.' uses this team type?",
-          {autocreate_check.x() + kCheckTextOffsetX, autocreate_check.y()});
-      caption.Print(
-          "Prebuild team members before team is created?",
-          {prebuilt_check.x() + kCheckTextOffsetX, prebuilt_check.y()});
-      caption.Print(
-          "Automatically reinforce team whenever possible?",
-          {reinforce_check.x() + kCheckTextOffsetX, reinforce_check.y()});
+          "Charge toward target ignoring distractions?",
+          {suicide_check.region().right() + kCheckTextGapX, suicide_check.y()});
+      caption.Print("Only 'Autocreate A.I.' uses this team type?",
+                    {autocreate_check.region().right() + kCheckTextGapX,
+                     autocreate_check.y()});
+      caption.Print("Prebuild team members before team is created?",
+                    {prebuilt_check.region().right() + kCheckTextGapX,
+                     prebuilt_check.y()});
+      caption.Print("Automatically reinforce team whenever possible?",
+                    {reinforce_check.region().right() + kCheckTextGapX,
+                     reinforce_check.y()});
 
       // Redraw the buttons
       commands.DrawAll(view);
