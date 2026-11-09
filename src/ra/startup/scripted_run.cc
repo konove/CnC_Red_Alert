@@ -38,11 +38,12 @@ void SaveShot(const std::filesystem::path& path) {
   }
   PixelBuffer page(picture.width, picture.height, picture.pixels);
   const auto file = OpenDiskFile(path.string(), FileAccess::kWrite);
-  if (!file) {
+  if (!file ||
+      !engine::gfx::WritePcx(*file, page.view(),
+                             PaletteClass::CurrentPalette) ||
+      !file->Flush()) {
     absl::FPrintF(stderr, "-SCRIPT: cannot write %s\n", path.string());
-    return;
   }
-  engine::gfx::WritePcx(*file, page.view(), PaletteClass::CurrentPalette);
 }
 
 }  // namespace

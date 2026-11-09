@@ -87,7 +87,9 @@ class RecordingStream final : public ByteStream {
 // The bytes `view` is written as, or nothing if it was not written.
 std::vector<uint8_t> WrittenFile(PixelView& view, const Palette& palette) {
   RecordingStream out;
-  WritePcx(out, view, palette);
+  if (!WritePcx(out, view, palette)) {
+    return {};
+  }
   return out.bytes();
 }
 
@@ -310,6 +312,19 @@ TEST(PcxFileTest, ReportsAFileThatCannotBeCreated) {
                             picture.view(), {}));
 }
 
+// A file that opens but cannot take the picture, as on a full disk, is
+// reported. The picture is smaller than the file's buffer, so the failure
+// shows only when the buffer is flushed.
+TEST(PcxFileTest, ReportsAFileThatCannotTakeThePicture) {
+  const std::filesystem::path full_disk = "/dev/full";
+  if (!std::filesystem::exists(full_disk)) {
+    GTEST_SKIP() << "No " << full_disk << " to stand in for a full disk";
+  }
+  Picture picture(1, {0});
+
+  EXPECT_FALSE(WritePcxFile(full_disk.string(), picture.view(), {}));
+}
+
 // The window's page has pixels only while it is locked, and its rows can be
 // wider than the page: the writer locks it and steps over the padding.
 TEST(PcxFileTest, WritesASurfaceSkippingItsRowPadding) {
@@ -453,6 +468,38 @@ std::vector<uint8_t> FileOf(std::vector<uint8_t> header,
 
 std::optional<PcxPicture> ReadBytes(const std::vector<uint8_t>& file) {
   MemoryStream in(std::as_bytes(std::span(file)));
+  return ReadPcx(in);
+}
+
+// A stream over `bytes` whose Size() claims `missing` bytes more than it can
+// read, as a file can that shrinks while it is read.
+class ShrunkStream final : public ByteStream {
+ public:
+  ShrunkStream(const std::span<const uint8_t> bytes, const base::ssize missing)
+      : in_(std::as_bytes(bytes)), missing_(missing) {}
+
+  using ByteStream::Read;
+  using ByteStream::Write;
+  base::ssize Read(const std::span<std::byte> buffer) override {
+    return in_.Read(buffer);
+  }
+  base::ssize Write(const std::span<const std::byte> buffer) override {
+    return in_.Write(buffer);
+  }
+  base::ssize Seek(const base::ssize offset, const SeekOrigin origin) override {
+    return in_.Seek(offset, origin);
+  }
+  base::ssize Size() override { return in_.Size() + missing_; }
+
+ private:
+  MemoryStream in_;
+  base::ssize missing_;
+};
+
+// What ReadPcx() makes of `file` when its stream claims `missing` bytes more.
+std::optional<PcxPicture> ReadShrunk(const std::vector<uint8_t>& file,
+                                     const base::ssize missing) {
+  ShrunkStream in(file, missing);
   return ReadPcx(in);
 }
 
@@ -711,6 +758,25 @@ TEST(PcxFileTest, RejectsAPictureWithoutAPaletteMarker) {
   file.at(file.size() - Palette::kFileSize - 1) = 13;
 
   EXPECT_FALSE(ReadBytes(file).has_value());
+}
+
+// A stream that delivers less than its size promised is rejected wherever it
+// runs out: in the scanlines, before the palette's marker, or in the palette.
+TEST(PcxFileTest, RejectsAStreamThatEndsBeforeItsSize) {
+  const std::vector<uint8_t> file = FileOf(HeaderOf(2, 1, 2), {7, 8});
+  ASSERT_TRUE(ReadShrunk(file, 0).has_value());
+
+  // The scanlines are taken to run on past the palette, which is read as
+  // part of them, and then the stream ends.
+  EXPECT_FALSE(ReadShrunk(file, 1 + Palette::kFileSize + 1).has_value());
+  // The scanlines take in the palette exactly, leaving no marker to read.
+  EXPECT_FALSE(ReadShrunk(file, 1 + Palette::kFileSize).has_value());
+
+  // The real marker goes with the scanlines and the palette's first byte is
+  // read as one; a marker found there leaves the palette a byte short.
+  std::vector<uint8_t> marked = file;
+  marked.at(marked.size() - Palette::kFileSize) = 12;
+  EXPECT_FALSE(ReadShrunk(marked, 1).has_value());
 }
 
 }  // namespace

@@ -616,9 +616,12 @@ static void CaptureMotionFrame() {
                     std::as_bytes(std::span(frames.at(base::ToSize(index)))),
                     frame_bytes);
     const std::string name = absl::StrFormat("cap%04d.pcx", index);
-    if (const auto file = OpenDiskFile(name, FileAccess::kWrite)) {
-      engine::gfx::WritePcx(*file, frame_page.view(),
-                            ThePalettes().game_palette());
+    const auto file = OpenDiskFile(name, FileAccess::kWrite);
+    if (!file ||
+        !engine::gfx::WritePcx(*file, frame_page.view(),
+                               ThePalettes().game_palette()) ||
+        !file->Flush()) {
+      DLOG(WARNING) << "Cannot write motion capture frame " << name;
     }
   }
 

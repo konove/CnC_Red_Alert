@@ -250,13 +250,15 @@ bool WritePcx(ByteStream& out, PixelView& view, const Palette& palette) {
 bool WritePcxFile(const std::string_view file_name, PixelView& view,
                   const Palette& palette) {
   // Encoding comes first, so that a view that cannot be written creates no
-  // file.
+  // file. The flush is what finds a full disk: a picture smaller than the
+  // file's buffer is not written out before it.
   const std::optional<std::vector<uint8_t>> scanlines = LockedScanlines(view);
   if (!scanlines) {
     return false;
   }
   const auto file = OpenGameFile(file_name, FileAccess::kWrite);
-  return file && WriteEncoded(*file, view, *scanlines, palette) && file->ok();
+  return file && WriteEncoded(*file, view, *scanlines, palette) &&
+         file->Flush();
 }
 
 std::optional<PcxPicture> ReadPcx(ByteStream& in) {

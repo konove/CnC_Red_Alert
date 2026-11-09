@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "absl/log/log.h"
 #include "absl/strings/str_format.h"
 #include "engine/file/disk_file.h"
 #include "engine/file/file_access.h"
@@ -37,9 +38,12 @@ void Screenshot_Key(const engine::window::KeyNumber key) {
         }
       }
 
-      if (const auto file = OpenDiskFile(filename, FileAccess::kWrite)) {
-        engine::gfx::WritePcx(*file, temp_page.view(),
-                              ThePalettes().game_palette());
+      const auto file = OpenDiskFile(filename, FileAccess::kWrite);
+      if (!file ||
+          !engine::gfx::WritePcx(*file, temp_page.view(),
+                                 ThePalettes().game_palette()) ||
+          !file->Flush()) {
+        DLOG(WARNING) << "Cannot write screenshot " << filename;
       }
       PlaySoundEffect(VOC_BEEP);
     }

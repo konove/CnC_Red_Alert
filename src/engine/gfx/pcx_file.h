@@ -52,7 +52,8 @@ struct PcxPicture {
 // not lock) or one larger than a PCX header can say: wider than 32766 pixels
 // or taller than 32768. A row of odd width is written one byte longer, as the
 // format wants an even number of bytes a scanline; ReadPcx() drops that byte.
-bool WritePcx(ByteStream& out, PixelView& view, const Palette& palette);
+[[nodiscard]] bool WritePcx(ByteStream& out, PixelView& view,
+                            const Palette& palette);
 
 // Writes the same picture to the game file `file_name`, which OpenGameFile()
 // creates as a loose file. A view that WritePcx() writes nothing for creates
