@@ -28,10 +28,6 @@
 
 namespace {
 
-std::span<const std::byte> Bytes(const std::string_view text) {
-  return std::as_bytes(std::span(text));
-}
-
 class DiskStreamTest : public ::testing::Test {
  protected:
   void SetUp() override {

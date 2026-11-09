@@ -2,8 +2,6 @@
 
 #include "engine/stream/memory_stream.h"
 
-#include <cstddef>
-#include <span>
 #include <string_view>
 
 #include "engine/stream/byte_stream_test_util.h"
@@ -11,10 +9,6 @@
 #include "gtest/gtest.h"
 
 namespace {
-
-std::span<const std::byte> Bytes(const std::string_view text) {
-  return std::as_bytes(std::span(text));
-}
 
 TEST(MemoryStreamTest, ReadsWithinTheViewAndClampsSeeks) {
   MemoryStream stream(Bytes("xabcd"));

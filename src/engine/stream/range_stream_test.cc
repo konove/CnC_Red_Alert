@@ -2,9 +2,7 @@
 
 #include "engine/stream/range_stream.h"
 
-#include <cstddef>
 #include <memory>
-#include <span>
 #include <string_view>
 #include <utility>
 
@@ -14,10 +12,6 @@
 #include "gtest/gtest.h"
 
 namespace {
-
-std::span<const std::byte> Bytes(const std::string_view text) {
-  return std::as_bytes(std::span(text));
-}
 
 TEST(RangeStreamTest, SeesOnlyItsWindow) {
   RangeStream range(std::make_unique<MemoryStream>(Bytes("xabcdy")), 1, 4);

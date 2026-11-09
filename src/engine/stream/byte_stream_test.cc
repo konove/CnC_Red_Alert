@@ -13,14 +13,11 @@
 
 #include "base/array.h"
 #include "base/buffer.h"
+#include "engine/stream/byte_stream_test_util.h"
 #include "engine/stream/memory_stream.h"
 #include "gtest/gtest.h"
 
 namespace {
-
-std::span<const std::byte> Bytes(const std::string_view text) {
-  return std::as_bytes(std::span(text));
-}
 
 TEST(ByteStreamTest, ReadObjectFailsOnShortRead) {
   const std::array<std::byte, 3> bytes{};
