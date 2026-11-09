@@ -159,12 +159,14 @@ bool FitsHeader(const PixelView& view) {
 // large for a header or without pixels: a surface's page has them only while
 // it is locked, and a view that was never attached has none at all.
 std::optional<std::vector<uint8_t>> LockedScanlines(PixelView& view) {
-  if (!FitsHeader(view) || !view.Lock()) {
+  if (!FitsHeader(view)) {
     return std::nullopt;
   }
-  std::vector<uint8_t> scanlines = EncodeScanlines(view);
-  view.Unlock();
-  return scanlines;
+  const PixelLock lock(view);
+  if (!lock) {
+    return std::nullopt;
+  }
+  return EncodeScanlines(view);
 }
 
 // Writes the picture in `view`, whose encoded rows are `scanlines`, to `out`.

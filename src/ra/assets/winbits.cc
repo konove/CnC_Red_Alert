@@ -25,16 +25,10 @@ LockedWindow::LockedWindow(PixelView& view, WindowNumberType window)
             base::At(base::At(WindowList, static_cast<int>(window)),
                      kWindowHeight)),
 
-      locked_(view_.Lock()) {
-  if (locked_) {
+      lock_(view_) {
+  if (lock_) {
     stride_ = view_.stride();
     bits_ = view_.pixels();
-  }
-}
-
-LockedWindow::~LockedWindow() {
-  if (locked_) {
-    view_.Unlock();
   }
 }
 

@@ -38,12 +38,12 @@ class LockedWindow {
   LockedWindow(const LockedWindow&) = delete;
   LockedWindow& operator=(const LockedWindow&) = delete;
 
-  ~LockedWindow();
+  ~LockedWindow() = default;
   LockedWindow(LockedWindow&&) = delete;
   LockedWindow& operator=(LockedWindow&&) = delete;
 
   // False when the surface could not be locked; Row() must not be called then.
-  [[nodiscard]] bool bLocked() const { return locked_; }
+  [[nodiscard]] bool bLocked() const { return static_cast<bool>(lock_); }
 
   // Bytes from the start of one row to the start of the next.
   [[nodiscard]] base::ssize Stride() const { return stride_; }
@@ -70,7 +70,8 @@ class LockedWindow {
   PixelView view_;
   std::span<std::uint8_t> bits_;
   base::ssize stride_{0};
-  bool locked_;
+  // Declared after view_, which it locks.
+  PixelLock lock_;
 };
 
 // Copies a rectangle of `window` into `bits`, which must hold at least

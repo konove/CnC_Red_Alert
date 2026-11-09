@@ -155,6 +155,58 @@ TEST(SurfaceBufferTest, ARefusedLockDrawsNothing) {
   EXPECT_EQ(surface.pixels(), (std::vector<uint8_t>{0, 0, 0, 0}));
 }
 
+// The guard holds the surface's lock for its scope and gives it back after.
+TEST(PixelLockTest, HoldsTheLockForItsScope) {
+  FakeSurface surface(2, 2);
+  PixelBuffer page;
+  page.Init(2, 2, surface);
+  {
+    const PixelLock lock(page.view());
+    EXPECT_TRUE(lock);
+    EXPECT_EQ(page.lock_count(), 1);
+    EXPECT_EQ(page.view().pixels().size(), 4U);
+  }
+  EXPECT_EQ(page.lock_count(), 0);
+  EXPECT_EQ(surface.lock_calls(), 1);
+  EXPECT_EQ(surface.unlock_calls(), 1);
+}
+
+// Guards nest as the locks do: only the outermost reaches the surface.
+TEST(PixelLockTest, NestsInsideAnotherLock) {
+  FakeSurface surface(2, 2);
+  PixelBuffer page;
+  page.Init(2, 2, surface);
+  const PixelLock outer(page.view());
+  {
+    const PixelLock inner(page.view());
+    EXPECT_EQ(page.lock_count(), 2);
+  }
+  EXPECT_EQ(page.lock_count(), 1);
+  EXPECT_EQ(surface.unlock_calls(), 0);
+}
+
+// A guard whose lock failed is false and unlocks nothing on the way out.
+TEST(PixelLockTest, AFailedLockUnlocksNothing) {
+  FakeSurface surface(2, 2);
+  surface.set_refuse_lock(true);
+  PixelBuffer page;
+  page.Init(2, 2, surface);
+  {
+    const PixelLock lock(page.view());
+    EXPECT_FALSE(lock);
+  }
+  EXPECT_EQ(surface.lock_calls(), 1);
+  EXPECT_EQ(surface.unlock_calls(), 0);
+  EXPECT_EQ(page.lock_count(), 0);
+}
+
+// A view with no buffer cannot be locked.
+TEST(PixelLockTest, AnUnattachedViewDoesNotLock) {
+  PixelView view;
+  const PixelLock lock(view);
+  EXPECT_FALSE(lock);
+}
+
 // Giving the page memory again lets go of the surface.
 TEST(SurfaceBufferTest, InitWithMemoryDetachesTheSurface) {
   FakeSurface surface(2, 2);

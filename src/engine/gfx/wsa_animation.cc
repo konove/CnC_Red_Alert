@@ -207,7 +207,8 @@ bool WsaAnimation::DrawFrame(PixelView& view, const int frame_number) {
       y_ + height_ > view.height()) {
     return false;
   }
-  if (!view.Lock()) {
+  const PixelLock lock(view);
+  if (!lock) {
     return false;
   }
 
@@ -257,7 +258,6 @@ bool WsaAnimation::DrawFrame(PixelView& view, const int frame_number) {
     current_frame_ = forward ? delta_number % total_frames_ : delta_number - 1;
   }
 
-  view.Unlock();
   return reached;
 }
 

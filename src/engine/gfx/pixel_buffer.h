@@ -116,7 +116,7 @@ class PixelView {
   // nest: the surface is only really locked and unlocked by the outermost
   // pair. Lock() returns false if the view has no buffer, or if the
   // surface could not be locked, in which case the matching Unlock() must
-  // not be called.
+  // not be called. PixelLock pairs the two for a scope.
   bool Lock();
   void Unlock();
   // How deep the buffer's nested locks are; 0 when the view has no buffer.
@@ -257,6 +257,39 @@ class PixelView {
   int pitch_ = 0;
   // The buffer this view draws into; null until Attach().
   PixelBuffer* buffer_ = nullptr;
+};
+
+// Holds a view's lock from construction to destruction, so that no return
+// between PixelView::Lock() and Unlock() can leave the buffer locked. The lock
+// can fail, as Lock() can: test the guard before touching the pixels. A guard
+// whose lock failed unlocks nothing.
+//
+// Example:
+//   if (const PixelLock lock(view); lock) {
+//     Draw(view.pixels());
+//   }
+class PixelLock {
+ public:
+  explicit PixelLock(PixelView& view ABSL_ATTRIBUTE_LIFETIME_BOUND)
+      : view_(view), locked_(view.Lock()) {}
+
+  PixelLock(const PixelLock&) = delete;
+  PixelLock& operator=(const PixelLock&) = delete;
+  PixelLock(PixelLock&&) = delete;
+  PixelLock& operator=(PixelLock&&) = delete;
+
+  ~PixelLock() {
+    if (locked_) {
+      view_.Unlock();
+    }
+  }
+
+  // Whether the lock was taken, and so whether the view's pixels may be used.
+  explicit operator bool() const { return locked_; }
+
+ private:
+  PixelView& view_;
+  bool locked_;
 };
 
 // An allocated page of 8-bit paletted pixels. Both games keep a handful: the
