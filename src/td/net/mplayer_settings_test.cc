@@ -2,6 +2,7 @@
 // written, and that saving them leaves the rest of the file alone.
 
 #include <cstddef>
+#include <filesystem>
 #include <memory>
 #include <span>
 #include <string_view>
@@ -367,6 +368,31 @@ TEST_F(MultiPlayerSettingsTest, NoInitStringsGivesOneDefaultOne) {
   ASSERT_EQ(TheNetwork().init_strings().size(), 1U);
   EXPECT_EQ(InitString(0), "ATZ");
   EXPECT_EQ(TheNetwork().serial_defaults().InitStringIndex, 0);
+}
+
+// Without CONQUER.INI the modem dialer still has an init string to send.
+TEST_F(MultiPlayerSettingsTest, NoSettingsFileGivesOneDefaultInitString) {
+  // The game reads CONQUER.INI from the current directory, so the test moves
+  // into an empty one for as long as it reads.
+  const std::filesystem::path start_directory = std::filesystem::current_path();
+  const std::filesystem::path empty_directory =
+      std::filesystem::path(testing::TempDir()) / "td_no_conquer_ini";
+  std::filesystem::create_directories(empty_directory);
+  std::filesystem::remove(empty_directory / "CONQUER.INI");
+  std::filesystem::current_path(empty_directory);
+  AddInitString("AT&F");
+  AddPhone("BOB", "555");
+  TheNetwork().serial_defaults().InitStringIndex = 5;
+  base::SafeCopy(TheSession().player_name(), "KEPT");
+
+  Read_MultiPlayer_Settings();
+  std::filesystem::current_path(start_directory);
+
+  ASSERT_EQ(TheNetwork().init_strings().size(), 1U);
+  EXPECT_EQ(InitString(0), "ATZ");
+  EXPECT_EQ(TheNetwork().serial_defaults().InitStringIndex, 0);
+  EXPECT_TRUE(TheNetwork().phone_book().empty());
+  EXPECT_STREQ(TheSession().player_name(), "KEPT");
 }
 
 // A key with nothing after the '=' is not kept by IniFile, so it is not a

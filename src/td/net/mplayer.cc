@@ -397,6 +397,34 @@ GameType Select_MPlayer_Game() {
   return retval;
 }
 
+// Returns `index` if it selects an init string (-1 means send none), else 0:
+// the file may name a string the list lost, and the dialer indexes the list
+// with it. The list is never empty here, KeepAnInitString() adds "ATZ".
+static int ValidInitStringIndex(const int index) {
+  if (index == -1 ||
+      (index >= 0 && index < std::ssize(TheNetwork().init_strings()))) {
+    return index;
+  }
+  return 0;
+}
+
+// Gives an empty init-string list the one string "ATZ" and makes the default
+// settings' InitStringIndex select a string the list has, since the modem
+// dialer indexes the list with it.
+static void KeepAnInitString() {
+  if (TheNetwork().init_strings().empty()) {
+    auto entry = std::make_unique<char[]>(INITSTRBUF_MAX);
+    // This allocation owns exactly INITSTRBUF_MAX writable characters.
+    // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
+    const std::span<char> entry_storage(entry.get(), INITSTRBUF_MAX);
+    base::SafeCopy(entry_storage, "ATZ");
+    TheNetwork().init_strings().push_back(std::move(entry));
+    TheNetwork().serial_defaults().InitStringIndex = 0;
+  }
+  TheNetwork().serial_defaults().InitStringIndex =
+      ValidInitStringIndex(TheNetwork().serial_defaults().InitStringIndex);
+}
+
 /***********************************************************************************************
  * Read_MultiPlayer_Settings -- reads multi-player settings from conquer.ini *
  *                                                                                             *
@@ -410,27 +438,17 @@ GameType Select_MPlayer_Game() {
  *=============================================================================================*/
 void Read_MultiPlayer_Settings() {
   /*------------------------------------------------------------------------
-  Create filename and read the file. Without one the lists stay empty and
-  everything else keeps its value.
+  Create filename and read the file. Without one the phone book stays empty,
+  the init strings are just "ATZ" and everything else keeps its value.
   ------------------------------------------------------------------------*/
   engine::file::IniFile ini;
   if (!LoadIniFile("CONQUER.INI", ini)) {
     TheNetwork().init_strings().clear();
     TheNetwork().phone_book().clear();
+    KeepAnInitString();
     return;
   }
   ReadMultiPlayerSettings(ini);
-}
-
-// Returns `index` if it selects an init string (-1 means send none), else 0:
-// the file may name a string the list lost, and the dialer indexes the list
-// with it. The list is never empty here, ReadMultiPlayerSettings() adds "ATZ".
-static int ValidInitStringIndex(const int index) {
-  if (index == -1 ||
-      (index >= 0 && index < std::ssize(TheNetwork().init_strings()))) {
-    return index;
-  }
-  return 0;
 }
 
 void ReadMultiPlayerSettings(const engine::file::IniFile& ini) {
@@ -547,19 +565,7 @@ void ReadMultiPlayerSettings(const engine::file::IniFile& ini) {
     TheNetwork().init_strings().push_back(std::move(entry));
   }
 
-  // if no entries then have at least one
-
-  if (TheNetwork().init_strings().empty()) {
-    auto entry = std::make_unique<char[]>(INITSTRBUF_MAX);
-    // This allocation owns exactly INITSTRBUF_MAX writable characters.
-    // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-    const std::span<char> entry_storage(entry.get(), INITSTRBUF_MAX);
-    base::SafeCopy(entry_storage, "ATZ");
-    TheNetwork().init_strings().push_back(std::move(entry));
-    TheNetwork().serial_defaults().InitStringIndex = 0;
-  }
-  TheNetwork().serial_defaults().InitStringIndex =
-      ValidInitStringIndex(TheNetwork().serial_defaults().InitStringIndex);
+  KeepAnInitString();
 
   /*------------------------------------------------------------------------
   Read in all phone book listings, in the order the file lists them.
@@ -912,7 +918,6 @@ void Read_Scenario_Descriptions() {
  * HISTORY: * 06/05/1995 BRR : Created. *
  *=============================================================================================*/
 void Free_Scenario_Descriptions() {
-
   /*------------------------------------------------------------------------
   Clear the scenario descriptions & filenames
   ------------------------------------------------------------------------*/
@@ -1019,7 +1024,7 @@ void Computer_Message() {
  *=========================================================================*/
 static void Garble_Message(std::span<char> buf) {
   char txt[80];
-  char punct[20];   // for punctuation
+  char punct[20];              // for punctuation
   std::string_view words[40];  // the words of the phrase; empty once used
 
   /*------------------------------------------------------------------------
@@ -1104,10 +1109,10 @@ int Surrender_Dialog() {
   const int d_margin = 5 * factor;      // margin width/height
   const int d_topmargin = 20 * factor;  // top margin
 
-  const int d_ok_w = 45 * factor;                                  // ok width
-  const int d_ok_h = 9 * factor;                                   // ok height
-  const int d_ok_x = d_dialog_cx - d_ok_w - (5 * factor);          // ok x
-  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin;          // ok y
+  const int d_ok_w = 45 * factor;                          // ok width
+  const int d_ok_h = 9 * factor;                           // ok height
+  const int d_ok_x = d_dialog_cx - d_ok_w - (5 * factor);  // ok x
+  const int d_ok_y = dialog.bottom() - d_ok_h - d_margin;  // ok y
 
   const int d_cancel_w = 45 * factor;                 // cancel width
   const int d_cancel_h = 9 * factor;                  // cancel height

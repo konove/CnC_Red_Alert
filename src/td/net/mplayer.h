@@ -24,6 +24,10 @@ inline uint16_t Build_MPlayerID(int c_idx, HousesType htype) {
 }
 
 GameType Select_MPlayer_Game();
+// Reads the multiplayer settings from CONQUER.INI with
+// ReadMultiPlayerSettings(). Without the file the phone book is emptied, the
+// init strings become the one string "ATZ" and the other settings keep their
+// values.
 void Read_MultiPlayer_Settings();
 void Write_MultiPlayer_Settings();
 // Sets the player's handle, colour and side, the serial defaults, the init
