@@ -1097,7 +1097,11 @@ int MapEditClass::Size_Map(int x, int y, int w, int h) {
         .................. Draw the coordinate labels ...................
         */
         txt_x = kDialog.x() + (kDialog.width() / 8);
-        txt_y = kDialog.bottom() - kOkH - 10 - 33;
+        // 15 rows above the coordinates. The labels are drawn only here, so
+        // they must end above the coordinate erase, which starts at the
+        // coordinates' top row; the tail of the g in "Height" reaches 13 rows
+        // below the print position.
+        txt_y = kDialog.bottom() - kOkH - 10 - 37;
         const TextPrinter centered(
             view, {kCcGreen, game::kTransparentBlack, FontType::k6PointGradient,
                    TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW});
