@@ -242,6 +242,21 @@ ThemeType ThemeClass::Next_Song(ThemeType theme) {
   } else {
     if (theme == THEME_PICK_ANOTHER ||
         (!_themes.at(theme).Repeat && !TheOptions().IsScoreRepeat)) {
+      // Both searches below end only at an allowed score other than `theme`.
+      // Without one (a score mixfile with a single track, or none that the
+      // scenario has unlocked) it is the same score again, or none.
+      bool has_another = false;
+      for (ThemeType other = THEME_AIRSTRIKE; other < THEME_COUNT; other++) {
+        if (other != theme && Is_Allowed(other)) {
+          has_another = true;
+          break;
+        }
+      }
+      if (!has_another) {
+        return theme >= THEME_AIRSTRIKE && Is_Allowed(theme) ? theme
+                                                             : THEME_NONE;
+      }
+
       if (TheOptions().IsScoreShuffle) {
         /*
         **	Shuffle the theme, but never pick the same theme that was just

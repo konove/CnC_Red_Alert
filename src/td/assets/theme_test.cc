@@ -4,6 +4,7 @@
 
 #include "gtest/gtest.h"
 #include "td/core/defines.h"
+#include "td/screens/goptions.h"
 #include "td/startup/game_test_util.h"
 
 namespace td {
@@ -24,6 +25,29 @@ TEST_F(ThemeTest, ScanFindsEachScoreByItsOwnFile) {
 
   EXPECT_TRUE(ThemeClass::Is_Allowed(THEME_CHRG));
   EXPECT_FALSE(ThemeClass::Is_Allowed(THEME_CREP));
+}
+
+TEST_F(ThemeTest, NextSongIsNoneWhenNoScoreIsAllowed) {
+  ThemeClass::Scan();
+
+  EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_NONE);
+  EXPECT_EQ(TheTheme().Next_Song(THEME_CHRG), THEME_NONE);
+}
+
+TEST_F(ThemeTest, ShuffledNextSongIsNoneWhenNoScoreIsAllowed) {
+  ThemeClass::Scan();
+  TheOptions().IsScoreShuffle = true;
+
+  EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_NONE);
+}
+
+TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
+  WriteScore("CHRG226M.AUD");
+  ThemeClass::Scan();
+  TheOptions().IsScoreShuffle = true;
+
+  EXPECT_EQ(TheTheme().Next_Song(THEME_CHRG), THEME_CHRG);
+  EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_CHRG);
 }
 
 }  // namespace
