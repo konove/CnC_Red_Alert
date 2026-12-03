@@ -129,6 +129,15 @@ add_gtest(
 target_compile_definitions(td_wire_format_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_wire_format_test)
 
+# Asks the music player of a real Game what it would play next.
+add_gtest(
+    NAME td_theme_test
+    SOURCES assets/theme_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
+    LIBS td_engine absl::core_headers
+)
+target_compile_definitions(td_theme_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_theme_test)
+
 # Reads scenario objects from INI text and writes them back in a real Game.
 add_gtest(
     NAME td_scenario_objects_ini_test

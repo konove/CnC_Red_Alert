@@ -56,6 +56,7 @@
 
 #include <cstring>
 #include <filesystem>
+#include <string>
 #include <string_view>
 
 #include "absl/strings/match.h"
@@ -359,17 +360,20 @@ int ThemeClass::Play_Song(ThemeType theme) {
  *support.                                                 *
  *=============================================================================================*/
 const char* ThemeClass::Theme_File_Name(ThemeType theme) {
+  // Assigned on every call: a static initializer would keep the name of the
+  // first score ever asked for.
+  static std::string name;
   if (_themes.at(theme).Variation && TheSpecialFlags().score_variations) {
-    static auto name = std::filesystem::path(_themes.at(theme).Name)
-                           .replace_extension(".VAR")
-                           .string();
+    name = std::filesystem::path(_themes.at(theme).Name)
+               .replace_extension(".VAR")
+               .string();
     if (GameFileExists(name)) {
       return name.data();
     }
   }
-  static auto name = std::filesystem::path(_themes.at(theme).Name)
-                         .replace_extension(".AUD")
-                         .string();
+  name = std::filesystem::path(_themes.at(theme).Name)
+             .replace_extension(".AUD")
+             .string();
 
   return name.data();
 }
