@@ -311,7 +311,7 @@ void SoundControlsClass::Process() {
   **	and then stored into allocated EMS memory blocks.
   */
   for (const Theme index : magic_enum::enum_values<Theme>()) {
-    if (ThemePlayer::IsOnPlayList(index)) {
+    if (TheThemePlayer().IsOnPlayList(index)) {
       char buffer[100];
       const int length = ThemePlayer::DurationSeconds(index);
       const char* fullname = ThemePlayer::Title(index);

@@ -2238,7 +2238,7 @@ static void Init_Secondary_Mixfiles() {
   */
   TheGameState().scores_present() = true;
   archives.score = MixArchive::Register("SCORES.MIX", &TheAssets().mix_key());
-  ThemePlayer::ScanThemeFiles();
+  TheThemePlayer().ScanThemeFiles();
 
   /*
   **	These are sound card specific, but the install program would have

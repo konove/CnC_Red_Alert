@@ -58,81 +58,96 @@ bool MusicIsOn() {
 // Whether a score started now would be heard.
 bool CanStartScore() { return MusicIsOn() && TheOptions().ScoreVolume != 0; }
 
-}  // namespace
+// What the game's data says about a theme.
+struct ThemeInfo {
+  // File name of the score without the extension; its name in INI files.
+  std::string_view base_name;
+  int title_text_id;
+  int duration_seconds;
+  // The houses that may hear it, a bit per HousesType, and whether it is
+  // battle music rather than a menu or screen score: where the play list
+  // starts, before a rules file changes it.
+  uint32_t owner_houses;
+  bool battle_music = true;
+  // Plays again when it ends, whatever the options say.
+  bool always_repeats = false;
+};
 
 // The scores, in Theme order. The four that are not battle music (the map,
 // score, intro and credits scores) repeat until something replaces them and
 // belong to no house. The first block came with the game, the next eight with
 // Counterstrike and the last eight with Aftermath.
-base::EnumArray<Theme, ThemePlayer::ThemeEntry> ThemePlayer::themes_ = {{
-    {"BIGF226M", TXT_THEME_BIGF, 0, 307, true, false, true, kHouseFlagAllies},
-    {"CRUS226M", TXT_THEME_CRUS, 0, 222, true, false, true, kHouseFlagSoviet},
-    {"FAC1226M", TXT_THEME_FAC1, 0, 271, true, false, true, kHouseFlagAllies},
-    {"FAC2226M", TXT_THEME_FAC2, 0, 328, true, false, true, kHouseFlagSoviet},
-    {"HELL226M", TXT_THEME_HELL, 0, 375, true, false, true, kHouseFlagAllies},
-    {"RUN1226M", TXT_THEME_RUN1, 0, 312, true, false, true, kHouseFlagSoviet},
-    {"SMSH226M", TXT_THEME_SMSH, 0, 272, true, false, true, kHouseFlagAllies},
-    {"TREN226M", TXT_THEME_TREN, 0, 312, true, false, true, kHouseFlagSoviet},
-    {"WORK226M", TXT_THEME_WORK, 0, 277, true, false, true, kHouseFlagAllies},
-    {"AWAIT", TXT_THEME_AWAIT, 0, 259, true, false, true, kHouseFlagAllies},
-    {"DENSE_R", TXT_THEME_DENSE_R, 0, 294, true, false, true, kHouseFlagAllies},
-    {"FOGGER1A", TXT_THEME_FOGGER1A, 0, 297, true, false, true,
-     kHouseFlagAllies},
-    {"MUD1A", TXT_THEME_MUD1A, 0, 280, true, false, true, kHouseFlagAllies},
-    {"RADIO2", TXT_THEME_RADIO2, 0, 237, true, false, true, kHouseFlagAllies},
-    {"ROLLOUT", TXT_THEME_ROLLOUT, 0, 227, true, false, true, kHouseFlagAllies},
-    {"SNAKE", TXT_THEME_SNAKE, 0, 277, true, false, true, kHouseFlagAllies},
-    {"TERMINAT", TXT_THEME_TERMINAT, 0, 310, true, false, true,
-     kHouseFlagAllies},
-    {"TWIN", TXT_THEME_TWIN, 0, 229, true, false, true, kHouseFlagAllies},
-    {"VECTOR1A", TXT_THEME_VECTOR1A, 0, 252, true, false, true,
-     kHouseFlagAllies},
-    {"MAP", TXT_THEME_MAP, 0, 63, false, true, true, kHouseFlagNone},
-    {"SCORE", TXT_THEME_SCORE, 0, 106, false, true, true, kHouseFlagNone},
-    {"INTRO", TXT_THEME_INTRO, 0, 205, false, true, true, kHouseFlagNone},
-    {"CREDITS", TXT_THEME_CREDITS, 0, 163, false, true, true, kHouseFlagNone},
+constexpr base::EnumArray<Theme, ThemeInfo> kThemes = {{
+    {"BIGF226M", TXT_THEME_BIGF, 307, kHouseFlagAllies},
+    {"CRUS226M", TXT_THEME_CRUS, 222, kHouseFlagSoviet},
+    {"FAC1226M", TXT_THEME_FAC1, 271, kHouseFlagAllies},
+    {"FAC2226M", TXT_THEME_FAC2, 328, kHouseFlagSoviet},
+    {"HELL226M", TXT_THEME_HELL, 375, kHouseFlagAllies},
+    {"RUN1226M", TXT_THEME_RUN1, 312, kHouseFlagSoviet},
+    {"SMSH226M", TXT_THEME_SMSH, 272, kHouseFlagAllies},
+    {"TREN226M", TXT_THEME_TREN, 312, kHouseFlagSoviet},
+    {"WORK226M", TXT_THEME_WORK, 277, kHouseFlagAllies},
+    {"AWAIT", TXT_THEME_AWAIT, 259, kHouseFlagAllies},
+    {"DENSE_R", TXT_THEME_DENSE_R, 294, kHouseFlagAllies},
+    {"FOGGER1A", TXT_THEME_FOGGER1A, 297, kHouseFlagAllies},
+    {"MUD1A", TXT_THEME_MUD1A, 280, kHouseFlagAllies},
+    {"RADIO2", TXT_THEME_RADIO2, 237, kHouseFlagAllies},
+    {"ROLLOUT", TXT_THEME_ROLLOUT, 227, kHouseFlagAllies},
+    {"SNAKE", TXT_THEME_SNAKE, 277, kHouseFlagAllies},
+    {"TERMINAT", TXT_THEME_TERMINAT, 310, kHouseFlagAllies},
+    {"TWIN", TXT_THEME_TWIN, 229, kHouseFlagAllies},
+    {"VECTOR1A", TXT_THEME_VECTOR1A, 252, kHouseFlagAllies},
+    {"MAP", TXT_THEME_MAP, 63, kHouseFlagNone, /*battle_music=*/false,
+     /*always_repeats=*/true},
+    {"SCORE", TXT_THEME_SCORE, 106, kHouseFlagNone, /*battle_music=*/false,
+     /*always_repeats=*/true},
+    {"INTRO", TXT_THEME_INTRO, 205, kHouseFlagNone, /*battle_music=*/false,
+     /*always_repeats=*/true},
+    {"CREDITS", TXT_THEME_CREDITS, 163, kHouseFlagNone, /*battle_music=*/false,
+     /*always_repeats=*/true},
 
-    {"2ND_HAND", TXT_THEME_2ND_HAND, 0, 268, true, false, true,
-     kHouseFlagAllies},
-    {"ARAZOID", TXT_THEME_ARAZOID, 0, 257, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"BACKSTAB", TXT_THEME_BACKSTAB, 0, 278, true, false, true,
-     kHouseFlagAllies},
-    {"CHAOS2", TXT_THEME_CHAOS2, 0, 250, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"SHUT_IT", TXT_THEME_SHUT_IT, 0, 261, true, false, true, kHouseFlagAllies},
-    {"TWINMIX1", TXT_THEME_TWINMIX1, 0, 222, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"UNDER3", TXT_THEME_UNDER3, 0, 246, true, false, true, kHouseFlagAllies},
-    {"VR2", TXT_THEME_VR2, 0, 255, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"BOG", TXT_THEME_BOG, 0, 212, true, false, true, kHouseFlagAllies},
-    {"FLOAT_V2", TXT_THEME_FLOAT_V2, 0, 274, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"GLOOM", TXT_THEME_GLOOM, 0, 236, true, false, true, kHouseFlagAllies},
-    {"GRNDWIRE", TXT_THEME_GRNDWIRE, 0, 228, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"RPT", TXT_THEME_RPT, 0, 275, true, false, true, kHouseFlagAllies},
-    {"SEARCH", TXT_THEME_SEARCH, 0, 276, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
-    {"TRACTION", TXT_THEME_TRACTION, 0, 237, true, false, true,
-     kHouseFlagAllies},
-    {"WASTELND", TXT_THEME_WASTELND, 0, 242, true, false, true,
-     kHouseFlagSoviet | kHouseFlagSpain},
+    {"2ND_HAND", TXT_THEME_2ND_HAND, 268, kHouseFlagAllies},
+    {"ARAZOID", TXT_THEME_ARAZOID, 257, kHouseFlagSoviet | kHouseFlagSpain},
+    {"BACKSTAB", TXT_THEME_BACKSTAB, 278, kHouseFlagAllies},
+    {"CHAOS2", TXT_THEME_CHAOS2, 250, kHouseFlagSoviet | kHouseFlagSpain},
+    {"SHUT_IT", TXT_THEME_SHUT_IT, 261, kHouseFlagAllies},
+    {"TWINMIX1", TXT_THEME_TWINMIX1, 222, kHouseFlagSoviet | kHouseFlagSpain},
+    {"UNDER3", TXT_THEME_UNDER3, 246, kHouseFlagAllies},
+    {"VR2", TXT_THEME_VR2, 255, kHouseFlagSoviet | kHouseFlagSpain},
+
+    {"BOG", TXT_THEME_BOG, 212, kHouseFlagAllies},
+    {"FLOAT_V2", TXT_THEME_FLOAT_V2, 274, kHouseFlagSoviet | kHouseFlagSpain},
+    {"GLOOM", TXT_THEME_GLOOM, 236, kHouseFlagAllies},
+    {"GRNDWIRE", TXT_THEME_GRNDWIRE, 228, kHouseFlagSoviet | kHouseFlagSpain},
+    {"RPT", TXT_THEME_RPT, 275, kHouseFlagAllies},
+    {"SEARCH", TXT_THEME_SEARCH, 276, kHouseFlagSoviet | kHouseFlagSpain},
+    {"TRACTION", TXT_THEME_TRACTION, 237, kHouseFlagAllies},
+    {"WASTELND", TXT_THEME_WASTELND, 242, kHouseFlagSoviet | kHouseFlagSpain},
 }};
 
-std::string_view ThemePlayer::BaseName(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return themes_.at(theme).base_name;
+// Returns the table's row for `theme`, or nullptr for a value that is not a
+// score.
+const ThemeInfo* FindInfo(const Theme theme) {
+  return magic_enum::enum_contains(theme) ? &kThemes.at(theme) : nullptr;
+}
+
+}  // namespace
+
+ThemePlayer::ThemePlayer() {
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
+    play_list_.at(theme).battle_music = kThemes.at(theme).battle_music;
+    play_list_.at(theme).owner_houses = kThemes.at(theme).owner_houses;
   }
-  return "No theme";
+}
+
+std::string_view ThemePlayer::BaseName(Theme theme) {
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? info->base_name : "No theme";
 }
 
 const char* ThemePlayer::Title(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return TextString(themes_.at(theme).title_text_id);
-  }
-  return nullptr;
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? TextString(info->title_text_id) : nullptr;
 }
 
 void ThemePlayer::AI() {
@@ -156,17 +171,17 @@ void ThemePlayer::AI() {
   }
 }
 
-Theme ThemePlayer::NextTheme(Theme theme) {
+Theme ThemePlayer::NextTheme(Theme theme) const {
   // Silence stays silent, and a score that repeats plays again.
   if (theme == Theme::kQuiet ||
       (magic_enum::enum_contains(theme) &&
-       (themes_.at(theme).always_repeats || TheOptions().IsScoreRepeat))) {
+       (kThemes.at(theme).always_repeats || TheOptions().IsScoreRepeat))) {
     return theme;
   }
 
   // The scores to move on to, in table order.
   auto others = magic_enum::enum_values<Theme>() |
-                std::views::filter([theme](const Theme other) {
+                std::views::filter([this, theme](const Theme other) {
                   return other != theme && IsOnPlayList(other);
                 });
   // There may be none: a rules file that gives the player's side no music, a
@@ -227,18 +242,13 @@ void ThemePlayer::PlayNow(Theme theme) {
 }
 
 std::string ThemePlayer::FileName(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return absl::StrCat(themes_.at(theme).base_name, ".AUD");
-  }
-
-  return "";
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? absl::StrCat(info->base_name, ".AUD") : "";
 }
 
 int ThemePlayer::DurationSeconds(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return themes_.at(theme).duration_seconds;
-  }
-  return 0;
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? info->duration_seconds : 0;
 }
 
 void ThemePlayer::Stop() {
@@ -260,33 +270,35 @@ bool ThemePlayer::IsPlaying() const {
          engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
-bool ThemePlayer::IsOnPlayList(Theme theme) {
+bool ThemePlayer::IsOnPlayList(Theme theme) const {
   // Theme::kNone and the other requests have no table entry to check.
   if (!magic_enum::enum_contains(theme)) {
     return false;
   }
 
+  const PlayListEntry& entry = play_list_.at(theme);
+
   // A score whose file is missing cannot be played at all.
-  if (!themes_.at(theme).available) {
+  if (!entry.available) {
     return false;
   }
 
   // The menu and screen scores are started by name, never from the play list.
-  if (!themes_.at(theme).battle_music) {
+  if (!entry.battle_music) {
     return false;
   }
 
   // Each side has its own music. Before the player's house is known (the
   // menus) every side's scores pass.
-  if (ThePlayer() != nullptr && (base::Bit<uint32_t>(ThePlayer()->ActLike) &
-                                 themes_.at(theme).owner_houses) == 0) {
+  if (ThePlayer() != nullptr &&
+      (base::Bit<uint32_t>(ThePlayer()->ActLike) & entry.owner_houses) == 0) {
     return false;
   }
 
   // A campaign unlocks scores as it goes. A skirmish or multiplayer game has
   // no place in the campaign, so there everything is unlocked.
   if (TheSession().Type == GAME_NORMAL &&
-      TheScenario().number() < themes_.at(theme).first_scenario) {
+      TheScenario().number() < entry.first_scenario) {
     return false;
   }
 
@@ -300,7 +312,7 @@ Theme ThemePlayer::FromName(const std::string_view name) {
 
   // The file name first: it is unique, and it is what the INI files hold.
   for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    if (absl::EqualsIgnoreCase(themes_.at(theme).base_name, name)) {
+    if (absl::EqualsIgnoreCase(kThemes.at(theme).base_name, name)) {
       return theme;
     }
   }
@@ -308,7 +320,7 @@ Theme ThemePlayer::FromName(const std::string_view name) {
   // Then a piece of the title, which need not be unique: the first score in
   // table order wins.
   for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    if (TextStringView(themes_.at(theme).title_text_id).contains(name)) {
+    if (TextStringView(kThemes.at(theme).title_text_id).contains(name)) {
       return theme;
     }
   }
@@ -318,16 +330,17 @@ Theme ThemePlayer::FromName(const std::string_view name) {
 
 void ThemePlayer::ScanThemeFiles() {
   for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    themes_.at(theme).available = GameFileExists(FileName(theme));
+    play_list_.at(theme).available = GameFileExists(FileName(theme));
   }
 }
 
 void ThemePlayer::SetThemeControl(Theme theme, int first_scenario,
                                   uint32_t owner_houses) {
   if (magic_enum::enum_contains(theme)) {
-    themes_.at(theme).battle_music = true;
-    themes_.at(theme).first_scenario = first_scenario;
-    themes_.at(theme).owner_houses = owner_houses;
+    PlayListEntry& entry = play_list_.at(theme);
+    entry.battle_music = true;
+    entry.first_scenario = first_scenario;
+    entry.owner_houses = owner_houses;
   }
 }
 

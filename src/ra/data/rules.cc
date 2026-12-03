@@ -811,7 +811,7 @@ bool RulesClass::Themes(engine::file::IniFile& ini) {
           owners = Owner_From_Name(token);
         }
 
-        ThemePlayer::SetThemeControl(theme, scen, owners);
+        TheThemePlayer().SetThemeControl(theme, scen, owners);
       }
     }
     return true;

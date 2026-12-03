@@ -44,8 +44,8 @@ namespace ra {
 // one when the fade has finished. AI() then queues Theme::kPickAnother, so the
 // music carries on down the play list by itself.
 //
-// The table of scores is shared by every ThemePlayer; ScanThemeFiles() and
-// SetThemeControl() change it.
+// Which scores are on the play list is the player's own state:
+// ScanThemeFiles() and SetThemeControl() change it.
 //
 // Example:
 //   TheThemePlayer().Queue(Theme::kMap);  // fades into the map score
@@ -66,31 +66,29 @@ class ThemePlayer {
   // silence.
   Theme pending_theme_{Theme::kNone};
 
-  // One row of the table of scores.
-  struct ThemeEntry {
-    // File name of the score without the extension; its name in INI files.
-    std::string_view base_name;
-    int title_text_id;
-    // First campaign scenario that may play it.
-    int first_scenario;
-    int duration_seconds;
-    // Battle music, as opposed to a menu or screen score.
-    bool battle_music;
-    // Plays again when it ends, whatever the options say.
-    bool always_repeats;
+  // What the files on disk and the rules make of a theme's place on the play
+  // list.
+  struct PlayListEntry {
     // Its file was found by ScanThemeFiles().
-    bool available;
+    bool available = true;
+    // Battle music, as opposed to a menu or screen score.
+    bool battle_music = true;
+    // First campaign scenario that may play it.
+    int first_scenario = 0;
     // The houses that may hear it, a bit per HousesType.
-    uint32_t owner_houses;
+    uint32_t owner_houses = 0;
   };
 
-  static base::EnumArray<Theme, ThemeEntry> themes_;
+  base::EnumArray<Theme, PlayListEntry> play_list_{};
 
   // How long a score takes to fade out when another is queued, in the mixer's
   // 60ths of a second.
   static constexpr int kFadeOutTicks = kTimerSecond;
 
  public:
+  // Starts with every score available and on the play list of its own side.
+  ThemePlayer();
+
   // Returns the score whose file name, without extension and in any case, is
   // `name`; failing that, the first whose title in the current language
   // contains `name` exactly as written. Theme::kNone if there is none or `name`
@@ -104,7 +102,7 @@ class ThemePlayer {
   // returned as it is, which is what keeps the music off after a fade-out. With
   // no other score allowed it is `theme` again if that is allowed, else
   // Theme::kNone.
-  [[nodiscard]] static Theme NextTheme(Theme theme);
+  [[nodiscard]] Theme NextTheme(Theme theme) const;
 
   // The score last started. It is not cleared when the score ends; ask
   // IsPlaying() for that. Theme::kQuiet after a fade to silence, Theme::kNone
@@ -114,7 +112,7 @@ class ThemePlayer {
   // Whether `theme` belongs on the play list now: its file is there, it is
   // battle music, the player's side may hear it and, in a campaign, the
   // scenario has reached it. Never true for a value that is not a score.
-  [[nodiscard]] static bool IsOnPlayList(Theme theme);
+  [[nodiscard]] bool IsOnPlayList(Theme theme) const;
 
   // Returns the score's file name without the extension, which is also its
   // name in the INI files, or "No theme" for a value that is not a score.
@@ -139,7 +137,7 @@ class ThemePlayer {
   // Marks each score as available or not by whether its file can be found.
   // Call it whenever the score mixfile is registered: an expansion disc may
   // carry a different set of scores.
-  static void ScanThemeFiles();
+  void ScanThemeFiles();
 
   // Starts the pending score once the current one has ended, and keeps the
   // mixer's streamed scores fed. Call it every frame.
@@ -159,8 +157,7 @@ class ThemePlayer {
   // hear it (a bit per HousesType), and makes it battle music. This is what a
   // line of the rules' [ThemeControl] section does. Does nothing for a value
   // that is not a score.
-  static void SetThemeControl(Theme theme, int first_scenario,
-                              uint32_t owner_houses);
+  void SetThemeControl(Theme theme, int first_scenario, uint32_t owner_houses);
 
   // Cuts the current score off and forgets which score was playing and which
   // was pending, so that AI() starts nothing.
