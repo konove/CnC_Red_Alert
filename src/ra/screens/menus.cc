@@ -701,7 +701,7 @@ int Main_Menu(int32_t /*unused*/) {
   if (saved_score_volume == 0) {
     TheOptions().Set_Score_Volume(Fixed(4, 10), false);
   }
-  TheThemePlayer().PlayNow(THEME_INTRO);
+  TheThemePlayer().PlayNow(Theme::kIntro);
 
   /*
   **	Main Processing Loop.
@@ -765,7 +765,7 @@ int Main_Menu(int32_t /*unused*/) {
                                 48)) {
         ShowCredits();
         display = true;
-        TheThemePlayer().PlayNow(THEME_INTRO);
+        TheThemePlayer().PlayNow(Theme::kIntro);
       } else if (Is_Counterstrike_Installed() &&
                  engine::window::IsShiftDown() &&
                  Coordinates_In_Region(input_event.x, input_event.y, 520, 0,

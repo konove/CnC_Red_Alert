@@ -501,7 +501,7 @@ bool TriggerType::Edit() {
                                            ? 1
                                            : 0);
 
-  // Musical theme lists for the actions; the list index is the ThemeType.
+  // Musical theme lists for the actions; the list index is the Theme.
   char action1_theme_text[kDescriptionSize] = "";
   DropListClass action1_theme_list(
       kUiSkin, kAction1Theme, action1_theme_text, sizeof(action1_theme_text),
@@ -517,7 +517,7 @@ bool TriggerType::Edit() {
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
-  for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
     action1_theme_list.Add_Item(ThemePlayer::Title(theme));
     action2_theme_list.Add_Item(ThemePlayer::Title(theme));
   }

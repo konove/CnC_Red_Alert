@@ -41,7 +41,7 @@ const base::Installed<GameState>::Scope game_state_scope(game_state);
 bool Using_DVD() { return using_dvd; }
 void Load_Title_Page(bool /*visible*/) {}
 void PaletteClass::Set(int /*time*/, void (* /*callback*/)()) {}
-void Play_Movie(VQType /*name*/, ThemeType /*theme*/, bool /*clear_screen*/) {
+void Play_Movie(VQType /*name*/, Theme /*theme*/, bool /*clear_screen*/) {
   ++movies_played;
 }
 // Stands in for the game's member function, so it cannot be static.

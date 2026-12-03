@@ -32,9 +32,9 @@ inline bool bNoMovies = false;
 // start first; clrscrn asks for the screen to be cleared afterwards.
 //
 // Does nothing outside of a normal (non-multiplayer) game or in the map editor.
-void Play_Movie(const char* name, ThemeType theme = THEME_NONE,
+void Play_Movie(const char* name, Theme theme = Theme::kNone,
                 bool clear_screen = true);
-void Play_Movie(VQType name, ThemeType theme = THEME_NONE,
+void Play_Movie(VQType name, Theme theme = Theme::kNone,
                 bool clear_screen = true);
 
 }  // namespace ra

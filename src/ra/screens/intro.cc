@@ -74,7 +74,7 @@ void PlayFirstLaunchIntro(PixelView& hidden, PixelView& visible) {
     game::TheMouse().Show();
   }
 
-  Play_Movie(VQ_INTRO_MOVIE, THEME_NONE, false);
+  Play_Movie(VQ_INTRO_MOVIE, Theme::kNone, false);
 }
 
 }  // namespace ra

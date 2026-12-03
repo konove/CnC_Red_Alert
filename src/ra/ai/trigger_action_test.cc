@@ -95,8 +95,8 @@ TEST(TriggerActionDataTest, AFlagIsWhetherTheLowByteIsSet) {
 
 TEST(TriggerActionDataTest, TheWideValuesAreKeptAsTheyAre) {
   EXPECT_EQ(
-      KeptValue(TriggerActionType::kPlayMusic, static_cast<int>(THEME_CRUS)),
-      static_cast<int>(THEME_CRUS));
+      KeptValue(TriggerActionType::kPlayMusic, static_cast<int>(Theme::kCrus)),
+      static_cast<int>(Theme::kCrus));
   EXPECT_EQ(KeptValue(TriggerActionType::kPreferredTarget,
                       static_cast<int>(QUARRY_BUILDINGS)),
             static_cast<int>(QUARRY_BUILDINGS));

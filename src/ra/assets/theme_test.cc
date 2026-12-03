@@ -22,15 +22,15 @@ class ThemeTest : public GameFixture {
 TEST_F(ThemeTest, NextThemeIsNoneWhenNoScoreIsAllowed) {
   ThemePlayer::ScanThemeFiles();
 
-  EXPECT_EQ(ThemePlayer::NextTheme(THEME_NONE), THEME_NONE);
-  EXPECT_EQ(ThemePlayer::NextTheme(THEME_BIGF), THEME_NONE);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kNone), Theme::kNone);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kBigf), Theme::kNone);
 }
 
 TEST_F(ThemeTest, ShuffledNextThemeIsNoneWhenNoScoreIsAllowed) {
   ThemePlayer::ScanThemeFiles();
   TheOptions().IsScoreShuffle = true;
 
-  EXPECT_EQ(ThemePlayer::NextTheme(THEME_NONE), THEME_NONE);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kNone), Theme::kNone);
 }
 
 TEST_F(ThemeTest, ShuffledNextThemeRepeatsTheOnlyAllowedScore) {
@@ -38,20 +38,20 @@ TEST_F(ThemeTest, ShuffledNextThemeRepeatsTheOnlyAllowedScore) {
   ThemePlayer::ScanThemeFiles();
   TheOptions().IsScoreShuffle = true;
 
-  EXPECT_EQ(ThemePlayer::NextTheme(THEME_BIGF), THEME_BIGF);
-  EXPECT_EQ(ThemePlayer::NextTheme(THEME_NONE), THEME_BIGF);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kBigf), Theme::kBigf);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kNone), Theme::kBigf);
 }
 
 TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
-  EXPECT_EQ(ThemePlayer::BaseName(THEME_NONE), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(THEME_QUIET), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(THEME_PICK_ANOTHER), "No theme");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kQuiet), "No theme");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kPickAnother), "No theme");
 }
 
 TEST_F(ThemeTest, SetThemeDataIgnoresARequest) {
-  ThemePlayer::SetThemeControl(THEME_QUIET, 3, kHouseFlagSoviet);
-  ThemePlayer::SetThemeControl(THEME_PICK_ANOTHER, 3, kHouseFlagSoviet);
-  ThemePlayer::SetThemeControl(THEME_NONE, 3, kHouseFlagSoviet);
+  ThemePlayer::SetThemeControl(Theme::kQuiet, 3, kHouseFlagSoviet);
+  ThemePlayer::SetThemeControl(Theme::kPickAnother, 3, kHouseFlagSoviet);
+  ThemePlayer::SetThemeControl(Theme::kNone, 3, kHouseFlagSoviet);
 }
 
 }  // namespace

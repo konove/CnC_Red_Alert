@@ -1993,10 +1993,10 @@ int MapEditClass::Load_Scenario() {
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     themebtn.Add_Item("<none>");
-    for (const ThemeType th : magic_enum::enum_values<ThemeType>()) {
+    for (const Theme th : magic_enum::enum_values<Theme>()) {
       themebtn.Add_Item(ThemePlayer::Title(th));
     }
-    if (TheScenario().action_theme() != THEME_NONE) {
+    if (TheScenario().action_theme() != Theme::kNone) {
       themebtn.Set_Selected_Index(
           static_cast<int>(TheScenario().action_theme()) + 1);
     } else {
@@ -2446,7 +2446,7 @@ int MapEditClass::Load_Scenario() {
     TheScenario().set_is_one_time_only(onetime.is_on());
     TheScenario().set_trucks_drop_crates(truckcrate.is_on());
     TheScenario().set_fills_silos(moneytib.is_on());
-    TheScenario().set_action_theme(ThemeType(themebtn.Current_Index() - 1));
+    TheScenario().set_action_theme(Theme(themebtn.Current_Index() - 1));
 
     /*
     **	Change the theater:

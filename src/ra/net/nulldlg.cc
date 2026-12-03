@@ -7023,7 +7023,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
   ** Completely disable audio. This is required for MWave devices like those
   ** found in the IBM Aptiva.
   */
-  ThemeType old_theme = THEME_NONE;
+  Theme old_theme = Theme::kNone;
   if (TheGameState().sound_on()) {
     old_theme = TheThemePlayer().current_theme();
     TheThemePlayer().Stop();
@@ -7196,7 +7196,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
   *those
   ** found in the IBM Aptiva.
   */
-  ThemeType old_theme = THEME_NONE;
+  Theme old_theme = Theme::kNone;
   if (TheGameState().sound_on()) {
     old_theme = TheThemePlayer().current_theme();
     TheThemePlayer().Stop();

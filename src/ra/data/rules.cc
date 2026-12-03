@@ -792,7 +792,7 @@ bool RulesClass::Themes(engine::file::IniFile& ini) {
   static const char* const THEMECONTROL = "ThemeControl";
 
   if (ini.HasSection(THEMECONTROL)) {
-    for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
+    for (const Theme theme : magic_enum::enum_values<Theme>()) {
       if (ini.HasEntry(THEMECONTROL, ThemePlayer::BaseName(theme))) {
         int scen = 1;
         uint32_t owners =

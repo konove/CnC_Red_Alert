@@ -665,8 +665,8 @@ bool RunFrame() {
   // start one playing. This is usually the symptom of there being no
   // transition score.
   if (engine::audio::TheAudio().is_open() &&
-      TheThemePlayer().current_theme() == THEME_NONE) {
-    TheThemePlayer().Queue(THEME_PICK_ANOTHER);
+      TheThemePlayer().current_theme() == Theme::kNone) {
+    TheThemePlayer().Queue(Theme::kPickAnother);
   }
 
   StartFrameTimer();

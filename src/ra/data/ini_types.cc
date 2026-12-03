@@ -943,9 +943,8 @@ bool PutTriggerType(engine::file::IniFile& ini, std::string_view section,
  *                                                                                             *
  * HISTORY: * 07/03/1996 JLB : Created. *
  *=============================================================================================*/
-ThemeType GetThemeType(const engine::file::IniFile& ini,
-                       std::string_view section, std::string_view entry,
-                       ThemeType defvalue) {
+Theme GetThemeType(const engine::file::IniFile& ini, std::string_view section,
+                   std::string_view entry, Theme defvalue) {
   const std::string value = ini.GetString(section, entry, "");
   if (!value.empty()) {
     return ThemePlayer::FromName(value);
@@ -973,7 +972,7 @@ ThemeType GetThemeType(const engine::file::IniFile& ini,
  * HISTORY: * 07/03/1996 JLB : Created. *
  *=============================================================================================*/
 bool PutThemeType(engine::file::IniFile& ini, std::string_view section,
-                  std::string_view entry, ThemeType value) {
+                  std::string_view entry, Theme value) {
   return ini.PutString(section, entry, ThemePlayer::BaseName(value));
 }
 

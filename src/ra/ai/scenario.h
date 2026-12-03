@@ -250,9 +250,9 @@ class Scenario {
   }
 
   // The theme started with the action movie; it keeps playing into the game.
-  // THEME_NONE queues the first theme instead.
-  [[nodiscard]] ThemeType action_theme() const { return action_theme_; }
-  void set_action_theme(const ThemeType value) { action_theme_ = value; }
+  // Theme::kNone queues the first theme instead.
+  [[nodiscard]] Theme action_theme() const { return action_theme_; }
+  void set_action_theme(const Theme value) { action_theme_ = value; }
 
   // The fraction of carryover_credits() the next scenario's player starts
   // with.
@@ -417,7 +417,7 @@ class Scenario {
   VQType lose_movie_{VQ_NONE};
   VQType action_movie_{VQ_NONE};
   char briefing_text_[1024]{};
-  ThemeType action_theme_{THEME_NONE};
+  Theme action_theme_{Theme::kNone};
   // The house the player was to be. Obsolete: only the save game holds it.
   HousesType player_house_{HOUSE_GREECE};
   Fixed carryover_fraction_;

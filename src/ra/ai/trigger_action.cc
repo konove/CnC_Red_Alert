@@ -763,7 +763,7 @@ class PlayMovieAction final : public TriggerAction {
   bool Perform(const TriggerActionContext& /*context*/) override {
     game::TheMouse().Hide();
     TheScreen().visible_view().Clear();
-    Play_Movie(movie_, THEME_NONE, true);
+    Play_Movie(movie_, Theme::kNone, true);
     ThePalettes().game_palette().Set();
     TheMap().Flag_To_Redraw(true);
     game::TheMouse().Show();
@@ -800,7 +800,7 @@ class PlaySoundAction final : public TriggerAction {
 // Queues a musical theme.
 class PlayMusicAction final : public TriggerAction {
  public:
-  explicit PlayMusicAction(const ThemeType theme) : theme_(theme) {}
+  explicit PlayMusicAction(const Theme theme) : theme_(theme) {}
 
   [[nodiscard]] TriggerActionType type() const override {
     return TriggerActionType::kPlayMusic;
@@ -814,7 +814,7 @@ class PlayMusicAction final : public TriggerAction {
   }
 
  private:
-  ThemeType theme_;
+  Theme theme_;
 };
 
 // Plays an EVA speech.
@@ -1053,7 +1053,7 @@ std::unique_ptr<TriggerAction> MakeTriggerAction(
 
     case TriggerActionType::kPlayMusic:
       return std::make_unique<PlayMusicAction>(
-          static_cast<ThemeType>(record.value));
+          static_cast<Theme>(record.value));
 
     case TriggerActionType::kPlaySpeech:
       return std::make_unique<PlaySpeechAction>(

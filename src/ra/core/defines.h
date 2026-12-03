@@ -436,54 +436,53 @@ inline constexpr auto kSpcChrono2 =
 **	same order as specified in the CONQUER.TXT file as well as the filename
 **	list located in the ThemePlayer.
 */
-enum class ThemeType {
-  THEME_QUIET = -3,
-  THEME_PICK_ANOTHER = -2,
-  THEME_NONE = -1,
-  THEME_BIGF = 0,
-  THEME_CRUS = 1,
-  THEME_FAC1 = 2,
-  THEME_FAC2 = 3,
-  THEME_HELL = 4,
-  THEME_RUN1 = 5,
-  THEME_SMSH = 6,
-  THEME_TREN = 7,
-  THEME_WORK = 8,
-  THEME_AWAIT = 9,
-  THEME_DENSE_R = 10,
-  THEME_FOGGER1A = 11,
-  THEME_MUD1A = 12,
-  THEME_RADIO2 = 13,
-  THEME_ROLLOUT = 14,
-  THEME_SNAKE = 15,
-  THEME_TERMINAT = 16,
-  THEME_TWIN = 17,
-  THEME_VECTOR1A = 18,
+enum class Theme {
+  kQuiet = -3,
+  kPickAnother = -2,
+  kNone = -1,
+  kBigf = 0,
+  kCrus = 1,
+  kFac1 = 2,
+  kFac2 = 3,
+  kHell = 4,
+  kRun1 = 5,
+  kSmsh = 6,
+  kTren = 7,
+  kWork = 8,
+  kAwait = 9,
+  kDenseR = 10,
+  kFogger1a = 11,
+  kMud1a = 12,
+  kRadio2 = 13,
+  kRollout = 14,
+  kSnake = 15,
+  kTerminat = 16,
+  kTwin = 17,
+  kVector1a = 18,
 
-  THEME_MAP = 19,
-  THEME_SCORE = 20,
-  THEME_INTRO = 21,
-  THEME_CREDITS = 22,
+  kMap = 19,
+  kScore = 20,
+  kIntro = 21,
+  kCredits = 22,
 
-  THEME_2ND_HAND = 23,
-  THEME_ARAZOID = 24,
-  THEME_BACKSTAB = 25,
-  THEME_CHAOS2 = 26,
-  THEME_SHUT_IT = 27,
-  THEME_TWINMIX1 = 28,
-  THEME_UNDER3 = 29,
-  THEME_VR2 = 30,
+  kSecondHand = 23,
+  kArazoid = 24,
+  kBackstab = 25,
+  kChaos2 = 26,
+  kShutIt = 27,
+  kTwinmix1 = 28,
+  kUnder3 = 29,
+  kVr2 = 30,
 
-  THEME_BOG = 31,
-  THEME_FLOAT_V2 = 32,
-  THEME_GLOOM = 33,
-  THEME_GRNDWIRE = 34,
-  THEME_RPT = 35,
-  THEME_SEARCH = 36,
-  THEME_TRACTION = 37,
-  THEME_WASTELND = 38
+  kBog = 31,
+  kFloatV2 = 32,
+  kGloom = 33,
+  kGrndwire = 34,
+  kRpt = 35,
+  kSearch = 36,
+  kTraction = 37,
+  kWastelnd = 38
 };
-using enum ThemeType;
 
 /**********************************************************************
 **	This is the various threat scan methods that can be used when looking
@@ -2612,7 +2611,7 @@ inline constexpr bool base::kIsSteppableEnum<ra::UrgencyType> = true;
 template <>
 inline constexpr bool base::kIsSteppableEnum<ra::VQType> = true;
 template <>
-inline constexpr bool base::kIsSteppableEnum<ra::ThemeType> = true;
+inline constexpr bool base::kIsSteppableEnum<ra::Theme> = true;
 template <>
 inline constexpr bool base::kIsSteppableEnum<ra::TemplateType> = true;
 template <>

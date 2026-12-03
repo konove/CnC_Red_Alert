@@ -161,7 +161,7 @@ static void StartInheritedMissionTimer() {
 static void BeginEnding() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
-  TheThemePlayer().Queue(THEME_QUIET);
+  TheThemePlayer().Queue(Theme::kQuiet);
   if (TheSession().Type != GAME_NORMAL) {
     base::At(TheSession().GameName, 0) = 0;
   }
@@ -570,8 +570,8 @@ bool StartScenario(const std::string_view name, const bool briefing) {
     Play_Movie(TheScenario().action_movie(), TheScenario().action_theme());
   }
 
-  if (TheScenario().action_theme() == THEME_NONE) {
-    TheThemePlayer().Queue(magic_enum::enum_values<ThemeType>().front());
+  if (TheScenario().action_theme() == Theme::kNone) {
+    TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
   }
 
   // Apply the options now that LoadScenario() has set up the palette they
@@ -603,7 +603,7 @@ void ClearScenario() {
   TheScenario().set_skips_map_selection(false);
   TheScenario().set_carryover_cap(0);
   TheScenario().set_carryover_fraction(Fixed(0));
-  TheScenario().set_action_theme(THEME_NONE);
+  TheScenario().set_action_theme(Theme::kNone);
   TheScenario().set_base_percent(0);
 
   TheScenario().ClearGlobals();
@@ -791,7 +791,7 @@ void RestartMission() {
   // Started before the restart, so the time spent loading counts towards it.
   engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
   message_timer.Set(int64_t{kTicksPerSecond} * 4);
-  TheThemePlayer().Queue(THEME_QUIET);
+  TheThemePlayer().Queue(Theme::kQuiet);
 
   MessageDialog().Show(TXT_RESTARTING, TXT_NONE);
 
@@ -1143,7 +1143,7 @@ bool ReadScenarioIni(const std::string_view file_name) {
   TheScenario().set_evacuates_civilians(
       ini.GetBool(kBasic, "CivEvac", TheScenario().evacuates_civilians()));
   TheScenario().set_action_theme(
-      GetThemeType(ini, kBasic, "Theme", THEME_NONE));
+      GetThemeType(ini, kBasic, "Theme", Theme::kNone));
   TheWorld().new_ini_format() = ini.GetInt(kBasic, "NewINIFormat", 0);
   TheScenario().set_carryover_fraction(ini.GetFixed(
       kBasic, "CarryOverMoney", TheScenario().carryover_fraction()));

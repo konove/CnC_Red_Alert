@@ -87,9 +87,8 @@ TerrainType GetTerrainType(const engine::file::IniFile& ini,
 TheaterType GetTheaterType(const engine::file::IniFile& ini,
                            std::string_view section, std::string_view entry,
                            TheaterType defvalue);
-ThemeType GetThemeType(const engine::file::IniFile& ini,
-                       std::string_view section, std::string_view entry,
-                       ThemeType defvalue);
+Theme GetThemeType(const engine::file::IniFile& ini, std::string_view section,
+                   std::string_view entry, Theme defvalue);
 TriggerType* GetTriggerType(const engine::file::IniFile& ini,
                             std::string_view section, std::string_view entry);
 VQType GetVQType(const engine::file::IniFile& ini, std::string_view section,
@@ -138,7 +137,7 @@ bool PutTerrainType(engine::file::IniFile& ini, std::string_view section,
 bool PutTheaterType(engine::file::IniFile& ini, std::string_view section,
                     std::string_view entry, TheaterType value);
 bool PutThemeType(engine::file::IniFile& ini, std::string_view section,
-                  std::string_view entry, ThemeType value);
+                  std::string_view entry, Theme value);
 bool PutTriggerType(engine::file::IniFile& ini, std::string_view section,
                     std::string_view entry, TriggerType* value);
 bool PutVocType(engine::file::IniFile& ini, std::string_view section,

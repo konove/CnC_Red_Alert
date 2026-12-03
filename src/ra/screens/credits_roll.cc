@@ -452,7 +452,7 @@ void ShowCredits() {
   if (saved_score_volume == 0) {
     TheOptions().Set_Score_Volume(Fixed(4, 10), false);
   }
-  TheThemePlayer().Queue(THEME_CREDITS);
+  TheThemePlayer().Queue(Theme::kCredits);
 
   // `frame` counts the pixels scrolled since `start_ticks`.
   const int64_t start_ticks = engine::platform::SystemTicks();
@@ -488,7 +488,7 @@ void ShowCredits() {
     }
 
     if (frame > kReplayScoreAfterFrames && !TheThemePlayer().IsPlaying()) {
-      TheThemePlayer().Queue(THEME_CREDITS);
+      TheThemePlayer().Queue(Theme::kCredits);
     }
 
     ServiceRealTime();

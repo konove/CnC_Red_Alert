@@ -240,7 +240,7 @@ ScenarioVarType ChooseMissionVariant() {
                   static_cast<char>('A' + TheScenario().number()));
   PaletteClass map_palette;
 
-  TheThemePlayer().Queue(THEME_MAP);
+  TheThemePlayer().Queue(Theme::kMap);
   PlayMapReveal(animation_name, map_palette);
   game::TheMouse().Show();
   game::TheKeyboard().Clear();

@@ -145,7 +145,7 @@ class MovieScreen final : public VqaClient {
 
 }  // namespace
 
-void Play_Movie(const char* name, const ThemeType theme, bool clear_screen) {
+void Play_Movie(const char* name, const Theme theme, bool clear_screen) {
   // Both named and enum-based movies come through here, including campaign
   // briefings that would otherwise delay headless save/load checks.
   if (bNoMovies) {
@@ -222,8 +222,7 @@ void Play_Movie(const char* name, const ThemeType theme, bool clear_screen) {
   }
 }
 
-void Play_Movie(const VQType name, const ThemeType theme,
-                const bool clear_screen) {
+void Play_Movie(const VQType name, const Theme theme, const bool clear_screen) {
   if (name != VQ_NONE) {
     if (name == VQ_REDINTRO) {
       TheScreen().set_is_vq640(true);

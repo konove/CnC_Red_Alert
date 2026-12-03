@@ -262,7 +262,7 @@ TEST_F(ScenarioTest, ClearingTheScenarioResetsWhatTheLastOneSet) {
   TheScenario().set_skips_score(true);
   TheScenario().set_carryover_cap(500);
   TheScenario().set_base_percent(50);
-  TheScenario().set_action_theme(THEME_QUIET);
+  TheScenario().set_action_theme(Theme::kQuiet);
   TheScenario().set_waypoint(3, Cell::FromXY(10, 10));
   TheScenario().SetGlobal(2, true);
   TheScenario().set_local_proposes_draw(true);
@@ -275,7 +275,7 @@ TEST_F(ScenarioTest, ClearingTheScenarioResetsWhatTheLastOneSet) {
   EXPECT_FALSE(TheScenario().skips_score());
   EXPECT_EQ(TheScenario().carryover_cap(), 0);
   EXPECT_EQ(TheScenario().base_percent(), 0);
-  EXPECT_EQ(TheScenario().action_theme(), THEME_NONE);
+  EXPECT_EQ(TheScenario().action_theme(), Theme::kNone);
   EXPECT_EQ(TheScenario().waypoint(3), Cell::None());
   EXPECT_FALSE(TheScenario().global(2));
   EXPECT_FALSE(TheScenario().local_proposes_draw());
@@ -490,7 +490,7 @@ TEST_F(ScenarioWorldTest, WritingTheScenarioWritesItsBasicSection) {
   }
   TheScenario().set_title("Written");
   TheScenario().set_intro_movie(VQ_ALLYEND);
-  TheScenario().set_action_theme(THEME_BIGF);
+  TheScenario().set_action_theme(Theme::kBigf);
   TheScenario().set_carryover_fraction(Fixed(1, 2));
   TheScenario().set_carryover_cap(5000);
   TheScenario().set_carries_over(true);
@@ -514,7 +514,7 @@ TEST_F(ScenarioWorldTest, WritingTheScenarioWritesItsBasicSection) {
   EXPECT_EQ(ini.GetString("Basic", "Name", ""), "Written");
   EXPECT_EQ(GetVQType(ini, "Basic", "Intro", VQ_NONE), VQ_ALLYEND);
   EXPECT_EQ(GetHousesType(ini, "Basic", "Player", HOUSE_NONE), HOUSE_USSR);
-  EXPECT_EQ(GetThemeType(ini, "Basic", "Theme", THEME_NONE), THEME_BIGF);
+  EXPECT_EQ(GetThemeType(ini, "Basic", "Theme", Theme::kNone), Theme::kBigf);
   EXPECT_EQ(ini.GetFixed("Basic", "CarryOverMoney", Fixed(0)), Fixed(1, 2));
   // The cap is written in hundreds; see the TODO in ReadScenarioIni().
   EXPECT_EQ(ini.GetInt("Basic", "CarryOverCap", 0), 50);

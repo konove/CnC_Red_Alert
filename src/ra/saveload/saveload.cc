@@ -1165,8 +1165,8 @@ bool Load_Game(int id) {
       }
     }
   }
-  if (TheScenario().action_theme() == THEME_NONE) {
-    TheThemePlayer().Queue(magic_enum::enum_values<ThemeType>().front());
+  if (TheScenario().action_theme() == Theme::kNone) {
+    TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
   } else {
     TheThemePlayer().Queue(TheScenario().action_theme());
   }

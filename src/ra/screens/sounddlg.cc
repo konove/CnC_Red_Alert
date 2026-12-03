@@ -96,13 +96,14 @@ class MusicListClass : public game::ListBox {
   MusicListClass& operator=(MusicListClass&&) = delete;
 
   // Appends a line for `theme`, returning its index.
-  int Add_Track(ThemeType theme, const char* text) {
+  int Add_Track(Theme theme, const char* text) {
     Themes.push_back(theme);
     return game::ListBox::AddItem(text);
   }
-  // The selected line's theme, or THEME_NONE when the list is empty.
-  [[nodiscard]] ThemeType Current_Theme() const {
-    return Count() > 0 ? Themes.at(base::ToSize(selected_index())) : THEME_NONE;
+  // The selected line's theme, or Theme::kNone when the list is empty.
+  [[nodiscard]] Theme Current_Theme() const {
+    return Count() > 0 ? Themes.at(base::ToSize(selected_index()))
+                       : Theme::kNone;
   }
   void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
@@ -117,7 +118,7 @@ class MusicListClass : public game::ListBox {
 
  private:
   // One per item, parallel to List.
-  std::vector<ThemeType> Themes;
+  std::vector<Theme> Themes;
 };
 
 /***********************************************************************************************
@@ -174,7 +175,7 @@ void SoundControlsClass::Process() {
   const int fxslider_height = kFxsliderHeight * 2;
 
   RemapControlType* scheme = Get_Color_Scheme();
-  //	ThemeType theme;
+  //	Theme theme;
 
   /*
   **	List box that holds the score text strings.
@@ -309,7 +310,7 @@ void SoundControlsClass::Process() {
   **	Add all the themes to the list box. The list box entries are constructed
   **	and then stored into allocated EMS memory blocks.
   */
-  for (const ThemeType index : magic_enum::enum_values<ThemeType>()) {
+  for (const Theme index : magic_enum::enum_values<Theme>()) {
     if (ThemePlayer::IsOnPlayList(index)) {
       char buffer[100];
       const int length = ThemePlayer::DurationSeconds(index);
@@ -418,8 +419,8 @@ void SoundControlsClass::Process() {
       */
       case engine::window::ButtonKey(kButtonStop):
         TheThemePlayer().Stop();
-        TheThemePlayer().Queue(THEME_QUIET);
-        //				Theme.Queue_Song(THEME_NONE);
+        TheThemePlayer().Queue(Theme::kQuiet);
+        //				Theme.Queue_Song(Theme::kNone);
         break;
 
       /*

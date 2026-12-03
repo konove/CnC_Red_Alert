@@ -528,7 +528,7 @@ bool Select_Game(bool /*fade*/) {
     /*
     **	Menu selection processing loop
     */
-    TheThemePlayer().Queue(THEME_CRUS);
+    TheThemePlayer().Queue(Theme::kCrus);
 
     /*
     ** If we're playing back a recording, load all pertinent values & skip
@@ -624,7 +624,7 @@ bool Select_Game(bool /*fade*/) {
         const int slot = options.load_game;
         startup_game_started = true;
         if (Load_Game(slot)) {
-          TheThemePlayer().Queue(magic_enum::enum_values<ThemeType>().front());
+          TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
           process = false;
           gameloaded = true;
           continue;
@@ -680,7 +680,7 @@ bool Select_Game(bool /*fade*/) {
                             TheScenario().computer_difficulty());
 
           TheThemePlayer().FadeOut();
-          TheThemePlayer().Queue(magic_enum::enum_values<ThemeType>().front());
+          TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
           TheSession().Type = GAME_NORMAL;
           process = false;
           break;
@@ -743,8 +743,7 @@ bool Select_Game(bool /*fade*/) {
         */
         case kSelLoadMission:
           if (LoadOptionsClass(LoadOptionsClass::LOAD).Process()) {
-            TheThemePlayer().Queue(
-                magic_enum::enum_values<ThemeType>().front());
+            TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
             process = false;
             gameloaded = true;
           } else {
@@ -953,16 +952,16 @@ bool Select_Game(bool /*fade*/) {
             Play_Intro(TheDebugState().developer_mode());
           } else {
             TheScreen().visible_page().view().Clear();
-            Play_Movie(VQ_INTRO_MOVIE, THEME_NONE,
+            Play_Movie(VQ_INTRO_MOVIE, Theme::kNone,
                        true);  // no transition picture to briefing
             game::TheKeyboard().Clear();
-            Play_Movie(VQ_SIZZLE, THEME_NONE, true);
-            Play_Movie(VQ_SIZZLE2, THEME_NONE, true);
+            Play_Movie(VQ_SIZZLE, Theme::kNone, true);
+            Play_Movie(VQ_SIZZLE2, Theme::kNone, true);
             //						Play_Movie(VQ_INTRO_MOVIE,
-            // THEME_NONE, false);		// has transitino picture to
+            // Theme::kNone, false);		// has transitino picture to
             // briefing
           }
-          TheThemePlayer().Queue(THEME_CRUS);
+          TheThemePlayer().Queue(Theme::kCrus);
           display = true;
           selection = kSelNone;
           break;
@@ -1220,10 +1219,10 @@ static void Play_Intro(bool sequenced) {
       _counter--;
     }
     TheScreen().visible_page().view().Clear();
-    Play_Movie(static_cast<VQType>(_counter--), THEME_NONE);
+    Play_Movie(static_cast<VQType>(_counter--), Theme::kNone);
   } else {
     TheScreen().visible_page().view().Clear();
-    Play_Movie(VQ_REDINTRO, THEME_NONE, false);
+    Play_Movie(VQ_REDINTRO, Theme::kNone, false);
   }
 }
 
