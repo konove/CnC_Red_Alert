@@ -518,8 +518,8 @@ bool TriggerType::Edit() {
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
   for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
-    action1_theme_list.Add_Item(ThemeClass::Full_Name(theme));
-    action2_theme_list.Add_Item(ThemeClass::Full_Name(theme));
+    action1_theme_list.Add_Item(ThemeClass::Title(theme));
+    action2_theme_list.Add_Item(ThemeClass::Title(theme));
   }
 
   if (ActionNeed(action1_record.type) == NeedType::kTheme) {

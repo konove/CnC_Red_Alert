@@ -66,7 +66,7 @@ int WOL_Main() {
     //	We have returned from a game started through ww online.
 
     //	Start theme up again.
-    TheTheme().Play_Song(THEME_INTRO);
+    TheTheme().PlayNow(THEME_INTRO);
 
     //	Verify that we are still connected. If we aren't, kill WolapiObject and
     // start over. 	(This will likely occur during the game, if connection

@@ -317,7 +317,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
     archives.general =
         MixArchive::Register("GENERAL.MIX", &TheAssets().mix_key());
     archives.score = MixArchive::Register("SCORES.MIX", &TheAssets().mix_key());
-    ThemeClass::Scan();
+    ThemeClass::ScanThemeFiles();
   }
 
   return true;

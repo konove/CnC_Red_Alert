@@ -404,7 +404,7 @@ bool LoadOptionsClass::Process() {
           // Shown in case a load is ever slow; it no longer holds the screen
           // for a second, since loading takes milliseconds.
           MessageDialog().Show(TXT_LOADING, TXT_NONE);
-          TheTheme().Fade_Out();
+          TheTheme().FadeOut();
           const bool rc = Load_Game(game_num);  // return code
           game::TheKeyboard().Clear();
 

@@ -939,7 +939,7 @@ void EventClass::Execute() {
     ** Give parting message while palette is fading to black.
     */
     case EXIT:
-      TheTheme().Queue_Song(THEME_NONE);
+      TheTheme().Queue(THEME_NONE);
       StopSpeaking();
       Speak(VOX_CONTROL_EXIT);
       while (IsSpeaking()) {

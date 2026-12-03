@@ -49,7 +49,7 @@ namespace ra {
 // score, intro and credits scores) repeat until something replaces them and
 // belong to no house. The first block came with the game, the next eight with
 // Counterstrike and the last eight with Aftermath.
-base::EnumArray<ThemeType, ThemeClass::ThemeControl> ThemeClass::_themes = {{
+base::EnumArray<ThemeType, ThemeClass::ThemeEntry> ThemeClass::themes_ = {{
     {"BIGF226M", TXT_THEME_BIGF, 0, 307, true, false, true, kHouseFlagAllies},
     {"CRUS226M", TXT_THEME_CRUS, 0, 222, true, false, true, kHouseFlagSoviet},
     {"FAC1226M", TXT_THEME_FAC1, 0, 271, true, false, true, kHouseFlagAllies},
@@ -106,18 +106,18 @@ base::EnumArray<ThemeType, ThemeClass::ThemeControl> ThemeClass::_themes = {{
      kHouseFlagSoviet | kHouseFlagSpain},
 }};
 
-std::string_view ThemeClass::Base_Name(ThemeType theme) {
+std::string_view ThemeClass::BaseName(ThemeType theme) {
   if (magic_enum::enum_contains(theme)) {
-    return _themes.at(theme).Name;
+    return themes_.at(theme).base_name;
   }
   return "No theme";
 }
 
 ThemeClass::ThemeClass() = default;
 
-const char* ThemeClass::Full_Name(ThemeType theme) {
+const char* ThemeClass::Title(ThemeType theme) {
   if (magic_enum::enum_contains(theme)) {
-    return TextString(_themes.at(theme).Fullname);
+    return TextString(themes_.at(theme).title_text_id);
   }
   return nullptr;
 }
@@ -125,49 +125,52 @@ const char* ThemeClass::Full_Name(ThemeType theme) {
 void ThemeClass::AI() {
   if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
     if (TheGameState().scores_present() && TheOptions().ScoreVolume != 0 &&
-        !Still_Playing() && Pending != THEME_NONE) {
+        !IsPlaying() && pending_theme_ != THEME_NONE) {
       // The choice is left until now so that it follows the options and the
       // scenario as they are when the score starts, not when it was queued.
-      if (Pending == THEME_PICK_ANOTHER) {
-        Pending = Next_Song(Score);
+      if (pending_theme_ == THEME_PICK_ANOTHER) {
+        pending_theme_ = NextTheme(current_theme_);
       }
 
-      // Play_Song() also handles THEME_QUIET, which starts nothing and
-      // leaves Score at THEME_QUIET; Next_Song() then answers THEME_QUIET
-      // every frame, and the music stays off until a score is queued.
-      Play_Song(Pending);
-      Pending = THEME_PICK_ANOTHER;
+      // PlayNow() also handles THEME_QUIET, which starts nothing and
+      // leaves current_theme_ at THEME_QUIET; NextTheme() then answers
+      // THEME_QUIET every frame, and the music stays off until a score is
+      // queued.
+      PlayNow(pending_theme_);
+      pending_theme_ = THEME_PICK_ANOTHER;
     }
     engine::audio::TheAudio().PumpStreams();
   }
 }
 
-ThemeType ThemeClass::Next_Song(ThemeType theme) {
+ThemeType ThemeClass::NextTheme(ThemeType theme) {
   if (theme == THEME_NONE || theme == THEME_PICK_ANOTHER ||
-      (theme != THEME_QUIET && !_themes.at(theme).Repeat &&
+      (theme != THEME_QUIET && !themes_.at(theme).always_repeats &&
        !TheOptions().IsScoreRepeat)) {
     // Both searches below end only at an allowed score other than `theme`.
     // Without one (a rules file that gives the player's side no music, a
     // score mixfile with a single track) it is the same score again, or none.
     const bool has_another = std::ranges::any_of(
         magic_enum::enum_values<ThemeType>(), [theme](const ThemeType other) {
-          return other != theme && Is_Allowed(other);
+          return other != theme && IsOnPlayList(other);
         });
     if (!has_another) {
-      return magic_enum::enum_contains(theme) && Is_Allowed(theme) ? theme
-                                                                   : THEME_NONE;
+      return magic_enum::enum_contains(theme) && IsOnPlayList(theme)
+                 ? theme
+                 : THEME_NONE;
     }
 
     if (TheOptions().IsScoreShuffle) {
       // Shuffle, but never pick the score that was just playing. The pick is
       // not from the simulation's random numbers: what a player hears must
       // not affect a multiplayer game.
-      ThemeType newtheme = THEME_NONE;
+      ThemeType candidate = THEME_NONE;
       do {
-        newtheme = LocalRandomPick(magic_enum::enum_values<ThemeType>().front(),
-                                   magic_enum::enum_values<ThemeType>().back());
-      } while (newtheme == theme || !Is_Allowed(newtheme));
-      theme = newtheme;
+        candidate =
+            LocalRandomPick(magic_enum::enum_values<ThemeType>().front(),
+                            magic_enum::enum_values<ThemeType>().back());
+      } while (candidate == theme || !IsOnPlayList(candidate));
+      theme = candidate;
 
     } else {
       // Next in table order, wrapping around. From THEME_NONE the increment
@@ -177,13 +180,13 @@ ThemeType ThemeClass::Next_Song(ThemeType theme) {
         if (theme > magic_enum::enum_values<ThemeType>().back()) {
           theme = magic_enum::enum_values<ThemeType>().front();
         }
-      } while (!Is_Allowed(theme));
+      } while (!IsOnPlayList(theme));
     }
   }
   return theme;
 }
 
-void ThemeClass::Queue_Song(ThemeType theme) {
+void ThemeClass::Queue(ThemeType theme) {
   // Without the score mixfile there is nothing to queue.
   if (!TheGameState().scores_present()) {
     return;
@@ -202,109 +205,109 @@ void ThemeClass::Queue_Song(ThemeType theme) {
 
   // The first score queued wins: a second one must not replace it before it
   // has played. A request for silence always gets through.
-  if (Pending == THEME_NONE || Pending == THEME_PICK_ANOTHER ||
+  if (pending_theme_ == THEME_NONE || pending_theme_ == THEME_PICK_ANOTHER ||
       theme == THEME_NONE || theme == THEME_QUIET) {
-    Pending = theme;
+    pending_theme_ = theme;
     // AI() starts the pending score when this one has faded out.
-    if (Still_Playing()) {
-      engine::audio::TheAudio().FadeOut(Current, kThemeDelay);
+    if (IsPlaying()) {
+      engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
     }
   }
 }
 
-int ThemeClass::Play_Song(ThemeType theme) {
+int ThemeClass::PlayNow(ThemeType theme) {
   if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
       !TheDebugState().quiet() && TheOptions().ScoreVolume != 0) {
-    // Stop() clears Pending as well, so the caller's score is followed by
-    // silence unless AI() made the call and queues the next one.
-    // TODO: Stop() does nothing when no score was started (Current is -1), so
-    // in that case what was pending stays pending and follows `theme`.
+    // Stop() clears pending_theme_ as well, so the caller's score is followed
+    // by silence unless AI() made the call and queues the next one.
+    // TODO: Stop() does nothing when no score was started (stream_handle_ is
+    // -1), so in that case what was pending stays pending and follows `theme`.
     Stop();
-    Score = theme;
+    current_theme_ = theme;
     if (theme != THEME_NONE && theme != THEME_QUIET) {
       // 0xFF is full volume; the mixer scales it by the score volume.
-      Current = engine::audio::TheAudio().Stream(Theme_File_Name(theme), 0xFF);
+      stream_handle_ = engine::audio::TheAudio().Stream(FileName(theme), 0xFF);
     }
   }
-  return Current;
+  return stream_handle_;
 }
 
-std::string ThemeClass::Theme_File_Name(ThemeType theme) {
+std::string ThemeClass::FileName(ThemeType theme) {
   if (magic_enum::enum_contains(theme)) {
-    return absl::StrCat(_themes.at(theme).Name, ".AUD");
+    return absl::StrCat(themes_.at(theme).base_name, ".AUD");
   }
 
   return "";
 }
 
-int ThemeClass::Track_Length(ThemeType theme) {
+int ThemeClass::DurationSeconds(ThemeType theme) {
   if (magic_enum::enum_contains(theme)) {
-    return _themes.at(theme).Duration;
+    return themes_.at(theme).duration_seconds;
   }
   return 0;
 }
 
 void ThemeClass::Stop() {
   if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      !TheDebugState().quiet() && Current != -1) {
-    engine::audio::TheAudio().Stop(Current);
-    Current = -1;
-    Score = THEME_NONE;
-    Pending = THEME_NONE;
+      !TheDebugState().quiet() && stream_handle_ != -1) {
+    engine::audio::TheAudio().Stop(stream_handle_);
+    stream_handle_ = -1;
+    current_theme_ = THEME_NONE;
+    pending_theme_ = THEME_NONE;
   }
 }
 
-// TODO: Current outlives its score. A mixer handle is a channel number, and
-// once the score has ended or faded out a sound effect can be given the same
-// channel; until the next score starts, this then reports the effect, and
-// Queue_Song() and Stop() fade or cut it. After Queue_Song(THEME_NONE) nothing
+// TODO: stream_handle_ outlives its score. A mixer handle is a channel number,
+// and once the score has ended or faded out a sound effect can be given the
+// same channel; until the next score starts, this then reports the effect, and
+// Queue() and Stop() fade or cut it. After Queue(THEME_NONE) nothing
 // starts a score, so the handle stays stale for as long as the silence lasts.
-bool ThemeClass::Still_Playing() const {
+bool ThemeClass::IsPlaying() const {
   if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      Current != -1 && !TheDebugState().quiet()) {
-    return engine::audio::TheAudio().IsPlaying(Current);
+      stream_handle_ != -1 && !TheDebugState().quiet()) {
+    return engine::audio::TheAudio().IsPlaying(stream_handle_);
   }
   return false;
 }
 
-bool ThemeClass::Is_Allowed(ThemeType index) {
+bool ThemeClass::IsOnPlayList(ThemeType theme) {
   // THEME_NONE and the other requests have no table entry to check.
-  if (!magic_enum::enum_contains(index)) {
+  if (!magic_enum::enum_contains(theme)) {
     return true;
   }
 
   // A score whose file is missing cannot be played at all.
-  if (!_themes.at(index).Available) {
+  if (!themes_.at(theme).available) {
     return false;
   }
 
   // The menu and screen scores are started by name, never from the play list.
-  if (!_themes.at(index).Normal) {
+  if (!themes_.at(theme).battle_music) {
     return false;
   }
 
   // Each side has its own music. Before the player's house is known (the
   // menus) every side's scores pass.
   if (ThePlayer() != nullptr && (base::Bit<uint32_t>(ThePlayer()->ActLike) &
-                                 _themes.at(index).Owner) == 0) {
+                                 themes_.at(theme).owner_houses) == 0) {
     return false;
   }
 
   // A campaign unlocks scores as it goes. A skirmish or multiplayer game has
   // no place in the campaign, so there everything is unlocked.
   if (TheSession().Type == GAME_NORMAL &&
-      TheScenario().number() < _themes.at(index).Scenario) {
+      TheScenario().number() < themes_.at(theme).first_scenario) {
     return false;
   }
 
   return true;
 }
 
-ThemeType ThemeClass::From_Name(const std::string_view name) {
+ThemeType ThemeClass::FromName(const std::string_view name) {
   if (!name.empty()) {
     // The file name first: it is unique, and it is what the INI files hold.
     for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
-      if (absl::EqualsIgnoreCase(_themes.at(theme).Name, name)) {
+      if (absl::EqualsIgnoreCase(themes_.at(theme).base_name, name)) {
         return theme;
       }
     }
@@ -312,7 +315,7 @@ ThemeType ThemeClass::From_Name(const std::string_view name) {
     // Then a piece of the title, which need not be unique: the first score
     // in table order wins.
     for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
-      if (std::string_view(TextString(_themes.at(theme).Fullname))
+      if (std::string_view(TextString(themes_.at(theme).title_text_id))
               .contains(name)) {
         return theme;
       }
@@ -322,18 +325,18 @@ ThemeType ThemeClass::From_Name(const std::string_view name) {
   return THEME_NONE;
 }
 
-void ThemeClass::Scan() {
+void ThemeClass::ScanThemeFiles() {
   for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
-    _themes.at(theme).Available = GameFileExists(Theme_File_Name(theme));
+    themes_.at(theme).available = GameFileExists(FileName(theme));
   }
 }
 
-void ThemeClass::Set_Theme_Data(ThemeType theme, int scenario,
-                                uint32_t owners) {
+void ThemeClass::SetThemeControl(ThemeType theme, int first_scenario,
+                                 uint32_t owner_houses) {
   if (magic_enum::enum_contains(theme)) {
-    _themes.at(theme).Normal = true;
-    _themes.at(theme).Scenario = scenario;
-    _themes.at(theme).Owner = owners;
+    themes_.at(theme).battle_music = true;
+    themes_.at(theme).first_scenario = first_scenario;
+    themes_.at(theme).owner_houses = owner_houses;
   }
 }
 

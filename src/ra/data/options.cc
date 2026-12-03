@@ -257,7 +257,7 @@ void OptionsClass::Set_Repeat(bool on) { IsScoreRepeat = on; }
 void OptionsClass::Set_Score_Volume(Fixed volume, bool feedback) {
   ScoreVolume = Fixed(volume).SaturateBelow(1);
   engine::audio::TheAudio().SetScoreVolume(ScoreVolume * 256);
-  if (feedback && !TheTheme().Still_Playing()) {
+  if (feedback && !TheTheme().IsPlaying()) {
     PlaySoundEffect(VOC_BEEP, ScoreVolume);
   }
 }

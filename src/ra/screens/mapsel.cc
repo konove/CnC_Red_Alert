@@ -240,7 +240,7 @@ ScenarioVarType ChooseMissionVariant() {
                   static_cast<char>('A' + TheScenario().number()));
   PaletteClass map_palette;
 
-  TheTheme().Queue_Song(THEME_MAP);
+  TheTheme().Queue(THEME_MAP);
   PlayMapReveal(animation_name, map_palette);
   game::TheMouse().Show();
   game::TheKeyboard().Clear();
@@ -259,7 +259,7 @@ ScenarioVarType ChooseMissionVariant() {
   TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                      FontType::k6PointGradient, TPF_CENTER | TPF_DROPSHADOW})
       .Print(TXT_STAND_BY, {320, 380});
-  TheTheme().Fade_Out();
+  TheTheme().FadeOut();
 
   return base::At(kChoiceVariants, choice);
 }

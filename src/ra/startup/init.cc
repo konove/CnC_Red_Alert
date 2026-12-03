@@ -528,7 +528,7 @@ bool Select_Game(bool /*fade*/) {
     /*
     **	Menu selection processing loop
     */
-    TheTheme().Queue_Song(THEME_CRUS);
+    TheTheme().Queue(THEME_CRUS);
 
     /*
     ** If we're playing back a recording, load all pertinent values & skip
@@ -540,7 +540,7 @@ bool Select_Game(bool /*fade*/) {
       if (record != nullptr && Load_Recording_Values(*record)) {
         TheSession().record_stream() = std::move(record);
         process = false;
-        TheTheme().Fade_Out();
+        TheTheme().FadeOut();
       } else {
         TheSession().Play = false;
       }
@@ -624,7 +624,7 @@ bool Select_Game(bool /*fade*/) {
         const int slot = options.load_game;
         startup_game_started = true;
         if (Load_Game(slot)) {
-          TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
+          TheTheme().Queue(magic_enum::enum_values<ThemeType>().front());
           process = false;
           gameloaded = true;
           continue;
@@ -679,8 +679,8 @@ bool Select_Game(bool /*fade*/) {
                      << magic_enum::enum_name(
                             TheScenario().computer_difficulty());
 
-          TheTheme().Fade_Out();
-          TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
+          TheTheme().FadeOut();
+          TheTheme().Queue(magic_enum::enum_values<ThemeType>().front());
           TheSession().Type = GAME_NORMAL;
           process = false;
           break;
@@ -720,10 +720,10 @@ bool Select_Game(bool /*fade*/) {
                   break;
               }
             }
-            TheTheme().Fade_Out();
+            TheTheme().FadeOut();
             Load_Title_Page();
           } else {
-            TheTheme().Fade_Out();
+            TheTheme().FadeOut();
             PlayFirstLaunchIntro(TheScreen().hidden_view(),
                                  TheScreen().visible_view());
             game::TheMouse().Hide();
@@ -743,7 +743,7 @@ bool Select_Game(bool /*fade*/) {
         */
         case kSelLoadMission:
           if (LoadOptionsClass(LoadOptionsClass::LOAD).Process()) {
-            TheTheme().Queue_Song(magic_enum::enum_values<ThemeType>().front());
+            TheTheme().Queue(magic_enum::enum_values<ThemeType>().front());
             process = false;
             gameloaded = true;
           } else {
@@ -860,7 +860,7 @@ bool Select_Game(bool /*fade*/) {
             case GAME_MODEM:
             case GAME_NULL_MODEM:
             case GAME_SKIRMISH:
-              TheTheme().Fade_Out();
+              TheTheme().FadeOut();
               process = false;
               TheOptions().ScoreVolume = TheOptions().MultiScoreVolume;
               break;
@@ -880,7 +880,7 @@ bool Select_Game(bool /*fade*/) {
                       //	Start game.
                       TheOptions().ScoreVolume = TheOptions().MultiScoreVolume;
                       process = false;
-                      TheTheme().Fade_Out();
+                      TheTheme().FadeOut();
                       break;
                     case 0:
                       //	User cancelled.
@@ -891,7 +891,7 @@ bool Select_Game(bool /*fade*/) {
                       break;
                     case -1:
                       //	Patch was downloaded. Exit app.
-                      TheTheme().Fade_Out();
+                      TheTheme().FadeOut();
                       ThePalettes().black_palette().Set(kFadePaletteSlow);
                       return false;
                     default:
@@ -904,7 +904,7 @@ bool Select_Game(bool /*fade*/) {
                   TheNetwork().packet_transport().reset();
                 }
               } else {
-                TheTheme().Fade_Out();
+                TheTheme().FadeOut();
                 process = false;
                 TheOptions().ScoreVolume = TheOptions().MultiScoreVolume;
               }
@@ -929,7 +929,7 @@ bool Select_Game(bool /*fade*/) {
                   Remote_Connect()) {
                 TheOptions().ScoreVolume = TheOptions().MultiScoreVolume;
                 process = false;
-                TheTheme().Fade_Out();
+                TheTheme().FadeOut();
               } else {  // user hit cancel, or init failed
                 TheSession().Type = GAME_NORMAL;
                 display = true;
@@ -947,7 +947,7 @@ bool Select_Game(bool /*fade*/) {
         **	Play a VQ
         */
         case kSelIntro:
-          TheTheme().Fade_Out();
+          TheTheme().FadeOut();
           if (TheDebugState().developer_mode()) {
             Play_Intro(TheDebugState().developer_mode());
           } else {
@@ -961,7 +961,7 @@ bool Select_Game(bool /*fade*/) {
             // THEME_NONE, false);		// has transitino picture to
             // briefing
           }
-          TheTheme().Queue_Song(THEME_CRUS);
+          TheTheme().Queue(THEME_CRUS);
           display = true;
           selection = kSelNone;
           break;
@@ -972,7 +972,7 @@ bool Select_Game(bool /*fade*/) {
         case kSelExit:
           // No palette fade: the window closes right after, so it would
           // only delay the exit.
-          TheTheme().Fade_Out();
+          TheTheme().FadeOut();
           return false;
 
         /*
@@ -990,7 +990,7 @@ bool Select_Game(bool /*fade*/) {
             if (Load_Recording_Values(*record)) {
               TheSession().record_stream() = std::move(record);
               process = false;
-              TheTheme().Fade_Out();
+              TheTheme().FadeOut();
             } else {
               TheSession().Play = false;
               selection = kSelNone;
@@ -2238,7 +2238,7 @@ static void Init_Secondary_Mixfiles() {
   */
   TheGameState().scores_present() = true;
   archives.score = MixArchive::Register("SCORES.MIX", &TheAssets().mix_key());
-  ThemeClass::Scan();
+  ThemeClass::ScanThemeFiles();
 
   /*
   **	These are sound card specific, but the install program would have

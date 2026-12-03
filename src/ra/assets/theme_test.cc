@@ -19,39 +19,39 @@ class ThemeTest : public GameFixture {
   void WriteScore(const char* file_name) { WriteGameFile(file_name, "score"); }
 };
 
-TEST_F(ThemeTest, NextSongIsNoneWhenNoScoreIsAllowed) {
-  ThemeClass::Scan();
+TEST_F(ThemeTest, NextThemeIsNoneWhenNoScoreIsAllowed) {
+  ThemeClass::ScanThemeFiles();
 
-  EXPECT_EQ(ThemeClass::Next_Song(THEME_NONE), THEME_NONE);
-  EXPECT_EQ(ThemeClass::Next_Song(THEME_BIGF), THEME_NONE);
+  EXPECT_EQ(ThemeClass::NextTheme(THEME_NONE), THEME_NONE);
+  EXPECT_EQ(ThemeClass::NextTheme(THEME_BIGF), THEME_NONE);
 }
 
-TEST_F(ThemeTest, ShuffledNextSongIsNoneWhenNoScoreIsAllowed) {
-  ThemeClass::Scan();
+TEST_F(ThemeTest, ShuffledNextThemeIsNoneWhenNoScoreIsAllowed) {
+  ThemeClass::ScanThemeFiles();
   TheOptions().IsScoreShuffle = true;
 
-  EXPECT_EQ(ThemeClass::Next_Song(THEME_NONE), THEME_NONE);
+  EXPECT_EQ(ThemeClass::NextTheme(THEME_NONE), THEME_NONE);
 }
 
-TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
+TEST_F(ThemeTest, ShuffledNextThemeRepeatsTheOnlyAllowedScore) {
   WriteScore("BIGF226M.AUD");
-  ThemeClass::Scan();
+  ThemeClass::ScanThemeFiles();
   TheOptions().IsScoreShuffle = true;
 
-  EXPECT_EQ(ThemeClass::Next_Song(THEME_BIGF), THEME_BIGF);
-  EXPECT_EQ(ThemeClass::Next_Song(THEME_NONE), THEME_BIGF);
+  EXPECT_EQ(ThemeClass::NextTheme(THEME_BIGF), THEME_BIGF);
+  EXPECT_EQ(ThemeClass::NextTheme(THEME_NONE), THEME_BIGF);
 }
 
 TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
-  EXPECT_EQ(ThemeClass::Base_Name(THEME_NONE), "No theme");
-  EXPECT_EQ(ThemeClass::Base_Name(THEME_QUIET), "No theme");
-  EXPECT_EQ(ThemeClass::Base_Name(THEME_PICK_ANOTHER), "No theme");
+  EXPECT_EQ(ThemeClass::BaseName(THEME_NONE), "No theme");
+  EXPECT_EQ(ThemeClass::BaseName(THEME_QUIET), "No theme");
+  EXPECT_EQ(ThemeClass::BaseName(THEME_PICK_ANOTHER), "No theme");
 }
 
 TEST_F(ThemeTest, SetThemeDataIgnoresARequest) {
-  ThemeClass::Set_Theme_Data(THEME_QUIET, 3, kHouseFlagSoviet);
-  ThemeClass::Set_Theme_Data(THEME_PICK_ANOTHER, 3, kHouseFlagSoviet);
-  ThemeClass::Set_Theme_Data(THEME_NONE, 3, kHouseFlagSoviet);
+  ThemeClass::SetThemeControl(THEME_QUIET, 3, kHouseFlagSoviet);
+  ThemeClass::SetThemeControl(THEME_PICK_ANOTHER, 3, kHouseFlagSoviet);
+  ThemeClass::SetThemeControl(THEME_NONE, 3, kHouseFlagSoviet);
 }
 
 }  // namespace
