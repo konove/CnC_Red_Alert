@@ -32,14 +32,15 @@
 
 namespace ra {
 
-/**********************************************************************
-**	These are the themes that the game can play. They must be in exact
-**	same order as specified in the CONQUER.TXT file as well as the filename
-**	list located in the ThemePlayer.
-*/
+// The scores the game can play, and three requests that are not scores. The
+// scores are in the order of kThemes in theme.cc, which they index, and of the
+// TXT_THEME_* titles; saved games and trigger actions store the numbers.
 enum class Theme {
+  // Fade out and stay silent.
   kQuiet = -3,
+  // Whatever the repeat and shuffle options choose next.
   kPickAnother = -2,
+  // No score.
   kNone = -1,
   kBigf = 0,
   kCrus = 1,
@@ -86,11 +87,6 @@ enum class Theme {
 };
 
 // Plays the game's scores, one at a time, through the audio mixer.
-//
-// A score is named by its Theme. Three negative values are requests rather
-// than scores: Theme::kNone (nothing), Theme::kQuiet (fade out and stay silent)
-// and Theme::kPickAnother (whatever the repeat and shuffle options choose
-// next).
 //
 // Queue() is the usual way to change the music. It fades the current
 // score out, and AI(), which the main loop calls every frame, starts the queued
