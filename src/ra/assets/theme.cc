@@ -163,7 +163,7 @@ Theme ThemePlayer::FromName(const std::string_view name) {
   return Theme::kNone;
 }
 
-Theme ThemePlayer::NextTheme(Theme theme) const {
+Theme ThemePlayer::NextTheme(const Theme theme) const {
   // Silence stays silent, and a score that repeats plays again.
   if (theme == Theme::kQuiet ||
       (magic_enum::enum_contains(theme) &&
@@ -197,7 +197,7 @@ Theme ThemePlayer::NextTheme(Theme theme) const {
   return next != others.end() ? *next : others.front();
 }
 
-bool ThemePlayer::IsOnPlayList(Theme theme) const {
+bool ThemePlayer::IsOnPlayList(const Theme theme) const {
   // Theme::kNone and the other requests have no table entry to check.
   if (!magic_enum::enum_contains(theme)) {
     return false;
@@ -232,17 +232,17 @@ bool ThemePlayer::IsOnPlayList(Theme theme) const {
   return true;
 }
 
-std::string_view ThemePlayer::BaseName(Theme theme) {
+std::string_view ThemePlayer::BaseName(const Theme theme) {
   const ThemeInfo* info = FindInfo(theme);
   return info != nullptr ? info->base_name : "No theme";
 }
 
-const char* ThemePlayer::Title(Theme theme) {
+const char* ThemePlayer::Title(const Theme theme) {
   const ThemeInfo* info = FindInfo(theme);
   return info != nullptr ? TextString(info->title_text_id) : nullptr;
 }
 
-void ThemePlayer::PlayNow(Theme theme) {
+void ThemePlayer::PlayNow(const Theme theme) {
   if (!CanStartScore()) {
     return;
   }
@@ -269,7 +269,7 @@ bool ThemePlayer::IsPlaying() const {
          engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
-int ThemePlayer::DurationSeconds(Theme theme) {
+int ThemePlayer::DurationSeconds(const Theme theme) {
   const ThemeInfo* info = FindInfo(theme);
   return info != nullptr ? info->duration_seconds : 0;
 }
@@ -301,7 +301,7 @@ void ThemePlayer::AI() {
   }
 }
 
-void ThemePlayer::Queue(Theme theme) {
+void ThemePlayer::Queue(const Theme theme) {
   // At zero volume nothing would be heard. The request is dropped, not kept
   // for when the volume comes back up.
   if (!CanStartScore()) {
@@ -320,8 +320,8 @@ void ThemePlayer::Queue(Theme theme) {
   }
 }
 
-void ThemePlayer::SetThemeControl(Theme theme, int first_scenario,
-                                  uint32_t owner_houses) {
+void ThemePlayer::SetThemeControl(const Theme theme, const int first_scenario,
+                                  const uint32_t owner_houses) {
   if (magic_enum::enum_contains(theme)) {
     PlayListEntry& entry = play_list_.at(theme);
     entry.battle_music = true;
@@ -339,7 +339,7 @@ void ThemePlayer::Stop() {
   }
 }
 
-std::string ThemePlayer::FileName(Theme theme) {
+std::string ThemePlayer::FileName(const Theme theme) {
   return absl::StrCat(kThemes.at(theme).base_name, ".AUD");
 }
 
