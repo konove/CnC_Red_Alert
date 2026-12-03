@@ -15,6 +15,7 @@
 #include "gtest/gtest.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
+#include "ra/assets/theme.h"
 #include "ra/core/defines.h"
 #include "ra/net/mplayer.h"
 #include "ra/screens/movie.h"
