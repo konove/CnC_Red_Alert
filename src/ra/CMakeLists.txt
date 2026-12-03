@@ -194,6 +194,16 @@ target_compile_definitions(ra_focus_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_focus_test)
 apply_language_setting(ra_focus_test)
 
+# Asks the music player of a real Game what it would play next.
+add_gtest(
+    NAME ra_theme_test
+    SOURCES assets/theme_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
+    LIBS ra_engine absl::core_headers
+)
+target_compile_definitions(ra_theme_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_theme_test)
+apply_language_setting(ra_theme_test)
+
 # Reads warhead sections into the type heap of a real Game.
 add_gtest(
     NAME ra_warhead_test

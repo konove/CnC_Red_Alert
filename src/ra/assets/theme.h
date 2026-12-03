@@ -94,7 +94,8 @@ class ThemeClass {
   // or the repeat option is on, otherwise another allowed score, picked at
   // random when shuffling and in table order when not. THEME_NONE and
   // THEME_PICK_ANOTHER mean there was no score before. THEME_QUIET is returned
-  // as it is, which is what keeps the music off after a fade-out.
+  // as it is, which is what keeps the music off after a fade-out. With no other
+  // score allowed it is `theme` again if that is allowed, else THEME_NONE.
   [[nodiscard]] static ThemeType Next_Song(ThemeType theme);
 
   // The score last started. It is not cleared when the score ends; ask

@@ -18,6 +18,7 @@
 
 #include "ra/assets/theme.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -148,12 +149,22 @@ ThemeType ThemeClass::Next_Song(ThemeType theme) {
   if (theme == THEME_NONE || theme == THEME_PICK_ANOTHER ||
       (theme != THEME_QUIET && !_themes.at(theme).Repeat &&
        !TheOptions().IsScoreRepeat)) {
+    // Both searches below end only at an allowed score other than `theme`.
+    // Without one (a rules file that gives the player's side no music, a
+    // score mixfile with a single track) it is the same score again, or none.
+    const bool has_another = std::ranges::any_of(
+        magic_enum::enum_values<ThemeType>(), [theme](const ThemeType other) {
+          return other != theme && Is_Allowed(other);
+        });
+    if (!has_another) {
+      return magic_enum::enum_contains(theme) && Is_Allowed(theme) ? theme
+                                                                   : THEME_NONE;
+    }
+
     if (TheOptions().IsScoreShuffle) {
       // Shuffle, but never pick the score that was just playing. The pick is
       // not from the simulation's random numbers: what a player hears must
       // not affect a multiplayer game.
-      // TODO: This never ends when no other score is allowed, and neither
-      // does the sequential search below when none is.
       ThemeType newtheme = THEME_NONE;
       do {
         newtheme = LocalRandomPick(magic_enum::enum_values<ThemeType>().front(),
