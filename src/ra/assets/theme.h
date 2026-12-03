@@ -100,40 +100,6 @@ enum class Theme {
 //   TheThemePlayer().Queue(Theme::kMap);  // fades into the map score
 //   TheThemePlayer().AI();                   // every frame
 class ThemePlayer {
- private:
-  // Returns the file the score is streamed from ("BIGF226M.AUD"), or "" for a
-  // value that is not a score.
-  static std::string FileName(Theme theme);
-
-  // Mixer handle of the score last started; -1 if there is none. It is not
-  // reset when the score ends or fades out by itself.
-  int stream_handle_{-1};
-  // The score last started. Theme::kQuiet once a fade to silence has finished,
-  // Theme::kNone after Stop().
-  Theme current_theme_{Theme::kNone};
-  // What AI() starts when the current score has ended; Theme::kNone keeps the
-  // silence.
-  Theme pending_theme_{Theme::kNone};
-
-  // What the files on disk and the rules make of a theme's place on the play
-  // list.
-  struct PlayListEntry {
-    // Its file was found by ScanThemeFiles().
-    bool available = true;
-    // Battle music, as opposed to a menu or screen score.
-    bool battle_music = true;
-    // First campaign scenario that may play it.
-    int first_scenario = 0;
-    // The houses that may hear it, a bit per HousesType.
-    uint32_t owner_houses = 0;
-  };
-
-  base::EnumArray<Theme, PlayListEntry> play_list_{};
-
-  // How long a score takes to fade out when another is queued, in the mixer's
-  // 60ths of a second.
-  static constexpr int kFadeOutTicks = kTimerSecond;
-
  public:
   // Starts with every score available and on the play list of its own side.
   ThemePlayer();
@@ -211,6 +177,39 @@ class ThemePlayer {
   // Cuts the current score off and forgets which score was playing and which
   // was pending, so that AI() starts nothing.
   void Stop();
+
+ private:
+  // What the files on disk and the rules make of a theme's place on the play
+  // list.
+  struct PlayListEntry {
+    // Its file was found by ScanThemeFiles().
+    bool available = true;
+    // Battle music, as opposed to a menu or screen score.
+    bool battle_music = true;
+    // First campaign scenario that may play it.
+    int first_scenario = 0;
+    // The houses that may hear it, a bit per HousesType.
+    uint32_t owner_houses = 0;
+  };
+
+  // How long a score takes to fade out when another is queued, in the mixer's
+  // 60ths of a second.
+  static constexpr int kFadeOutTicks = kTimerSecond;
+
+  // Returns the file the score is streamed from ("BIGF226M.AUD"), or "" for a
+  // value that is not a score.
+  static std::string FileName(Theme theme);
+
+  // Mixer handle of the score last started; -1 if there is none. It is not
+  // reset when the score ends or fades out by itself.
+  int stream_handle_{-1};
+  // The score last started. Theme::kQuiet once a fade to silence has finished,
+  // Theme::kNone after Stop().
+  Theme current_theme_{Theme::kNone};
+  // What AI() starts when the current score has ended; Theme::kNone keeps the
+  // silence.
+  Theme pending_theme_{Theme::kNone};
+  base::EnumArray<Theme, PlayListEntry> play_list_{};
 };
 
 // Returns the music player that Game installed. CHECK-fails outside a

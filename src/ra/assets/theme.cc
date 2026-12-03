@@ -140,35 +140,27 @@ ThemePlayer::ThemePlayer() {
   }
 }
 
-std::string_view ThemePlayer::BaseName(Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? info->base_name : "No theme";
-}
+Theme ThemePlayer::FromName(const std::string_view name) {
+  if (name.empty()) {
+    return Theme::kNone;
+  }
 
-const char* ThemePlayer::Title(Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? TextString(info->title_text_id) : nullptr;
-}
-
-void ThemePlayer::AI() {
-  if (CanStartScore() && pending_theme_ != Theme::kNone && !IsPlaying()) {
-    // The choice is left until now so that it follows the options and the
-    // scenario as they are when the score starts, not when it was queued.
-    if (pending_theme_ == Theme::kPickAnother) {
-      pending_theme_ = NextTheme(current_theme_);
+  // The file name first: it is unique, and it is what the INI files hold.
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
+    if (absl::EqualsIgnoreCase(kThemes.at(theme).base_name, name)) {
+      return theme;
     }
-
-    // PlayNow() also handles Theme::kQuiet, which starts nothing and leaves
-    // current_theme_ at Theme::kQuiet; NextTheme() then answers Theme::kQuiet
-    // every frame, and the music stays off until a score is queued.
-    PlayNow(pending_theme_);
-    pending_theme_ = Theme::kPickAnother;
   }
 
-  // The mixer is fed even without the score mixfile.
-  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
-    engine::audio::TheAudio().PumpStreams();
+  // Then a piece of the title, which need not be unique: the first score in
+  // table order wins.
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
+    if (TextStringView(kThemes.at(theme).title_text_id).contains(name)) {
+      return theme;
+    }
   }
+
+  return Theme::kNone;
 }
 
 Theme ThemePlayer::NextTheme(Theme theme) const {
@@ -203,71 +195,6 @@ Theme ThemePlayer::NextTheme(Theme theme) const {
   const auto next = std::ranges::find_if(
       others, [theme](const Theme other) { return other > theme; });
   return next != others.end() ? *next : others.front();
-}
-
-void ThemePlayer::Queue(Theme theme) {
-  // At zero volume nothing would be heard. The request is dropped, not kept
-  // for when the volume comes back up.
-  if (!CanStartScore()) {
-    return;
-  }
-
-  // The first score queued wins: a second one must not replace it before it
-  // has played. A request for silence always gets through.
-  if (pending_theme_ == Theme::kNone || pending_theme_ == Theme::kPickAnother ||
-      theme == Theme::kNone || theme == Theme::kQuiet) {
-    pending_theme_ = theme;
-    // AI() starts the pending score when this one has faded out.
-    if (IsPlaying()) {
-      engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
-    }
-  }
-}
-
-void ThemePlayer::PlayNow(Theme theme) {
-  if (!CanStartScore()) {
-    return;
-  }
-
-  // Stop() clears pending_theme_ as well, so the caller's score is followed
-  // by silence unless AI() made the call and queues the next one.
-  // TODO: Stop() does nothing when no score was started (stream_handle_ is
-  // -1), so in that case what was pending stays pending and follows `theme`.
-  Stop();
-  current_theme_ = theme;
-  if (magic_enum::enum_contains(theme)) {
-    // 0xFF is full volume; the mixer scales it by the score volume.
-    stream_handle_ = engine::audio::TheAudio().Stream(FileName(theme), 0xFF);
-  }
-}
-
-std::string ThemePlayer::FileName(Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? absl::StrCat(info->base_name, ".AUD") : "";
-}
-
-int ThemePlayer::DurationSeconds(Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? info->duration_seconds : 0;
-}
-
-void ThemePlayer::Stop() {
-  if (MusicIsOn() && stream_handle_ != -1) {
-    engine::audio::TheAudio().Stop(stream_handle_);
-    stream_handle_ = -1;
-    current_theme_ = Theme::kNone;
-    pending_theme_ = Theme::kNone;
-  }
-}
-
-// TODO: stream_handle_ outlives its score. A mixer handle is a channel number,
-// and once the score has ended or faded out a sound effect can be given the
-// same channel; until the next score starts, this then reports the effect, and
-// Queue() and Stop() fade or cut it. After Queue(Theme::kNone) nothing
-// starts a score, so the handle stays stale for as long as the silence lasts.
-bool ThemePlayer::IsPlaying() const {
-  return MusicIsOn() && stream_handle_ != -1 &&
-         engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
 bool ThemePlayer::IsOnPlayList(Theme theme) const {
@@ -305,32 +232,91 @@ bool ThemePlayer::IsOnPlayList(Theme theme) const {
   return true;
 }
 
-Theme ThemePlayer::FromName(const std::string_view name) {
-  if (name.empty()) {
-    return Theme::kNone;
+std::string_view ThemePlayer::BaseName(Theme theme) {
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? info->base_name : "No theme";
+}
+
+const char* ThemePlayer::Title(Theme theme) {
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? TextString(info->title_text_id) : nullptr;
+}
+
+void ThemePlayer::PlayNow(Theme theme) {
+  if (!CanStartScore()) {
+    return;
   }
 
-  // The file name first: it is unique, and it is what the INI files hold.
-  for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    if (absl::EqualsIgnoreCase(kThemes.at(theme).base_name, name)) {
-      return theme;
-    }
+  // Stop() clears pending_theme_ as well, so the caller's score is followed
+  // by silence unless AI() made the call and queues the next one.
+  // TODO: Stop() does nothing when no score was started (stream_handle_ is
+  // -1), so in that case what was pending stays pending and follows `theme`.
+  Stop();
+  current_theme_ = theme;
+  if (magic_enum::enum_contains(theme)) {
+    // 0xFF is full volume; the mixer scales it by the score volume.
+    stream_handle_ = engine::audio::TheAudio().Stream(FileName(theme), 0xFF);
   }
+}
 
-  // Then a piece of the title, which need not be unique: the first score in
-  // table order wins.
-  for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    if (TextStringView(kThemes.at(theme).title_text_id).contains(name)) {
-      return theme;
-    }
-  }
+// TODO: stream_handle_ outlives its score. A mixer handle is a channel number,
+// and once the score has ended or faded out a sound effect can be given the
+// same channel; until the next score starts, this then reports the effect, and
+// Queue() and Stop() fade or cut it. After Queue(Theme::kNone) nothing
+// starts a score, so the handle stays stale for as long as the silence lasts.
+bool ThemePlayer::IsPlaying() const {
+  return MusicIsOn() && stream_handle_ != -1 &&
+         engine::audio::TheAudio().IsPlaying(stream_handle_);
+}
 
-  return Theme::kNone;
+int ThemePlayer::DurationSeconds(Theme theme) {
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? info->duration_seconds : 0;
 }
 
 void ThemePlayer::ScanThemeFiles() {
   for (const Theme theme : magic_enum::enum_values<Theme>()) {
     play_list_.at(theme).available = GameFileExists(FileName(theme));
+  }
+}
+
+void ThemePlayer::AI() {
+  if (CanStartScore() && pending_theme_ != Theme::kNone && !IsPlaying()) {
+    // The choice is left until now so that it follows the options and the
+    // scenario as they are when the score starts, not when it was queued.
+    if (pending_theme_ == Theme::kPickAnother) {
+      pending_theme_ = NextTheme(current_theme_);
+    }
+
+    // PlayNow() also handles Theme::kQuiet, which starts nothing and leaves
+    // current_theme_ at Theme::kQuiet; NextTheme() then answers Theme::kQuiet
+    // every frame, and the music stays off until a score is queued.
+    PlayNow(pending_theme_);
+    pending_theme_ = Theme::kPickAnother;
+  }
+
+  // The mixer is fed even without the score mixfile.
+  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
+    engine::audio::TheAudio().PumpStreams();
+  }
+}
+
+void ThemePlayer::Queue(Theme theme) {
+  // At zero volume nothing would be heard. The request is dropped, not kept
+  // for when the volume comes back up.
+  if (!CanStartScore()) {
+    return;
+  }
+
+  // The first score queued wins: a second one must not replace it before it
+  // has played. A request for silence always gets through.
+  if (pending_theme_ == Theme::kNone || pending_theme_ == Theme::kPickAnother ||
+      theme == Theme::kNone || theme == Theme::kQuiet) {
+    pending_theme_ = theme;
+    // AI() starts the pending score when this one has faded out.
+    if (IsPlaying()) {
+      engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
+    }
   }
 }
 
@@ -342,6 +328,20 @@ void ThemePlayer::SetThemeControl(Theme theme, int first_scenario,
     entry.first_scenario = first_scenario;
     entry.owner_houses = owner_houses;
   }
+}
+
+void ThemePlayer::Stop() {
+  if (MusicIsOn() && stream_handle_ != -1) {
+    engine::audio::TheAudio().Stop(stream_handle_);
+    stream_handle_ = -1;
+    current_theme_ = Theme::kNone;
+    pending_theme_ = Theme::kNone;
+  }
+}
+
+std::string ThemePlayer::FileName(Theme theme) {
+  const ThemeInfo* info = FindInfo(theme);
+  return info != nullptr ? absl::StrCat(info->base_name, ".AUD") : "";
 }
 
 }  // namespace ra
