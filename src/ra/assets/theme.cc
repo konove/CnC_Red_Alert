@@ -153,9 +153,7 @@ Theme ThemePlayer::NextTheme(Theme theme) {
           return other != theme && IsOnPlayList(other);
         });
     if (!has_another) {
-      return magic_enum::enum_contains(theme) && IsOnPlayList(theme)
-                 ? theme
-                 : Theme::kNone;
+      return IsOnPlayList(theme) ? theme : Theme::kNone;
     }
 
     if (TheOptions().IsScoreShuffle) {
@@ -171,7 +169,8 @@ Theme ThemePlayer::NextTheme(Theme theme) {
 
     } else {
       // Next in table order, wrapping around. From Theme::kNone the increment
-      // lands on the first score.
+      // lands on the first score, and from Theme::kPickAnother on
+      // Theme::kNone, which is not on the list.
       do {
         theme++;
         if (theme > magic_enum::enum_values<Theme>().back()) {
@@ -269,7 +268,7 @@ bool ThemePlayer::IsPlaying() const {
 bool ThemePlayer::IsOnPlayList(Theme theme) {
   // Theme::kNone and the other requests have no table entry to check.
   if (!magic_enum::enum_contains(theme)) {
-    return true;
+    return false;
   }
 
   // A score whose file is missing cannot be played at all.

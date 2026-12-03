@@ -42,6 +42,23 @@ TEST_F(ThemeTest, ShuffledNextThemeRepeatsTheOnlyAllowedScore) {
   EXPECT_EQ(ThemePlayer::NextTheme(Theme::kNone), Theme::kBigf);
 }
 
+TEST_F(ThemeTest, NextThemeStartsThePlayListAtItsFirstTheme) {
+  WriteScore("BIGF226M.AUD");
+  WriteScore("FAC1226M.AUD");
+  ThemePlayer::ScanThemeFiles();
+
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kNone), Theme::kBigf);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kPickAnother), Theme::kBigf);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kBigf), Theme::kFac1);
+  EXPECT_EQ(ThemePlayer::NextTheme(Theme::kFac1), Theme::kBigf);
+}
+
+TEST_F(ThemeTest, ARequestIsNotOnThePlayList) {
+  EXPECT_FALSE(ThemePlayer::IsOnPlayList(Theme::kNone));
+  EXPECT_FALSE(ThemePlayer::IsOnPlayList(Theme::kQuiet));
+  EXPECT_FALSE(ThemePlayer::IsOnPlayList(Theme::kPickAnother));
+}
+
 TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
   EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
   EXPECT_EQ(ThemePlayer::BaseName(Theme::kQuiet), "No theme");

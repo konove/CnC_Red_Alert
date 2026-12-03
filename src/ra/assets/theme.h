@@ -113,7 +113,7 @@ class ThemePlayer {
 
   // Whether `theme` belongs on the play list now: its file is there, it is
   // battle music, the player's side may hear it and, in a campaign, the
-  // scenario has reached it. A value that is not a score is allowed.
+  // scenario has reached it. Never true for a value that is not a score.
   [[nodiscard]] static bool IsOnPlayList(Theme theme);
 
   // Returns the score's file name without the extension, which is also its
