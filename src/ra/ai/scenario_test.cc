@@ -20,6 +20,7 @@
 #include "ra/ai/trigger_action.h"
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
+#include "ra/assets/theme.h"
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"

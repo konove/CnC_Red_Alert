@@ -36,6 +36,7 @@
 #include "engine/platform/timer.h"
 #include "game/core/game_clock.h"
 #include "game/sim/enums.h"
+#include "ra/assets/theme.h"
 #include "ra/core/cell.h"
 #include "ra/core/defines.h"
 

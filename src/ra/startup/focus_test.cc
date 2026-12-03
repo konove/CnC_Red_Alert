@@ -13,7 +13,6 @@
 #include "engine/codec/aud_decoder.h"
 #include "gtest/gtest.h"
 #include "ra/assets/theme.h"
-#include "ra/core/defines.h"
 #include "ra/screens/goptions.h"
 #include "ra/startup/game_state.h"
 #include "ra/startup/game_test_util.h"

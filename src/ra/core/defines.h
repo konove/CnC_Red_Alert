@@ -432,59 +432,6 @@ inline constexpr auto kSpcChrono2 =
 // };
 
 /**********************************************************************
-**	These are the themes that the game can play. They must be in exact
-**	same order as specified in the CONQUER.TXT file as well as the filename
-**	list located in the ThemePlayer.
-*/
-enum class Theme {
-  kQuiet = -3,
-  kPickAnother = -2,
-  kNone = -1,
-  kBigf = 0,
-  kCrus = 1,
-  kFac1 = 2,
-  kFac2 = 3,
-  kHell = 4,
-  kRun1 = 5,
-  kSmsh = 6,
-  kTren = 7,
-  kWork = 8,
-  kAwait = 9,
-  kDenseR = 10,
-  kFogger1a = 11,
-  kMud1a = 12,
-  kRadio2 = 13,
-  kRollout = 14,
-  kSnake = 15,
-  kTerminat = 16,
-  kTwin = 17,
-  kVector1a = 18,
-
-  kMap = 19,
-  kScore = 20,
-  kIntro = 21,
-  kCredits = 22,
-
-  kSecondHand = 23,
-  kArazoid = 24,
-  kBackstab = 25,
-  kChaos2 = 26,
-  kShutIt = 27,
-  kTwinmix1 = 28,
-  kUnder3 = 29,
-  kVr2 = 30,
-
-  kBog = 31,
-  kFloatV2 = 32,
-  kGloom = 33,
-  kGrndwire = 34,
-  kRpt = 35,
-  kSearch = 36,
-  kTraction = 37,
-  kWastelnd = 38
-};
-
-/**********************************************************************
 **	This is the various threat scan methods that can be used when looking
 **	for targets.
 */

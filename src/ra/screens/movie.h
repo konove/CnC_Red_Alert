@@ -20,6 +20,7 @@
 
 // File: VQA movie playback.
 
+#include "ra/assets/theme.h"
 #include "ra/core/defines.h"
 
 namespace ra {
