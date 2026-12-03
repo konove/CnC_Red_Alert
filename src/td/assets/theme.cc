@@ -272,9 +272,11 @@ ThemeType ThemeClass::Next_Song(ThemeType theme) {
         /*
         **	Sequential score playing.
         */
+        // From THEME_PICK_ANOTHER the increment lands on THEME_NONE, which
+        // Is_Allowed() lets through; the list starts at its first score.
         do {
           theme++;
-          if (theme > THEME_LAST) {
+          if (theme < THEME_AIRSTRIKE || theme > THEME_LAST) {
             theme = THEME_AIRSTRIKE;
           }
         } while (!Is_Allowed(theme));

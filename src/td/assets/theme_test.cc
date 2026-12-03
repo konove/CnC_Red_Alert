@@ -50,5 +50,15 @@ TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
   EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_CHRG);
 }
 
+TEST_F(ThemeTest, NextSongStartsThePlayListAtItsFirstScore) {
+  WriteScore("CHRG226M.AUD");
+  WriteScore("CREP226M.AUD");
+  ThemeClass::Scan();
+
+  EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_CHRG);
+  EXPECT_EQ(TheTheme().Next_Song(THEME_PICK_ANOTHER), THEME_CHRG);
+  EXPECT_EQ(TheTheme().Next_Song(THEME_CHRG), THEME_CREP);
+}
+
 }  // namespace
 }  // namespace td
