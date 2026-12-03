@@ -43,9 +43,9 @@ TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
 }
 
 TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
-  EXPECT_STREQ(ThemeClass::Base_Name(THEME_NONE), "No theme");
-  EXPECT_STREQ(ThemeClass::Base_Name(THEME_QUIET), "No theme");
-  EXPECT_STREQ(ThemeClass::Base_Name(THEME_PICK_ANOTHER), "No theme");
+  EXPECT_EQ(ThemeClass::Base_Name(THEME_NONE), "No theme");
+  EXPECT_EQ(ThemeClass::Base_Name(THEME_QUIET), "No theme");
+  EXPECT_EQ(ThemeClass::Base_Name(THEME_PICK_ANOTHER), "No theme");
 }
 
 TEST_F(ThemeTest, SetThemeDataIgnoresARequest) {

@@ -22,6 +22,8 @@
 #ifndef CNC_RED_ALERT_RA_ASSETS_THEME_H_
 #define CNC_RED_ALERT_RA_ASSETS_THEME_H_
 
+#include <cstdint>
+#include <string>
 #include <string_view>
 
 #include "base/enum_array.h"
@@ -50,9 +52,8 @@ namespace ra {
 class ThemeClass {
  private:
   // Returns the file the score is streamed from ("BIGF226M.AUD"), or "" for a
-  // value that is not a score. It points to a static buffer that the next call
-  // overwrites.
-  static const char* Theme_File_Name(ThemeType theme);
+  // value that is not a score.
+  static std::string Theme_File_Name(ThemeType theme);
 
   // Mixer handle of the score last started; -1 if there is none. It is not
   // reset when the score ends or fades out by itself.
@@ -65,7 +66,7 @@ class ThemeClass {
   ThemeType Pending{THEME_NONE};
 
   struct ThemeControl {
-    const char* Name;  // File name of the score, without the extension.
+    std::string_view Name;  // File name of the score, without the extension.
     int Fullname;      // Text id of the score's title.
     int Scenario;      // First campaign scenario that may play it.
     int Duration;      // Length in seconds.
@@ -115,7 +116,7 @@ class ThemeClass {
 
   // Returns the score's file name without the extension, which is also its
   // name in the INI files, or "No theme" for a value that is not a score.
-  [[nodiscard]] static const char* Base_Name(ThemeType theme);
+  [[nodiscard]] static std::string_view Base_Name(ThemeType theme);
 
   // Returns the score's title in the current language, or nullptr for a value
   // that is not a score.

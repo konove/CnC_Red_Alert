@@ -20,12 +20,11 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstring>
-#include <filesystem>
 #include <string>
 #include <string_view>
 
 #include "absl/strings/match.h"
+#include "absl/strings/str_cat.h"
 #include "base/bit.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"
@@ -107,7 +106,7 @@ base::EnumArray<ThemeType, ThemeClass::ThemeControl> ThemeClass::_themes = {{
      kHouseFlagSoviet | kHouseFlagSpain},
 }};
 
-const char* ThemeClass::Base_Name(ThemeType theme) {
+std::string_view ThemeClass::Base_Name(ThemeType theme) {
   if (magic_enum::enum_contains(theme)) {
     return _themes.at(theme).Name;
   }
@@ -117,7 +116,7 @@ const char* ThemeClass::Base_Name(ThemeType theme) {
 ThemeClass::ThemeClass() = default;
 
 const char* ThemeClass::Full_Name(ThemeType theme) {
-  if (static_cast<unsigned>(theme) < magic_enum::enum_count<ThemeType>()) {
+  if (magic_enum::enum_contains(theme)) {
     return TextString(_themes.at(theme).Fullname);
   }
   return nullptr;
@@ -230,20 +229,16 @@ int ThemeClass::Play_Song(ThemeType theme) {
   return Current;
 }
 
-const char* ThemeClass::Theme_File_Name(ThemeType theme) {
-  if (static_cast<unsigned>(theme) < magic_enum::enum_count<ThemeType>()) {
-    static std::string name;
-    name = std::filesystem::path(_themes.at(theme).Name)
-               .replace_extension(".AUD")
-               .string();
-    return name.data();
+std::string ThemeClass::Theme_File_Name(ThemeType theme) {
+  if (magic_enum::enum_contains(theme)) {
+    return absl::StrCat(_themes.at(theme).Name, ".AUD");
   }
 
   return "";
 }
 
 int ThemeClass::Track_Length(ThemeType theme) {
-  if (static_cast<unsigned>(theme) < magic_enum::enum_count<ThemeType>()) {
+  if (magic_enum::enum_contains(theme)) {
     return _themes.at(theme).Duration;
   }
   return 0;
@@ -274,7 +269,7 @@ bool ThemeClass::Still_Playing() const {
 
 bool ThemeClass::Is_Allowed(ThemeType index) {
   // THEME_NONE and the other requests have no table entry to check.
-  if (static_cast<unsigned>(index) >= magic_enum::enum_count<ThemeType>()) {
+  if (!magic_enum::enum_contains(index)) {
     return true;
   }
 
