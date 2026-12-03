@@ -42,5 +42,17 @@ TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
   EXPECT_EQ(ThemeClass::Next_Song(THEME_NONE), THEME_BIGF);
 }
 
+TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_NONE), "No theme");
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_QUIET), "No theme");
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_PICK_ANOTHER), "No theme");
+}
+
+TEST_F(ThemeTest, SetThemeDataIgnoresARequest) {
+  ThemeClass::Set_Theme_Data(THEME_QUIET, 3, kHouseFlagSoviet);
+  ThemeClass::Set_Theme_Data(THEME_PICK_ANOTHER, 3, kHouseFlagSoviet);
+  ThemeClass::Set_Theme_Data(THEME_NONE, 3, kHouseFlagSoviet);
+}
+
 }  // namespace
 }  // namespace ra

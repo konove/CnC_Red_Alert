@@ -107,10 +107,8 @@ base::EnumArray<ThemeType, ThemeClass::ThemeControl> ThemeClass::_themes = {{
      kHouseFlagSoviet | kHouseFlagSpain},
 }};
 
-// TODO: THEME_QUIET and THEME_PICK_ANOTHER are not THEME_NONE and index the
-// table out of bounds; so they do in Set_Theme_Data().
 const char* ThemeClass::Base_Name(ThemeType theme) {
-  if (theme != THEME_NONE) {
+  if (magic_enum::enum_contains(theme)) {
     return _themes.at(theme).Name;
   }
   return "No theme";
@@ -337,7 +335,7 @@ void ThemeClass::Scan() {
 
 void ThemeClass::Set_Theme_Data(ThemeType theme, int scenario,
                                 uint32_t owners) {
-  if (theme != THEME_NONE) {
+  if (magic_enum::enum_contains(theme)) {
     _themes.at(theme).Normal = true;
     _themes.at(theme).Scenario = scenario;
     _themes.at(theme).Owner = owners;

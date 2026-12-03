@@ -114,7 +114,7 @@ class ThemeClass {
   }
 
   // Returns the score's file name without the extension, which is also its
-  // name in the INI files, or "No theme" for THEME_NONE.
+  // name in the INI files, or "No theme" for a value that is not a score.
   [[nodiscard]] static const char* Base_Name(ThemeType theme);
 
   // Returns the score's title in the current language, or nullptr for a value
@@ -155,7 +155,8 @@ class ThemeClass {
 
   // Overrides the first scenario that may play `theme` and the houses that may
   // hear it (a bit per HousesType), and makes it battle music. This is what a
-  // line of the rules' [ThemeControl] section does.
+  // line of the rules' [ThemeControl] section does. Does nothing for a value
+  // that is not a score.
   static void Set_Theme_Data(ThemeType theme, int scenario, uint32_t owners);
 
   // Cuts the current score off and forgets which score was playing and which
