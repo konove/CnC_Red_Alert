@@ -340,8 +340,7 @@ void ThemePlayer::Stop() {
 }
 
 std::string ThemePlayer::FileName(Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? absl::StrCat(info->base_name, ".AUD") : "";
+  return absl::StrCat(kThemes.at(theme).base_name, ".AUD");
 }
 
 }  // namespace ra

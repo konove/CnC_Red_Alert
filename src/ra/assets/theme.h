@@ -196,8 +196,8 @@ class ThemePlayer {
   // 60ths of a second.
   static constexpr int kFadeOutTicks = kTimerSecond;
 
-  // Returns the file the score is streamed from ("BIGF226M.AUD"), or "" for a
-  // value that is not a score.
+  // Returns the file the score is streamed from ("BIGF226M.AUD"). `theme`
+  // must be a score.
   static std::string FileName(Theme theme);
 
   // Mixer handle of the score last started; -1 if there is none. It is not
