@@ -91,8 +91,6 @@ class ThemePlayer {
   static constexpr int kFadeOutTicks = kTimerSecond;
 
  public:
-  ThemePlayer();
-
   // Returns the score whose file name, without extension and in any case, is
   // `name`; failing that, the first whose title in the current language
   // contains `name` exactly as written. Theme::kNone if there is none or `name`
@@ -117,11 +115,6 @@ class ThemePlayer {
   // battle music, the player's side may hear it and, in a campaign, the
   // scenario has reached it. A value that is not a score is allowed.
   [[nodiscard]] static bool IsOnPlayList(Theme theme);
-
-  // Whether `theme` is battle music rather than a menu or screen score.
-  [[nodiscard]] static bool Is_Regular(Theme theme) {
-    return theme != Theme::kNone && themes_.at(theme).battle_music;
-  }
 
   // Returns the score's file name without the extension, which is also its
   // name in the INI files, or "No theme" for a value that is not a score.

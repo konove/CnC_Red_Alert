@@ -113,8 +113,6 @@ std::string_view ThemePlayer::BaseName(Theme theme) {
   return "No theme";
 }
 
-ThemePlayer::ThemePlayer() = default;
-
 const char* ThemePlayer::Title(Theme theme) {
   if (magic_enum::enum_contains(theme)) {
     return TextString(themes_.at(theme).title_text_id);
