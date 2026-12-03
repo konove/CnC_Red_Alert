@@ -2,15 +2,12 @@
 
 #include <SDL_audio.h>
 
-#include <cstddef>
-#include <cstdint>
 #include <string>
 #include <string_view>
 
-#include "base/buffer.h"
 #include "base/fixed.h"
 #include "engine/audio/audio_mixer.h"
-#include "engine/codec/aud_decoder.h"
+#include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "ra/assets/theme.h"
 #include "ra/screens/goptions.h"
@@ -23,42 +20,14 @@ namespace {
 
 constexpr int kRate = 22050;
 
-// Returns the bytes of `object` as file contents.
-template <typename T>
-std::string Bytes(const T& object) {
-  std::string out;
-  for (const std::byte byte : base::ObjectBytes(object)) {
-    out.push_back(static_cast<char>(byte));
-  }
-  return out;
-}
-
-// A silent ADPCM score about ten seconds long, far more than a test plays.
-std::string SilentScore() {
-  constexpr int kBlocks = 2000;
-  constexpr int kPayloadBytes = 64;
-  constexpr int kDecodedBytes = kPayloadBytes * 4;
-  std::string aud;
-  aud += Bytes(AudHeader{.sample_rate = kRate,
-                         .compressed_bytes = 0,
-                         .uncompressed_bytes = kBlocks * kDecodedBytes,
-                         .flags = kAudFlag16Bit,
-                         .compression = static_cast<uint8_t>(SCOMP_SOS)});
-  for (int block = 0; block < kBlocks; block++) {
-    aud += Bytes(AudBlockHeader{.compressed_bytes = kPayloadBytes,
-                                .decoded_bytes = kDecodedBytes,
-                                .magic = 0x0000DEAF});
-    aud.append(std::size_t{kPayloadBytes}, '\0');
-  }
-  return aud;
-}
-
 // A Game whose mixer plays into SDL's dummy device, with a score on disk.
 class FocusTest : public GameFixture {
  public:
   FocusTest() {
     SDL_AudioInit("dummy");
-    WriteGameFile("BIGF226M.AUD", SilentScore());
+    // About ten seconds long, far more than a test plays.
+    WriteGameFile("BIGF226M.AUD",
+                  engine::audio::SilentScore(kRate, /*block_count=*/2000));
     TheGameState().scores_present() = true;
     TheOptions().ScoreVolume = Fixed(1, 2);
   }

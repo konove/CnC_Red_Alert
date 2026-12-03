@@ -1,13 +1,29 @@
-// Tests the music player's play list against a real Game.
+// Tests the music player against a real Game: its table of scores, its play
+// list, and what it plays through SDL's dummy audio device.
 
 #include "ra/assets/theme.h"
 
+#include <SDL_audio.h>
+
+#include <chrono>
 #include <initializer_list>
 #include <string_view>
+#include <thread>
 
+#include "base/fixed.h"
+#include "base/pooled.h"
+#include "engine/audio/audio_mixer.h"
+#include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
+#include "ra/ai/scenario.h"
 #include "ra/core/defines.h"
+#include "ra/data/text_ids.h"
+#include "ra/debug/debug_state.h"
+#include "ra/map/world.h"
+#include "ra/net/session.h"
+#include "ra/objects/house.h"
 #include "ra/screens/goptions.h"
+#include "ra/startup/game_state.h"
 #include "ra/startup/game_test_util.h"
 
 namespace ra {
@@ -24,6 +40,121 @@ class ThemeTest : public GameFixture {
     TheThemePlayer().ScanThemeFiles();
   }
 };
+
+TEST_F(ThemeTest, FromNameFindsAFileNameInAnyCase) {
+  EXPECT_EQ(ThemePlayer::FromName("BIGF226M"), Theme::kBigf);
+  EXPECT_EQ(ThemePlayer::FromName("wastelnd"), Theme::kWastelnd);
+}
+
+TEST_F(ThemeTest, FromNameFindsAPieceOfATitleAsWritten) {
+  SetText(TXT_THEME_HELL, "Hell March");
+
+  EXPECT_EQ(ThemePlayer::FromName("March"), Theme::kHell);
+  EXPECT_EQ(ThemePlayer::FromName("march"), Theme::kNone);
+}
+
+TEST_F(ThemeTest, FromNamePrefersAFileNameToATitle) {
+  SetText(TXT_THEME_BIGF, "The MAP room");
+
+  EXPECT_EQ(ThemePlayer::FromName("MAP"), Theme::kMap);
+}
+
+TEST_F(ThemeTest, FromNameOfNoScoreIsNone) {
+  SetText(TXT_THEME_HELL, "Hell March");
+
+  EXPECT_EQ(ThemePlayer::FromName(""), Theme::kNone);
+  EXPECT_EQ(ThemePlayer::FromName("POLKA"), Theme::kNone);
+}
+
+TEST_F(ThemeTest, BaseNameIsTheFileNameWithoutItsExtension) {
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kBigf), "BIGF226M");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kSecondHand), "2ND_HAND");
+}
+
+TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kQuiet), "No theme");
+  EXPECT_EQ(ThemePlayer::BaseName(Theme::kPickAnother), "No theme");
+}
+
+TEST_F(ThemeTest, TitleIsTheScoresTextAndNullForARequest) {
+  SetText(TXT_THEME_BIGF, "Bigfoot");
+
+  EXPECT_STREQ(ThemePlayer::Title(Theme::kBigf), "Bigfoot");
+  EXPECT_EQ(ThemePlayer::Title(Theme::kNone), nullptr);
+}
+
+TEST_F(ThemeTest, DurationIsTheTablesAndZeroForARequest) {
+  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kBigf), 307);
+  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kMap), 63);
+  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kQuiet), 0);
+}
+
+TEST_F(ThemeTest, AScoreWithoutItsFileIsNotOnThePlayList) {
+  SetScoreFiles({"BIGF226M.AUD"});
+
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kFac1));
+}
+
+TEST_F(ThemeTest, ARequestIsNotOnThePlayList) {
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kNone));
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kPickAnother));
+}
+
+TEST_F(ThemeTest, TheOtherSidesScoreIsNotOnThePlayList) {
+  // Without a player, as in the menus, every side's music is.
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kCrus));
+
+  ThePlayer() = base::NewPooled<HouseClass>(HOUSE_GREECE);
+
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kCrus));
+}
+
+TEST_F(ThemeTest, AScoreTheCampaignHasNotReachedIsNotOnThePlayList) {
+  TheThemePlayer().SetThemeControl(Theme::kBigf, 5, kHouseFlagAllies);
+
+  TheScenario().set_number(4);
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+  TheScenario().set_number(5);
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+
+  // A skirmish is not a place in the campaign.
+  TheScenario().set_number(4);
+  TheSession().Type = GAME_SKIRMISH;
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+}
+
+TEST_F(ThemeTest, SetThemeControlChangesWhoHearsAScore) {
+  ThePlayer() = base::NewPooled<HouseClass>(HOUSE_GREECE);
+  ASSERT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kCrus));
+
+  TheThemePlayer().SetThemeControl(Theme::kCrus, 0, kHouseFlagAllies);
+
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kCrus));
+}
+
+TEST_F(ThemeTest, SetThemeControlIgnoresARequest) {
+  TheThemePlayer().SetThemeControl(Theme::kQuiet, 3, kHouseFlagSoviet);
+  TheThemePlayer().SetThemeControl(Theme::kPickAnother, 3, kHouseFlagSoviet);
+  TheThemePlayer().SetThemeControl(Theme::kNone, 3, kHouseFlagSoviet);
+
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
+}
+
+TEST_F(ThemeTest, EveryPlayerStartsWithItsOwnPlayList) {
+  // The map score is not battle music until a rules file says so.
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kMap));
+  TheThemePlayer().SetThemeControl(Theme::kMap, 0, kHouseFlagAllies);
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kMap));
+
+  const ThemePlayer fresh;
+  EXPECT_FALSE(fresh.IsOnPlayList(Theme::kMap));
+  EXPECT_TRUE(fresh.IsOnPlayList(Theme::kBigf));
+}
 
 TEST_F(ThemeTest, NextThemeIsNoneWhenNoScoreIsAllowed) {
   SetScoreFiles({});
@@ -47,6 +178,22 @@ TEST_F(ThemeTest, ShuffledNextThemeRepeatsTheOnlyAllowedScore) {
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kNone), Theme::kBigf);
 }
 
+TEST_F(ThemeTest, ShuffledNextThemeIsAnotherScoreOnThePlayList) {
+  SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD", "HELL226M.AUD"});
+  TheOptions().IsScoreShuffle = true;
+
+  bool picked_fac1 = false;
+  bool picked_hell = false;
+  for (int pick = 0; pick < 200; pick++) {
+    const Theme next = TheThemePlayer().NextTheme(Theme::kBigf);
+    ASSERT_TRUE(next == Theme::kFac1 || next == Theme::kHell);
+    picked_fac1 = picked_fac1 || next == Theme::kFac1;
+    picked_hell = picked_hell || next == Theme::kHell;
+  }
+  EXPECT_TRUE(picked_fac1);
+  EXPECT_TRUE(picked_hell);
+}
+
 TEST_F(ThemeTest, NextThemeStartsThePlayListAtItsFirstTheme) {
   SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD"});
 
@@ -56,35 +203,301 @@ TEST_F(ThemeTest, NextThemeStartsThePlayListAtItsFirstTheme) {
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kFac1), Theme::kBigf);
 }
 
-TEST_F(ThemeTest, ARequestIsNotOnThePlayList) {
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kNone));
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kPickAnother));
+TEST_F(ThemeTest, NextThemeAfterSilenceIsSilence) {
+  SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD"});
+
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kQuiet), Theme::kQuiet);
 }
 
-TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
-  EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(Theme::kQuiet), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(Theme::kPickAnother), "No theme");
+TEST_F(ThemeTest, NextThemeRepeatsAScreenScore) {
+  SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD", "MAP.AUD"});
+
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kMap), Theme::kMap);
 }
 
-TEST_F(ThemeTest, SetThemeControlIgnoresARequest) {
-  TheThemePlayer().SetThemeControl(Theme::kQuiet, 3, kHouseFlagSoviet);
-  TheThemePlayer().SetThemeControl(Theme::kPickAnother, 3, kHouseFlagSoviet);
-  TheThemePlayer().SetThemeControl(Theme::kNone, 3, kHouseFlagSoviet);
+TEST_F(ThemeTest, NextThemeRepeatsEveryScoreWhenTheOptionIsOn) {
+  SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD"});
+  TheOptions().IsScoreRepeat = true;
 
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kFac1), Theme::kFac1);
+  // There is nothing to repeat yet.
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kNone), Theme::kBigf);
 }
 
-TEST_F(ThemeTest, EveryPlayerStartsWithItsOwnPlayList) {
-  // The map score is not battle music until a rules file says so.
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kMap));
-  TheThemePlayer().SetThemeControl(Theme::kMap, 0, kHouseFlagAllies);
-  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kMap));
+TEST_F(ThemeTest, NothingPlaysWithoutASoundDevice) {
+  SetScoreFiles({"BIGF226M.AUD"});
+  TheGameState().scores_present() = true;
+  TheOptions().ScoreVolume = Fixed(1, 2);
 
-  const ThemePlayer fresh;
-  EXPECT_FALSE(fresh.IsOnPlayList(Theme::kMap));
-  EXPECT_TRUE(fresh.IsOnPlayList(Theme::kBigf));
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+  TheThemePlayer().PlayNow(Theme::kBigf);
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+}
+
+constexpr int kRate = 22050;
+// About ten seconds, far more than a test plays, and about ten milliseconds.
+constexpr int kLongScoreBlocks = 2000;
+constexpr int kShortScoreBlocks = 2;
+
+// A Game whose mixer plays into SDL's dummy device. BIGF226M and FAC1226M
+// are long scores, HELL226M and MAP are over almost at once, and SMSH226M is
+// not a score file at all. In table order that is kBigf, kFac1, kHell, kSmsh.
+class ThemePlaybackTest : public GameFixture {
+ public:
+  ThemePlaybackTest() {
+    using engine::audio::SilentScore;
+    WriteGameFile("BIGF226M.AUD", SilentScore(kRate, kLongScoreBlocks));
+    WriteGameFile("FAC1226M.AUD", SilentScore(kRate, kLongScoreBlocks));
+    WriteGameFile("HELL226M.AUD", SilentScore(kRate, kShortScoreBlocks));
+    WriteGameFile("MAP.AUD", SilentScore(kRate, kShortScoreBlocks));
+    WriteGameFile("SMSH226M.AUD", "not a score");
+    TheThemePlayer().ScanThemeFiles();
+    TheGameState().scores_present() = true;
+    TheOptions().ScoreVolume = Fixed(1, 2);
+  }
+
+  ~ThemePlaybackTest() override {
+    engine::audio::TheAudio().Close();
+    SDL_AudioQuit();
+  }
+
+  ThemePlaybackTest(const ThemePlaybackTest&) = delete;
+  ThemePlaybackTest& operator=(const ThemePlaybackTest&) = delete;
+  ThemePlaybackTest(ThemePlaybackTest&&) = delete;
+  ThemePlaybackTest& operator=(ThemePlaybackTest&&) = delete;
+
+ protected:
+  void SetUp() override {
+    SDL_AudioInit("dummy");
+    ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
+  }
+
+  // Feeds the mixer until the current score has ended or faded out, without
+  // letting the player start another. Returns false if it still sounds after
+  // five seconds.
+  static bool WaitForSilence() {
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (TheThemePlayer().IsPlaying()) {
+      if (std::chrono::steady_clock::now() > deadline) {
+        return false;
+      }
+      engine::audio::TheAudio().PumpStreams();
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    return true;
+  }
+};
+
+TEST_F(ThemePlaybackTest, AQueuedScoreStartsOnTheNextFrame) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+}
+
+TEST_F(ThemePlaybackTest, TheFirstScoreQueuedWins) {
+  TheThemePlayer().Queue(Theme::kFac1);
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
+}
+
+TEST_F(ThemePlaybackTest, ARequestForNothingReplacesAQueuedScore) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().Queue(Theme::kNone);
+  TheThemePlayer().AI();
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+}
+
+TEST_F(ThemePlaybackTest, FadeOutKeepsTheMusicOffUntilAScoreIsQueued) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().FadeOut();
+  TheThemePlayer().AI();
+  TheThemePlayer().AI();
+  TheThemePlayer().AI();
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kQuiet);
+
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+}
+
+TEST_F(ThemePlaybackTest, QueueFadesTheCurrentScoreOutBeforeTheNextStarts) {
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  ASSERT_TRUE(TheThemePlayer().IsPlaying());
+
+  TheThemePlayer().Queue(Theme::kFac1);
+  TheThemePlayer().AI();
+  // The fade takes a second; until then the old score is the current one.
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
+}
+
+TEST_F(ThemePlaybackTest, ThePlayListCarriesOnWhenAScoreEnds) {
+  TheThemePlayer().Queue(Theme::kHell);
+  TheThemePlayer().AI();
+  ASSERT_EQ(TheThemePlayer().current_theme(), Theme::kHell);
+
+  // The short score ends by itself, and the next one down the table follows:
+  // kSmsh, whose file cannot be streamed, and then kBigf.
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kSmsh);
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+
+  TheThemePlayer().AI();
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+}
+
+TEST_F(ThemePlaybackTest, AScreenScoreStartsAgainWhenItEnds) {
+  TheThemePlayer().Queue(Theme::kMap);
+  TheThemePlayer().AI();
+  ASSERT_EQ(TheThemePlayer().current_theme(), Theme::kMap);
+
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kMap);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+}
+
+TEST_F(ThemePlaybackTest, PlayNowCutsTheCurrentScoreOff) {
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  TheThemePlayer().PlayNow(Theme::kFac1);
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
+}
+
+TEST_F(ThemePlaybackTest, PlayNowWithARequestOnlyStopsTheMusic) {
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  TheThemePlayer().PlayNow(Theme::kQuiet);
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kQuiet);
+
+  TheThemePlayer().PlayNow(Theme::kNone);
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+}
+
+TEST_F(ThemePlaybackTest, AScoreStartedOverAnotherIsFollowedBySilence) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+  // Cutting kBigf off also forgets that the play list was to carry on.
+  TheThemePlayer().PlayNow(Theme::kHell);
+
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kHell);
+}
+
+TEST_F(ThemePlaybackTest, AFileThatIsNotAScoreDoesNotPlay) {
+  TheThemePlayer().PlayNow(Theme::kSmsh);
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kSmsh);
+}
+
+TEST_F(ThemePlaybackTest, StopForgetsThePlayingAndThePendingScore) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+
+  TheThemePlayer().Stop();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+
+  // Nothing is pending either: the play list does not carry on.
+  TheThemePlayer().AI();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+}
+
+// What Stop() does today, not what its name promises: with no score started
+// there is no mixer handle, and Stop() returns before it clears what is
+// pending. See the TODO in PlayNow().
+TEST_F(ThemePlaybackTest, StopBeforeAnyScoreStartedKeepsTheQueuedScore) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().Stop();
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+}
+
+TEST_F(ThemePlaybackTest, NothingStartsAtZeroVolume) {
+  TheOptions().ScoreVolume = Fixed(0);
+
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+
+  // A score queued at zero volume is dropped, not kept for later.
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheOptions().ScoreVolume = Fixed(1, 2);
+  TheThemePlayer().AI();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+}
+
+TEST_F(ThemePlaybackTest, AQueuedScoreWaitsForTheVolumeToComeBack) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheOptions().ScoreVolume = Fixed(0);
+  TheThemePlayer().AI();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+
+  TheOptions().ScoreVolume = Fixed(1, 2);
+  TheThemePlayer().AI();
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+}
+
+TEST_F(ThemePlaybackTest, NothingPlaysWithoutTheScoreMixfile) {
+  TheGameState().scores_present() = false;
+
+  TheThemePlayer().Queue(Theme::kBigf);
+  TheThemePlayer().AI();
+  TheThemePlayer().PlayNow(Theme::kBigf);
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+}
+
+TEST_F(ThemePlaybackTest, SoundTurnedOffLeavesAPlayingScoreAlone) {
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  TheDebugState().set_quiet(true);
+
+  // The player reports silence and will not touch the mixer, Stop() included.
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  TheThemePlayer().Stop();
+  TheThemePlayer().Queue(Theme::kFac1);
+  TheThemePlayer().AI();
+
+  TheDebugState().set_quiet(false);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
 }
 
 }  // namespace
