@@ -310,16 +310,16 @@ void SoundControlsClass::Process() {
   **	and then stored into allocated EMS memory blocks.
   */
   for (const ThemeType index : magic_enum::enum_values<ThemeType>()) {
-    if (ThemeClass::IsOnPlayList(index)) {
+    if (ThemePlayer::IsOnPlayList(index)) {
       char buffer[100];
-      const int length = ThemeClass::DurationSeconds(index);
-      const char* fullname = ThemeClass::Title(index);
+      const int length = ThemePlayer::DurationSeconds(index);
+      const char* fullname = ThemePlayer::Title(index);
 
       absl::SNPrintF(buffer, sizeof(buffer), "Track %d\t%d:%02d\t%s",
                      listbox.Count() + 1, length / 60, length % 60, fullname);
       listbox.Add_Track(index, buffer);
 
-      if (TheTheme().current_theme() == index) {
+      if (TheThemePlayer().current_theme() == index) {
         listbox.SelectItem(listbox.Count() - 1);
       }
     }
@@ -417,8 +417,8 @@ void SoundControlsClass::Process() {
       **	Stop all themes from playing.
       */
       case engine::window::ButtonKey(kButtonStop):
-        TheTheme().Stop();
-        TheTheme().Queue(THEME_QUIET);
+        TheThemePlayer().Stop();
+        TheThemePlayer().Queue(THEME_QUIET);
         //				Theme.Queue_Song(THEME_NONE);
         break;
 
@@ -427,7 +427,7 @@ void SoundControlsClass::Process() {
       */
       case engine::window::KN_SPACE:
       case engine::window::ButtonKey(kButtonPlay):
-        TheTheme().Queue(listbox.Current_Theme());
+        TheThemePlayer().Queue(listbox.Current_Theme());
         break;
 
       /*
@@ -455,7 +455,7 @@ void SoundControlsClass::Process() {
   **	stop the scores from being played.
   */
   if (TheOptions().ScoreVolume == 0) {
-    TheTheme().Stop();
+    TheThemePlayer().Stop();
   }
 
   /*

@@ -174,7 +174,7 @@ void Play_Movie(const char* name, const ThemeType theme, bool clear_screen) {
     // Fade audio and video to black before launching the VQA player, then
     // flash the black palette to a dark grey and back, as the original did.
     game::TheMouse().Hide();
-    TheTheme().Queue(theme);
+    TheThemePlayer().Queue(theme);
     if (!clear_screen) {
       ThePalettes().black_palette().Set(kFadePaletteMedium);
       TheScreen().visible_page().view().Clear();

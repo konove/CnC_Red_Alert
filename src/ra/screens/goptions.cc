@@ -452,7 +452,7 @@ void GameOptionsClass::Process() {
           if (RestateMission() == BriefingAction::kPlayVideo) {
             TheGameState().breakout_allowed() = true;
             Play_Movie(TheScenario().briefing_movie());
-            TheTheme().Queue(THEME_PICK_ANOTHER);
+            TheThemePlayer().Queue(THEME_PICK_ANOTHER);
           }
           ThePalettes().black_palette().Adjust(0x08,
                                                ThePalettes().white_palette());

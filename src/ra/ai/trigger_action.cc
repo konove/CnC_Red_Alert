@@ -806,7 +806,7 @@ class PlayMusicAction final : public TriggerAction {
     return TriggerActionType::kPlayMusic;
   }
   bool Perform(const TriggerActionContext& /*context*/) override {
-    TheTheme().Queue(theme_);
+    TheThemePlayer().Queue(theme_);
     return true;
   }
   [[nodiscard]] TriggerActionRecord ToRecord() const override {

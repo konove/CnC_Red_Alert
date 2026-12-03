@@ -433,7 +433,7 @@ void ShowCredits() {
     lines.emplace_back(string, width, height);
   }
 
-  TheTheme().Stop();
+  TheThemePlayer().Stop();
 
   ThePalettes().black_palette().Set(kTimerSecond * 2, ServiceRealTime);
 
@@ -452,7 +452,7 @@ void ShowCredits() {
   if (saved_score_volume == 0) {
     TheOptions().Set_Score_Volume(Fixed(4, 10), false);
   }
-  TheTheme().Queue(THEME_CREDITS);
+  TheThemePlayer().Queue(THEME_CREDITS);
 
   // `frame` counts the pixels scrolled since `start_ticks`.
   const int64_t start_ticks = engine::platform::SystemTicks();
@@ -487,8 +487,8 @@ void ShowCredits() {
       view.Unlock();
     }
 
-    if (frame > kReplayScoreAfterFrames && !TheTheme().IsPlaying()) {
-      TheTheme().Queue(THEME_CREDITS);
+    if (frame > kReplayScoreAfterFrames && !TheThemePlayer().IsPlaying()) {
+      TheThemePlayer().Queue(THEME_CREDITS);
     }
 
     ServiceRealTime();
@@ -504,7 +504,7 @@ void ShowCredits() {
   }
 
   if (escaped) {
-    TheTheme().FadeOut();
+    TheThemePlayer().FadeOut();
     ThePalettes().black_palette().Set(kTimerSecond * 2, ServiceRealTime);
   } else {
     // The text is gone: let the slide fade out.
@@ -524,7 +524,7 @@ void ShowCredits() {
 
   Set_Color_Scheme(&ThePalettes().color_remaps().at(PCOLOR_DIALOG_BLUE));
 
-  TheTheme().Stop();
+  TheThemePlayer().Stop();
   TheOptions().Set_Score_Volume(saved_score_volume, false);
 }
 

@@ -168,7 +168,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
   }
 
   // Flag that we will have to restart the theme
-  TheTheme().Stop();
+  TheThemePlayer().Stop();
 
   // Check the last drive
   if (!new_cd_drive) {
@@ -246,7 +246,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
                      : insert_prompt(disc_name);
       }
 
-      TheTheme().Stop();
+      TheThemePlayer().Stop();
 
       // Only set the palette if necessary.
       if (PaletteClass::CurrentPalette.at(1).red() +
@@ -290,7 +290,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
   if (cd_desired > -1 && _last != cd_desired && cd_desired != 5) {
     _last = cd_desired;
 
-    TheTheme().Stop();
+    TheThemePlayer().Stop();
 
     Assets::DiscArchives& archives = TheAssets().disc_archives();
     // The registry owns the archives. Copy each name first: unregistering
@@ -317,7 +317,7 @@ bool Force_CD_Available(int cd_desired)  // ajw
     archives.general =
         MixArchive::Register("GENERAL.MIX", &TheAssets().mix_key());
     archives.score = MixArchive::Register("SCORES.MIX", &TheAssets().mix_key());
-    ThemeClass::ScanThemeFiles();
+    ThemePlayer::ScanThemeFiles();
   }
 
   return true;

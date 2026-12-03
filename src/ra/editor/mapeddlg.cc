@@ -1994,7 +1994,7 @@ int MapEditClass::Load_Scenario() {
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     themebtn.Add_Item("<none>");
     for (const ThemeType th : magic_enum::enum_values<ThemeType>()) {
-      themebtn.Add_Item(ThemeClass::Title(th));
+      themebtn.Add_Item(ThemePlayer::Title(th));
     }
     if (TheScenario().action_theme() != THEME_NONE) {
       themebtn.Set_Selected_Index(

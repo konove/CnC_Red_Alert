@@ -161,7 +161,7 @@ static void StartInheritedMissionTimer() {
 static void BeginEnding() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
-  TheTheme().Queue(THEME_QUIET);
+  TheThemePlayer().Queue(THEME_QUIET);
   if (TheSession().Type != GAME_NORMAL) {
     base::At(TheSession().GameName, 0) = 0;
   }
@@ -538,7 +538,7 @@ bool LoadScenario(const std::string_view name) {
 }
 
 bool StartScenario(const std::string_view name, const bool briefing) {
-  TheTheme().Stop();
+  TheThemePlayer().Stop();
   TheWorld().is_tanya_dead() = TheWorld().save_tanya();
   if (!LoadScenario(name)) {
     return false;
@@ -571,7 +571,7 @@ bool StartScenario(const std::string_view name, const bool briefing) {
   }
 
   if (TheScenario().action_theme() == THEME_NONE) {
-    TheTheme().Queue(magic_enum::enum_values<ThemeType>().front());
+    TheThemePlayer().Queue(magic_enum::enum_values<ThemeType>().front());
   }
 
   // Apply the options now that LoadScenario() has set up the palette they
@@ -791,7 +791,7 @@ void RestartMission() {
   // Started before the restart, so the time spent loading counts towards it.
   engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
   message_timer.Set(int64_t{kTicksPerSecond} * 4);
-  TheTheme().Queue(THEME_QUIET);
+  TheThemePlayer().Queue(THEME_QUIET);
 
   MessageDialog().Show(TXT_RESTARTING, TXT_NONE);
 

@@ -948,7 +948,7 @@ ThemeType GetThemeType(const engine::file::IniFile& ini,
                        ThemeType defvalue) {
   const std::string value = ini.GetString(section, entry, "");
   if (!value.empty()) {
-    return ThemeClass::FromName(value);
+    return ThemePlayer::FromName(value);
   }
   return defvalue;
 }
@@ -974,7 +974,7 @@ ThemeType GetThemeType(const engine::file::IniFile& ini,
  *=============================================================================================*/
 bool PutThemeType(engine::file::IniFile& ini, std::string_view section,
                   std::string_view entry, ThemeType value) {
-  return ini.PutString(section, entry, ThemeClass::BaseName(value));
+  return ini.PutString(section, entry, ThemePlayer::BaseName(value));
 }
 
 /***********************************************************************************************

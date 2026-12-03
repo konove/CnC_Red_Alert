@@ -793,13 +793,13 @@ bool RulesClass::Themes(engine::file::IniFile& ini) {
 
   if (ini.HasSection(THEMECONTROL)) {
     for (const ThemeType theme : magic_enum::enum_values<ThemeType>()) {
-      if (ini.HasEntry(THEMECONTROL, ThemeClass::BaseName(theme))) {
+      if (ini.HasEntry(THEMECONTROL, ThemePlayer::BaseName(theme))) {
         int scen = 1;
         uint32_t owners =
             kHouseFlagAllies | kHouseFlagSoviet | kHouseFlagOthers;
 
         const std::string value =
-            ini.GetString(THEMECONTROL, ThemeClass::BaseName(theme), "");
+            ini.GetString(THEMECONTROL, ThemePlayer::BaseName(theme), "");
         base::Tokenizer tokens(value);
         std::string_view token = tokens.Next();
         if (!token.empty()) {
@@ -811,7 +811,7 @@ bool RulesClass::Themes(engine::file::IniFile& ini) {
           owners = Owner_From_Name(token);
         }
 
-        ThemeClass::SetThemeControl(theme, scen, owners);
+        ThemePlayer::SetThemeControl(theme, scen, owners);
       }
     }
     return true;

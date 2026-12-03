@@ -41,7 +41,7 @@ TEST(GameTest, InstallsItsSubsystemsForItsLifetime) {
            base::Installed<GameOptionsClass>::IsInstalled() &&
            base::Installed<SpecialFlags>::IsInstalled() &&
            base::Installed<engine::audio::AudioMixer>::IsInstalled() &&
-           base::Installed<ThemeClass>::IsInstalled() &&
+           base::Installed<ThemePlayer>::IsInstalled() &&
            base::Installed<SessionClass>::IsInstalled() &&
            base::Installed<Network>::IsInstalled();
   };

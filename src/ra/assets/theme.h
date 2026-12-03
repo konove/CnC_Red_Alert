@@ -43,13 +43,13 @@ namespace ra {
 // one when the fade has finished. AI() then queues THEME_PICK_ANOTHER, so the
 // music carries on down the play list by itself.
 //
-// The table of scores is shared by every ThemeClass; ScanThemeFiles() and
+// The table of scores is shared by every ThemePlayer; ScanThemeFiles() and
 // SetThemeControl() change it.
 //
 // Example:
-//   TheTheme().Queue(THEME_MAP);  // fades into the map score
-//   TheTheme().AI();                   // every frame
-class ThemeClass {
+//   TheThemePlayer().Queue(THEME_MAP);  // fades into the map score
+//   TheThemePlayer().AI();                   // every frame
+class ThemePlayer {
  private:
   // Returns the file the score is streamed from ("BIGF226M.AUD"), or "" for a
   // value that is not a score.
@@ -90,7 +90,7 @@ class ThemeClass {
   static constexpr int kFadeOutTicks = kTimerSecond;
 
  public:
-  ThemeClass();
+  ThemePlayer();
 
   // Returns the score whose file name, without extension and in any case, is
   // `name`; failing that, the first whose title in the current language
@@ -175,7 +175,9 @@ class ThemeClass {
 
 // Returns the music player that Game installed. CHECK-fails outside a
 // Game's lifetime unless a test installed its own.
-inline ThemeClass& TheTheme() { return base::Installed<ThemeClass>::Get(); }
+inline ThemePlayer& TheThemePlayer() {
+  return base::Installed<ThemePlayer>::Get();
+}
 
 }  // namespace ra
 

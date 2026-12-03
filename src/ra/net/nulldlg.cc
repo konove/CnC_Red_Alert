@@ -7025,8 +7025,8 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
   */
   ThemeType old_theme = THEME_NONE;
   if (TheGameState().sound_on()) {
-    old_theme = TheTheme().current_theme();
-    TheTheme().Stop();
+    old_theme = TheThemePlayer().current_theme();
+    TheThemePlayer().Stop();
     engine::platform::Countdown<engine::platform::SystemTickSource> wait;
     ServiceRealTime();
     wait.Set(60);
@@ -7099,7 +7099,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
   TheGameState().sound_on() =
       engine::audio::TheAudio().Open(11025 * 2, /*stereo=*/false);
   if (TheGameState().sound_on()) {
-    TheTheme().PlayNow(old_theme);
+    TheThemePlayer().PlayNow(old_theme);
   }
 
   TheSession().ModemService = true;
@@ -7198,8 +7198,8 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
   */
   ThemeType old_theme = THEME_NONE;
   if (TheGameState().sound_on()) {
-    old_theme = TheTheme().current_theme();
-    TheTheme().Stop();
+    old_theme = TheThemePlayer().current_theme();
+    TheThemePlayer().Stop();
     engine::platform::Countdown<engine::platform::SystemTickSource> wait;
     ServiceRealTime();
     wait.Set(60);
@@ -7258,7 +7258,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
   TheGameState().sound_on() =
       engine::audio::TheAudio().Open(11025 * 2, /*stereo=*/false);
   if (TheGameState().sound_on()) {
-    TheTheme().PlayNow(old_theme);
+    TheThemePlayer().PlayNow(old_theme);
   }
 
   TheSession().ModemService = true;

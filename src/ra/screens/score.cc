@@ -375,7 +375,7 @@ void ScoreClass::Presentation() {
 
   ControlQ = false;
   TheMap().Override_Mouse_Shape(MOUSE_NORMAL);
-  TheTheme().Queue(THEME_SCORE);
+  TheThemePlayer().Queue(THEME_SCORE);
 
   TheScreen().visible_page().view().Clear();
   TheScreen().hidden_page().view().Clear();
@@ -698,7 +698,7 @@ void ScoreClass::Presentation() {
   TheScreen().visible_page().view().Clear();
   game::TheMouse().Show();
 
-  TheTheme().Queue(THEME_NONE);
+  TheThemePlayer().Queue(THEME_NONE);
 
   ThePalettes().black_palette().Set(kFadePaletteFast, nullptr);
   TheScreen().visible_page().view().Clear();
@@ -1217,7 +1217,7 @@ void Multi_Score_Presentation() {
     base::At(score_objects, i).reset();
   }
 
-  TheTheme().Queue(THEME_NONE);
+  TheThemePlayer().Queue(THEME_NONE);
 
   ThePalettes().black_palette().Set(kFadePaletteFast, nullptr);
   TheScreen().visible_view().Clear();

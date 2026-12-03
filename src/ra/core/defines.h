@@ -434,7 +434,7 @@ inline constexpr auto kSpcChrono2 =
 /**********************************************************************
 **	These are the themes that the game can play. They must be in exact
 **	same order as specified in the CONQUER.TXT file as well as the filename
-**	list located in the ThemeClass.
+**	list located in the ThemePlayer.
 */
 enum class ThemeType {
   THEME_QUIET = -3,
