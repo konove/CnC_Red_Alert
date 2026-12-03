@@ -77,7 +77,8 @@ class FocusTest : public GameFixture {
 
 TEST_F(FocusTest, LosingTheFocusKeepsTheSongWhereItWas) {
   ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
-  ASSERT_NE(TheThemePlayer().PlayNow(Theme::kBigf), -1);
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  ASSERT_TRUE(TheThemePlayer().IsPlaying());
 
   Focus_Loss();
   // A stopped song would be started again from its first note.

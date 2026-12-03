@@ -212,7 +212,7 @@ void ThemePlayer::Queue(Theme theme) {
   }
 }
 
-int ThemePlayer::PlayNow(Theme theme) {
+void ThemePlayer::PlayNow(Theme theme) {
   if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
       !TheDebugState().quiet() && TheOptions().ScoreVolume != 0) {
     // Stop() clears pending_theme_ as well, so the caller's score is followed
@@ -226,7 +226,6 @@ int ThemePlayer::PlayNow(Theme theme) {
       stream_handle_ = engine::audio::TheAudio().Stream(FileName(theme), 0xFF);
     }
   }
-  return stream_handle_;
 }
 
 std::string ThemePlayer::FileName(Theme theme) {

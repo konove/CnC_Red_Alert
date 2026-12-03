@@ -126,9 +126,8 @@ class ThemePlayer {
 
   // Cuts the current score off and starts `theme` now; Theme::kNone and
   // Theme::kQuiet only cut it off. Queue() is the gentle way. Does nothing
-  // without the scores, an open mixer or some score volume. Returns the mixer
-  // handle of the score, or -1 if it could not be started.
-  int PlayNow(Theme theme);
+  // without the scores, an open mixer or some score volume.
+  void PlayNow(Theme theme);
 
   // Whether the score last started still sounds, its fade-out included.
   [[nodiscard]] bool IsPlaying() const;
