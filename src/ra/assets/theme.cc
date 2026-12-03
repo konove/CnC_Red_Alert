@@ -44,6 +44,16 @@
 #include "ra/startup/game_state.h"
 
 namespace ra {
+namespace {
+
+// Whether scores can be played at all: the score mixfile was found, there is
+// a sound device, and sound is not turned off for debugging.
+bool MusicIsOn() {
+  return TheGameState().scores_present() &&
+         engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
+}
+
+}  // namespace
 
 // The scores, in Theme order. The four that are not battle music (the map,
 // score, intro and credits scores) repeat until something replaces them and
@@ -122,8 +132,8 @@ const char* ThemePlayer::Title(Theme theme) {
 
 void ThemePlayer::AI() {
   if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
-    if (TheGameState().scores_present() && TheOptions().ScoreVolume != 0 &&
-        !IsPlaying() && pending_theme_ != Theme::kNone) {
+    if (MusicIsOn() && TheOptions().ScoreVolume != 0 && !IsPlaying() &&
+        pending_theme_ != Theme::kNone) {
       // The choice is left until now so that it follows the options and the
       // scenario as they are when the score starts, not when it was queued.
       if (pending_theme_ == Theme::kPickAnother) {
@@ -183,19 +193,9 @@ Theme ThemePlayer::NextTheme(Theme theme) {
 }
 
 void ThemePlayer::Queue(Theme theme) {
-  // Without the score mixfile there is nothing to queue.
-  if (!TheGameState().scores_present()) {
-    return;
-  }
-
-  // Nor without a sound device, or with sound turned off for debugging.
-  if (!engine::audio::TheAudio().is_open() || TheDebugState().quiet()) {
-    return;
-  }
-
   // At zero volume nothing would be heard. The request is dropped, not kept
   // for when the volume comes back up.
-  if (TheOptions().ScoreVolume == 0) {
+  if (!MusicIsOn() || TheOptions().ScoreVolume == 0) {
     return;
   }
 
@@ -212,8 +212,7 @@ void ThemePlayer::Queue(Theme theme) {
 }
 
 void ThemePlayer::PlayNow(Theme theme) {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      !TheDebugState().quiet() && TheOptions().ScoreVolume != 0) {
+  if (MusicIsOn() && TheOptions().ScoreVolume != 0) {
     // Stop() clears pending_theme_ as well, so the caller's score is followed
     // by silence unless AI() made the call and queues the next one.
     // TODO: Stop() does nothing when no score was started (stream_handle_ is
@@ -243,8 +242,7 @@ int ThemePlayer::DurationSeconds(Theme theme) {
 }
 
 void ThemePlayer::Stop() {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      !TheDebugState().quiet() && stream_handle_ != -1) {
+  if (MusicIsOn() && stream_handle_ != -1) {
     engine::audio::TheAudio().Stop(stream_handle_);
     stream_handle_ = -1;
     current_theme_ = Theme::kNone;
@@ -258,11 +256,8 @@ void ThemePlayer::Stop() {
 // Queue() and Stop() fade or cut it. After Queue(Theme::kNone) nothing
 // starts a score, so the handle stays stale for as long as the silence lasts.
 bool ThemePlayer::IsPlaying() const {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      stream_handle_ != -1 && !TheDebugState().quiet()) {
-    return engine::audio::TheAudio().IsPlaying(stream_handle_);
-  }
-  return false;
+  return MusicIsOn() && stream_handle_ != -1 &&
+         engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
 bool ThemePlayer::IsOnPlayList(Theme theme) {
