@@ -2611,8 +2611,6 @@ inline constexpr bool base::kIsSteppableEnum<ra::UrgencyType> = true;
 template <>
 inline constexpr bool base::kIsSteppableEnum<ra::VQType> = true;
 template <>
-inline constexpr bool base::kIsSteppableEnum<ra::Theme> = true;
-template <>
 inline constexpr bool base::kIsSteppableEnum<ra::TemplateType> = true;
 template <>
 inline constexpr bool base::kIsSteppableEnum<ra::FearType> = true;

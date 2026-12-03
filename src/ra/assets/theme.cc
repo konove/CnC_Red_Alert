@@ -20,6 +20,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
+#include <ranges>
 #include <string>
 #include <string_view>
 
@@ -152,44 +154,37 @@ void ThemePlayer::AI() {
 }
 
 Theme ThemePlayer::NextTheme(Theme theme) {
-  if (theme == Theme::kNone || theme == Theme::kPickAnother ||
-      (theme != Theme::kQuiet && !themes_.at(theme).always_repeats &&
-       !TheOptions().IsScoreRepeat)) {
-    // Both searches below end only at an allowed score other than `theme`.
-    // Without one (a rules file that gives the player's side no music, a
-    // score mixfile with a single track) it is the same score again, or none.
-    const bool has_another = std::ranges::any_of(
-        magic_enum::enum_values<Theme>(), [theme](const Theme other) {
-          return other != theme && IsOnPlayList(other);
-        });
-    if (!has_another) {
-      return IsOnPlayList(theme) ? theme : Theme::kNone;
-    }
-
-    if (TheOptions().IsScoreShuffle) {
-      // Shuffle, but never pick the score that was just playing. The pick is
-      // not from the simulation's random numbers: what a player hears must
-      // not affect a multiplayer game.
-      Theme candidate = Theme::kNone;
-      do {
-        candidate = LocalRandomPick(magic_enum::enum_values<Theme>().front(),
-                                    magic_enum::enum_values<Theme>().back());
-      } while (candidate == theme || !IsOnPlayList(candidate));
-      theme = candidate;
-
-    } else {
-      // Next in table order, wrapping around. From Theme::kNone the increment
-      // lands on the first score, and from Theme::kPickAnother on
-      // Theme::kNone, which is not on the list.
-      do {
-        theme++;
-        if (theme > magic_enum::enum_values<Theme>().back()) {
-          theme = magic_enum::enum_values<Theme>().front();
-        }
-      } while (!IsOnPlayList(theme));
-    }
+  // Silence stays silent, and a score that repeats plays again.
+  if (theme == Theme::kQuiet ||
+      (magic_enum::enum_contains(theme) &&
+       (themes_.at(theme).always_repeats || TheOptions().IsScoreRepeat))) {
+    return theme;
   }
-  return theme;
+
+  // The scores to move on to, in table order.
+  auto others = magic_enum::enum_values<Theme>() |
+                std::views::filter([theme](const Theme other) {
+                  return other != theme && IsOnPlayList(other);
+                });
+  // There may be none: a rules file that gives the player's side no music, a
+  // score mixfile with a single track. Then it is the same score again if
+  // that one may play.
+  if (others.empty()) {
+    return IsOnPlayList(theme) ? theme : Theme::kNone;
+  }
+
+  if (TheOptions().IsScoreShuffle) {
+    // The pick is not from the simulation's random numbers: what a player
+    // hears must not affect a multiplayer game.
+    const int count = static_cast<int>(std::ranges::distance(others));
+    return *std::ranges::next(others.begin(), LocalRandomPick(0, count - 1));
+  }
+
+  // The next one down the table, wrapping around. The requests sort before
+  // every score, so after Theme::kNone comes the first.
+  const auto next = std::ranges::find_if(
+      others, [theme](const Theme other) { return other > theme; });
+  return next != others.end() ? *next : others.front();
 }
 
 void ThemePlayer::Queue(Theme theme) {
