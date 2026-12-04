@@ -249,8 +249,6 @@ void ThemePlayer::PlayNow(const Theme theme) {
 
   // Stop() clears pending_theme_ as well, so the caller's score is followed
   // by silence unless AI() made the call and queues the next one.
-  // TODO: Stop() does nothing when no score was started (stream_handle_ is
-  // -1), so in that case what was pending stays pending and follows `theme`.
   Stop();
   current_theme_ = theme;
   if (magic_enum::enum_contains(theme)) {
@@ -331,12 +329,19 @@ void ThemePlayer::SetThemeControl(const Theme theme, const int first_scenario,
 }
 
 void ThemePlayer::Stop() {
-  if (MusicIsOn() && stream_handle_ != -1) {
+  // With the sound off the mixer is left alone, and so is the record of what
+  // it may still be playing.
+  if (!MusicIsOn()) {
+    return;
+  }
+
+  if (stream_handle_ != -1) {
     engine::audio::TheAudio().Stop(stream_handle_);
     stream_handle_ = -1;
-    current_theme_ = Theme::kNone;
-    pending_theme_ = Theme::kNone;
   }
+  // Also when no score was started: one that is only queued must not start.
+  current_theme_ = Theme::kNone;
+  pending_theme_ = Theme::kNone;
 }
 
 std::string ThemePlayer::FileName(const Theme theme) {

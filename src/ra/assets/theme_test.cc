@@ -437,16 +437,27 @@ TEST_F(ThemePlaybackTest, StopForgetsThePlayingAndThePendingScore) {
   EXPECT_FALSE(TheThemePlayer().IsPlaying());
 }
 
-// What Stop() does today, not what its name promises: with no score started
-// there is no mixer handle, and Stop() returns before it clears what is
-// pending. See the TODO in PlayNow().
-TEST_F(ThemePlaybackTest, StopBeforeAnyScoreStartedKeepsTheQueuedScore) {
+// With no score started there is no mixer handle to stop, but what is pending
+// is forgotten all the same.
+TEST_F(ThemePlaybackTest, StopBeforeAnyScoreStartedForgetsTheQueuedScore) {
   TheThemePlayer().Queue(Theme::kBigf);
   TheThemePlayer().Stop();
   TheThemePlayer().AI();
 
-  EXPECT_TRUE(TheThemePlayer().IsPlaying());
-  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
+}
+
+TEST_F(ThemePlaybackTest, AScoreStartedOverAQueuedOneIsFollowedBySilence) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  // Nothing has played yet; the queued score is dropped, not kept for later.
+  TheThemePlayer().PlayNow(Theme::kHell);
+
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kHell);
 }
 
 TEST_F(ThemePlaybackTest, NothingStartsAtZeroVolume) {
