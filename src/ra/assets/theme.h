@@ -111,12 +111,12 @@ class ThemePlayer {
   static Theme FromName(std::string_view name);
 
   // Returns the score to play after `theme`: the same one if it always repeats
-  // or the repeat option is on, otherwise another allowed score, picked at
-  // random when shuffling and in table order when not. Theme::kNone and
-  // Theme::kPickAnother mean there was no score before. Theme::kQuiet is
-  // returned as it is, which is what keeps the music off after a fade-out. With
-  // no other score allowed it is `theme` again if that is allowed, else
-  // Theme::kNone.
+  // or the repeat option is on, and its file is there and has not failed to
+  // play; otherwise another allowed score, picked at random when shuffling and
+  // in table order when not. Theme::kNone and Theme::kPickAnother mean there
+  // was no score before. Theme::kQuiet is returned as it is, which is what
+  // keeps the music off after a fade-out. With no other score allowed it is
+  // `theme` again if that is allowed, else Theme::kNone.
   [[nodiscard]] Theme NextTheme(Theme theme) const;
 
   // The score last started. It is not cleared when the score ends; ask
@@ -124,9 +124,10 @@ class ThemePlayer {
   // after Stop().
   [[nodiscard]] Theme current_theme() const { return current_theme_; }
 
-  // Whether `theme` belongs on the play list now: its file is there, it is
-  // battle music, the player's side may hear it and, in a campaign, the
-  // scenario has reached it. Never true for a value that is not a score.
+  // Whether `theme` belongs on the play list now: its file is there and has
+  // not failed to play, it is battle music, the player's side may hear it and,
+  // in a campaign, the scenario has reached it. Never true for a value that is
+  // not a score.
   [[nodiscard]] bool IsOnPlayList(Theme theme) const;
 
   // Returns the score's file name without the extension, which is also its
@@ -138,8 +139,10 @@ class ThemePlayer {
   [[nodiscard]] static const char* Title(Theme theme);
 
   // Cuts the current score off and starts `theme` now; Theme::kNone and
-  // Theme::kQuiet only cut it off. Queue() is the gentle way. Does nothing
-  // without the scores, an open mixer or some score volume.
+  // Theme::kQuiet only cut it off. Queue() is the gentle way. A score whose
+  // file turns out not to be one the mixer can stream starts nothing and is
+  // not played again until the next ScanThemeFiles(). Does nothing without the
+  // scores, an open mixer or some score volume.
   void PlayNow(Theme theme);
 
   // Whether the score last started still sounds, its fade-out included.
@@ -182,7 +185,8 @@ class ThemePlayer {
   // What the files on disk and the rules make of a theme's place on the play
   // list.
   struct PlayListEntry {
-    // Its file was found by ScanThemeFiles().
+    // Its file was found by ScanThemeFiles() and PlayNow() has not found it
+    // unplayable since.
     bool available = true;
     // Battle music, as opposed to a menu or screen score.
     bool battle_music = true;

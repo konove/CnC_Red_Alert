@@ -333,6 +333,22 @@ TEST_F(AudioMixerTest, StreamFailsCleanly) {
   EXPECT_EQ(open_files, 0);
 }
 
+TEST_F(AudioMixerTest, OnlyAMono16BitAdpcmFileIsAScoreFile) {
+  ScoreStream score(MakeScore(1).aud);
+  EXPECT_TRUE(AudioMixer::IsScoreFile(score));
+
+  ScoreStream eight_bit(ConstantSample(8, 1, 0));
+  EXPECT_FALSE(AudioMixer::IsScoreFile(eight_bit));
+
+  ScoreStream stereo(ConstantSample(8, 1, kAudFlag16Bit | kAudFlagStereo));
+  EXPECT_FALSE(AudioMixer::IsScoreFile(stereo));
+
+  ScoreStream no_header(std::vector<std::byte>(4));
+  EXPECT_FALSE(AudioMixer::IsScoreFile(no_header));
+
+  EXPECT_FALSE(AudioMixer::IsScoreFile("NO-SUCH-SCORE.AUD"));
+}
+
 TEST_F(AudioMixerTest, TruncatedBlockEndsTheStream) {
   auto aud = MakeScore(2).aud;
   aud.resize(aud.size() - 10);

@@ -277,6 +277,17 @@ int AudioMixer::Stream(std::unique_ptr<ByteStream> file, const int volume) {
   return handle;
 }
 
+bool AudioMixer::IsScoreFile(const std::string_view file_name) {
+  const auto file = OpenGameFile(file_name);
+  return file && IsScoreFile(*file);
+}
+
+bool AudioMixer::IsScoreFile(ByteStream& file) {
+  AudHeader header{};
+  return file.ReadObject(header) &&
+         IsSupported(header, /*allow_westwood=*/false);
+}
+
 void AudioMixer::EndFileStream(Channel& channel) const {
   SDL_LockAudioDevice(device_);
   channel.expecting_data = false;

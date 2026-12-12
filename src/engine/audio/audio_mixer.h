@@ -111,6 +111,16 @@ class AudioMixer {
   // once if it cannot be played.
   int Stream(std::unique_ptr<ByteStream> file, int volume);
 
+  // Whether the game file `file_name` holds a score Stream() can play: it can
+  // be opened and its header says mono 16-bit ADPCM. Stream() fails for want
+  // of a channel as well, so this is how its caller learns that the file was
+  // the reason. Needs no open mixer.
+  [[nodiscard]] static bool IsScoreFile(std::string_view file_name);
+
+  // As above, for `file`, which must be open for reading at the AudHeader and
+  // is left just past it.
+  [[nodiscard]] static bool IsScoreFile(ByteStream& file);
+
   // Queues the next block of each streamed score that is running low, and
   // closes the files of those that ended or were faded out.
   void PumpStreams();

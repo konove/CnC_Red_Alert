@@ -164,9 +164,11 @@ Theme ThemePlayer::FromName(const std::string_view name) {
 }
 
 Theme ThemePlayer::NextTheme(const Theme theme) const {
-  // Silence stays silent, and a score that repeats plays again.
+  // Silence stays silent, and a score that repeats plays again. One whose
+  // file is missing or would not play is not asked for a second time: AI()
+  // would open and reject it every frame.
   if (theme == Theme::kQuiet ||
-      (magic_enum::enum_contains(theme) &&
+      (magic_enum::enum_contains(theme) && play_list_.at(theme).available &&
        (kThemes.at(theme).always_repeats || TheOptions().IsScoreRepeat))) {
     return theme;
   }
@@ -252,8 +254,16 @@ void ThemePlayer::PlayNow(const Theme theme) {
   Stop();
   current_theme_ = theme;
   if (magic_enum::enum_contains(theme)) {
+    const std::string file_name = FileName(theme);
     // 0xFF is full volume; the mixer scales it by the score volume.
-    stream_handle_ = engine::audio::TheAudio().Stream(FileName(theme), 0xFF);
+    stream_handle_ = engine::audio::TheAudio().Stream(file_name, 0xFF);
+    // A score that found no channel is worth another try, and gets one from
+    // AI(). A file that cannot be streamed is not: with the score repeating,
+    // AI() would open and reject it every frame.
+    if (stream_handle_ == -1 &&
+        !engine::audio::AudioMixer::IsScoreFile(file_name)) {
+      play_list_.at(theme).available = false;
+    }
   }
 }
 

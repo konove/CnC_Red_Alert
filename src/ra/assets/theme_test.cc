@@ -7,6 +7,8 @@
 
 #include <chrono>
 #include <initializer_list>
+#include <span>
+#include <string>
 #include <string_view>
 #include <thread>
 
@@ -224,6 +226,24 @@ TEST_F(ThemeTest, NextThemeRepeatsEveryScoreWhenTheOptionIsOn) {
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kNone), Theme::kBigf);
 }
 
+TEST_F(ThemeTest, NextThemeDoesNotRepeatAScoreWhoseFileIsMissing) {
+  SetScoreFiles({"BIGF226M.AUD"});
+
+  // A screen score, which otherwise repeats whatever the options say.
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kMap), Theme::kBigf);
+
+  TheOptions().IsScoreRepeat = true;
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kFac1), Theme::kBigf);
+}
+
+TEST_F(ThemeTest, NextThemeIsNoneWhenTheOnlyScoreToRepeatIsMissing) {
+  SetScoreFiles({});
+  TheOptions().IsScoreRepeat = true;
+
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kBigf), Theme::kNone);
+  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kMap), Theme::kNone);
+}
+
 TEST_F(ThemeTest, NothingPlaysWithoutASoundDevice) {
   SetScoreFiles({"BIGF226M.AUD"});
   TheGameState().scores_present() = true;
@@ -290,6 +310,23 @@ class ThemePlaybackTest : public GameFixture {
     }
     return true;
   }
+
+  // Starts a long sound on every channel of the mixer, at the priority that
+  // nothing may cut off, a score included. Returns the handle of one of them.
+  int TakeEveryChannel() {
+    int handle = -1;
+    for (int i = 0; i < 4; i++) {
+      handle = engine::audio::TheAudio().Play(std::as_bytes(std::span(effect_)),
+                                              /*priority=*/255);
+      EXPECT_NE(handle, -1);
+    }
+    return handle;
+  }
+
+ private:
+  // The sound TakeEveryChannel() plays. The mixer reads it while it sounds,
+  // which the destructor ends before this goes.
+  std::string effect_ = engine::audio::SilentScore(kRate, kLongScoreBlocks);
 };
 
 TEST_F(ThemePlaybackTest, AQueuedScoreStartsOnTheNextFrame) {
@@ -422,6 +459,43 @@ TEST_F(ThemePlaybackTest, AFileThatIsNotAScoreDoesNotPlay) {
 
   EXPECT_FALSE(TheThemePlayer().IsPlaying());
   EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kSmsh);
+}
+
+TEST_F(ThemePlaybackTest, AFileThatIsNotAScoreLeavesThePlayList) {
+  ASSERT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kSmsh));
+
+  TheThemePlayer().PlayNow(Theme::kSmsh);
+
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kSmsh));
+}
+
+// With the repeat option on the same score would follow, and its file would be
+// opened and turned down again every frame.
+TEST_F(ThemePlaybackTest, AFileThatIsNotAScoreIsNotTriedAgain) {
+  TheOptions().IsScoreRepeat = true;
+  TheThemePlayer().Queue(Theme::kSmsh);
+  TheThemePlayer().AI();
+  ASSERT_EQ(TheThemePlayer().current_theme(), Theme::kSmsh);
+  ASSERT_FALSE(TheThemePlayer().IsPlaying());
+
+  TheThemePlayer().AI();
+
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+}
+
+// The mixer turns a score down for want of a channel too, and that says
+// nothing about its file.
+TEST_F(ThemePlaybackTest, AScoreThatFindsNoChannelStaysOnThePlayList) {
+  const int effect = TakeEveryChannel();
+
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  ASSERT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+
+  engine::audio::TheAudio().Stop(effect);
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
 }
 
 TEST_F(ThemePlaybackTest, StopForgetsThePlayingAndThePendingScore) {
