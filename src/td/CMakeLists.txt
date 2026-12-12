@@ -174,11 +174,11 @@ add_gtest(
 target_compile_definitions(td_unit_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_unit_test)
 
-# Saves the options and plays the visual controls dialog in a real Game.
+# Saves the options and plays the visual controls dialog and editor menus.
 add_gtest(
     NAME td_options_dialogs_test
-    SOURCES screens/options_dialogs_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
+    SOURCES screens/options_dialogs_test.cc screens/menus_test.cc
+            ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL} startup/startup.cc
     LIBS td_engine absl::core_headers
 )
 target_compile_definitions(td_options_dialogs_test PRIVATE TD_NO_ENTRY_POINT=1)

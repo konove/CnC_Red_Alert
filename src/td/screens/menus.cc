@@ -90,8 +90,6 @@ static void Flash_Line(PixelView& view, const char* text, int xpix, int ypix,
                        engine::gfx::PaletteIndex hfgc,
                        engine::gfx::PaletteIndex bgc);
 
-static MenuConfig menu_config;
-
 static int MenuUpdate = 1;
 
 namespace {
@@ -332,11 +330,12 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
   if (game::TheKeyboard().Peek()) {
     input_event = game::TheKeyboard().Read();
   }
-  // The key without its modifier bits; a release stays a release. A click is
-  // handled below, not as a key.
+  // A key release would otherwise dismiss the menu as an unknown key
+  // and clear any further arrow presses queued behind it.
   const engine::window::KeyNumber key =
-      input_event.IsClick() ? engine::window::KN_NONE
-                            : engine::window::WithoutModifiers(input_event.key);
+      input_event.IsClick() || engine::window::IsRelease(input_event.key)
+          ? KN_NONE
+          : engine::window::WithoutModifiers(input_event.key);
 
   /*
   **	if we are using the mouse and it is installed, then find the mouse
@@ -352,11 +351,13 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
   const int my2 = my1 + (menu.item_count * menuskip) -
                   1; /*		necessary			*/
 
-  const int tempy = game::TheMouse().y();
-  if (Coordinates_In_Region(game::TheMouse().x(), tempy, mx1, my1, mx2, my2) &&
-      MenuUpdate) {
-    newitem = (tempy - my1) / menuskip;
+  // A stationary pointer must not undo a keyboard selection on the next frame.
+  const base::Point pointer{game::TheMouse().x(), game::TheMouse().y()};
+  if (pointer != menu.last_pointer && MenuUpdate &&
+      Coordinates_In_Region(pointer.x(), pointer.y(), mx1, my1, mx2, my2)) {
+    newitem = (pointer.y() - my1) / menuskip;
   }
+  menu.last_pointer = pointer;
 
   // A click on an item selects it; any other click goes back to the caller.
   if (input_event.IsPress(engine::window::MouseButton::kLeft) ||
@@ -453,43 +454,16 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
   return select;
 }
 
-/***************************************************************************
- * Do_Menu -- Generic menu processor.                                      *
- *                                                                         *
- *    This helper function displays a menu of specified entries and waits  *
- *    for the player to make a selection. If a selection is made, then     *
- *    a whole number (starting at 0) is returned matching the entry        *
- *    selected. If ESC is pressed, then -1 is returned.                    *
- *                                                                         *
- * INPUT:   strings  -- A pointer to an array of pointers to text strings. *
- *                      Each entry in the list will be a menu entry that   *
- *                      can be selected.                                   *
- *                                                                         *
- *          blue     -- Should the special blue color be used to display   *
- *                      the menu?                                          *
- *                                                                         *
- * OUTPUT:  Returns with the cardinal number of the selected menu entry.   *
- *          If ESC was pressed, then -1 is returned.                       *
- *                                                                         *
- * WARNINGS:   none                                                        *
- *                                                                         *
- * HISTORY:                                                                *
- *   05/16/1994 JLB : Created.                                             *
- *=========================================================================*/
-int Do_Menu(std::span<const char* const> strings, bool blue) {
-  if (strings.empty()) {
-    return (-1);
-  }
-  PixelView& view = TheScreen().visible_view();
-  game::TheKeyboard().Clear();
-
-  /*
-  **	Determine the number of entries in this string.
-  */
+int Do_Menu(MenuConfig& menu_config, std::span<const char* const> strings,
+            bool blue) {
   const auto terminator = std::ranges::find(strings, nullptr);
   strings = strings.first(static_cast<size_t>(terminator - strings.begin()));
-  const int count = static_cast<int>(strings.size());
-  menu_config.item_count = count;
+  if (strings.empty()) {
+    return -1;
+  }
+  menu_config.item_count = static_cast<int>(strings.size());
+  PixelView& view = TheScreen().visible_view();
+  game::TheKeyboard().Clear();
 
   /*
   **	Determine the width of the menu by finding the length of the

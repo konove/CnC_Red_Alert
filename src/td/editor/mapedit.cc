@@ -1580,6 +1580,7 @@ void MapEditClass::Main_Menu() {
   /*
   ----------------------------- Main Menu loop -----------------------------
   */
+  MenuConfig menu;
   Override_Mouse_Shape(MOUSE_NORMAL);  // display default mouse cursor
   bool process = true;                 // menu stays up while true
   while (process) {
@@ -1592,7 +1593,7 @@ void MapEditClass::Main_Menu() {
     ............................. Invoke menu .............................
     */
     game::TheMouse().Hide();  // Do_Menu assumes the mouse is already hidden
-    const int selection = Do_Menu(_menus, true);  // option the user picks
+    const int selection = Do_Menu(menu, _menus, true);
     game::TheMouse().Show();
     // Esc, or a click away from the menu, closes it.
     if (const engine::window::InputEvent& unknown =
@@ -1765,6 +1766,7 @@ void MapEditClass::AI_Menu() {
   /*
   ----------------------------- Main Menu loop -----------------------------
   */
+  MenuConfig menu;
   Override_Mouse_Shape(MOUSE_NORMAL);  // display default mouse cursor
   bool process = true;                 // menu stays up while true
   while (process) {
@@ -1777,7 +1779,7 @@ void MapEditClass::AI_Menu() {
     ............................. Invoke menu .............................
     */
     game::TheMouse().Hide();  // Do_Menu assumes the mouse is already hidden
-    const int selection = Do_Menu(_menus, true);  // option the user picks
+    const int selection = Do_Menu(menu, _menus, true);
     game::TheMouse().Show();
     // Esc, or a click away from the menu, closes it.
     if (const engine::window::InputEvent& unknown =
