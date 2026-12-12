@@ -99,5 +99,7 @@ Changing items:
   anchors belong to them, an unfiltered list ran past the tool's output limit, and re-anchoring a
   fixed item after every later commit is churn. Anchors follow edits only while CLion has the
   project open; an agent's `git mv` or rewrite outside it is what loses them.
+- `todo_delete` removes only a probe or a mistaken item that an agent made and that has no parts and
+  no links to it. Everything else is closed, not deleted.
 - An item filed in `inbox` (no repository) that turns out to belong here: `todo_move` with
   `to: cnc_red_alert`, then re-attach it, since a move drops the anchors.

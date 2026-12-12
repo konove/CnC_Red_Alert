@@ -20,218 +20,83 @@ JOBS=$(($(getconf _NPROCESSORS_ONLN) / 2))
 | With ASan              | `cmake -Bbuild -G Ninja -DENABLE_ASAN=ON`                                        | Memory debugging                           |
 | Clean rebuild          | `rm -rf build && cmake -Bbuild -G Ninja && cmake --build build --parallel $JOBS` |                                            |
 
-**Build type defaults to `RelWithDebInfo`.** Do not run or benchmark a `Debug` build: the tree's
-bounds checks (`base::At`, the checked container accessors, the span `CHECK`s) sit in the innermost
-loops of LCW decompression, Blowfish, SHA-1 and the paletted blit, and unoptimized they are real
-out-of-line calls. Measured on Red Alert 2026-09-17, `Debug` against `RelWithDebInfo`: loading a
-saved game 483 ms vs 19 ms, startup bootstrap 1836 ms vs 45 ms, and the intro movie could not decode
-in real time at all, stretching 10.5 s of video to 22 s. `Debug` is for stepping in a debugger,
-nothing else. The worst C++ kernels (the fading table, the window blit) are compiled at `-O2` even
-in `Debug` via `optimize_in_debug()` in `cmake/OptimizeInDebug.cmake`, and the Rust kernels in
-`src/rust/` (LCW, the bignum, Blowfish, SHA-1, the sound and movie decoders) via
-`[profile.dev] opt-level = 2` in `src/rust/Cargo.toml`; add a file there only if a Debug profile
-shows it hot.
+**Run and benchmark only optimized builds; the build type defaults to `RelWithDebInfo`.** `Debug` is
+for stepping in a debugger: the tree's bounds checks (`base::At`, the checked container accessors,
+the span `CHECK`s) sit in the innermost loops of LCW decompression, Blowfish, SHA-1 and the paletted
+blit, and unoptimized a saved game loads about 25 times slower and the intro movie cannot decode in
+real time (`docs/STARTUP_PERF_PLAN.md` has the measurements). The worst kernels are compiled at
+`-O2` even in `Debug`, the C++ ones via `optimize_in_debug()` in `cmake/OptimizeInDebug.cmake` and
+the Rust ones via `[profile.dev] opt-level = 2` in `src/rust/Cargo.toml`; add a file there only if a
+Debug profile shows it hot.
 
-## Setup
+## Build Rules
 
-### Required Dependencies
+Dependencies and install commands are in `README.md`. The full strict build (clang-tidy and
+warnings) gates every commit.
 
-**All platforms:** SDL2, C++23 compiler, Ninja, and the Rust toolchain through rustup
-(`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`); `rust-toolchain.toml` pins the
-version and rustup installs it on first use.
+- **Build with `cmake --build <build-dir>`** and pass ninja flags after `--`
+  (`cmake --build <build-dir> -- -d explain`). A bare `ninja` of another version than the one that
+  configured the directory rebuilds the whole tree. The cargo step runs on every build, so
+  `ninja: no work to do` never prints.
+- **Check one file with `tools/strict_tu.py <files>`** in the edit loop: it builds only those
+  sources' objects with the strict directory's flags and caches, in seconds, and checks a header
+  through its sibling `.cc`. It proves nothing about a changed header's other includers.
+- **Keep headers preprocessor-quiet.** One preprocessor warning switches `clang-tidy-cache` off for
+  every translation unit that includes the header. The symptom is one
+  `ERROR:clang-tidy-cache:Error executing compile command` line per unit, which is noise, not a
+  failure.
+- **The static analyzer runs shallow locally and deep in CI,** so a finding can appear only in CI;
+  `-DCLANG_ANALYZER_MODE=deep` reproduces it.
+- **Keep strict directories on `RelWithDebInfo` and let them rebuild incrementally.** They share one
+  clang-tidy cache only at the same build type, and a `clean` throws away analysis nothing can
+  restore. Editing `.clang-tidy` re-checks the whole tree by itself.
 
-**Linux (Debian/Ubuntu):**
-
-```bash
-sudo apt update
-sudo apt install libsdl2-dev clang-tidy ninja-build
-```
-
-**macOS:**
-
-```bash
-brew install sdl2 llvm ninja
-```
-
-**Note:** If clang-tidy is not installed, either install it (above) or build with
-`-DSTRICT_CHECKS=OFF` to disable static analysis.
-
-**Optional: cpplint** (`pipx install cpplint==2.0.2`, the version CI pins) adds the `cpplint_test`
-ctest; without it CMake skips the test.
-
-### Optional: Faster Builds
-
-`ccache` (compile cache), `clang-tidy-cache` (clang-tidy cache) and `mold` (linker) are picked up
-automatically by `cmake/Speedup.cmake` when installed — no per-machine configuration, and the build
-works unchanged without them.
-
-```bash
-sudo apt install ccache mold        # Linux
-brew install ccache mold            # macOS (mold is Linux-only; the module skips it elsewhere)
-```
-
-`clang-tidy-cache` has no distro or PyPI package — install it from
-[matus-chochlik/ctcache](https://github.com/matus-chochlik/ctcache) and put `clang-tidy-cache` on
-`PATH` (`ctcache` is also accepted as the binary name).
-
-Configure output confirms them (`-- ccache enabled: ...`, `-- clang-tidy cache enabled: ...`,
-`-- mold linker enabled: ...`). Disable any of them with `-DUSE_CCACHE=OFF` / `-DUSE_CTCACHE=OFF` /
-`-DUSE_MOLD=OFF`. Check the compile cache with `ccache -s`; resize with `ccache -M 25G`.
-
-**Removing a system header package can make every build rebuild everything.** ccache restores the
-depfile it stored with a cached object, and its hash does not cover headers that were only probed
-with `__has_include` and are now missing. After `libtbb-dev` was purged (2026-09-13), libstdc++'s
-`pstl_config.h` probe of `<tbb/tbb.h>` kept hitting old cache entries whose `.d` files still listed
-`/usr/include/tbb/tbb.h`; ninja treated the missing file as dirty, rebuilt, and got the same depfile
-back, so no build ever reached `ninja: no work to do`. Check with
-`ninja -C <build-dir> -t deps | grep -c /usr/include/tbb/tbb.h` (or whichever header was removed),
-and fix with one `CCACHE_RECACHE=1 cmake --build <build-dir>`, which recompiles and replaces those
-entries.
-
-**Build a directory with the ninja that configured it.** Ninja versions hash commands differently in
-`.ninja_log`, so alternating two of them marks every object "command line changed" and rebuilds the
-tree. CLion-configured directories record CLion's bundled ninja (1.13.2 as of 2026-09-14) in
-`CMAKE_MAKE_PROGRAM`, while `/usr/bin/ninja` is 1.11.1. `cmake --build` always uses the recorded
-one; don't run bare `ninja` in those directories, and pass ninja flags through instead:
-`cmake --build <build-dir> -- -d explain`. Also, `ninja -n` always prints "Re-running CMake..."
-because a dry run can't check whether the glob verification changed anything; only a real build
-shows whether CMake re-runs.
-
-Corrosion's cargo step runs on every build and lets cargo decide what is stale (under 0.1 s), so
-`cmake --build` never prints `ninja: no work to do`; that is not the rebuild loop described above.
-
-ccache caches only the compile; clang-tidy runs as a separate pass in front of it and is cached by
-`clang-tidy-cache` (below). IWYU is off by default, `STRICT_CHECKS` included: its suggestions never
-fail a build, `misc-include-cleaner` already enforces `.cc` includes as an error, and it re-parses
-every TU uncached (~950 CPU-s per full strict pass). Turn it on with `-DENABLE_IWYU=ON` to review
-header includes by hand.
-
-**The static analyzer runs shallow locally and deep in CI.** `CLANG_ANALYZER_MODE` (`shallow` by
-default, or `deep`) sets clang-tidy's `-analyzer-config mode=`. Shallow halves the analyzer's cost
-and takes `ra/saveload/ioobj.cc` from 62 s to 4 s; the CI lint job configures `deep`, so a path only
-deep mode explores still fails there. To reproduce a CI-only analyzer finding, reconfigure a strict
-dir with `-DCLANG_ANALYZER_MODE=deep` or run clang-tidy on the one TU with
-`--extra-arg=-Xclang --extra-arg=-analyzer-config --extra-arg=-Xclang --extra-arg=mode=deep`.
-
-**`clang-tidy-cache` only caches a translation unit whose preprocess is silent.** It derives its
-hash by re-running the compiler to preprocess the TU and gives up on any compiler output to stderr
-(`hash_inputs` returns `None`), and under `-Weverything` a single preprocessor warning in a widely
-included header is enough to disable it tree-wide. The `_MAX_PATH`-style defines in the former
-`src/port/ex_string.h` used to do exactly that: 14/40 RA TUs were cacheable. With them renamed
-(`kMaxPath` and friends) and the reserved MIDL macros in `src/engine/platform/win32/win32_com.h` and
-`src/ra/wol/wolapi.h` wrapped in `#pragma clang diagnostic ignored "-Wreserved-macro-identifier"`,
-all 908 project TUs preprocess silently. Measured 2026-09-12 over the first 40 RA objects, deleted
-before each run with a fresh `CTCACHE_DIR`: 33.3 s cold, 8.7 s warm (compile from ccache and IWYU
-still run). Keep new headers preprocessor-quiet, or the cache silently stops working for everything
-that includes them.
-
-That bail-out is also what prints `ERROR:clang-tidy-cache:Error executing compile command: #[...]`
-during a strict build — one line per translation unit whose preprocess warns. It is noise, not a
-failure: the build continues uncached. Since every unit is quiet today, seeing it again means some
-header started warning and caching is off for the units that include it.
-`CTCACHE_LOG_LEVEL=CRITICAL` hides the message; `-DUSE_CTCACHE=OFF` drops the wrapper entirely.
-
-**Every strict build dir shares one clang-tidy cache,** `~/.cache/ctcache` (set another with
-`-DCTCACHE_DIR=...`). `cmake/Speedup.cmake` runs `clang-tidy-cache` under `cmake -E env` with
-`CTCACHE_STRIP` (the build dir), `CTCACHE_STRIP_SRC` and `CTCACHE_EXCLUDE_HASH_REGEX` (`-O*`, `-g*`,
-color flags), so the same source state hashes the same in `build-strict` and CLion's strict dir, and
-whichever builds second skips clang-tidy. Sharing needs the same compiler, analyzer mode and
-optimized-or-not build type (`-O0` changes `__OPTIMIZE__`, `Release` skips `.env`), so keep both
-dirs on `RelWithDebInfo`. `clang-tidy-cache --show-stats` reports on its server mode, not this
-cache; to check that two dirs agree, compare `CTCACHE_DUMP=1 CTCACHE_DUMP_DIR=<dir>` dumps of one
-TU.
-
-**To check one file without re-analyzing the tree,** run `tools/strict_tu.py <files>`. It builds
-only the objects those sources produce, with the strict directory's own flags, caches and ninja —
-seconds, against the four minutes a change to a header with a 372-TU fan-out
-(`engine/gfx/pixel_buffer.h`) costs at `-j14`. A header is checked through its sibling `.cc`. It
-proves nothing about the other includers of a changed header, so it is for the edit loop; the full
-strict build still gates the commit.
-
-Editing `.clang-tidy` re-checks the whole tree on the next build — its hash rides along in the
-clang-tidy command line, so a config change makes every object stale. No `clean` needed (and `clean`
-is expensive: it throws away objects ccache can restore for free, but nothing can restore the
-analysis).
-
-**CLion:** nothing to configure — reload the CMake project (_File | Reload CMake Project_) and check
-the CMake tool window for the status lines. Ensure CLion's toolchain PATH sees `/usr/bin`; if
-`ccache` shows as not found there but works in a terminal, set the full path in _Settings | Build,
-Execution, Deployment | CMake | Environment_ via `CMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/ccache`.
+Read `docs/BUILD_CACHES.md` when every build rebuilds everything, when `ERROR:clang-tidy-cache`
+appears, when two strict directories do not share their clang-tidy cache, to reproduce a CI-only
+analyzer finding on one file, or to install `ccache`, `clang-tidy-cache` or `mold`.
 
 ## Architecture
 
-All source lives under `src/`:
+All source lives under `src/`. CMake targets are named after the folder: `base`, `engine_<folder>`,
+`game_<folder>`, and `engine_vqa` for `engine/video/vqa/`.
 
 ```
-base/        → Vocabulary types and small value classes, shared by the engine, the games and the
-               tools: types.h (base::ssize), numeric.h, bit.h, fixed.h, random.h, point.h and rect.h
-               (base::Point, base::Rect); strings/ holds format, safe_string, tokenizer,
-               number_parse (target `base`) [depends: abseil, magic_enum]
-engine/      → The shared libraries, one folder per domain (docs/ENGINE_FOLDERS_PLAN.md)
-  platform/  → OS services: environment, time, sleep, memory, files on disk; win32/ holds the Win32
-               API emulation (target `engine_platform`) [depends: base]
-  stream/    → ByteSink/ByteSource/ByteStream and their adapters: archive, memory/range streams,
-               span/stream sinks and sources, tee, readline (target `engine_stream`)
-               [depends: engine_platform]
-  codec/     → Compression and encoding: LCW, LZW, base64, the block codec backends, the .AUD
-               decoders and the animated-cursor XOR delta (target `engine_codec`; links `lzo`, and
-               `engine_rs_cxx`, whose Rust kernels the LCW, XOR delta and .AUD entry points call)
-               [depends: engine_stream]
-  crypto/    → Ciphers, hashes and public-key: Blowfish, SHA-1 and PKey, each a C++ class or
-               function over a Rust kernel (target `engine_crypto`; links `engine_rs_cxx`; sibling
-               of engine/codec/, neither includes the other) [depends: engine_stream]
-  file/      → Disk files, game files, MIX archives, search paths, the string table and the INI
-               database (target `engine_file`) [depends: engine_codec, engine_crypto]
-  net/       → Packets and sockets; net/serial/ holds the null-modem driver (target `engine_net`;
-               wsock32 and ws2_32 on Windows) [depends: engine_platform]
-  gfx/       → Pixel buffers and everything that draws into them: bitmap, font, shape, stamp, tile,
-               text windows, the fading table, PCX/WSA images and HSV/RGB conversion (target
-               `engine_gfx`; no SDL) [depends: engine_file]
-  audio/     → The audio mixer (target `engine_audio`; links SDL2 for audio output)
-               [depends: engine_file, engine_codec]
-  window/    → The SDL2 window: presenting, palette, cursor, keyboard, event loop (target
-               `engine_window`; links SDL2) [depends: engine_gfx]
-  video/     → The movie-file glue: adapts the game's files and audio mixer for VQA playback
-               (target `engine_video`; links SDL2) [depends: engine_file, engine_audio,
-               engine_vqa]
-    vqa/     → The standalone VQA video codec, independent of engine/file and engine/audio
-               (target `engine_vqa`) [depends: engine_stream, engine_codec, SDL2]
-game/        → The code both games share, in namespace game::, above the engine and below the games
-               (docs/GAME_NAMESPACES_PLAN.md)
-  core/      → OwnedVector, the object pools (ObjectHeapBase/ObjectHeap), QueueClass,
-               the frame clock, path-overlap bits, cell/pixel sizes (target `game_core`)
-               [depends: base, engine_stream]
-  sim/       → Simulation helpers: the direction types (Facing, Direction), Heading, the shared
-               simulation enums (ArmorType, MoveType, BStateType, ...),
-               TypeTally, TargetFlash, Door, StageCounter (target `game_sim`)
-               [depends: game_core]
-  ui/        → Input, GadgetList, the gadget base classes, the widgets, which draw
-               through the WidgetSkin interface each game's UiSkin (ra/ui/ui_skin.h,
-               td/ui/ui_skin.h) implements, and the names of the sixteen standard palette colors
-               (target `game_ui`)
-               [depends: game_core]
-rust/        → engine_rs, the engine kernels written in Rust (LCW, XOR delta, the sound and VQ
-               decoders, SHA-1, Blowfish, the public-key step), linked through the cxx bridge in
-               src/lib.rs; CMake target engine_rs_cxx (Corrosion); crates `sha1` and `num-bigint`
-               [depends: nothing in the tree]
-ra/          → Red Alert (~420 files) [depends: game_core, game_sim, game_ui, engine_net, engine_window, engine_video]
-td/          → Tiberian Dawn (~330 files) [depends: game_core, game_sim, game_ui, engine_net, engine_window, engine_video]
+base/        vocabulary types and small value classes; strings/ [depends: abseil, magic_enum]
+engine/      the shared libraries, one folder per domain
+  platform/  OS services; win32/ is the Win32 API emulation [depends: base]
+  stream/    ByteSink/ByteSource/ByteStream and their adapters [depends: engine_platform]
+  codec/     compression, encoding, the .AUD decoders (links lzo, engine_rs_cxx) [depends: engine_stream]
+  crypto/    Blowfish, SHA-1, PKey over Rust kernels (links engine_rs_cxx); sibling of codec/,
+             neither includes the other [depends: engine_stream]
+  file/      disk and game files, MIX archives, search paths, string table, INI [depends: engine_codec, engine_crypto]
+  net/       packets and sockets; serial/ is the null-modem driver [depends: engine_platform]
+  gfx/       pixel buffers and everything that draws into them; no SDL [depends: engine_file]
+  audio/     the audio mixer (links SDL2) [depends: engine_file, engine_codec]
+  window/    the SDL2 window: presenting, palette, cursor, keyboard, event loop [depends: engine_gfx]
+  video/     movie-file glue for VQA playback (links SDL2) [depends: engine_file, engine_audio, engine_vqa]
+    vqa/     the standalone VQA codec, a library of its own [depends: engine_stream, engine_codec, SDL2]
+game/        the code both games share, namespace game::, above the engine and below the games
+  core/      containers, object pools, the frame clock, cell/pixel sizes [depends: base, engine_stream]
+  sim/       direction types, the shared simulation enums, small simulation helpers [depends: game_core]
+  ui/        input, gadgets and widgets, which draw through the WidgetSkin interface each game's
+             UiSkin implements; the standard palette color names [depends: game_core]
+rust/        engine_rs, the Rust kernels behind codec/, crypto/ and vqa/, linked through the cxx
+             bridge as CMake target engine_rs_cxx (Corrosion) [depends: nothing in the tree]
+ra/          Red Alert, namespace ra:: [depends: game_core, game_sim, game_ui, engine_net, engine_window, engine_video]
+td/          Tiberian Dawn, namespace td:: [depends: the same as ra/]
 ```
 
-Each game's code is in one flat namespace, `ra::` or `td::` (only `main`/`WinMain` stay global).
-Both games use the same subfolders, for navigation only: `objects/` (the object hierarchy, types,
-houses), `data/` (the `*data.cc` tables, rules, INI), `map/` (the display chain, layers,
-pathfinding, the world), `ai/` (teams, triggers, scenario), `ui/` (widgets and dialog helpers),
-`screens/` (menus and full-screen dialogs), `net/` (multiplayer), `editor/` (scenario editor),
-`saveload/`, `assets/` (palettes, audio, screen pages, image files), `startup/` (main, init, the
-main loop, platform stubs), `core/` (defines, inline helpers, heaps, vectors) and `debug/`; Red
-Alert also has `wol/` (Westwood Online).
+The `[depends: ...]` lists are enforced: `tools/check_layers.py` (the `engine_layers_test` ctest)
+reads the table in `tools/engine_layout.py` and fails on an include of a folder the file's own
+library does not link, on `ra/` and `td/` including each other, on `game/` including either, and on
+a header guard that does not match its path.
 
-The `[depends: ...]` list on each folder above is enforced, not just documented: an engine file may
-only include a folder its own library links, per `tools/check_layers.py` (see Key Files). The same
-check keeps `ra/` and `td/` from including each other, and the shared game code that
-docs/GAME_NAMESPACES_PLAN.md moves to `src/game/` (`game_core`, `game_sim`, `game_ui`, above the
-engine) from including either game.
+Each game's code is in one flat namespace (only `main`/`WinMain` stay global). Both games use the
+same subfolders, for navigation only: `objects/` (the object hierarchy, types, houses), `data/` (the
+`*data.cc` tables, rules, INI), `map/` (the display chain, layers, pathfinding), `ai/` (teams,
+triggers, scenario), `ui/` (widgets, dialog helpers), `screens/` (menus, full-screen dialogs),
+`net/`, `editor/`, `saveload/`, `assets/`, `startup/` (main, init, the main loop), `core/` (defines,
+inline helpers, heaps) and `debug/`; Red Alert also has `wol/` (Westwood Online).
 
 **Class hierarchy:**
 `AbstractClass → ObjectClass → TechnoClass → FootClass → InfantryClass/AircraftClass/DriveClass` and
@@ -352,60 +217,38 @@ same machinery, so their call sites look unchanged but are type-checked.
 
 ## Testing
 
-All new code should have unit tests. Use the [Google Test](https://google.github.io/googletest/)
-framework.
+New code gets unit tests, written with [Google Test](https://google.github.io/googletest/). Beyond
+`ctest`:
 
-`tools/coverage.py <files>` reports the lines and branches of those files that no test reaches. It
-keeps its own clang build with source-based coverage in `build-coverage` (configured on first use,
-about 2.5 minutes cold, seconds after that) and runs every gtest executable; `--tests <regex>`
-narrows the run to some of them. `/cover-files` uses it to take a file to 100%. `--release-too` also
-measures a build without the scenario editor and the cheat keys (in `build-coverage.release`) and
-counts a line covered when either build covers it: with `BUILD_VERSION=internal` in `.env`, the
-release side of an `if constexpr (config::kScenarioEditorEnabled)` is otherwise never compiled and
-the tests written for it skip themselves.
+- **To list the lines no test reaches:** `tools/coverage.py <files>` (its own clang build in
+  `build-coverage`; `--tests <regex>` narrows the run, `--release-too` also counts the build without
+  the scenario editor and cheat keys). `/cover-files` uses it to take a file to 100%.
+- **Code that blocks in its own loop until the player answers** (a dialog, a menu, a timed screen):
+  test it with `UiFixture` (`<game>/startup/ui_test_util.h`). Queue a `ScriptedPlayer` script, call
+  the dialog, check what it did, as `ra/screens/special_options_test.cc` does. A loop the script
+  cannot end throws `ScriptOverrun`.
+- **After changing what a screen looks like:** `tools/ui_check.py`, which replays the scripts in
+  `src/<game>/testdata/ui/` and compares screenshots; `--accept` records a change that was meant. It
+  needs the game data, so it is not a ctest.
+- **After changing what a save holds:** bump `kSaveGameVersion` and regenerate the fixture as
+  `src/<game>/testdata/README.md` says, or `<game>_save_fixture_test` fails.
+- **After touching `ra/net/`, `EventClass` or anything a packet carries:** `tools/net_check.py`,
+  which plays a two-player game between two local instances and requires identical per-frame logs.
 
-Code that blocks in its own loop until the player answers (a dialog, a menu, a timed screen) is
-tested with `UiFixture` (`ra/startup/ui_test_util.h`, `td/startup/ui_test_util.h`): a real `Game` on
-a headless screen, a clock that moves a tick a frame and a `ScriptedPlayer` whose clicks and keys
-the loop reads. Queue the script, call the dialog, check what it did; see
-`ra/screens/special_options_test.cc`. A loop the script cannot end throws `ScriptOverrun` instead of
-hanging.
-
-`tools/ui_check.py` plays the scripts in `src/<game>/testdata/ui/` into the whole game
-(`-SCRIPT<file>`, offscreen, about a second each) and compares their screenshots with the recorded
-hashes; `--accept` records a change that was meant. It needs the game data, so it is not a ctest:
-run it after changing what a screen looks like. `docs/TEST_HARNESS_PLAN.md` has the design.
-
-The `ra_save_fixture_test` and `td_save_fixture_test` ctests each load their game's
-`src/<game>/testdata/SAVEGAME.SCG01EA`, a save an earlier binary wrote
-(`tools/<game>_saveload_smoke.sh --load-fixture`); they are skipped where there is no game data. One
-fails when a change to what a save holds comes without a new `kSaveGameVersion`: bump the version
-and regenerate the file as `src/<game>/testdata/README.md` says.
-
-`tools/net_check.py` plays a two-player Red Alert network game between two instances on this machine
-(`-NETGAME<1|2>`, no lobby) and requires their per-frame logs of object positions to be identical.
-Run it after touching `ra/net/`, `EventClass` or anything a packet carries.
+`docs/TEST_HARNESS_PLAN.md` has the design of the fixture and the script tools.
 
 ## Abseil
 
-Auto-fetched via CMake. Prefer Abseil over std/custom implementations.
+Auto-fetched via CMake. Prefer Abseil over std or custom implementations: `absl/log/log.h`,
+`absl/log/check.h`, `absl/strings/` (`StrCat`, `StrSplit`, `StrFormat`, `AsciiStrToLower`) and
+`absl/container/` (`flat_hash_map`, `flat_hash_set`).
 
-| Header                 | Usage                                                                  |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `absl/log/log.h`       | `DLOG(INFO)`, `DLOG(WARNING)` (debug-only), `LOG(ERROR)`, `LOG(FATAL)` |
-| `absl/log/check.h`     | `CHECK(x)`, `CHECK_EQ/NE/LT/GT`, `DCHECK` (debug-only)                 |
-| `absl/strings/`        | `StrCat`, `StrSplit`, `StrFormat`                                      |
-| `absl/strings/ascii.h` | `AsciiStrToLower`, `AsciiStrToUpper`                                   |
-| `absl/container/`      | `flat_hash_map`, `flat_hash_set`                                       |
+**Strings:** a temporary string is a `std::string` built with Abseil functions
+(`std::string lower = absl::AsciiStrToLower(input);`), never `strdup`/`free`.
 
-**String manipulation:** Never use `strdup`/`free` for temporary strings—use `std::string` with
-Abseil functions instead. Example: `std::string lower = absl::AsciiStrToLower(input);`
-
-**Logging rule:** Use `DLOG` for debug messages (compiled out in release). Original game excluded
-most logging from release builds—follow this pattern. Use `CHECK` for programmer errors/invariants,
-NOT for user input validation.
-
-**CMake linking:** `target_link_libraries(mytarget PRIVATE absl::log absl::check absl::strings)`
+**Logging:** use `DLOG` for debug messages; the original game kept most logging out of release
+builds, and `DLOG` compiles out the same way. `CHECK` is for programmer errors and invariants, not
+for validating user input.
 
 ## magic_enum
 
@@ -448,24 +291,10 @@ everywhere, removing globals.
 
 ## Integer Types
 
-Use `int` as the default integer type. For other sizes, use fixed-width types from `<cstdint>`
-(`int16_t`, `int32_t`, `int64_t`). Do not use `short`, `long`, or `long long`.
-
-Avoid unsigned types (`uint32_t`, etc.) unless representing bit patterns, flags, or modular
-arithmetic. Do not use unsigned merely to indicate a value is non-negative — use assertions instead.
-
-Use `int64_t` for values that could exceed 2^31, including intermediate calculations.
-
-A color that names a palette slot is an `engine::gfx::PaletteIndex` (`engine/gfx/palette_index.h`),
-not an integer: the drawing functions, the text printers and the `game::k...` colors
-(`game/ui/standard_colors.h`) all use it. Write a literal slot as `PaletteIndex{12}`, a computed one
-as `PaletteIndex::FromInt(n)`, and "no color" as `std::optional<PaletteIndex>`, not `-1`. Pixel
-data, remap tables and fading tables stay bytes; a player's color choice (`PlayerColorType`) is an
-id, not a slot.
-
-For indices, counts, and sizes, use `base::ssize` (defined in `base/types.h` as `std::ptrdiff_t`).
-Prefer this over `size_t` to avoid signed/unsigned comparison issues and to allow negative sentinel
-values. Include `"base/types.h"` and link the `base` library.
+`int` is the default integer type. Other sizes are the fixed-width types of `<cstdint>`, written
+without `std::`. Use `int64_t` for a value that could exceed 2^31, intermediate results included.
+Unsigned types are for bit patterns, flags and modular arithmetic; a value that is merely
+non-negative is signed, with an assertion.
 
 | Legacy Type                 | Replacement                                           |
 | --------------------------- | ----------------------------------------------------- |
@@ -476,12 +305,19 @@ values. Include `"base/types.h"` and link the `base` library.
 | `unsigned int/short`        | Prefer signed; `uint*_t` only for bit patterns        |
 | `size_t` (index/count/size) | `base::ssize`                                         |
 
-When converting between integer types, use brace initialization (`int32_t{value}`) for safe
-conversions that should fail on narrowing, or `static_cast<int32_t>(value)` when narrowing is
-intentional. Do not use C-style casts like `(int)value`. See
-[Type Conversion Casts](docs/TYPE_MIGRATION.md#type-conversion-casts) for details.
+`base::ssize` (`base/types.h`, a `std::ptrdiff_t`; link the `base` library) is the type of indices,
+counts and sizes: it compares cleanly with signed values and allows a negative sentinel.
 
-Omit the `std::` prefix on fixed-width types. See `docs/TYPE_MIGRATION.md` for full details.
+A color that names a palette slot is an `engine::gfx::PaletteIndex` (`engine/gfx/palette_index.h`),
+not an integer: the drawing functions, the text printers and the `game::k...` colors
+(`game/ui/standard_colors.h`) all use it. Write a literal slot as `PaletteIndex{12}`, a computed one
+as `PaletteIndex::FromInt(n)`, and "no color" as `std::optional<PaletteIndex>`, not `-1`. Pixel
+data, remap tables and fading tables stay bytes; a player's color choice (`PlayerColorType`) is an
+id, not a slot.
+
+Convert between integer types with brace initialization (`int32_t{value}`) when narrowing should
+fail to compile, and with `static_cast<int32_t>(value)` when narrowing is intended; C-style casts
+are a clang-tidy error. `docs/TYPE_MIGRATION.md` has the full rules.
 
 ## Tools Configuration
 
@@ -493,76 +329,41 @@ Omit the `std::` prefix on fixed-width types. See `docs/TYPE_MIGRATION.md` for f
 
 ## Key Files
 
-| Purpose         | File(s)                                                                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build config    | `CMakeLists.txt`, `ra/CMakeLists.txt`, `td/CMakeLists.txt`                                                                                                          |
-| Global state    | `ra/externs.h`                                                                                                                                                      |
-| Streams         | `engine/stream/byte_sink.h`, `engine/stream/byte_source.h`                                                                                                          |
-| Graphics        | `engine/gfx/pixel_buffer.h`, `engine/gfx/palette_index.h` (the type of a color)                                                                                     |
-| Engine layering | `tools/check_layers.py` (enforces the dependency order and header guards), `tools/engine_layout.py` (the folder/library table it reads), `engine_layers_test` ctest |
-| Video           | `engine/video/vqa/vqa_player.h`                                                                                                                                     |
-
-## Platform Notes
-
-- **Linux/macOS:** Primary platforms. Requires `libsdl2-dev` (apt) or `sdl2` (brew).
-- **Windows:** Links `wsock32`, includes `dde.cc`, `ccdde.cc`, `cc_icon.rc`.
+| Purpose      | File(s)                                                                         |
+| ------------ | ------------------------------------------------------------------------------- |
+| Build config | `CMakeLists.txt`, `ra/CMakeLists.txt`, `td/CMakeLists.txt`                      |
+| Global state | `ra/externs.h`                                                                  |
+| Streams      | `engine/stream/byte_sink.h`, `engine/stream/byte_source.h`                      |
+| Graphics     | `engine/gfx/pixel_buffer.h`, `engine/gfx/palette_index.h` (the type of a color) |
+| Video        | `engine/video/vqa/vqa_player.h`                                                 |
 
 ## TODO List
 
-Open work is kept by Not My TODO's machine-wide store (`~/.local/share/not-my-todo-store`, outside
-the repository; this repository is the project `cnc_red_alert`), not in a Markdown file and not in
-the tree. Read and change it only through the `notmytodo-store` MCP server's tools,
-`mcp__notmytodo-store__todo_*`, which Claude Code starts for every session whether or not CLion runs
-(deferred: load all ten with one `ToolSearch` `select:`). They default to the project of the working
-directory, so leave `project` out; `todo_projects` lists the others and `inbox`, and an id written
-`key/T-12` names another project's item. Never edit, script or grep the store's JSON files: the
-tools search them, keep the anchors and save several changes in one write. `/add-todo` has the
-conventions (kind and area tags, `p2` for bugs and `p3` otherwise, effort, anchors).
+Open work is kept by Not My TODO's machine-wide store, outside the repository (this repository is
+the project `cnc_red_alert`), so nothing about the list is ever committed. Reach it only through the
+`notmytodo-store` MCP server's `todo_*` tools, which default to this project; never edit, script or
+grep the store's files. `/add-todo` (`.claude/commands/add-todo.md`) has the conventions and the
+call for each operation: read it before creating, changing or re-anchoring items.
 
-| To                                   | Call                                                                                                                                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Survey or look for a duplicate       | `todo_list` with `compact: true` and filters (`text`, `anyText`, `path`, `tags`, `withoutTags`, `status`, `priority`, `effort`, `parent`, `blocked`); without `compact` it returns every item's details |
-| Read one item with its anchored code | `todo_get`                                                                                                                                                                                              |
-| Read every part of a parent          | one `todo_list` with `parent` and without `compact` (the parts' details in one call, not a `todo_get` each)                                                                                             |
-| Add one item                         | `todo_create`                                                                                                                                                                                           |
-| Add or change two or more items      | one `todo_batch` (entries with an `id` change, re-anchor and `comment`; entries without create, `ref` names them for later entries as `$ref`; all or nothing)                                           |
-| Add a finding or progress note       | `todo_comment` (appends; `todo_update` with `details` replaces the whole text)                                                                                                                          |
-| Make an item wait for the user       | `toDecide` on create/update (it adds the `needs-decision` tag itself)                                                                                                                                   |
-| Record the user's answer             | `todo_decided`, before doing the work; it takes the `needs-decision` tag away                                                                                                                           |
-| Remove a probe or a mistaken item    | `todo_delete` (only an item an agent made, with no parts and no links to it)                                                                                                                            |
-| Finish an item                       | `todo_update` with `status: fixed` and `resolution`; `wont_fix` with `resolution` to close it unchanged                                                                                                 |
-| Re-attach after moving code          | `todo_list` with `lost: true`, `compact: true`, `status: "open in_progress"`, then `todo_update` (or one `todo_batch`) with `path`/`startLine`; leave closed items' anchors alone                       |
-| File an item from `inbox` here       | `todo_move` with `to: cnc_red_alert`, then re-attach it (a move drops the anchors)                                                                                                                      |
-
-The write tools answer with one compact line per item, which is enough to see that the change
-landed; pass `full: true` only when the whole item is needed.
-
-An item tagged `needs-decision` waits for the user: do not fix it unasked; ask with AskUserQuestion
-when it is the task at hand. If a fix turns out to need the user's call, set `toDecide` instead of
-guessing. Finished items are set to `fixed` for review, never deleted. Where an item comes from (a
-commit or commit range) goes in `source`, not in the details. To pick what to work on:
-`status: open`, `blocked: false`, `withoutTags: needs-decision`, highest priority first, least
-effort within it.
-
-**Closing an item costs one call and no commit.** Name the item in the message of the commit that
-fixes it (`Fix T-479: Tally Red Alert's vessel kills as vessels`): the store reads the commit from
-git and shows it as the one that fixed the item, so there is no `fixedIn` to pass. Then make one
-`todo_update` with `status: fixed`, `resolution` and, when the fix edited or moved the anchored
-lines, the new anchor: the anchor is lost by then, and a reply saying so costs a second call. Name
-an id in a commit message only in the commit that fixes it, since the store takes the newest commit
-that mentions the id anywhere; refer to an earlier fix by its hash. Pass `fixedIn: "HEAD"` (stored
-as that commit's id) only when the fixing commit's message does not name the item, for example an
-item a `/modernize-file` stage finished on the way. Do not write "Not committed" in a resolution.
-The store is not in the repository, so nothing about the list is ever committed.
-
-**Record what you notice, in every session, not only in `/modernize-file`.** Something seen while
-doing another task and not fixed as part of it (a bug, a suspicious unchecked value, duplicated
-code, a missing test, a stale comment or doc, a tool that misbehaved) becomes a TODO item rather
-than a line in the final report that is then lost. When the user is there to answer, ask whether it
-belongs in the list (one question for everything noticed so far, not one per finding) and carry on
-with the task meanwhile; in auto mode, or when the session runs unattended, add it without asking.
-Either way check for an existing item first, follow `/add-todo`, and name the new ids in the report.
+- **Picking work:** `status: open`, `blocked: false`, `withoutTags: needs-decision`, highest
+  priority first, least effort within it.
+- **An item tagged `needs-decision` waits for the user.** Fix it only when the user picks it: ask
+  what it waits for, record the answer with `todo_decided`, then do the work. If fixing any other
+  item turns out to need the user's call, set `toDecide` instead of guessing.
+- **Closing an item costs one call and no commit.** Name the item in the message of the commit that
+  fixes it (`Fix T-479: Tally Red Alert's vessel kills as vessels`), and in that commit only: the
+  store links the newest commit that mentions the id, so refer to an earlier fix by its hash. Then
+  make one `todo_update` with `status: fixed`, `resolution` and, when the fix edited or moved the
+  anchored lines, the new anchor. Finished items are set to `fixed` for review, never deleted.
+- **Record what you notice, in every session.** Something seen while doing another task and not
+  fixed as part of it (a bug, a suspicious unchecked value, duplicated code, a missing test, a stale
+  comment or doc, a tool that misbehaved) becomes a TODO item rather than a line in the final
+  report. When the user is there to answer, ask whether it belongs in the list (one question for
+  everything noticed so far) and carry on with the task meanwhile; in auto mode, or when the session
+  runs unattended, add it without asking. Either way check for an existing item first and name the
+  new ids in the report.
 
 ## Git Commits
 
-- Do NOT include `Co-Authored-By` lines in commit messages.
+Commit messages and pull request descriptions carry no `Co-Authored-By` or other AI attribution
+lines.

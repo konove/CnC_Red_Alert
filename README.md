@@ -6,12 +6,23 @@ versions of both games.
 
 ## Dependencies
 
-All this fork needs to compile is:
-
-- A C++ compiler
+- A C++23 compiler
 - CMake
 - SDL2
-- Ninja (optional but recommended)
+- Ninja
+- The Rust toolchain through rustup
+  (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`); `rust-toolchain.toml` pins the
+  version and rustup installs it on first use
+- clang-tidy, or configure with `-DSTRICT_CHECKS=OFF` to build without static analysis
+- Optional: cpplint (`pipx install cpplint==2.0.2`, the version CI pins) adds the `cpplint_test`
+  ctest; without it CMake skips the test
+- Optional: `ccache`, `clang-tidy-cache` and `mold` make builds faster; see
+  [docs/BUILD_CACHES.md](docs/BUILD_CACHES.md)
+
+```bash
+sudo apt install libsdl2-dev clang-tidy ninja-build   # Debian/Ubuntu
+brew install sdl2 llvm ninja                          # macOS
+```
 
 ## Compiling (Everywhere)
 
