@@ -2221,11 +2221,11 @@ Cell DisplayClass::Calculated_Cell(SourceType dir, HousesType house) {
       *defined *	by the current tactical map position.
       */
       case SOURCE_VISIBLE:
-        cell = Cell::FromXY(
-            TacticalCoord.cell_x() +
-                Random_Pick(0, Lepton_To_Cell(TacLeptonWidth) - 1),
-            TacticalCoord.cell_y() +
-                Random_Pick(0, Lepton_To_Cell(TacLeptonHeight) - 1));
+        // Gameplay draws must stay in X-then-Y order on every compiler.
+        x = Random_Pick(0, Lepton_To_Cell(TacLeptonWidth) - 1);
+        y = Random_Pick(0, Lepton_To_Cell(TacLeptonHeight) - 1);
+        cell = Cell::FromXY(TacticalCoord.cell_x() + x,
+                            TacticalCoord.cell_y() + y);
         if (house == ThePlayer()->Class->House && !In_Radar(cell)) {
           cell = Cell{};
         }

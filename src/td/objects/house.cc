@@ -956,8 +956,7 @@ void HouseClass::AI() {
 
     /*
     ** Randomly create a Visceroid or other disastrous multiplayer object.
-    ** Create the object, and use Scan_Place_Object to place the object near
-    ** the center of the map.
+    ** Scan_Place_Object tries the random cell first, then nearby cells.
     */
     if (TheSession().type() != GAME_NORMAL && Class->House == HOUSE_JP) {
       int rlimit = 0;
@@ -981,9 +980,11 @@ void HouseClass::AI() {
         }
 
         if (obj) {
-          const Cell cell = Cell::FromXY(
-              TheMap().MapCellX + Random_Pick(0, TheMap().MapCellWidth - 1),
-              TheMap().MapCellY + Random_Pick(0, TheMap().MapCellHeight - 1));
+          // Keep the gameplay draws in the same order as Place_Random_Crate.
+          const int x = Random_Pick(0, TheMap().MapCellWidth - 1);
+          const int y = Random_Pick(0, TheMap().MapCellHeight - 1);
+          const Cell cell =
+              Cell::FromXY(TheMap().MapCellX + x, TheMap().MapCellY + y);
           if (!Scan_Place_Object(obj, cell)) {
             base::DeletePooled(obj);
           }

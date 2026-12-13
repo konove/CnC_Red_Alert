@@ -8,18 +8,22 @@
 
 #include "base/array.h"
 #include "base/pooled.h"
+#include "game/core/game_clock.h"
 #include "game/sim/direction.h"
 #include "gtest/gtest.h"
 #include "td/ai/team.h"
 #include "td/ai/team_type.h"
 #include "td/core/cell.h"
 #include "td/core/defines.h"
+#include "td/core/inline.h"
 #include "td/core/object_heaps.h"
+#include "td/core/randomstate.h"
 #include "td/core/target.h"
 #include "td/map/display.h"
 #include "td/map/layer.h"
 #include "td/map/map.h"
 #include "td/map/world.h"
+#include "td/net/session.h"
 #include "td/objects/aircraft.h"
 #include "td/objects/building.h"
 #include "td/objects/cell.h"
@@ -122,6 +126,40 @@ class ReinforcementTest : public ::testing::Test {
  private:
   Game game_;
 };
+
+// On this rectangle, drawing Y first changes both the cell and the number
+// of rejected draws, shifting the rest of the gameplay random sequence.
+TEST_F(ReinforcementTest, VisibleEntryDrawsXBeforeY) {
+  TheMap().TacticalCoord = Cell::FromXY(7, 11).Center();
+  TheMap().TacLeptonWidth = Cell_To_Lepton(18);
+  TheMap().TacLeptonHeight = Cell_To_Lepton(10);
+  SeedGameRandom(6);
+
+  const Cell cell = TheMap().Calculated_Cell(SOURCE_VISIBLE, HOUSE_GOOD);
+
+  EXPECT_EQ(cell, Cell::FromXY(8, 16));
+  EXPECT_EQ(CaptureRandomState().gameplay, 0xa9f6941dU);
+}
+
+TEST_F(ReinforcementTest, MultiplayerSpawnDrawsXBeforeY) {
+  TheSession().type() = GAME_MODEM;
+  TheGameState().active() = true;
+  TheWorld().build_level() = 7;
+  TheMap().MapClass::Set_Map_Dimensions(7, 11, 18, 10);
+  auto* house = base::NewPooled<HouseClass>(HOUSE_JP);
+  ASSERT_NE(house, nullptr);
+  house->NewUScan = kUnitFlagJeep;  // Keep the house out of the defeat path.
+  game::TheGameClock().set_frame(kTicksPerMinute / 10);  // Team timer expires.
+  // The spawn roll succeeds, then the vehicle's lemon roll precedes X and Y.
+  SeedGameRandom(2428);
+
+  house->AI();
+
+  ASSERT_EQ(TheObjectHeaps().unit().Count(), 1);
+  const UnitClass* unit = TheObjectHeaps().unit().ActiveAt(0);
+  EXPECT_EQ(Cell::Containing(unit->Coord), Cell::FromXY(23, 12));
+  EXPECT_EQ(CaptureRandomState().gameplay, 0x4c6cc667U);
+}
 
 TEST_F(ReinforcementTest, AnAirStrikeThatCannotBePlacedCountsNoAircraft) {
   EXPECT_EQ(LaunchAirStrike(house_, AIRCRAFT_A10, 2, MISSION_HUNT, Target{},
