@@ -5,9 +5,13 @@
 
 #include <cstdint>
 
+#include "base/pooled.h"
 #include "game/sim/direction.h"
 #include "gtest/gtest.h"
+#include "ra/core/cell.h"
+#include "ra/core/defines.h"
 #include "ra/map/world.h"
+#include "ra/objects/house.h"
 #include "ra/startup/game_test_util.h"
 
 namespace ra {
@@ -55,6 +59,22 @@ TEST_F(RandomPickTest, RandomPickRepeatsFromTheSameSeed) {
   TheScenario().mutable_sync_rng().set_seed(kSeed);
 
   EXPECT_EQ(RandomPick(0, 1000), first);
+}
+
+TEST_F(RandomPickTest, OuterZonesDrawDistanceBeforeDirection) {
+  auto* house = base::NewPooled<HouseClass>(HOUSE_GREECE);
+  ASSERT_NE(house, nullptr);
+  house->Center = Cell::FromXY(64, 64).Center();
+  house->Radius = 512;
+  TheScenario().mutable_sync_rng().set_seed(kSeed);
+
+  // The first distance is 1229 leptons, then 7 steps clockwise from
+  // northwest. Reversing the draws also changes the seed for later picks.
+  EXPECT_EQ(house->Random_Cell_In_Zone(ZONE_NORTH), Cell::FromXY(61, 60));
+  EXPECT_EQ(house->Random_Cell_In_Zone(ZONE_EAST), Cell::FromXY(68, 64));
+  EXPECT_EQ(house->Random_Cell_In_Zone(ZONE_SOUTH), Cell::FromXY(61, 68));
+  EXPECT_EQ(house->Random_Cell_In_Zone(ZONE_WEST), Cell::FromXY(59, 64));
+  EXPECT_EQ(TheScenario().sync_rng().seed(), 0x15C68E91U);
 }
 
 TEST_F(RandomPickTest, PercentChanceIsNeverAtZeroAndAlwaysAtHundred) {

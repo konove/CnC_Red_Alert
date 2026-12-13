@@ -206,6 +206,21 @@
 #include "td/startup/winstub.h"
 
 namespace td {
+namespace {
+
+// Coord_Scatter draws a direction. Draw loops and delay first to preserve
+// the simulation sequence regardless of argument evaluation order. A fixed
+// range (one loop or zero delay) consumes no random number.
+AnimClass* ScatterDamageAnimation(const AnimType type, const Coordinate center,
+                                  const int distance, const int max_delay,
+                                  const int max_loops) {
+  const int loops = Random_Pick(1, max_loops);
+  const int delay = Random_Pick(0, max_delay);
+  const Coordinate position = Coord_Scatter(center, distance);
+  return base::NewPooled<AnimClass>(type, position, delay, loops);
+}
+
+}  // namespace
 
 // The weapons factory's door, the only building door, has ten frames for each
 // damage state; it moves a stage every two game frames.
@@ -1835,21 +1850,15 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
           base::NewPooled<SmudgeClass>(
               Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6), cell.Center());
           if (Random_Pick(0, 1) == 0) {
-            base::NewPooled<AnimClass>(
-                ANIM_FIRE_SMALL, Coord_Scatter(cell.Center(), 0x0080),
-                static_cast<unsigned char>(Random_Pick(0, 7)),
-                static_cast<unsigned char>(Random_Pick(1, 3)));
+            ScatterDamageAnimation(ANIM_FIRE_SMALL, cell.Center(), 0x0080, 7,
+                                   3);
             if (Random_Pick(0, 1) == 0) {
-              base::NewPooled<AnimClass>(
-                  ANIM_FIRE_MED, Coord_Scatter(cell.Center(), 0x0040),
-                  static_cast<unsigned char>(Random_Pick(0, 7)),
-                  static_cast<unsigned char>(Random_Pick(1, 3)));
+              ScatterDamageAnimation(ANIM_FIRE_MED, cell.Center(), 0x0040, 7,
+                                     3);
             }
           }
           // Start_Profiler();
-          base::NewPooled<AnimClass>(
-              ANIM_FBALL1, Coord_Scatter(cell.Center(), 0x0040),
-              static_cast<unsigned char>(Random_Pick(0, 3)));
+          ScatterDamageAnimation(ANIM_FBALL1, cell.Center(), 0x0040, 3, 1);
         }
 
         shakes = Class->Cost_Of() / 400;
@@ -1902,17 +1911,15 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
               case 2:
               case 3:
               case 4:
-                anim = base::NewPooled<AnimClass>(
-                    ANIM_ON_FIRE_SMALL, Coord_Scatter(cell.Center(), 0x0060), 0,
-                    static_cast<unsigned char>(Random_Pick(1, 3)));
+                anim = ScatterDamageAnimation(ANIM_ON_FIRE_SMALL, cell.Center(),
+                                              0x0060, 0, 3);
                 break;
 
               case 5:
               case 6:
               case 7:
-                anim = base::NewPooled<AnimClass>(
-                    ANIM_ON_FIRE_MED, Coord_Scatter(cell.Center(), 0x0060), 0,
-                    static_cast<unsigned char>(Random_Pick(1, 3)));
+                anim = ScatterDamageAnimation(ANIM_ON_FIRE_MED, cell.Center(),
+                                              0x0060, 0, 3);
                 break;
 
               case 8:
@@ -1931,10 +1938,8 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
             }
           } else {
             if (Random_Pick(0, 1) == 0) {
-              anim = base::NewPooled<AnimClass>(
-                  ANIM_FIRE_SMALL, Coord_Scatter(cell.Center(), 0x0060),
-                  static_cast<unsigned char>(Random_Pick(0, 7)),
-                  static_cast<unsigned char>(Random_Pick(1, 3)));
+              anim = ScatterDamageAnimation(ANIM_FIRE_SMALL, cell.Center(),
+                                            0x0060, 7, 3);
             }
           }
 
@@ -2250,10 +2255,7 @@ void BuildingClass::Drop_Debris(Target source) {
       case 0:
       case 1:
       case 2:
-        base::NewPooled<AnimClass>(
-            ANIM_SMOKE_M, Coord_Scatter(newcell.Center(), 0x0050, false),
-            static_cast<unsigned char>(Random_Pick(0, 5)),
-            static_cast<unsigned char>(Random_Pick(1, 2)));
+        ScatterDamageAnimation(ANIM_SMOKE_M, newcell.Center(), 0x0050, 5, 2);
         break;
 
       default:
@@ -2267,9 +2269,9 @@ void BuildingClass::Drop_Debris(Target source) {
       base::NewPooled<SmudgeClass>(Random_Pick(SMUDGE_SCORCH1, SMUDGE_SCORCH6),
                                    newcell.Center());
     } else {
-      base::NewPooled<SmudgeClass>(
-          Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6),
-          Coord_Scatter(newcell.Center(), 0x0080, false));
+      const Coordinate position = Coord_Scatter(newcell.Center(), 0x0080);
+      base::NewPooled<SmudgeClass>(Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6),
+                                   position);
     }
   }
 }

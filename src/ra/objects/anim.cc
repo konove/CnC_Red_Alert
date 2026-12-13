@@ -937,27 +937,24 @@ void AnimClass::Middle() {
   switch (Class->Type) {
     case ANIM_NAPALM1:
     case ANIM_NAPALM2:
-    case ANIM_NAPALM3:
-      base::NewPooled<AnimClass>(
-          ANIM_FIRE_SMALL,
-          MapEditClass::Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x0040),
-                                          true),
-          0, static_cast<unsigned char>(RandomPick(1, 2)));
-      if (PercentChance(50)) {
+    case ANIM_NAPALM3: {
+      // Draw the loop count before Coord_Scatter draws the direction.
+      const auto scatter_fire = [this](const AnimType type,
+                                       const int distance) {
+        const int loops = RandomPick(1, 2);
+        const Coordinate position = Coord_Scatter(Center_Coord(), distance);
         base::NewPooled<AnimClass>(
-            ANIM_FIRE_SMALL,
-            MapEditClass::Closest_Free_Spot(
-                Coord_Scatter(Center_Coord(), 0x00A0), true),
-            0, static_cast<unsigned char>(RandomPick(1, 2)));
+            type, MapEditClass::Closest_Free_Spot(position, true), 0, loops);
+      };
+      scatter_fire(ANIM_FIRE_SMALL, 0x0040);
+      if (PercentChance(50)) {
+        scatter_fire(ANIM_FIRE_SMALL, 0x00A0);
       }
       if (PercentChance(50)) {
-        base::NewPooled<AnimClass>(
-            ANIM_FIRE_MED,
-            MapEditClass::Closest_Free_Spot(
-                Coord_Scatter(Center_Coord(), 0x0070), true),
-            0, static_cast<unsigned char>(RandomPick(1, 2)));
+        scatter_fire(ANIM_FIRE_MED, 0x0070);
       }
       break;
+    }
 
     case ANIM_FIRE_MED:
     case ANIM_FIRE_MED2:

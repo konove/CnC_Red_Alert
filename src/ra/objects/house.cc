@@ -7602,67 +7602,48 @@ Cell HouseClass::Find_Cell_In_Zone(const TechnoClass* techno,
  *=============================================================================================*/
 Cell HouseClass::Random_Cell_In_Zone(ZoneType zone) const {
   Coordinate coord{};
-  int maxdist = 0;
+  // Draw distance before direction to keep the simulation in sync across
+  // compilers. Each outer zone spans a quarter turn clockwise from start.
+  const auto pick_outer = [this](const int max_distance,
+                                 const game::Direction start) {
+    if (max_distance < 0) {
+      return Coordinate{};
+    }
+    const int distance = RandomPick(std::min(Radius * 2, max_distance),
+                                    std::min(Radius * 3, max_distance));
+    const auto direction =
+        start + RandomPick(game::Direction::kNorth, game::Direction::kEast);
+    return Coord_Move(Center, direction, static_cast<uint16_t>(distance));
+  };
   switch (zone) {
     case ZONE_CORE:
       coord = Coord_Scatter(Center, RandomPick(0, Radius), true);
       break;
 
     case ZONE_NORTH:
-      maxdist =
-          std::min(Radius * 3, Center.y() - Cell_To_Lepton(TheMap().MapCellY) -
-                                   game::kCellHeightLeptons);
-      if (maxdist < 0) {
-        break;
-      }
-      coord = Coord_Move(
-          Center,
-          RandomPick(game::Direction::kNorth, game::Direction::kEast) -
-              game::Direction(32),
-          static_cast<uint16_t>(RandomPick(std::min(Radius * 2, maxdist),
-                                           std::min(Radius * 3, maxdist))));
+      coord = pick_outer(Center.y() - Cell_To_Lepton(TheMap().MapCellY) -
+                             game::kCellHeightLeptons,
+                         game::Direction::kNorthWest);
       break;
 
     case ZONE_EAST:
-      maxdist = std::min(Radius * 3, Cell_To_Lepton(TheMap().MapCellX +
-                                                    TheMap().MapCellWidth) -
-                                         Center.x() - game::kCellWidthLeptons);
-      if (maxdist < 0) {
-        break;
-      }
-      coord = Coord_Move(
-          Center,
-          RandomPick(game::Direction::kNorthEast, game::Direction::kSouthEast),
-          static_cast<uint16_t>(RandomPick(std::min(Radius * 2, maxdist),
-                                           std::min(Radius * 3, maxdist))));
+      coord =
+          pick_outer(Cell_To_Lepton(TheMap().MapCellX + TheMap().MapCellWidth) -
+                         Center.x() - game::kCellWidthLeptons,
+                     game::Direction::kNorthEast);
       break;
 
     case ZONE_SOUTH:
-      maxdist = std::min(Radius * 3, Cell_To_Lepton(TheMap().MapCellY +
-                                                    TheMap().MapCellHeight) -
-                                         Center.y() - game::kCellHeightLeptons);
-      if (maxdist < 0) {
-        break;
-      }
-      coord = Coord_Move(
-          Center,
-          RandomPick(game::Direction::kSouthEast, game::Direction::kSouthWest),
-          static_cast<uint16_t>(RandomPick(std::min(Radius * 2, maxdist),
-                                           std::min(Radius * 3, maxdist))));
+      coord = pick_outer(
+          Cell_To_Lepton(TheMap().MapCellY + TheMap().MapCellHeight) -
+              Center.y() - game::kCellHeightLeptons,
+          game::Direction::kSouthEast);
       break;
 
     case ZONE_WEST:
-      maxdist =
-          std::min(Radius * 3, Center.x() - Cell_To_Lepton(TheMap().MapCellX) -
-                                   game::kCellWidthLeptons);
-      if (maxdist < 0) {
-        break;
-      }
-      coord = Coord_Move(
-          Center,
-          RandomPick(game::Direction::kSouthWest, game::Direction::kNorthWest),
-          static_cast<uint16_t>(RandomPick(std::min(Radius * 2, maxdist),
-                                           std::min(Radius * 3, maxdist))));
+      coord = pick_outer(Center.x() - Cell_To_Lepton(TheMap().MapCellX) -
+                             game::kCellWidthLeptons,
+                         game::Direction::kSouthWest);
       break;
     case ZoneType::ZONE_NONE:
     default:

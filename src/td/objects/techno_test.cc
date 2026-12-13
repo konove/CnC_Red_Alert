@@ -12,16 +12,24 @@
 #include "engine/gfx/text_window.h"
 #include "engine/stream/archive.h"
 #include "engine/stream/span_sink.h"
+#include "game/sim/direction.h"
+#include "game/sim/enums.h"
 #include "game/ui/standard_colors.h"
 #include "gtest/gtest.h"
+#include "td/core/cell.h"
+#include "td/core/coord.h"
 #include "td/core/defines.h"
 #include "td/core/object_heaps.h"
+#include "td/core/randomstate.h"
 #include "td/editor/mapedit.h"
 #include "td/map/world.h"
 #include "td/net/session.h"
+#include "td/objects/anim.h"
+#include "td/objects/building.h"
 #include "td/objects/house.h"
 #include "td/objects/type.h"
 #include "td/objects/unit.h"
+#include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
 
 namespace td {
@@ -111,6 +119,33 @@ class TechnoTest : public GameFixture {
   // A colour that neither the bar nor the selection box uses.
   static constexpr engine::gfx::PaletteIndex kBackground{100};
 };
+
+TEST_F(TechnoTest, BuildingEffectsDrawLoopsAndDelayBeforeDirection) {
+  TheObjectHeaps().building().Reset(1);
+  TheObjectHeaps().smudge().Reset(1);
+  TheObjectHeaps().anim().Reset(3);
+  auto* tower = base::NewPooled<BuildingClass>(STRUCT_GTOWER, HOUSE_BAD);
+  ASSERT_NE(tower, nullptr);
+  const auto center = Cell::FromXY(20, 20).Center();
+  tower->Coord = center;
+  // Animations only take their map positions while the game is active.
+  TheGameState().active() = true;
+  SeedGameRandom(4);
+
+  int damage = 1000;
+  ASSERT_EQ(tower->Take_Damage(damage, 0, WARHEAD_HE, nullptr),
+            game::RESULT_DESTROYED);
+
+  // This seed gives the small fire three passes of two loops each,
+  // skips the medium fire and scatters the fireball in another direction.
+  ASSERT_EQ(TheObjectHeaps().anim().Count(), 2);
+  const AnimClass* fire = TheObjectHeaps().anim().ActiveAt(0);
+  EXPECT_EQ(fire->Loops, 6);
+  EXPECT_EQ(fire->Coord, Coord_Move(center, game::Direction(237), 128));
+  EXPECT_EQ(TheObjectHeaps().anim().ActiveAt(1)->Coord,
+            Coord_Move(center, game::Direction(82), 64));
+  EXPECT_EQ(CaptureRandomState().gameplay, 0x0C954B9CU);
+}
 
 TEST_F(TechnoTest, ASelectedObjectShowsItsHealthBar) {
   // A 24-pixel shape is 18 pixels wide: an 18x4 frame around a 16x2 interior.
