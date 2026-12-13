@@ -680,7 +680,6 @@ bool Select_Game(bool /*fade*/) {
                             TheScenario().computer_difficulty());
 
           TheThemePlayer().FadeOut();
-          TheThemePlayer().Queue(magic_enum::enum_values<Theme>().front());
           TheSession().Type = GAME_NORMAL;
           process = false;
           break;
