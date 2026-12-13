@@ -240,7 +240,9 @@ ThemeType ThemeClass::Next_Song(ThemeType theme) {
   if (theme == THEME_NONE) {
     theme = Next_Song(THEME_PICK_ANOTHER);
   } else {
-    if (theme == THEME_PICK_ANOTHER ||
+    // Screen scores can repeat outside the normal play list, but only
+    // while their files are available.
+    if (theme == THEME_PICK_ANOTHER || !_themes.at(theme).Available ||
         (!_themes.at(theme).Repeat && !TheOptions().IsScoreRepeat)) {
       // Both searches below end only at an allowed score other than `theme`.
       // Without one (a score mixfile with a single track, or none that the
@@ -338,20 +340,17 @@ int ThemeClass::Play_Song(ThemeType theme) {
     Score = theme;
     if (theme >= THEME_AIRSTRIKE) {
 #ifdef DEMO
-      if (_themes[theme].Scenario != 99) {
-        GameFile file(Theme_File_Name(theme));
-        if (file.IsAvailable()) {
-          Current =
-              engine::audio::TheAudio().Stream(Theme_File_Name(theme), 0xFF);
-        } else {
-          Current = -1;
-        }
-      } else {
-        Current = -1;
+      if (_themes.at(theme).Scenario == 99) {
+        return -1;
       }
-#else
-      Current = engine::audio::TheAudio().Stream(Theme_File_Name(theme), 0xFF);
 #endif
+      const std::string_view file_name = Theme_File_Name(theme);
+      Current = engine::audio::TheAudio().Stream(file_name, 0xFF);
+      // A busy mixer may have a free channel next frame. Only drop a
+      // score if its file would fail even with a channel available.
+      if (Current == -1 && !engine::audio::AudioMixer::IsScoreFile(file_name)) {
+        _themes.at(theme).Available = false;
+      }
     }
   }
   return Current;
@@ -482,31 +481,30 @@ bool ThemeClass::Still_Playing() const {
  * HISTORY: * 05/09/1995 JLB : Created. *
  *=============================================================================================*/
 bool ThemeClass::Is_Allowed(ThemeType index) {
-#ifdef DEMO
-  char buffer[128];
-
-  absl::SNPrintF(buffer, sizeof(buffer), "%s.AUD", Base_Name(index));
-  GameFile file(buffer);
-  if (_themes[index].Scenario == 99 || !file.IsAvailable()) {
-    _themes[index].Scenario = 99;
-    return (false);
-  }
-#endif
-
   if (index == THEME_NONE) {
     return true;
   }
 
-  return _themes.at(index).Available &&
-         (_themes.at(index).Normal ||
-          //		(index == THEME_MAP1 && ScenarioInit) ||
-          (TheSpecialFlags().score_variations && _themes.at(index).Variation &&
-           index != THEME_WIN1 &&
-#ifndef DEMO
-           (TheSession().type() != GAME_NORMAL ||
-            _themes.at(index).Scenario <= TheWorld().scenario()) &&
+  if (!_themes.at(index).Available) {
+    return false;
+  }
+
+#ifdef DEMO
+  if (_themes.at(index).Scenario == 99 ||
+      !GameFileExists(std::string(Base_Name(index)) + ".AUD")) {
+    _themes.at(index).Scenario = 99;
+    return false;
+  }
 #endif
-           (index != THEME_J1 || TheSpecialFlags().jurassic)));
+
+  return _themes.at(index).Normal ||
+         (TheSpecialFlags().score_variations && _themes.at(index).Variation &&
+          index != THEME_WIN1 &&
+#ifndef DEMO
+          (TheSession().type() != GAME_NORMAL ||
+           _themes.at(index).Scenario <= TheWorld().scenario()) &&
+#endif
+          (index != THEME_J1 || TheSpecialFlags().jurassic));
 }
 
 /***********************************************************************************************
