@@ -13,6 +13,7 @@
 #include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "td/core/defines.h"
+#include "td/core/randomstate.h"
 #include "td/screens/goptions.h"
 #include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
@@ -57,6 +58,25 @@ TEST_F(ThemeTest, ShuffledNextSongRepeatsTheOnlyAllowedScore) {
 
   EXPECT_EQ(TheTheme().Next_Song(THEME_CHRG), THEME_CHRG);
   EXPECT_EQ(TheTheme().Next_Song(THEME_NONE), THEME_CHRG);
+}
+
+TEST_F(ThemeTest, ShuffleLeavesGameplayRandomStreamsUnchanged) {
+  WriteScore("CHRG226M.AUD");
+  WriteScore("CREP226M.AUD");
+  ThemeClass::Scan();
+  TheOptions().IsScoreShuffle = true;
+
+  const auto original = CaptureRandomState();
+  SeedGameRandom(12345);
+  const auto before = CaptureRandomState();
+  EXPECT_EQ(TheTheme().Next_Song(THEME_CHRG), THEME_CREP);
+  const auto after = CaptureRandomState();
+  RestoreRandomState(original);
+
+  // Despite its name, simulation_index tracks the local effects table.
+  EXPECT_NE(after.simulation_index, before.simulation_index);
+  EXPECT_EQ(after.gameplay, before.gameplay);
+  EXPECT_EQ(after.byte_stream, before.byte_stream);
 }
 
 TEST_F(ThemeTest, NextSongStartsThePlayListAtItsFirstScore) {
