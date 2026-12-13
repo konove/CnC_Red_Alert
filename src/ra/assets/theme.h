@@ -101,7 +101,7 @@ enum class Theme {
 //   TheThemePlayer().AI();                   // every frame
 class ThemePlayer {
  public:
-  // Starts with every score available and on the play list of its own side.
+  // Starts with every score available. Only battle music is on the play list.
   ThemePlayer();
 
   // Returns the score whose file name, without extension and in any case, is
@@ -171,10 +171,9 @@ class ThemePlayer {
   // score volume.
   void Queue(Theme theme);
 
-  // Overrides the first scenario that may play `theme` and the houses that may
-  // hear it (a bit per HousesType), and makes it battle music. This is what a
-  // line of the rules' [ThemeControl] section does. Does nothing for a value
-  // that is not a score.
+  // Applies a [ThemeControl] entry, making `theme` battle music for the given
+  // houses (a bit per HousesType) starting at `first_scenario`. Screen scores
+  // added this way still repeat until replaced. Ignores non-score values.
   void SetThemeControl(Theme theme, int first_scenario, uint32_t owner_houses);
 
   // Cuts the current score off and forgets which score was playing and which
@@ -188,7 +187,7 @@ class ThemePlayer {
     // Its file was found by ScanThemeFiles() and PlayNow() has not found it
     // unplayable since.
     bool available = true;
-    // Battle music, as opposed to a menu or screen score.
+    // Includes screen scores named in [ThemeControl].
     bool battle_music = true;
     // First campaign scenario that may play it.
     int first_scenario = 0;

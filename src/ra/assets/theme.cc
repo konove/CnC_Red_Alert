@@ -212,7 +212,7 @@ bool ThemePlayer::IsOnPlayList(const Theme theme) const {
     return false;
   }
 
-  // The menu and screen scores are started by name, never from the play list.
+  // Screen scores play only by name unless [ThemeControl] adds them.
   if (!entry.battle_music) {
     return false;
   }

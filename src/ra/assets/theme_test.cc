@@ -5,6 +5,7 @@
 
 #include <SDL_audio.h>
 
+#include <array>
 #include <chrono>
 #include <initializer_list>
 #include <span>
@@ -16,9 +17,11 @@
 #include "base/pooled.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/audio/silent_score_test_util.h"
+#include "engine/file/ini_file.h"
 #include "gtest/gtest.h"
 #include "ra/ai/scenario.h"
 #include "ra/core/defines.h"
+#include "ra/data/rules.h"
 #include "ra/data/text_ids.h"
 #include "ra/debug/debug_state.h"
 #include "ra/map/world.h"
@@ -137,6 +140,29 @@ TEST_F(ThemeTest, SetThemeControlChangesWhoHearsAScore) {
   TheThemePlayer().SetThemeControl(Theme::kCrus, 0, kHouseFlagAllies);
 
   EXPECT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kCrus));
+}
+
+TEST_F(ThemeTest, ThemeControlAddsScreenScoresWithoutChangingHowTheyRepeat) {
+  constexpr std::array kScreenScores = {Theme::kMap, Theme::kScore,
+                                        Theme::kIntro, Theme::kCredits};
+  engine::file::IniFile ini;
+  for (const Theme theme : kScreenScores) {
+    EXPECT_FALSE(TheThemePlayer().IsOnPlayList(theme));
+    ASSERT_TRUE(ini.PutString("ThemeControl", ThemePlayer::BaseName(theme),
+                              "1,Allies"));
+  }
+
+  ASSERT_TRUE(RulesClass::Themes(ini));
+  ThePlayer() = base::NewPooled<HouseClass>(HOUSE_GREECE);
+  TheScenario().set_number(1);
+  TheOptions().IsScoreRepeat = false;
+  // Another score must be available for the player to have a choice.
+  ASSERT_TRUE(TheThemePlayer().IsOnPlayList(Theme::kBigf));
+  for (const Theme theme : kScreenScores) {
+    SCOPED_TRACE(ThemePlayer::BaseName(theme));
+    EXPECT_TRUE(TheThemePlayer().IsOnPlayList(theme));
+    EXPECT_EQ(TheThemePlayer().NextTheme(theme), theme);
+  }
 }
 
 TEST_F(ThemeTest, SetThemeControlIgnoresARequest) {
