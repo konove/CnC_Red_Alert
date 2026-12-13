@@ -355,13 +355,11 @@ call for each operation: read it before creating, changing or re-anchoring items
   store links the newest commit that mentions the id, so refer to an earlier fix by its hash. Then
   make one `todo_update` with `status: fixed`, `resolution` and, when the fix edited or moved the
   anchored lines, the new anchor. Finished items are set to `fixed` for review, never deleted.
-- **Record what you notice, in every session.** Something seen while doing another task and not
-  fixed as part of it (a bug, a suspicious unchecked value, duplicated code, a missing test, a stale
-  comment or doc, a tool that misbehaved) becomes a TODO item rather than a line in the final
-  report. When the user is there to answer, ask whether it belongs in the list (one question for
-  everything noticed so far) and carry on with the task meanwhile; in auto mode, or when the session
-  runs unattended, add it without asking. Either way check for an existing item first and name the
-  new ids in the report.
+- **Record what you notice, in every session.** Always file TODOs without asking the user first for
+  issues you notice and leave unfixed while working on another task (a bug, a suspicious unchecked
+  value, duplicated code, a missing test, a stale comment or doc, a tool that misbehaved). Check for
+  an existing item first and add any new findings to it. If none exists, create one. Include new
+  item IDs in the final report.
 
 ## Git Commits
 
