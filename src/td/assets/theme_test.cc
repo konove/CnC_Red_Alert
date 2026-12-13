@@ -15,6 +15,7 @@
 #include "td/core/defines.h"
 #include "td/core/randomstate.h"
 #include "td/screens/goptions.h"
+#include "td/startup/conquer.h"
 #include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
 
@@ -28,6 +29,28 @@ class ThemeTest : public GameFixture {
   // Writes a file that Scan() finds but the mixer rejects.
   void WriteScore(const char* file_name) { WriteGameFile(file_name, "score"); }
 };
+
+TEST_F(ThemeTest, BaseNameOfANonScoreIsNoTheme) {
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_NONE), "No theme");
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_PICK_ANOTHER), "No theme");
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_COUNT), "No theme");
+}
+
+TEST_F(ThemeTest, FullNameOfANonScoreIsNull) {
+  EXPECT_EQ(ThemeClass::Full_Name(THEME_NONE), nullptr);
+  EXPECT_EQ(ThemeClass::Full_Name(THEME_PICK_ANOTHER), nullptr);
+  EXPECT_EQ(ThemeClass::Full_Name(THEME_COUNT), nullptr);
+}
+
+TEST_F(ThemeTest, NamesIncludeTheFirstAndLastScores) {
+  SetText(TXT_THEME_AIRSTRIKE, "Air Strike");
+  SetText(TXT_THEME_VALK, "Ride of the Valkyries");
+
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_AIRSTRIKE), "AIRSTRIK");
+  EXPECT_STREQ(ThemeClass::Full_Name(THEME_AIRSTRIKE), "Air Strike");
+  EXPECT_STREQ(ThemeClass::Base_Name(THEME_VALKYRIE), "VALKYRIE");
+  EXPECT_STREQ(ThemeClass::Full_Name(THEME_VALKYRIE), "Ride of the Valkyries");
+}
 
 TEST_F(ThemeTest, ScanFindsEachScoreByItsOwnFile) {
   WriteScore("CHRG226M.AUD");

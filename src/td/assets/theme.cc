@@ -139,7 +139,7 @@ base::EnumArray<ThemeType, ThemeClass::ThemeControl, kThemeCount>
  * HISTORY: * 05/29/1995 JLB : Created. *
  *=============================================================================================*/
 const char* ThemeClass::Base_Name(ThemeType theme) {
-  if (theme != THEME_NONE) {
+  if (theme >= THEME_AIRSTRIKE && theme < THEME_COUNT) {
     return _themes.at(theme).Name;
   }
   return "No theme";
@@ -176,7 +176,7 @@ ThemeClass::ThemeClass() = default;
  * HISTORY: * 01/16/1995 JLB : Created. *
  *=============================================================================================*/
 const char* ThemeClass::Full_Name(ThemeType theme) {
-  if (theme != THEME_NONE) {
+  if (theme >= THEME_AIRSTRIKE && theme < THEME_COUNT) {
     return Text_String(_themes.at(theme).Fullname);
   }
   return nullptr;
