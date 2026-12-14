@@ -1,6 +1,10 @@
 #include "engine/audio/audio_mixer.h"
 
+#include <SDL_audio.h>
+#include <SDL_timer.h>
+
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -250,12 +254,19 @@ TEST_F(AudioMixerTest, CorruptBlockEndsTheSample) {
 
 TEST_F(AudioMixerTest, BusyChannelsYieldOnlyToHigherPriority) {
   const auto sample = ConstantSample(kCallbackSamples, 1000);
-  for (int i = 0; i < 4; i++) {
+  const int first = mixer_.Play(sample, 10);
+  ASSERT_NE(first, -1);
+  for (int i = 0; i < 2; i++) {
     ASSERT_NE(mixer_.Play(sample, 10), -1);
   }
+  const int last = mixer_.Play(sample, 10);
+  ASSERT_NE(last, -1);
   EXPECT_EQ(mixer_.Play(sample, 10), -1);
   EXPECT_EQ(mixer_.Play(sample, 5), -1);
   EXPECT_NE(mixer_.Play(sample, 20), -1);
+  // Channels fill from the top and are evicted from the bottom.
+  EXPECT_TRUE(mixer_.IsPlaying(first));
+  EXPECT_FALSE(mixer_.IsPlaying(last));
 }
 
 TEST_F(AudioMixerTest, StopBySampleStopsEveryChannelPlayingIt) {
@@ -433,6 +444,62 @@ TEST_F(AudioMixerTest, ScoreVolumeScalesScoresOnly) {
   mixer_.SetScoreVolume(0);
   ASSERT_NE(mixer_.Play(sample), -1);
   EXPECT_EQ(std::ranges::count(MixOnce(), 999), kCallbackSamples);
+}
+
+// Let SDL run Mix() on its own thread so ThreadSanitizer sees both sides of
+// a fade. Polling IsPlaying() here would synchronize with the callback.
+class AudioMixerCallbackTest : public AudioMixerTest {
+ protected:
+  void SetUp() override {
+    open_files = 0;
+    ASSERT_EQ(SDL_AudioInit("dummy"), 0);
+    ASSERT_TRUE(mixer_.Open(kRate, /*stereo=*/false));
+  }
+
+  void TearDown() override {
+    mixer_.Close();
+    SDL_AudioQuit();
+  }
+};
+
+TEST_F(AudioMixerCallbackTest, PumpClosesTheFileWhenTheCallbackEndsAFade) {
+  // Keep feeding the converter through several callbacks, well short of EOF.
+  const int score = Stream(MakeScore(1000).aud);
+  ASSERT_NE(score, -1);
+  mixer_.FadeOut(score, 6);
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (open_files != 0 && std::chrono::steady_clock::now() < deadline) {
+    mixer_.PumpStreams();
+    SDL_Delay(1);
+  }
+  EXPECT_EQ(open_files, 0);
+  EXPECT_FALSE(mixer_.IsPlaying(score));
+}
+
+TEST_F(AudioMixerCallbackTest, ReusesAFadedChannelBeforeTheNextPump) {
+  // No score can drain until another pump signals EOF. Only the fading
+  // channel can become available to an equal-priority replacement.
+  const auto aud = MakeScore(1).aud;
+  const int score = Stream(aud);
+  ASSERT_NE(score, -1);
+  for (int i = 0; i < 3; ++i) {
+    ASSERT_NE(Stream(aud), -1);
+  }
+  mixer_.PumpStreams();
+  mixer_.FadeOut(score, 1);
+
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  int replacement = -1;
+  while (replacement == -1 && std::chrono::steady_clock::now() < deadline) {
+    replacement = Stream(aud);
+    SDL_Delay(1);
+  }
+  ASSERT_NE(replacement, -1);
+  EXPECT_EQ(open_files, 4);
+  EXPECT_FALSE(mixer_.IsPlaying(score));
+  EXPECT_TRUE(mixer_.IsPlaying(replacement));
 }
 
 }  // namespace

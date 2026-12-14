@@ -326,13 +326,18 @@ void AudioMixer::PumpStreams() {
       continue;
     }
 
-    // The audio thread stops a channel whose fade has run out.
-    if (!channel.playing) {
+    // The callback can drain the converter or finish a fade.
+    SDL_LockAudioDevice(device_);
+    const bool playing = channel.playing;
+    const int queued_bytes = SDL_AudioStreamAvailable(channel.converter);
+    SDL_UnlockAudioDevice(device_);
+
+    if (!playing) {
       EndFileStream(channel);
       continue;
     }
 
-    if (SDL_AudioStreamAvailable(channel.converter) >= max_queued_bytes) {
+    if (queued_bytes >= max_queued_bytes) {
       continue;
     }
 
@@ -554,26 +559,28 @@ void AudioMixer::FadeOut(int handle, int ticks) {
 }
 
 int AudioMixer::AcquireChannel(const int priority) {
+  // Prefer the highest free index. If all are busy, the last candidate
+  // seen in this backward scan is the lowest index with lower priority.
+  int index = -1;
+  SDL_LockAudioDevice(device_);
   for (int i = kChannelCount - 1; i >= 0; i--) {
-    auto& channel = channels_.at(base::ToSize(i));
+    const auto& channel = channels_.at(base::ToSize(i));
     if (!channel.playing) {
-      // It can still hold the file of a score that ended or faded out since
-      // the last PumpStreams().
-      StopChannel(channel);
-      return i;
+      index = i;
+      break;
     }
-  }
-
-  // All channels busy; evict the first with lower priority.
-  for (int i = 0; i < kChannelCount; i++) {
-    auto& channel = channels_.at(base::ToSize(i));
     if (channel.priority < priority) {
-      StopChannel(channel);
-      return i;
+      index = i;
     }
   }
+  SDL_UnlockAudioDevice(device_);
 
-  return -1;
+  // Only the main thread starts sounds. StopChannel can close a score file
+  // even on a free channel if its fade ended since the last PumpStreams().
+  if (index != -1) {
+    StopChannel(channels_.at(base::ToSize(index)));
+  }
+  return index;
 }
 
 // Pausing changes the state of the audio device, not of the mixer.
