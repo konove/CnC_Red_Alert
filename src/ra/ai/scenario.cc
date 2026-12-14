@@ -206,6 +206,25 @@ static void EndMultiplayerGame() {
   game::TheMouse().Show();
 }
 
+// Returns the house whose prefix identifies the side in a scenario file name.
+static HousesType ScenarioHouse(const ScenarioPlayerType player) {
+  switch (player) {
+    case SCEN_PLAYER_SPAIN:
+      return HOUSE_SPAIN;
+    case SCEN_PLAYER_GREECE:
+      return HOUSE_GREECE;
+    case SCEN_PLAYER_USSR:
+      return HOUSE_USSR;
+    case SCEN_PLAYER_JP:
+      return HOUSE_JP;
+    case SCEN_PLAYER_NONE:
+    case SCEN_PLAYER_2PLAYER:
+    case SCEN_PLAYER_MPLAYER:
+    default:
+      return HOUSE_MULTI1;
+  }
+}
+
 // The variants are lettered from 'A' in enum order.
 static char VariantLetter(const ScenarioVarType variant) {
   return static_cast<char>('A' + static_cast<int>(variant));
@@ -263,36 +282,10 @@ void Scenario::SetScenarioName(const int number,
                                const ScenarioVarType variant) {
   number_ = number;
 
-  char side_letter = 0;       // character representing player type
+  const char side_letter =
+      HouseTypeClass::As_Reference(ScenarioHouse(player)).Prefix;
   char direction_letter = 0;  // character representing direction type
   char variant_letter = 0;    // character representing variation type
-
-  // The player's side is the house's file-name prefix.
-  switch (player) {
-    case SCEN_PLAYER_SPAIN:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_SPAIN).Prefix;
-      break;
-
-    case SCEN_PLAYER_GREECE:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_GREECE).Prefix;
-      break;
-
-    case SCEN_PLAYER_USSR:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_USSR).Prefix;
-      break;
-
-    case SCEN_PLAYER_JP:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_JP).Prefix;
-      break;
-
-    // Multi player scenario.
-    case ScenarioPlayerType::SCEN_PLAYER_NONE:
-    case ScenarioPlayerType::SCEN_PLAYER_2PLAYER:
-    case ScenarioPlayerType::SCEN_PLAYER_MPLAYER:
-    default:
-      side_letter = HouseTypeClass::As_Reference(HOUSE_MULTI1).Prefix;
-      break;
-  }
 
   // The direction, east or west; SCEN_DIR_NONE picks one at random.
   switch (direction) {
