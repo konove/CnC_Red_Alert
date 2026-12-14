@@ -525,9 +525,6 @@ void SessionClass::Read_MultiPlayer_Settings(const engine::file::IniFile& ini) {
     SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
   }
 
-  SerialDefaults.InitStringIndex =
-      ini.GetInt("SerialDefaults", "InitStringIndex", 0);
-
   SerialDefaults.CallWaitStringIndex =
       ini.GetInt("SerialDefaults", "CallWaitStringIndex", kCallWaitCustom);
 
@@ -550,12 +547,20 @@ void SessionClass::Read_MultiPlayer_Settings(const engine::file::IniFile& ini) {
     InitStrings.Add(std::move(entry));
   }
 
-  //	if no entries then have at least one
+  // The dialer uses the index directly. Keep -1 (send none) and fall back
+  // to the first string if the file names a string that no longer exists.
+  const auto valid_init_string_index = [this](const int index) {
+    return index >= -1 && index < InitStrings.Count() ? index : 0;
+  };
+
   if (init_strings.empty()) {
     auto entry = std::make_unique<InitString>();
     base::SafeCopy(*entry, "ATZ");
     InitStrings.Add(std::move(entry));
     SerialDefaults.InitStringIndex = 0;
+  } else {
+    SerialDefaults.InitStringIndex = valid_init_string_index(
+        ini.GetInt("SerialDefaults", "InitStringIndex", 0));
   }
 
   //	Read the entry names in
@@ -679,12 +684,8 @@ void SessionClass::Read_MultiPlayer_Settings(const engine::file::IniFile& ini) {
       phone->Settings.DialMethod = DIAL_TOUCH_TONE;
     }
 
-    tokenptr = tokens.Next();
-    if (!tokenptr.empty()) {
-      phone->Settings.InitStringIndex = base::ParseIntegerOr<int>(tokenptr, 0);
-    } else {
-      phone->Settings.InitStringIndex = 0;
-    }
+    phone->Settings.InitStringIndex =
+        valid_init_string_index(base::ParseIntegerOr<int>(tokens.Next(), 0));
 
     tokenptr = tokens.Next();
     if (!tokenptr.empty()) {

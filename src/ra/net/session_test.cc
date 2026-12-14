@@ -105,6 +105,36 @@ TEST(SessionTest, DeletingTheLastInitStringSendsNone) {
   EXPECT_EQ(session.SerialDefaults.InitStringIndex, -1);
 }
 
+TEST(SessionTest, InvalidInitStringIndexesSelectTheFirstString) {
+  engine::file::IniFile ini;
+  ini.PutString("InitStrings", "000", "ATZ");
+  ini.PutInt("SerialDefaults", "InitStringIndex", 1);
+  ini.PutString("PhoneBook", "000", "HOME|555|3f8|4|9600|T|-2|3|");
+  ini.PutString("PhoneBook", "001", "WORK|556|3f8|4|9600|0|0|1|T|7|3|");
+
+  SessionClass session;
+  session.Read_MultiPlayer_Settings(ini);
+
+  EXPECT_EQ(session.SerialDefaults.InitStringIndex, 0);
+  ASSERT_EQ(session.PhoneBook.Count(), 2);
+  EXPECT_EQ(session.PhoneBook.at(0)->Settings.InitStringIndex, 0);
+  EXPECT_EQ(session.PhoneBook.at(1)->Settings.InitStringIndex, 0);
+}
+
+TEST(SessionTest, ReadingInitStringIndexesPreservesSendNone) {
+  engine::file::IniFile ini;
+  ini.PutString("InitStrings", "000", "ATZ");
+  ini.PutInt("SerialDefaults", "InitStringIndex", -1);
+  ini.PutString("PhoneBook", "000", "HOME|555|3f8|4|9600|T|-1|3|");
+
+  SessionClass session;
+  session.Read_MultiPlayer_Settings(ini);
+
+  EXPECT_EQ(session.SerialDefaults.InitStringIndex, -1);
+  ASSERT_EQ(session.PhoneBook.Count(), 1);
+  EXPECT_EQ(session.PhoneBook.at(0)->Settings.InitStringIndex, -1);
+}
+
 // Sets every serial default to a value that is neither 0 nor 1, nor its
 // default.
 void FillUnusualSerialDefaults(SerialSettingsType& serial) {
