@@ -86,15 +86,7 @@ bool WOL_Download_Dialog(IDownload* pDownload,
       (TheScreen().visible_view().width() / 2) - (d_progress_w / 2);
   const int d_progress_y = dialog.y() + 90;
 
-  //	int	width;
-  //	int	height;
-  //	char* info_string = (char*)szTitle;
-
   PixelView& view = TheScreen().visible_view();
-
-  //	Format_Window_String( info_string, visible_view.height(), width,
-  // height
-  //);
 
   /*
   ** Button Enumerations
@@ -180,12 +172,6 @@ bool WOL_Download_Dialog(IDownload* pDownload,
         ** Dialog & Field labels
         */
         Draw_Caption(view, TXT_NONE, dialog.x(), dialog.y(), dialog.width());
-
-        //				Fancy_Text_Print(info_string,
-        // d_dialog_cx-width/2, d_dialog_y + 25*2,
-        //									Get_Color_Scheme(),
-        // TBLACK,
-        // TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_NOSHADOW);
 
         game::TheMouse().Show();
       }

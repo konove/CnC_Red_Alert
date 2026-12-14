@@ -26,7 +26,6 @@
 #include <optional>
 #include <ranges>
 #include <span>
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -149,22 +148,17 @@ int MessageDialog::Show(const std::string_view message,
   // The wrapped message decides the size of the box: 40 pixels of margin on
   // each side of a text column at least 180 wide, 40 above the text for the
   // caption, and 40 below (80 with buttons, for the button row), and the box
-  // is never narrower than the buttons side by side. The copy is what gets
-  // wrapped, since wrapping writes the line breaks into the text.
-  std::string wrapped_message(message);
-  int text_width = 0;
-  int text_height = 0;
-  const int line_count =
-      Format_Window_String(font, wrapped_message, 510, text_width, text_height);
+  // is never narrower than the buttons side by side.
+  const WrappedText wrapped = FormatWindowString(font, message, 510);
   const int box_width =
-      std::max({text_width, 180, button_width * button_count}) + 80;
-  const int box_height = text_height + (button_count == 0 ? 80 : 120);
+      std::max({wrapped.width, 180, button_width * button_count}) + 80;
+  const int box_height = wrapped.height + (button_count == 0 ? 80 : 120);
   const base::Rect box = base::Rect::CenteredIn(box_width, box_height,
                                                 view.width(), view.height());
 
   // A message of one line is centred in the box; longer ones are set flush
   // left, since centring would centre each line on its own.
-  const bool centred = line_count == 1;
+  const bool centred = wrapped.lines == 1;
   const int text_x = centred ? box.x() + (box.width() / 2) : box.x() + 40;
   const TextPrintType text_flags =
       centred ? kTextFlags | TPF_CENTER : kTextFlags;
@@ -215,7 +209,7 @@ int MessageDialog::Show(const std::string_view message,
   // Draw the body of the message.
   const TextPrinter body(view, {Get_Color_Scheme(), game::kTransparentBlack,
                                 kTextFont, text_flags});
-  body.Print(wrapped_message, {text_x, box.y() + 40});
+  body.Print(wrapped.text, {text_x, box.y() + 40});
 
   button_list.DrawAll(view);
 

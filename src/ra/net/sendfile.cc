@@ -276,17 +276,10 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
   const int d_progress_x = (view.width() / 2) - (d_progress_w / 2);
   const int d_progress_y = dialog.y() + 90;
 
-  int width = 0;
-  int height = 0;
-
-  // Format_Window_String inserts line breaks in place, so format a copy
-  // rather than the shared string table.
-  std::string info_string(TextString(TXT_RECEIVING_SCENARIO));
-
-  Format_Window_String(
+  const WrappedText info = FormatWindowString(
       TextFontStyle(FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW),
-      std::span(info_string), view.height(), width, height);
+      TextStringView(TXT_RECEIVING_SCENARIO), view.height());
 
   /*
   ** Button Enumerations
@@ -395,8 +388,8 @@ bool Receive_Remote_File(const char* file_name, int file_length, int gametype) {
         TextPrinter(
             view, {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print(info_string.c_str(),
-                   {d_dialog_cx - (width / 2), dialog.y() + 50});
+            .Print(info.text,
+                   {d_dialog_cx - (info.width / 2), dialog.y() + 50});
 
         game::TheMouse().Show();
       }
@@ -539,20 +532,13 @@ bool Send_Remote_File(const char* file_name, int gametype) {
   const int d_progress_x = (view.width() / 2) - (d_progress_w / 2);
   const int d_progress_y = dialog.y() + (45 * factor);
 
-  int width = 0;
-  int height = 0;
-
-  // Format_Window_String inserts line breaks in place, so format a copy
-  // rather than the shared string table.
-  std::string info_string(TextString(TXT_SENDING_SCENARIO));
-
   engine::platform::Countdown<engine::platform::SystemTickSource>
       response_timer;  // timeout timer for waiting for responses
 
-  Format_Window_String(
+  const WrappedText info = FormatWindowString(
       TextFontStyle(FontType::k6PointGradient,
                     TPF_CENTER | TPF_USE_GRAD_PAL | TPF_NOSHADOW),
-      std::span(info_string), view.height(), width, height);
+      TextStringView(TXT_SENDING_SCENARIO), view.height());
 
   /*
   ** Button Enumerations
@@ -713,8 +699,8 @@ bool Send_Remote_File(const char* file_name, int gametype) {
         TextPrinter(
             view, {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-            .Print(info_string.c_str(),
-                   {d_dialog_cx - (width / 2), dialog.y() + (25 * factor)});
+            .Print(info.text, {d_dialog_cx - (info.width / 2),
+                               dialog.y() + (25 * factor)});
 
         game::TheMouse().Show();
       }

@@ -21,7 +21,7 @@
 #include <array>
 #include <cstddef>
 #include <stdexcept>
-#include <string>
+#include <string_view>
 
 #include "base/numeric.h"
 #include "base/point.h"
@@ -97,22 +97,19 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   constexpr int kOkButtonId = 1;
   constexpr int kSliderId = 2;
 
-  // Format_Window_String() breaks the prompt into lines by writing into it,
-  // so work on a copy of the string table's text.
-  std::string prompt = TextString(TXT_DIFFICULTY);
+  std::string_view prompt = TextStringView(TXT_DIFFICULTY);
   // An expansion mission is not part of a campaign: keep only the first
   // sentence, since the rest of the prompt talks about the campaign.
   if (is_expansion_mission) {
     const size_t period = prompt.find('.');
-    if (period != std::string::npos) {
-      prompt.erase(period + 1);
+    if (period != std::string_view::npos) {
+      prompt = prompt.substr(0, period + 1);
     }
   }
   PixelView& view = TheScreen().visible_view();
-  int text_width = 0;
-  int text_height = 0;
-  Format_Window_String(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
-                       prompt, kPromptWrapWidth, text_width, text_height);
+  const WrappedText wrapped =
+      FormatWindowString(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
+                         prompt, kPromptWrapWidth);
 
   game::TextButton ok_button(kUiSkin, kOkButtonId, TXT_OK, kButtonFont,
                              kButtonFlags, base::Point{kButtonX, kButtonY},
@@ -134,7 +131,7 @@ DifficultyChoice AskDifficulty(const bool is_expansion_mission) {
   Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
   TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                      FontType::k6PointGradient, TPF_NOSHADOW})
-      .Print(prompt.c_str(), {kPromptX, kPromptY});
+      .Print(wrapped.text, {kPromptX, kPromptY});
 
   // Label the slider's ends and its middle.
   const TextPrinter label(view, {Get_Color_Scheme(), game::kTransparentBlack,

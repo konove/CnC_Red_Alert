@@ -716,18 +716,8 @@ int IconListClass::OffsetToIndex(int iIndex, int y) {
   return y + ((iIndex - top_index()) * line_height());
 }
 
-//***********************************************************************************************
-//***********************************************************************************************
-//	* Format_Window_String_New
-//	Functions like Format_Window_String except it fixes an infinite loop bug
-// that occurred when strings 	lacked suitable break points, eliminates the '@'
-// as an escape character, and operates differently 	in that it leaves the
-// original string along, writing results instead to a second string parameter,
-// that is iExtraChars longer than the original string. This is all a big hack
-// so that I can insert 	extra break characters when a break in a long
-// single word has to be made. 	Hey - it's better than an infinite loop that
-// forces you to reset your machine, as in the original code...
-
+// Unlike FormatWindowString(), the icon list treats '@' as text and can
+// spend up to iExtraChars extra bytes inserting breaks inside long words.
 int Format_Window_String_New(const FontStyle& font, const char* string,
                              int maxlinelen, int& width, int& height,
                              std::span<char> output, int iExtraChars) {

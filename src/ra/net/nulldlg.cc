@@ -326,31 +326,14 @@ int Test_Null_Modem() {
   int retval = 0;
   int packetlen = 0;
 
-  int width = 0;
-  int height = 0;  // dialog dimensions
-  char buffer[80 * 3];
   RemapControlType* scheme = Get_Color_Scheme();
   PixelView& view = TheScreen().visible_view();
-
-  /*
-  ** Buttons
-  */
-
-  /*
-  **	Determine the dimensions of the text to be used for the dialog box.
-  **	These dimensions will control how the dialog box looks.
-  */
-  base::SafeCopy(buffer, TextString(TXT_WAITING_CONNECT));
   const FontStyle font = TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW);
-  Format_Window_String(font, buffer, TheScreen().visible_view().height(), width,
-                       height);
-
-  width = std::max(width, 100);
-  width += 80;
-  height += 120;
-
+  const WrappedText prompt = FormatWindowString(
+      font, TextStringView(TXT_WAITING_CONNECT), view.height());
   const base::Rect box =
-      base::Rect::CenteredIn(width, height, view.width(), view.height());
+      base::Rect::CenteredIn(std::max(prompt.width, 100) + 80,
+                             prompt.height + 120, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
@@ -380,7 +363,7 @@ int Test_Null_Modem() {
   Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view, {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
-      .Print(buffer, {box.x() + 40, box.y() + 50});
+      .Print(prompt.text, {box.x() + 40, box.y() + 50});
 
   commands.DrawAll(view);
   game::TheMouse().ForceShow();
@@ -421,8 +404,9 @@ int Test_Null_Modem() {
         [&](SerialPacketType::ScenarioInfoData& d) {
           d.Seed = static_cast<int>(engine::platform::SystemTicks());
         });
-    SendPacket.ID = static_cast<unsigned char>(std::bit_cast<uintptr_t>(
-        &buffer[0]));  // address of buffer for more uniqueness.
+    // Keep using the low byte of a stack address as the connection ID.
+    SendPacket.ID =
+        static_cast<unsigned char>(std::bit_cast<uintptr_t>(&prompt));
 
     TheNetwork().null_modem().Send_Message(base::ObjectBytes(SendPacket),
                                            sizeof(SendPacket), 1);
@@ -640,30 +624,13 @@ static int Reconnect_Null_Modem() {
   int packetlen = 0;
   RemapControlType* scheme = Get_Color_Scheme();
 
-  int width = 0;
-  int height = 0;  // dialog dimensions
-  char buffer[80 * 3];
   PixelView& view = TheScreen().visible_view();
-
-  /*
-  ** Buttons
-  */
-
-  /*
-  **	Determine the dimensions of the text to be used for the dialog box.
-  **	These dimensions will control how the dialog box looks.
-  */
-  base::SafeCopy(buffer, TextString(TXT_NULL_CONNERR_CHECK_CABLES));
   const FontStyle font = TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW);
-  Format_Window_String(font, buffer, TheScreen().visible_view().height(), width,
-                       height);
-
-  width = std::max(width, 100);
-  width += 80;
-  height += 120;
-
+  const WrappedText prompt = FormatWindowString(
+      font, TextStringView(TXT_NULL_CONNERR_CHECK_CABLES), view.height());
   const base::Rect box =
-      base::Rect::CenteredIn(width, height, view.width(), view.height());
+      base::Rect::CenteredIn(std::max(prompt.width, 100) + 80,
+                             prompt.height + 120, view.width(), view.height());
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
@@ -691,7 +658,7 @@ static int Reconnect_Null_Modem() {
   Draw_Caption(view, TXT_NONE, box.x(), box.y(), box.width());
 
   TextPrinter(view, {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
-      .Print(buffer, {box.x() + 40, box.y() + 50});
+      .Print(prompt.text, {box.x() + 40, box.y() + 50});
 
   commands.DrawAll(view);
 

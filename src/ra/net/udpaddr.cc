@@ -98,18 +98,13 @@ bool Get_Broadcast_Addresses() {
   RedrawType display = REDRAW_ALL;  // redraw level
   bool process = true;              // process while true
 
-  int width = 0;
-  int height = 0;
-
   RemapControlType* scheme = Get_Color_Scheme();
 
   PixelView& view = TheScreen().visible_view();
 
-  // Format_Window_String rewrites the buffer in place, so the title cannot
-  // be a string literal.
-  char title[] = "IP Addresses";
-  Format_Window_String(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
-                       title, view.height(), width, height);
+  const WrappedText title =
+      FormatWindowString(TextFontStyle(FontType::k6PointGradient, TPF_NOSHADOW),
+                         "IP Addresses", view.height());
 
   game::GadgetList commands;  // button list
   ColorListClass ip_address_list(
@@ -177,8 +172,8 @@ bool Get_Broadcast_Addresses() {
         //...............................................................
         TextPrinter(view,
                     {scheme, game::kTransparentBlack, kTextFont, kTextFlags})
-            .Print("IP Addresses",
-                   {d_dialog_cx - (width / 2), dialog.y() + 50});
+            .Print(title.text,
+                   {d_dialog_cx - (title.width / 2), dialog.y() + 50});
 
         //...............................................................
         //	Rebuild the button list

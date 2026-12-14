@@ -9,7 +9,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <span>
-#include <string>
 #include <string_view>
 
 #include "absl/strings/str_cat.h"
@@ -207,17 +206,10 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   }
 
   const BriefingPage split = SplitBriefingPage(text);
-  const std::string_view page_text = split.page;
-
-  // A copy for Format_Window_String() to break into lines.
-  std::string page(page_text);
-  int box_width = 0;
-  int box_height = 0;
-  Format_Window_String(font, page, 300, box_width, box_height);
+  const WrappedText page = FormatWindowString(font, split.page, 300);
   // Room for the margins, and for the row of buttons when there is one.
-  box_height += button_count == 0 ? 30 : 60;
-
-  const base::Rect box = base::Rect::CenteredIn(box_width, box_height,
+  const int box_height = page.height + (button_count == 0 ? 30 : 60);
+  const base::Rect box = base::Rect::CenteredIn(page.width, box_height,
                                                 view.width(), view.height());
 
   // Build all three buttons; only the ones with a text join the list. A lone
@@ -295,12 +287,10 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
   std::ranges::copy(kPaperInkColors, typing_font.palette.begin());
   int cursor_x = box.x() + 20;
   int cursor_y = box.y() + 25;
-  // Type the page out. '\r' is a break Format_Window_String() made and '@'
-  // one the author wrote; character 20 is Westwood's space-tab code, which is
-  // not drawn. A key press stops the pauses at the line breaks. A page can
-  // be empty: one cut just before the message's last character, a space.
-  for (const char& ch : page) {
-    if (ch == '\r' || ch == '@') {
+  // Both authored and automatic line breaks are now '\r'. A key press
+  // stops the pauses at breaks. Skip Westwood's space-tab code (20).
+  for (const char& ch : page.text) {
+    if (ch == '\r') {
       cursor_x = box.x() + 20;
       cursor_y += FontLineHeight(typing_font);
 
@@ -312,7 +302,7 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
         cursor_x += CharPixelWidth(typing_font, ch);
       }
     }
-    if (ch == '\r' || ch == '@') {
+    if (ch == '\r') {
       engine::audio::TheAudio().Play(line_break_sound, 255,
                                      TheOptions().Normalize_Volume(135));
       engine::platform::Countdown<engine::platform::SystemTickSource>
@@ -436,7 +426,7 @@ int ShowBriefingMessageBox(std::string_view text, int left_text_id,
 
   // Handle MORE button - recurse to show next page (no fade on subsequent
   // pages).
-  if (choice == more_button_number - 1 && text.size() > page_text.size()) {
+  if (choice == more_button_number - 1 && text.size() > split.page.size()) {
     return ShowBriefingMessageBox(split.rest, left_text_id, right_text_id,
                                   /*fade_to_black=*/false);
   }

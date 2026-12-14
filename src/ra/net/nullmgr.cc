@@ -61,7 +61,6 @@
 #include <cstring>
 #include <memory>
 #include <optional>
-#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -71,7 +70,6 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/number_parse.h"
-#include "base/strings/safe_string.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/net/nullconn.h"
@@ -240,32 +238,13 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   ------------------------------------------------------------------------*/
   int error_count = 0;
 
-  int width = 0;
-  int height = 0;  // dialog dimensions
-  char buffer[80 * 3];
-
-  /*
-  ** Get resolution factor
-  */
-  //	int	factor = visible_view.width()/320;
-
-  /*------------------------------------------------------------------------
-  Determine the dimensions of the text to be used for the dialog box.
-  These dimensions will control how the dialog box looks.
-  ------------------------------------------------------------------------*/
-  base::SafeCopy(buffer, TextString(TXT_INITIALIZING_MODEM));
-
   PixelView& view = TheScreen().visible_view();
-
-  const int lines = Format_Window_String(TextFontStyle(kTextFont, kTextFlags),
-                                         buffer, view.height(), width, height);
-
-  width = std::max(width, 180);
-  width += 80;
-  height += 80;
-
+  const WrappedText prompt =
+      FormatWindowString(TextFontStyle(kTextFont, kTextFlags),
+                         TextStringView(TXT_INITIALIZING_MODEM), view.height());
   const base::Rect box =
-      base::Rect::CenteredIn(width, height, view.width(), view.height());
+      base::Rect::CenteredIn(std::max(prompt.width, 180) + 80,
+                             prompt.height + 80, view.width(), view.height());
 
   /*------------------------------------------------------------------------
   Draw the dialog
@@ -279,13 +258,12 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
 
   const TextPrinter message(view, {Get_Color_Scheme(), game::kTransparentBlack,
                                    kTextFont, kTextFlags});
-  if (lines == 1) {
+  if (prompt.lines == 1) {
     message.With(TPF_CENTER)
-        .Print(buffer, {box.x() + (box.width() / 2), box.y() + 25});
+        .Print(prompt.text, {box.x() + (box.width() / 2), box.y() + 25});
   } else {
-    message.Print(buffer, {box.x() + 40, box.y() + 25});
+    message.Print(prompt.text, {box.x() + 40, box.y() + 25});
   }
-
 
   /*
   ** OK, lets not mess about any more. Just turn on echo, verbose, and result
@@ -299,6 +277,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   /*
   ** Turn on result codes.
   */
+  char buffer[81]{};
   Send_Modem_Command("ATQ0", '\r', buffer, 81, DEFAULT_TIMEOUT / 2, 2);
 
   /*
@@ -434,6 +413,14 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   return 1;
 }
 
+// The dial and answer dialogs reserve a row for the Cancel button.
+static base::Rect ModemDialogBox(const PixelView& view,
+                                 const WrappedText& prompt) {
+  return base::Rect::CenteredIn(std::max(prompt.width, 180) + 80,
+                                prompt.height + 120, view.width(),
+                                view.height());
+}
+
 /***************************************************************************
  * NullModemClass::Dial_Modem -- dials a number passed                     *
  *                                                                         *
@@ -474,29 +461,13 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   bool process = true;  // process while true
   DialStatusType dialstatus = DIAL_ERROR;
 
-  int width = 0;
-  int height = 0;  // dialog dimensions
-  /*------------------------------------------------------------------------
-  Determine the dimensions of the text to be used for the dialog box.
-  These dimensions will control how the dialog box looks.
-  ------------------------------------------------------------------------*/
-  const char* buffer_const =
-      TextString(reconnect ? TXT_MODEM_CONNERR_REDIALING : TXT_DIALING);
-
-  std::string buffer(buffer_const);
-
   PixelView& view = TheScreen().visible_view();
-
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
-  Format_Window_String(font, std::span(buffer), view.height(), width, height);
-
-  const int text_width = width;
-  width = std::max(width, 180);
-  width += 80;
-  height += 120;
-
-  const base::Rect box =
-      base::Rect::CenteredIn(width, height, view.width(), view.height());
+  const WrappedText prompt = FormatWindowString(
+      font,
+      TextStringView(reconnect ? TXT_MODEM_CONNERR_REDIALING : TXT_DIALING),
+      view.height());
+  const base::Rect box = ModemDialogBox(view, prompt);
 
   game::TextButton cancelbtn(
       kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont, kButtonFlags,
@@ -526,8 +497,8 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
 
   TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack, kTextFont,
                      kTextFlags})
-      .Print(buffer.c_str(),
-             {(view.width() / 2) - (text_width / 2), box.y() + 50});
+      .Print(prompt.text,
+             {(view.width() / 2) - (prompt.width / 2), box.y() + 50});
 
   Commands.DrawAll(view);
 
@@ -538,7 +509,8 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   /*
   ** Clear out any old modem results that might be hanging around
   */
-  SerialPort->Get_Modem_Result(60, buffer.c_str(), 81);
+  char buffer[81]{};
+  SerialPort->Get_Modem_Result(60, buffer, 81);
   /*
   ** Dial that sucker
   */
@@ -556,7 +528,7 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
   process = true;
   int delay = ModemWaitCarrier;
   while (process) {
-    delay = SerialPort->Get_Modem_Result(delay, buffer.c_str(), 81);
+    delay = SerialPort->Get_Modem_Result(delay, buffer, 81);
 
     /*.....................................................................
     Process input
@@ -573,20 +545,21 @@ DialStatusType NullModemClass::Dial_Modem(const char* string,
     }
 
     if (process) {
-      if (buffer.starts_with("CON")) {
+      const std::string_view response(buffer);
+      if (response.starts_with("CON")) {
         TheNetwork().modem_response() = buffer;
         dialstatus = DIAL_CONNECTED;
         process = false;
-      } else if (buffer.starts_with("BUSY")) {
+      } else if (response.starts_with("BUSY")) {
         dialstatus = DIAL_BUSY;
         process = false;
-      } else if (buffer.starts_with("NO C")) {
+      } else if (response.starts_with("NO C")) {
         dialstatus = DIAL_NO_CARRIER;
         process = false;
-      } else if (buffer.starts_with("NO D")) {
+      } else if (response.starts_with("NO D")) {
         dialstatus = DIAL_NO_DIAL_TONE;
         process = false;
-      } else if (buffer.starts_with("ERRO")) {
+      } else if (response.starts_with("ERRO")) {
         dialstatus = DIAL_ERROR;
         process = false;
       }
@@ -657,33 +630,15 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   DialStatusType dialstatus = DIAL_ERROR;
   bool ring = false;
 
-  int width = 0;
-  int height = 0;  // dialog dimensions
-  char text_buffer[80 * 3];
-  char comm_buffer[80 * 3];
-
-  /*------------------------------------------------------------------------
-  Determine the dimensions of the text to be used for the dialog box.
-  These dimensions will control how the dialog box looks.
-  ------------------------------------------------------------------------*/
-  if (reconnect) {
-    base::SafeCopy(text_buffer, TextString(TXT_MODEM_CONNERR_WAITING));
-  } else {
-    base::SafeCopy(text_buffer, TextString(TXT_WAITING_FOR_CALL));
-  }
-
+  char comm_buffer[81]{};
   PixelView& view = TheScreen().visible_view();
-
   const FontStyle font = TextFontStyle(kTextFont, kTextFlags);
-  Format_Window_String(font, text_buffer, view.height(), width, height);
-
-  int text_width = width;
-  width = std::max(width, 180);
-  width += 80;
-  height += 120;
-
-  base::Rect box =
-      base::Rect::CenteredIn(width, height, view.width(), view.height());
+  WrappedText prompt =
+      FormatWindowString(font,
+                         TextStringView(reconnect ? TXT_MODEM_CONNERR_WAITING
+                                                  : TXT_WAITING_FOR_CALL),
+                         view.height());
+  base::Rect box = ModemDialogBox(view, prompt);
 
   // The Cancel button sits at the bottom centre of `dialog`.
   const auto cancel_position = [&font](const base::Rect& dialog) {
@@ -748,8 +703,8 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
         TextPrinter(view, {Get_Color_Scheme(), game::kTransparentBlack,
                            kTextFont, kTextFlags})
-            .Print(text_buffer,
-                   {(view.width() / 2) - (text_width / 2), box.y() + 50});
+            .Print(prompt.text,
+                   {(view.width() / 2) - (prompt.width / 2), box.y() + 50});
 
         Commands.DrawAll(view);
       }
@@ -777,17 +732,9 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
 
     if (process) {
       if (std::string_view(comm_buffer).starts_with("RING")) {
-        base::SafeCopy(text_buffer, TextString(TXT_ANSWERING));
-
-        Format_Window_String(font, text_buffer, view.height(), width, height);
-
-        text_width = width;
-        width = std::max(width, 180);
-        width += 80;
-        height += 120;
-
-        box =
-            base::Rect::CenteredIn(width, height, view.width(), view.height());
+        prompt = FormatWindowString(font, TextStringView(TXT_ANSWERING),
+                                    view.height());
+        box = ModemDialogBox(view, prompt);
         cancelbtn.SetPosition(cancel_position(box));
 
         static constexpr unsigned char kAnswerCommand[] = {'A', 'T', 'A', '\r'};

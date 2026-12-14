@@ -55,7 +55,9 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <span>
+#include <string>
 #include <string_view>
 
 #include "base/array.h"
@@ -63,6 +65,7 @@
 #include "base/flags.h"
 #include "base/point.h"
 #include "base/rect.h"
+#include "base/types.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
@@ -281,54 +284,47 @@ void DrawColorBox(PixelView& view, const base::Rect& box,
            selected ? BOXSTYLE_DOWN : BOXSTYLE_RAISED, false);
 }
 
-// Returns true for the characters that terminate a line: the carriage return
-// this routine writes as its hard break, the author supplied break marker
-// ('@') and the string terminator.
-static constexpr bool Is_Line_Break(const char c) {
+static constexpr bool IsLineBreak(const char c) {
   return c == '\r' || c == '@' || c == '\0';
 }
 
-int Format_Window_String(const FontStyle& font, std::span<char> string,
-                         int max_line_len, int& width, int& height) {
-  width = 0;
-  height = 0;
-
-  if (string.empty()) {
-    return 0;
-  }
-
-  int lines = 0;
-  size_t cursor = 0;
-  while (cursor < string.size() && base::At(string, cursor) != '\0') {
+WrappedText FormatWindowString(const FontStyle& font,
+                               const std::string_view text,
+                               const int max_width) {
+  WrappedText result{.text = std::string(text)};
+  const std::span chars(result.text);
+  const base::ssize length = std::ssize(chars);
+  base::ssize cursor = 0;
+  while (cursor < length && base::At(chars, cursor) != '\0') {
     const auto line_start = cursor;
-    height += FontLineHeight(font);
-    ++lines;
+    ++result.lines;
     int line_len = 0;
-    while (cursor < string.size() && line_len < max_line_len &&
-           !Is_Line_Break(base::At(string, cursor))) {
-      line_len += CharPixelWidth(font, base::At(string, cursor++));
+    while (cursor < length && line_len < max_width &&
+           !IsLineBreak(base::At(chars, cursor))) {
+      line_len += CharPixelWidth(font, base::At(chars, cursor++));
     }
-    if (line_len >= max_line_len) {
+    if (line_len >= max_width) {
       const auto overflow = cursor;
       while (cursor > line_start &&
-             (cursor == string.size() || base::At(string, cursor) != ' ')) {
-        line_len -= CharPixelWidth(font, base::At(string, --cursor));
+             (cursor == length || base::At(chars, cursor) != ' ')) {
+        line_len -= CharPixelWidth(font, base::At(chars, --cursor));
       }
       if (cursor == line_start) {
         cursor = overflow > line_start ? overflow - 1 : line_start;
         line_len = 0;
         for (auto c = line_start; c < cursor; ++c) {
-          line_len += CharPixelWidth(font, base::At(string, c));
+          line_len += CharPixelWidth(font, base::At(chars, c));
         }
       }
     }
-    width = std::max(line_len, width);
-    if (cursor < string.size() && base::At(string, cursor) != '\0') {
-      base::At(string, cursor++) = '\r';
+    result.width = std::max(result.width, line_len);
+    if (cursor < length && base::At(chars, cursor) != '\0') {
+      base::At(chars, cursor++) = '\r';
     }
   }
 
-  return lines;
+  result.height = result.lines * FontLineHeight(font);
+  return result;
 }
 
 /***********************************************************************************************

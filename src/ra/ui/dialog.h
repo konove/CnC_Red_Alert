@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 #include "absl/base/attributes.h"
@@ -19,20 +20,23 @@ namespace ra {
 
 void Draw_Caption(PixelView& view, int text, int x, int y, int w);
 void Draw_Caption(PixelView& view, const char* text, int x, int y, int w);
-// Word wraps "string" in place so that no line exceeds "max_line_len" pixels
-// when rendered in `font`.
-//
-// Line breaks are written directly into the buffer: the space (or the '@'
-// marker, which callers use to request an explicit break) at each break point
-// is overwritten with '\r'. The string therefore keeps its original length and
-// must be writable; never pass a string literal. If a single word is wider
-// than "max_line_len" the line is broken mid word, which costs one character.
-//
-// "width" receives the pixel width of the widest resulting line and "height"
-// the total pixel height of all lines. Returns the number of lines, or 0 if
-// "string" is nullptr.
-int Format_Window_String(const FontStyle& font, std::span<char> string,
-                         int max_line_len, int& width, int& height);
+
+// The text to print and the space it occupies in the chosen font.
+struct WrappedText {
+  std::string text;
+  int lines = 0;
+  int width = 0;   // Pixel width of the widest line.
+  int height = 0;  // Total pixel height of all lines.
+};
+
+// Returns a copy of `text` wrapped at `max_width` pixels in `font`. Spaces at
+// line breaks and explicit '@' markers become '\r'. A word that reaches the
+// limit on its own loses one character to the break. Measurement stops at
+// the first null character. Empty text has zero lines, width and height.
+[[nodiscard]] WrappedText FormatWindowString(const FontStyle& font,
+                                             std::string_view text,
+                                             int max_width);
+
 extern void Dialog_Box(int x, int y, int w, int h);
 // Draws a bordered box into `view`.
 //

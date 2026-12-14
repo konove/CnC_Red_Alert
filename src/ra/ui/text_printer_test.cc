@@ -1,7 +1,9 @@
-// Tests TextPrinter: where a text lands for each justification, what With()
-// and Plain() change, and how PrintClipped() cuts and tabs.
+// Tests word wrapping and TextPrinter: where a text lands for each
+// justification, what With() and Plain() change, and how PrintClipped() cuts
+// and tabs.
 
 #include <algorithm>
+#include <string>
 #include <string_view>
 
 #include "absl/base/attributes.h"
@@ -18,6 +20,45 @@
 
 namespace ra {
 namespace {
+
+// An empty font contributes no glyph metrics, so the spacing alone gives
+// each character a three-pixel advance and each line seven pixels.
+const FontStyle kWrapFont{.font = {}, .x_spacing = 3, .y_spacing = 7};
+
+TEST(FormatWindowStringTest, EmptyTextHasNoLines) {
+  const WrappedText wrapped = FormatWindowString(kWrapFont, {}, 20);
+  EXPECT_TRUE(wrapped.text.empty());
+  EXPECT_EQ(wrapped.lines, 0);
+  EXPECT_EQ(wrapped.width, 0);
+  EXPECT_EQ(wrapped.height, 0);
+}
+
+TEST(FormatWindowStringTest, WrapsOnlyTheRequestedViewAndLeavesItsSourceAlone) {
+  const std::string source = "one two!more";
+  const WrappedText wrapped =
+      FormatWindowString(kWrapFont, std::string_view(source).substr(0, 8), 16);
+  EXPECT_EQ(source, "one two!more");
+  EXPECT_EQ(wrapped.text, "one\rtwo!");
+  EXPECT_EQ(wrapped.lines, 2);
+  EXPECT_EQ(wrapped.width, 12);
+  EXPECT_EQ(wrapped.height, 14);
+}
+
+TEST(FormatWindowStringTest, CountsInteriorBlankLinesButNoLineAfterFinalBreak) {
+  const WrappedText wrapped = FormatWindowString(kWrapFont, "abc@\rd@", 20);
+  EXPECT_EQ(wrapped.text, "abc\r\rd\r");
+  EXPECT_EQ(wrapped.lines, 3);
+  EXPECT_EQ(wrapped.width, 9);
+  EXPECT_EQ(wrapped.height, 21);
+}
+
+TEST(FormatWindowStringTest, MeasuresTheVisiblePartOfAnOverlongWord) {
+  const WrappedText wrapped = FormatWindowString(kWrapFont, "abcde", 10);
+  EXPECT_EQ(wrapped.text, "abc\re");
+  EXPECT_EQ(wrapped.lines, 2);
+  EXPECT_EQ(wrapped.width, 9);
+  EXPECT_EQ(wrapped.height, 14);
+}
 
 // The box around the pixels of one colour on a page.
 struct Extent {
