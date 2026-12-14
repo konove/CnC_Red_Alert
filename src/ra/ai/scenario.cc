@@ -155,13 +155,13 @@ static void StartInheritedMissionTimer() {
   }
 }
 
-// The start every ending shares: the normal mouse, hidden, the quiet theme,
-// and in a multiplayer game its name cleared, so ServiceRealTime() stops
-// answering game queries for it.
+// Every ending restores the normal cursor, hides it, and fades out the music.
+// Clearing the multiplayer game name also stops ServiceRealTime() from
+// answering queries about the game.
 static void BeginEnding() {
   TheMap().Set_Default_Mouse(MOUSE_NORMAL);
   game::TheMouse().Hide();
-  TheThemePlayer().Queue(Theme::kQuiet);
+  TheThemePlayer().FadeOut();
   if (TheSession().Type != GAME_NORMAL) {
     base::At(TheSession().GameName, 0) = 0;
   }
@@ -791,7 +791,7 @@ void RestartMission() {
   // Started before the restart, so the time spent loading counts towards it.
   engine::platform::Countdown<engine::platform::SystemTickSource> message_timer;
   message_timer.Set(int64_t{kTicksPerSecond} * 4);
-  TheThemePlayer().Queue(Theme::kQuiet);
+  TheThemePlayer().FadeOut();
 
   MessageDialog().Show(TXT_RESTARTING, TXT_NONE);
 
