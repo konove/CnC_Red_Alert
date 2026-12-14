@@ -183,6 +183,7 @@ static void Announce(const char* text, const VoxType voice) {
   announcement_timer.Set(int64_t{kTimerSecond} * 3);
   // Let whatever is being said finish before the announcement.
   while (IsSpeaking()) {
+    ServiceRealTime();
   }
   Speak(voice);
   while (announcement_timer.HasTimeLeft() || IsSpeaking()) {
