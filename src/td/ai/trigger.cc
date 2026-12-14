@@ -106,6 +106,32 @@
 
 namespace td {
 
+namespace {
+
+// All three kinds of trigger can name a side the scenario doesn't include.
+// Like a missing team, a missing house leaves the action with nothing to do.
+void ChargeNuke() {
+  if (HouseClass* house = HouseClass::As_Pointer(HOUSE_BAD)) {
+    house->NukeStrike.Enable(true, false);
+    house->NukeStrike.Forced_Charge(house == ThePlayer());
+  }
+}
+
+void ChargeIonCannon() {
+  if (HouseClass* house = HouseClass::As_Pointer(HOUSE_GOOD)) {
+    house->IonCannon.Enable(true, false);
+    house->IonCannon.Forced_Charge(house == ThePlayer());
+  }
+}
+
+void BeginProduction(const HousesType side) {
+  if (HouseClass* house = HouseClass::As_Pointer(side)) {
+    house->Begin_Production();
+  }
+}
+
+}  // namespace
+
 static void Do_All_To_Hunt();
 
 // #define FIXUP 0
@@ -366,13 +392,13 @@ bool TriggerClass::Action_Need_Team(ActionType action) {
  * HISTORY: * 07/29/1995 JLB : Created. *
  *=============================================================================================*/
 TriggerClass::~TriggerClass() {
-  if (TheGameState().active() && House != HOUSE_NONE &&
-      Action == ACTION_ALLOWWIN) {
-    if (HouseClass::As_Pointer(House)->Blockage) {
-      HouseClass::As_Pointer(House)->Blockage--;
+  if (TheGameState().active() && Action == ACTION_ALLOWWIN) {
+    if (HouseClass* house = HouseClass::As_Pointer(House)) {
+      if (house->Blockage != 0) {
+        house->Blockage--;
+      }
+      house->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
     }
-    HouseClass::As_Pointer(House)->BorrowedTime.Set(int64_t{kTicksPerSecond} *
-                                                    4);
   }
 }
 
@@ -459,15 +485,11 @@ bool TriggerClass::Spring(EventType event, ObjectClass* obj) {
   TriggerClass* trig = nullptr;
   switch (Action) {
     case ACTION_NUKE:
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Forced_Charge(
-          ThePlayer()->Class->House == HOUSE_BAD);
+      ChargeNuke();
       break;
 
     case ACTION_ION:
-      HouseClass::As_Pointer(HOUSE_GOOD)->IonCannon.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_GOOD)
-          ->IonCannon.Forced_Charge(ThePlayer()->Class->House == HOUSE_GOOD);
+      ChargeIonCannon();
       break;
 
     case ACTION_WINLOSE:
@@ -554,7 +576,7 @@ bool TriggerClass::Spring(EventType event, ObjectClass* obj) {
       break;
 
     case ACTION_BEGIN_PRODUCTION:
-      HouseClass::As_Pointer(House)->Begin_Production();
+      BeginProduction(House);
       break;
 
     case ACTION_AUTOCREATE:
@@ -674,15 +696,11 @@ bool TriggerClass::Spring(EventType event, Cell cell) {
   TriggerClass* trig = nullptr;
   switch (Action) {
     case ACTION_NUKE:
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Forced_Charge(
-          ThePlayer()->Class->House == HOUSE_BAD);
+      ChargeNuke();
       break;
 
     case ACTION_ION:
-      HouseClass::As_Pointer(HOUSE_GOOD)->IonCannon.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_GOOD)
-          ->IonCannon.Forced_Charge(ThePlayer()->Class->House == HOUSE_GOOD);
+      ChargeIonCannon();
       break;
 
     case ACTION_AUTOCREATE:
@@ -716,13 +734,14 @@ bool TriggerClass::Spring(EventType event, Cell cell) {
       break;
 
     case ACTION_AIRSTRIKE:
-      HouseClass::As_Pointer(House)->AirStrike.Enable(false, true);
-      if (House == ThePlayer()->Class->House) {
-        ThePlayer()->AirStrike.Forced_Charge(true);
-        TheMap().Add(RTTI_SPECIAL, static_cast<int>(SPC_AIR_STRIKE));
-        base::At(TheMap().Column, 1).Flag_To_Redraw();
+      if (HouseClass* house = HouseClass::As_Pointer(House)) {
+        house->AirStrike.Enable(false, true);
+        if (house == ThePlayer()) {
+          house->AirStrike.Forced_Charge(true);
+          TheMap().Add(RTTI_SPECIAL, static_cast<int>(SPC_AIR_STRIKE));
+          base::At(TheMap().Column, 1).Flag_To_Redraw();
+        }
       }
-      //			PlayerPtr->Make_Air_Strike_Available(true);
       break;
 
     case ACTION_DZ:
@@ -742,11 +761,8 @@ bool TriggerClass::Spring(EventType event, Cell cell) {
       break;
 
     case ACTION_BEGIN_PRODUCTION:
-      if (ThePlayer()->Class->House == HOUSE_GOOD) {
-        HouseClass::As_Pointer(HOUSE_BAD)->Begin_Production();
-      } else {
-        HouseClass::As_Pointer(HOUSE_GOOD)->Begin_Production();
-      }
+      BeginProduction(ThePlayer()->Class->House == HOUSE_GOOD ? HOUSE_BAD
+                                                              : HOUSE_GOOD);
       break;
 
     case ACTION_CREATE_TEAM:
@@ -865,15 +881,11 @@ bool TriggerClass::Spring(EventType event, HousesType house, int64_t data) {
   TriggerClass* trig = nullptr;
   switch (Action) {
     case ACTION_NUKE:
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_BAD)->NukeStrike.Forced_Charge(
-          ThePlayer()->Class->House == HOUSE_BAD);
+      ChargeNuke();
       break;
 
     case ACTION_ION:
-      HouseClass::As_Pointer(HOUSE_GOOD)->IonCannon.Enable(true, false);
-      HouseClass::As_Pointer(HOUSE_GOOD)
-          ->IonCannon.Forced_Charge(ThePlayer()->Class->House == HOUSE_GOOD);
+      ChargeIonCannon();
       break;
 
     /*
@@ -885,7 +897,9 @@ bool TriggerClass::Spring(EventType event, HousesType house, int64_t data) {
       break;
 
     case ACTION_AUTOCREATE:
-      HouseClass::As_Pointer(House)->IsAlerted = true;
+      if (HouseClass* target = HouseClass::As_Pointer(House)) {
+        target->IsAlerted = true;
+      }
       break;
 
     case ACTION_DESTROY_XXXX:
@@ -938,7 +952,7 @@ bool TriggerClass::Spring(EventType event, HousesType house, int64_t data) {
       break;
 
     case ACTION_BEGIN_PRODUCTION:
-      HouseClass::As_Pointer(House)->Begin_Production();
+      BeginProduction(House);
       break;
 
     case ACTION_CREATE_TEAM:
@@ -1086,31 +1100,15 @@ void TriggerClass::Read_INI(const engine::file::IniFile& ini) {
   **	Loop for all trigger entries.
   */
   for (const auto& [name, entry] : ini.Entries(INI_Name())) {
-    /*
-    **	Create a new trigger.
-    */
-    auto* trigger =
-        base::NewPooled<TriggerClass>();  // Working trigger pointer.
-
-    /*
-    **	Set its name.
-    */
-    trigger->Set_Name(name);
-
-    /*
-    **	Fill in the trigger.
-    */
+    auto* const trigger = base::NewPooled<TriggerClass>();
+    if (trigger == nullptr) {
+      break;
+    }
     trigger->Fill_In(name, entry);
 
-    /*
-    **	Add 'trigger' to the House's list.
-    */
-    //		if (trigger->House != HOUSE_NONE && trigger->Event !=
-    // EVENT_PLAYER_ENTERED) { 		if (Event_Need_House(trigger->Event) &&
-    //! Event_Need_Object(trigger->Event)) {
-    if (trigger->House != HOUSE_NONE) {
+    if (HouseClass* house = HouseClass::As_Pointer(trigger->House)) {
       if (trigger->Action == ACTION_ALLOWWIN) {
-        HouseClass::As_Pointer(trigger->House)->Blockage++;
+        house->Blockage++;
       }
       TheWorld().house_triggers().at(trigger->House).push_back(trigger);
       trigger->AttachCount++;
@@ -1230,7 +1228,7 @@ void TriggerClass::Write_INI(engine::file::IniFile& ini, bool refresh) {
     if (trigger->House == HOUSE_NONE) {
       hname = "None";
     } else {
-      hname = HouseClass::As_Pointer(trigger->House)->Class->IniName;
+      hname = HouseTypeClass::As_Reference(trigger->House).IniName;
     }
 
     if (trigger->Team == nullptr) {

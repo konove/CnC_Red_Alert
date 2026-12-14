@@ -17,6 +17,7 @@
 #include "game/core/game_clock.h"
 #include "game/sim/enums.h"
 #include "gtest/gtest.h"
+#include "ra/ai/trigger.h"
 #include "ra/ai/trigger_action.h"
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
@@ -407,6 +408,39 @@ TEST_F(ScenarioWorldTest, DerivingFilesEachTriggerWhereItsEventsAttach) {
   EXPECT_EQ(TheWorld().logic_triggers().size(), 1U);
   EXPECT_EQ(TheWorld().house_triggers().at(HOUSE_USSR).size(), 1U);
   EXPECT_EQ(TheObjectHeaps().trigger().Count(), 1);
+}
+
+TEST_F(ScenarioWorldTest, MissingHousesLeaveOtherTriggerAttachmentsIntact) {
+  for (const HousesType house : {HOUSE_NONE, HOUSE_ENGLAND}) {
+    TriggerType& type = MakeTriggerType();
+    type.house = house;
+    type.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  }
+
+  DeriveInTheEditor();
+
+  EXPECT_EQ(TheWorld().map_triggers().size(), 2U);
+  EXPECT_EQ(TheWorld().logic_triggers(), TheWorld().map_triggers());
+  EXPECT_TRUE(TheWorld().house_triggers().at(HOUSE_ENGLAND).empty());
+  EXPECT_TRUE(TheWorld().house_triggers().at(HOUSE_USSR).empty());
+  EXPECT_EQ(ussr_->Blockage, 0);
+}
+
+TEST_F(ScenarioWorldTest, AFullHeapSkipsOnlyTriggersThatNeedANewInstance) {
+  TheObjectHeaps().trigger().Reset(1);
+  TriggerType& skipped = MakeTriggerType();
+  skipped.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  auto* const existing = FindOrMakeTrigger(&MakeTriggerType());
+  ASSERT_NE(existing, nullptr);
+
+  DeriveInTheEditor();
+
+  ASSERT_EQ(TheWorld().map_triggers().size(), 1U);
+  EXPECT_EQ(TheWorld().map_triggers().front(), existing);
+  EXPECT_EQ(TheWorld().logic_triggers(), TheWorld().map_triggers());
+  EXPECT_EQ(TheWorld().house_triggers().at(HOUSE_USSR),
+            TheWorld().map_triggers());
+  EXPECT_EQ(ussr_->Blockage, 0);
 }
 
 TEST_F(ScenarioWorldTest, AnAllowWinActionHoldsTheHousesWinBack) {

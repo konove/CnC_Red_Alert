@@ -336,6 +336,10 @@ MessageLabel* MessageListClass::Add_Message(const char* name, int id,
                                             PlayerColorType color,
                                             FontType font, TextPrintType style,
                                             int timeout) {
+  if (txt == nullptr) {
+    return nullptr;
+  }
+
   MessageLabel* txtlabel = nullptr;
   int i = 0;
   char message[MAX_MESSAGE_LENGTH + 30];

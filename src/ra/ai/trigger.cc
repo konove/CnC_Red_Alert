@@ -62,11 +62,12 @@ TriggerInstance::~TriggerInstance() {
   if (TheGameState().active() && type_ != nullptr &&
       type_->house != HOUSE_NONE &&
       type_->action1->type() == TriggerActionType::kAllowWin) {
-    HouseClass* house = HouseClass::As_Pointer(type_->house);
-    if (house->Blockage != 0) {
-      house->Blockage--;
+    if (HouseClass* house = HouseClass::As_Pointer(type_->house)) {
+      if (house->Blockage != 0) {
+        house->Blockage--;
+      }
+      house->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
     }
-    house->BorrowedTime.Set(int64_t{kTicksPerSecond} * 4);
   }
   // Marks the slot as no longer holding a trigger, for the heap checks.
   ID = -1;

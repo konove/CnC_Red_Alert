@@ -841,17 +841,36 @@ void DeriveScenarioState() {
 
     DCHECK(trigger_type != nullptr);
 
-    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kMap)) {
-      TheWorld().map_triggers().push_back(FindOrMakeTrigger(trigger_type));
+    HouseClass* const house = HouseClass::As_Pointer(trigger_type->house);
+    const TriggerAttachment attachments = trigger_type->AttachesTo();
+    const bool on_map = base::Any(attachments & TriggerAttachment::kMap);
+    const bool on_logic = base::Any(attachments & TriggerAttachment::kGeneral);
+    const bool on_house =
+        house != nullptr && base::Any(attachments & TriggerAttachment::kHouse);
+    if (on_map || on_logic || on_house) {
+      TriggerInstance* const trigger = FindOrMakeTrigger(trigger_type);
+      if (trigger == nullptr) {
+        // A full heap leaves no trigger to fire or release a win blockage.
+        continue;
+      }
+      if (on_map) {
+        TheWorld().map_triggers().push_back(trigger);
+      }
+      if (on_logic) {
+        TheWorld().logic_triggers().push_back(trigger);
+      }
+      if (on_house) {
+        TheWorld().house_triggers().at(trigger_type->house).push_back(trigger);
+      }
     }
-    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kGeneral)) {
-      TheWorld().logic_triggers().push_back(FindOrMakeTrigger(trigger_type));
-    }
-    if (base::Any(trigger_type->AttachesTo() & TriggerAttachment::kHouse)) {
-      TheWorld()
-          .house_triggers()
-          .at(trigger_type->house)
-          .push_back(FindOrMakeTrigger(trigger_type));
+
+    // Count "allow win" once per type, including types attached only to
+    // objects or cells. The second action only runs outside MULTI_ONLY.
+    if (house != nullptr &&
+        (trigger_type->action1->type() == TriggerActionType::kAllowWin ||
+         (trigger_type->action_control != MULTI_ONLY &&
+          trigger_type->action2->type() == TriggerActionType::kAllowWin))) {
+      house->Blockage++;
     }
   }
 
@@ -878,20 +897,6 @@ void DeriveScenarioState() {
   if (TheScenario().inherits_objects()) {
     for (const auto& object : TheWorld().carryover()) {
       object.Recreate();
-    }
-  }
-
-  // A house cannot win while any of its "allow win" actions has yet to fire,
-  // so count them per house. The second action only runs when the trigger
-  // has more than one (action control other than MULTI_ONLY).
-  for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
-       index++) {
-    const TriggerType* trigger_type =
-        TheObjectHeaps().trigger_type().ActiveAt(index);
-    if (trigger_type->action1->type() == TriggerActionType::kAllowWin ||
-        (trigger_type->action_control != MULTI_ONLY &&
-         trigger_type->action2->type() == TriggerActionType::kAllowWin)) {
-      HouseClass::As_Pointer(trigger_type->house)->Blockage++;
     }
   }
 

@@ -186,6 +186,8 @@ class MessageListClass {
   void Init(int x, int y, int max_msg, int maxchars, int height, int edit_x,
             int edit_y, int overflow_on, int over_start, int over_end,
             int width = 640);
+  // Adds txt with an optional sender name. Returns nullptr without adding
+  // a message if txt is null.
   // The label belongs to Labels; the lifetime analysis cannot follow it
   // through the vector's unique_ptr.
   MessageLabel* Add_Message(

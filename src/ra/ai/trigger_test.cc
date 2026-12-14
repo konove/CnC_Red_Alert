@@ -302,6 +302,8 @@ TEST_F(TriggerTest, OnlyAnAllowWinTriggerOfAHouseReleasesAWin) {
   house_->Blockage = 1;
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
   type_->action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  type_->house = HOUSE_ENGLAND;
+  base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
   type_->house = HOUSE_NONE;
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
 

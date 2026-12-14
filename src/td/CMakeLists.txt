@@ -228,7 +228,8 @@ apply_dotenv_settings(td_special_options_test)
 # Reads scenarios in a real Game on a headless screen.
 add_gtest(
     NAME td_scenario_test
-    SOURCES ai/scenario_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL} startup/startup.cc
+    SOURCES ai/scenario_test.cc ai/trigger_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
+            startup/startup.cc
     LIBS td_engine absl::core_headers
 )
 target_compile_definitions(td_scenario_test PRIVATE TD_NO_ENTRY_POINT=1)
