@@ -145,9 +145,9 @@ bool TeamType::Edit() {
   DropListClass house_drop(
       kUiSkin, kButtonHouse, house_text, sizeof(house_text), FontType::kEditor,
       TPF_NOSHADOW,
-      base::Rect{name_edit.x() + name_edit.width() + kFieldSpacingX,
-                 name_edit.y(), 55, 8 * 5},
-      up_shape, down_shape);
+      base::Point{name_edit.x() + name_edit.width() + kFieldSpacingX,
+                  name_edit.y()},
+      55, 8 * 5, up_shape, down_shape);
   for (const HousesType house : magic_enum::enum_values<HousesType>()) {
     house_drop.Add_Item(HouseTypeClass::As_Reference(house).IniName);
   }
@@ -213,7 +213,7 @@ bool TeamType::Edit() {
   DropListClass trigger_drop(
       kUiSkin, kButtonTrigger, trigger_text, sizeof(trigger_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kDialogX + kDialogW - 95, members_button.y(), 60, 8 * 5},
+      base::Point{kDialogX + kDialogW - 95, members_button.y()}, 60, 8 * 5,
       up_shape, down_shape);
   trigger_drop.Add_Item("<NONE>");
   for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
@@ -277,7 +277,7 @@ bool TeamType::Edit() {
   DropListClass mission_drop(
       kUiSkin, kButtonMission1, mission_text, sizeof(mission_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{reinforce_check.x(), reinforce_check.y() + 15, 170, 8 * 8},
+      base::Point{reinforce_check.x(), reinforce_check.y() + 15}, 170, 8 * 8,
       up_shape, down_shape);
   for (const TeamMissionType mission :
        magic_enum::enum_values<TeamMissionType>()) {
@@ -302,9 +302,9 @@ bool TeamType::Edit() {
   DropListClass quarry_drop(
       kUiSkin, kButtonQuarry, quarry_text, sizeof(quarry_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
-                 100, 5 * 8},
-      up_shape, down_shape);
+      base::Point{mission_drop.x() + mission_drop.width() + 15,
+                  mission_drop.y()},
+      100, 5 * 8, up_shape, down_shape);
   for (const QuarryType q : magic_enum::enum_values<QuarryType>()) {
     quarry_drop.Add_Item(QuarryName.at(q));
   }
@@ -315,9 +315,9 @@ bool TeamType::Edit() {
   DropListClass formation_drop(
       kUiSkin, kButtonFormation, formation_text, sizeof(formation_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
-                 100, 5 * 8},
-      up_shape, down_shape);
+      base::Point{mission_drop.x() + mission_drop.width() + 15,
+                  mission_drop.y()},
+      100, 5 * 8, up_shape, down_shape);
   for (const FormationType f : magic_enum::enum_values<FormationType>()) {
     formation_drop.Add_Item(FormationName.at(f));
   }
@@ -328,9 +328,9 @@ bool TeamType::Edit() {
   DropListClass unit_mission_drop(
       kUiSkin, kButtonMission, unit_mission_text, sizeof(unit_mission_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{mission_drop.x() + mission_drop.width() + 15, mission_drop.y(),
-                 100, 5 * 8},
-      up_shape, down_shape);
+      base::Point{mission_drop.x() + mission_drop.width() + 15,
+                  mission_drop.y()},
+      100, 5 * 8, up_shape, down_shape);
   for (const MissionType m : magic_enum::enum_values<MissionType>()) {
     unit_mission_drop.Add_Item(MissionClass::Mission_Name(m));
   }

@@ -1715,12 +1715,12 @@ int MapEditClass::Load_Scenario() {
     **	Theater choice drop down list.
     */
     char theatertext[45] = "";
-    DropListClass theaterbtn(
-        kUiSkin, kListTheater, theatertext, sizeof(theatertext) - 1,
-        FontType::kEditor, TPF_NOSHADOW,
-        base::Rect{kDDialog.x() + 30, kDDialog.y() + 30, 65, 8 * 5},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
-        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass theaterbtn(kUiSkin, kListTheater, theatertext,
+                             sizeof(theatertext) - 1, FontType::kEditor,
+                             TPF_NOSHADOW,
+                             base::Point{kDDialog.x() + 30, kDDialog.y() + 30},
+                             65, 8 * 5, MixArchive::RetrieveData("EBTN-UP.SHP"),
+                             MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const TheaterType t : magic_enum::enum_values<TheaterType>()) {
       theaterbtn.Add_Item(Theaters.at(t).Name);
     }
@@ -1884,9 +1884,8 @@ int MapEditClass::Load_Scenario() {
     DropListClass intro(
         kUiSkin, kButtonIntro, introtext, sizeof(introtext), FontType::kEditor,
         TPF_NOSHADOW,
-        base::Rect{theaterbtn.x(), theaterbtn.y() + theaterbtn.height() + 24,
-                   50, 7 * 10},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        base::Point{theaterbtn.x(), theaterbtn.y() + theaterbtn.height() + 24},
+        50, 7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     intro.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
@@ -1901,7 +1900,7 @@ int MapEditClass::Load_Scenario() {
     DropListClass briefing(
         kUiSkin, kButtonBriefing, brieftext, sizeof(brieftext),
         FontType::kEditor, TPF_NOSHADOW,
-        base::Rect{intro.x() + intro.width() + 10, intro.y(), 50, 7 * 10},
+        base::Point{intro.x() + intro.width() + 10, intro.y()}, 50, 7 * 10,
         MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     briefing.Add_Item("<none>");
@@ -1912,12 +1911,12 @@ int MapEditClass::Load_Scenario() {
         static_cast<int>(TheScenario().briefing_movie()) + 1);
 
     char actiontext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass action(kUiSkin, kButtonAction, actiontext, sizeof(actiontext),
-                         FontType::kEditor, TPF_NOSHADOW,
-                         base::Rect{briefing.x() + briefing.width() + 10,
-                                    briefing.y(), 50, 7 * 10},
-                         MixArchive::RetrieveData("EBTN-UP.SHP"),
-                         MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass action(
+        kUiSkin, kButtonAction, actiontext, sizeof(actiontext),
+        FontType::kEditor, TPF_NOSHADOW,
+        base::Point{briefing.x() + briefing.width() + 10, briefing.y()}, 50,
+        7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
+        MixArchive::RetrieveData("EBTN-DN.SHP"));
     action.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       action.Add_Item(VQName.at(v));
@@ -1926,12 +1925,11 @@ int MapEditClass::Load_Scenario() {
                               1);
 
     char wintext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass win(
-        kUiSkin, kButtonWin, wintext, sizeof(wintext), FontType::kEditor,
-        TPF_NOSHADOW,
-        base::Rect{action.x() + action.width() + 10, action.y(), 50, 7 * 10},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
-        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass win(kUiSkin, kButtonWin, wintext, sizeof(wintext),
+                      FontType::kEditor, TPF_NOSHADOW,
+                      base::Point{action.x() + action.width() + 10, action.y()},
+                      50, 7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
+                      MixArchive::RetrieveData("EBTN-DN.SHP"));
     win.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       win.Add_Item(VQName.at(v));
@@ -1939,12 +1937,11 @@ int MapEditClass::Load_Scenario() {
     win.Set_Selected_Index(static_cast<int>(TheScenario().win_movie()) + 1);
 
     char losetext[engine::platform::kMaxFname + engine::platform::kMaxExt];
-    DropListClass lose(
-        kUiSkin, kButtonLose, losetext, sizeof(losetext), FontType::kEditor,
-        TPF_NOSHADOW,
-        base::Rect{win.x() + win.width() + 10, win.y(), 50, 7 * 10},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
-        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass lose(kUiSkin, kButtonLose, losetext, sizeof(losetext),
+                       FontType::kEditor, TPF_NOSHADOW,
+                       base::Point{win.x() + win.width() + 10, win.y()}, 50,
+                       7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
+                       MixArchive::RetrieveData("EBTN-DN.SHP"));
     lose.Add_Item("<none>");
     for (const VQType v : magic_enum::enum_values<VQType>()) {
       lose.Add_Item(VQName.at(v));
@@ -1969,12 +1966,11 @@ int MapEditClass::Load_Scenario() {
     **	Base house choice drop down list.
     */
     char basetext[35];
-    DropListClass basebtn(
-        kUiSkin, kButtonBase, basetext, sizeof(basetext), FontType::kEditor,
-        TPF_NOSHADOW,
-        base::Rect{kDDialog.x() + 30, kDDialog.y() + 80, 65, 7 * 10},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
-        MixArchive::RetrieveData("EBTN-DN.SHP"));
+    DropListClass basebtn(kUiSkin, kButtonBase, basetext, sizeof(basetext),
+                          FontType::kEditor, TPF_NOSHADOW,
+                          base::Point{kDDialog.x() + 30, kDDialog.y() + 80}, 65,
+                          7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
+                          MixArchive::RetrieveData("EBTN-DN.SHP"));
     for (const HousesType h : magic_enum::enum_values<HousesType>()) {
       basebtn.Add_Item(HouseTypeClass::As_Reference(h).IniName);
     }
@@ -1989,8 +1985,8 @@ int MapEditClass::Load_Scenario() {
     DropListClass themebtn(
         kUiSkin, kButtonTheme, themetext, sizeof(themetext), FontType::kEditor,
         TPF_NOSHADOW,
-        base::Rect{basebtn.x() + basebtn.width() + 30, basebtn.y(), 85, 7 * 10},
-        MixArchive::RetrieveData("EBTN-UP.SHP"),
+        base::Point{basebtn.x() + basebtn.width() + 30, basebtn.y()}, 85,
+        7 * 10, MixArchive::RetrieveData("EBTN-UP.SHP"),
         MixArchive::RetrieveData("EBTN-DN.SHP"));
     themebtn.Add_Item("<none>");
     for (const Theme th : magic_enum::enum_values<Theme>()) {

@@ -2745,8 +2745,8 @@ int Com_Scenario_Dialog(bool skirmish) {
   char housetext[25] = "";
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
                          kTextFont, kTextFlags,
-                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
+                         base::Point{d_house_x, d_house_y}, d_house_w,
+                         d_house_h, MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
   ColorListClass playerlist(kUiSkin, kButtonPlayerlist,
@@ -4666,8 +4666,8 @@ int Com_Show_Scenario_Dialog() {
   char housetext[25] = "";
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
                          kTextFont, kTextFlags,
-                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
+                         base::Point{d_house_x, d_house_y}, d_house_w,
+                         d_house_h, MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif  // OLDWAY
   game::TextButton cancelbtn(kUiSkin, kButtonCancel, TXT_CANCEL, kButtonFont,

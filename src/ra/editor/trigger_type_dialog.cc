@@ -239,13 +239,13 @@ bool TriggerType::Edit() {
   char event1_text[kChoiceSize] = "";
   TDropListClass<EventChoice*> event1_list(
       kUiSkin, kEvent1List, event1_text, sizeof(event1_text), FontType::kEditor,
-      TPF_NOSHADOW, base::Rect{kEvent1X, kEvent1Y, kListWidth, kListHeight},
+      TPF_NOSHADOW, base::Point{kEvent1X, kEvent1Y}, kListWidth, kListHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_text[kChoiceSize] = "";
   TDropListClass<EventChoice*> event2_list(
       kUiSkin, kEvent2List, event2_text, sizeof(event2_text), FontType::kEditor,
-      TPF_NOSHADOW, base::Rect{kEvent2X, kEvent2Y, kListWidth, kListHeight},
+      TPF_NOSHADOW, base::Point{kEvent2X, kEvent2Y}, kListWidth, kListHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const TriggerEventType event :
@@ -274,16 +274,14 @@ bool TriggerType::Edit() {
   char action1_text[kChoiceSize] = "";
   TDropListClass<ActionChoice*> action1_list(
       kUiSkin, kAction1List, action1_text, sizeof(action1_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1X, kAction1Y, kListWidth, kListHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kAction1X, kAction1Y},
+      kListWidth, kListHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_text[kChoiceSize] = "";
   TDropListClass<ActionChoice*> action2_list(
       kUiSkin, kAction2List, action2_text, sizeof(action2_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2X, kAction2Y, kListWidth, kListHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kAction2X, kAction2Y},
+      kListWidth, kListHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const TriggerActionType action :
        magic_enum::enum_values<TriggerActionType>()) {
@@ -373,29 +371,27 @@ bool TriggerType::Edit() {
   char event1_team_text[kNameSize] = "";
   DropListClass event1_team_list(
       kUiSkin, kEvent1Team, event1_team_text, sizeof(event1_team_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_team_text[kNameSize] = "";
   DropListClass event2_team_list(
       kUiSkin, kEvent2Team, event2_team_text, sizeof(event2_team_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action1_team_text[kNameSize] = "";
   DropListClass action1_team_list(
       kUiSkin, kAction1Team, action1_team_text, sizeof(action1_team_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_team_text[kNameSize] = "";
   DropListClass action2_team_list(
       kUiSkin, kAction2Team, action2_team_text, sizeof(action2_team_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -437,14 +433,14 @@ bool TriggerType::Edit() {
   DropListClass action1_trigger_list(
       kUiSkin, kAction1Trigger, action1_trigger_text,
       sizeof(action1_trigger_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_trigger_text[kNameSize] = "";
   DropListClass action2_trigger_list(
       kUiSkin, kAction2Trigger, action2_trigger_text,
       sizeof(action2_trigger_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -474,14 +470,14 @@ bool TriggerType::Edit() {
   DropListClass action1_bool_list(
       kUiSkin, kAction1Bool, action1_bool_text, sizeof(action1_bool_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_bool_text[kNameSize] = "";
   DropListClass action2_bool_list(
       kUiSkin, kAction2Bool, action2_bool_text, sizeof(action2_bool_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -506,14 +502,14 @@ bool TriggerType::Edit() {
   DropListClass action1_theme_list(
       kUiSkin, kAction1Theme, action1_theme_text, sizeof(action1_theme_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_theme_text[kDescriptionSize] = "";
   DropListClass action2_theme_list(
       kUiSkin, kAction2Theme, action2_theme_text, sizeof(action2_theme_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -538,14 +534,14 @@ bool TriggerType::Edit() {
   DropListClass action1_movie_list(
       kUiSkin, kAction1Movie, action1_movie_text, sizeof(action1_movie_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_movie_text[kDescriptionSize] = "";
   DropListClass action2_movie_list(
       kUiSkin, kAction2Movie, action2_movie_text, sizeof(action2_movie_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -570,14 +566,14 @@ bool TriggerType::Edit() {
   DropListClass action1_sound_list(
       kUiSkin, kAction1Sound, action1_sound_text, sizeof(action1_sound_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_sound_text[kDescriptionSize] = "";
   DropListClass action2_sound_list(
       kUiSkin, kAction2Sound, action2_sound_text, sizeof(action2_sound_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -602,14 +598,14 @@ bool TriggerType::Edit() {
   DropListClass action1_speech_list(
       kUiSkin, kAction1Speech, action1_speech_text, sizeof(action1_speech_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_speech_text[kDescriptionSize] = "";
   DropListClass action2_speech_list(
       kUiSkin, kAction2Speech, action2_speech_text, sizeof(action2_speech_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -634,14 +630,14 @@ bool TriggerType::Edit() {
   DropListClass event1_building_list(
       kUiSkin, kEvent1Building, event1_building_text,
       sizeof(event1_building_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent1DataX, kEvent1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_building_text[kDescriptionSize] = "";
   DropListClass event2_building_list(
       kUiSkin, kEvent2Building, event2_building_text,
       sizeof(event2_building_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent2DataX, kEvent2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -670,14 +666,14 @@ bool TriggerType::Edit() {
   DropListClass event1_infantry_list(
       kUiSkin, kEvent1Infantry, event1_infantry_text,
       sizeof(event1_infantry_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent1DataX, kEvent1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_infantry_text[kDescriptionSize] = "";
   DropListClass event2_infantry_list(
       kUiSkin, kEvent2Infantry, event2_infantry_text,
       sizeof(event2_infantry_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent2DataX, kEvent2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -706,14 +702,14 @@ bool TriggerType::Edit() {
   DropListClass event1_aircraft_list(
       kUiSkin, kEvent1Aircraft, event1_aircraft_text,
       sizeof(event1_aircraft_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent1DataX, kEvent1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_aircraft_text[kDescriptionSize] = "";
   DropListClass event2_aircraft_list(
       kUiSkin, kEvent2Aircraft, event2_aircraft_text,
       sizeof(event2_aircraft_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
+      base::Point{kEvent2DataX, kEvent2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -741,16 +737,14 @@ bool TriggerType::Edit() {
   char event1_unit_text[kDescriptionSize] = "";
   DropListClass event1_unit_list(
       kUiSkin, kEvent1Unit, event1_unit_text, sizeof(event1_unit_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_unit_text[kDescriptionSize] = "";
   DropListClass event2_unit_list(
       kUiSkin, kEvent2Unit, event2_unit_text, sizeof(event2_unit_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
   for (const UnitType unit : magic_enum::enum_values<UnitType>()) {
@@ -775,29 +769,27 @@ bool TriggerType::Edit() {
   char event1_house_text[kDescriptionSize] = "";
   DropListClass event1_house_list(
       kUiSkin, kEvent1House, event1_house_text, sizeof(event1_house_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent1DataX, kEvent1DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char event2_house_text[kDescriptionSize] = "";
   DropListClass event2_house_list(
       kUiSkin, kEvent2House, event2_house_text, sizeof(event2_house_text),
-      FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kEvent2DataX, kEvent2DataY, kDataWidth, kDataHeight},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
+      kDataWidth, kDataHeight, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action1_house_text[kDescriptionSize] = "";
   DropListClass action1_house_list(
       kUiSkin, kAction1House, action1_house_text, sizeof(action1_house_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_house_text[kDescriptionSize] = "";
   DropListClass action2_house_list(
       kUiSkin, kAction2House, action2_house_text, sizeof(action2_house_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
 
@@ -840,14 +832,14 @@ bool TriggerType::Edit() {
   DropListClass action1_special_list(
       kUiSkin, kAction1Special, action1_special_text,
       sizeof(action1_special_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_special_text[kDescriptionSize] = "";
   DropListClass action2_special_list(
       kUiSkin, kAction2Special, action2_special_text,
       sizeof(action2_special_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const SpecialWeaponType weapon :
@@ -878,14 +870,14 @@ bool TriggerType::Edit() {
   DropListClass action1_quarry_list(
       kUiSkin, kAction1Special, action1_quarry_text,
       sizeof(action1_quarry_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction1DataX, kAction1DataY, kDataWidth, kDataHeight},
+      base::Point{kAction1DataX, kAction1DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   char action2_quarry_text[kDescriptionSize] = "";
   DropListClass action2_quarry_list(
       kUiSkin, kAction2Special, action2_quarry_text,
       sizeof(action2_quarry_text), FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{kAction2DataX, kAction2DataY, kDataWidth, kDataHeight},
+      base::Point{kAction2DataX, kAction2DataY}, kDataWidth, kDataHeight,
       MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const QuarryType quarry : magic_enum::enum_values<QuarryType>()) {
@@ -916,12 +908,12 @@ bool TriggerType::Edit() {
   // The house that owns the trigger. The list cannot show "no house", so an
   // unset house becomes HOUSE_GOOD, even if the dialog is then cancelled.
   char owner_text[kDescriptionSize] = "";
-  DropListClass owner_list(kUiSkin, kOwnerList, owner_text, sizeof(owner_text),
-                           FontType::kEditor, TPF_NOSHADOW,
-                           base::Rect{name_edit.x() + name_edit.width() + 20,
-                                      name_edit.y(), 95, 8 * 5},
-                           MixArchive::RetrieveData("EBTN-UP.SHP"),
-                           MixArchive::RetrieveData("EBTN-DN.SHP"));
+  DropListClass owner_list(
+      kUiSkin, kOwnerList, owner_text, sizeof(owner_text), FontType::kEditor,
+      TPF_NOSHADOW,
+      base::Point{name_edit.x() + name_edit.width() + 20, name_edit.y()}, 95,
+      8 * 5, MixArchive::RetrieveData("EBTN-UP.SHP"),
+      MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const HousesType house_type : magic_enum::enum_values<HousesType>()) {
     owner_list.Add_Item(HouseTypeClass::As_Reference(house_type).IniName);
   }
@@ -938,9 +930,8 @@ bool TriggerType::Edit() {
   DropListClass persistence_list(
       kUiSkin, kPersistenceList, persistence_text, sizeof(persistence_text),
       FontType::kEditor, TPF_NOSHADOW,
-      base::Rect{owner_list.x() + owner_list.width() + 20, owner_list.y(), 105,
-                 8 * 5},
-      MixArchive::RetrieveData("EBTN-UP.SHP"),
+      base::Point{owner_list.x() + owner_list.width() + 20, owner_list.y()},
+      105, 8 * 5, MixArchive::RetrieveData("EBTN-UP.SHP"),
       MixArchive::RetrieveData("EBTN-DN.SHP"));
   for (const char* const name : kPersistenceNames) {
     persistence_list.Add_Item(name);

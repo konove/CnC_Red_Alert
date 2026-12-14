@@ -49,36 +49,30 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
-#include "engine/gfx/font.h"
-#include "engine/gfx/keyframe.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/edit_field.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
 #include "game/ui/widget_skin.h"
 #include "ra/core/defines.h"
-#include "ra/ui/dialog.h"
 
 namespace ra {
 
-DropListClass::DropListClass(const game::WidgetSkin& skin, int id,
-                             std::span<char> text, int max_len, FontType font,
-                             TextPrintType flags, const base::Rect& region,
-                             std::span<const std::byte> up,
-                             std::span<const std::byte> down)
-    : game::EditField(skin, id, text, max_len, font, flags,
-                      base::Point{region.x(), region.y()}, region.width(), 18,
-                      kAlphanumeric),
-
-      ListHeight(region.height()),
-      DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
-      List(
-          skin, 0,
-          base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),
-                     region.width() + engine::gfx::KeyframeWidth(down),
-                     region.height()},
-          font, flags, up, down) {
-  set_height(FontMaxHeight(TextFontStyle(font, flags)) + 1);
+DropListClass::DropListClass(const game::WidgetSkin& skin, const int id,
+                             const std::span<char> text, const int max_len,
+                             const FontType font, const TextPrintType flags,
+                             const base::Point position, const int width,
+                             const int list_height,
+                             const std::span<const std::byte> up,
+                             const std::span<const std::byte> down)
+    : game::EditField(skin, id, text, max_len, font, flags, position, width),
+      ListHeight(list_height),
+      DropButton(skin, 0, down,
+                 base::Point{position.x() + width, position.y()}),
+      List(skin, 0,
+           base::Rect{position.x(), position.y() + DropButton.height(),
+                      width + DropButton.width(), list_height},
+           font, flags, up, down) {
   List.SetPeer(*this);
   DropButton.SetPeer(*this);
 }

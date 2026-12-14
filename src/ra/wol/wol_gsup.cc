@@ -477,7 +477,7 @@ void WOL_GameSetupDialog::Initialize() {
 
   pDropListHouse = std::make_unique<DropListClass>(
       kUiSkin, kButtonHouse, szHouseBuffer, sizeof(szHouseBuffer), kTextFont,
-      kTextFlags, base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
+      kTextFlags, base::Point{d_house_x, d_house_y}, d_house_w, d_house_h,
       MixArchive::RetrieveData("BTN-UP.SHP"),
       MixArchive::RetrieveData("BTN-DN.SHP"));
 

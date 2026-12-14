@@ -2,8 +2,12 @@
 
 #include "ra/ui/drop.h"
 
+#include <array>
+#include <cstddef>
+
 #include "base/array.h"
 #include "base/installed.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/ui/gadget.h"
@@ -43,12 +47,44 @@ class DropListClassTest : public testing::Test {
                       sizeof(text_),
                       FontType::k6Point,
                       TPF_NONE,
-                      base::Rect{0, 0, 100, 40},
+                      base::Point{0, 0},
+                      100,
+                      40,
                       {},
                       {}};
   game::Gadget button_{base::Rect{0, 0, 10, 10},
                        game::Gadget::InputFlags::kNone};
 };
+
+TEST_F(DropListClassTest, ListHeightIsIndependentOfTheFieldAndButton) {
+  // Only the shape header is read before drawing the 12 by 8 arrow.
+  std::array<std::byte, 14> arrow{};
+  base::At(arrow, 6) = std::byte{12};
+  base::At(arrow, 8) = std::byte{8};
+  char text[16] = {};
+  DropListClass drop(kUiSkin, 1, text, sizeof(text), FontType::k6Point,
+                     TPF_NONE, base::Point{10, 20}, 100, 40, {}, arrow);
+  // With no font installed the field is just the skin's one pixel of padding.
+  EXPECT_EQ(drop.region(), (base::Rect{10, 20, 100, 1}));
+  EXPECT_EQ(drop.DropButton.region(), (base::Rect{110, 20, 12, 8}));
+  EXPECT_EQ(drop.List.region(), (base::Rect{10, 28, 112, 40}));
+
+  char typed_text[16] = {};
+  TDropListClass<Item*> typed(kUiSkin, 2, typed_text, sizeof(typed_text),
+                              FontType::k6Point, TPF_NONE, base::Point{10, 20},
+                              100, 40, {}, arrow);
+  EXPECT_EQ(typed.region(), (base::Rect{10, 20, 100, 9}));
+  EXPECT_EQ(typed.DropButton.region(), drop.DropButton.region());
+  EXPECT_EQ(typed.List.region(), drop.List.region());
+
+  game::GadgetList gadgets;
+  gadgets.Add(drop);
+  gadgets.Add(typed);
+  drop.Expand();
+  typed.Expand();
+  EXPECT_EQ(drop.List.height(), 40);
+  EXPECT_EQ(typed.List.height(), 40);
+}
 
 TEST_F(DropListClassTest, TheDropButtonFollowsTheFieldIntoAGadgetList) {
   game::GadgetList gadgets;
@@ -100,7 +136,9 @@ TEST_F(DropListClassTest, ExpandingATypedListOutsideAGadgetListDoesNothing) {
                               sizeof(text),
                               FontType::k6Point,
                               TPF_NONE,
-                              base::Rect{0, 0, 100, 40},
+                              base::Point{0, 0},
+                              100,
+                              40,
                               {},
                               {}};
   typed.Expand();
@@ -153,7 +191,9 @@ TEST_F(DropListClassTest, LeavingAGadgetListDropsATypedListsKeyboardFocus) {
                               sizeof(text),
                               FontType::k6Point,
                               TPF_NONE,
-                              base::Rect{0, 0, 100, 40},
+                              base::Point{0, 0},
+                              100,
+                              40,
                               {},
                               {}};
   game::GadgetList gadgets;
@@ -195,7 +235,9 @@ TEST_F(DropListClassTest, ATypedListStaysOpenUnlessItLosesTheFocus) {
                               sizeof(text),
                               FontType::k6Point,
                               TPF_NONE,
-                              base::Rect{0, 0, 100, 40},
+                              base::Point{0, 0},
+                              100,
+                              40,
                               {},
                               {}};
   game::GadgetList gadgets;

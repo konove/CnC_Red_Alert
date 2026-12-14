@@ -50,7 +50,6 @@
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/strings/safe_string.h"
-#include "engine/gfx/keyframe.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/control.h"
 #include "game/ui/edit_field.h"
@@ -65,12 +64,13 @@ namespace ra {
 
 class DropListClass : public game::EditField {
  public:
-  // An edit field across the top of `region` with the drop button at its
-  // right; the list drops down below it, as high as `region`.
+  // A one-line field at `position`, `width` pixels wide, with the drop button
+  // to its right. The list below it is `list_height` pixels tall.
   DropListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
                 int id, std::span<char> text, int max_len, FontType font,
-                TextPrintType flags, const base::Rect& region,
-                std::span<const std::byte> up, std::span<const std::byte> down);
+                TextPrintType flags, base::Point position, int width,
+                int list_height, std::span<const std::byte> up,
+                std::span<const std::byte> down);
   ~DropListClass() override = default;
   DropListClass(DropListClass&&) = delete;
   DropListClass& operator=(DropListClass&&) = delete;
@@ -138,8 +138,8 @@ class TDropListClass : public game::EditField {
   // Laid out as DropListClass is.
   TDropListClass(const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND,
                  int id, std::span<char> text, int max_len, FontType font,
-                 TextPrintType flags, const base::Rect& region,
-                 std::span<const std::byte> up,
+                 TextPrintType flags, base::Point position, int width,
+                 int list_height, std::span<const std::byte> up,
                  std::span<const std::byte> down);
   TDropListClass(const TDropListClass<T>&) = delete;
   ~TDropListClass() override = default;
@@ -210,22 +210,19 @@ class TDropListClass : public game::EditField {
 
 template <class T>
 TDropListClass<T>::TDropListClass(
-    const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, int id,
-    std::span<char> text, int max_len, FontType font, TextPrintType flags,
-    const base::Rect& region, std::span<const std::byte> up,
-    std::span<const std::byte> down)
-    : game::EditField(skin, id, text, max_len, font, flags,
-                      base::Point{region.x(), region.y()}, region.width(), 9,
-                      kAlphanumeric),
-
-      ListHeight(region.height()),
-      DropButton(skin, 0, down, base::Point{region.right(), region.y()}),
-      List(
-          0,
-          base::Rect{region.x(), region.y() + engine::gfx::KeyframeHeight(down),
-                     region.width() + engine::gfx::KeyframeWidth(down),
-                     region.height()},
-          font, flags, up, down) {
+    const game::WidgetSkin& skin ABSL_ATTRIBUTE_LIFETIME_BOUND, const int id,
+    const std::span<char> text, const int max_len, const FontType font,
+    const TextPrintType flags, const base::Point position, const int width,
+    const int list_height, const std::span<const std::byte> up,
+    const std::span<const std::byte> down)
+    : game::EditField(skin, id, text, max_len, font, flags, position, width, 9),
+      ListHeight(list_height),
+      DropButton(skin, 0, down,
+                 base::Point{position.x() + width, position.y()}),
+      List(0,
+           base::Rect{position.x(), position.y() + DropButton.height(),
+                      width + DropButton.width(), list_height},
+           font, flags, up, down) {
   List.SetPeer(*this);
   DropButton.SetPeer(*this);
 }

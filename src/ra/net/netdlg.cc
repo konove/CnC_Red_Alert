@@ -1569,8 +1569,8 @@ static int Net_Join_Dialog() {
 #else
   DropListClass housebtn(kUiSkin, kButtonHouse, housetext, sizeof(housetext),
                          kTextFont, kTextFlags,
-                         base::Rect{d_house_x, d_house_y, d_house_w, d_house_h},
-                         MixArchive::RetrieveData("BTN-UP.SHP"),
+                         base::Point{d_house_x, d_house_y}, d_house_w,
+                         d_house_h, MixArchive::RetrieveData("BTN-UP.SHP"),
                          MixArchive::RetrieveData("BTN-DN.SHP"));
 #endif
 
