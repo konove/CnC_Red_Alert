@@ -50,6 +50,7 @@ namespace {
 constexpr std::string_view::size_type kNumberPos = 3;
 constexpr std::string_view::size_type kNumberLength = 2;
 constexpr std::string_view::size_type kVariantPos = 6;
+constexpr int kScenarioRadix = 36;
 
 }  // namespace
 
@@ -57,8 +58,7 @@ std::string MissionWithNumber(const std::string_view file_name,
                               const int scenario) {
   std::string result(file_name);
   if (result.size() >= kNumberPos + kNumberLength) {
-    result.replace(kNumberPos, kNumberLength,
-                   absl::StrFormat("%02d", scenario));
+    result.replace(kNumberPos, kNumberLength, EncodeScenarioNumber(scenario));
   }
   return result;
 }
@@ -72,19 +72,32 @@ std::string MissionWithVariant(const std::string_view file_name,
   return result;
 }
 
+std::string EncodeScenarioNumber(const int number) {
+  if (number < 100) {
+    return absl::StrFormat("%02d", number);
+  }
+  const int high = number / kScenarioRadix;
+  const int low = number % kScenarioRadix;
+  return {static_cast<char>('A' + high),
+          static_cast<char>(low < 10 ? '0' + low : 'A' + low - 10)};
+}
+
 int ParseScenarioNumber(const std::string_view digits) {
-  if (digits.size() != 2 || (digits.front() <= '9' && digits.back() <= '9')) {
+  // The editor accepts longer decimal input but reads only the first two
+  // characters when either is a letter.
+  if (digits.size() < kNumberLength ||
+      (digits.front() <= '9' && digits.at(1) <= '9')) {
     return base::ParseIntegerOr<int>(digits, 0);
   }
   const char high = digits.front();
-  const char low = digits.back();
+  const char low = digits.at(1);
   // A letter of either case counts from 'A'.
   const auto letter_value = [](const char c) {
     return c >= 'a' && c <= 'z' ? c - 'a' : c - 'A';
   };
   const int high_value = high <= '9' ? high - '0' : letter_value(high);
   const int low_value = low <= '9' ? low - '0' : letter_value(low) + 10;
-  return (36 * high_value) + low_value;
+  return (kScenarioRadix * high_value) + low_value;
 }
 
 }  // namespace ra

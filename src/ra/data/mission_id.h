@@ -1,7 +1,7 @@
 // Reads and edits the fields packed into scenario file names.
 //
 // A campaign scenario is named "SC<side><NN><dir><variant>.INI", e.g.
-// "SCG05EA.INI": NN is the two-digit scenario number and the variant letter
+// "SCG05EA.INI": NN is the two-character number and the variant letter
 // (A, B, ...) picks one of the alternative maps for that scenario.
 //
 // Multiplayer scenarios are named "SCM<id><house>.INI". Scenarios numbered
@@ -31,8 +31,8 @@ bool IsMissionCounterstrike(std::string_view file_name);
 bool IsMissionAftermath(std::string_view file_name);
 
 // Returns the campaign scenario name `file_name` with its number replaced by
-// `scenario` (0-99): ("SCG05EA.INI", 6) gives "SCG06EA.INI". Returns
-// `file_name` unchanged if it is too short to hold a number.
+// EncodeScenarioNumber(`scenario`). ("SCG05EA.INI", 6) gives "SCG06EA.INI".
+// Returns `file_name` unchanged if it is too short to hold a number.
 std::string MissionWithNumber(std::string_view file_name, int scenario);
 
 // Returns the campaign scenario name `file_name` with its variant letter
@@ -40,9 +40,13 @@ std::string MissionWithNumber(std::string_view file_name, int scenario);
 // `file_name` unchanged if it is too short to hold a variant.
 std::string MissionWithVariant(std::string_view file_name, char variant);
 
-// Reads a scenario number written as two digits, or, from 100 up, as two
-// base-36 characters of either case, the first always a letter. Anything
-// shorter than two characters is read as digits.
+// Writes the two-character scenario number field. Numbers 0-99 use two
+// decimal digits. Numbers 100-935 use base 36 with a leading letter
+// ('A' counts as zero), so 100 is "CS" and 935 is "ZZ".
+std::string EncodeScenarioNumber(int number);
+
+// Reads an encoded scenario number in either case. The editor accepts
+// decimal input of any length and ignores text after a base-36 pair.
 int ParseScenarioNumber(std::string_view digits);
 
 }  // namespace ra

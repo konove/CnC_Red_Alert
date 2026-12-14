@@ -155,6 +155,14 @@ TEST_F(ScenarioTest, NoVariantPicksOneOfTheMapsThatExist) {
   }
 }
 
+TEST_F(ScenarioTest, VariantLookupUsesTheBase36FileName) {
+  WriteGameFile("SCGCSEA.INI", "");
+
+  TheScenario().SetScenarioName(100, SCEN_PLAYER_GREECE, game::SCEN_DIR_EAST);
+
+  EXPECT_EQ(TheScenario().file_name(), "SCGCSEA.INI");
+}
+
 TEST_F(ScenarioTest, NoVariantAndNoMapGivesTheErrorLetterX) {
   TheScenario().SetScenarioName(5, SCEN_PLAYER_USSR, game::SCEN_DIR_EAST);
 
@@ -171,6 +179,15 @@ TEST_F(ScenarioTest, AdvancingKeepsTheVariantUnlessOneIsGiven) {
   TheScenario().AdvanceToNextScenario(SCEN_VAR_C);
   EXPECT_EQ(TheScenario().file_name(), "SCG07EC.INI");
   EXPECT_EQ(TheScenario().number(), 7);
+}
+
+TEST_F(ScenarioTest, AdvancingPast99KeepsTheNumberAndNameInSync) {
+  TheScenario().SetScenarioName("SCG99EA.INI");
+
+  TheScenario().AdvanceToNextScenario(SCEN_VAR_B);
+
+  EXPECT_EQ(TheScenario().file_name(), "SCGCSEB.INI");
+  EXPECT_EQ(TheScenario().number(), 100);
 }
 
 TEST_F(ScenarioTest, ChangingTheVariantKeepsTheNumber) {

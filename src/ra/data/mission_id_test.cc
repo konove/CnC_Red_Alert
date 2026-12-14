@@ -60,10 +60,35 @@ TEST(IsMissionAftermathTest, NonMatchingNames) {
   EXPECT_FALSE(IsMissionAftermath("SCG01EA.INI"));
 }
 
+TEST(ScenarioNumberTest, WritesDecimalAndBase36Fields) {
+  EXPECT_EQ(EncodeScenarioNumber(5), "05");
+  EXPECT_EQ(EncodeScenarioNumber(99), "99");
+  EXPECT_EQ(EncodeScenarioNumber(100), "CS");
+  EXPECT_EQ(EncodeScenarioNumber(108), "D0");
+  EXPECT_EQ(EncodeScenarioNumber(935), "ZZ");
+}
+
+TEST(ScenarioNumberTest, RoundTripsEveryRepresentableNumber) {
+  for (int number = 0; number <= 935; ++number) {
+    EXPECT_EQ(ParseScenarioNumber(EncodeScenarioNumber(number)), number);
+  }
+}
+
+TEST(ScenarioNumberTest, AcceptsEditorInput) {
+  EXPECT_EQ(ParseScenarioNumber("7"), 7);
+  EXPECT_EQ(ParseScenarioNumber("100"), 100);
+  EXPECT_EQ(ParseScenarioNumber("cs"), 100);
+  EXPECT_EQ(ParseScenarioNumber("D1EA"), 109);
+}
+
 TEST(MissionWithNumberTest, ReplacesTheTwoDigitNumber) {
   EXPECT_EQ(MissionWithNumber("SCG05EA.INI", 6), "SCG06EA.INI");
   EXPECT_EQ(MissionWithNumber("SCU09EB.INI", 10), "SCU10EB.INI");
   EXPECT_EQ(MissionWithNumber("SCA01EA.INI", 2), "SCA02EA.INI");
+}
+
+TEST(MissionWithNumberTest, KeepsTheDirectionAndVariantAt100) {
+  EXPECT_EQ(MissionWithNumber("SCG99WB.INI", 100), "SCGCSWB.INI");
 }
 
 TEST(MissionWithNumberTest, LeavesShortNamesAlone) {

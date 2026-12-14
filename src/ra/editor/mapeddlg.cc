@@ -56,14 +56,13 @@
 
 #include "absl/strings/ascii.h"
 #include "absl/strings/str_format.h"
-#include "base/array.h"
+#include "absl/strings/strip.h"
 #include "base/bit.h"
 #include "base/enum_array.h"
 #include "base/flags.h"
 #include "base/point.h"
 #include "base/pooled.h"
 #include "base/rect.h"
-#include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/palette_index.h"
@@ -95,6 +94,7 @@
 #include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
+#include "ra/data/mission_id.h"
 #include "ra/data/rules.h"
 #include "ra/data/text_ids.h"
 #include "ra/debug/debug.h"
@@ -661,20 +661,9 @@ int MapEditClass::Load_Scenario() {
     */
     PixelView& view = TheScreen().visible_view();
 
-    if (scen_nump < 100) {
-      absl::SNPrintF(scen_buf, sizeof(scen_buf), "%d",
-                     scen_nump);  // init edit buffer
-    } else {
-      const char first = static_cast<char>(scen_nump / 36);
-      const char second = static_cast<char>(scen_nump % 36);
-      base::At(scen_buf, 0) = static_cast<char>(first + 'A');
-      if (second < 10) {
-        base::At(scen_buf, 1) = static_cast<char>(second + '0');
-      } else {
-        base::At(scen_buf, 1) = static_cast<char>((second - 10) + 'A');
-      }
-      base::At(scen_buf, 2) = 0;
-    }
+    // The editor displays single-digit numbers without the file name's padding.
+    base::SafeCopy(scen_buf,
+                   absl::StripPrefix(EncodeScenarioNumber(scen_nump), "0"));
     editbtn.SetBuffer(scen_buf, 5);
 
     varabtn.TurnOff();
@@ -957,32 +946,7 @@ int MapEditClass::Load_Scenario() {
     /*
     **	Save selections & return
     */
-    if (base::At(scen_buf, 0) <= '9' && base::At(scen_buf, 1) <= '9') {
-      scen_nump = base::ParseIntegerOr<int>(scen_buf, 0);
-    } else {
-      char first = base::At(scen_buf, 0);
-      char second = base::At(scen_buf, 1);
-      if (first <= '9') {
-        first -= '0';
-      } else {
-        if (first >= 'a' && first <= 'z') {
-          first -= 'a';
-        } else {
-          first -= 'A';
-        }
-      }
-      if (second <= '9') {
-        second -= '0';
-      } else {
-        if (second >= 'a' && second <= 'z') {
-          second = static_cast<char>((second - 'a') + 10);
-        } else {
-          second = static_cast<char>((second - 'A') + 10);
-        }
-      }
-      scen_nump = (first * 36) + second;
-    }
-
+    scen_nump = ParseScenarioNumber(scen_buf);
     return 0;
   }
 

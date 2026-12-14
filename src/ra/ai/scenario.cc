@@ -303,6 +303,12 @@ void Scenario::SetScenarioName(const int number,
       break;
   }
 
+  const std::string encoded_number = EncodeScenarioNumber(number);
+  const auto name_for_variant = [&](const char letter) {
+    return absl::StrFormat("SC%c%s%c%c.INI", side_letter, encoded_number,
+                           direction_letter, letter);
+  };
+
   // The variant letter.
   if (variant == SCEN_VAR_NONE) {
     // Variants are numbered from A with no gaps, so count the files until
@@ -313,9 +319,7 @@ void Scenario::SetScenarioName(const int number,
       if (candidate == SCEN_VAR_LOSE) {
         break;
       }
-      if (!GameFileExists(absl::StrFormat("SC%c%02d%c%c.INI", side_letter,
-                                          number, direction_letter,
-                                          VariantLetter(candidate)))) {
+      if (!GameFileExists(name_for_variant(VariantLetter(candidate)))) {
         break;
       }
       variant_count++;
@@ -331,25 +335,7 @@ void Scenario::SetScenarioName(const int number,
     variant_letter = variant == SCEN_VAR_LOSE ? 'L' : VariantLetter(variant);
   }
 
-  // Two digits up to 99; from 100 the number is two base-36 characters,
-  // the first always a letter, so the two forms cannot be mistaken.
-  if (number < 100) {
-    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%02d%c%c.INI",
-                   side_letter, number, direction_letter, variant_letter);
-  } else {
-    const char high_digit = static_cast<char>((number / 36) + 'A');
-    char low_digit = static_cast<char>(number % 36);
-
-    if (low_digit < 10) {
-      low_digit += '0';
-    } else {
-      low_digit = static_cast<char>(low_digit - 10 + 'A');
-    }
-
-    absl::SNPrintF(file_name_, sizeof(file_name_), "SC%c%c%c%c%c.INI",
-                   side_letter, high_digit, low_digit, direction_letter,
-                   variant_letter);
-  }
+  base::SafeCopy(file_name_, name_for_variant(variant_letter));
 }
 
 void Scenario::SetScenarioName(const std::string_view name) {
