@@ -448,6 +448,19 @@ bool SessionClass::Load(ByteSource& file) {
   return reader.ok();
 }  // end of Load
 
+namespace {
+
+// The dialer indexes the list directly, so an empty list needs both a string
+// and a selection that names it.
+void AddDefaultInitString(SessionClass& session) {
+  auto entry = std::make_unique<InitString>();
+  base::SafeCopy(*entry, "ATZ");
+  session.InitStrings.Add(std::move(entry));
+  session.SerialDefaults.InitStringIndex = 0;
+}
+
+}  // namespace
+
 /***************************************************************************
  * SessionClass::Read_MultiPlayer_Settings -- reads settings INI           *
  *                                                                         *
@@ -470,6 +483,7 @@ void SessionClass::Read_MultiPlayer_Settings() {
   } else {
     InitStrings.Clear();
     PhoneBook.Clear();
+    AddDefaultInitString(*this);
   }
 }
 
@@ -554,10 +568,7 @@ void SessionClass::Read_MultiPlayer_Settings(const engine::file::IniFile& ini) {
   };
 
   if (init_strings.empty()) {
-    auto entry = std::make_unique<InitString>();
-    base::SafeCopy(*entry, "ATZ");
-    InitStrings.Add(std::move(entry));
-    SerialDefaults.InitStringIndex = 0;
+    AddDefaultInitString(*this);
   } else {
     SerialDefaults.InitStringIndex = valid_init_string_index(
         ini.GetInt("SerialDefaults", "InitStringIndex", 0));

@@ -1,15 +1,18 @@
-// Tests the multiplayer settings CONQUER.INI keeps, the order the serial
+// Tests the multiplayer settings REDALERT.INI keeps, the order the serial
 // settings dialog lists the modem init strings in, and how deleting one keeps
 // the indexes into the list.
 
 #include "ra/net/session.h"
 
+#include <filesystem>
 #include <memory>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "absl/cleanup/cleanup.h"
 #include "base/strings/safe_string.h"
+#include "engine/file/game_files_test_util.h"
 #include "engine/file/ini_file.h"
 #include "gtest/gtest.h"
 #include "ra/core/defines.h"
@@ -103,6 +106,68 @@ TEST(SessionTest, DeletingTheLastInitStringSendsNone) {
 
   EXPECT_EQ(session.InitStrings.Count(), 0);
   EXPECT_EQ(session.SerialDefaults.InitStringIndex, -1);
+}
+
+void ExpectDefaultInitString(const SessionClass& session) {
+  EXPECT_EQ(session.SerialDefaults.InitStringIndex, 0);
+  ASSERT_EQ(session.InitStrings.Count(), 1);
+  EXPECT_STREQ(session.InitStrings.at(0)->data(), "ATZ");
+}
+
+// The disk reader looks in the working directory. Start with a valid selection
+// that would be out of range once the fallback replaces the old list.
+void CheckSettingsLoadFailure(engine::file::TestGameFiles& files) {
+  const auto original = std::filesystem::current_path();
+  const absl::Cleanup restore = [&] {
+    std::filesystem::current_path(original);
+  };
+  std::filesystem::current_path(files.Directory());
+
+  SessionClass session;
+  AddInitString(session, "AT&F");
+  AddInitString(session, "ATX4");
+  session.SerialDefaults.InitStringIndex = 1;
+  AddPhone(session, 1);
+  session.SerialDefaults.Baud = 19200;
+  base::SafeCopy(session.Handle, "BOB");
+
+  session.Read_MultiPlayer_Settings();
+
+  EXPECT_EQ(session.PhoneBook.Count(), 0);
+  EXPECT_EQ(session.SerialDefaults.Baud, 19200);
+  EXPECT_STREQ(session.Handle, "BOB");
+  ExpectDefaultInitString(session);
+}
+
+TEST(SessionTest, MissingSettingsFileSelectsDefaultInitString) {
+  engine::file::TestGameFiles files;
+  CheckSettingsLoadFailure(files);
+}
+
+TEST(SessionTest, UnreadableSettingsPathSelectsDefaultInitString) {
+  engine::file::TestGameFiles files;
+  // A directory fails to open as a disk file regardless of user permissions.
+  ASSERT_TRUE(std::filesystem::create_directory(files.Path(kConfigFileName)));
+  CheckSettingsLoadFailure(files);
+}
+
+TEST(SessionTest, UnparseableSettingsFileSelectsDefaultInitString) {
+  engine::file::TestGameFiles files;
+  files.Write(kConfigFileName, "Handle=NoSectionHeader\n");
+  CheckSettingsLoadFailure(files);
+}
+
+TEST(SessionTest, MissingInitStringsSectionSelectsDefaultInitString) {
+  engine::file::IniFile ini;
+  ini.PutInt("SerialDefaults", "InitStringIndex", -1);
+  ini.PutString("MultiPlayer", "Handle", "BOB");
+  SessionClass session;
+  AddInitString(session, "AT&F");
+
+  session.Read_MultiPlayer_Settings(ini);
+
+  EXPECT_STREQ(session.Handle, "BOB");
+  ExpectDefaultInitString(session);
 }
 
 TEST(SessionTest, InvalidInitStringIndexesSelectTheFirstString) {

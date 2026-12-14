@@ -599,13 +599,14 @@ class SessionClass {
   //.....................................................................
   // Reads/writes to the INI file
   //.....................................................................
-  // Reads the multiplayer settings from CONQUER.INI, or clears the init
-  // strings and the phone book when there is no file to read.
+  // Reads multiplayer settings from REDALERT.INI. If opening or parsing fails,
+  // clears the phone book, selects "ATZ" as the only init string and leaves
+  // all other settings unchanged.
   void Read_MultiPlayer_Settings();
   // Reads the multiplayer settings from `ini`, replacing the init strings and
   // the phone book.
   void Read_MultiPlayer_Settings(const engine::file::IniFile& ini);
-  // Rewrites the multiplayer settings in CONQUER.INI, if it can be read.
+  // Rewrites the multiplayer settings in REDALERT.INI, if it can be read.
   void Write_MultiPlayer_Settings() const;
   // Puts the multiplayer settings into `ini`, replacing the sections they own
   // and leaving the others alone.
