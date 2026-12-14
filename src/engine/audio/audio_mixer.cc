@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <span>
 #include <string_view>
@@ -221,11 +222,29 @@ void AudioMixer::Mix(const std::span<std::byte> output) {
   }
 }
 
+int AudioMixer::CurrentHandle(const int index) const {
+  const int generation = channels_.at(base::ToSize(index)).generation;
+  return (generation * kChannelCount) + index;
+}
+
+int AudioMixer::ChannelIndex(const int handle) const {
+  if (handle < kChannelCount) {
+    return -1;  // Negative or generation zero.
+  }
+  const int index = handle % kChannelCount;
+  return CurrentHandle(index) == handle ? index : -1;
+}
+
 void AudioMixer::StartChannel(Channel& channel, const AudHeader& header,
                               const int priority, const int volume,
                               const int volume_scale) {
   ResetConverter(channel, header);
 
+  // Leave room for every channel index and wrap before the handle overflows.
+  constexpr int kMaxGeneration =
+      (std::numeric_limits<int>::max() - (kChannelCount - 1)) / kChannelCount;
+  channel.generation =
+      channel.generation == kMaxGeneration ? 1 : channel.generation + 1;
   channel.sample_data = nullptr;
   channel.remaining_input = {};
   channel.priority = priority;
@@ -261,12 +280,12 @@ int AudioMixer::Stream(std::unique_ptr<ByteStream> file, const int volume) {
     return -1;
   }
 
-  const int handle = AcquireChannel(0xFF);
-  if (handle == -1) {
+  const int index = AcquireChannel(0xFF);
+  if (index == -1) {
     return -1;
   }
 
-  auto& channel = channels_.at(base::ToSize(handle));
+  auto& channel = channels_.at(base::ToSize(index));
   SDL_LockAudioDevice(device_);
   StartChannel(channel, header, 0xFF, volume, score_volume_);
   channel.is_score = true;
@@ -274,7 +293,7 @@ int AudioMixer::Stream(std::unique_ptr<ByteStream> file, const int volume) {
   SDL_UnlockAudioDevice(device_);
   channel.file = std::move(file);
 
-  return handle;
+  return CurrentHandle(index);
 }
 
 bool AudioMixer::IsScoreFile(const std::string_view file_name) {
@@ -386,16 +405,21 @@ void AudioMixer::Close() {
   // channel left pointing at a freed converter would be reused then.
   for (auto& channel : channels_) {
     SDL_FreeAudioStream(channel.converter);
+    // A game may still hold a handle issued before the device was reopened.
+    const int generation = channel.generation;
     channel = {};
+    channel.generation = generation;
   }
 }
 
 void AudioMixer::Stop(int handle) {
-  if (!IsValidHandle(handle)) {
-    return;
+  const int index = ChannelIndex(handle);
+  if (index != -1) {
+    StopChannel(channels_.at(base::ToSize(index)));
   }
-  auto& channel = channels_.at(base::ToSize(handle));
+}
 
+void AudioMixer::StopChannel(Channel& channel) {
   SDL_LockAudioDevice(device_);
   channel.playing = false;
   SDL_UnlockAudioDevice(device_);
@@ -406,12 +430,13 @@ void AudioMixer::Stop(int handle) {
 }
 
 bool AudioMixer::IsPlaying(int handle) const {
-  if (!IsValidHandle(handle)) {
+  const int index = ChannelIndex(handle);
+  if (index == -1) {
     return false;
   }
   // The audio thread clears the flag when the sound or its fade runs out.
   SDL_LockAudioDevice(device_);
-  const bool playing = channels_.at(base::ToSize(handle)).playing;
+  const bool playing = channels_.at(base::ToSize(index)).playing;
   SDL_UnlockAudioDevice(device_);
   return playing;
 }
@@ -435,9 +460,9 @@ void AudioMixer::Stop(const void* sample) {
   if (sample == nullptr) {
     return;
   }
-  for (int i = 0; i < kChannelCount; i++) {
-    if (channels_.at(base::ToSize(i)).sample_data == sample) {
-      Stop(i);
+  for (auto& channel : channels_) {
+    if (channel.sample_data == sample) {
+      StopChannel(channel);
     }
   }
 }
@@ -457,19 +482,19 @@ int AudioMixer::Play(std::span<const std::byte> sample, int priority,
     return -1;
   }
 
-  const int handle = AcquireChannel(priority);
-  if (handle == -1) {
+  const int index = AcquireChannel(priority);
+  if (index == -1) {
     return -1;
   }
 
   SDL_LockAudioDevice(device_);
-  auto& channel = channels_.at(base::ToSize(handle));
+  auto& channel = channels_.at(base::ToSize(index));
   StartChannel(channel, header, priority, volume, 255);
   channel.sample_data = sample.data();
   channel.remaining_input = sample.subspan(sizeof(AudHeader));
   SDL_UnlockAudioDevice(device_);
 
-  return handle;
+  return CurrentHandle(index);
 }
 
 bool AudioMixer::AttachExtraCallback(AudioCallback callback) {
@@ -508,10 +533,11 @@ void AudioMixer::SetScoreVolume(int volume) {
 }
 
 void AudioMixer::FadeOut(int handle, int ticks) {
-  if (!IsValidHandle(handle)) {
+  const int index = ChannelIndex(handle);
+  if (index == -1) {
     return;
   }
-  auto& channel = channels_.at(base::ToSize(handle));
+  auto& channel = channels_.at(base::ToSize(index));
 
   SDL_LockAudioDevice(device_);
   if (channel.playing) {
@@ -529,18 +555,20 @@ void AudioMixer::FadeOut(int handle, int ticks) {
 
 int AudioMixer::AcquireChannel(const int priority) {
   for (int i = kChannelCount - 1; i >= 0; i--) {
-    if (!channels_.at(base::ToSize(i)).playing) {
+    auto& channel = channels_.at(base::ToSize(i));
+    if (!channel.playing) {
       // It can still hold the file of a score that ended or faded out since
       // the last PumpStreams().
-      Stop(i);
+      StopChannel(channel);
       return i;
     }
   }
 
   // All channels busy; evict the first with lower priority.
   for (int i = 0; i < kChannelCount; i++) {
-    if (channels_.at(base::ToSize(i)).priority < priority) {
-      Stop(i);
+    auto& channel = channels_.at(base::ToSize(i));
+    if (channel.priority < priority) {
+      StopChannel(channel);
       return i;
     }
   }

@@ -267,11 +267,6 @@ void ThemePlayer::PlayNow(const Theme theme) {
   }
 }
 
-// TODO: stream_handle_ outlives its score. A mixer handle is a channel number,
-// and once the score has ended or faded out a sound effect can be given the
-// same channel; until the next score starts, this then reports the effect, and
-// Queue() and Stop() fade or cut it. After Queue(Theme::kNone) nothing
-// starts a score, so the handle stays stale for as long as the silence lasts.
 bool ThemePlayer::IsPlaying() const {
   return MusicIsOn() && stream_handle_ != -1 &&
          engine::audio::TheAudio().IsPlaying(stream_handle_);

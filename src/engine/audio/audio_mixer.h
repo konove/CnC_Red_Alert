@@ -46,9 +46,9 @@ namespace engine::audio {
 using AudioCallback = std::function<void(std::span<std::byte> device_buffer)>;
 
 // Plays Westwood .AUD sounds on the SDL audio device: up to four at once, each
-// an in-memory sample or a score streamed from a file. A sound is known by the
-// handle Play() or Stream() returned, 0..3, or -1 if it could not be started;
-// every function accepts a stale or invalid handle and does nothing with it.
+// an in-memory sample or a score streamed from a file. Play() and Stream()
+// return an opaque handle for that playback, or -1 on failure. A stale or
+// invalid handle reports nothing playing and cannot stop or fade a new sound.
 //
 // The device calls Mix() on SDL's audio thread. Everything else belongs to the
 // main thread, which must call PumpStreams() regularly to keep scores fed.
@@ -182,6 +182,7 @@ class AudioMixer {
     SDL_AudioStream* converter = nullptr;  // to the device format; mixed from
     std::span<const std::byte> remaining_input;  // blocks not yet decoded
 
+    int generation = 0;  // Main thread only. Zero until the first start.
     int priority = 0;
     int play_volume = 255;  // per-sound volume [0, 255], set at play time
     int scaled_volume = 0;  // play_volume * score volume, or * 255
@@ -206,14 +207,19 @@ class AudioMixer {
   static void DeviceCallback(void* mixer, uint8_t* device_buffer,
                              int device_bytes);
 
-  [[nodiscard]] static bool IsValidHandle(const int handle) {
-    return handle >= 0 && handle < kChannelCount;
-  }
+  // Returns the handle for the latest sound started on channel `index`.
+  [[nodiscard]] int CurrentHandle(int index) const;
 
-  // Returns a free channel, or failing that the first one whose priority is
+  // Returns the channel index, or -1 for an invalid or superseded handle.
+  [[nodiscard]] int ChannelIndex(int handle) const;
+
+  // Returns the index of a free channel, or the first one whose priority is
   // below `priority`, stopped and with any file it held closed. Returns -1 if
   // there is none.
   int AcquireChannel(int priority);
+
+  // Stops the current sound and closes any score file still on the channel.
+  void StopChannel(Channel& channel);
 
   // Points `channel` at a new sound described by `header` and starts it. The
   // caller holds the device lock and sets the source of the data afterwards.

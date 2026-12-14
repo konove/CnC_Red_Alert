@@ -191,6 +191,19 @@ TEST_F(AudioMixerTest, ClosingItStopsWhatWasPlaying) {
   EXPECT_EQ(mixer_.Play(sample), -1);
 }
 
+TEST_F(AudioMixerTest, ReopeningDoesNotReviveOldHandles) {
+  const auto sample = ConstantSample(kCallbackSamples, 1000);
+  const int old = mixer_.Play(sample);
+  ASSERT_NE(old, -1);
+
+  mixer_.OpenWithoutDevice(kRate);
+  const int current = mixer_.Play(sample);
+  ASSERT_NE(current, -1);
+  EXPECT_FALSE(mixer_.IsPlaying(old));
+  mixer_.Stop(old);
+  EXPECT_TRUE(mixer_.IsPlaying(current));
+}
+
 TEST_F(AudioMixerTest, AddsChannelsTogether) {
   const auto sample = ConstantSample(kCallbackSamples, 1000);
   ASSERT_NE(mixer_.Play(sample), -1);
@@ -276,7 +289,8 @@ TEST_F(AudioMixerTest, FadeEndsTheSoundWithoutSilencingLaterChannels) {
   const auto sample = ConstantSample(4 * kCallbackSamples, 1000);
   const int later_channel = mixer_.Play(sample);  // Channels fill from the top,
   const int earlier_channel = mixer_.Play(sample);  // and mix from the bottom.
-  ASSERT_LT(earlier_channel, later_channel);
+  ASSERT_NE(later_channel, -1);
+  ASSERT_NE(earlier_channel, -1);
 
   mixer_.FadeOut(earlier_channel, 1);  // Shorter than one callback.
   EXPECT_EQ(MixOnce().front(), 999);
@@ -320,6 +334,31 @@ TEST_F(AudioMixerTest, StreamsAScoreBlockByBlockAndClosesItsFile) {
   EXPECT_EQ(output.at(score.pcm.size()), 0);
   MixOnce();
   EXPECT_FALSE(mixer_.IsPlaying(handle));
+}
+
+TEST_F(AudioMixerTest, FinishedScoreHandleCannotControlAnEffectOnItsChannel) {
+  // Keep the other three channels busy so the effect must reuse the score's.
+  const auto silence = ConstantSample(4 * kCallbackSamples, 0);
+  for (int i = 0; i < 3; ++i) {
+    ASSERT_NE(mixer_.Play(silence), -1);
+  }
+  const int score = Stream(MakeScore(1).aud);
+  ASSERT_NE(score, -1);
+  mixer_.PumpStreams();
+  mixer_.PumpStreams();  // End of file.
+  MixOnce();
+  MixOnce();  // The score has drained.
+  ASSERT_FALSE(mixer_.IsPlaying(score));
+
+  const auto sample = ConstantSample(2 * kCallbackSamples, 1000);
+  const int effect = mixer_.Play(sample);
+  ASSERT_NE(effect, -1);
+  EXPECT_FALSE(mixer_.IsPlaying(score));
+  mixer_.FadeOut(score, 1);
+  EXPECT_EQ(MixOnce().front(), 999);
+  mixer_.Stop(score);
+  EXPECT_TRUE(mixer_.IsPlaying(effect));
+  EXPECT_EQ(MixOnce().front(), 999);
 }
 
 TEST_F(AudioMixerTest, StreamFailsCleanly) {
@@ -376,7 +415,11 @@ TEST_F(AudioMixerTest, StoppingAndRestartingAStreamClosesTheOldFile) {
   MixOnce();
   ASSERT_FALSE(mixer_.IsPlaying(faded));
   EXPECT_EQ(open_files, 1);
-  ASSERT_NE(Stream(aud), -1);
+  const int next = Stream(aud);
+  ASSERT_NE(next, -1);
+  EXPECT_FALSE(mixer_.IsPlaying(faded));
+  mixer_.Stop(faded);
+  EXPECT_TRUE(mixer_.IsPlaying(next));
   EXPECT_EQ(open_files, 1);
 
   mixer_.Close();
