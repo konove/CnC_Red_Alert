@@ -31,7 +31,6 @@
 #include "game/core/cell_size.h"
 #include "game/core/object_heap.h"
 #include "game/sim/direction.h"
-#include "magic_enum/magic_enum.hpp"
 #include "ra/ai/scenario.h"
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
@@ -54,7 +53,6 @@
 #include "ra/objects/type.h"
 #include "ra/objects/unit.h"
 #include "ra/screens/goptions.h"
-#include "ra/screens/special_options.h"
 #include "ra/startup/game_state.h"
 
 namespace ra {
@@ -110,45 +108,20 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
   // A copy: the clauses below clear input once they handle the key.
   const engine::window::KeyNumber key = input;
 
-  if constexpr (config::kCheatKeysEnabled) {
-    if (TheDebugState().developer_mode()) {
-      switch (static_cast<int>(input)) {
-        case Shift(KN_M):
-        case Alt(KN_M):
-        case Ctrl(KN_M):
-          for (const HousesType house : magic_enum::enum_values<HousesType>()) {
-            HouseClass::As_Pointer(house)->Refund_Money(10000);
-          }
-          break;
-
-        default:
-          break;
-      }
-    }
-  }
-
+  // The playtesters' keys. HandleDebugKey(), below, has the developers'.
   if constexpr (config::kCheatKeysEnabled) {
     if (TheDebugState().playtest() && input == Alt(KN_W)) {
       ThePlayer()->Blockage = 0;
       ThePlayer()->Flag_To_Win();
+      input = KN_NONE;
     }
 
-    if (((TheDebugState().developer_mode() || TheDebugState().playtest()) &&
-         plain == KN_F4) &&
-        (TheSession().Type == GAME_NORMAL)) {
+    if ((TheDebugState().developer_mode() || TheDebugState().playtest()) &&
+        plain == KN_F4 && TheSession().Type == GAME_NORMAL) {
       TheDebugState().set_unshroud(!TheDebugState().unshroud());
       TheMap().Flag_To_Redraw(true);
       // HandleDebugKey() toggles it on Ctrl+F4, which would undo this.
       input = KN_NONE;
-    }
-
-    if (TheDebugState().developer_mode() && input == KN_SLASH) {
-      if (TheSession().Type != GAME_NORMAL) {
-        TheGameState().special_dialog() = SDLG_SPECIAL;
-        input = KN_NONE;
-      } else {
-        RunSpecialOptionsDialog();
-      }
     }
   }
 

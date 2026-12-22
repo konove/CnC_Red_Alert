@@ -34,6 +34,7 @@
 #include "ra/map/map.h"
 #include "ra/map/vortex.h"
 #include "ra/map/world.h"
+#include "ra/net/session.h"
 #include "ra/objects/aircraft.h"
 #include "ra/objects/anim.h"
 #include "ra/objects/building.h"
@@ -265,6 +266,37 @@ TEST_F(DebugKeyTest, PGivesEverySpecialWeaponReadyForOneUse) {
             static_cast<int>(magic_enum::enum_count<SpecialWeaponType>()));
 }
 
+TEST_F(DebugKeyTest, MWithAModifierGivesEveryHouseMoney) {
+  const auto* enemy = base::NewPooled<HouseClass>(HOUSE_USSR);
+  ASSERT_NE(enemy, nullptr);
+
+  HandleDebugKey(Shift(KN_M));
+  HandleDebugKey(Alt(KN_M));
+  HandleDebugKey(Ctrl(KN_M));
+
+  EXPECT_EQ(ThePlayer()->Credits, 30'000);
+  EXPECT_EQ(enemy->Credits, 30'000);
+}
+
+TEST_F(DebugKeyTest, SlashRunsTheSpecialOptionsInASinglePlayerGame) {
+  // The dialog redraws the map behind it.
+  InitTemplateTypes();
+  player().At(2).Key(KN_ESC);
+
+  HandleDebugKey(KN_SLASH);
+
+  EXPECT_TRUE(player().finished());
+  EXPECT_EQ(TheGameState().special_dialog(), SDLG_NONE);
+}
+
+TEST_F(DebugKeyTest, SlashAsksForTheSpecialOptionsInAMultiplayerGame) {
+  TheSession().Type = GAME_SKIRMISH;
+
+  HandleDebugKey(KN_SLASH);
+
+  EXPECT_EQ(TheGameState().special_dialog(), SDLG_SPECIAL);
+}
+
 TEST_F(DebugKeyTest, IFlashesThePowerBar) {
   TheMap().IsPowerToRedraw = false;
 
@@ -432,6 +464,33 @@ TEST_F(DebugKeyTest, CtrlF4TogglesTheShroudOnceInASinglePlayerGame) {
   key = Ctrl(KN_F4);
   Keyboard_Process(key);
   EXPECT_FALSE(TheDebugState().unshroud());
+}
+
+// Once: with a second handler of the same key the money would double.
+TEST_F(DebugKeyTest, KeyboardProcessPassesOnTheDevelopersKeys) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  engine::window::KeyNumber key = Ctrl(KN_M);
+
+  Keyboard_Process(key);
+
+  EXPECT_EQ(ThePlayer()->Credits, 10'000);
+}
+
+TEST_F(DebugKeyTest, ThePlaytestersAltWIsTakenBeforeTheDevelopers) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  TheDebugState().set_playtest(true);
+  ThePlayer()->Blockage = 3;
+  engine::window::KeyNumber key = Alt(KN_W);
+
+  Keyboard_Process(key);
+
+  EXPECT_TRUE(ThePlayer()->IsToWin);
+  EXPECT_EQ(ThePlayer()->Blockage, 0);
+  EXPECT_EQ(key, KN_NONE);
 }
 
 // A selected jeep that sees two cells far and has no weapon.

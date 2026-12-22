@@ -31,6 +31,7 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
+#include "game/core/object_heap.h"
 #include "game/sim/direction.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
@@ -38,12 +39,14 @@
 #include "ra/assets/screen.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
+#include "ra/core/object_heaps.h"
 #include "ra/core/random_pick.h"
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/display.h"
 #include "ra/map/vortex.h"
 #include "ra/map/world.h"
+#include "ra/net/session.h"
 #include "ra/objects/aircraft.h"
 #include "ra/objects/anim.h"
 #include "ra/objects/building.h"
@@ -55,6 +58,8 @@
 #include "ra/objects/techno.h"
 #include "ra/objects/type.h"
 #include "ra/objects/weapon.h"
+#include "ra/screens/special_options.h"
+#include "ra/startup/game_state.h"
 
 namespace ra {
 
@@ -99,6 +104,22 @@ void GrantSpecialWeapons() {
     TheMap().Add(RTTI_SPECIAL, static_cast<int>(weapon));
   }
   base::At(TheMap().Column, 1).Flag_To_Redraw();
+}
+
+// Gives every house 10,000 credits.
+void GiveMoney() {
+  for (int index = 0; index < TheObjectHeaps().house().Count(); index++) {
+    TheObjectHeaps().house().ActiveAt(index)->Refund_Money(10'000);
+  }
+}
+
+// Opens the special options, over the running game when it has other players.
+void OpenSpecialOptions() {
+  if (TheSession().Type == GAME_NORMAL) {
+    RunSpecialOptionsDialog();
+  } else {
+    TheGameState().special_dialog() = SDLG_SPECIAL;
+  }
 }
 
 // Puts a helicopter of the player's on the ground at the mouse, unless the cell
@@ -199,6 +220,16 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
 
     case KN_P:
       GrantSpecialWeapons();
+      break;
+
+    case Shift(KN_M):
+    case Alt(KN_M):
+    case Ctrl(KN_M):
+      GiveMoney();
+      break;
+
+    case KN_SLASH:
+      OpenSpecialOptions();
       break;
 
     // Flashes the power bar and the credits, to look at the effect.
