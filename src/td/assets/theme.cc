@@ -39,16 +39,14 @@
 #include "td/net/session.h"
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
-#include "td/startup/game_state.h"
 
 namespace td {
 namespace {
 
-// Whether scores can be played at all: the score mixfile was registered, there
-// is a sound device, and sound is not turned off for debugging.
+// Whether scores can be played at all: there is a sound device, and sound is
+// not turned off for debugging.
 bool MusicIsOn() {
-  return TheGameState().scores_present() &&
-         engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
+  return engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
 }
 
 // Whether a score started now would be heard.
@@ -175,8 +173,7 @@ void ThemePlayer::AI() {
     pending_ = Pending::kNextTheme;
   }
 
-  // The mixer is fed even without the score mixfile.
-  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
+  if (MusicIsOn()) {
     engine::audio::TheAudio().PumpStreams();
   }
 }

@@ -22,7 +22,6 @@
 #include "td/net/session.h"
 #include "td/screens/goptions.h"
 #include "td/startup/conquer.h"
-#include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
 
 namespace td {
@@ -208,8 +207,6 @@ TEST_F(ThemeTest, ShuffledNextThemeIsAnotherScoreOnThePlayList) {
 }
 
 TEST_F(ThemeTest, NothingPlaysWithoutASoundDevice) {
-  TheGameState().scores_present() = true;
-
   TheThemePlayer().Queue(Theme::kChrg);
   TheThemePlayer().QueueNext();
   TheThemePlayer().FadeOut();
@@ -226,7 +223,6 @@ class ThemePlaybackTest : public ThemeTest {
   void SetUp() override {
     ASSERT_EQ(SDL_AudioInit("dummy"), 0);
     ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
-    TheGameState().scores_present() = true;
   }
 
   void TearDown() override {

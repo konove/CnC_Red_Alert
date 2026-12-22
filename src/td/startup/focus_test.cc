@@ -9,7 +9,6 @@
 #include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "td/assets/theme.h"
-#include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
 #include "td/startup/winstub.h"
 
@@ -26,7 +25,6 @@ class FocusTest : public GameFixture {
     // About ten seconds long, far more than a test plays.
     WriteGameFile("AIRSTRIK.AUD",
                   engine::audio::SilentScore(kRate, /*block_count=*/2000));
-    TheGameState().scores_present() = true;
   }
 
   ~FocusTest() override {

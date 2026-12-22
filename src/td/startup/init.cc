@@ -398,7 +398,6 @@ bool Init_Game() {
     if (archives.movies == nullptr) {
       archives.movies = MixArchive::Register("DEMOM.MIX");
     }
-    TheGameState().scores_present() = true;
     TheThemePlayer().ScanThemeFiles();
   }
 
@@ -424,9 +423,7 @@ bool Init_Game() {
   **	Register the score mixfile.
   */
   DLOG(INFO) << "C&C95 - About to register SCORES.MIX";
-  TheGameState().scores_present() = false;
   //	if (GameFile("SCORES.MIX").IsAvailable()) {
-  TheGameState().scores_present() = true;
   if (archives.score == nullptr) {
     archives.score = MixArchive::Register("SCORES.MIX");
     TheThemePlayer().ScanThemeFiles();

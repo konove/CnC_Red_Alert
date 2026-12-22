@@ -113,9 +113,8 @@ class ThemePlayer {
   void AI();
 
   // Fades the current score out and has `theme` follow it; Theme::kNone plays
-  // nothing afterwards. Does nothing while another score is queued, without the
-  // scores or an open mixer, or, unless `theme` is Theme::kNone, at zero score
-  // volume.
+  // nothing afterwards. Does nothing while another score is queued, without an
+  // open mixer, or, unless `theme` is Theme::kNone, at zero score volume.
   void Queue(Theme theme);
 
   // Fades the current score out and has the play list carry on with the score
@@ -129,8 +128,8 @@ class ThemePlayer {
   // Cuts the current score off and starts `theme` now; Theme::kNone only cuts
   // it off. Queue() is the gentle way. A score whose file turns out not to be
   // one the mixer can stream starts nothing and is not played again until the
-  // next ScanThemeFiles(). Does nothing without the scores, an open mixer or
-  // some score volume.
+  // next ScanThemeFiles(). Does nothing without an open mixer or some score
+  // volume.
   void PlayNow(Theme theme);
 
   // The score last started. It is not cleared when the score ends or fades
