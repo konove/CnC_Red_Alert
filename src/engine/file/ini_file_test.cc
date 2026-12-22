@@ -6,8 +6,6 @@
 #include <array>
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <memory>
 #include <optional>
 #include <span>
@@ -15,9 +13,11 @@
 #include <string_view>
 #include <vector>
 
+#include "absl/base/attributes.h"
 #include "absl/log/check.h"
 #include "absl/strings/str_cat.h"
 #include "base/fixed.h"
+#include "engine/file/game_files_test_util.h"
 #include "engine/stream/byte_sink.h"
 #include "engine/stream/span_source.h"
 #include "engine/stream/vector_sink.h"
@@ -599,17 +599,16 @@ TEST(IniFileTest, SaveWithDigestMatchesTheGoldenText) {
   EXPECT_EQ(text, kGoldenText);
 }
 
-// A loose file in the current directory, where writes go and reads look first.
-constexpr const char* kIniTextFileName = "INI_FILE_TEST.INI";
+constexpr std::string_view kIniTextFileName = "INI_FILE_TEST.INI";
 
+// Each test has a directory of its own to put the file in: ctest runs every
+// test as its own process, several at a time.
 class ReadIniFileTest : public testing::Test {
  protected:
-  void TearDown() override { std::filesystem::remove(kIniTextFileName); }
+  TestGameFiles& files() ABSL_ATTRIBUTE_LIFETIME_BOUND { return files_; }
 
-  static void WriteFile(std::string_view text) {
-    std::ofstream file(kIniTextFileName, std::ios::binary);
-    file << text;
-  }
+ private:
+  TestGameFiles files_;
 };
 
 TEST_F(ReadIniFileTest, ReadOfMissingFileIsNullopt) {
@@ -618,14 +617,15 @@ TEST_F(ReadIniFileTest, ReadOfMissingFileIsNullopt) {
 
 TEST_F(ReadIniFileTest, ReadsBackTheWholeText) {
   const std::string text = "[S]\r\nA=" + std::string(100000, 'v') + "\r\n";
-  WriteFile(text);
+  files().Write(kIniTextFileName, text);
   EXPECT_EQ(ReadIniFile(kIniTextFileName), text);
 }
 
 TEST_F(ReadIniFileTest, ReadStopsAtNul) {
   constexpr std::string_view kText("[S]\r\nA=1\r\n\0stale", 16);
-  WriteFile(kText);
-  EXPECT_EQ(std::filesystem::file_size(kIniTextFileName), kText.size());
+  files().Write(kIniTextFileName, kText);
+  EXPECT_EQ(std::filesystem::file_size(files().Path(kIniTextFileName)),
+            kText.size());
   EXPECT_EQ(ReadIniFile(kIniTextFileName), "[S]\r\nA=1\r\n");
 }
 
