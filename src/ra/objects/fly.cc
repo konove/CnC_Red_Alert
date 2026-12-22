@@ -41,7 +41,6 @@
 
 #include "ra/objects/fly.h"
 
-#include <cstdint>
 #include <cstdlib>
 
 #include "base/fixed.h"
@@ -86,8 +85,7 @@ ImpactType FlyClass::Physics(Coordinate& coord, game::Direction facing) {
     */
     if (result.quot) {
       const Coordinate newcoord =
-          Coord_Move(coord, facing,
-                     static_cast<uint16_t>(actual));  // New working coordinate.
+          Coord_Move(coord, facing, actual);  // New working coordinate.
       /*
       **	If no movement occurred, then presume it hasn't moved at all
       **	and return immediately with this indication.

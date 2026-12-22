@@ -886,8 +886,7 @@ void FootClass::Approach_Target() {
                                       32, -32, 48, -48, 64,  -64};
 
         for (const int _angle : _angles) {
-          trycoord =
-              Coord_Move(tcoord, dir + _angle, static_cast<uint16_t>(range));
+          trycoord = Coord_Move(tcoord, dir + _angle, range);
 
           if (ra::Distance(trycoord, tcoord) < range) {
             trycell = Cell::Containing(trycoord);

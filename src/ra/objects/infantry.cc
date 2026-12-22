@@ -4077,9 +4077,8 @@ void InfantryClass::Movement_AI() {
           maxspeed = FormationMaxSpeed;
         }
 
-        Coord =
-            Coord_Move(Coord, DirectionTo(Head_To_Coord()),
-                       static_cast<uint16_t>(maxspeed * Fixed(movespeed, 256)));
+        Coord = Coord_Move(Coord, DirectionTo(Head_To_Coord()),
+                           maxspeed * Fixed(movespeed, 256));
       }
       Mark(MARK_DOWN);
     }

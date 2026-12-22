@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "base/array.h"
+#include "base/point.h"
 #include "base/rect.h"
 #include "base/trig.h"
 #include "game/core/cell_size.h"
@@ -93,19 +94,18 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
 }
 
 Coordinate Coord_Move(const Coordinate start, const game::Direction facing,
-                      const uint16_t distance) {
-  auto x = static_cast<int16_t>(start.x());
-  auto y = static_cast<int16_t>(start.y());
-  base::MovePoint(x, y, static_cast<uint8_t>(facing.value()),
-                  static_cast<int16_t>(distance));
-  return Coordinate::FromLeptons(x, y);
+                      const int distance) {
+  const base::Point offset = base::MoveOffset(
+      static_cast<uint8_t>(facing.value()), static_cast<int16_t>(distance));
+  return Coordinate::FromLeptons(start.x() + offset.x(),
+                                 start.y() + offset.y());
 }
 
 Coordinate Coord_Scatter(const Coordinate coord, const int distance,
                          const bool lock) {
   Coordinate result = Coord_Move(
       coord, RandomPick(game::Direction::kNorth, kMaxRandomDirection),
-      static_cast<uint16_t>(distance));
+      distance);
 
   // The point is off the map: stay where we were.
   if (result.packed() & kHighCoordMask) {
@@ -161,8 +161,8 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   // Maps the sides an image spills over to a row of kFacingOffsets. The index
   // has one bit per side: 8 south, 4 north, 2 east, 1 west. -1 marks the
   // combinations that cannot occur: opposite sides at once.
-  static constexpr signed char kSpillToFacing[16] = {
-      8, 6, 2, -1, 0, 7, 1, -1, 4, 5, 3, -1, -1, -1, -1, -1};
+  static constexpr int8_t kSpillToFacing[16] = {8, 6, 2, -1, 0,  7,  1,  -1,
+                                                4, 5, 3, -1, -1, -1, -1, -1};
   int index = 0;
   int x = 0;
   int y = 0;

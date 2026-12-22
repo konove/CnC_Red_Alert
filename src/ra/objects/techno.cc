@@ -647,17 +647,14 @@ Coordinate TechnoClass::Fire_Coord(int which) const {
     lateral = tclass->SecondaryLateral;
   }
 
-  Coordinate coord =
-      Coord_Move(Center_Coord(), game::Direction::kNorth,
-                 static_cast<uint16_t>(tclass->VerticalOffset + Height));
+  Coordinate coord = Coord_Move(Center_Coord(), game::Direction::kNorth,
+                                tclass->VerticalOffset + Height);
   if (IsSecondShot) {
-    coord = Coord_Move(coord, dir + game::Direction::kEast,
-                       static_cast<uint16_t>(lateral));
+    coord = Coord_Move(coord, dir + game::Direction::kEast, lateral);
   } else {
-    coord = Coord_Move(coord, dir + game::Direction::kWest,
-                       static_cast<uint16_t>(lateral));
+    coord = Coord_Move(coord, dir + game::Direction::kWest, lateral);
   }
-  coord = Coord_Move(coord, dir, static_cast<uint16_t>(dist));
+  coord = Coord_Move(coord, dir, dist);
 
   return coord;
 }

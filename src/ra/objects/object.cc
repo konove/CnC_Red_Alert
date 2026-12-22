@@ -1725,12 +1725,12 @@ bool ObjectClass::Paradrop(Coordinate coord) {
 
     if (What_Am_I() == RTTI_BULLET) {
       anim = base::NewPooled<AnimClass>(
-          ANIM_PARA_BOMB, Coord_Move(Center_Coord(), game::Direction::kNorth,
-                                     static_cast<uint16_t>(0x0030 + Height)));
+          ANIM_PARA_BOMB,
+          Coord_Move(Center_Coord(), game::Direction::kNorth, 0x0030 + Height));
     } else {
       anim = base::NewPooled<AnimClass>(
-          ANIM_PARACHUTE, Coord_Move(Center_Coord(), game::Direction::kNorth,
-                                     static_cast<uint16_t>(0x0030 + Height)));
+          ANIM_PARACHUTE,
+          Coord_Move(Center_Coord(), game::Direction::kNorth, 0x0030 + Height));
     }
 
     /*

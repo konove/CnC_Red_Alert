@@ -31,11 +31,11 @@ std::span<const int16_t> Coord_Spillage_List(Coordinate coord,
                                              const base::Rect& rect,
                                              bool no_center = true);
 
-// Returns `start` moved `distance` leptons in direction `facing`. A distance
-// of 0x8000 or more moves backwards, and a move past the edge of the world
-// wraps around: there is no map edge check.
-Coordinate Coord_Move(Coordinate start, game::Direction facing,
-                      uint16_t distance);
+// Returns `start` moved `distance` leptons in direction `facing`, or in the
+// opposite one if `distance` is negative. The distance keeps its low 16 bits,
+// read as signed. A move past the edge of the world wraps around: there is no
+// map edge check.
+Coordinate Coord_Move(Coordinate start, game::Direction facing, int distance);
 
 // Returns the point `distance` leptons from `coord` in a random direction, or
 // `coord` itself if that point is off the map. To scatter over an area, pass a

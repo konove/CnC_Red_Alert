@@ -91,6 +91,25 @@ TEST(CoordTest, AdjacentOffsetTablesAgree) {
   }
 }
 
+TEST(CoordTest, CoordMoveGoesTheDistanceInTheDirection) {
+  const Coordinate start = kCell.Center();
+
+  EXPECT_EQ(Coord_Move(start, game::Direction::kEast, 300),
+            start + Coordinate::FromLeptons(300, 0));
+  EXPECT_EQ(Coord_Move(start, game::Direction::kNorth, 300),
+            start - Coordinate::FromLeptons(0, 300));
+  // A diagonal is no longer than an axis: 90 is 128 * sin(45 degrees).
+  EXPECT_EQ(Coord_Move(start, game::Direction::kSouthEast, 128),
+            start + Coordinate::FromLeptons(90, 90));
+}
+
+TEST(CoordTest, CoordMoveTakesANegativeDistanceBackwards) {
+  const Coordinate start = kCell.Center();
+
+  EXPECT_EQ(Coord_Move(start, game::Direction::kEast, -300),
+            start - Coordinate::FromLeptons(300, 0));
+}
+
 TEST(CoordTest, CopyOffsetListStopsAtTheTerminator) {
   constexpr std::array<int16_t, 4> kList = {0, -MAP_CELL_W, kRefreshEol, 7};
 

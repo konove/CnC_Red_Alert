@@ -329,8 +329,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
       index++;
     }
 
-    const Coordinate coord = Coord_Move(Coord, game::Direction::kNorth,
-                                        static_cast<uint16_t>(Height));
+    const Coordinate coord = Coord_Move(Coord, game::Direction::kNorth, Height);
     const Cell cell2 = Cell::Containing(coord);
     ptr = Coord_Spillage_List(coord, 5);
     while (ptr.front() != kRefreshEol) {
@@ -749,8 +748,7 @@ bool BulletClass::Unlimbo(Coordinate coord, game::Direction dir) {
         int scatterdist = (ra::Distance(coord, tcoord) / 16) - 0x0040;
         scatterdist = std::min(scatterdist, TheRules().BallisticScatter);
         scatterdist = std::max(scatterdist, 0);
-        tcoord = Coord_Move(tcoord, dir,
-                            static_cast<uint16_t>(RandomPick(0, scatterdist)));
+        tcoord = Coord_Move(tcoord, dir, RandomPick(0, scatterdist));
       }
     }
 

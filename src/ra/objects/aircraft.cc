@@ -831,9 +831,9 @@ int AircraftClass::Mission_Hunt() {
         Target targ = Target{};
         switch (Can_Fire(TarCom, 0)) {
           case game::FIRE_OK:
-            targ = Target::FromCoordinate(
-                Coord_Move(Center_Coord(), SecondaryFacing.current(),
-                           static_cast<uint16_t>(Weapon_Range(0) - 0x0200)));
+            targ = Target::FromCoordinate(Coord_Move(Center_Coord(),
+                                                     SecondaryFacing.current(),
+                                                     Weapon_Range(0) - 0x0200));
             if (Class->PrimaryWeapon != nullptr) {
               if (Class->PrimaryWeapon->IsCamera) {
                 mission_state().set_step(kRegroup);
@@ -2749,9 +2749,9 @@ Target AircraftClass::New_LZ(Target oldlz) const {
       */
       for (const game::Facing facing :
            magic_enum::enum_values<game::Facing>()) {
-        const Cell newcell = Cell::Containing(Coord_Move(
-            coord, game::DirectionOf(facing + modifier),
-            static_cast<uint16_t>(radius * game::kCellWidthLeptons)));
+        const Cell newcell = Cell::Containing(
+            Coord_Move(coord, game::DirectionOf(facing + modifier),
+                       radius * game::kCellWidthLeptons));
         if (TheMap().In_Radar(newcell)) {
           const Target newtarget = Target::FromCell(newcell);
 
@@ -3239,7 +3239,7 @@ Target AircraftClass::Good_Fire_Location(Target target) const {
     for (int r = range - 0x0100; r > 0x0100; r -= 0x0100) {
       for (int face = 0; face < 255; face += 16) {
         const Coordinate newcoord =
-            Coord_Move(tcoord, game::Direction(face), static_cast<uint16_t>(r));
+            Coord_Move(tcoord, game::Direction(face), r);
         const Cell newcell = Cell::Containing(newcoord);
 
         if (TheMap().In_Radar(newcell) &&
