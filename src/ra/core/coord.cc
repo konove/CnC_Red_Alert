@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <span>
 #include <vector>
 
@@ -103,21 +104,14 @@ Coordinate ScatterCoordinate(const Coordinate coord, const int distance) {
   return is_off_map ? coord : result;
 }
 
+int Distance(const base::Point a, const base::Point b) {
+  const int dx = std::abs(a.x() - b.x());
+  const int dy = std::abs(a.y() - b.y());
+  return std::max(dx, dy) + (std::min(dx, dy) / 2);
+}
+
 int Distance(const Coordinate a, const Coordinate b) {
-  int dy = a.y() - b.y();
-  if (dy < 0) {
-    dy = -dy;
-  }
-
-  int dx = a.x() - b.x();
-  if (dx < 0) {
-    dx = -dx;
-  }
-
-  if (dy > dx) {
-    return dy + (dx / 2);
-  }
-  return dx + (dy / 2);
+  return Distance(base::Point{a.x(), a.y()}, base::Point{b.x(), b.y()});
 }
 
 int Distance(const Target a, const Target b) {

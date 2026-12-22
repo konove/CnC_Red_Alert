@@ -12,6 +12,7 @@
 #include <span>
 #include <vector>
 
+#include "base/point.h"
 #include "base/rect.h"
 #include "game/sim/direction.h"
 #include "ra/core/const.h"
@@ -102,9 +103,12 @@ inline game::Direction DirectionBetween(const Cell from, const Cell to) {
   return game::Direction8Toward({from.x(), from.y()}, {to.x(), to.y()});
 }
 
-// Returns the approximate distance between two coordinates in leptons: the
-// longer axis difference plus half the shorter one (the "Dragon Strike"
-// method). Exact along an axis, up to 12% long in between.
+// Returns the approximate distance between two points, in the unit they are
+// given in: the longer axis difference plus half the shorter one (the "Dragon
+// Strike" method). Exact along an axis, up to 12% long in between.
+int Distance(base::Point a, base::Point b);
+
+// As above, between two coordinates, in leptons.
 int Distance(Coordinate a, Coordinate b);
 
 // As above, between two targets. A target that is not on the map, such as

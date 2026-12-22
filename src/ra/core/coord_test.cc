@@ -7,12 +7,14 @@
 #include <span>
 #include <vector>
 
+#include "base/point.h"
 #include "game/sim/direction.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "ra/core/cell.h"
 #include "ra/core/coordinate.h"
 #include "ra/core/defines.h"
+#include "ra/core/target.h"
 
 namespace ra {
 namespace {
@@ -89,6 +91,20 @@ TEST(CoordTest, AdjacentOffsetTablesAgree) {
     EXPECT_EQ(Cell::Containing(AdjacentCell(kCell.Center(), facing)),
               AdjacentCell(kCell, facing));
   }
+}
+
+TEST(CoordTest, DistanceIsTheLongerAxisPlusHalfTheShorter) {
+  EXPECT_EQ(Distance(base::Point{10, 5}, base::Point{4, 5}), 6);
+  EXPECT_EQ(Distance(base::Point{0, 0}, base::Point{-4, 10}), 12);
+  EXPECT_EQ(Distance(base::Point{0, 0}, base::Point{10, -4}), 12);
+  EXPECT_EQ(Distance(kCell.Center(), Cell::FromXY(12, 21).Center()), 640);
+}
+
+TEST(CoordTest, DistanceToNoTargetIsMeasuredFromTheWorldsCorner) {
+  // A target holds the 16-lepton unit at the cell's center, (0x180, 0x80), and
+  // stands for the center of that unit.
+  EXPECT_EQ(Distance(Target::FromCell(Cell::FromXY(1, 0)), Target{}),
+            0x188 + (0x88 / 2));
 }
 
 TEST(CoordTest, MoveCoordinateGoesTheDistanceInTheDirection) {
