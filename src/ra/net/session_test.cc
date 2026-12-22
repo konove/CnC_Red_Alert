@@ -1,6 +1,6 @@
 // Tests the multiplayer settings REDALERT.INI keeps, the order the serial
-// settings dialog lists the modem init strings in, and how deleting one keeps
-// the indexes into the list.
+// settings dialog lists the modem init strings in, how deleting one keeps the
+// indexes into the list, and the unit count's conversion for the Bases option.
 
 #include "ra/net/session.h"
 
@@ -287,6 +287,24 @@ TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
   EXPECT_STREQ(phone.Settings.CallWaitString, "*71");
   EXPECT_STREQ(read.PhoneBook.at(1)->Name, "WORK");
   EXPECT_STREQ(read.PhoneBook.at(1)->Number, "555-9876");
+}
+
+// The multiplayer dialogs convert the count each time the player toggles the
+// Bases option.
+TEST(SessionTest, TogglingBasesKeepsTheUnitCountInTheNewRange) {
+  // 1..50 units without bases, 0..12 with them.
+  EXPECT_EQ(SessionClass::UnitCountForBases(1, true), 0);
+  EXPECT_EQ(SessionClass::UnitCountForBases(50, true), 12);
+  EXPECT_EQ(SessionClass::UnitCountForBases(0, false), 1);
+  EXPECT_EQ(SessionClass::UnitCountForBases(12, false), 50);
+}
+
+TEST(SessionTest, TogglingBasesTwiceKeepsTheUnitCount) {
+  for (int count = 0; count <= 12; ++count) {
+    EXPECT_EQ(SessionClass::UnitCountForBases(
+                  SessionClass::UnitCountForBases(count, false), true),
+              count);
+  }
 }
 
 }  // namespace

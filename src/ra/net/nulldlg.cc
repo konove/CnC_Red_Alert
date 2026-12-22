@@ -111,7 +111,6 @@
 #include "ra/assets/screen.h"
 #include "ra/assets/theme.h"
 #include "ra/core/config.h"
-#include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/special_flags.h"
 #include "ra/data/mission_id.h"
@@ -3446,25 +3445,11 @@ int Com_Scenario_Dialog(bool skirmish) {
           }
           if ((TheSession().Options.Bases != 0) != optionlist.Is_Checked(0)) {
             TheSession().Options.Bases = optionlist.Is_Checked(0) ? 1 : 0;
-            if (TheSession().Options.Bases) {
-              TheSession().Options.UnitCount = static_cast<int>(
-                  Rescale(static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                                SessionClass::CountMin[0]),
-                          static_cast<uint32_t>(SessionClass::CountMax[0] -
-                                                SessionClass::CountMin[0]),
-                          static_cast<uint32_t>(SessionClass::CountMax[1] -
-                                                SessionClass::CountMin[1])));
-            } else {
-              if (!skirmish) {
-                optionlist.Check_Item(4, false);
-              }
-              TheSession().Options.UnitCount = static_cast<int>(
-                  Rescale(static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                                SessionClass::CountMin[1]),
-                          static_cast<uint32_t>(SessionClass::CountMax[1] -
-                                                SessionClass::CountMin[1]),
-                          static_cast<uint32_t>(SessionClass::CountMax[0] -
-                                                SessionClass::CountMin[0])));
+            TheSession().Options.UnitCount = SessionClass::UnitCountForBases(
+                TheSession().Options.UnitCount,
+                TheSession().Options.Bases != 0);
+            if (!TheSession().Options.Bases && !skirmish) {
+              optionlist.Check_Item(4, false);
             }
             countgauge.SetMaximum(
                 base::At(SessionClass::CountMax, TheSession().Options.Bases) -

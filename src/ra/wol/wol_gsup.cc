@@ -69,7 +69,6 @@
 #include "ra/assets/screen.h"
 #include "ra/assets/winbits.h"
 #include "ra/core/config.h"
-#include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/special_flags.h"
 #include "ra/data/mission_id.h"
@@ -1572,23 +1571,10 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
         if ((TheSession().Options.Bases != 0) !=
             pCheckListOptions->Is_Checked(0)) {
           TheSession().Options.Bases = pCheckListOptions->Is_Checked(0) ? 1 : 0;
-          if (TheSession().Options.Bases) {
-            TheSession().Options.UnitCount = static_cast<int>(Rescale(
-                static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                      base::At(SessionClass::CountMin, 0)),
-                static_cast<uint32_t>(base::At(SessionClass::CountMax, 0) -
-                                      base::At(SessionClass::CountMin, 0)),
-                static_cast<uint32_t>(base::At(SessionClass::CountMax, 1) -
-                                      base::At(SessionClass::CountMin, 1))));
-          } else {
+          TheSession().Options.UnitCount = SessionClass::UnitCountForBases(
+              TheSession().Options.UnitCount, TheSession().Options.Bases != 0);
+          if (!TheSession().Options.Bases) {
             pCheckListOptions->Check_Item(3, false);
-            TheSession().Options.UnitCount = static_cast<int>(Rescale(
-                static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                      base::At(SessionClass::CountMin, 1)),
-                static_cast<uint32_t>(base::At(SessionClass::CountMax, 1) -
-                                      base::At(SessionClass::CountMin, 1)),
-                static_cast<uint32_t>(base::At(SessionClass::CountMax, 0) -
-                                      base::At(SessionClass::CountMin, 0))));
           }
           pGaugeCount->SetMaximum(
               base::At(SessionClass::CountMax, TheSession().Options.Bases) -

@@ -181,7 +181,6 @@
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
 #include "ra/core/config.h"
-#include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/random_pick.h"
 #include "ra/core/special_flags.h"
@@ -4766,23 +4765,10 @@ static int Net_New_Dialog() {
         }
         if ((TheSession().Options.Bases != 0) != optionlist.Is_Checked(0)) {
           TheSession().Options.Bases = optionlist.Is_Checked(0) ? 1 : 0;
-          if (TheSession().Options.Bases) {
-            TheSession().Options.UnitCount = static_cast<int>(
-                Rescale(static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                              SessionClass::CountMin[0]),
-                        static_cast<uint32_t>(SessionClass::CountMax[0] -
-                                              SessionClass::CountMin[0]),
-                        static_cast<uint32_t>(SessionClass::CountMax[1] -
-                                              SessionClass::CountMin[1])));
-          } else {
+          TheSession().Options.UnitCount = SessionClass::UnitCountForBases(
+              TheSession().Options.UnitCount, TheSession().Options.Bases != 0);
+          if (!TheSession().Options.Bases) {
             optionlist.Check_Item(3, false);
-            TheSession().Options.UnitCount = static_cast<int>(
-                Rescale(static_cast<uint32_t>(TheSession().Options.UnitCount -
-                                              SessionClass::CountMin[1]),
-                        static_cast<uint32_t>(SessionClass::CountMax[1] -
-                                              SessionClass::CountMin[1]),
-                        static_cast<uint32_t>(SessionClass::CountMax[0] -
-                                              SessionClass::CountMin[0])));
           }
           countgauge.SetMaximum(
               base::At(SessionClass::CountMax, TheSession().Options.Bases) -

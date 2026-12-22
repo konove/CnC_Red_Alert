@@ -69,6 +69,7 @@
 #include "absl/strings/ascii.h"
 #include "absl/strings/match.h"
 #include "absl/strings/str_format.h"
+#include "base/array.h"
 #include "base/enum_array.h"
 #include "base/numeric.h"
 #include "base/strings/number_parse.h"
@@ -1087,6 +1088,17 @@ uint32_t SessionClass::Compute_Unique_ID() {
   return id;
 
 }  // end of Compute_Unique_ID
+
+int SessionClass::UnitCountForBases(const int count, const bool bases) {
+  const int from = bases ? 0 : 1;
+  const int to = bases ? 1 : 0;
+  const int from_span = base::At(CountMax, from) - base::At(CountMin, from);
+  const int to_span = base::At(CountMax, to) - base::At(CountMin, to);
+  const int steps = count - base::At(CountMin, from);
+  // Half the divisor rounds to the nearest count.
+  return base::At(CountMin, to) +
+         (((steps * to_span) + (from_span / 2)) / from_span);
+}
 
 MultiMission::MultiMission(const char* filename, const char* description,
                            const char* digest, bool official, bool expansion) {

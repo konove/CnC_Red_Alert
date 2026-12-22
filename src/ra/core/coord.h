@@ -8,7 +8,6 @@
 #ifndef CNC_RED_ALERT_RA_CORE_COORD_H_
 #define CNC_RED_ALERT_RA_CORE_COORD_H_
 
-#include <algorithm>
 #include <cstdint>
 #include <span>
 
@@ -122,22 +121,6 @@ int Distance(Target target1, Target target2);
 //
 // The list may lie in a static buffer that the next call overwrites.
 std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize);
-
-// Returns `value`, a position in 0..old_base, as the matching position in
-// 0..new_base, rounded to the nearest. Returns 0xFFFF if `old_base` is 0 or the
-// result would be larger, as the fixed-point functions this replaced did.
-constexpr uint32_t Rescale(const uint32_t value, const uint32_t old_base,
-                           const uint32_t new_base) {
-  if (old_base == 0) {
-    return 0xFFFF;
-  }
-
-  // The product of two 32-bit values needs 64 bits.
-  const uint64_t intermediate = static_cast<uint64_t>(value) * new_base;
-  const uint64_t rounded = (intermediate + (old_base / 2)) / old_base;
-
-  return static_cast<uint32_t>(std::min<uint64_t>(rounded, 0xFFFF));
-}
 
 // Copies an offset list, its kRefreshEol included, so that it outlives the next
 // call to the function whose static buffer it lies in. At most `len` elements
