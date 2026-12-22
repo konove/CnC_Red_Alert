@@ -21,7 +21,6 @@
 #include "ra/debug/debug_keys.h"
 
 #include <cstdint>
-#include <optional>
 
 #include "absl/log/check.h"
 #include "base/array.h"
@@ -45,7 +44,6 @@
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/display.h"
-#include "ra/map/map.h"
 #include "ra/map/vortex.h"
 #include "ra/map/world.h"
 #include "ra/objects/aircraft.h"
@@ -147,32 +145,6 @@ void ToggleBuildAnything() {
   }
 }
 
-// Widens the playable area to the whole map less its one-cell border, or puts
-// the scenario's own area back.
-void ToggleWidenedMap() {
-  constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
-  // The scenario's own playable area, in cells, while it is widened.
-  static std::optional<base::Rect> scenario_area;
-
-  // The map itself, without the radar's version, which also moves the radar.
-  const auto set_area = [](const base::Rect& area) {
-    TheMap().MapClass::Set_Map_Dimensions(area.x(), area.y(), area.width(),
-                                          area.height());
-  };
-  const base::Rect area{TheMap().MapCellX, TheMap().MapCellY,
-                        TheMap().MapCellWidth, TheMap().MapCellHeight};
-  // Looking at the area rather than only at scenario_area keeps an area widened
-  // in one mission from being put back in the next, unless the next one's own
-  // area is the whole map.
-  if (area != kWholeMap) {
-    scenario_area = area;
-    set_area(kWholeMap);
-  } else if (scenario_area.has_value()) {
-    set_area(*scenario_area);
-    scenario_area.reset();
-  }
-}
-
 // Sells `object` if it is a building, or removes it from the game.
 void SellOrDelete(ObjectClass& object) {
   if (auto* building = dynamic_cast<BuildingClass*>(&object)) {
@@ -269,7 +241,7 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
       break;
 
     case Alt(KN_Z):
-      ToggleWidenedMap();
+      TheMap().ToggleWidenedArea();
       break;
 
     case Alt(KN_W):

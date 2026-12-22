@@ -41,10 +41,12 @@
 #define CNC_RED_ALERT_RA_MAP_MAP_H_
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "absl/base/attributes.h"
 #include "base/array.h"
+#include "base/rect.h"
 #include "engine/stream/byte_sink.h"
 #include "engine/stream/byte_source.h"
 #include "ra/core/coord.h"
@@ -115,6 +117,10 @@ class MapClass : public GScreenClass {
 
   virtual void Logic();
   virtual void Set_Map_Dimensions(int x, int y, int w, int h);
+  // Widens the playable area to the whole map less its one-cell border, or puts
+  // the scenario's own area back: a debug key. The radar stays where it is. The
+  // scenario's area is not saved, so a game saved while widened stays so.
+  void ToggleWidenedArea();
 
   /*
   ** Debug routine
@@ -193,6 +199,10 @@ class MapClass : public GScreenClass {
 
  private:
   friend class CellClass;
+
+  // The scenario's own playable area, in cells, while ToggleWidenedArea() has
+  // it widened.
+  std::optional<base::Rect> scenario_area_;
 
   /*
   **	Tiberium growth potential cells are recorded here.

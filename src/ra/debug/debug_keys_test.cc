@@ -213,14 +213,26 @@ TEST_F(DebugKeyTest, AltZWidensThePlayableAreaAndPutsItBack) {
 TEST_F(DebugKeyTest, AltZForgetsTheAreaOfTheMissionBefore) {
   TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
   HandleDebugKey(Alt(KN_Z));
-  // The next mission starts.
-  TheMap().MapClass::Set_Map_Dimensions(50, 60, 20, 25);
+  // The next mission starts, on a map that is all playable.
+  TheMap().Init_Clear();
+  TheMap().MapClass::Set_Map_Dimensions(1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2);
+
+  HandleDebugKey(Alt(KN_Z));
+
+  EXPECT_EQ(PlayableArea(), kWholeMap);
+}
+
+// As when the scenario editor resizes the map.
+TEST_F(DebugKeyTest, AltZWidensAnAreaSetWhileItWasWidened) {
+  TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
+  HandleDebugKey(Alt(KN_Z));
+  TheMap().MapClass::Set_Map_Dimensions(50, 60, 10, 4);
 
   HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(PlayableArea(), kWholeMap);
 
   HandleDebugKey(Alt(KN_Z));
-  EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 20, 25));
+  EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 10, 4));
 }
 
 TEST_F(DebugKeyTest, BackspaceClosesTheOpenVortex) {
