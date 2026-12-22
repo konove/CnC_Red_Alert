@@ -184,23 +184,6 @@ void SellOrDelete(ObjectClass& object) {
   base::DeletePooled(&object);
 }
 
-// Starts placing another object of the type of `object`, for the same house.
-//
-// TODO: The object can never be placed. The click sends a PLACE event, and
-// HouseClass::Place_Object() ignores one that no factory stands behind. Only a
-// right click ends the placement, and the object then stays in limbo for the
-// rest of the mission.
-void StartPlacingAnother(const ObjectClass& object) {
-  TheMap().PendingObject = &object.Class_Of();
-  TheMap().PendingHouse = object.Owner();
-  TheMap().PendingObjectPtr = TheMap().PendingObject->Create_One_Of(
-      HouseClass::As_Pointer(TheMap().PendingHouse));
-  if (TheMap().PendingObjectPtr) {
-    TheMap().Set_Cursor_Pos();
-    TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List());
-  }
-}
-
 // Draws a circle of `radius` leptons around `center` into `map_view`, which
 // shows the map from the view's top left corner on.
 void DrawRangeCircle(PixelView& map_view, const Coordinate center,
@@ -309,12 +292,6 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
       if (ObjectClass* object = SelectedObject()) {
         int damage = 50;
         object->Take_Damage(damage, 0, WARHEAD_SA);
-      }
-      break;
-
-    case KN_INSERT:
-      if (const ObjectClass* object = SelectedObject()) {
-        StartPlacingAnother(*object);
       }
       break;
 

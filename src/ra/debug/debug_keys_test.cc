@@ -387,40 +387,15 @@ TEST_F(DebugKeyTest, ShiftDeleteDamagesTheSelectedUnit) {
   EXPECT_EQ(jeep->Strength, 150);
 }
 
-TEST_F(DebugKeyTest, InsertHangsAnotherOfTheSelectedUnitOnTheCursor) {
-  SelectJeepAt(kCell);
-
-  HandleDebugKey(KN_INSERT);
-
-  EXPECT_EQ(TheMap().PendingObject, &UnitTypeClass::As_Reference(UNIT_JEEP));
-  EXPECT_EQ(TheMap().PendingHouse, HOUSE_GREECE);
-  ASSERT_NE(TheMap().PendingObjectPtr, nullptr);
-  EXPECT_TRUE(TheMap().PendingObjectPtr->IsInLimbo);
-  EXPECT_EQ(TheMap().ZoneCell, kCell);
-  EXPECT_FALSE(TheMap().CursorSize.empty());
-}
-
-TEST_F(DebugKeyTest, InsertPastTheUnitLimitLeavesTheCursorAlone) {
-  TheObjectHeaps().unit().Reset(1);
-  SelectJeepAt(kCell);
-
-  HandleDebugKey(KN_INSERT);
-
-  EXPECT_EQ(TheMap().PendingObjectPtr, nullptr);
-  EXPECT_TRUE(TheMap().CursorSize.empty());
-}
-
 TEST_F(DebugKeyTest, KeysForTheSelectedObjectNeedOne) {
   SelectJeepAt(kCell);
   TheWorld().current_object().clear();
 
   HandleDebugKey(KN_DELETE);
   HandleDebugKey(Shift(KN_DELETE));
-  HandleDebugKey(KN_INSERT);
   HandleDebugKey(KN_F7);
 
   EXPECT_EQ(TheObjectHeaps().unit().Count(), 1);
-  EXPECT_EQ(TheMap().PendingObjectPtr, nullptr);
 }
 
 TEST_F(DebugKeyTest, VAndF3ToggleTheCellNumbers) {
