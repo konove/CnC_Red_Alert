@@ -157,6 +157,8 @@ class DisplayClass : public MapClass {
   void Encroach_Shadow();
   void Center_Map(Coordinate center = {});
   virtual bool Map_Cell(Cell cell, HouseClass* house);
+  // Returns the cell shown at a position on the screen, or Cell::None() if the
+  // position is outside tactical_rect().
   [[nodiscard]] virtual Cell Click_Cell_Calc(int x, int y) const;
   virtual void Help_Text(int /*unused*/, int /*unused*/ = -1,
                          int /*unused*/ = -1,
@@ -195,7 +197,16 @@ class DisplayClass : public MapClass {
   virtual void Set_Tactical_Position(Coordinate coord);
   void Refresh_Band();
   void Select_These(Coordinate coord1, Coordinate coord2);
+  // The tactical map's rectangle on the screen, in pixels.
+  [[nodiscard]] base::Rect tactical_rect() const;
+  // Returns the place on the map shown at a position on the screen, or a zero
+  // coordinate if the position is outside tactical_rect().
   [[nodiscard]] Coordinate Pixel_To_Coord(int x, int y) const;
+  // Sets `x` and `y` to where `coord` is drawn, in pixels from the upper left
+  // corner of tactical_rect() and not of the screen: not the inverse of
+  // Pixel_To_Coord(), which takes a position on the screen. Returns false, and
+  // leaves both alone, if `coord` is zero or more than two cells outside the
+  // view.
   bool Coord_To_Pixel(Coordinate coord, int& x, int& y) const;
   bool Push_Onto_TacMap(Coordinate& source, Coordinate& dest) const;
   static void Remove(ObjectClass* object, LayerType layer);

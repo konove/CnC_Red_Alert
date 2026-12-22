@@ -330,8 +330,8 @@ void HelpClass::Set_Text(int text) {
       DrawX = X - Width;
       DrawY = Y;
     } else {
-      const int right = TacPixelX + Lepton_To_Pixel(TacLeptonWidth) - 6;
-      const int bottom = TacPixelY + Lepton_To_Pixel(TacLeptonHeight) - 2;
+      const int right = tactical_rect().right() - 6;
+      const int bottom = tactical_rect().bottom() - 2;
 
       DrawX = X + kXOffset;
       DrawY = Y + kYOffset;

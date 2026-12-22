@@ -3,6 +3,7 @@
 
 #include "ra/map/display.h"
 
+#include "base/rect.h"
 #include "game/core/cell_size.h"
 #include "gtest/gtest.h"
 #include "ra/core/cell.h"
@@ -39,6 +40,20 @@ class DisplayTest : public GameFixture {
     return TheMap().DisplayClass::Click_Cell_Calc(x, y);
   }
 };
+
+TEST_F(DisplayTest, TacticalRectIsTheViewOnTheScreen) {
+  EXPECT_EQ(TheMap().tactical_rect(),
+            base::Rect(kViewX, kViewY, kViewWidth, kViewHeight));
+}
+
+// Unlike the position Pixel_To_Coord() takes.
+TEST_F(DisplayTest, CoordToPixelAnswersRelativeToTheView) {
+  int x = -1;
+  int y = -1;
+  ASSERT_TRUE(TheMap().Coord_To_Pixel(TheMap().TacticalCoord, x, y));
+  EXPECT_EQ(x, 0);
+  EXPECT_EQ(y, 0);
+}
 
 TEST_F(DisplayTest, ClickCellCalcFindsTheCellsInTheViewsCorners) {
   EXPECT_EQ(CellAt(kViewX, kViewY), kViewCell);

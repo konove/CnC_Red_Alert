@@ -216,10 +216,9 @@ void DrawRanges(const TechnoClass& techno) {
   // Coord_To_Pixel() answers relative to the map view, so draw into that alone.
   // It also keeps the circles off the tab bar.
   PixelView& screen = TheScreen().visible_view();
-  PixelView map_view(screen.buffer(), screen.x_pos() + TheMap().TacPixelX,
-                     screen.y_pos() + TheMap().TacPixelY,
-                     Lepton_To_Pixel(TheMap().TacLeptonWidth),
-                     Lepton_To_Pixel(TheMap().TacLeptonHeight));
+  const base::Rect area = TheMap().tactical_rect();
+  PixelView map_view(screen.buffer(), screen.x_pos() + area.x(),
+                     screen.y_pos() + area.y(), area.width(), area.height());
   // SightRange is in cells, a weapon's Range in leptons.
   DrawRangeCircle(map_view, techno.Center_Coord(),
                   type.SightRange * game::kCellWidthLeptons, game::kWhite);
