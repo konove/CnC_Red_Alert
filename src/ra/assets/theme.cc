@@ -34,11 +34,11 @@
 #include "engine/file/game_file.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/scenario.h"
+#include "ra/assets/audio.h"
 #include "ra/core/defines.h"
 #include "ra/core/random_pick.h"
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
-#include "ra/debug/debug_state.h"
 #include "ra/map/world.h"
 #include "ra/net/session.h"
 #include "ra/objects/house.h"
@@ -47,14 +47,8 @@
 namespace ra {
 namespace {
 
-// Whether scores can be played at all: there is a sound device, and sound is
-// not turned off for debugging.
-bool MusicIsOn() {
-  return engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
-}
-
 // Whether a score started now would be heard.
-bool CanStartScore() { return MusicIsOn() && TheOptions().ScoreVolume != 0; }
+bool CanStartScore() { return AudioIsOn() && TheOptions().ScoreVolume != 0; }
 
 // What the game's data says about a theme.
 struct ThemeInfo {
@@ -266,7 +260,7 @@ void ThemePlayer::PlayNow(const Theme theme) {
 }
 
 bool ThemePlayer::IsPlaying() const {
-  return MusicIsOn() && stream_handle_ != -1 &&
+  return AudioIsOn() && stream_handle_ != -1 &&
          engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
@@ -296,7 +290,7 @@ void ThemePlayer::AI() {
     pending_theme_ = Theme::kPickAnother;
   }
 
-  if (MusicIsOn()) {
+  if (AudioIsOn()) {
     engine::audio::TheAudio().PumpStreams();
   }
 }
@@ -333,7 +327,7 @@ void ThemePlayer::SetThemeControl(const Theme theme, const int first_scenario,
 void ThemePlayer::Stop() {
   // With the sound off the mixer is left alone, and so is the record of what
   // it may still be playing.
-  if (!MusicIsOn()) {
+  if (!AudioIsOn()) {
     return;
   }
 

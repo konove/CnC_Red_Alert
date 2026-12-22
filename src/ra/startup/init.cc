@@ -91,7 +91,6 @@
 #include "base/strings/number_parse.h"
 #include "base/strings/safe_string.h"
 #include "base/types.h"
-#include "engine/audio/audio_mixer.h"
 #include "engine/crypto/key_phrase_hash.h"
 #include "engine/file/disk_stream.h"
 #include "engine/file/file_access.h"
@@ -123,6 +122,7 @@
 #include "magic_enum/magic_enum.hpp"
 #include "ra/ai/scenario.h"
 #include "ra/assets/assets.h"
+#include "ra/assets/audio.h"
 #include "ra/assets/compat.h"
 #include "ra/assets/installation.h"
 #include "ra/assets/palette.h"
@@ -2388,7 +2388,7 @@ static void Init_Bulk_Data() {
   **	Cache the main game data. This operation can take a very long time.
   */
   MixArchive::Cache("CONQUER.MIX");
-  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
+  if (AudioIsOn()) {
     MixArchive::Cache("SOUNDS.MIX");
     MixArchive::Cache("RUSSIAN.MIX");
     MixArchive::Cache("ALLIES.MIX");

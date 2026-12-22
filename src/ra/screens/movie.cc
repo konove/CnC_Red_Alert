@@ -41,6 +41,7 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/input.h"
+#include "ra/assets/audio.h"
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
@@ -189,8 +190,7 @@ void Play_Movie(const char* name, const Theme theme, bool clear_screen) {
     GameFileVqaIo movie_io;
     MovieScreen screen;
     MixerVqaAudio movie_audio(engine::audio::TheAudio());
-    const bool with_sound =
-        !TheDebugState().quiet() && engine::audio::TheAudio().is_open();
+    const bool with_sound = AudioIsOn();
 
     if (auto player = VqaPlayer::Open(movie_io, fullname, screen,
                                       with_sound ? &movie_audio : nullptr)) {

@@ -18,8 +18,7 @@
 
 // Red Alert's sound effects (VocType) and EVA speech (VoxType): name lookups,
 // playing an effect in the world or the interface, and the EVA speech queue.
-// Everything here is silent when the audio device is closed or the game runs
-// with TheDebugState().quiet().
+// Everything here is silent unless AudioIsOn().
 //
 // Originally AUDIO.H by Joe L. Bostic, started June 21, 1994.
 
@@ -30,6 +29,10 @@
 #include "ra/core/defines.h"
 
 namespace ra {
+
+// Whether the game may use the sound device: it is open, and sound is not
+// turned off for debugging. The player's volume settings are not looked at.
+bool AudioIsOn();
 
 // Returns the sound effect whose root file name matches `name`, ignoring case,
 // or VOC_NONE if none does or `name` is nullptr. Scenario and INI files name

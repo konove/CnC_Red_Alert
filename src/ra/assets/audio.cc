@@ -272,6 +272,10 @@ static constexpr base::EnumArray<VocType, SoundEffect> kSoundEffects = {{
     {"SHKTROP1", 20, IN_NOVAR},  // VOC_SHOCK_TROOP1 Shock Trooper fires.
 }};
 
+bool AudioIsOn() {
+  return engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
+}
+
 VocType VocFromName(const char* name) {
   if (name == nullptr) {
     return VOC_NONE;
@@ -297,8 +301,8 @@ void PlaySoundEffectAt(const VocType voc, const Coordinate coord,
                        const int variation, const HousesType house) {
   Cell cell{};
 
-  if (TheDebugState().quiet() || TheOptions().Volume == 0 || voc == VOC_NONE ||
-      !TheGameState().sound_on() || !engine::audio::TheAudio().is_open()) {
+  if (!AudioIsOn() || TheOptions().Volume == 0 || voc == VOC_NONE ||
+      !TheGameState().sound_on()) {
     return;
   }
   if (coord) {
@@ -339,8 +343,8 @@ int PlaySoundEffect(VocType voc, Fixed volume, const int variation,
                   << "]";
     return -1;
   }
-  if (TheDebugState().quiet() || TheOptions().Volume == 0 || voc == VOC_NONE ||
-      !TheGameState().sound_on() || !engine::audio::TheAudio().is_open()) {
+  if (!AudioIsOn() || TheOptions().Volume == 0 || voc == VOC_NONE ||
+      !TheGameState().sound_on()) {
     return -1;
   }
 
@@ -551,8 +555,7 @@ const char* VoxName(const VoxType voice) {
 void Speak(const VoxType voice) {
   // Only one voice waits in the queue: a request made while another is
   // pending is dropped, not queued behind it.
-  if (!TheDebugState().quiet() && TheOptions().Volume != 0 &&
-      engine::audio::TheAudio().is_open() && voice != VOX_NONE &&
+  if (AudioIsOn() && TheOptions().Volume != 0 && voice != VOX_NONE &&
       voice != current_voice && speak_queue == VOX_NONE) {
     speak_queue = voice;
     // Start it now if EVA is silent, rather than a tick later.
@@ -564,7 +567,7 @@ void ServiceSpeech() {
   // The speech buffer EVA played last, and so the one to watch for the end of
   // the voice. The other buffer is the older one, reused for the next load.
   static int playing_buffer = 0;
-  if (TheDebugState().quiet() || !engine::audio::TheAudio().is_open()) {
+  if (!AudioIsOn()) {
     return;
   }
 
@@ -637,7 +640,7 @@ bool IsSpeaking() {
   // Starts any queued voice first, so a caller waiting in a loop for EVA to
   // finish also keeps the queue moving.
   ServiceSpeech();
-  return !TheDebugState().quiet() && engine::audio::TheAudio().is_open() &&
+  return AudioIsOn() &&
          (speak_queue != VOX_NONE ||
           std::ranges::any_of(
               TheAssets().speech_slots(), [](const Assets::SpeechSlot& slot) {
