@@ -56,7 +56,6 @@
  *- - - - - - - */
 
 #include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
@@ -73,6 +72,7 @@
 #include "game/sim/direction.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/type_heaps.h"
@@ -1140,11 +1140,8 @@ bool InfantryTypeClass::Create_And_Place(Cell cell, HousesType house) const {
  *                                                                                             *
  * HISTORY: * 09/24/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> InfantryTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  static const int16_t _list[] = {0, kRefreshEol};
-
-  return _list;
+CellOffsetList InfantryTypeClass::Occupy_List(bool /*placement*/) const {
+  return {0};
 }
 
 /***********************************************************************************************

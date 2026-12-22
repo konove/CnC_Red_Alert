@@ -58,7 +58,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <span>
 #include <string>
 #include <string_view>
 
@@ -72,6 +71,7 @@
 #include "game/sim/direction.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/core/random_pick.h"
 #include "ra/core/type_heaps.h"
@@ -589,30 +589,23 @@ void VesselTypeClass::Turret_Adjust(game::Direction dir, int& x, int& y) const {
  *                                                                                             *
  * HISTORY: * 03/20/1996 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> VesselTypeClass::Overlap_List() const {
-  static const int16_t _ship[] = {-3,
-                                  -2,
-                                  -1,
-                                  1,
-                                  2,
-                                  3,
-                                  -MAP_CELL_W,
-                                  -(MAP_CELL_W + 1),
-                                  -(MAP_CELL_W - 1),
-                                  -(MAP_CELL_W + 2),
-                                  -(MAP_CELL_W - 2),
-                                  +MAP_CELL_W,
-                                  +(MAP_CELL_W + 1),
-                                  +(MAP_CELL_W - 1),
-                                  +(MAP_CELL_W + 2),
-                                  +(MAP_CELL_W - 2),
-                                  kRefreshEol};
-  //	static short const _ship[] = {-1, 1,
-  //		-MAP_CELL_W, -(MAP_CELL_W+1), -(MAP_CELL_W-1),
-  //		+MAP_CELL_W, +(MAP_CELL_W+1), +(MAP_CELL_W-1),
-  //		kRefreshEol};
-
-  return _ship;
+CellOffsetList VesselTypeClass::Overlap_List() const {
+  return {-3,
+          -2,
+          -1,
+          1,
+          2,
+          3,
+          -MAP_CELL_W,
+          -(MAP_CELL_W + 1),
+          -(MAP_CELL_W - 1),
+          -(MAP_CELL_W + 2),
+          -(MAP_CELL_W - 2),
+          +MAP_CELL_W,
+          +(MAP_CELL_W + 1),
+          +(MAP_CELL_W - 1),
+          +(MAP_CELL_W + 2),
+          +(MAP_CELL_W - 2)};
 }
 
 /***********************************************************************************************

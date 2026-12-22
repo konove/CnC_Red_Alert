@@ -138,6 +138,7 @@
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/config.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -3124,7 +3125,7 @@ int UnitClass::Mission_Hunt() {
  * HISTORY: * 05/26/1994 JLB : Created. * 06/19/1994 JLB : Uses
  *CellOffsetsUnder function.                                      *
  *=============================================================================================*/
-std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
+CellOffsetList UnitClass::Overlap_List(bool redraw) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().unit(), this);
   DCHECK(IsActive);
 
@@ -3137,7 +3138,10 @@ std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
     size = game::kCellWidthPixels * 2;
   }
 
-  return CellOffsetsUnder(Coord, size).subspan(1);
+  CellOffsetList offsets = CellOffsetsUnder(Coord, size);
+  // The object's own cell is in its occupy list.
+  offsets.erase(offsets.begin());
+  return offsets;
 }
 
 /***********************************************************************************************

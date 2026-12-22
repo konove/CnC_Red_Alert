@@ -55,7 +55,8 @@
 #include "game/ui/text_color.h"
 #include "game/ui/text_print_type.h"
 #include "magic_enum/magic_enum.hpp"
-#include "ra/core/cell.h"        // IWYU pragma: export
+#include "ra/core/cell.h"  // IWYU pragma: export
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coordinate.h"  // IWYU pragma: export
 #include "ra/core/packed.h"      // IWYU pragma: export
 #include "ra/core/rtti.h"        // IWYU pragma: export
@@ -222,10 +223,8 @@ inline constexpr int MAP_CELL_TOTAL = MAP_CELL_W * MAP_CELL_H;
 // Every cell index must fit the 16-bit cell word (ra/core/cell.h).
 static_assert(MAP_CELL_TOTAL <= INT16_MAX);
 
-// This number ends a refresh/occupy offset list.
-inline constexpr int16_t kRefreshEol = 32767;
-
-// This number flags that sidebar needs refreshing.
+// The first element of a CellOffsetList for text that spills into the sidebar,
+// which then needs redrawing too.
 inline constexpr int16_t kRefreshSidebar = 32766;
 
 using WAYPOINT = int;

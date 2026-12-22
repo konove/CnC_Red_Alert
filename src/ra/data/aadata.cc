@@ -57,7 +57,6 @@
  *- - - - - - - */
 
 #include <cstddef>
-#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -70,6 +69,7 @@
 #include "game/core/object_heap.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/core/type_heaps.h"
 #include "ra/data/text_ids.h"
@@ -500,10 +500,8 @@ void AircraftTypeClass::Display(PixelView& view, int x, int y,
  *                                                                                             *
  * HISTORY: * 07/26/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> AircraftTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  static const int16_t _list[] = {0, kRefreshEol};
-  return _list;
+CellOffsetList AircraftTypeClass::Occupy_List(bool /*placement*/) const {
+  return {0};
 }
 
 /***********************************************************************************************
@@ -521,11 +519,9 @@ std::span<const int16_t> AircraftTypeClass::Occupy_List(
  *                                                                                             *
  * HISTORY: * 07/26/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> AircraftTypeClass::Overlap_List() const {
-  static const int16_t _list[] = {
-      -(MAP_CELL_W - 1), -MAP_CELL_W, -(MAP_CELL_W + 1), -1,         1,
-      (MAP_CELL_W - 1),  MAP_CELL_W,  (MAP_CELL_W + 1),  kRefreshEol};
-  return _list;
+CellOffsetList AircraftTypeClass::Overlap_List() const {
+  return {-(MAP_CELL_W - 1), -MAP_CELL_W, -(MAP_CELL_W + 1), -1, 1,
+          (MAP_CELL_W - 1),  MAP_CELL_W,  (MAP_CELL_W + 1)};
 }
 
 /***********************************************************************************************

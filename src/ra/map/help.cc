@@ -52,15 +52,10 @@
 #include "ra/map/help.h"
 
 #include <algorithm>
-#include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <iterator>
-#include <span>
-#include <vector>
 
 #include "absl/strings/str_format.h"
-#include "base/array.h"
 #include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/palette_index.h"
@@ -70,7 +65,6 @@
 #include "game/sim/direction.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
-#include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
@@ -78,13 +72,6 @@
 #include "ra/ui/dialog.h"
 
 namespace ra {
-
-/*
-**	This is the holding buffer for the text overlap list. This buffer must
-*be in the near *	data segment. It will be filled in by the Set_Text()
-*function.
-*/
-int16_t HelpClass::OverlapList[60] = {kRefreshEol};
 
 const char* HelpClass::HelpText;
 
@@ -124,30 +111,6 @@ void HelpClass::Init_Clear() {
   TabClass::Init_Clear();
 
   Set_Text(TXT_NONE);
-}
-
-/***********************************************************************************************
- * HelpClass::Overlap_List -- Returns with offset list for cells under help
- *text.              *
- *                                                                                             *
- *    Use this routine to fetch an offset list for the cells under the text
- *displayed. If      * there is no text displayed, then the list will consist of
- *just the terminator code.      *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  Returns with a pointer to the offset list for the help text overlap.
- *The offset    * list is based on the tactical map upper left corner cell. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 11/18/1994 JLB : Created. *
- *=============================================================================================*/
-std::span<const int16_t> HelpClass::Overlap_List() const {
-  if (Text == TXT_NONE || CountDownTimer.HasTimeLeft()) {
-    OverlapList[0] = kRefreshEol;
-  }
-  return OverlapList;
 }
 
 /***********************************************************************************************
@@ -346,11 +309,7 @@ void HelpClass::Set_Text(int text) {
       DrawX = std::max(DrawX, TacPixelX + 1);
       DrawY = std::max(DrawY, TacPixelY + 1);
     }
-    const std::vector<int16_t> offsets =
-        CopyOffsetList(Text_Overlap_List(TextString(Text), DrawX - 1, DrawY));
-    // Checks that the list fits before the copy.
-    base::At(OverlapList, std::ssize(offsets)) = kRefreshEol;
-    std::ranges::copy(offsets, OverlapList);
+    OverlapList = Text_Overlap_List(TextString(Text), DrawX - 1, DrawY);
   }
 }
 

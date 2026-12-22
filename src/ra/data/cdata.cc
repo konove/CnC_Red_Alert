@@ -56,7 +56,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <span>
 #include <string_view>
 
 #include "absl/strings/match.h"
@@ -73,6 +72,7 @@
 #include "ra/assets/compat.h"
 #include "ra/assets/screen.h"
 #include "ra/assets/window_rect.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/type_heaps.h"
@@ -1999,26 +1999,20 @@ TemplateType TemplateTypeClass::From_Name(const std::string_view name) {
  * HISTORY: * 05/23/1994 JLB : Created. * 12/12/1995 JLB : Optimized for direct
  *access to iconset data.                             *
  *=============================================================================================*/
-std::span<const int16_t> TemplateTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  static int16_t _occupy[(13 * 8) + 5];
-
+CellOffsetList TemplateTypeClass::Occupy_List(bool /*placement*/) const {
   const IconsetClass iconset(Get_Image_Data());
   const auto map = iconset.Map_Data();
 
-  size_t output = 0;
+  CellOffsetList offsets;
   for (int index = 0;
-       index < Width * Height && static_cast<size_t>(index) < map.size() &&
-       output + 1 < std::size(_occupy);
+       index < Width * Height && static_cast<size_t>(index) < map.size();
        index++) {
     if (base::At(map, static_cast<size_t>(index)) != 0xFF) {
-      base::At(_occupy, output++) =
-          static_cast<int16_t>((index % Width) + (index / Width * MAP_CELL_W));
+      offsets.push_back(
+          static_cast<int16_t>((index % Width) + (index / Width * MAP_CELL_W)));
     }
   }
-  base::At(_occupy, output) = kRefreshEol;
-
-  return _occupy;
+  return offsets;
 }
 
 /***********************************************************************************************

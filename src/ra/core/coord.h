@@ -1,21 +1,14 @@
 // Geometry on Red Alert's coordinates and cells: distances, directions, moves
-// and neighbours, and the lists of the cells an object's image covers.
-//
-// A cell offset list holds differences between cell indices (MAP_CELL_W is one
-// row down), relative to the cell an object stands in. It ends at kRefreshEol,
-// not at the end of its span, which may be longer.
+// and neighbours, and the cells an object's image covers.
 
 #ifndef CNC_RED_ALERT_RA_CORE_COORD_H_
 #define CNC_RED_ALERT_RA_CORE_COORD_H_
-
-#include <cstdint>
-#include <span>
-#include <vector>
 
 #include "base/enum_array.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "game/sim/direction.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/core/packed.h"  // IWYU pragma: export
 
@@ -130,34 +123,20 @@ int Distance(Coordinate a, Coordinate b);
 // Target{}, counts as Coordinate{}, the world's upper left corner.
 int Distance(Target a, Target b);
 
-// Returns the offset list of the cells that `rect` touches, relative to the
+// Returns the offsets of the cells that `rect` touches, relative to the
 // cell `coord` lies in, which is left out. `rect` is in pixels, its corner
 // relative to `coord`. An empty `rect` gives an empty list, and so does one
 // that reaches past the world's left or top edge.
-//
-// The list lies in a static buffer that the next call overwrites.
-std::span<const int16_t> CellOffsetsUnder(Coordinate coord,
-                                          const base::Rect& rect);
+CellOffsetList CellOffsetsUnder(Coordinate coord, const base::Rect& rect);
 
-// Returns the offset list of the cells that a square image `size` pixels on
+// Returns the offsets of the cells that a square image `size` pixels on
 // a side, centered on `coord`, touches. Above 48 pixels (two cells) the list is
 // always the 5x5 block around the object's cell, which an image more than 96
 // pixels across can reach past.
 //
 // The object's own cell (offset 0) comes first, so callers that want only the
 // others skip one element.
-//
-// The list may lie in a static buffer that the next call overwrites.
-std::span<const int16_t> CellOffsetsUnder(Coordinate coord, int size);
-
-// Returns the offsets of a cell offset list, without the kRefreshEol that ends
-// it, for looping over. The result views `list`.
-std::span<const int16_t> OffsetsIn(std::span<const int16_t> list);
-
-// As OffsetsIn(), but returns a copy. It outlives the next call to the function
-// whose static buffer `list` lies in, so the caller can loop over it while
-// calling code that may ask for another list.
-std::vector<int16_t> CopyOffsetList(std::span<const int16_t> list);
+CellOffsetList CellOffsetsUnder(Coordinate coord, int size);
 
 }  // namespace ra
 

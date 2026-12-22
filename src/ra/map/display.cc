@@ -162,6 +162,7 @@
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/config.h"
 #include "ra/core/const.h"
 #include "ra/core/coord.h"
@@ -513,13 +514,11 @@ void DisplayClass::Init_Theater(TheaterType theater) {
  * HISTORY: * 12/06/1994 JLB : Created. * 12/07/1994 JLB : Sidebar fixup. *
  *   08/13/1995 JLB : Optimized for variable sized help text. *
  *=============================================================================================*/
-std::span<const int16_t> DisplayClass::Text_Overlap_List(const char* text,
-                                                         int x, int y) const {
-  static int16_t _list[60];
-  int count = std::ssize(_list);
+CellOffsetList DisplayClass::Text_Overlap_List(const char* text, int x,
+                                               int y) const {
+  CellOffsetList offsets;
 
   if (text != nullptr) {
-    std::span<int16_t> ptr(_list);
     // The text is help text, which HelpClass prints in the map font with
     // TPF_NOSHADOW.
     int len =
@@ -534,8 +533,7 @@ std::span<const int16_t> DisplayClass::Text_Overlap_List(const char* text,
     */
     if (x + len >= right) {
       len = right - x;
-      base::ConsumeFront(ptr) = kRefreshSidebar;
-      count--;
+      offsets.push_back(kRefreshSidebar);
     }
 
     /*
@@ -555,24 +553,15 @@ std::span<const int16_t> DisplayClass::Text_Overlap_List(const char* text,
       if (ul != Cell::None() && lr != Cell::None()) {
         for (int yy = ul.y(); yy <= lr.y(); yy++) {
           for (int xx = ul.x(); xx <= lr.x(); xx++) {
-            base::ConsumeFront(ptr) =
+            offsets.push_back(
                 static_cast<int16_t>(Cell::FromXY(xx, yy).index() -
-                                     Cell::Containing(TacticalCoord).index());
-            count--;
-            if (count < 2) {
-              break;
-            }
-          }
-          if (count < 2) {
-            break;
+                                     Cell::Containing(TacticalCoord).index()));
           }
         }
       }
     }
-
-    ptr.front() = kRefreshEol;
   }
-  return _list;
+  return offsets;
 }
 
 /***********************************************************************************************
@@ -671,28 +660,19 @@ void DisplayClass::Update_View_Dimensions(int x, int y, int width, int height,
  * HISTORY: * 06/03/1994 JLB : Created. * 06/26/1995 JLB : Puts placement cursor
  *into static buffer.                                *
  *=============================================================================================*/
-void DisplayClass::Set_Cursor_Shape(std::span<const int16_t> list) {
+void DisplayClass::Set_Cursor_Shape(CellOffsetList list) {
   if (!CursorSize.empty()) {
     Cursor_Mark(ZoneCell.Offset(ZoneOffset), false);
   }
   ZoneOffset = 0;
 
-  if (!list.empty()) {
+  CursorSize = std::move(list);
+  if (!CursorSize.empty()) {
     int w = 0;
     int h = 0;
-    static int16_t _list[50];
-
-    for (int i = 0; !i || base::At(list, base::ToSize(i - 1)) != kRefreshEol;
-         i++) {
-      base::At(_list, i) = base::At(list, base::ToSize(i));
-    }
-
-    CursorSize = _list;
     Get_Occupy_Dimensions(w, h, CursorSize);
     ZoneOffset = static_cast<int16_t>(-((h / 2 * MAP_CELL_W) + (w / 2)));
     Cursor_Mark(ZoneCell.Offset(ZoneOffset), true);
-  } else {
-    CursorSize = {};
   }
 }
 
@@ -757,15 +737,12 @@ bool DisplayClass::Passes_Proximity_Check(const ObjectTypeClass* object,
   *adjacent *	cells to these are of friendly persuasion, then consider the
   *proximity check to *	have been a success.
   */
-  std::span<const int16_t> ptr = list;
-  //	ptr = CursorSize;
-  Cell cell = trycell;
-  //	Cell cell = ZoneCell;
   if (building->Adjacent == 1) {
-    while (ptr.front() != kRefreshEol && retval == -1) {
-      cell = trycell.Offset(base::ConsumeFront(ptr));
-      //			cell = ZoneCell + ZoneOffset +
-      //base::ConsumeFront(ptr);
+    for (const int16_t offset : list) {
+      if (retval != -1) {
+        break;
+      }
+      const Cell cell = trycell.Offset(offset);
 
       if (!In_Radar(cell)) {
         retval = 0;
@@ -867,7 +844,7 @@ bool DisplayClass::Passes_Proximity_Check(const ObjectTypeClass* object,
       const BuildingClass* obj = TheObjectHeaps().building().ActiveAt(index);
       if (obj != nullptr && !obj->IsInLimbo &&
           obj->House->Class->House == house && obj->Class->IsBase) {
-        int centdist = Distance(obj->Center_Coord(), cell.Center());
+        int centdist = Distance(obj->Center_Coord(), trycell.Center());
         centdist /= game::kCellWidthLeptons;
         centdist -= (obj->Class->Width() + obj->Class->Height()) / 2;
         if (centdist <= building->Adjacent) {
@@ -1001,21 +978,19 @@ void DisplayClass::Get_Occupy_Dimensions(int& w, int& h,
     /*
     ** Loop through all cell offsets, accumulating max & min x- & y-coords
     */
-    while (list.front() != kRefreshEol) {
+    for (const int16_t offset : list) {
       /*
       ** Compute x & y coords of the current cell offset.  We can't use
       ** Cell::x() & Cell::y(), because they use masks to compute the values,
       ** and if the offset is negative we'll get a bogus coordinate!
       */
-      const int x = list.front() % MAP_CELL_W;
-      const int y = list.front() / MAP_CELL_H;
+      const int x = offset % MAP_CELL_W;
+      const int y = offset / MAP_CELL_H;
 
       max_x = std::max(max_x, x);
       min_x = std::min(min_x, x);
       max_y = std::max(max_y, y);
       min_y = std::min(min_y, y);
-
-      list = list.subspan(1);
     }
 
     w = std::max(1, max_x - min_x + 1);
@@ -1052,9 +1027,8 @@ void DisplayClass::Cursor_Mark(Cell pos, bool on) {
   **	For every cell in the CursorSize list, invoke its Redraw_Objects and
   **	toggle its IsCursorHere flag
   */
-  std::span<const int16_t> ptr = CursorSize;
-  while (ptr.front() != kRefreshEol) {
-    const Cell cell = pos.Offset(base::ConsumeFront(ptr));
+  for (const int16_t offset : CursorSize) {
+    const Cell cell = pos.Offset(offset);
     if (In_Radar(cell)) {
       cellptr = &(*this).at(cell);
       cellptr->Redraw_Objects();
@@ -1067,9 +1041,8 @@ void DisplayClass::Cursor_Mark(Cell pos, bool on) {
   **	Redraw_Objects routine.
   */
   if (PendingObjectPtr) {
-    ptr = PendingObjectPtr->Overlap_List();
-    while (ptr.front() != kRefreshEol) {
-      const Cell cell = pos.Offset(base::ConsumeFront(ptr));
+    for (const int16_t offset : PendingObjectPtr->Overlap_List()) {
+      const Cell cell = pos.Offset(offset);
       if (In_Radar(cell)) {
         cellptr = &(*this).at(cell);
         cellptr->Redraw_Objects();
@@ -1347,11 +1320,11 @@ bool DisplayClass::Scroll_Map(game::Direction facing, int& distance,
  * HISTORY: * 05/14/1994 JLB : Created. * 08/01/1994 JLB : Simplified. *
  *=============================================================================================*/
 void DisplayClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
-  if (list.front() == kRefreshSidebar) {
+  if (!list.empty() && list.front() == kRefreshSidebar) {
     list = list.subspan(1);
   }
 
-  for (const int16_t offset : OffsetsIn(list)) {
+  for (const int16_t offset : list) {
     const Cell newcell = cell.Offset(offset);
     if (In_Radar(newcell)) {
       (*this).at(newcell).Redraw_Objects();

@@ -57,7 +57,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
-#include <span>
 
 #include "base/array.h"
 #include "base/flags.h"
@@ -84,6 +83,7 @@
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/screen.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
 #include "ra/editor/mapedit.h"
@@ -422,13 +422,9 @@ int MapEditClass::Placement_Dialog() {
       /*
       **	Draw a box for every cell occupied
       */
-      std::span<const int16_t> occupy =
-          curobj->Occupy_List();  // ptr into object's OccupyList
-      while (occupy.front() != kRefreshEol) {
-        const int cell = occupy.front();  // cell index for parsing OccupyList
-        occupy = occupy.subspan(1);
-        x = kGridX + ((cell % MAP_CELL_W) * kGridblockW);
-        y = kGridY + ((cell / MAP_CELL_W) * kGridblockH);
+      for (const int16_t offset : curobj->Occupy_List()) {
+        x = kGridX + ((offset % MAP_CELL_W) * kGridblockW);
+        y = kGridY + ((offset / MAP_CELL_W) * kGridblockH);
         view.FillRect(base::Rect{x, y, kGridblockW, kGridblockH},
                       scheme->Bright);
       }
@@ -837,13 +833,12 @@ int MapEditClass::Place_Object() {
     **	Loop through all cells this template will occupy
     */
     bool okflag = true;  // OK to place a template?
-    std::span<const int16_t> occupy =
-        PendingObject->Occupy_List();  // ptr into template's OccupyList
-    while (occupy.front() != kRefreshEol) {
+    const CellOffsetList occupy = PendingObject->Occupy_List();
+    for (const int16_t offset : occupy) {
       /*
       **	Check this cell for an occupier
       */
-      template_cell = ZoneCell.Offset(ZoneOffset + occupy.front());
+      template_cell = ZoneCell.Offset(ZoneOffset + offset);
       if ((*this).at(template_cell).Cell_Occupier()) {
         ObjectClass* occupier =
             (*this).at(template_cell).Cell_Occupier();  // occupying object
@@ -868,8 +863,8 @@ int MapEditClass::Place_Object() {
         (*this).at(template_cell).TType =
             dynamic_cast<const TemplateTypeClass*>(PendingObject)->Type;
         (*this).at(template_cell).TIcon = static_cast<unsigned char>(
-            Cell::FromIndex(occupy.front()).x() +
-            (Cell::FromIndex(occupy.front()).y() *
+            Cell::FromIndex(offset).x() +
+            (Cell::FromIndex(offset).y() *
              dynamic_cast<const TemplateTypeClass*>(PendingObject)->Width));
         (*this).at(template_cell).Recalc_Attributes();
 
@@ -893,7 +888,6 @@ int MapEditClass::Place_Object() {
         */
         occupier->Mark(MARK_DOWN);
       }
-      occupy = occupy.subspan(1);
     }
 
     /*
@@ -905,12 +899,11 @@ int MapEditClass::Place_Object() {
         **	Loop through all cells occupied by this template, and clear the
         **	smudge & overlay.
         */
-        occupy = PendingObject->Occupy_List();
-        while (occupy.front() != kRefreshEol) {
+        for (const int16_t offset : occupy) {
           /*
           **	Get cell for this occupy item
           */
-          template_cell = ZoneCell.Offset(ZoneOffset + occupy.front());
+          template_cell = ZoneCell.Offset(ZoneOffset + offset);
 
           /*
           **	Clear smudge & overlay
@@ -925,8 +918,6 @@ int MapEditClass::Place_Object() {
           (*this).at(template_cell).Recalc_Attributes();
           (*this).at(template_cell).Wall_Update();
           (*this).at(template_cell).Concrete_Calc();
-
-          occupy = occupy.subspan(1);
         }
 
         /*

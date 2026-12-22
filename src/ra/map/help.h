@@ -41,13 +41,13 @@
 #define CNC_RED_ALERT_RA_MAP_HELP_H_
 
 #include <cstdint>
-#include <span>
 
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
 #include "engine/window/keyboard.h"
 #include "game/sim/direction.h"
 #include "game/ui/standard_colors.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/data/text_ids.h"
 #include "ra/map/tab.h"
@@ -78,7 +78,6 @@ class HelpClass : public TabClass {
                  engine::gfx::PaletteIndex color = game::kLightGrey,
                  bool quick = false) override;
   void Set_Cost(int cost);
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const;
 
  private:
   static const char* HelpText;
@@ -144,7 +143,7 @@ class HelpClass : public TabClass {
   *indicates *	which cells are under the help text and thus which cells need to
   *be redrawn if *	the help text is to be erased.
   */
-  static int16_t OverlapList[60];
+  CellOffsetList OverlapList;
 
   static constexpr int kHelpDelay =
       kTimerSecond * 1;  // The countdown timer delay before help text pops up.

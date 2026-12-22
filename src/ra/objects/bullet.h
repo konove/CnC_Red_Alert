@@ -42,13 +42,13 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "absl/base/attributes.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/core/object_heap.h"
 #include "game/sim/direction.h"
 #include "game/sim/heading.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/fly.h"
 #include "ra/objects/fuse.h"
@@ -124,9 +124,9 @@ class BulletClass : public ObjectClass {
                WindowNumberType window) const override;
   bool Mark(MarkType mark = MARK_CHANGE) override;
   void AI() override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool /*placement*/ = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
+  [[nodiscard]] CellOffsetList Overlap_List(
       bool /*redraw*/ = false) const override {
     return Occupy_List(false);
   }

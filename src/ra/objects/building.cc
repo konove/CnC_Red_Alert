@@ -149,6 +149,7 @@
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
@@ -1079,7 +1080,7 @@ bool BuildingClass::Mark(MarkType mark) {
   DCHECK(IsActive);
 
   if (TechnoClass::Mark(mark)) {
-    const std::span<const int16_t> occupy = Occupy_List();
+    const CellOffsetList occupy = Occupy_List();
     Cell cell = Cell::Containing(Coord);
     SmudgeType bib = SMUDGE_NONE;
 
@@ -1740,8 +1741,6 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
       Base_Is_Attacked(source);
     }
 
-    std::span<const int16_t> offset = Occupy_List();
-
     /*
     ** Memorize who they used to be in radio contact with.
     */
@@ -1787,9 +1786,8 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
         }
 
         PlaySoundEffectAt(VOC_KABOOM22, Coord);
-        while (offset.front() != kRefreshEol) {
-          const Cell cell =
-              Cell::Containing(Coord).Offset(base::ConsumeFront(offset));
+        for (const int16_t offset : Occupy_List()) {
+          const Cell cell = Cell::Containing(Coord).Offset(offset);
 
           /*
           **	If the building is destroyed, then lots of
@@ -1928,9 +1926,8 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
 
       case game::RESULT_MAJOR:
         PlaySoundEffectAt(VOC_KABOOM1, Coord);
-        while (offset.front() != kRefreshEol) {
-          const Cell cell =
-              Cell::Containing(Coord).Offset(base::ConsumeFront(offset));
+        for (const int16_t offset : Occupy_List()) {
+          const Cell cell = Cell::Containing(Coord).Offset(offset);
           AnimClass* anim = nullptr;
 
           /*
@@ -2187,7 +2184,6 @@ void BuildingClass::Drop_Debris(Target source) {
   **	Generate random survivors from the destroyed building.
   */
   const Cell cell = Cell::Containing(Coord);
-  std::span<const int16_t> offset = Occupy_List();
   int odds = 2;
   if (WhomToRepay) {
     odds -= 1;
@@ -2196,8 +2192,8 @@ void BuildingClass::Drop_Debris(Target source) {
     odds += 6;
   }
   int count = How_Many_Survivors();
-  while (offset.front() != kRefreshEol) {
-    const Cell newcell = cell.Offset(base::ConsumeFront(offset));
+  for (const int16_t offset : Occupy_List()) {
+    const Cell newcell = cell.Offset(offset);
     const CellClass* cellptr = &TheMap().at(newcell);
 
     /*
@@ -3865,10 +3861,8 @@ bool BuildingClass::Captured(HouseClass* newowner) {
     /*
     ** Update the new building's colors on the radar map.
     */
-    std::span<const int16_t> offset = Occupy_List();
-    while (offset.front() != kRefreshEol) {
-      const Cell footprint_cell =
-          Cell::Containing(Coord).Offset(base::ConsumeFront(offset));
+    for (const int16_t offset : Occupy_List()) {
+      const Cell footprint_cell = Cell::Containing(Coord).Offset(offset);
       TheMap().Radar_Pixel(footprint_cell);
     }
     return true;
@@ -5639,10 +5633,9 @@ Cell BuildingClass::Find_Exit_Cell(const TechnoClass* techno) const {
 
   const Cell origin = Cell::Containing(Coord);
 
-  std::span<const int16_t> ptr = Class->ExitList;
-  if (!ptr.empty()) {
-    while (ptr.front() != kRefreshEol) {
-      const Cell cell = origin.Offset(base::ConsumeFront(ptr));
+  if (!Class->ExitList.empty()) {
+    for (const int16_t offset : Class->ExitList) {
+      const Cell cell = origin.Offset(offset);
       if (TheMap().In_Radar(cell) &&
           techno->Can_Enter_Cell(cell) == game::MOVE_OK) {
         return cell;
@@ -6610,12 +6603,10 @@ void BuildingClass::Remove_Gap_Effect() {
   }
 }
 
-std::span<const int16_t> BuildingClass::Overlap_List(bool redraw) const {
+CellOffsetList BuildingClass::Overlap_List(bool redraw) const {
   if ((SpiedBy & base::Bit<uint32_t>(ThePlayer()->Class->House)) != 0 &&
       IsSelected && (*this == STRUCT_BARRACKS || *this == STRUCT_TENT)) {
-    static const int16_t _list[] = {-1, 2, (MAP_CELL_W * 1) - 1,
-                                    (MAP_CELL_W * 1) + 2, kRefreshEol};
-    return _list;
+    return {-1, 2, (MAP_CELL_W * 1) - 1, (MAP_CELL_W * 1) + 2};
   }
   return TechnoClass::Overlap_List(redraw);
 }

@@ -18,10 +18,9 @@
 
 #include "ra/ai/carryover.h"
 
+#include <algorithm>
 #include <cstdint>
-#include <span>
 
-#include "base/array.h"
 #include "base/pooled.h"
 #include "ra/core/cell.h"
 #include "ra/core/defines.h"
@@ -40,15 +39,12 @@ namespace {
 // put its objects on ground the game would not let them be built on or driven
 // to, and those must come back.
 bool IsFootprintFree(const TechnoTypeClass& type, const Cell cell) {
-  std::span<const int16_t> offsets = type.Occupy_List(true);
-  while (!offsets.empty() && offsets.front() != kRefreshEol) {
-    const Cell occupied = cell.Offset(base::ConsumeFront(offsets));
-    if (!TheMap().In_Radar(occupied) ||
-        TheMap().at(occupied).Cell_Occupier() != nullptr) {
-      return false;
-    }
-  }
-  return true;
+  return std::ranges::all_of(
+      type.Occupy_List(true), [cell](const int16_t offset) {
+        const Cell occupied = cell.Offset(offset);
+        return TheMap().In_Radar(occupied) &&
+               TheMap().at(occupied).Cell_Occupier() == nullptr;
+      });
 }
 
 }  // namespace

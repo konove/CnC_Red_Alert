@@ -37,6 +37,7 @@
 #include "game/sim/direction.h"
 #include "game/ui/gadget.h"
 #include "game/ui/standard_colors.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/map/layer.h"
 #include "ra/map/map.h"
@@ -94,7 +95,7 @@ class DisplayClass : public MapClass {
   */
   Cell ZoneCell{};
   int16_t ZoneOffset{0};
-  std::span<const int16_t> CursorSize;
+  CellOffsetList CursorSize;   // Empty while no cursor is shown.
   bool ProximityCheck{false};  // Is proximity check ok?
 
   /*
@@ -186,7 +187,7 @@ class DisplayClass : public MapClass {
   virtual void Put_Place_Back(TechnoClass* /*unused*/) {
   }  // Affects 'pending' system.
   void Cursor_Mark(Cell pos, bool on);
-  void Set_Cursor_Shape(std::span<const int16_t> list);
+  void Set_Cursor_Shape(CellOffsetList list);
   Cell Set_Cursor_Pos(Cell pos = Cell::None());
   static void Get_Occupy_Dimensions(int& w, int& h,
                                     std::span<const int16_t> list);
@@ -224,8 +225,7 @@ class DisplayClass : public MapClass {
   static ObjectClass* Next_Object(ObjectClass* object);
   static ObjectClass* Prev_Object(ObjectClass* object);
   [[nodiscard]] int Cell_Shadow(Cell cell) const;
-  std::span<const int16_t> Text_Overlap_List(const char* text, int x,
-                                             int y) const;
+  CellOffsetList Text_Overlap_List(const char* text, int x, int y) const;
   [[nodiscard]] static bool Is_Spot_Free(Coordinate coord);
   [[nodiscard]] static Coordinate Closest_Free_Spot(Coordinate coord,
                                                     bool any = false);

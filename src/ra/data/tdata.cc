@@ -69,6 +69,7 @@
 #include "game/sim/enums.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -83,43 +84,34 @@
 
 namespace ra {
 
-static const int16_t List000011101000[] = {
-    MAP_CELL_W, MAP_CELL_W + 1, MAP_CELL_W + 2, MAP_CELL_W * 2, kRefreshEol};
-static const int16_t List000110[] = {MAP_CELL_W, MAP_CELL_W + 1, kRefreshEol};
+static const int16_t List000011101000[] = {MAP_CELL_W, MAP_CELL_W + 1,
+                                           MAP_CELL_W + 2, MAP_CELL_W * 2};
+static const int16_t List000110[] = {MAP_CELL_W, MAP_CELL_W + 1};
 static const int16_t List001011100110[] = {2,
                                            MAP_CELL_W,
                                            MAP_CELL_W + 1,
                                            MAP_CELL_W + 2,
                                            (MAP_CELL_W * 2) + 1,
-                                           (MAP_CELL_W * 2) + 2,
-                                           kRefreshEol};
-static const int16_t List0010[] = {MAP_CELL_W, kRefreshEol};
-static const int16_t List0011[] = {MAP_CELL_W, MAP_CELL_W + 1, kRefreshEol};
-static const int16_t List001[] = {2, kRefreshEol};
-static const int16_t List010110[] = {1, MAP_CELL_W, MAP_CELL_W + 1,
-                                     kRefreshEol};
-static const int16_t List01[] = {1, kRefreshEol};
-static const int16_t List11[] = {0, 1, kRefreshEol};
-static const int16_t List1001[] = {0, MAP_CELL_W + 1, kRefreshEol};
-static const int16_t List1010[] = {0, MAP_CELL_W, kRefreshEol};
-static const int16_t List101001[] = {0, 2, MAP_CELL_W + 2, kRefreshEol};
-static const int16_t List10[] = {0, kRefreshEol};
-static const int16_t List110000011001[] = {
-    0, 1, MAP_CELL_W + 3, MAP_CELL_W * 2, (MAP_CELL_W * 2) + 3, kRefreshEol};
-static const int16_t List110001[] = {0, 1, MAP_CELL_W + 2, kRefreshEol};
-static const int16_t List1100[] = {0, 1, kRefreshEol};
-static const int16_t List110110[] = {0, 1, MAP_CELL_W, MAP_CELL_W + 1,
-                                     kRefreshEol};
-static const int16_t List1101[] = {0, 1, MAP_CELL_W + 1, kRefreshEol};
-static const int16_t List1111[] = {0, 1, MAP_CELL_W, MAP_CELL_W + 1,
-                                   kRefreshEol};
-static const int16_t List111000010110[] = {0,
-                                           1,
-                                           2,
-                                           MAP_CELL_W + 3,
-                                           (MAP_CELL_W * 2) + 1,
-                                           (MAP_CELL_W * 2) + 2,
-                                           kRefreshEol};
+                                           (MAP_CELL_W * 2) + 2};
+static const int16_t List0010[] = {MAP_CELL_W};
+static const int16_t List0011[] = {MAP_CELL_W, MAP_CELL_W + 1};
+static const int16_t List001[] = {2};
+static const int16_t List010110[] = {1, MAP_CELL_W, MAP_CELL_W + 1};
+static const int16_t List01[] = {1};
+static const int16_t List11[] = {0, 1};
+static const int16_t List1001[] = {0, MAP_CELL_W + 1};
+static const int16_t List1010[] = {0, MAP_CELL_W};
+static const int16_t List101001[] = {0, 2, MAP_CELL_W + 2};
+static const int16_t List10[] = {0};
+static const int16_t List110000011001[] = {0, 1, MAP_CELL_W + 3, MAP_CELL_W * 2,
+                                           (MAP_CELL_W * 2) + 3};
+static const int16_t List110001[] = {0, 1, MAP_CELL_W + 2};
+static const int16_t List1100[] = {0, 1};
+static const int16_t List110110[] = {0, 1, MAP_CELL_W, MAP_CELL_W + 1};
+static const int16_t List1101[] = {0, 1, MAP_CELL_W + 1};
+static const int16_t List1111[] = {0, 1, MAP_CELL_W, MAP_CELL_W + 1};
+static const int16_t List111000010110[] = {
+    0, 1, 2, MAP_CELL_W + 3, (MAP_CELL_W * 2) + 1, (MAP_CELL_W * 2) + 2};
 
 static const TerrainTypeClass Mine(
     TERRAIN_MINE, kTheaterFlagTemperate | kTheaterFlagSnow,
@@ -674,14 +666,8 @@ ObjectClass* TerrainTypeClass::Create_One_Of(HouseClass* /*unused*/) const {
  *                                                                                             *
  * HISTORY: * 09/20/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> TerrainTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  if (!Occupy.empty()) {
-    return Occupy;
-  }
-
-  static const int16_t _simple[1] = {kRefreshEol};
-  return _simple;
+CellOffsetList TerrainTypeClass::Occupy_List(bool /*placement*/) const {
+  return {Occupy.begin(), Occupy.end()};
 }
 
 /***********************************************************************************************
@@ -703,13 +689,8 @@ std::span<const int16_t> TerrainTypeClass::Occupy_List(
  *                                                                                             *
  * HISTORY: * 09/20/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> TerrainTypeClass::Overlap_List() const {
-  if (!Overlap.empty()) {
-    return Overlap;
-  }
-
-  static const int16_t _simple[1] = {kRefreshEol};
-  return _simple;
+CellOffsetList TerrainTypeClass::Overlap_List() const {
+  return {Overlap.begin(), Overlap.end()};
 }
 
 /***********************************************************************************************

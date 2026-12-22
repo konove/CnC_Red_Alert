@@ -71,7 +71,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <span>
 #include <utility>
 
 #include "absl/log/check.h"
@@ -98,6 +97,7 @@
 #include "ra/ai/trigger.h"
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/audio.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
@@ -563,11 +563,14 @@ void VesselClass::Draw_It(PixelView& view, int x, int y,
  *                                                                                             *
  * HISTORY: * 03/20/1996 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> VesselClass::Overlap_List(bool /*redraw*/) const {
+CellOffsetList VesselClass::Overlap_List(bool /*redraw*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().vessel(), this);
   DCHECK(IsActive);
 
-  return CellOffsetsUnder(Coord, 56).subspan(1);
+  CellOffsetList offsets = CellOffsetsUnder(Coord, 56);
+  // The object's own cell is in its occupy list.
+  offsets.erase(offsets.begin());
+  return offsets;
 }
 
 /***********************************************************************************************

@@ -42,7 +42,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "absl/base/attributes.h"
 #include "base/fixed.h"
@@ -52,6 +51,7 @@
 #include "game/core/game_clock.h"
 #include "game/sim/direction.h"
 #include "game/sim/heading.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/bullet.h"
 #include "ra/objects/drive.h"
@@ -215,8 +215,7 @@ class UnitClass final : public DriveClass {
   **	Display and rendering support functionality. Supports imagery and how
   **	object interacts with the map and thus indirectly controls rendering.
   */
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
-      bool redraw = false) const override;
+  [[nodiscard]] CellOffsetList Overlap_List(bool redraw = false) const override;
   void Draw_It(PixelView& view, int x, int y,
                WindowNumberType window) const override;
 

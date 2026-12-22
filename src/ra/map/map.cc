@@ -886,7 +886,7 @@ void MapClass::Place_Down(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    for (const int16_t offset : CopyOffsetList(object->Occupy_List())) {
+    for (const int16_t offset : object->Occupy_List()) {
       const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Occupy_Down(object);
@@ -924,7 +924,7 @@ void MapClass::Pick_Up(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    for (const int16_t offset : CopyOffsetList(object->Occupy_List())) {
+    for (const int16_t offset : object->Occupy_List()) {
       const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Occupy_Up(object);
@@ -962,7 +962,7 @@ void MapClass::Overlap_Down(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+    for (const int16_t offset : object->Overlap_List()) {
       const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Down(object);
@@ -996,7 +996,7 @@ void MapClass::Overlap_Up(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+    for (const int16_t offset : object->Overlap_List()) {
       const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Up(object);

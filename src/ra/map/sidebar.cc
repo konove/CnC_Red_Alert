@@ -515,7 +515,7 @@ bool SidebarClass::Factory_Link(int factory, RTTIType type, int id) {
  * HISTORY: * 01/19/1995 JLB : Created. *
  *=============================================================================================*/
 void SidebarClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
-  if (list.front() == kRefreshSidebar) {
+  if (!list.empty() && list.front() == kRefreshSidebar) {
     IsSidebarToRedraw = true;
     base::At(Column, 0).IsToRedraw = true;
     base::At(Column, 1).IsToRedraw = true;

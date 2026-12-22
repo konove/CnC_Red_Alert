@@ -113,7 +113,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
-#include <span>
 #include <string>
 #include <string_view>
 
@@ -142,6 +141,7 @@
 #include "ra/ai/team_type.h"
 #include "ra/assets/audio.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -1077,59 +1077,53 @@ void AircraftClass::AI() {
  *                                                                                             *
  * HISTORY: * 07/26/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> AircraftClass::Overlap_List(bool redraw) const {
+CellOffsetList AircraftClass::Overlap_List(bool redraw) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().aircraft(), this);
   DCHECK(IsActive);
 
-  static const int16_t _list[] = {-(MAP_CELL_W - 1),
-                                  -MAP_CELL_W,
-                                  -(MAP_CELL_W + 1),
-                                  -1,
-                                  0,
-                                  1,
-                                  (MAP_CELL_W - 1),
-                                  MAP_CELL_W,
-                                  (MAP_CELL_W + 1),
-                                  -((MAP_CELL_W * 2) - 1),
-                                  -(MAP_CELL_W * 2),
-                                  -((MAP_CELL_W * 2) + 1),
-                                  -((MAP_CELL_W * 3) - 1),
-                                  -(MAP_CELL_W * 3),
-                                  -((MAP_CELL_W * 3) + 1),
-                                  kRefreshEol};
-
-  static const int16_t _listbadger[] = {-(MAP_CELL_W - 2),
-                                        -(MAP_CELL_W - 1),
-                                        -MAP_CELL_W,
-                                        -(MAP_CELL_W + 1),
-                                        -(MAP_CELL_W + 2),
-                                        -2,
-                                        -1,
-                                        0,
-                                        1,
-                                        2,
-                                        (MAP_CELL_W - 2),
-                                        (MAP_CELL_W - 1),
-                                        MAP_CELL_W,
-                                        (MAP_CELL_W + 1),
-                                        (MAP_CELL_W + 2),
-                                        -((MAP_CELL_W * 2) - 2),
-                                        -((MAP_CELL_W * 2) - 1),
-                                        -(MAP_CELL_W * 2),
-                                        -((MAP_CELL_W * 2) + 1),
-                                        -((MAP_CELL_W * 2) + 2),
-                                        -((MAP_CELL_W * 3) - 2),
-                                        -((MAP_CELL_W * 3) - 1),
-                                        -(MAP_CELL_W * 3),
-                                        -((MAP_CELL_W * 3) + 1),
-                                        -((MAP_CELL_W * 3) + 2),
-                                        kRefreshEol};
-
   if (redraw || Height != 0) {
     if (*this == AIRCRAFT_BADGER) {
-      return _listbadger;
+      return {-(MAP_CELL_W - 2),
+              -(MAP_CELL_W - 1),
+              -MAP_CELL_W,
+              -(MAP_CELL_W + 1),
+              -(MAP_CELL_W + 2),
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              (MAP_CELL_W - 2),
+              (MAP_CELL_W - 1),
+              MAP_CELL_W,
+              (MAP_CELL_W + 1),
+              (MAP_CELL_W + 2),
+              -((MAP_CELL_W * 2) - 2),
+              -((MAP_CELL_W * 2) - 1),
+              -(MAP_CELL_W * 2),
+              -((MAP_CELL_W * 2) + 1),
+              -((MAP_CELL_W * 2) + 2),
+              -((MAP_CELL_W * 3) - 2),
+              -((MAP_CELL_W * 3) - 1),
+              -(MAP_CELL_W * 3),
+              -((MAP_CELL_W * 3) + 1),
+              -((MAP_CELL_W * 3) + 2)};
     }
-    return _list;
+    return {-(MAP_CELL_W - 1),
+            -MAP_CELL_W,
+            -(MAP_CELL_W + 1),
+            -1,
+            0,
+            1,
+            (MAP_CELL_W - 1),
+            MAP_CELL_W,
+            (MAP_CELL_W + 1),
+            -((MAP_CELL_W * 2) - 1),
+            -(MAP_CELL_W * 2),
+            -((MAP_CELL_W * 2) + 1),
+            -((MAP_CELL_W * 3) - 1),
+            -(MAP_CELL_W * 3),
+            -((MAP_CELL_W * 3) + 1)};
   }
   return Class->Overlap_List();
 }

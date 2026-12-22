@@ -57,7 +57,6 @@
  *- - - - - - - */
 
 #include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
@@ -73,6 +72,7 @@
 #include "game/core/object_heap.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/type_heaps.h"
@@ -704,11 +704,8 @@ OverlayType OverlayTypeClass::From_Name(const std::string_view name) {
  *                                                                                             *
  * HISTORY: * 05/23/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> OverlayTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  static const int16_t _simple[] = {0, kRefreshEol};
-
-  return _simple;
+CellOffsetList OverlayTypeClass::Occupy_List(bool /*placement*/) const {
+  return {0};
 }
 
 /***************************************************************************

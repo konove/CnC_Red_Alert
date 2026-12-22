@@ -51,6 +51,7 @@
 #include "engine/platform/timer.h"
 #include "game/core/game_clock.h"
 #include "game/sim/direction.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/factory.h"
 #include "ra/objects/house.h"
@@ -283,8 +284,7 @@ class BuildingClass : public TechnoClass {
     return *Class;
   }
   [[nodiscard]] game::Direction Fire_Direction() const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
-      bool redraw = false) const override;
+  [[nodiscard]] CellOffsetList Overlap_List(bool redraw = false) const override;
   [[nodiscard]] int Shape_Number() const;
   [[nodiscard]] int Power_Output() const;
   [[nodiscard]] Cell Check_Point(CheckPointType cp) const;

@@ -6791,25 +6791,15 @@ bool TechnoTypeClass::Legal_Placement(Cell pos) const {
   *of *	obstacles. If this check passes for all foundation squares, only
   *then does the *	routine return that it is legal to place.
   */
-  std::span<const int16_t> offset = Occupy_List(true);
   const bool build = What_Am_I() == RTTI_BUILDINGTYPE;
-
-  while (!offset.empty() && offset.front() != kRefreshEol) {
-    const Cell cell = pos.Offset(base::ConsumeFront(offset));
+  return std::ranges::all_of(Occupy_List(true), [&](const int16_t offset) {
+    const Cell cell = pos.Offset(offset);
     if (!TheMap().In_Radar(cell)) {
       return false;
     }
-    if (build) {
-      if (!TheMap().at(cell).Is_Clear_To_Build(Speed)) {
-        return false;
-      }
-    } else {
-      if (!TheMap().at(cell).Is_Clear_To_Move(Speed, false, false)) {
-        return false;
-      }
-    }
-  }
-  return true;
+    return build ? TheMap().at(cell).Is_Clear_To_Build(Speed)
+                 : TheMap().at(cell).Is_Clear_To_Move(Speed, false, false);
+  });
 }
 
 const TechnoTypeClass* Fetch_Techno_Type(const RTTIType type, const int id) {

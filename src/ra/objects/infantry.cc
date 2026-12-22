@@ -131,6 +131,7 @@
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/audio.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/config.h"
 #include "ra/core/const.h"
 #include "ra/core/coord.h"
@@ -1514,7 +1515,7 @@ game::MoveType InfantryClass::Can_Enter_Cell(Cell cell,
  *                                                                                             *
  * HISTORY: * 09/01/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
+CellOffsetList InfantryClass::Overlap_List(bool /*redraw*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().infantry(), this);
   DCHECK(IsActive);
 
@@ -1530,9 +1531,6 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
 
   static constexpr base::Rect rect{-16, -24, 32, 36};
   return CellOffsetsUnder(Coord, rect);
-
-  //		return(CellOffsetsUnder(Coord, 24 /*+ ((Doing > DO_WALK ||
-  // IsSelected)?12:0)*/ ));
 }
 
 /***********************************************************************************************
@@ -2969,12 +2967,12 @@ ActionType InfantryClass::What_Action(ObjectClass* object) {
           const Cell cell = object->As_Target().AsCell();
           const int targzone =
               TheMap().at(As_Target().AsCell()).Zones.at(Class->MZone);
-          std::span<const int16_t> list =
+          const CellOffsetList list =
               dynamic_cast<const BuildingClass*>(object)->Class->Occupy_List(
                   false);
           bool found = false;
-          while (list.front() != kRefreshEol && !found) {
-            const Cell newcell = cell.Offset(base::ConsumeFront(list));
+          for (const int16_t offset : list) {
+            const Cell newcell = cell.Offset(offset);
             for (const game::Facing i :
                  magic_enum::enum_values<game::Facing>()) {
               if (std::cmp_equal(TheMap()
@@ -2984,6 +2982,9 @@ ActionType InfantryClass::What_Action(ObjectClass* object) {
                 found = true;
                 break;
               }
+            }
+            if (found) {
+              break;
             }
           }
           if (!found) {

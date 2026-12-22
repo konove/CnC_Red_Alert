@@ -382,7 +382,7 @@ void PowerClass::AI(engine::window::InputEvent& event, int x, int y) {
  * HISTORY: * 06/01/1995 JLB : Created. *
  *=============================================================================================*/
 void PowerClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
-  if (list.front() == kRefreshSidebar) {
+  if (!list.empty() && list.front() == kRefreshSidebar) {
     IsPowerToRedraw = true;
     Flag_To_Redraw(false);
   }

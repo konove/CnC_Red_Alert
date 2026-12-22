@@ -47,6 +47,7 @@
 #include "base/fixed.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "game/sim/direction.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/abstract.h"
 
@@ -241,10 +242,9 @@ class ObjectClass : public AbstractClass {
   virtual void Do_Shimmer();
   virtual int Exit_Object(TechnoClass* /*unused*/);
   virtual bool Render(PixelView& view, bool forced);  // const;
-  [[nodiscard]] virtual std::span<const int16_t> Occupy_List(
+  [[nodiscard]] virtual CellOffsetList Occupy_List(
       bool placement = false) const;
-  [[nodiscard]] virtual std::span<const int16_t> Overlap_List(
-      bool redraw = false) const;
+  [[nodiscard]] virtual CellOffsetList Overlap_List(bool redraw = false) const;
   [[nodiscard]] virtual Fixed Health_Ratio() const;
   virtual void Draw_It(PixelView& view, int x, int y,
                        WindowNumberType) const = 0;

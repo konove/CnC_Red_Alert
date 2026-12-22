@@ -60,7 +60,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdint>
 #include <span>
 #include <string_view>
 
@@ -79,6 +78,7 @@
 #include "ra/assets/palette.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
@@ -358,26 +358,19 @@ bool AnimClass::Mark(MarkType mark) {
  *                                                                                             *
  * HISTORY: * 03/19/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> AnimClass::Overlap_List(bool /*redraw*/) const {
+CellOffsetList AnimClass::Overlap_List(bool /*redraw*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().anim(), this);
   DCHECK(IsActive);
-  static const int16_t OverlapAtom[] = {
-      (-MAP_CELL_W * 2) - 1, (-MAP_CELL_W * 2),
-      (-MAP_CELL_W * 2) + 1, (-MAP_CELL_W * 1) - 1,
-      (-MAP_CELL_W * 1),     (-MAP_CELL_W * 1) + 1,
-      (-MAP_CELL_W * 0) - 1, (-MAP_CELL_W * 0),
-      (-MAP_CELL_W * 0) + 1, (MAP_CELL_W * 1) - 1,
-      (MAP_CELL_W * 1),      (MAP_CELL_W * 1) + 1,
-      (MAP_CELL_W * 2) - 1,  (MAP_CELL_W * 2),
-      (MAP_CELL_W * 2) + 1,  kRefreshEol};
-
   if (IsToDelete) {
-    static const int16_t _list[] = {kRefreshEol};
-    return _list;
+    return {};
   }
 
   if (Class->Type == ANIM_ATOM_BLAST) {
-    return OverlapAtom;
+    return {(-MAP_CELL_W * 2) - 1, (-MAP_CELL_W * 2), (-MAP_CELL_W * 2) + 1,
+            (-MAP_CELL_W * 1) - 1, (-MAP_CELL_W * 1), (-MAP_CELL_W * 1) + 1,
+            (-MAP_CELL_W * 0) - 1, (-MAP_CELL_W * 0), (-MAP_CELL_W * 0) + 1,
+            (MAP_CELL_W * 1) - 1,  (MAP_CELL_W * 1),  (MAP_CELL_W * 1) + 1,
+            (MAP_CELL_W * 2) - 1,  (MAP_CELL_W * 2),  (MAP_CELL_W * 2) + 1};
   }
 
   return CellOffsetsUnder(Center_Coord(), Class->Size);
@@ -398,13 +391,11 @@ std::span<const int16_t> AnimClass::Overlap_List(bool /*redraw*/) const {
  *                                                                                             *
  * HISTORY: * 03/19/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> AnimClass::Occupy_List(bool /*placement*/) const {
+CellOffsetList AnimClass::Occupy_List(bool /*placement*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().anim(), this);
   DCHECK(IsActive);
 
-  static const int16_t _simple[] = {kRefreshEol};
-
-  return _simple;
+  return {};
 }
 
 /***********************************************************************************************

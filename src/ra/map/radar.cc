@@ -1811,7 +1811,7 @@ bool RadarClass::RTacticalClass::Action(InputFlags flags,
  * HISTORY: * 01/01/1995 JLB : Created. *
  *=============================================================================================*/
 void RadarClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
-  if (list.front() == kRefreshSidebar) {
+  if (!list.empty() && list.front() == kRefreshSidebar) {
     IsRadarToRedraw = true;
     Flag_To_Redraw(false);
   }

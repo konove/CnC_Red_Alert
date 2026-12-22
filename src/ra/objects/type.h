@@ -60,6 +60,7 @@
 #include "engine/platform/platform.h"
 #include "game/sim/direction.h"
 #include "game/sim/mph.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/core/packed.h"
 #include "ra/objects/object.h"
@@ -329,9 +330,9 @@ class ObjectTypeClass : public AbstractTypeClass {
   [[nodiscard]] virtual int Cost_Of() const;
   [[nodiscard]] virtual int Time_To_Build() const;
   virtual ObjectClass* Create_One_Of(HouseClass*) const = 0;
-  [[nodiscard]] virtual std::span<const int16_t> Occupy_List(
+  [[nodiscard]] virtual CellOffsetList Occupy_List(
       bool placement = false) const;
-  [[nodiscard]] virtual std::span<const int16_t> Overlap_List() const;
+  [[nodiscard]] virtual CellOffsetList Overlap_List() const;
   [[nodiscard]] virtual BuildingClass* Who_Can_Build_Me(bool intheory,
                                                         bool legal,
                                                         HousesType house) const;
@@ -816,9 +817,9 @@ class BuildingTypeClass : public TechnoTypeClass {
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   bool Create_And_Place(Cell cell, HousesType house) const override;
   ObjectClass* Create_One_Of(HouseClass* house) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const override;
+  [[nodiscard]] CellOffsetList Overlap_List() const override;
   [[nodiscard]] virtual std::span<const std::byte> Get_Buildup_Data() const {
     return BuildupData;
   }
@@ -1096,7 +1097,7 @@ class VesselTypeClass : public TechnoTypeClass {
   bool Create_And_Place(Cell cell, HousesType house) const override;
   ObjectClass* Create_One_Of(HouseClass* house) const override;
   [[nodiscard]] int Max_Pips() const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const override;
+  [[nodiscard]] CellOffsetList Overlap_List() const override;
 
   void Turret_Adjust(game::Direction dir, int& x, int& y) const;
 
@@ -1235,7 +1236,7 @@ class InfantryTypeClass : public TechnoTypeClass {
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   bool Create_And_Place(Cell cell, HousesType house) const override;
   ObjectClass* Create_One_Of(HouseClass* house) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
   [[nodiscard]] int Full_Name() const override;
 
@@ -1326,9 +1327,9 @@ class AircraftTypeClass : public TechnoTypeClass {
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   bool Create_And_Place(Cell /*unused*/, HousesType /*unused*/) const override;
   ObjectClass* Create_One_Of(HouseClass* house) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const override;
+  [[nodiscard]] CellOffsetList Overlap_List() const override;
   [[nodiscard]] int Max_Pips() const override;
 
   void Display(PixelView& view, int x, int y, WindowNumberType window,
@@ -1571,9 +1572,9 @@ class TerrainTypeClass : public ObjectTypeClass {
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   bool Create_And_Place(Cell cell, HousesType house) const override;
   ObjectClass* Create_One_Of(HouseClass* /*unused*/) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const override;
+  [[nodiscard]] CellOffsetList Overlap_List() const override;
 
   void Display(PixelView& view, int x, int y, WindowNumberType window,
                HousesType house = HOUSE_NONE) const override;
@@ -1632,7 +1633,7 @@ class TemplateTypeClass : public ObjectTypeClass {
   bool Create_And_Place(Cell cell,
                         HousesType house = HOUSE_NONE) const override;
   ObjectClass* Create_One_Of(HouseClass* /*unused*/) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
   [[nodiscard]] LandType Land_Type(int icon) const;
 
@@ -1926,7 +1927,7 @@ class OverlayTypeClass : public ObjectTypeClass {
   bool Create_And_Place(Cell cell,
                         HousesType house = HOUSE_NONE) const override;
   ObjectClass* Create_One_Of(HouseClass* /*unused*/) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
   virtual void Draw_It(PixelView& view, int x, int y, int data) const;
   [[nodiscard]] virtual std::span<const unsigned char> Radar_Icon(
@@ -1996,9 +1997,9 @@ class SmudgeTypeClass : public ObjectTypeClass {
   bool Create_And_Place(Cell cell,
                         HousesType house = HOUSE_NONE) const override;
   ObjectClass* Create_One_Of(HouseClass* /*unused*/) const override;
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool placement = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List() const override {
+  [[nodiscard]] CellOffsetList Overlap_List() const override {
     return Occupy_List();
   }
   virtual void Draw_It(PixelView& view, int x, int y, int data) const;

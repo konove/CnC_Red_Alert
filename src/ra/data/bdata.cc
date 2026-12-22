@@ -78,7 +78,6 @@
 #include <string_view>
 
 #include "absl/strings/match.h"
-#include "base/array.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"
 #include "base/pooled.h"
@@ -94,6 +93,7 @@
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/assets.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -122,67 +122,51 @@ namespace ra {
 static const int16_t ExitPyle[] = {
     XYCELL(1, 2),  XYCELL(2, 2),  XYCELL(0, 2),  XYCELL(-1, 2), XYCELL(-1, -1),
     XYCELL(0, -1), XYCELL(1, -1), XYCELL(2, -1), XYCELL(2, -1), XYCELL(-1, 0),
-    XYCELL(2, 0),  XYCELL(2, 1),  XYCELL(-1, 1), kRefreshEol};
+    XYCELL(2, 0),  XYCELL(2, 1),  XYCELL(-1, 1)};
 
 static const int16_t ExitSub[] = {XYCELL(0, 2), XYCELL(2, 2), XYCELL(-1, 2),
                                   XYCELL(1, 2), XYCELL(3, 2)};
 
 static const int16_t ExitWeap[] = {XYCELL(1, 2), XYCELL(-1, 3), XYCELL(0, 3),
-                                   XYCELL(1, 3), XYCELL(-2, 3), XYCELL(2, 3),
-                                   kRefreshEol};
+                                   XYCELL(1, 3), XYCELL(-2, 3), XYCELL(2, 3)};
 
-static const int16_t ComList[] = {0, 1, MCW, MCW + 1, kRefreshEol};
-static const int16_t List000111111[] = {
-    (MCW * 1),     (MCW * 1) + 1, (MCW * 1) + 2, (MCW * 2),
-    (MCW * 2) + 1, (MCW * 2) + 2, kRefreshEol};
-static const int16_t List0010[] = {MCW, kRefreshEol};
-static const int16_t List0011[] = {(MCW * 1), (MCW * 1) + 1, kRefreshEol};
-static const int16_t List010111100[] = {
-    1, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, (MCW * 2), kRefreshEol};
-static const int16_t List0111[] = {1, (MCW * 1), (MCW * 1) + 1, kRefreshEol};
-static const int16_t List1000[] = {0, kRefreshEol};
-static const int16_t List101000011[] = {0, 2, (MCW * 2) + 1, (MCW * 2) + 2,
-                                        kRefreshEol};
-static const int16_t List1100[] = {0, 1, kRefreshEol};
-static const int16_t List1101[] = {0, 1, (MCW * 1) + 1, kRefreshEol};
-static const int16_t List11[] = {0, 1, kRefreshEol};
-static const int16_t List12[] = {MCW, kRefreshEol};
-static const int16_t List1[] = {0, kRefreshEol};
-static const int16_t List21[] = {0, 1, kRefreshEol};
-static const int16_t List22[] = {0, 1, MCW, MCW + 1, kRefreshEol};
-static const int16_t List22_0011[] = {MCW, MCW + 1, kRefreshEol};
-static const int16_t List22_1100[] = {0, 1, kRefreshEol};
-static const int16_t List2[] = {0, 1, MCW + 1, MCW, kRefreshEol};
-static const int16_t List32[] = {0, 1, 2, MCW, MCW + 1, MCW + 2, kRefreshEol};
-// static short const List42[] = {0, 1, 2, 3, MCW, MCW+1, MCW+2, MCW+3,
-// kRefreshEol};
-static const int16_t ListFix[] = {1,       MCW,           MCW + 1,
-                                  MCW + 2, MCW + MCW + 1, kRefreshEol};
+static const int16_t ComList[] = {0, 1, MCW, MCW + 1};
+static const int16_t List000111111[] = {(MCW * 1),     (MCW * 1) + 1,
+                                        (MCW * 1) + 2, (MCW * 2),
+                                        (MCW * 2) + 1, (MCW * 2) + 2};
+static const int16_t List0010[] = {MCW};
+static const int16_t List0011[] = {(MCW * 1), (MCW * 1) + 1};
+static const int16_t List010111100[] = {1, (MCW * 1), (MCW * 1) + 1,
+                                        (MCW * 1) + 2, (MCW * 2)};
+static const int16_t List0111[] = {1, (MCW * 1), (MCW * 1) + 1};
+static const int16_t List1000[] = {0};
+static const int16_t List101000011[] = {0, 2, (MCW * 2) + 1, (MCW * 2) + 2};
+static const int16_t List1100[] = {0, 1};
+static const int16_t List1101[] = {0, 1, (MCW * 1) + 1};
+static const int16_t List11[] = {0, 1};
+static const int16_t List12[] = {MCW};
+static const int16_t List1[] = {0};
+static const int16_t List21[] = {0, 1};
+static const int16_t List22[] = {0, 1, MCW, MCW + 1};
+static const int16_t List22_0011[] = {MCW, MCW + 1};
+static const int16_t List22_1100[] = {0, 1};
+static const int16_t List2[] = {0, 1, MCW + 1, MCW};
+static const int16_t List32[] = {0, 1, 2, MCW, MCW + 1, MCW + 2};
+static const int16_t ListFix[] = {1, MCW, MCW + 1, MCW + 2, MCW + MCW + 1};
 static const int16_t ListWeap[] = {
-    0, 1, 2, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, kRefreshEol};
-static const int16_t ListWestwood[] = {1,       2,       3,          MCW + 1,
-                                       MCW + 2, MCW + 3, kRefreshEol};
-static const int16_t OListSAM[] = {-MCW, -(MCW - 1), kRefreshEol};
+    0, 1, 2, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2};
+static const int16_t ListWestwood[] = {1, 2, 3, MCW + 1, MCW + 2, MCW + 3};
+static const int16_t OListSAM[] = {-MCW, -(MCW - 1)};
 #ifdef FATSHIP
-static const int16_t ListSPen[] = {0,
-                                   1,
-                                   2,
-                                   MCW,
-                                   MCW + 1,
-                                   MCW + 2,
-                                   MCW + MCW,
-                                   MCW + MCW + 1,
-                                   MCW + MCW + 2,
-                                   kRefreshEol};
-static const int16_t OListSPen[] = {kRefreshEol};
+static const int16_t ListSPen[] = {
+    0, 1, 2, MCW, MCW + 1, MCW + 2, MCW + MCW, MCW + MCW + 1, MCW + MCW + 2};
+static constexpr std::span<const int16_t> OListSPen;
 #else
-static const int16_t ListSPen[] = {1,       MCW,           MCW + 1,
-                                   MCW + 2, MCW + MCW + 1, kRefreshEol};
-static const int16_t OListSPen[] = {0, 2, MCW + MCW, MCW + MCW + 2,
-                                    kRefreshEol};
+static const int16_t ListSPen[] = {1, MCW, MCW + 1, MCW + 2, MCW + MCW + 1};
+static const int16_t OListSPen[] = {0, 2, MCW + MCW, MCW + MCW + 2};
 #endif
-static const int16_t OListWestwood[] = {0, MCW, kRefreshEol};
-static const int16_t StoreList[] = {0, kRefreshEol};
+static const int16_t OListWestwood[] = {0, MCW};
+static const int16_t StoreList[] = {0};
 
 static const int16_t ListFactory[] = {0,
                                       1,
@@ -192,14 +176,13 @@ static const int16_t ListFactory[] = {0,
                                       (MCW * 1) + 2,
                                       (MCW * 2),
                                       (MCW * 2) + 1,
-                                      (MCW * 2) + 2,
-                                      kRefreshEol};
+                                      (MCW * 2) + 2};
 
-static const int16_t OListFix[] = {0, 2, MCW + MCW, MCW + MCW + 2, kRefreshEol};
-static const int16_t OListWeap[] = {kRefreshEol};
-static const int16_t OComList[] = {1, kRefreshEol};
-static const int16_t OList12[] = {0, kRefreshEol};
-static const int16_t OListTmpl[] = {0, 1, 2, kRefreshEol};
+static const int16_t OListFix[] = {0, 2, MCW + MCW, MCW + MCW + 2};
+static constexpr std::span<const int16_t> OListWeap;
+static const int16_t OComList[] = {1};
+static const int16_t OList12[] = {0};
+static const int16_t OListTmpl[] = {0, 1, 2};
 
 /***************************************************************************
  */
@@ -3460,42 +3443,21 @@ BuildingTypeClass& BuildingTypeClass::As_Reference(StructType type) {
  *                                                                                             *
  * HISTORY: * 01/23/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> BuildingTypeClass::Occupy_List(bool placement) const {
+CellOffsetList BuildingTypeClass::Occupy_List(bool placement) const {
   SmudgeType bib = SMUDGE_NONE;
   Cell cell{};
 
   if (placement && Bib_And_Offset(bib, cell)) {
     const SmudgeTypeClass& smudge = SmudgeTypeClass::As_Reference(bib);
-    static int16_t _list[25];
-    std::span<int16_t> dest(_list);
-
-    /*
-    **	Copy the bib overlap list into the working buffer.
-    */
-    std::span<const int16_t> src = smudge.Occupy_List();
-    while (src.front() != kRefreshEol) {
-      base::ConsumeFront(dest) =
-          static_cast<int16_t>(base::ConsumeFront(src) + cell.index());
+    CellOffsetList offsets;
+    for (const int16_t offset : smudge.Occupy_List()) {
+      offsets.push_back(static_cast<int16_t>(offset + cell.index()));
     }
-
-    /*
-    **	Append the building occupy list to this working buffer.
-    */
-    src = OccupyList;
-    while (!src.empty() && src.front() != kRefreshEol) {
-      base::ConsumeFront(dest) = base::ConsumeFront(src);
-    }
-    dest.front() = kRefreshEol;
-
-    return _list;
+    offsets.insert(offsets.end(), OccupyList.begin(), OccupyList.end());
+    return offsets;
   }
 
-  if (!OccupyList.empty()) {
-    return OccupyList;
-  }
-
-  static const int16_t _templap[] = {kRefreshEol};
-  return _templap;
+  return {OccupyList.begin(), OccupyList.end()};
 }
 
 /***********************************************************************************************
@@ -3515,13 +3477,8 @@ std::span<const int16_t> BuildingTypeClass::Occupy_List(bool placement) const {
  *                                                                                             *
  * HISTORY: * 01/23/1995 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> BuildingTypeClass::Overlap_List() const {
-  if (!OverlapList.empty()) {
-    return OverlapList;
-  }
-
-  static const int16_t _templap[] = {kRefreshEol};
-  return _templap;
+CellOffsetList BuildingTypeClass::Overlap_List() const {
+  return {OverlapList.begin(), OverlapList.end()};
 }
 
 /***********************************************************************************************
@@ -3715,10 +3672,8 @@ bool BuildingTypeClass::Flush_For_Placement(Cell cell,
                                             HouseClass* house) const {
   bool again = false;
   if (cell.index() > 0) {
-    std::span<const int16_t> list = Occupy_List(true);
-
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : Occupy_List(true)) {
+      const Cell newcell = cell.Offset(offset);
 
       if (TheMap().In_Radar(newcell)) {
         TechnoClass* occupier = TheMap().at(newcell).Cell_Techno();

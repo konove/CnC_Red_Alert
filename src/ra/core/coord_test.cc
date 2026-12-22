@@ -2,9 +2,7 @@
 
 #include "ra/core/coord.h"
 
-#include <array>
 #include <cstdint>
-#include <span>
 #include <vector>
 
 #include "base/point.h"
@@ -13,6 +11,7 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "ra/core/cell.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coordinate.h"
 #include "ra/core/defines.h"
 #include "ra/core/target.h"
@@ -171,14 +170,14 @@ TEST_F(ScatterCoordinateTest, StaysPutRatherThanLeavingTheMap) {
 }
 
 TEST(CoordTest, ASmallImageAtTheCellCenterOverlapsOnlyItsCell) {
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), 10)), ElementsAre(0));
+  EXPECT_THAT(CellOffsetsUnder(kCell.Center(), 10), ElementsAre(0));
 }
 
 TEST(CoordTest, ASmallImageOverlapsTheCellsItSpillsInto) {
   // An image of 10 pixels has 7 pixels, 75 leptons, to spare on each side.
   const auto offsets_at = [](const int dx, const int dy) {
-    return CopyOffsetList(
-        CellOffsetsUnder(kCell.Center() + Coordinate::FromLeptons(dx, dy), 10));
+    return CellOffsetsUnder(kCell.Center() + Coordinate::FromLeptons(dx, dy),
+                            10);
   };
 
   EXPECT_THAT(offsets_at(75, -75), ElementsAre(0));
@@ -197,8 +196,7 @@ TEST(CoordTest, ASmallImageOverlapsTheCellsItSpillsInto) {
 }
 
 TEST(CoordTest, AnImageOfTwoCellsOverlapsAllNeighboursOfItsCell) {
-  const std::span<const int16_t> offsets =
-      OffsetsIn(CellOffsetsUnder(kCell.Center(), 48));
+  const CellOffsetList offsets = CellOffsetsUnder(kCell.Center(), 48);
 
   EXPECT_THAT(offsets,
               UnorderedElementsAre(0, -1, 1, -MAP_CELL_W - 1, -MAP_CELL_W,
@@ -211,7 +209,7 @@ TEST(CoordTest, AnImageOfTwoCellsOverlapsAllNeighboursOfItsCell) {
 TEST(CoordTest, ALargerImageInACornerOfItsCellOverlapsThatSideOnly) {
   const Coordinate corner = kCell.Center().Whole();
 
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(corner, 26)),
+  EXPECT_THAT(CellOffsetsUnder(corner, 26),
               UnorderedElementsAre(0, -1, -MAP_CELL_W, -MAP_CELL_W - 1));
 }
 
@@ -223,8 +221,7 @@ TEST(CoordTest, AnImageLargerThanTwoCellsOverlapsFiveByFive) {
     }
   }
 
-  const std::span<const int16_t> offsets =
-      OffsetsIn(CellOffsetsUnder(kCell.Center(), 49));
+  const CellOffsetList offsets = CellOffsetsUnder(kCell.Center(), 49);
 
   EXPECT_THAT(offsets, UnorderedElementsAreArray(block));
   // VesselClass::Overlap_List() skips the first element to leave out the
@@ -236,43 +233,25 @@ TEST(CoordTest, ARectOverlapsTheCellsItTouchesButTheObjectsOwn) {
   // The rectangle infantry redraws: 32 by 36 pixels, mostly above its feet.
   constexpr base::Rect kRect{-16, -24, 32, 36};
 
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), kRect)),
+  EXPECT_THAT(CellOffsetsUnder(kCell.Center(), kRect),
               UnorderedElementsAre(-MAP_CELL_W - 1, -MAP_CELL_W,
                                    -MAP_CELL_W + 1, -1, 1));
 }
 
 TEST(CoordTest, AnEmptyOrWrappedRectOverlapsNoCells) {
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), base::Rect{})),
-              IsEmpty());
+  EXPECT_THAT(CellOffsetsUnder(kCell.Center(), base::Rect{}), IsEmpty());
   // Reaches past the world's west edge.
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(Cell::FromXY(0, 20).Center(),
-                                         base::Rect{-16, -24, 32, 36})),
+  EXPECT_THAT(CellOffsetsUnder(Cell::FromXY(0, 20).Center(),
+                               base::Rect{-16, -24, 32, 36}),
               IsEmpty());
 }
 
-TEST(CoordTest, ARectOverMoreCellsThanTheListHoldsIsCutShort) {
+TEST(CoordTest, ARectOverManyCellsOverlapsThemAll) {
   // 16 by 16 cells.
   constexpr base::Rect kRect{0, 0, 16 * 24, 16 * 24};
 
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center().Whole(), kRect)),
-              SizeIs(127));
-}
-
-TEST(CoordTest, OffsetListsAreReadUpToTheTerminator) {
-  constexpr std::array<int16_t, 4> kList = {0, -MAP_CELL_W, kRefreshEol, 7};
-
-  EXPECT_THAT(OffsetsIn(kList), ElementsAre(0, -MAP_CELL_W));
-  EXPECT_THAT(CopyOffsetList(kList), ElementsAre(0, -MAP_CELL_W));
-  EXPECT_THAT(CopyOffsetList(std::span(kList).subspan(2)), IsEmpty());
-}
-
-// Help text covers up to 60 cells, more than the fixed arrays that such lists
-// were once copied into.
-TEST(CoordTest, CopyOffsetListKeepsALongListWhole) {
-  std::vector<int16_t> list(60, 1);
-  list.back() = kRefreshEol;
-
-  EXPECT_THAT(CopyOffsetList(list), SizeIs(59));
+  EXPECT_THAT(CellOffsetsUnder(kCell.Center().Whole(), kRect),
+              SizeIs((16 * 16) - 1));
 }
 
 }  // namespace

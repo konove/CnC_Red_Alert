@@ -133,6 +133,7 @@
 #include "ra/ai/trigger_event.h"
 #include "ra/ai/trigger_type.h"
 #include "ra/assets/palettes.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/config.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -1776,10 +1777,10 @@ bool ObjectClass::Attach_Trigger(TriggerInstance* trigger) {
 }
 
 // These can't be made inline (for various reasons).
-std::span<const int16_t> ObjectClass::Occupy_List(bool placement) const {
+CellOffsetList ObjectClass::Occupy_List(bool placement) const {
   return Class_Of().Occupy_List(placement);
 }
-std::span<const int16_t> ObjectClass::Overlap_List(bool /*unused*/) const {
+CellOffsetList ObjectClass::Overlap_List(bool /*unused*/) const {
   return Class_Of().Overlap_List();
 }
 BuildingClass* ObjectClass::Who_Can_Build_Me(bool intheory, bool legal) const {
@@ -1972,9 +1973,8 @@ std::span<const std::byte> ObjectTypeClass::Get_Cameo_Data() const {
  *                                                                                             *
  * HISTORY: * 05/28/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> ObjectTypeClass::Occupy_List(bool /*unused*/) const {
-  static const int16_t _list[] = {0, kRefreshEol};
-  return _list;
+CellOffsetList ObjectTypeClass::Occupy_List(bool /*unused*/) const {
+  return {0};
 }
 
 /***********************************************************************************************
@@ -1995,10 +1995,7 @@ std::span<const int16_t> ObjectTypeClass::Occupy_List(bool /*unused*/) const {
  *                                                                                             *
  * HISTORY: * 05/28/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> ObjectTypeClass::Overlap_List() const {
-  static const int16_t _list[] = {kRefreshEol};
-  return _list;
-}
+CellOffsetList ObjectTypeClass::Overlap_List() const { return {}; }
 
 /***********************************************************************************************
  * ObjectTypeClass::One_Time -- Handles one time processing for object types. *

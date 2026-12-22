@@ -13,9 +13,8 @@ namespace ra {
 
 // A map cell, packed as y * 128 + x (7 bits per axis) in a signed 16-bit
 // word. index() is that word, the index into the map's cell array. Negative
-// values are sentinels ("no cell"); None() is the usual one. The
-// kRefreshEol-terminated offset lists are int16_t deltas, not cells:
-// Offset() applies them.
+// values are sentinels ("no cell"); None() is the usual one. A
+// CellOffsetList holds int16_t deltas, not cells: Offset() applies them.
 //
 // Cell{} is cell 0, the map's top left corner, not "no cell".
 //

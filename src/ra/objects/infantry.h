@@ -51,6 +51,7 @@
 #include "engine/platform/timer.h"
 #include "game/core/game_clock.h"
 #include "game/sim/direction.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/objects/bullet.h"
@@ -178,8 +179,7 @@ class InfantryClass final : public FootClass {
   **	Display and rendering support functionality. Supports imagery and how
   **	object interacts with the map and thus indirectly controls rendering.
   */
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
-      bool redraw = false) const override;
+  [[nodiscard]] CellOffsetList Overlap_List(bool redraw = false) const override;
   void Draw_It(PixelView& view, int x, int y,
                WindowNumberType window) const override;
 

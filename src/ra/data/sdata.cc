@@ -56,7 +56,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <span>
 #include <string_view>
 
 #include "absl/strings/match.h"
@@ -70,6 +69,7 @@
 #include "game/core/object_heap.h"
 #include "magic_enum/magic_enum.hpp"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/type_heaps.h"
@@ -321,18 +321,14 @@ SmudgeType SmudgeTypeClass::From_Name(const std::string_view name) {
  *                                                                                             *
  * HISTORY: * 08/12/1994 JLB : Created. *
  *=============================================================================================*/
-std::span<const int16_t> SmudgeTypeClass::Occupy_List(
-    bool /*placement*/) const {
-  static int16_t _occupy[(4 * 4) + 1];
-  std::span<int16_t> ptr(_occupy);
-
+CellOffsetList SmudgeTypeClass::Occupy_List(bool /*placement*/) const {
+  CellOffsetList offsets;
   for (int x = 0; x < Width; x++) {
     for (int y = 0; y < Height; y++) {
-      base::ConsumeFront(ptr) = static_cast<int16_t>(x + (y * MAP_CELL_W));
+      offsets.push_back(static_cast<int16_t>(x + (y * MAP_CELL_W)));
     }
   }
-  ptr.front() = kRefreshEol;
-  return _occupy;
+  return offsets;
 }
 
 /***********************************************************************************************

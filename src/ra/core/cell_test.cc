@@ -79,8 +79,8 @@ TEST(CellTest, SentinelsReadAsFullComponents) {
   EXPECT_EQ(Cell::None().index(), -1);
   EXPECT_EQ(Cell::None().x(), 127);
   EXPECT_EQ(Cell::None().y(), 127);
-  EXPECT_EQ(Cell::FromIndex(kRefreshEol).x(), 127);
-  EXPECT_EQ(Cell::FromIndex(kRefreshEol).y(), 127);
+  EXPECT_EQ(Cell::FromIndex(INT16_MAX).x(), 127);
+  EXPECT_EQ(Cell::FromIndex(INT16_MAX).y(), 127);
 }
 
 TEST(CellTest, IsNoneForEveryNegativeIndex) {
@@ -89,7 +89,7 @@ TEST(CellTest, IsNoneForEveryNegativeIndex) {
   EXPECT_TRUE(Cell::FromIndex(-32768).is_none());
   EXPECT_FALSE(Cell::FromIndex(0).is_none());
   EXPECT_FALSE(Cell::FromIndex(MAP_CELL_TOTAL).is_none());
-  EXPECT_FALSE(Cell::FromIndex(kRefreshEol).is_none());
+  EXPECT_FALSE(Cell::FromIndex(INT16_MAX).is_none());
 }
 
 TEST(CellTest, OffsetAddsAndWrapsAtSixteenBits) {

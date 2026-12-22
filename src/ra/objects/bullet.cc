@@ -60,7 +60,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "absl/log/check.h"
 #include "absl/strings/match.h"
@@ -76,6 +75,7 @@
 #include "game/sim/heading.h"
 #include "game/sim/mph.h"
 #include "ra/assets/shape_draw.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
@@ -282,7 +282,7 @@ void BulletClass::operator delete(void* ptr) {
  * HISTORY: * 06/20/1994 JLB : Created. * 01/05/1995 JLB : Handles projectiles
  *with altitude.                                       *
  *=============================================================================================*/
-std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
+CellOffsetList BulletClass::Occupy_List(bool /*placement*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().bullet(), this);
   DCHECK(IsActive);
 
@@ -290,27 +290,24 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   **	Super-gigundo units use the >= 64 coord spillage list logic.
   */
   if (Class->IsGigundo) {
-    static const int16_t _list[] = {-1,
-                                    0,
-                                    1,
-                                    (MAP_CELL_W * 1) - 1,
-                                    MAP_CELL_W * 1,
-                                    (MAP_CELL_W * 1) + 1,
-                                    (-MAP_CELL_W * 1) - 1,
-                                    -MAP_CELL_W * 1,
-                                    (-MAP_CELL_W * 1) + 1,
-                                    (MAP_CELL_W * 2) - 1,
-                                    MAP_CELL_W * 2,
-                                    (MAP_CELL_W * 2) + 1,
-                                    (-MAP_CELL_W * 2) - 1,
-                                    -MAP_CELL_W * 2,
-                                    (-MAP_CELL_W * 2) + 1,
-                                    (-MAP_CELL_W * 3) - 1,
-                                    -MAP_CELL_W * 3,
-                                    (-MAP_CELL_W * 3) + 1,
-                                    kRefreshEol};
-    return _list;
-    //		return(CellOffsetsUnder(Coord, 64));
+    return {-1,
+            0,
+            1,
+            (MAP_CELL_W * 1) - 1,
+            MAP_CELL_W * 1,
+            (MAP_CELL_W * 1) + 1,
+            (-MAP_CELL_W * 1) - 1,
+            -MAP_CELL_W * 1,
+            (-MAP_CELL_W * 1) + 1,
+            (MAP_CELL_W * 2) - 1,
+            MAP_CELL_W * 2,
+            (MAP_CELL_W * 2) + 1,
+            (-MAP_CELL_W * 2) - 1,
+            -MAP_CELL_W * 2,
+            (-MAP_CELL_W * 2) + 1,
+            (-MAP_CELL_W * 3) - 1,
+            -MAP_CELL_W * 3,
+            (-MAP_CELL_W * 3) + 1};
   }
 
   /*
@@ -318,22 +315,15 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   *account *	that the bullet imagery and the shadow are widely separated.
   */
   if (Height > 0) {
-    static int16_t _list[25];
-    std::span<int16_t> free_slots(_list);
-    for (const int16_t offset : OffsetsIn(CellOffsetsUnder(Coord, 5))) {
-      base::ConsumeFront(free_slots) = offset;
-    }
-
+    CellOffsetList offsets = CellOffsetsUnder(Coord, 5);
     const Coordinate image =
         MoveCoordinate(Coord, game::Direction::kNorth, Height);
     const int image_offset =
         Cell::Containing(image).index() - Cell::Containing(Coord).index();
-    for (const int16_t offset : OffsetsIn(CellOffsetsUnder(image, 5))) {
-      base::ConsumeFront(free_slots) =
-          static_cast<int16_t>(offset + image_offset);
+    for (const int16_t offset : CellOffsetsUnder(image, 5)) {
+      offsets.push_back(static_cast<int16_t>(offset + image_offset));
     }
-    free_slots.front() = kRefreshEol;
-    return _list;
+    return offsets;
   }
 
   return CellOffsetsUnder(Coord, 10);

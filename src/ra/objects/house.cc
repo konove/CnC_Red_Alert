@@ -181,6 +181,7 @@
 #include "ra/assets/audio.h"
 #include "ra/assets/palettes.h"
 #include "ra/assets/screen.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/config.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
@@ -7544,7 +7545,7 @@ Cell HouseClass::Find_Cell_In_Zone(const TechnoClass* techno,
   */
   const Cell trycell = Random_Cell_In_Zone(zone);
 
-  std::span<const int16_t> list{};
+  CellOffsetList list;
   if (techno->What_Am_I() == RTTI_BUILDING) {
     list = techno->Occupy_List(true);
   }

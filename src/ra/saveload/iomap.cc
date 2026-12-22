@@ -312,7 +312,7 @@ void HelpClass::ResetTransientUiState() {
   Text = TXT_NONE;
   Color = game::kLightGrey;
   CountDownTimer.Set(0);
-  OverlapList[0] = kRefreshEol;
+  OverlapList.clear();
 }
 
 void ScrollClass::ResetTransientUiState() {

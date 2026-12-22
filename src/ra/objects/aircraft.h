@@ -42,7 +42,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "absl/base/attributes.h"
 #include "engine/file/ini_file.h"
@@ -51,6 +50,7 @@
 #include "game/core/game_clock.h"
 #include "game/sim/direction.h"
 #include "game/sim/heading.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/bullet.h"
 #include "ra/objects/fly.h"
@@ -167,8 +167,7 @@ class AircraftClass : public FootClass {
   void Draw_Rotors(PixelView& view, int x, int y,
                    WindowNumberType window) const;
   int Exit_Object(TechnoClass* /*unit*/ /*unused*/) override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
-      bool redraw = false) const override;
+  [[nodiscard]] CellOffsetList Overlap_List(bool redraw = false) const override;
   void Draw_It(PixelView& view, int x, int y,
                WindowNumberType window) const override;
   void Set_Speed(int speed) override;

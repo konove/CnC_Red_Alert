@@ -42,7 +42,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "absl/base/attributes.h"
 #include "engine/file/ini_file.h"
@@ -51,6 +50,7 @@
 #include "game/core/game_clock.h"
 #include "game/sim/direction.h"
 #include "game/sim/heading.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/bullet.h"
 #include "ra/objects/drive.h"
@@ -139,8 +139,7 @@ class VesselClass : public DriveClass {
       Cell cell, game::Facing from = game::Facing::kNone) const override;
   void Draw_It(PixelView& view, int x, int y,
                WindowNumberType window) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
-      bool redraw = false) const override;
+  [[nodiscard]] CellOffsetList Overlap_List(bool redraw = false) const override;
   game::Direction Desired_Load_Dir(ObjectClass* passenger,
                                    Cell& moveto) const override;
   RadioMessageType Receive_Message(TechnoClass* from, RadioMessageType message,

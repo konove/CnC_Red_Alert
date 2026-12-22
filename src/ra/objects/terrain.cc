@@ -408,19 +408,14 @@ game::MoveType TerrainClass::Can_Enter_Cell(Cell cell,
     return game::MOVE_NO;
   }
 
-  std::span<const int16_t> offset =
-      Occupy_List();  // Pointer to cell offset list.
-  while (offset.front() != kRefreshEol) {
+  for (const int16_t offset : Occupy_List()) {
+    const CellClass& occupied = TheMap().at(cell.Offset(offset));
     if (Class->IsWaterBased) {
-      if (!TheMap()
-               .at(cell.Offset(base::ConsumeFront(offset)))
-               .Is_Clear_To_Build(SPEED_FLOAT)) {
+      if (!occupied.Is_Clear_To_Build(SPEED_FLOAT)) {
         return game::MOVE_NO;
       }
     } else {
-      if (!TheMap()
-               .at(cell.Offset(base::ConsumeFront(offset)))
-               .Is_Clear_To_Build()) {
+      if (!occupied.Is_Clear_To_Build()) {
         return game::MOVE_NO;
       }
     }

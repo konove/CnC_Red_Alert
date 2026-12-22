@@ -42,7 +42,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 #include <string_view>
 
 #include "absl/base/attributes.h"
@@ -50,6 +49,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "game/core/object_heap.h"
 #include "game/sim/stage_counter.h"
+#include "ra/core/cell_offset_list.h"
 #include "ra/core/defines.h"
 #include "ra/objects/object.h"
 #include "ra/objects/type.h"
@@ -110,9 +110,9 @@ class AnimClass final : public ObjectClass {
   [[nodiscard]] const ObjectTypeClass& Class_Of() const override {
     return *Class;
   }
-  [[nodiscard]] std::span<const int16_t> Occupy_List(
+  [[nodiscard]] CellOffsetList Occupy_List(
       bool /*placement*/ = false) const override;
-  [[nodiscard]] std::span<const int16_t> Overlap_List(
+  [[nodiscard]] CellOffsetList Overlap_List(
       bool /*redraw*/ = false) const override;
   void Draw_It(PixelView& view, int x, int y,
                WindowNumberType window) const override;
