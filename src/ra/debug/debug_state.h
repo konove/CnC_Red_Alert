@@ -35,64 +35,64 @@ class DebugState {
   // are live. A cheat phrase, -PLAYTEST or -EDITOR on the command line turns it
   // on.
   [[nodiscard]] bool developer_mode() const { return developer_mode_; }
-  void set_developer_mode(bool on) { developer_mode_ = on; }
+  void set_developer_mode(const bool on) { developer_mode_ = on; }
 
   // Whether the smaller set of playtester shortcuts is live. Everything that
   // turns developer_mode() on turns this on too; one secret phrase turns on
   // only this.
   [[nodiscard]] bool playtest() const { return playtest_; }
-  void set_playtest(bool on) { playtest_ = on; }
+  void set_playtest(const bool on) { playtest_ = on; }
 
   // Whether the scenario editor is running in place of the normal game.
   [[nodiscard]] bool map_editor_active() const { return map_editor_active_; }
-  void set_map_editor_active(bool on) { map_editor_active_ = on; }
+  void set_map_editor_active(const bool on) { map_editor_active_ = on; }
 
   // Whether the whole map is drawn regardless of the shroud. Besides the debug
   // keys, the game turns it on for a multiplayer player who is defeated, and it
   // is saved with a multiplayer game and with a recording.
   [[nodiscard]] bool unshroud() const { return unshroud_; }
-  void set_unshroud(bool on) { unshroud_ = on; }
+  void set_unshroud(const bool on) { unshroud_ = on; }
 
   // Whether sound and music are suppressed (-XQ). The audio device is still
   // open; nothing asks it to play.
   [[nodiscard]] bool quiet() const { return quiet_; }
-  void set_quiet(bool on) { quiet_ = on; }
+  void set_quiet(const bool on) { quiet_ = on; }
 
   // Whether every queued game event is logged, for tracking down a
   // multiplayer desync.
   [[nodiscard]] bool print_events() const { return print_events_; }
-  void set_print_events(bool on) { print_events_ = on; }
+  void set_print_events(const bool on) { print_events_ = on; }
 
   // Whether the map is validated once a frame (-CHECKMAP), which reports the
   // frame a corrupted cell list first appears in.
   [[nodiscard]] bool check_map() const { return check_map_; }
-  void set_check_map(bool on) { check_map_ = on; }
+  void set_check_map(const bool on) { check_map_ = on; }
 
   // Whether every object heap is validated once a frame (-CHECKHEAPS), which
   // reports the frame an object first stops matching the slot it sits in.
   // Walks every live object, so it is off unless asked for.
   [[nodiscard]] bool check_heaps() const { return check_heaps_; }
-  void set_check_heaps(bool on) { check_heaps_ = on; }
+  void set_check_heaps(const bool on) { check_heaps_ = on; }
 
   // Whether the player can build everything: tech level 98 and no
   // prerequisites.
   [[nodiscard]] bool build_anything() const { return build_anything_; }
-  void set_build_anything(bool on) { build_anything_ = on; }
+  void set_build_anything(const bool on) { build_anything_ = on; }
 
   // Whether each cell is drawn as its coordinates, movement zones and overlay
   // instead of its terrain.
   [[nodiscard]] bool show_cell_info() const { return show_cell_info_; }
-  void set_show_cell_info(bool on) { show_cell_info_ = on; }
+  void set_show_cell_info(const bool on) { show_cell_info_ = on; }
 
   // Whether the map editor tints each cell by how passable it is to infantry.
   [[nodiscard]] bool show_passability() const { return show_passability_; }
-  void set_show_passability(bool on) { show_passability_ = on; }
+  void set_show_passability(const bool on) { show_passability_ = on; }
 
   // Whether a motion capture is running: RunFrame() keeps every frame it draws
   // until it has Rule.MovieTime minutes of them, then writes them to files and
   // clears this. Screenshots are off meanwhile.
   [[nodiscard]] bool motion_capture() const { return motion_capture_; }
-  void set_motion_capture(bool on) { motion_capture_ = on; }
+  void set_motion_capture(const bool on) { motion_capture_ = on; }
 
  private:
   bool developer_mode_ = false;

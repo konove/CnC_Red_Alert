@@ -62,7 +62,7 @@ constexpr Cell kCell = Cell::FromXY(28, 37);
 // The whole map less its one-cell border, in cells.
 constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
 // The name of each type a test makes; a type keeps the pointer.
-constexpr const char* kTestName = "TEST";
+constexpr auto* kTestName = "TEST";
 
 // Where the center of `cell` is on the screen.
 int ScreenX(const Cell cell) {
@@ -495,10 +495,10 @@ TEST_F(RangeCircleTest, F7DrawsTheSightRangeAroundTheUnit) {
   HandleDebugKey(KN_F7);
 
   PixelView& view = TheScreen().visible_view();
-  const int radius = kSightCells * game::kCellHeightPixels;
-  EXPECT_EQ(view.GetPixel(ScreenX(kCell), ScreenY(kCell) - radius),
+  constexpr int kRadius = kSightCells * game::kCellHeightPixels;
+  EXPECT_EQ(view.GetPixel(ScreenX(kCell), ScreenY(kCell) - kRadius),
             game::kWhite);
-  EXPECT_EQ(CountPixels(game::kWhite, 0, ScreenY(kCell) - radius - 1), 0);
+  EXPECT_EQ(CountPixels(game::kWhite, 0, ScreenY(kCell) - kRadius - 1), 0);
 }
 
 TEST_F(RangeCircleTest, F7DrawsTheWeaponRangeInRed) {
