@@ -326,30 +326,15 @@ TEST_F(DebugKeyTest, COffersWhatTheTechLevelForbids) {
   ASSERT_EQ(units.BuildableCount, 0);
 
   HandleDebugKey(KN_C);
+  ThePlayer()->AI();
 
   EXPECT_TRUE(TheDebugState().build_anything());
-  EXPECT_TRUE(ThePlayer()->IsRecalcNeeded);
   ASSERT_EQ(units.BuildableCount, 1);
   EXPECT_EQ(base::At(units.Buildables, 0).BuildableID,
             static_cast<int>(UNIT_JEEP));
 
   HandleDebugKey(KN_C);
   EXPECT_FALSE(TheDebugState().build_anything());
-}
-
-TEST_F(DebugKeyTest, CLeavesTheSidebarAloneWhileAScenarioIsRead) {
-  UnitTypeClass& type = UnitTypeClass::As_Reference(UNIT_JEEP);
-  type.Level = 1;
-  ThePlayer()->Control.TechLevel = 1;
-  // The factory decides whose units it builds.
-  type.Ownable = base::Bit<uint32_t>(PlaceWarFactory()->ActLike);
-  TheWorld().scenario_init()++;
-
-  HandleDebugKey(KN_C);
-
-  TheWorld().scenario_init()--;
-  EXPECT_TRUE(TheDebugState().build_anything());
-  EXPECT_EQ(base::At(TheMap().Column, 1).BuildableCount, 0);
 }
 
 TEST_F(DebugKeyTest, AltWWinsTheMission) {

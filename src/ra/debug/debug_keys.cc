@@ -31,7 +31,6 @@
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
-#include "game/core/object_heap.h"
 #include "game/sim/direction.h"
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
@@ -39,7 +38,6 @@
 #include "ra/assets/screen.h"
 #include "ra/core/coord.h"
 #include "ra/core/defines.h"
-#include "ra/core/object_heaps.h"
 #include "ra/core/random_pick.h"
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
@@ -128,21 +126,6 @@ void ExplodeAtMouse() {
   base::NewPooled<AnimClass>(
       Combat_Anim(kDamage, warhead, TheMap().at(coord).Land_Type()), coord);
   Explosion_Damage(coord, kDamage, nullptr, warhead);
-}
-
-// Toggles whether the player can build everything.
-void ToggleBuildAnything() {
-  TheDebugState().set_build_anything(!TheDebugState().build_anything());
-  ThePlayer()->IsRecalcNeeded = true;
-
-  // Every building offers its own list of things to build, so each has to look
-  // again at what the switch allows.
-  if (!TheWorld().scenario_init()) {
-    TheMap().Recalc();
-    for (int index = 0; index < TheObjectHeaps().building().Count(); index++) {
-      TheObjectHeaps().building().ActiveAt(index)->Update_Buildables();
-    }
-  }
 }
 
 // Sells `object` if it is a building, or removes it from the game.
@@ -236,8 +219,12 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
       ExplodeAtMouse();
       break;
 
+    // Toggles whether the player can build everything. The sidebar offers it
+    // all after the house's next AI(), and keeps it when the switch goes off
+    // again.
     case KN_C:
-      ToggleBuildAnything();
+      TheDebugState().set_build_anything(!TheDebugState().build_anything());
+      ThePlayer()->IsRecalcNeeded = true;
       break;
 
     case Alt(KN_Z):
