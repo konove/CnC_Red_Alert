@@ -178,7 +178,7 @@ static bool RunMapEditorFrame() {
   TheMap().Render();
   ProcessInput();
 
-  ServiceRealTime();  // maintains Theme.AI() for music
+  ServiceRealTime();
   CyclePalette();
 
   return !TheGameState().active();
