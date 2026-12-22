@@ -157,8 +157,7 @@ void TabClass::Draw_Credits_Tab(PixelView& view) {
   /*
   ** Use the new sidebar art for 640x400
   */
-  CC_Draw_Shape(view, TabShape,
-                TheMap().MoneyFlashTimer.Remaining() > 1 ? 8 : 6,
+  CC_Draw_Shape(view, TabShape, TheMap().is_money_flashing() ? 8 : 6,
                 (320 - EVA_WIDTH) * 2, 0, WINDOW_MAIN, ShapeFlags::kNone);
 
   if (TheScenario().mission_timer().IsRunning()) {

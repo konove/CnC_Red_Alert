@@ -63,7 +63,12 @@ class TabClass : public SidebarClass {
   void Draw_It(PixelView& view, bool complete = false) override;
   static void Draw_Credits_Tab(PixelView& view);
   static void Hilite_Tab(PixelView& view, int tab);
+  // Lights up the credits for a few frames, to draw the eye to a change.
   void Flash_Money();
+  // Whether the credits are drawn lit up.
+  [[nodiscard]] bool is_money_flashing() const {
+    return MoneyFlashTimer.Remaining() > 1;
+  }
 
   void One_Time() override;  // One-time inits
   void Redraw_Tab() {

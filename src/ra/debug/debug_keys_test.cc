@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "base/array.h"
@@ -11,6 +12,8 @@
 #include "base/fixed.h"
 #include "base/pooled.h"
 #include "base/rect.h"
+#include "engine/file/game_files_test_util.h"
+#include "engine/file/mix_archive.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/stream/archive.h"
@@ -297,12 +300,14 @@ TEST_F(DebugKeyTest, SlashAsksForTheSpecialOptionsInAMultiplayerGame) {
   EXPECT_EQ(TheGameState().special_dialog(), SDLG_SPECIAL);
 }
 
-TEST_F(DebugKeyTest, IFlashesThePowerBar) {
+TEST_F(DebugKeyTest, IFlashesThePowerBarAndTheCredits) {
   TheMap().IsPowerToRedraw = false;
+  ASSERT_FALSE(TheMap().is_money_flashing());
 
   HandleDebugKey(KN_I);
 
   EXPECT_TRUE(TheMap().IsPowerToRedraw);
+  EXPECT_TRUE(TheMap().is_money_flashing());
 }
 
 TEST_F(DebugKeyTest, BPutsALongbowOnTheMap) {
@@ -393,9 +398,28 @@ TEST_F(DebugKeyTest, DeleteRemovesTheSelectedUnit) {
   EXPECT_EQ(TheMap().at(kCell).Cell_Occupier(), nullptr);
 }
 
-// Delete sells a building instead of removing it, and one without the artwork
-// of its construction, as here, cannot be sold.
-TEST_F(DebugKeyTest, DeleteDoesNotRemoveABuildingOutright) {
+TEST_F(DebugKeyTest, DeleteSellsTheSelectedBuilding) {
+  BuildingClass* factory = PlaceWarFactory();
+  // Selling plays the artwork of the construction backwards, and a building
+  // without any cannot be sold. Its header is enough here: one frame, of no
+  // size.
+  constexpr const char* kArchive = "buildup.mix";
+  std::string buildup(14, '\0');
+  buildup.front() = 1;
+  WriteGameFile(kArchive, engine::file::MixOf({{"WEAPMAKE.SHP", buildup}}));
+  ASSERT_NE(MixArchive::Register(kArchive), nullptr);
+  ASSERT_TRUE(MixArchive::Cache(kArchive));
+  BuildingTypeClass::One_Time();
+  TheWorld().current_object().push_back(factory);
+
+  HandleDebugKey(KN_DELETE);
+
+  EXPECT_EQ(factory->mission_state().current(), MISSION_DECONSTRUCTION);
+  EXPECT_FALSE(factory->IsInLimbo);
+  MixArchive::Unregister(kArchive);
+}
+
+TEST_F(DebugKeyTest, DeleteLeavesABuildingThatCannotBeSold) {
   BuildingClass* factory = PlaceWarFactory();
   TheWorld().current_object().push_back(factory);
 
@@ -403,6 +427,7 @@ TEST_F(DebugKeyTest, DeleteDoesNotRemoveABuildingOutright) {
 
   ASSERT_EQ(TheObjectHeaps().building().Count(), 1);
   EXPECT_FALSE(factory->IsInLimbo);
+  EXPECT_NE(factory->mission_state().current(), MISSION_DECONSTRUCTION);
 }
 
 TEST_F(DebugKeyTest, ShiftDeleteDamagesTheSelectedUnit) {

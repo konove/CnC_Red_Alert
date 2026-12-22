@@ -1,11 +1,14 @@
 // File: TestGameFiles, loose game files for a test to put where the game
-// looks for its data.
+// looks for its data, and MixOf(), which packs files into an archive.
 
 #ifndef CNC_RED_ALERT_ENGINE_FILE_GAME_FILES_TEST_UTIL_H_
 #define CNC_RED_ALERT_ENGINE_FILE_GAME_FILES_TEST_UTIL_H_
 
 #include <filesystem>
+#include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "absl/base/attributes.h"
 
@@ -46,6 +49,17 @@ class TestGameFiles {
   // Empty until the first use.
   std::filesystem::path directory_;
 };
+
+// Returns the bytes of an unencrypted MIX archive holding `files`, pairs of
+// name and contents. Artwork is only read from an archive that is registered
+// and cached.
+//
+// Example:
+//   files.Write("test.mix", MixOf({{"TABS.SHP", shape}}));
+//   MixArchive::Register("test.mix");
+//   MixArchive::Cache("test.mix");
+std::string MixOf(
+    const std::vector<std::pair<std::string_view, std::string>>& files);
 
 }  // namespace engine::file
 
