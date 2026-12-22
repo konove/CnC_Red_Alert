@@ -1797,7 +1797,7 @@ void RadarClass::Player_Names(bool on) {
 void RadarClass::Draw_Names(PixelView& view) const {
   char txt[40];
   engine::gfx::PaletteIndex color;
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*
   ** Do nothing if the sidebar isn't there

@@ -237,7 +237,7 @@ void SidebarClass::One_Time() {
   ** sidebar.  They are now variables because we need to change them for
   ** variable resolutions.
   */
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   SideBarWidth = kSidebarwidth * factor;
   SideX = TheScreen().visible_view().width() - SideBarWidth;
   SideY = TheMap().RadY + TheMap().RadHeight + (factor - 1);

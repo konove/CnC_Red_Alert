@@ -26,6 +26,9 @@ class Screen {
   // The game area, whatever the video mode: 640x400.
   static constexpr int kWidth = 640;
   static constexpr int kHeight = 400;
+  // The dialogs and the sidebar are laid out in the pixels of the DOS version's
+  // 320x200 screen, times this.
+  static constexpr int kLayoutScale = kWidth / 320;
 
   Screen();
   ~Screen() = default;

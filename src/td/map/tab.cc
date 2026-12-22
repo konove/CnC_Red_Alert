@@ -257,7 +257,7 @@ void TabClass::Set_Active(int select) {
 }
 
 void TabClass::One_Time() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   Eva_Width = 80 * factor;
   Tab_Height = 8 * factor;
 

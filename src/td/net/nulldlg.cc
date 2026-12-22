@@ -286,7 +286,7 @@ void Modem_Signoff() {
  *=========================================================================*/
 int Test_Null_Modem() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Button Enumerations
   ........................................................................*/
@@ -947,7 +947,7 @@ GameType Select_Serial_Dialog() {
   PixelView& view = TheScreen().visible_view();
   int rc = 0;
 
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -1671,7 +1671,7 @@ static void Advanced_Modem_Settings(SerialSettingsType* settings) {
 static int Com_Settings_Dialog(SerialSettingsType* settings) {
   /* ###Change collision detected! C:\PROJECTS\CODE\NULLDLG.CPP... */
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -3048,7 +3048,7 @@ static std::vector<int> Build_Init_String_Listbox(game::ListBox* list,
 #define TXT_JOIN_INTERNET_GAME (4567 + 2)
 int Com_Scenario_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -4570,7 +4570,7 @@ int Com_Scenario_Dialog() {
  *=============================================================================================*/
 int Com_Show_Scenario_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -5718,7 +5718,7 @@ int Com_Show_Scenario_Dialog() {
  *=========================================================================*/
 static int Phone_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -6328,7 +6328,7 @@ static void Build_Phone_Listbox(game::ListBox* list, game::EditField* edit,
  *=========================================================================*/
 static int Edit_Phone_Dialog(PhoneEntryClass* phone) {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/

@@ -82,7 +82,7 @@ bool ConfirmationClass::Process(int text) { return Process(Text_String(text)); }
  *none * HISTORY:    12/31/1994 MML : Created. *
  *=============================================================================================*/
 bool ConfirmationClass::Process(const char* string) {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   constexpr int kNumOfButtons = 2;
 

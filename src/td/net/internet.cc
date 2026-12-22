@@ -397,7 +397,7 @@ bool Do_The_Internet_Menu_Thang() {
 #ifndef DEMO
 
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*
   ** Dialog & button dimensions

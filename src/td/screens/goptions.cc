@@ -99,7 +99,7 @@ namespace td {
 using enum engine::window::KeyNumber;
 
 void GameOptionsClass::Adjust_Variables_For_Resolution() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   option_box_ = base::Rect::CenteredIn((216 + 8) * factor, 100 * factor,
                                        TheScreen().visible_view().width(),
@@ -167,7 +167,7 @@ void GameOptionsClass::Process() {
   **	Build the button list for all of the buttons for this dialog.
   */
   int maxwidth = 0;
-  const int resfactor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int resfactor = Screen::kLayoutScale;
 
   for (int index = 0; index < std::ssize(_constants);
        index++) {
@@ -598,7 +598,7 @@ void GameOptionsClass::Process() {
  *=============================================================================================*/
 void Draw_Caption(PixelView& view, int text, int x, int y, int w) {
   OptionControlType option = OPTION_NONE;
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*
   **	Determine the filigree to use depending on the text of the caption.

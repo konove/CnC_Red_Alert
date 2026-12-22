@@ -293,7 +293,7 @@ int NullModemClass::Detect_Modem(SerialSettingsType* settings, bool reconnect) {
   char buffer[80 * 3];
 
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() / 320;
+  const int factor = Screen::kLayoutScale;
 
   /*
   **	Determine the dimensions of the text to be used for the dialog box.
@@ -562,7 +562,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
   // Timer_Test(__LINE__, __FILE__);
 
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() / 320;
+  const int factor = Screen::kLayoutScale;
 
   /*........................................................................
   Button Enumerations
@@ -787,7 +787,7 @@ DialStatusType NullModemClass::Dial_Modem(char* string, DialMethodType method,
 // NOLINTNEXTLINE(readability-make-member-function-const)
 DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*........................................................................
   Button Enumerations
@@ -842,7 +842,7 @@ DialStatusType NullModemClass::Answer_Modem(bool reconnect) {
       base::Rect::CenteredIn(width, height, view.width(), view.height());
 
   // The Cancel button sits at the bottom centre of `dialog`.
-  const auto cancel_position = [&font, factor](const base::Rect& dialog) {
+  const auto cancel_position = [&font](const base::Rect& dialog) {
     return base::Point{
         dialog.x() + ((dialog.width() -
                        (StringPixelWidth(font, Text_String(TXT_CANCEL)) +

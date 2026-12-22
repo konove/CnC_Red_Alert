@@ -816,7 +816,7 @@ bool Client_Remote_Connect() {
  *=============================================================================================*/
 static int Net_Join_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -2859,7 +2859,7 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
 static int Net_New_Dialog() {
   PixelView& view = TheScreen().visible_view();
   /* ###Change collision detected! C:\PROJECTS\CODE\NETDLG.CPP... */
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/
@@ -4354,7 +4354,7 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
   static int h;
 
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   const int d_txt6_h = (6 * factor) + 1;
   const int d_margin = 5 * factor;
@@ -4470,7 +4470,7 @@ static void Wait_For_Focus() {
  *=============================================================================================*/
 static int Net_Fake_New_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   const base::Rect dialog = base::Rect::CenteredIn(120 * factor, 80 * factor,
                                                    320 * factor, 200 * factor);
@@ -5069,7 +5069,7 @@ static int Net_Fake_New_Dialog() {
 
 static int Net_Fake_Join_Dialog() {
   PixelView& view = TheScreen().visible_view();
-  const int factor = view.width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/

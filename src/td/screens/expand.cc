@@ -174,7 +174,7 @@ void EListClass::DrawItem(PixelView& view, int index, int x, int y, int width,
 }
 
 bool Expansion_Dialog() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   const base::Rect option = base::Rect::CenteredIn(236 * factor, 162 * factor,
                                                    320 * factor, 200 * factor);
@@ -307,7 +307,7 @@ bool Expansion_Dialog() {
  * HISTORY: * 3/26/97 11:07AM ST : Created *
  *=============================================================================================*/
 bool Bonus_Dialog() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   const base::Rect option = base::Rect::CenteredIn(236 * factor, 162 * factor,
                                                    320 * factor, 200 * factor);

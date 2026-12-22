@@ -1871,7 +1871,7 @@ bool Select_Game(bool fade) {
   **	properly set.
   */
   DLOG(INFO) << "C&C95 - Initialising message system.";
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   TheSession().messages().Init(TheMap().TacPixelX, TheMap().TacPixelY, 6,
                                MAX_MESSAGE_LENGTH, (6 * factor) + 1);
 

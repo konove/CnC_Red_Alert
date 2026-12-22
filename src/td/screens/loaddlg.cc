@@ -138,7 +138,7 @@ bool LoadOptionsClass::Process() {
   /*
   **	Dialog & button dimensions
   */
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   const base::Rect dialog = base::Rect::CenteredIn(
       250 * factor, 156 * factor, TheScreen().visible_view().width(),
       TheScreen().visible_view().height());
@@ -214,7 +214,7 @@ bool LoadOptionsClass::Process() {
   std::span<const std::byte> up_button;
   std::span<const std::byte> down_button;
 
-  if (TheGameState().in_main_loop() || factor == 1) {
+  if (TheGameState().in_main_loop()) {
     up_button = Hires_Retrieve("BTN-UP.SHP");
     down_button = Hires_Retrieve("BTN-DN.SHP");
   } else {

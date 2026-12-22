@@ -138,7 +138,7 @@ void Show_Internet_Connection_Progress();
  * HISTORY: * 02/14/1995 BR : Created. *
  *=============================================================================================*/
 GameType Select_MPlayer_Game() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   bool ipx_avail = false;
   /*........................................................................
   Dialog & button dimensions
@@ -1097,7 +1097,7 @@ static void Garble_Message(std::span<char> buf) {
  *   07/05/1995 BRR : Created.                                             *
  *=========================================================================*/
 int Surrender_Dialog() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   /*........................................................................
   Dialog & button dimensions
   ........................................................................*/

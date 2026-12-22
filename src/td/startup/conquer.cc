@@ -861,7 +861,7 @@ static void Message_Input(engine::window::KeyNumber& input) {
   int sent_so_far = 0;
   uint16_t magic_number = 0;
   uint16_t crc = 0;
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*
   **	Check keyboard input for a request to send a message.

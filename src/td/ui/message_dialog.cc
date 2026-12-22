@@ -121,8 +121,7 @@ int MessageDialog::Show(const std::string_view message,
   const FontStyle font = TextFontStyle(kFont, kFlags);
   const int button_count = static_cast<int>(std::ssize(labels));
 
-  // The layout is in 320x200 pixels, doubled on a 640x400 screen.
-  const int scale = view.width() == 320 ? 1 : 2;
+  const int scale = Screen::kLayoutScale;
 
   // The outer two buttons share one width, wide enough for either label and
   // never under 30 pixels; a middle one sizes itself to its own label.

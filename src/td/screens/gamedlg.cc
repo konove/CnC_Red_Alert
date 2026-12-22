@@ -81,7 +81,7 @@ using enum engine::window::KeyNumber;
  *: Created.                                                                 *
  *=============================================================================================*/
 void GameControlsClass::Process() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   /*
   **	Dialog & button dimensions

@@ -52,7 +52,6 @@
 #include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
-#include "base/strings/safe_string.h"
 #include "engine/file/mix_archive.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -121,7 +120,7 @@ class MusicListClass : public game::ListBox {
 };
 
 int SoundControlsClass::Init() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
   option_box_ = base::Rect::CenteredIn(292 * factor, 146 * factor,
                                        TheScreen().visible_view().width(),
                                        TheScreen().visible_view().height());
@@ -181,7 +180,7 @@ int SoundControlsClass::Init() {
  * HISTORY:    12/31/1994 MML : Created. *
  *=============================================================================================*/
 void SoundControlsClass::Process() {
-  const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
+  const int factor = Screen::kLayoutScale;
 
   Init();
   /*
@@ -210,27 +209,15 @@ void SoundControlsClass::Process() {
   /*
   **	Stop playing button.
   */
-  char filename[30];
-  if (factor == 1) {
-    base::SafeCopy(filename, "BTN-ST.SHP");
-  } else {
-    base::SafeCopy(filename, "BTN-STH.SHP");
-  }
   game::ShapeButton stopbtn(
-      kUiSkin, kButtonStop, MixArchive::RetrieveData(filename),
+      kUiSkin, kButtonStop, MixArchive::RetrieveData("BTN-STH.SHP"),
       base::Point{option_box_.x() + Stop_X, option_box_.y() + Stop_Y});
 
   /*
   **	Start playing button.
   */
-  if (factor == 1) {
-    base::SafeCopy(filename, "BTN-PL.SHP");
-  } else {
-    base::SafeCopy(filename, "BTN-PLH.SHP");
-  }
-
   game::ShapeButton playbtn(
-      kUiSkin, kButtonPlay, MixArchive::RetrieveData(filename),
+      kUiSkin, kButtonPlay, MixArchive::RetrieveData("BTN-PLH.SHP"),
       base::Point{option_box_.x() + Play_X, option_box_.y() + Play_Y});
 
   /*
