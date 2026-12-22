@@ -420,7 +420,6 @@ void SoundControlsClass::Process() {
       case engine::window::ButtonKey(kButtonStop):
         TheThemePlayer().Stop();
         TheThemePlayer().Queue(Theme::kQuiet);
-        //				Theme.Queue_Song(Theme::kNone);
         break;
 
       /*
