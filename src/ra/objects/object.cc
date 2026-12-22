@@ -1722,19 +1722,10 @@ bool ObjectClass::Paradrop(Coordinate coord) {
   Height = kFlightLevel;
   IsFalling = true;
   if (Unlimbo(coord, game::Direction::kSouth)) {
-    AnimClass* anim = nullptr;
-
-    if (What_Am_I() == RTTI_BULLET) {
-      anim = base::NewPooled<AnimClass>(
-          ANIM_PARA_BOMB,
-          MoveCoordinate(Center_Coord(), game::Direction::kNorth,
-                         0x0030 + Height));
-    } else {
-      anim = base::NewPooled<AnimClass>(
-          ANIM_PARACHUTE,
-          MoveCoordinate(Center_Coord(), game::Direction::kNorth,
-                         0x0030 + Height));
-    }
+    auto* anim = base::NewPooled<AnimClass>(
+        What_Am_I() == RTTI_BULLET ? ANIM_PARA_BOMB : ANIM_PARACHUTE,
+        MoveCoordinate(Center_Coord(), game::Direction::kNorth,
+                       0x0030 + Height));
 
     /*
     **	If the animation was created, then attach it to this object.
