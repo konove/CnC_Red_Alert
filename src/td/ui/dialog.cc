@@ -473,7 +473,9 @@ TextStyle TextStyleFor(const FontType font, TextPrintType flags,
             base::At(_textpalbright, fore.value() % 16)};
         base::FillBytes(std::as_writable_bytes(base::Suffix(fontpalette, 4)),
                         fore.byte(), 12);
-      } else {
+      } else if (base::Any(flags & TPF_USE_GRAD_PAL)) {
+        // Without the gradient, entry 1 is still the background here, and
+        // printing in it would hide the text.
         fore = engine::gfx::PaletteIndex{base::At(fontpalette, 1)};
       }
     }
@@ -583,7 +585,7 @@ void TextPrinter::Print(const std::string_view text,
 
   if (x < TheScreen().visible_view().width() &&
       at.y() < TheScreen().visible_view().height()) {
-    view_->Print(style.font_style, filtered, x, at.y(), style_.fore,
+    view_->Print(style.font_style, filtered, x, at.y(), style.forecolor,
                  style_.back);
   }
 }

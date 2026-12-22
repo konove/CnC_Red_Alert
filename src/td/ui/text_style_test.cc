@@ -141,13 +141,14 @@ class TextStyleTest : public testing::Test {
 };
 
 // The table of 1f60381e, before the split, less its rows for a print with no
-// font, which the split leaves no way to ask for; the other 2,430 rows are
-// byte for byte the same (docs/TEXT_PRINT_SPLIT_PLAN.md, Task 5). If this
-// changes, some text draws differently: diff the printed table against the
-// one this commit prints.
-constexpr uint64_t kGoldenFingerprint = 0xAA5A97411D67096;
+// font, which the split leaves no way to ask for
+// (docs/TEXT_PRINT_SPLIT_PLAN.md, Task 5), and with one change since: the 135
+// rows of a gradient font with no color flag print in the foreground color, not
+// the background. If this changes, some text draws differently: diff the
+// printed table against the one this commit prints.
+constexpr uint64_t kGoldenFingerprint = 0x7A8AD49D4E93AA7A;
 
-TEST_F(TextStyleTest, EveryFontAndFlagDrawsAsBeforeTheSplit) {
+TEST_F(TextStyleTest, EveryFontAndFlagDrawsAsRecorded) {
   const std::string table = Table();
   EXPECT_EQ(Fingerprint(table), kGoldenFingerprint) << table;
 }
