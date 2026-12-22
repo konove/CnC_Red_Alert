@@ -56,6 +56,7 @@
 
 #include "base/array.h"
 #include "base/cardinal.h"
+#include "base/point.h"
 #include "base/trig.h"
 #include "game/core/cell_size.h"
 #include "game/sim/direction.h"
@@ -228,12 +229,10 @@ std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize) {
  *=============================================================================================*/
 Coordinate Coord_Move(Coordinate start, game::Direction dir,
                       uint16_t distance) {
-  auto x = static_cast<int16_t>(start.x());
-  auto y = static_cast<int16_t>(start.y());
-
-  base::MovePoint(x, y, static_cast<uint8_t>(dir.value()),
-                  static_cast<int16_t>(distance));
-  return Coordinate::FromLeptons(x, y);
+  const base::Point end =
+      base::MovePoint({start.x(), start.y()}, static_cast<uint8_t>(dir.value()),
+                      static_cast<int16_t>(distance));
+  return Coordinate::FromLeptons(end.x(), end.y());
 }
 
 /***********************************************************************************************

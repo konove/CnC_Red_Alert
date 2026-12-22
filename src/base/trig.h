@@ -90,24 +90,28 @@ inline Point MoveOffset(const uint8_t dir, const int distance) {
   return {dx, -dy};
 }
 
-// Move a point by `distance` leptons in the given direction, wrapping each
-// component around at 16 bits.
-inline void MovePoint(int16_t& x, int16_t& y, const uint8_t dir,
-                      const int16_t distance) {
-  const Point offset = MoveOffset(dir, distance);
-  x = static_cast<int16_t>(x + offset.x());
-  y = static_cast<int16_t>(y + offset.y());
+// Returns `point` with each component wrapped to a signed 16-bit value.
+inline Point WrapTo16Bits(const Point point) {
+  return {static_cast<int16_t>(point.x()), static_cast<int16_t>(point.y())};
 }
 
-// Like MovePoint but halves Y for 2:1 isometric projection (turret offsets).
-inline void MovePointIsometric(int16_t& x, int16_t& y, const uint8_t dir,
-                               const int16_t distance) {
+// Returns `point` moved by `distance` in the given direction, each component
+// wrapped to a signed 16-bit value.
+inline Point MovePoint(const Point point, const uint8_t dir,
+                       const int distance) {
+  const Point offset = MoveOffset(dir, distance);
+  return WrapTo16Bits({point.x() + offset.x(), point.y() + offset.y()});
+}
+
+// Like MovePoint(), but halves the Y offset for the 2:1 isometric projection
+// (turret offsets).
+inline Point MovePointIsometric(const Point point, const uint8_t dir,
+                                const int distance) {
   // NOLINTNEXTLINE(bugprone-signed-bitwise)
   const int dx = (base::At(kSin256, dir) * distance) >> 7;
   // NOLINTNEXTLINE(bugprone-signed-bitwise)
   const int dy = ((base::At(kCos256, dir) / 2) * distance) >> 7;
-  x = static_cast<int16_t>(x + dx);
-  y = static_cast<int16_t>(y - dy);
+  return WrapTo16Bits({point.x() + dx, point.y() - dy});
 }
 
 }  // namespace base

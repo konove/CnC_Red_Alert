@@ -28,23 +28,22 @@ TEST(MoveOffsetTest, DoesNotWrapAtSixteenBits) {
 }
 
 TEST(MovePointTest, AddsTheOffsetToThePoint) {
-  int16_t x = 500;
-  int16_t y = 300;
+  const base::Point west = base::MovePoint({500, 300}, kWest, 100);
 
-  base::MovePoint(x, y, kWest, 100);
-  base::MovePoint(x, y, kSouth, 50);
-
-  EXPECT_EQ(x, 400);
-  EXPECT_EQ(y, 350);
+  EXPECT_EQ(west, (base::Point{400, 300}));
+  EXPECT_EQ(base::MovePoint(west, kSouth, 50), (base::Point{400, 350}));
 }
 
 TEST(MovePointTest, WrapsAtSixteenBits) {
-  int16_t x = 100;
-  int16_t y = 0;
+  EXPECT_EQ(base::MovePoint({100, 0}, kWest, 500), (base::Point{-400, 0}));
+  EXPECT_EQ(base::MovePoint({0x7FFF, 0}, kEast, 1), (base::Point{-0x8000, 0}));
+}
 
-  base::MovePoint(x, y, kWest, 500);
-
-  EXPECT_EQ(x, -400);
+TEST(MovePointIsometricTest, HalvesTheVerticalOffset) {
+  EXPECT_EQ(base::MovePointIsometric({10, 20}, kNorth, 22),
+            (base::Point{10, 9}));
+  EXPECT_EQ(base::MovePointIsometric({10, 20}, kWest, 22),
+            (base::Point{-12, 20}));
 }
 
 }  // namespace

@@ -120,6 +120,7 @@
 #include "base/array.h"
 #include "base/enum_array.h"
 #include "base/fixed.h"
+#include "base/point.h"
 #include "base/pooled.h"
 #include "base/strings/number_parse.h"
 #include "base/strings/tokenizer.h"
@@ -592,22 +593,20 @@ void AircraftClass::Draw_Rotors(PixelView& view, int x, int y,
     /*
     **	Dual rotors offset along flight axis.
     */
-    auto xx = static_cast<int16_t>(x);
-    auto yy = static_cast<int16_t>(y - Lepton_To_Pixel(Height));
-    const game::Facing face = game::NearestFacing(SecondaryFacing.current());
-    base::MovePoint(xx, yy,
-                    static_cast<uint8_t>(SecondaryFacing.current().value()),
-                    static_cast<int16_t>(_stretch.at(face)));
-    CC_Draw_Shape(view, AircraftTypeClass::RRotorData, shapenum, xx, yy - 2,
-                  window, flags, {}, DisplayClass::UnitShadow);
+    const game::Direction direction = SecondaryFacing.current();
+    const int stretch = _stretch.at(game::NearestFacing(direction));
+    const base::Point front =
+        base::MovePoint({x, y - Lepton_To_Pixel(Height)},
+                        static_cast<uint8_t>(direction.value()), stretch);
+    CC_Draw_Shape(view, AircraftTypeClass::RRotorData, shapenum, front.x(),
+                  front.y() - 2, window, flags, {}, DisplayClass::UnitShadow);
 
-    base::MovePoint(
-        xx, yy,
-        static_cast<uint8_t>(
-            (SecondaryFacing.current() + game::Direction::kSouth).value()),
-        static_cast<int16_t>(_stretch.at(face) * 2));
-    CC_Draw_Shape(view, AircraftTypeClass::LRotorData, shapenum, xx, yy - 2,
-                  window, flags, {}, DisplayClass::UnitShadow);
+    const base::Point rear = base::MovePoint(
+        front,
+        static_cast<uint8_t>((direction + game::Direction::kSouth).value()),
+        stretch * 2);
+    CC_Draw_Shape(view, AircraftTypeClass::LRotorData, shapenum, rear.x(),
+                  rear.y() - 2, window, flags, {}, DisplayClass::UnitShadow);
 
   } else {
     /*

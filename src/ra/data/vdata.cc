@@ -62,6 +62,7 @@
 #include <string_view>
 
 #include "absl/strings/match.h"
+#include "base/point.h"
 #include "base/pooled.h"
 #include "base/trig.h"
 #include "engine/file/mix_archive.h"
@@ -540,29 +541,33 @@ void VesselTypeClass::One_Time() {
  * HISTORY: * 03/20/1996 JLB : Created. *
  *=============================================================================================*/
 void VesselTypeClass::Turret_Adjust(game::Direction dir, int& x, int& y) const {
-  auto xx = static_cast<int16_t>(x);
-  auto yy = static_cast<int16_t>(y);
+  const base::Point center{x, y};
+  const auto facing = static_cast<uint8_t>(dir.value());
 
   switch (Type) {
-    case VESSEL_CA:
-      base::MovePointIsometric(xx, yy, static_cast<uint8_t>(dir.value()), 22);
-      x = xx;
-      y = yy - 4;
+    case VESSEL_CA: {
+      const base::Point turret = base::MovePointIsometric(center, facing, 22);
+      x = turret.x();
+      y = turret.y() - 4;
       break;
+    }
 
-    case VESSEL_PT:
-      base::MovePointIsometric(xx, yy, static_cast<uint8_t>(dir.value()), 14);
-      x = xx;
-      y = yy + 1;
+    case VESSEL_PT: {
+      const base::Point turret = base::MovePointIsometric(center, facing, 14);
+      x = turret.x();
+      y = turret.y() + 1;
       break;
+    }
 
-    case VESSEL_DD:
-      base::MovePointIsometric(
-          xx, yy, static_cast<uint8_t>((dir + game::Direction::kSouth).value()),
-          8);
-      x = xx;
-      y = yy - 4;
+    case VESSEL_DD: {
+      const auto aft =
+          static_cast<uint8_t>((dir + game::Direction::kSouth).value());
+      const base::Point turret = base::MovePointIsometric(center, aft, 8);
+      x = turret.x();
+      y = turret.y() - 4;
       break;
+    }
+
     case VesselType::VESSEL_NONE:
     case VesselType::VESSEL_SS:
     case VesselType::VESSEL_TRANSPORT:
