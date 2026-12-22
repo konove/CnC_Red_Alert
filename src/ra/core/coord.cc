@@ -55,6 +55,33 @@ constexpr std::array<int16_t, 26> kFiveByFiveBlock = [] {
   return offsets;
 }();
 
+// Whether an image reaches the cells before and after its object's own along
+// one axis: west and east of it, or north and south.
+struct AxisReach {
+  bool before;
+  bool after;
+};
+
+// Returns how far an image of `size` pixels, at most two cells, reaches along
+// an axis. `position` is where its center lies within the object's cell, in
+// leptons. Cells are square, so the axes are alike.
+AxisReach ReachAlongAxis(const int position, const int size) {
+  if (size > game::kCellWidthPixels) {
+    // In pixels from the edge of the cell. An image this large can reach the
+    // cells on both sides.
+    const int center =
+        game::kCellWidthPixels * position / game::kCellWidthLeptons;
+    const int reach = size / 2;
+    return {.before = center - reach < 0,
+            .after = center + reach >= game::kCellWidthPixels};
+  }
+  // In leptons from the center of the cell: how far the image can be from there
+  // before it spills over.
+  const int leeway = Pixel_To_Lepton((game::kCellWidthPixels - size) / 2);
+  const int offset = position - (game::kCellWidthLeptons / 2);
+  return {.before = offset + leeway < 0, .after = offset - leeway > 0};
+}
+
 }  // namespace
 
 Coordinate MoveCoordinate(const Coordinate start,
@@ -130,36 +157,10 @@ std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
     return kFiveByFiveBlock;
   }
 
-  // Which of the neighbouring cells the image reaches. Finding out is cheaper
-  // than redrawing a cell for nothing.
-  bool west = false;
-  bool east = false;
-  bool north = false;
-  bool south = false;
-  if (size > game::kCellWidthPixels) {
-    // Measured in pixels from the upper left corner of the object's cell. An
-    // image this large can reach the cells on opposite sides at once.
-    const int x =
-        game::kCellWidthPixels * coord.sub_x() / game::kCellWidthLeptons;
-    const int y =
-        game::kCellHeightPixels * coord.sub_y() / game::kCellHeightLeptons;
-    const int reach = size / 2;
-    west = x - reach < 0;
-    east = x + reach >= game::kCellWidthPixels;
-    north = y - reach < 0;
-    south = y + reach >= game::kCellHeightPixels;
-  } else {
-    // Measured in leptons from the center of the object's cell: how far the
-    // image can be from there before it spills over.
-    const int leeway = Pixel_To_Lepton((game::kCellWidthPixels - size) / 2);
-    const int x = coord.sub_x() - (game::kCellWidthLeptons / 2);
-    const int y = coord.sub_y() - (game::kCellHeightLeptons / 2);
-    west = x < -leeway;
-    east = x > leeway;
-    north = y < -leeway;
-    south = y > leeway;
-  }
-
+  // Finding out which neighbours the image reaches is cheaper than redrawing a
+  // cell for nothing.
+  const auto [west, east] = ReachAlongAxis(coord.sub_x(), size);
+  const auto [north, south] = ReachAlongAxis(coord.sub_y(), size);
   const struct {
     bool is_reached;
     int16_t offset;
