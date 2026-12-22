@@ -125,11 +125,11 @@ class ThemePlayer {
   [[nodiscard]] bool IsOnPlayList(Theme theme) const;
 
   // Returns the score's file name without the extension, which is also its
-  // name in the INI files, or "No theme" for a value that is not a score.
+  // name in the INI files. Theme::kNone is "No theme", which is what the
+  // scenario editor writes for a mission without a theme of its own.
   [[nodiscard]] static std::string_view BaseName(Theme theme);
 
-  // Returns the score's title in the current language, or nullptr for a value
-  // that is not a score.
+  // Returns the score's title in the current language. `theme` must be a score.
   [[nodiscard]] static const char* Title(Theme theme);
 
   // Cuts the current score off and starts `theme` now; Theme::kNone only cuts
@@ -142,8 +142,8 @@ class ThemePlayer {
   // Whether the score last started still sounds, its fade-out included.
   [[nodiscard]] bool IsPlaying() const;
 
-  // Returns the length of the score in seconds, as the table has it, or 0 for
-  // a value that is not a score.
+  // Returns the length of the score in seconds, as the table has it. `theme`
+  // must be a score.
   [[nodiscard]] static int DurationSeconds(Theme theme);
 
   // Marks each score as available or not by whether its file can be found.
@@ -176,7 +176,7 @@ class ThemePlayer {
 
   // Applies a [ThemeControl] entry, making `theme` battle music for the given
   // houses (a bit per HousesType) starting at `first_scenario`. Screen scores
-  // added this way still repeat until replaced. Ignores non-score values.
+  // added this way still repeat until replaced. `theme` must be a score.
   void SetThemeControl(Theme theme, int first_scenario, uint32_t owner_houses);
 
   // Cuts the current score off and forgets which score was playing and which

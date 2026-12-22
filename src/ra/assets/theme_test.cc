@@ -79,17 +79,15 @@ TEST_F(ThemeTest, BaseNameOfNoneIsNoTheme) {
   EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
 }
 
-TEST_F(ThemeTest, TitleIsTheScoresTextAndNullForNone) {
+TEST_F(ThemeTest, TitleIsTheScoresText) {
   SetText(TXT_THEME_BIGF, "Bigfoot");
 
   EXPECT_STREQ(ThemePlayer::Title(Theme::kBigf), "Bigfoot");
-  EXPECT_EQ(ThemePlayer::Title(Theme::kNone), nullptr);
 }
 
-TEST_F(ThemeTest, DurationIsTheTablesAndZeroForNone) {
+TEST_F(ThemeTest, DurationIsTheTables) {
   EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kBigf), 307);
   EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kMap), 63);
-  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kNone), 0);
 }
 
 TEST_F(ThemeTest, AScoreWithoutItsFileIsNotOnThePlayList) {
@@ -158,12 +156,6 @@ TEST_F(ThemeTest, ThemeControlAddsScreenScoresWithoutChangingHowTheyRepeat) {
     EXPECT_TRUE(TheThemePlayer().IsOnPlayList(theme));
     EXPECT_EQ(TheThemePlayer().NextTheme(theme), theme);
   }
-}
-
-TEST_F(ThemeTest, SetThemeControlIgnoresNone) {
-  TheThemePlayer().SetThemeControl(Theme::kNone, 3, kHouseFlagSoviet);
-
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kNone));
 }
 
 TEST_F(ThemeTest, EveryPlayerStartsWithItsOwnPlayList) {

@@ -117,12 +117,6 @@ constexpr base::EnumArray<Theme, ThemeInfo> kThemes = {{
     {"WASTELND", TXT_THEME_WASTELND, 242, kHouseFlagSoviet | kHouseFlagSpain},
 }};
 
-// Returns the table's row for `theme`, or nullptr for a value that is not a
-// score.
-const ThemeInfo* FindInfo(const Theme theme) {
-  return magic_enum::enum_contains(theme) ? &kThemes.at(theme) : nullptr;
-}
-
 }  // namespace
 
 ThemePlayer::ThemePlayer() {
@@ -227,13 +221,11 @@ bool ThemePlayer::IsOnPlayList(const Theme theme) const {
 }
 
 std::string_view ThemePlayer::BaseName(const Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? info->base_name : "No theme";
+  return theme == Theme::kNone ? "No theme" : kThemes.at(theme).base_name;
 }
 
 const char* ThemePlayer::Title(const Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? TextString(info->title_text_id) : nullptr;
+  return TextString(kThemes.at(theme).title_text_id);
 }
 
 void ThemePlayer::PlayNow(const Theme theme) {
@@ -264,8 +256,7 @@ bool ThemePlayer::IsPlaying() const {
 }
 
 int ThemePlayer::DurationSeconds(const Theme theme) {
-  const ThemeInfo* info = FindInfo(theme);
-  return info != nullptr ? info->duration_seconds : 0;
+  return kThemes.at(theme).duration_seconds;
 }
 
 void ThemePlayer::ScanThemeFiles() {
@@ -319,12 +310,10 @@ void ThemePlayer::QueueNext() {
 
 void ThemePlayer::SetThemeControl(const Theme theme, const int first_scenario,
                                   const uint32_t owner_houses) {
-  if (magic_enum::enum_contains(theme)) {
-    PlayListEntry& entry = play_list_.at(theme);
-    entry.battle_music = true;
-    entry.first_scenario = first_scenario;
-    entry.owner_houses = owner_houses;
-  }
+  PlayListEntry& entry = play_list_.at(theme);
+  entry.battle_music = true;
+  entry.first_scenario = first_scenario;
+  entry.owner_houses = owner_houses;
 }
 
 void ThemePlayer::Stop() {
