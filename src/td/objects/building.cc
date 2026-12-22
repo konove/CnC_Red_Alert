@@ -208,7 +208,7 @@
 namespace td {
 namespace {
 
-// Coord_Scatter draws a direction. Draw loops and delay first to preserve
+// ScatterCoordinate draws a direction. Draw loops and delay first to preserve
 // the simulation sequence regardless of argument evaluation order. A fixed
 // range (one loop or zero delay) consumes no random number.
 AnimClass* ScatterDamageAnimation(const AnimType type, const Coordinate center,
@@ -216,7 +216,7 @@ AnimClass* ScatterDamageAnimation(const AnimType type, const Coordinate center,
                                   const int max_loops) {
   const int loops = Random_Pick(1, max_loops);
   const int delay = Random_Pick(0, max_delay);
-  const Coordinate position = Coord_Scatter(center, distance);
+  const Coordinate position = ScatterCoordinate(center, distance);
   return base::NewPooled<AnimClass>(type, position, delay, loops);
 }
 
@@ -1924,8 +1924,8 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
 
               case 8:
                 anim = base::NewPooled<AnimClass>(
-                    ANIM_ON_FIRE_BIG, Coord_Scatter(cell.Center(), 0x0060), 0,
-                    1);
+                    ANIM_ON_FIRE_BIG, ScatterCoordinate(cell.Center(), 0x0060),
+                    0, 1);
                 break;
 
               case 9:
@@ -2269,7 +2269,7 @@ void BuildingClass::Drop_Debris(Target source) {
       base::NewPooled<SmudgeClass>(Random_Pick(SMUDGE_SCORCH1, SMUDGE_SCORCH6),
                                    newcell.Center());
     } else {
-      const Coordinate position = Coord_Scatter(newcell.Center(), 0x0080);
+      const Coordinate position = ScatterCoordinate(newcell.Center(), 0x0080);
       base::NewPooled<SmudgeClass>(Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6),
                                    position);
     }
@@ -3040,23 +3040,23 @@ Coordinate BuildingClass::Fire_Coord(int /*unused*/) const {
     default:
     case STRUCT_GTOWER:
     case STRUCT_ATOWER:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0030);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0030);
       if (TarCom) {
-        coord = Coord_Move(
+        coord = MoveCoordinate(
             coord, td::DirectionBetween(coord, TarCom.AsCoordinate()), 0x0040);
       }
       break;
     case STRUCT_OBELISK:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x00A8);
-      //			coord = Coord_Move(coord, Direction::kNorth,
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x00A8);
+      //			coord = MoveCoordinate(coord, Direction::kNorth,
       // 0x0058);
-      coord = Coord_Move(coord, game::Direction::kWest, 0x0018);
+      coord = MoveCoordinate(coord, game::Direction::kWest, 0x0018);
       break;
 
     case STRUCT_SAM:
     case STRUCT_TURRET:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0030);
-      coord = Coord_Move(coord, PrimaryFacing.current(), 0x0080);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0030);
+      coord = MoveCoordinate(coord, PrimaryFacing.current(), 0x0080);
       break;
   }
 
@@ -4894,7 +4894,7 @@ int BuildingClass::Mission_Missile() {
         auto* bullet = base::NewPooled<BulletClass>(BULLET_NUKE_UP);
         if (bullet) {
           const Coordinate launch =
-              Coord_Move(Center_Coord(), game::Direction(1), 0x1A0);
+              MoveCoordinate(Center_Coord(), game::Direction(1), 0x1A0);
           bullet->Assign_Target(Target{});
           bullet->Payback = nullptr;
           bullet->Strength = 1;

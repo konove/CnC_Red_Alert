@@ -629,7 +629,7 @@ std::span<const int16_t> AnimClass::Overlap_List() const {
     default:
       break;
   }
-  return Coord_Spillage_List(Center_Coord(), Class->Size);
+  return CellOffsetsUnder(Center_Coord(), Class->Size);
 }
 
 /***********************************************************************************************
@@ -1214,17 +1214,17 @@ void AnimClass::Middle() {
   *they leave fire *	shards in unusual positions as well.
   */
   if (Class->IsFlameThrower) {
-    Coordinate c2 = Coord_Move(
+    Coordinate c2 = MoveCoordinate(
         Center_Coord(),
         game::DirectionOf(static_cast<game::Facing>(
             static_cast<int>(Class->Type) - static_cast<int>(ANIM_FLAME_N))),
         0x00E0);
     const Coordinate c3 = TheMap().Closest_Free_Spot(
-        Coord_Move(Center_Coord(),
-                   game::DirectionOf(static_cast<game::Facing>(
-                       static_cast<int>(Class->Type) -
-                       static_cast<int>(ANIM_FLAME_N))),
-                   0x0140),
+        MoveCoordinate(Center_Coord(),
+                       game::DirectionOf(static_cast<game::Facing>(
+                           static_cast<int>(Class->Type) -
+                           static_cast<int>(ANIM_FLAME_N))),
+                       0x0140),
         true);
 
     c2 = TheMap().Closest_Free_Spot(c2, true);
@@ -1280,11 +1280,11 @@ void AnimClass::Middle() {
     case ANIM_NAPALM1:
     case ANIM_NAPALM2:
     case ANIM_NAPALM3: {
-      // Draw the loop count before Coord_Scatter draws the direction.
+      // Draw the loop count before ScatterCoordinate draws the direction.
       const auto scatter_fire = [this](const AnimType type,
                                        const int distance) {
         const int loops = Random_Pick(0, 1) == 1 ? 1 : 2;
-        const Coordinate position = Coord_Scatter(Center_Coord(), distance);
+        const Coordinate position = ScatterCoordinate(Center_Coord(), distance);
         base::NewPooled<AnimClass>(
             type, TheMap().Closest_Free_Spot(position, true), 0, loops);
       };

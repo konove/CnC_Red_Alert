@@ -129,6 +129,15 @@ add_gtest(
 target_compile_definitions(td_wire_format_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_wire_format_test)
 
+# Moves and scatters coordinates in a real Game, for its random numbers.
+add_gtest(
+    NAME td_coord_test
+    SOURCES core/coord_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
+    LIBS td_engine absl::core_headers
+)
+target_compile_definitions(td_coord_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_coord_test)
+
 # Asks the music player of a real Game what it would play next.
 add_gtest(
     NAME td_theme_test

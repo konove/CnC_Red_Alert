@@ -2392,7 +2392,7 @@ int UnitClass::Mission_Unload() {
 
                 if (passenger->Can_Enter_Cell(newcell) == game::MOVE_OK) {
                   TheWorld().scenario_init()++;
-                  passenger->Unlimbo(Coord_Move(Coord, newface, 0x0080),
+                  passenger->Unlimbo(MoveCoordinate(Coord, newface, 0x0080),
                                      newface);
                   TheWorld().scenario_init()--;
                   passenger->Assign_Mission(MISSION_MOVE);
@@ -2767,7 +2767,7 @@ std::span<const int16_t> UnitClass::Overlap_List() const {
   if (IsSelected || Class->IsGigundo || IsAnimAttached) {
     size = game::kCellWidthPixels * 2;
   }
-  return Coord_Spillage_List(Coord, size).subspan(1);
+  return CellOffsetsUnder(Coord, size).subspan(1);
 }
 
 #ifdef NEVER
@@ -3164,7 +3164,7 @@ void UnitClass::Init() { TheObjectHeaps().unit().FreeAll(); }
 Coordinate UnitClass::Target_Coord() const {
   Validate();
   //	if (*this == UNIT_GUNBOAT) {
-  //		return(Coord_Move(Coord, PrimaryFacing.current(), 0x0080));
+  //		return(MoveCoordinate(Coord, PrimaryFacing.current(), 0x0080));
   //	}
   return DriveClass::Center_Coord();
 }
@@ -4350,27 +4350,27 @@ Coordinate UnitClass::Fire_Coord(int which) const {
 
   switch (Class->Type) {
     case UNIT_GUNBOAT:
-      coord = Coord_Move(coord, PrimaryFacing.current(),
-                         base::At(Pixel2Lepton, Class->TurretOffset));
+      coord = MoveCoordinate(coord, PrimaryFacing.current(),
+                             base::At(Pixel2Lepton, Class->TurretOffset));
       dist = 0x0060;
       break;
 
     case UNIT_ARTY:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0040);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0040);
       dist = 0x0060;
       break;
 
     case UNIT_FTANK:
       dist = 0x30;
       if (IsSecondShot) {
-        coord = Coord_Move(coord, dir + game::Direction::kEast, 0x20);
+        coord = MoveCoordinate(coord, dir + game::Direction::kEast, 0x20);
       } else {
-        coord = Coord_Move(coord, dir + game::Direction::kWest, 0x20);
+        coord = MoveCoordinate(coord, dir + game::Direction::kWest, 0x20);
       }
       break;
 
     case UNIT_HTANK:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0040);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0040);
       if (which == 0) {
         dist = 0x00C0;
         lateral = 0x0028;
@@ -4379,28 +4379,26 @@ Coordinate UnitClass::Fire_Coord(int which) const {
         lateral = 0x0040;
       }
       if (IsSecondShot) {
-        coord = Coord_Move(coord, dir + game::Direction::kEast,
-                           static_cast<uint16_t>(lateral));
+        coord = MoveCoordinate(coord, dir + game::Direction::kEast, lateral);
       } else {
-        coord = Coord_Move(coord, dir + game::Direction::kWest,
-                           static_cast<uint16_t>(lateral));
+        coord = MoveCoordinate(coord, dir + game::Direction::kWest, lateral);
       }
       break;
 
     case UNIT_LTANK:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0020);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0020);
       dist = 0x00C0;
       break;
 
     case UNIT_MTANK:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0030);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0030);
       dist = 0x00C0;
       break;
 
     case UNIT_APC:
     case UNIT_JEEP:
     case UNIT_BUGGY:
-      coord = Coord_Move(coord, game::Direction::kNorth, 0x0030);
+      coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0030);
       dist = 0x0030;
       break;
     case UnitType::UNIT_NONE:
@@ -4422,7 +4420,7 @@ Coordinate UnitClass::Fire_Coord(int which) const {
   }
 
   if (dist) {
-    coord = Coord_Move(coord, dir, static_cast<uint16_t>(dist));
+    coord = MoveCoordinate(coord, dir, dist);
   }
 
   return coord;

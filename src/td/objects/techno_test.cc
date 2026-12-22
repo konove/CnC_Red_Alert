@@ -141,9 +141,9 @@ TEST_F(TechnoTest, BuildingEffectsDrawLoopsAndDelayBeforeDirection) {
   ASSERT_EQ(TheObjectHeaps().anim().Count(), 2);
   const AnimClass* fire = TheObjectHeaps().anim().ActiveAt(0);
   EXPECT_EQ(fire->Loops, 6);
-  EXPECT_EQ(fire->Coord, Coord_Move(center, game::Direction(237), 128));
+  EXPECT_EQ(fire->Coord, MoveCoordinate(center, game::Direction(237), 128));
   EXPECT_EQ(TheObjectHeaps().anim().ActiveAt(1)->Coord,
-            Coord_Move(center, game::Direction(82), 64));
+            MoveCoordinate(center, game::Direction(82), 64));
   EXPECT_EQ(CaptureRandomState().gameplay, 0x0C954B9CU);
 }
 

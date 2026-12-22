@@ -2290,7 +2290,7 @@ bool CellClass::Goodie_Check(FootClass* object) {
           object->Take_Damage(damage, 0, WARHEAD_HE);
           for (int index = 0; index < 5; index++) {
             const Coordinate blast_coord =
-                Coord_Scatter(Center_Coord(), Random_Pick(0, 0x0200));
+                ScatterCoordinate(Center_Coord(), Random_Pick(0, 0x0200));
             base::NewPooled<AnimClass>(ANIM_FBALL1, blast_coord);
             damage = 400;
             Explosion_Damage(blast_coord, damage, nullptr, WARHEAD_HE);

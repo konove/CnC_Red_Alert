@@ -16,41 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header:   F:\projects\c&c\vcs\code\coord.cpv   2.18   16 Oct 1995 16:51:24
- * JOE_BOSTIC  $ */
-/***********************************************************************************************
- ***             C O N F I D E N T I A L  ---  W E S T W O O D   S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : COORD.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : September 10, 1993 *
- *                                                                                             *
- *                  Last Update : January 7, 1995 [JLB] *
- *                                                                                             *
- * Support code to handle the coordinate system is located in this module. *
- * Routines here will be called QUITE frequently during play and must be * as
- *efficient as possible. *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * Cardinal_To_Fixed -- Converts cardinal numbers into a fixed
- *point number.                 * Coord_Move -- Moves a coordinate an arbitrary
- *direction for an arbitrary distance         * Coord_Scatter -- Determines a
- *random coordinate from an anchor point.                     *
- *   Coord_Spillage_List -- Determines the offset list for cell
- *spillage/occupation.           * Fixed_To_Cardinal -- Converts a fixed point
- *number into a cardinal number.                *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
-
 #include "td/core/coord.h"
 
-#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <span>
 
@@ -60,217 +28,143 @@
 #include "base/trig.h"
 #include "game/core/cell_size.h"
 #include "game/sim/direction.h"
-#include "magic_enum/magic_enum.hpp"
-#include "td/core/const.h"
 #include "td/core/defines.h"
+#include "td/core/inline.h"
 #include "td/core/rand.h"
 
 namespace td {
 
-/***********************************************************************************************
- * Coord_Spillage_List -- Determines the offset list for cell
- *spillage/occupation.             *
- *                                                                                             *
- *    This routine will take an arbitrary position and object size and return
- *with a list of   * cell offsets from the current cell for all cells that are
- *overlapped by the object. The  * first cell offset is always zero, so to just
- *get the adjacent spill cell list, add one   * to the return pointer. *
- *                                                                                             *
- * INPUT:   coord -- The coordinate to examine. *
- *                                                                                             *
- *          maxsize -- The maximum width/height of the object (pixels). *
- *                                                                                             *
- * OUTPUT:  Returns with a pointer to a spillage list. *
- *                                                                                             *
- * WARNINGS:   The algorithm is limited to working with a maxsize of 48 or less.
- *Larger values * will generate an incomplete overlap list. *
- *                                                                                             *
- * HISTORY: * 11/06/1993 JLB : Created. * 03/25/1994 JLB : Added width
- *optimization.                                                * 04/29/1994 JLB
- *: Converted to C.                                                          *
- *   06/03/1994 JLB : Converted to general purpose spillage functionality. *
- *   01/07/1995 JLB : Manually calculates spillage list for large objects. *
- *=============================================================================================*/
-std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize) {
-  static const int16_t
-      MoveSpillage[magic_enum::enum_count<game::Facing>() + 1][5] = {
-          {0, -MAP_CELL_W, REFRESH_EOL, 0, 0},                   // N
-          {0, -MAP_CELL_W, 1, -(MAP_CELL_W - 1), REFRESH_EOL},   // NE
-          {0, 1, REFRESH_EOL, 0, 0},                             // E
-          {0, 1, MAP_CELL_W, MAP_CELL_W + 1, REFRESH_EOL},       // SE
-          {0, MAP_CELL_W, REFRESH_EOL, 0, 0},                    // S
-          {0, -1, MAP_CELL_W, MAP_CELL_W - 1, REFRESH_EOL},      // SW
-          {0, -1, REFRESH_EOL, 0, 0},                            // W
-          {0, -1, -MAP_CELL_W, -(MAP_CELL_W + 1), REFRESH_EOL},  // NW
-          {0, REFRESH_EOL, 0, 0, 0}                              // non-moving.
-          //		{0, -MAP_CELL_W, -(MAP_CELL_W-1), 1, MAP_CELL_W+1,
-          // MAP_CELL_W, MAP_CELL_W-1, -1, -(MAP_CELL_W+1), REFRESH_EOL}
+namespace {
+
+// The offset list of the 5x5 block of cells around an object's own, row by row
+// and each row from right to left.
+constexpr std::array<int16_t, 26> kFiveByFiveBlock = [] {
+  std::array<int16_t, 26> offsets{};
+  std::span<int16_t> free_slots(offsets);
+  for (int y = -2; y <= 2; ++y) {
+    for (int x = 2; x >= -2; --x) {
+      base::ConsumeFront(free_slots) =
+          static_cast<int16_t>((y * MAP_CELL_W) + x);
+    }
+  }
+  free_slots.front() = REFRESH_EOL;
+  return offsets;
+}();
+
+// Whether an image reaches the cells before and after its object's own along
+// one axis: west and east of it, or north and south.
+struct AxisReach {
+  bool before;
+  bool after;
+};
+
+// Returns how far an image of `size` pixels, at most two cells, reaches along
+// an axis. `position` is where its center lies within the object's cell, in
+// leptons. Cells are square, so the axes are alike.
+AxisReach ReachAlongAxis(const int position, const int size) {
+  if (size > game::kCellWidthPixels) {
+    // In pixels from the edge of the cell. An image this large can reach the
+    // cells on both sides.
+    const int center = base::FixedToCardinal(game::kCellWidthPixels, position);
+    const int reach = size / 2;
+    return {.before = center - reach < 0,
+            .after = center + reach >= game::kCellWidthPixels};
+  }
+  // In leptons from the center of the cell: how far the image can be from there
+  // before it spills over.
+  const int leeway = Pixel_To_Lepton((game::kCellWidthPixels - size) / 2);
+  const int offset = position - (game::kCellWidthLeptons / 2);
+  return {.before = offset + leeway < 0, .after = offset - leeway > 0};
+}
+
+// The place in kNeighbourLists of the list for an image that reaches the given
+// sides of its cell.
+constexpr int NeighbourListIndex(const bool west, const bool east,
+                                 const bool north, const bool south) {
+  return (west ? 1 : 0) + (east ? 2 : 0) + (north ? 4 : 0) + (south ? 8 : 0);
+}
+
+// The object's own cell, its eight neighbours and the terminator.
+using NeighbourList = std::array<int16_t, 10>;
+
+constexpr NeighbourList MakeNeighbourList(const bool west, const bool east,
+                                          const bool north, const bool south) {
+  const struct {
+    bool is_reached;
+    int16_t offset;
+  } cells[] = {
+      {true, 0},
+      {west, -1},
+      {north, -MAP_CELL_W},
+      {east, 1},
+      {south, MAP_CELL_W},
+      {north && west, -MAP_CELL_W - 1},
+      {south && east, MAP_CELL_W + 1},
+      {south && west, MAP_CELL_W - 1},
+      {north && east, -MAP_CELL_W + 1},
   };
-  static int16_t _manual[10];
-  //;	00 = on axis
-  //;	01 = below axis
-  //;	10 = above axis
-  //;	11 = undefined
-  static const int SpillTable[16] = {8, 6, 2, -1, 0,  7,  1,  -1,
-                                     4, 5, 3, -1, -1, -1, -1, -1};
-  int index = 0;
-  int x = 0;
-  int y = 0;
 
-  /*
-  **	For mondo-enourmo-gigundo objects, use a prebuilt mammoth table
-  **	that covers a 5x5 square region.
-  */
-  if (maxsize > game::kCellWidthPixels * 2) {
-    static const int16_t _gigundo[] = {
-        -((2 * MAP_CELL_W) - 2), -((2 * MAP_CELL_W) - 1),
-        -(2 * MAP_CELL_W),       -((2 * MAP_CELL_W) + 1),
-        -((2 * MAP_CELL_W) + 2), -((1 * MAP_CELL_W) - 2),
-        -((1 * MAP_CELL_W) - 1), -(1 * MAP_CELL_W),
-        -((1 * MAP_CELL_W) + 1), -((1 * MAP_CELL_W) + 2),
-        -((0 * MAP_CELL_W) - 2), -((0 * MAP_CELL_W) - 1),
-        -(0 * MAP_CELL_W),       -((0 * MAP_CELL_W) + 1),
-        -((0 * MAP_CELL_W) + 2), (1 * MAP_CELL_W - 2),
-        (1 * MAP_CELL_W - 1),    (1 * MAP_CELL_W),
-        (1 * MAP_CELL_W + 1),    (1 * MAP_CELL_W + 2),
-        +((2 * MAP_CELL_W) - 2), +((2 * MAP_CELL_W) - 1),
-        +(2 * MAP_CELL_W),       +((2 * MAP_CELL_W) + 1),
-        +((2 * MAP_CELL_W) + 2), REFRESH_EOL};
-    return _gigundo;
+  NeighbourList offsets{};
+  std::span<int16_t> free_slots(offsets);
+  for (const auto& [is_reached, offset] : cells) {
+    if (is_reached) {
+      base::ConsumeFront(free_slots) = offset;
+    }
   }
-
-  /*
-  **	For very large objects, build the overlap list by hand. This is time
-  *consuming, but *	not nearly as time consuming as drawing even a single
-  *cell unnecessarily.
-  */
-  if (maxsize > game::kCellWidthPixels) {
-    maxsize = std::min(maxsize, game::kCellWidthPixels * 2) / 2;
-
-    x = base::FixedToCardinal(game::kCellWidthPixels, coord.sub_x());
-    y = base::FixedToCardinal(game::kCellHeightPixels, coord.sub_y());
-    const int left = x - maxsize;
-    const int right = x + maxsize;
-    const int top = y - maxsize;
-    const int bottom = y + maxsize;
-
-    base::At(_manual, index++) = 0;
-    if (left < 0) {
-      base::At(_manual, index++) = -1;
-    }
-    if (right >= game::kCellWidthPixels) {
-      base::At(_manual, index++) = 1;
-    }
-    if (top < 0) {
-      base::At(_manual, index++) = -MAP_CELL_W;
-    }
-    if (bottom >= game::kCellHeightPixels) {
-      base::At(_manual, index++) = MAP_CELL_W;
-    }
-    if (left < 0 && top < 0) {
-      base::At(_manual, index++) = -(MAP_CELL_W + 1);
-    }
-    if (right >= game::kCellWidthPixels && bottom >= game::kCellHeightPixels) {
-      base::At(_manual, index++) = MAP_CELL_W + 1;
-    }
-    if (left < 0 && bottom >= game::kCellHeightPixels) {
-      base::At(_manual, index++) = MAP_CELL_W - 1;
-    }
-    if (right >= game::kCellWidthPixels && top < 0) {
-      base::At(_manual, index++) = -(MAP_CELL_W - 1);
-    }
-    base::At(_manual, index) = REFRESH_EOL;
-    return _manual;
-  }
-
-  /*
-  **	Determine the number of leptons "leeway" allowed this unit.
-  */
-  const int posval =
-      base::At(Pixel2Lepton, (game::kCellWidthPixels - maxsize) / 2);
-
-  x = coord.sub_x() - 0x0080;
-  y = coord.sub_y() - 0x0080;
-  // The north/south and east/west bits are set with "else if" so that opposing
-  // pairs can never both be set. That keeps index away from the -1 entries in
-  // _SpillTable, which stand for combinations that cannot occur.
-  if (y > posval) {
-    index += 8;  // Spilling South.
-  } else if (y < -posval) {
-    index += 4;  // Spilling North.
-  }
-  if (x > posval) {
-    index += 2;  // Spilling East.
-  } else if (x < -posval) {
-    index += 1;  // Spilling West.
-  }
-
-  return base::At(MoveSpillage, base::At(SpillTable, index));
+  free_slots.front() = REFRESH_EOL;
+  return offsets;
 }
 
-/***********************************************************************************************
- * Coord_Move -- Moves a coordinate an arbitrary direction for an arbitrary
- *distance           *
- *                                                                                             *
- *    This function will move a coordinate in a using SIN and COS arithmetic. *
- *                                                                                             *
- * INPUT:   start    -- The starting coordinate. *
- *                                                                                             *
- *          dir      -- The direction to move the coordinate. *
- *                                                                                             *
- *          distance -- The distance to move the coordinate position (in
- *leptons).             *
- *                                                                                             *
- * OUTPUT:  Returns the new coordinate position. *
- *                                                                                             *
- * WARNINGS:   This routine uses multiplies -- use with caution. *
- *                                                                                             *
- * HISTORY: * 05/27/1994 JLB : Created. *
- *=============================================================================================*/
-Coordinate Coord_Move(Coordinate start, game::Direction dir,
-                      uint16_t distance) {
-  const base::Point end =
-      base::MovePoint({start.x(), start.y()}, static_cast<uint8_t>(dir.value()),
-                      static_cast<int16_t>(distance));
-  return Coordinate::FromLeptons(end.x(), end.y());
+// The offset list for every set of sides an image can reach. They are constants
+// because callers redraw objects while they walk a list, which asks for further
+// lists: a shared buffer would change under them.
+constexpr std::array<NeighbourList, 16> kNeighbourLists = [] {
+  std::array<NeighbourList, 16> lists{};
+  for (const bool west : {false, true}) {
+    for (const bool east : {false, true}) {
+      for (const bool north : {false, true}) {
+        for (const bool south : {false, true}) {
+          base::At(lists, NeighbourListIndex(west, east, north, south)) =
+              MakeNeighbourList(west, east, north, south);
+        }
+      }
+    }
+  }
+  return lists;
+}();
+
+}  // namespace
+
+Coordinate MoveCoordinate(const Coordinate start,
+                          const game::Direction direction, const int distance) {
+  const base::Point offset = base::MoveOffset(
+      static_cast<uint8_t>(direction.value()), static_cast<int16_t>(distance));
+  return Coordinate::FromLeptons(start.x() + offset.x(),
+                                 start.y() + offset.y());
 }
 
-/***********************************************************************************************
- * Coord_Scatter -- Determines a random coordinate from an anchor point. *
- *                                                                                             *
- *    This routine will perform a scatter algorithm on the specified * anchor
- *point in order to return with another coordinate that is * randomly nearby the
- *original. Typical use of this would be for                           * missile
- *targeting. *
- *                                                                                             *
- * INPUT:   coord    -- This is the anchor coordinate. *
- *                                                                                             *
- *          distance -- This is the distance in pixels that the scatter * should
- *fall within.                                                    *
- *                                                                                             *
- *          lock     -- bool; Convert the new coordinate into a center * cell
- *based coordinate?                                                 *
- *                                                                                             *
- * OUTPUT:  Returns with a new coordinate that is nearby the original. *
- *                                                                                             *
- * WARNINGS:   Maximum pixel scatter distance is 255. *
- *                                                                                             *
- * HISTORY: * 02/01/1992 JLB : Created. * 05/13/1992 JLB : Only uses Random(). *
- *=============================================================================================*/
-Coordinate Coord_Scatter(Coordinate coord, int distance, bool lock) {
-  Coordinate newcoord = Coord_Move(
+Coordinate ScatterCoordinate(const Coordinate coord, const int distance) {
+  const Coordinate result = MoveCoordinate(
       coord, Random_Pick(game::Direction::kNorth, kMaxRandomDirection),
-      static_cast<uint16_t>(distance));
+      distance);
 
-  if ((newcoord.packed() & kHighCoordMask) != 0) {
-    newcoord = coord;
+  const bool is_off_map = (result.packed() & kHighCoordMask) != 0;
+  return is_off_map ? coord : result;
+}
+
+std::span<const int16_t> CellOffsetsUnder(const Coordinate coord,
+                                          const int size) {
+  // An object larger than two cells gets the whole 5x5 block around its cell.
+  if (size > game::kCellWidthPixels * 2) {
+    return kFiveByFiveBlock;
   }
 
-  if (lock) {
-    newcoord = newcoord.Snapped();
-  }
-
-  return newcoord;
+  // Finding out which neighbours the image reaches is cheaper than redrawing a
+  // cell for nothing.
+  const auto [west, east] = ReachAlongAxis(coord.sub_x(), size);
+  const auto [north, south] = ReachAlongAxis(coord.sub_y(), size);
+  return base::At(kNeighbourLists,
+                  NeighbourListIndex(west, east, north, south));
 }
 
 }  // namespace td

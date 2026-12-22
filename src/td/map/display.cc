@@ -1315,8 +1315,7 @@ bool DisplayClass::Scroll_Map(game::Direction facing, int& distance,
   /*
   **	Determine the coordinate that it wants to scroll to.
   */
-  Coordinate coord =
-      Coord_Move(TacticalCoord, facing, static_cast<uint16_t>(distance));
+  Coordinate coord = MoveCoordinate(TacticalCoord, facing, distance);
 
   /*
   **	Clip the new coordinate to the edges of the game world.
@@ -2205,7 +2204,7 @@ Cell DisplayClass::Calculated_Cell(SourceType dir, HousesType house) {
         if ((*this).at(cell).Cell_Techno()) {
           for (int radius = 1; radius < 7; radius++) {
             const Cell newcell = Cell::Containing(
-                Coord_Scatter(cell.Center(), radius * 256, true));
+                ScatterCoordinate(cell.Center(), radius * 256));
             if (In_Radar(newcell) && !(*this).at(newcell).Cell_Techno()) {
               cell = newcell;
               break;

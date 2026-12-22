@@ -175,7 +175,6 @@ class MapClass : public GScreenClass {
 };
 
 int Terrain_Cost(Cell cell, game::Facing facing);
-int Coord_Spillage_Number(Coordinate coord, int maxsize);
 
 extern template void MapClass::Serialize<ArchiveWriter>(ArchiveWriter&);
 extern template void MapClass::Serialize<ArchiveReader>(ArchiveReader&);

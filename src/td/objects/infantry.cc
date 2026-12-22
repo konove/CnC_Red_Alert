@@ -1487,9 +1487,10 @@ void InfantryClass::AI() {
         /*
         **	Advance the infantry as far as it should go.
         */
-        Coord = Coord_Move(Coord, DirectionTo(Head_To_Coord()),
-                           static_cast<uint16_t>(base::FixedToCardinal(
-                               static_cast<int>(Class->MaxSpeed), movespeed)));
+        Coord =
+            MoveCoordinate(Coord, DirectionTo(Head_To_Coord()),
+                           base::FixedToCardinal(
+                               static_cast<int>(Class->MaxSpeed), movespeed));
       }
       Mark(MARK_DOWN);
     }
@@ -1830,11 +1831,7 @@ game::MoveType InfantryClass::Can_Enter_Cell(Cell cell,
  *=============================================================================================*/
 std::span<const int16_t> InfantryClass::Overlap_List() const {
   Validate();
-  // return(Coord_Spillage_List(Coord, 24 + ((IsSelected || Doing >
-  // DO_WALK)?12:0)));
-  return Coord_Spillage_List(Coord,
-                             24 + (Doing > DO_WALK || IsSelected ? 12 : 0));
-  //	return(Coord_Spillage_List(Coord, (IsSelected ? 24 : 14))+1);
+  return CellOffsetsUnder(Coord, 24 + (Doing > DO_WALK || IsSelected ? 12 : 0));
 }
 
 /***********************************************************************************************
@@ -2335,15 +2332,15 @@ bool InfantryClass::Start_Driver(Coordinate& headto) {
   headto =
       TheMap()
           .at(Cell::Containing(headto))
-          .Closest_Free_Spot(Coord_Move(
+          .Closest_Free_Spot(MoveCoordinate(
               headto, DirectionTo(headto) + game::Direction::kSouth, 0x007C));
   if (!headto && Can_Enter_Cell(Cell::Containing(old)) == game::MOVE_OK) {
     headto =
         TheMap()
             .at(Cell::Containing(old))
             .Closest_Free_Spot(
-                Coord_Move(old, DirectionTo(headto) + game::Direction::kSouth,
-                           0x0080),
+                MoveCoordinate(
+                    old, DirectionTo(headto) + game::Direction::kSouth, 0x0080),
                 true);
   }
 

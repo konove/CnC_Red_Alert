@@ -1005,7 +1005,6 @@ std::span<const int16_t> AircraftClass::Overlap_List() const {
 
   if (Altitude) {
     return _list;
-    // return Coord_Spillage_List(Coord, 25);
   }
   return Class->Overlap_List();
 }
@@ -2424,9 +2423,9 @@ Target AircraftClass::New_LZ(Target oldlz) const {
       */
       for (const game::Facing facing :
            magic_enum::enum_values<game::Facing>()) {
-        const Cell newcell = Cell::Containing(Coord_Move(
-            coord, game::DirectionOf(facing + modifier),
-            static_cast<uint16_t>(radius * game::kCellWidthLeptons)));
+        const Cell newcell = Cell::Containing(
+            MoveCoordinate(coord, game::DirectionOf(facing + modifier),
+                           radius * game::kCellWidthLeptons));
         if (TheMap().In_Radar(newcell)) {
           const Target newtarget = Target::FromCellIndex(newcell);
 
@@ -2459,8 +2458,8 @@ Target AircraftClass::New_LZ(Target oldlz) const {
  *=============================================================================================*/
 Coordinate AircraftClass::Fire_Coord(int /*unused*/) const {
   Validate();
-  return Coord_Move(XYP_Coord(0, -Altitude) + Coord, SecondaryFacing.current(),
-                    0x040);
+  return MoveCoordinate(XYP_Coord(0, -Altitude) + Coord,
+                        SecondaryFacing.current(), 0x040);
 }
 
 Coordinate AircraftClass::Target_Coord() const {
@@ -2868,7 +2867,7 @@ Target AircraftClass::Good_Fire_Location(Target target) const {
     for (int r = range - 0x0180; r > 0x0180; r -= 0x0100) {
       for (int face = 0; face < 255; face += 16) {
         const Coordinate newcoord =
-            Coord_Move(tcoord, game::Direction(face), static_cast<uint16_t>(r));
+            MoveCoordinate(tcoord, game::Direction(face), r);
         const Cell newcell = Cell::Containing(newcoord);
 
         if (TheMap().In_Radar(newcell) &&

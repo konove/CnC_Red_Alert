@@ -3629,9 +3629,8 @@ bool HouseClass::Flag_Attach(Cell cell, bool set_home) {
           rot = Random_Pick(game::Facing::kNorth, game::Facing::kNorthWest);
           for (game::Facing fcounter = game::Facing::kNorth;
                fcounter <= game::Facing::kNorthWest; fcounter++) {
-            newcell = Cell::Containing(
-                Coord_Move(cell.Center(), game::DirectionOf(rot),
-                           static_cast<uint16_t>(dist * 256)));
+            newcell = Cell::Containing(MoveCoordinate(
+                cell.Center(), game::DirectionOf(rot), dist * 256));
             if (TheMap().In_Radar(newcell) &&
                 TheMap().at(newcell).Flag_Place(Class->House)) {
               dist = 32;
@@ -3650,9 +3649,8 @@ bool HouseClass::Flag_Attach(Cell cell, bool set_home) {
           rot = Random_Pick(game::Facing::kNorth, game::Facing::kNorthWest);
           for (game::Facing fcounter = game::Facing::kNorthWest;
                fcounter >= game::Facing::kNorth; fcounter--) {
-            newcell = Cell::Containing(
-                Coord_Move(cell.Center(), game::DirectionOf(rot),
-                           static_cast<uint16_t>(dist * 256)));
+            newcell = Cell::Containing(MoveCoordinate(
+                cell.Center(), game::DirectionOf(rot), dist * 256));
             if (TheMap().In_Radar(newcell) &&
                 TheMap().at(newcell).Flag_Place(Class->House)) {
               dist = 32;

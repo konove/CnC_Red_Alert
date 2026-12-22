@@ -231,11 +231,11 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   Validate();
   switch (*this) {
     case BULLET_FLAME:
-      return Coord_Spillage_List(Coord, 25);
+      return CellOffsetsUnder(Coord, 25);
 
     case BULLET_NUKE_UP:
     case BULLET_NUKE_DOWN:
-      return Coord_Spillage_List(Coord, 48);
+      return CellOffsetsUnder(Coord, 48);
 
     case BulletType::BULLET_NONE:
     case BulletType::BULLET_SNIPER:
@@ -258,7 +258,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
     default:
       if (Altitude) {
         static int16_t _list[10];
-        std::span<const int16_t> ptr = Coord_Spillage_List(Coord, 5);
+        std::span<const int16_t> ptr = CellOffsetsUnder(Coord, 5);
         int index = 0;
         const Cell cell1 = Cell::Containing(Coord);
 
@@ -270,7 +270,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
         Coordinate coord = Coordinate::FromLeptons(0, Altitude);
         coord = Coord - coord;
         const Cell cell2 = Cell::Containing(coord);
-        ptr = Coord_Spillage_List(coord, 5);
+        ptr = CellOffsetsUnder(coord, 5);
         while (ptr.front() != REFRESH_EOL) {
           base::At(_list, index++) = static_cast<int16_t>(
               base::ConsumeFront(ptr) + (cell2.index() - cell1.index()));
@@ -279,7 +279,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
         return _list;
       }
   }
-  return Coord_Spillage_List(Coord, 10);
+  return CellOffsetsUnder(Coord, 10);
 }
 
 /***********************************************************************************************
@@ -482,7 +482,7 @@ void BulletClass::AI() {
         *target, *	allow scatter effect for the impact animation.
         */
         if (Class->IsInvisible) {
-          Coord = Coord_Scatter(Coord, 0x0020);
+          Coord = ScatterCoordinate(Coord, 0x0020);
         }
         if (Class->Explosion != ANIM_NONE) {
           base::NewPooled<AnimClass>(Class->Explosion, Coord);
@@ -687,10 +687,9 @@ bool BulletClass::Unlimbo(Coordinate coord, game::Direction dir) {
         }
 
         dir = dir + (Random_Pick(0, 10) - 5);
-        tcoord = Coord_Scatter(tcoord, Random_Pick(0, scatterdist));
+        tcoord = ScatterCoordinate(tcoord, Random_Pick(0, scatterdist));
       } else {
-        tcoord = Coord_Move(tcoord, dir,
-                            static_cast<uint16_t>(Random_Pick(0, 0x0100)));
+        tcoord = MoveCoordinate(tcoord, dir, Random_Pick(0, 0x0100));
       }
 
       /*
@@ -698,11 +697,10 @@ bool BulletClass::Unlimbo(Coordinate coord, game::Direction dir) {
       */
       if (Payback &&
           (!Payback->In_Range(tcoord, 0) && !Payback->In_Range(tcoord, 1))) {
-        tcoord = Coord_Move(
+        tcoord = MoveCoordinate(
             tcoord, td::DirectionBetween(tcoord, Coord),
-            static_cast<uint16_t>(
-                Distance(tcoord) -
-                std::max(Payback->Weapon_Range(0), Payback->Weapon_Range(1))));
+            Distance(tcoord) -
+                std::max(Payback->Weapon_Range(0), Payback->Weapon_Range(1)));
       }
     }
 
