@@ -85,7 +85,7 @@ ImpactType FlyClass::Physics(Coordinate& coord, game::Direction facing) {
     */
     if (result.quot) {
       const Coordinate newcoord =
-          Coord_Move(coord, facing, actual);  // New working coordinate.
+          MoveCoordinate(coord, facing, actual);  // New working coordinate.
       /*
       **	If no movement occurred, then presume it hasn't moved at all
       **	and return immediately with this indication.

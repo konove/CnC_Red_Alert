@@ -380,7 +380,7 @@ std::span<const int16_t> AnimClass::Overlap_List(bool /*redraw*/) const {
     return OverlapAtom;
   }
 
-  return Coord_Spillage_List(Center_Coord(), Class->Size);
+  return OverlappedCellOffsets(Center_Coord(), Class->Size);
 }
 
 /***********************************************************************************************
@@ -938,11 +938,11 @@ void AnimClass::Middle() {
     case ANIM_NAPALM1:
     case ANIM_NAPALM2:
     case ANIM_NAPALM3: {
-      // Draw the loop count before Coord_Scatter draws the direction.
+      // Draw the loop count before ScatterCoordinate draws the direction.
       const auto scatter_fire = [this](const AnimType type,
                                        const int distance) {
         const int loops = RandomPick(1, 2);
-        const Coordinate position = Coord_Scatter(Center_Coord(), distance);
+        const Coordinate position = ScatterCoordinate(Center_Coord(), distance);
         base::NewPooled<AnimClass>(
             type, MapEditClass::Closest_Free_Spot(position, true), 0, loops);
       };

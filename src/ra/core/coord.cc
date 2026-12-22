@@ -38,12 +38,12 @@
 
 namespace ra {
 
-std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
-                                             const base::Rect& rect,
-                                             const bool no_center) {
+std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
+                                               const base::Rect& rect,
+                                               const bool no_center) {
   if (!rect.IsValid()) {
-    static constexpr int16_t _list[] = {kRefreshEol};
-    return _list;
+    static constexpr int16_t kNothing[] = {kRefreshEol};
+    return kNothing;
   }
 
   const Cell origin_cell = Cell::Containing(coord);
@@ -71,13 +71,13 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   // terminator.
   int count = 0;
   static int16_t offsets[128];
-  std::span<int16_t> ptr(offsets);
-  for (int yy = cell_top; yy <= cell_bottom; yy++) {
-    for (int xx = cell_left; xx <= cell_right; xx++) {
+  std::span<int16_t> free_slots(offsets);
+  for (int cell_y = cell_top; cell_y <= cell_bottom; cell_y++) {
+    for (int cell_x = cell_left; cell_x <= cell_right; cell_x++) {
       if (const auto offset = static_cast<int16_t>(
-              Cell::FromXY(xx, yy).index() - origin_cell.index());
+              Cell::FromXY(cell_x, cell_y).index() - origin_cell.index());
           !no_center || offset != 0) {
-        base::ConsumeFront(ptr) = offset;
+        base::ConsumeFront(free_slots) = offset;
         count++;
         if (count + 2 >= std::ssize(offsets)) {
           break;
@@ -89,21 +89,21 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
     }
   }
 
-  ptr.front() = kRefreshEol;
+  free_slots.front() = kRefreshEol;
   return offsets;
 }
 
-Coordinate Coord_Move(const Coordinate start, const game::Direction facing,
-                      const int distance) {
+Coordinate MoveCoordinate(const Coordinate start,
+                          const game::Direction direction, const int distance) {
   const base::Point offset = base::MoveOffset(
-      static_cast<uint8_t>(facing.value()), static_cast<int16_t>(distance));
+      static_cast<uint8_t>(direction.value()), static_cast<int16_t>(distance));
   return Coordinate::FromLeptons(start.x() + offset.x(),
                                  start.y() + offset.y());
 }
 
-Coordinate Coord_Scatter(const Coordinate coord, const int distance,
-                         const bool lock) {
-  Coordinate result = Coord_Move(
+Coordinate ScatterCoordinate(const Coordinate coord, const int distance,
+                             const bool snap_to_cell) {
+  Coordinate result = MoveCoordinate(
       coord, RandomPick(game::Direction::kNorth, kMaxRandomDirection),
       distance);
 
@@ -112,36 +112,36 @@ Coordinate Coord_Scatter(const Coordinate coord, const int distance,
     result = coord;
   }
 
-  if (lock) {
+  if (snap_to_cell) {
     result = result.Snapped();
   }
 
   return result;
 }
 
-int Distance(const Coordinate coord1, const Coordinate coord2) {
-  int diff1 = coord1.y() - coord2.y();
-  if (diff1 < 0) {
-    diff1 = -diff1;
+int Distance(const Coordinate a, const Coordinate b) {
+  int dy = a.y() - b.y();
+  if (dy < 0) {
+    dy = -dy;
   }
 
-  int diff2 = coord1.x() - coord2.x();
-  if (diff2 < 0) {
-    diff2 = -diff2;
+  int dx = a.x() - b.x();
+  if (dx < 0) {
+    dx = -dx;
   }
 
-  if (diff1 > diff2) {
-    return diff1 + (diff2 / 2);
+  if (dy > dx) {
+    return dy + (dx / 2);
   }
-  return diff2 + (diff1 / 2);
+  return dx + (dy / 2);
 }
 
-int Distance(const Target target1, const Target target2) {
-  return Distance(target1.AsCoordinate(), target2.AsCoordinate());
+int Distance(const Target a, const Target b) {
+  return Distance(a.AsCoordinate(), b.AsCoordinate());
 }
 
-std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
-                                             int maxsize) {
+std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
+                                               int size) {
   // The cells touched by an image of at most one cell, by the direction in
   // which it spills out of its own cell.
   static const int16_t
@@ -172,8 +172,8 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   // TODO: VesselClass::Overlap_List() skips the first element to leave out the
   // object's own cell, which is not first here. So a vessel overlaps its own
   // cell but never the block's upper right corner, (+2, -2).
-  if (maxsize > game::kCellWidthPixels * 2) {
-    static constexpr int16_t _gigundo[] = {
+  if (size > game::kCellWidthPixels * 2) {
+    static constexpr int16_t kFiveByFive[] = {
         -((2 * MAP_CELL_W) - 2), -((2 * MAP_CELL_W) - 1),
         -(2 * MAP_CELL_W),       -((2 * MAP_CELL_W) + 1),
         -((2 * MAP_CELL_W) + 2), -((1 * MAP_CELL_W) - 2),
@@ -187,21 +187,21 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
         +((2 * MAP_CELL_W) - 2), +((2 * MAP_CELL_W) - 1),
         +(2 * MAP_CELL_W),       +((2 * MAP_CELL_W) + 1),
         +((2 * MAP_CELL_W) + 2), kRefreshEol};
-    return _gigundo;
+    return kFiveByFive;
   }
 
   // An object of one to two cells reaches at most the eight neighbours. Finding
   // out which ones is cheaper than redrawing a cell for nothing.
-  if (maxsize > game::kCellWidthPixels) {
-    maxsize = std::min(maxsize, game::kCellWidthPixels * 2) / 2;
+  if (size > game::kCellWidthPixels) {
+    size = std::min(size, game::kCellWidthPixels * 2) / 2;
 
     // The object's center in pixels from its cell's upper left corner.
     x = game::kCellWidthPixels * coord.sub_x() / game::kCellWidthLeptons;
     y = game::kCellHeightPixels * coord.sub_y() / game::kCellHeightLeptons;
-    const int left = x - maxsize;
-    const int right = x + maxsize;
-    const int top = y - maxsize;
-    const int bottom = y + maxsize;
+    const int left = x - size;
+    const int right = x + size;
+    const int top = y - size;
+    const int bottom = y + size;
 
     base::At(computed_offsets, index++) = 0;
     if (left < 0) {
@@ -235,7 +235,7 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   // How far, in leptons, the object's center can be from its cell's center
   // before the image spills into the next cell.
   const int spill_threshold =
-      base::At(Pixel2Lepton, (game::kCellWidthPixels - maxsize) / 2);
+      base::At(Pixel2Lepton, (game::kCellWidthPixels - size) / 2);
 
   // The object's center in leptons from its cell's center, which is at 0x80.
   x = coord.sub_x() - 0x0080;

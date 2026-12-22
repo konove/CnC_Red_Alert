@@ -2510,7 +2510,7 @@ int UnitClass::Mission_Unload() {
 
                 if (passenger->Can_Enter_Cell(newcell) == game::MOVE_OK) {
                   TheWorld().scenario_init()++;
-                  passenger->Unlimbo(Coord_Move(Coord, newface, 0x0080),
+                  passenger->Unlimbo(MoveCoordinate(Coord, newface, 0x0080),
                                      newface);
                   TheWorld().scenario_init()--;
                   passenger->Assign_Mission(MISSION_MOVE);
@@ -2596,7 +2596,7 @@ int UnitClass::Mission_Unload() {
 
                 if (passenger->Can_Enter_Cell(newcell) == game::MOVE_OK) {
                   TheWorld().scenario_init()++;
-                  passenger->Unlimbo(Coord_Move(Coord, newface, 0x0080),
+                  passenger->Unlimbo(MoveCoordinate(Coord, newface, 0x0080),
                                      newface);
                   TheWorld().scenario_init()--;
                   passenger->Assign_Mission(MISSION_MOVE);
@@ -2777,7 +2777,7 @@ int UnitClass::Mission_Unload() {
             const Cell newcell = AdjacentCell(Cell::Containing(Coord), newface);
             if (crew->Can_Enter_Cell(newcell) == game::MOVE_OK) {
               TheWorld().scenario_init()++;
-              crew->Unlimbo(Coord_Move(Coord, newface, 0x0080), newface);
+              crew->Unlimbo(MoveCoordinate(Coord, newface, 0x0080), newface);
               TheWorld().scenario_init()--;
               crew->Assign_Mission(MISSION_MOVE);
               crew->Assign_Destination(Target::FromCell(newcell));
@@ -3122,7 +3122,7 @@ int UnitClass::Mission_Hunt() {
  * WARNINGS:   none *
  *                                                                                             *
  * HISTORY: * 05/26/1994 JLB : Created. * 06/19/1994 JLB : Uses
- *Coord_Spillable_List function.                                      *
+ *OverlappedCellOffsets function.                                      *
  *=============================================================================================*/
 std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().unit(), this);
@@ -3137,7 +3137,7 @@ std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
     size = game::kCellWidthPixels * 2;
   }
 
-  return Coord_Spillage_List(Coord, size).subspan(1);
+  return OverlappedCellOffsets(Coord, size).subspan(1);
 }
 
 /***********************************************************************************************

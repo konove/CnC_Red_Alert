@@ -6666,19 +6666,19 @@ Cell HouseClass::Zone_Cell(ZoneType zone) const {
 
     case ZONE_NORTH:
       return Cell::Containing(
-          Coord_Move(Center, game::Direction::kNorth, Radius * 3));
+          MoveCoordinate(Center, game::Direction::kNorth, Radius * 3));
 
     case ZONE_EAST:
       return Cell::Containing(
-          Coord_Move(Center, game::Direction::kEast, Radius * 3));
+          MoveCoordinate(Center, game::Direction::kEast, Radius * 3));
 
     case ZONE_WEST:
       return Cell::Containing(
-          Coord_Move(Center, game::Direction::kWest, Radius * 3));
+          MoveCoordinate(Center, game::Direction::kWest, Radius * 3));
 
     case ZONE_SOUTH:
       return Cell::Containing(
-          Coord_Move(Center, game::Direction::kSouth, Radius * 3));
+          MoveCoordinate(Center, game::Direction::kSouth, Radius * 3));
 
     case ZoneType::ZONE_NONE:
     default:
@@ -7613,11 +7613,11 @@ Cell HouseClass::Random_Cell_In_Zone(ZoneType zone) const {
                                     std::min(Radius * 3, max_distance));
     const auto direction =
         start + RandomPick(game::Direction::kNorth, game::Direction::kEast);
-    return Coord_Move(Center, direction, distance);
+    return MoveCoordinate(Center, direction, distance);
   };
   switch (zone) {
     case ZONE_CORE:
-      coord = Coord_Scatter(Center, RandomPick(0, Radius), true);
+      coord = ScatterCoordinate(Center, RandomPick(0, Radius), true);
       break;
 
     case ZONE_NORTH:

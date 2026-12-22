@@ -2313,7 +2313,7 @@ bool CellClass::Goodie_Check(FootClass* object) {
         }
         for (int index = 0; index < 5; index++) {
           const Coordinate frag_coord =
-              Coord_Scatter(Center_Coord(), RandomPick(0, 0x0200));
+              ScatterCoordinate(Center_Coord(), RandomPick(0, 0x0200));
           base::NewPooled<AnimClass>(ANIM_FBALL1, frag_coord);
           damage = TheRules().crate_data().at(powerup);
           Explosion_Damage(frag_coord, damage, nullptr, WARHEAD_HE);

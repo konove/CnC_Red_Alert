@@ -27,23 +27,25 @@ namespace ra {
 // world's left or top edge.
 //
 // The list lies in a static buffer that the next call overwrites.
-std::span<const int16_t> Coord_Spillage_List(Coordinate coord,
-                                             const base::Rect& rect,
-                                             bool no_center = true);
+std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
+                                               const base::Rect& rect,
+                                               bool no_center = true);
 
-// Returns `start` moved `distance` leptons in direction `facing`, or in the
+// Returns `start` moved `distance` leptons in `direction`, or in the
 // opposite one if `distance` is negative. The distance keeps its low 16 bits,
 // read as signed. A move past the edge of the world wraps around: there is no
 // map edge check.
-Coordinate Coord_Move(Coordinate start, game::Direction facing, int distance);
+Coordinate MoveCoordinate(Coordinate start, game::Direction direction,
+                          int distance);
 
 // Returns the point `distance` leptons from `coord` in a random direction, or
 // `coord` itself if that point is off the map. To scatter over an area, pass a
-// random distance. If `lock` is true, the result is the center of the cell it
-// lies in.
+// random distance. If `snap_to_cell` is true, the result is the center of the
+// cell it lies in.
 //
 // Draws the direction from the synchronized random stream.
-Coordinate Coord_Scatter(Coordinate coord, int distance, bool lock = false);
+Coordinate ScatterCoordinate(Coordinate coord, int distance,
+                             bool snap_to_cell = false);
 
 // Returns the offset `x` pixels right and `y` pixels down as a coordinate, for
 // adding to a position: a building's exit point, a tree's base, or the mouse's
@@ -67,52 +69,53 @@ inline game::Direction Direction8(const Coordinate from, const Coordinate to) {
 }
 
 // Returns the center of the cell next to the one `coord` lies in, in direction
-// `dir`. A `dir` outside the eight facings, Facing::kNone included, wraps
+// `facing`. A `facing` outside the eight, Facing::kNone included, wraps
 // into them. No map edge check: the result may lie off the map.
-inline Coordinate AdjacentCell(const Coordinate coord, const game::Facing dir) {
-  return (kAdjacentCoordOffsets.at(game::AsFacing(static_cast<int>(dir))) +
+inline Coordinate AdjacentCell(const Coordinate coord,
+                               const game::Facing facing) {
+  return (kAdjacentCoordOffsets.at(game::AsFacing(static_cast<int>(facing))) +
           coord)
       .Snapped();
 }
 
-// As above, with `dir` rounded to the nearest of the eight facings.
+// As above, with `direction` rounded to the nearest of the eight facings.
 inline Coordinate AdjacentCell(const Coordinate coord,
-                               const game::Direction dir) {
-  return AdjacentCell(coord, game::NearestFacing(dir));
+                               const game::Direction direction) {
+  return AdjacentCell(coord, game::NearestFacing(direction));
 }
 
-// Returns the cell next to `cell` in direction `dir`. A `dir` outside the eight
-// facings, Facing::kNone included, wraps into them. No map edge check:
+// Returns the cell next to `cell` in direction `facing`. A `facing` outside the
+// eight, Facing::kNone included, wraps into them. No map edge check:
 // stepping off the east or west edge lands on the opposite edge of a
 // neighbouring row, and off the north edge on a negative index.
-inline Cell AdjacentCell(const Cell cell, const game::Facing dir) {
+inline Cell AdjacentCell(const Cell cell, const game::Facing facing) {
   // Wrapped so that Facing::kNone (-1) does not index before the start of
   // the table.
   return cell.Offset(
-      kAdjacentCellOffsets.at(game::AsFacing(static_cast<int>(dir))));
+      kAdjacentCellOffsets.at(game::AsFacing(static_cast<int>(facing))));
 }
 
-// As above, with `dir` rounded to the nearest of the eight facings.
-inline Cell AdjacentCell(const Cell cell, const game::Direction dir) {
-  return AdjacentCell(cell, game::NearestFacing(dir));
+// As above, with `direction` rounded to the nearest of the eight facings.
+inline Cell AdjacentCell(const Cell cell, const game::Direction direction) {
+  return AdjacentCell(cell, game::NearestFacing(direction));
 }
 
-// Returns the direction from `cell1` to `cell2` as one of the eight compass
+// Returns the direction from `from` to `to` as one of the eight compass
 // points, unlike the Coordinate overload above.
-inline game::Direction DirectionBetween(Cell cell1, Cell cell2) {
-  return game::Direction8Toward({cell1.x(), cell1.y()}, {cell2.x(), cell2.y()});
+inline game::Direction DirectionBetween(const Cell from, const Cell to) {
+  return game::Direction8Toward({from.x(), from.y()}, {to.x(), to.y()});
 }
 
 // Returns the approximate distance between two coordinates in leptons: the
 // longer axis difference plus half the shorter one (the "Dragon Strike"
 // method). Exact along an axis, up to 12% long in between.
-int Distance(Coordinate coord1, Coordinate coord2);
+int Distance(Coordinate a, Coordinate b);
 
 // As above, between two targets. A target that is not on the map, such as
 // Target{}, counts as Coordinate{}, the world's upper left corner.
-int Distance(Target target1, Target target2);
+int Distance(Target a, Target b);
 
-// Returns the offset list of the cells that a square image `maxsize` pixels on
+// Returns the offset list of the cells that a square image `size` pixels on
 // a side, centered on `coord`, touches. Above 48 pixels (two cells) the list is
 // always the 5x5 block around the object's cell, which an image more than 96
 // pixels across can reach past.
@@ -121,7 +124,7 @@ int Distance(Target target1, Target target2);
 // want only the others skip one element. In the 5x5 block it is in the middle.
 //
 // The list may lie in a static buffer that the next call overwrites.
-std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize);
+std::span<const int16_t> OverlappedCellOffsets(Coordinate coord, int size);
 
 // Returns the offsets of a cell offset list, without the kRefreshEol that ends
 // it. The copy outlives the next call to the function whose static buffer

@@ -167,7 +167,7 @@ void DrawRangeCircle(PixelView& map_view, const Coordinate center,
   // north, which closes the circle.
   constexpr int kChordAngle = 10;
   const auto point_at = [&](const int angle) {
-    return Coord_Move(center, game::Direction(angle), radius);
+    return MoveCoordinate(center, game::Direction(angle), radius);
   };
   for (int angle = 0; angle < 256; angle += kChordAngle) {
     int x1 = 0;

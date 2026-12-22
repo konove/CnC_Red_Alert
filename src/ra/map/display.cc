@@ -1273,8 +1273,8 @@ bool DisplayClass::Scroll_Map(game::Direction facing, int& distance,
   /*
   **	Determine the position that it wants to scroll to.
   */
-  // Moved as plain ints rather than with Coord_Move(): a scroll past the top
-  // or left of the world stays negative here, where the 16-bit lepton
+  // Moved as plain ints rather than with MoveCoordinate(): a scroll past the
+  // top or left of the world stays negative here, where the 16-bit lepton
   // component of a Coordinate would wrap around.
   const base::Point offset =
       base::MoveOffset(static_cast<uint8_t>(facing.value()), distance);

@@ -567,7 +567,7 @@ std::span<const int16_t> VesselClass::Overlap_List(bool /*redraw*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().vessel(), this);
   DCHECK(IsActive);
 
-  return Coord_Spillage_List(Coord, 56).subspan(1);
+  return OverlappedCellOffsets(Coord, 56).subspan(1);
 }
 
 /***********************************************************************************************
@@ -1077,7 +1077,7 @@ game::FireErrorType VesselClass::Can_Fire(Target target, int which) const {
       if (obj != nullptr) {
         int totaldist = ra::Distance(coord, obj->Center_Coord());
         while (totaldist > game::kCellWidthLeptons) {
-          coord = Coord_Move(coord, dir, game::kCellWidthLeptons);
+          coord = MoveCoordinate(coord, dir, game::kCellWidthLeptons);
           if ((TheMap().at(coord).Land_Type() != LAND_WATER) &&
               (!isbridgetarget)) {
             return game::FIRE_RANGE;
@@ -1176,17 +1176,17 @@ Coordinate VesselClass::Fire_Coord(int which) const {
 
   if (*this == VESSEL_CA) {
     if (IsSecondShot) {
-      coord = Coord_Move(
+      coord = MoveCoordinate(
           coord, PrimaryFacing.current() + game::Direction::kSouth, 0x0100);
     } else {
-      coord = Coord_Move(coord, PrimaryFacing.current(), 0x0100);
+      coord = MoveCoordinate(coord, PrimaryFacing.current(), 0x0100);
     }
-    coord = Coord_Move(coord, game::Direction::kNorth, 0x0030);
-    coord = Coord_Move(coord, Turret_Facing(), 0x0040);
+    coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0030);
+    coord = MoveCoordinate(coord, Turret_Facing(), 0x0040);
   } else if (*this == VESSEL_PT) {
-    coord = Coord_Move(coord, PrimaryFacing.current(), 0x0080);
-    coord = Coord_Move(coord, game::Direction::kNorth, 0x0020);
-    coord = Coord_Move(coord, Turret_Facing(), 0x0010);
+    coord = MoveCoordinate(coord, PrimaryFacing.current(), 0x0080);
+    coord = MoveCoordinate(coord, game::Direction::kNorth, 0x0020);
+    coord = MoveCoordinate(coord, Turret_Facing(), 0x0010);
   } else {
     coord = DriveClass::Fire_Coord(which);
   }
@@ -1796,7 +1796,7 @@ int VesselClass::Mission_Unload() {
               if (passenger->Can_Enter_Cell(newcell) == game::MOVE_OK) {
                 TheWorld().scenario_init()++;
                 passenger->Unlimbo(
-                    Coord_Move(Coord, newface, game::kCellWidthLeptons / 2),
+                    MoveCoordinate(Coord, newface, game::kCellWidthLeptons / 2),
                     newface);
                 TheWorld().scenario_init()--;
                 passenger->Assign_Mission(MISSION_MOVE);

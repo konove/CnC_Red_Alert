@@ -311,7 +311,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
                                     (-MAP_CELL_W * 3) + 1,
                                     kRefreshEol};
     return _list;
-    //		return(Coord_Spillage_List(Coord, 64));
+    //		return(OverlappedCellOffsets(Coord, 64));
   }
 
   /*
@@ -320,7 +320,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   */
   if (Height > 0) {
     static int16_t _list[25];
-    std::span<const int16_t> ptr = Coord_Spillage_List(Coord, 5);
+    std::span<const int16_t> ptr = OverlappedCellOffsets(Coord, 5);
     int index = 0;
     const Cell cell1 = Cell::Containing(Coord);
 
@@ -329,9 +329,10 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
       index++;
     }
 
-    const Coordinate coord = Coord_Move(Coord, game::Direction::kNorth, Height);
+    const Coordinate coord =
+        MoveCoordinate(Coord, game::Direction::kNorth, Height);
     const Cell cell2 = Cell::Containing(coord);
-    ptr = Coord_Spillage_List(coord, 5);
+    ptr = OverlappedCellOffsets(coord, 5);
     while (ptr.front() != kRefreshEol) {
       base::At(_list, index++) =
           static_cast<int16_t>(ptr.front() + (cell2.index() - cell1.index()));
@@ -341,7 +342,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
     return _list;
   }
 
-  return Coord_Spillage_List(Coord, 10);
+  return OverlappedCellOffsets(Coord, 10);
 }
 
 /***********************************************************************************************
@@ -743,12 +744,12 @@ bool BulletClass::Unlimbo(Coordinate coord, game::Direction dir) {
         scatterdist = std::max(scatterdist, 0);
 
         dir = dir + (RandomPick(0, 10) - 5);
-        tcoord = Coord_Scatter(tcoord, RandomPick(0, scatterdist));
+        tcoord = ScatterCoordinate(tcoord, RandomPick(0, scatterdist));
       } else {
         int scatterdist = (ra::Distance(coord, tcoord) / 16) - 0x0040;
         scatterdist = std::min(scatterdist, TheRules().BallisticScatter);
         scatterdist = std::max(scatterdist, 0);
-        tcoord = Coord_Move(tcoord, dir, RandomPick(0, scatterdist));
+        tcoord = MoveCoordinate(tcoord, dir, RandomPick(0, scatterdist));
       }
     }
 
@@ -878,8 +879,8 @@ Coordinate BulletClass::Target_Coord() const {
 Coordinate BulletClass::Sort_Y() const {
   DCHECK(IsActive);
 
-  return Coord_Move(Coord, game::Direction::kSouth,
-                    game::kCellHeightLeptons / 2);
+  return MoveCoordinate(Coord, game::Direction::kSouth,
+                        game::kCellHeightLeptons / 2);
 }
 
 /***********************************************************************************************
@@ -1039,7 +1040,7 @@ void BulletClass::Bullet_Explodes(bool forced) {
   **	allow scatter effect for the impact animation.
   */
   if (Class->IsInvisible) {
-    Coord = Coord_Scatter(Coord, 0x0020);
+    Coord = ScatterCoordinate(Coord, 0x0020);
   }
 
   /*

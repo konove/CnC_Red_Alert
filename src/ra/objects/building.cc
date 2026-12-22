@@ -196,7 +196,7 @@ namespace {
 constexpr int kDoorFrames = 4;
 constexpr int kDoorRate = 8;
 
-// Coord_Scatter draws a direction. Draw loops and delay first to preserve
+// ScatterCoordinate draws a direction. Draw loops and delay first to preserve
 // the simulation sequence regardless of argument evaluation order. A fixed
 // range (one loop or zero delay) consumes no random number.
 AnimClass* ScatterDamageAnimation(const AnimType type, const Coordinate center,
@@ -204,7 +204,7 @@ AnimClass* ScatterDamageAnimation(const AnimType type, const Coordinate center,
                                   const int max_loops) {
   const int loops = RandomPick(1, max_loops);
   const int delay = RandomPick(0, max_delay);
-  const Coordinate position = Coord_Scatter(center, distance);
+  const Coordinate position = ScatterCoordinate(center, distance);
   return base::NewPooled<AnimClass>(type, position, delay, loops);
 }
 
@@ -1960,8 +1960,8 @@ game::ResultType BuildingClass::Take_Damage(int& damage, int distance,
 
               case 9:
                 anim = base::NewPooled<AnimClass>(
-                    ANIM_ON_FIRE_BIG, Coord_Scatter(cell.Center(), 0x0060), 0,
-                    1);
+                    ANIM_ON_FIRE_BIG, ScatterCoordinate(cell.Center(), 0x0060),
+                    0, 1);
                 break;
 
               default:
@@ -2266,7 +2266,7 @@ void BuildingClass::Drop_Debris(Target source) {
         base::NewPooled<SmudgeClass>(RandomPick(SMUDGE_SCORCH1, SMUDGE_SCORCH6),
                                      newcell.Center());
       } else {
-        const Coordinate position = Coord_Scatter(newcell.Center(), 0x0080);
+        const Coordinate position = ScatterCoordinate(newcell.Center(), 0x0080);
         base::NewPooled<SmudgeClass>(RandomPick(SMUDGE_CRATER1, SMUDGE_CRATER6),
                                      position);
       }
@@ -3911,8 +3911,8 @@ Coordinate BuildingClass::Sort_Y() const {
   *drawn *	before any objects that might overlap them.
   */
   if (*this == STRUCT_AVMINE || *this == STRUCT_APMINE) {
-    return Coord_Move(Center_Coord(), game::Direction::kNorth,
-                      game::kCellHeightLeptons);
+    return MoveCoordinate(Center_Coord(), game::Direction::kNorth,
+                          game::kCellHeightLeptons);
   }
 
   return Center_Coord() + Coordinate::FromLeptons(0, Class->Height() * 256 / 3);
@@ -4891,7 +4891,7 @@ int BuildingClass::Mission_Missile() {
       */
       case kDoorOpening: {
         const Coordinate door =
-            Coord_Move(Center_Coord(), game::Direction(0xC0), 0x30);
+            MoveCoordinate(Center_Coord(), game::Direction(0xC0), 0x30);
         const auto* sput = base::NewPooled<AnimClass>(ANIM_SPUTDOOR, door);
         if (sput) {
           IsReadyToCommence = false;
@@ -4917,7 +4917,7 @@ int BuildingClass::Mission_Missile() {
                                            200, WARHEAD_FIRE, game::kMphRocket);
           if (bullet) {
             const Coordinate launch =
-                Coord_Move(Center_Coord(), game::Direction(0xC0), 0x30);
+                MoveCoordinate(Center_Coord(), game::Direction(0xC0), 0x30);
             if (!bullet->Unlimbo(launch, game::Direction::kNorth)) {
               base::DeletePooled(bullet);
               bullet = nullptr;
@@ -4977,7 +4977,7 @@ int BuildingClass::Mission_Missile() {
             BULLET_NUKE_UP, targ, this, 200, WARHEAD_HE, game::kMphVeryFast);
         if (bullet) {
           const Coordinate launch =
-              Coord_Move(Center_Coord(), game::Direction(28), 0xA0);
+              MoveCoordinate(Center_Coord(), game::Direction(28), 0xA0);
           if (!bullet->Unlimbo(launch, game::Direction::kNorth)) {
             base::DeletePooled(bullet);
             bullet = nullptr;

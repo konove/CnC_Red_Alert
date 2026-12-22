@@ -1519,7 +1519,7 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
   DCHECK(IsActive);
 
   if (Class->IsDog) {
-    return Coord_Spillage_List(
+    return OverlappedCellOffsets(
         Coord, 24 + (Doing == DO_DOG_MAUL ? 40 : 0) +
                    (Doing >= DO_GUN_DEATH && Doing <= DO_FIRE_DEATH ? 40 : 0));
   }
@@ -1529,9 +1529,9 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
    */
 
   static constexpr base::Rect rect{-16, -24, 32, 36};
-  return Coord_Spillage_List(Coord, rect, true);
+  return OverlappedCellOffsets(Coord, rect, true);
 
-  //		return(Coord_Spillage_List(Coord, 24 /*+ ((Doing > DO_WALK ||
+  //		return(OverlappedCellOffsets(Coord, 24 /*+ ((Doing > DO_WALK ||
   // IsSelected)?12:0)*/ ));
 }
 
@@ -2073,11 +2073,12 @@ bool InfantryClass::Start_Driver(Coordinate& headto) {
   /*
   **	Convert the head to coordinate to a legal sub-position location.
   */
-  headto = TheMap().at(headto).Closest_Free_Spot(Coord_Move(
+  headto = TheMap().at(headto).Closest_Free_Spot(MoveCoordinate(
       headto, DirectionTo(headto) + game::Direction::kSouth, 0x007C));
   if (!headto && Can_Enter_Cell(Cell::Containing(old)) == game::MOVE_OK) {
     headto = TheMap().at(old).Closest_Free_Spot(
-        Coord_Move(old, DirectionTo(headto) + game::Direction::kSouth, 0x0080),
+        MoveCoordinate(old, DirectionTo(headto) + game::Direction::kSouth,
+                       0x0080),
         true);
   }
 
@@ -4077,8 +4078,8 @@ void InfantryClass::Movement_AI() {
           maxspeed = FormationMaxSpeed;
         }
 
-        Coord = Coord_Move(Coord, DirectionTo(Head_To_Coord()),
-                           maxspeed * Fixed(movespeed, 256));
+        Coord = MoveCoordinate(Coord, DirectionTo(Head_To_Coord()),
+                               maxspeed * Fixed(movespeed, 256));
       }
       Mark(MARK_DOWN);
     }
