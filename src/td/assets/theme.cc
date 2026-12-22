@@ -54,7 +54,6 @@
 
 #include "td/assets/theme.h"
 
-#include <cstring>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -92,8 +91,6 @@ base::EnumArray<ThemeType, ThemeClass::ThemeControl, kThemeCount>
         {"VOIC226M", TXT_THEME_VOICE, 0, 306, true, false, false, true},
         {"HEAVYG", TXT_THEME_HEAVYG, 0, 180, true, false, false, true},
         {"J1", TXT_THEME_J1, 4, 187, true, false, false, true},
-        //	{"J1",			TXT_THEME_J1,			4,
-        // 187,	false,	false,false,true},
         {"JDI_V2", TXT_THEME_JDI_V2, 5, 183, true, false, false, true},
         {"RADIO", TXT_THEME_RADIO, 6, 183, true, false, false, true},
         {"RAIN", TXT_THEME_RAIN, 7, 156, true, false, false, true},
@@ -339,11 +336,6 @@ int ThemeClass::Play_Song(ThemeType theme) {
     Stop();
     Score = theme;
     if (theme >= THEME_AIRSTRIKE) {
-#ifdef DEMO
-      if (_themes.at(theme).Scenario == 99) {
-        return -1;
-      }
-#endif
       const std::string_view file_name = Theme_File_Name(theme);
       Current = engine::audio::TheAudio().Stream(file_name, 0xFF);
       // A busy mixer may have a free channel next frame. Only drop a
@@ -489,22 +481,11 @@ bool ThemeClass::Is_Allowed(ThemeType index) {
     return false;
   }
 
-#ifdef DEMO
-  if (_themes.at(index).Scenario == 99 ||
-      !GameFileExists(std::string(Base_Name(index)) + ".AUD")) {
-    _themes.at(index).Scenario = 99;
-    return false;
-  }
-#endif
-
   return _themes.at(index).Normal ||
          (TheSpecialFlags().score_variations && _themes.at(index).Variation &&
           index != THEME_WIN1 &&
-#ifndef DEMO
           (TheSession().type() != GAME_NORMAL ||
-           _themes.at(index).Scenario <= TheWorld().scenario()) &&
-#endif
-          (index != THEME_J1 || TheSpecialFlags().jurassic));
+           _themes.at(index).Scenario <= TheWorld().scenario()));
 }
 
 /***********************************************************************************************
@@ -573,11 +554,7 @@ ThemeType ThemeClass::From_Name(std::string_view name) {
  *=============================================================================================*/
 void ThemeClass::Scan() {
   for (ThemeType theme = THEME_AIRSTRIKE; theme < THEME_COUNT; theme++) {
-    //		if (theme == THEME_J1 && !Special.jurassic) {
-    //			_themes[theme].Available = false;
-    //		} else {
     _themes.at(theme).Available = GameFileExists(Theme_File_Name(theme));
-    //		}
   }
 }
 

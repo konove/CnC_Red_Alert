@@ -255,9 +255,7 @@ void Main_Game() {
   **		until they indicate that the user wants to exit the scenario.
   */
   while (Select_Game(fade)) {
-    TheWorld().scenario_init() =
-        0;  // Kludge.
-            //		Theme.Queue_Song(THEME_PICK_ANOTHER);
+    TheWorld().scenario_init() = 0;  // Kludge.
 
     fade = true;
 
@@ -1990,7 +1988,7 @@ bool Map_Edit_Loop() {
     Keyboard_Process(input);
   }
 
-  Call_Back();  // maintains Theme.AI() for music
+  Call_Back();  // Keeps the music going.
   Color_Cycle();
 
   return (!TheGameState().active());
@@ -2120,8 +2118,6 @@ void Play_Movie(const char* name, ThemeType theme, bool clear_screen) {
     *the score has finished fading *	before launching the movie.
     */
     game::TheMouse().Hide();
-    // Theme.Stop();
-    // Theme.AI();
     TheTheme().Queue_Song(theme);
     if (!TheGameState().preserve_movie_screen()) {
       Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteMedium,

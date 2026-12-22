@@ -179,8 +179,6 @@ int SoundControlsClass::Init() {
  * HISTORY:    12/31/1994 MML : Created. *
  *=============================================================================================*/
 void SoundControlsClass::Process() {
-  //	ThemeType theme;
-
   const int factor = TheScreen().visible_view().width() == 320 ? 1 : 2;
 
   Init();

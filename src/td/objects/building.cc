@@ -4925,7 +4925,6 @@ int BuildingClass::Mission_Missile() {
       case kLaunchDown: {
         auto* bullet = base::NewPooled<BulletClass>(BULLET_NUKE_DOWN);
         if (bullet) {
-          //						Theme.Queue_Song(THEME_NONE);
           const Coordinate start =
               Cell::FromXY(House->NukeDest.x(), 1).Center();
           bullet->Assign_Target(Target::FromCellIndex(House->NukeDest));
