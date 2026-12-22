@@ -62,10 +62,6 @@ enum class MultiStyle {
 // scenario's objects and cells name the trigger they carry.
 class TriggerType : public AbstractTypeClass {
  public:
-  // True while the object occupies its heap slot. operator new sets this
-  // before the constructor runs; the initializer must agree with it.
-  bool is_active : 1 = true;
-
   // Whether a trigger of this type survives going off. Scenario INI files and
   // saved games store the number.
   enum class Persistence {
@@ -78,24 +74,6 @@ class TriggerType : public AbstractTypeClass {
     // The trigger never goes away and springs every time its events occur.
     kPersistent = 2
   };
-
-  Persistence persistence = Persistence::kVolatile;
-
-  // The house the trigger belongs to: the one its house events are about and
-  // the one its actions affect when they name no house of their own.
-  HousesType house = HOUSE_SPAIN;
-
-  // The events that spring the trigger. event2 only counts when event_control
-  // is not kOnly.
-  TriggerEvent event1;
-  TriggerEvent event2;
-  MultiStyle event_control = MultiStyle::kOnly;
-
-  // The actions performed when the trigger springs; never null. action2 is
-  // only performed when action_control is kAnd or event_control is kLinked.
-  std::unique_ptr<TriggerAction> action1 = MakeTriggerAction({});
-  std::unique_ptr<TriggerAction> action2 = MakeTriggerAction({});
-  MultiStyle action_control = MultiStyle::kOnly;  // kOnly or kAnd.
 
   TriggerType();
   ~TriggerType() override;
@@ -179,6 +157,78 @@ class TriggerType : public AbstractTypeClass {
   // keys or the scenario editor.
   void Draw_It(PixelView& view, int index, int x, int y, int width, int height,
                bool selected, FontType font, TextPrintType flags) const;
+
+  // The accessors below are documented at the data members.
+  [[nodiscard]] bool is_active() const { return is_active_; }
+  [[nodiscard]] Persistence persistence() const { return persistence_; }
+  void set_persistence(const Persistence value) { persistence_ = value; }
+  [[nodiscard]] HousesType house() const { return house_; }
+  void set_house(const HousesType value) { house_ = value; }
+
+  [[nodiscard]] const TriggerEvent& event1() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return event1_;
+  }
+  TriggerEvent& mutable_event1() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return event1_;
+  }
+  [[nodiscard]] const TriggerEvent& event2() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return event2_;
+  }
+  TriggerEvent& mutable_event2() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return event2_;
+  }
+  [[nodiscard]] MultiStyle event_control() const { return event_control_; }
+  void set_event_control(const MultiStyle value) { event_control_ = value; }
+
+  [[nodiscard]] const TriggerAction& action1() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return *action1_;
+  }
+  TriggerAction& mutable_action1() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return *action1_;
+  }
+  [[nodiscard]] const TriggerAction& action2() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return *action2_;
+  }
+  TriggerAction& mutable_action2() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return *action2_;
+  }
+  // Replace the action with the one `record` describes, which also destroys
+  // the action the getters returned.
+  void set_action1(const TriggerActionRecord& record) {
+    action1_ = MakeTriggerAction(record);
+  }
+  void set_action2(const TriggerActionRecord& record) {
+    action2_ = MakeTriggerAction(record);
+  }
+  [[nodiscard]] MultiStyle action_control() const { return action_control_; }
+  void set_action_control(const MultiStyle value) { action_control_ = value; }
+
+ private:
+  // True while the object occupies its heap slot. operator new sets this
+  // before the constructor runs; the initializer must agree with it.
+  bool is_active_ : 1 = true;
+
+  Persistence persistence_ = Persistence::kVolatile;
+
+  // The house the trigger belongs to: the one its house events are about and
+  // the one its actions affect when they name no house of their own.
+  HousesType house_ = HOUSE_SPAIN;
+
+  // The events that spring the trigger. event2_ only counts when
+  // event_control_ is not kOnly.
+  TriggerEvent event1_;
+  TriggerEvent event2_;
+  MultiStyle event_control_ = MultiStyle::kOnly;
+
+  // The actions performed when the trigger springs; never null. action2_ is
+  // only performed when action_control_ is kAnd or event_control_ is kLinked.
+  std::unique_ptr<TriggerAction> action1_ = MakeTriggerAction({});
+  std::unique_ptr<TriggerAction> action2_ = MakeTriggerAction({});
+  MultiStyle action_control_ = MultiStyle::kOnly;  // kOnly or kAnd.
 };
 
 extern template void TriggerType::Serialize<ArchiveWriter>(ArchiveWriter&);

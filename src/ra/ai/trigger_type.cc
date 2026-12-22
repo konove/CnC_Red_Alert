@@ -56,7 +56,7 @@ TriggerType::~TriggerType() = default;
 void* TriggerType::operator new(std::size_t /*unused*/) noexcept {
   void* memory = TheObjectHeaps().trigger_type().Allocate();
   if (memory) {
-    static_cast<TriggerType*>(memory)->is_active = true;
+    static_cast<TriggerType*>(memory)->is_active_ = true;
   }
 
   return memory;
@@ -64,16 +64,16 @@ void* TriggerType::operator new(std::size_t /*unused*/) noexcept {
 
 void TriggerType::operator delete(void* memory) {
   if (memory) {
-    static_cast<TriggerType*>(memory)->is_active = false;
+    static_cast<TriggerType*>(memory)->is_active_ = false;
   }
   TheObjectHeaps().trigger_type().Free(static_cast<TriggerType*>(memory));
 }
 
 void TriggerType::Detach(const Target target) {
-  event1.Detach(target);
-  event2.Detach(target);
-  action1->Detach(target);
-  action2->Detach(target);
+  event1_.Detach(target);
+  event2_.Detach(target);
+  action1_->Detach(target);
+  action2_->Detach(target);
 }
 
 std::string TriggerType::Description() const {
@@ -82,7 +82,7 @@ std::string TriggerType::Description() const {
   }
   // Marks for how the second event and action are used: '.' for unused.
   char event_mark = '.';
-  switch (event_control) {
+  switch (event_control_) {
     case MultiStyle::kAnd:
       event_mark = '&';
       break;
@@ -101,35 +101,35 @@ std::string TriggerType::Description() const {
   }
 
   char action_mark = '.';
-  if (action_control == MultiStyle::kAnd) {
+  if (action_control_ == MultiStyle::kAnd) {
     action_mark = '&';
   }
 
   // The first event's value, when it has one worth showing.
   std::string value_text;
-  switch (EventNeed(event1.type())) {
+  switch (EventNeed(event1_.type())) {
     case NeedType::kNumber:
-      value_text = absl::StrCat(event1.value());
+      value_text = absl::StrCat(event1_.value());
       break;
 
     case NeedType::kUnit:
       value_text =
-          TextString(UnitTypeClass::As_Reference(event1.unit()).Full_Name());
+          TextString(UnitTypeClass::As_Reference(event1_.unit()).Full_Name());
       break;
 
     case NeedType::kAircraft:
       value_text = TextString(
-          AircraftTypeClass::As_Reference(event1.aircraft()).Full_Name());
+          AircraftTypeClass::As_Reference(event1_.aircraft()).Full_Name());
       break;
 
     case NeedType::kStructure:
       value_text = TextString(
-          BuildingTypeClass::As_Reference(event1.structure()).Full_Name());
+          BuildingTypeClass::As_Reference(event1_.structure()).Full_Name());
       break;
 
     case NeedType::kInfantry:
       value_text = TextString(
-          InfantryTypeClass::As_Reference(event1.infantry()).Full_Name());
+          InfantryTypeClass::As_Reference(event1_.infantry()).Full_Name());
       break;
 
     case NeedType::kNone:
@@ -154,24 +154,24 @@ std::string TriggerType::Description() const {
 
   // Persistence mark: V(olatile), S(emi-persistent) or P(ersistent).
   char persistence_mark = 'V';
-  if (persistence == Persistence::kSemiPersistent) {
+  if (persistence_ == Persistence::kSemiPersistent) {
     persistence_mark = 'S';
   }
-  if (persistence == Persistence::kPersistent) {
+  if (persistence_ == Persistence::kPersistent) {
     persistence_mark = 'P';
   }
 
   return absl::StrFormat("%4.4s\t %s %c%c%c  %s%s", IniName,
-                         HouseTypeClass::As_Reference(house).Suffix,
+                         HouseTypeClass::As_Reference(house_).Suffix,
                          persistence_mark, event_mark, action_mark,
-                         EventName(event1.type()), value_text);
+                         EventName(event1_.type()), value_text);
 }
 
 TriggerAttachment TriggerType::AttachesTo() const {
-  TriggerAttachment attach = ra::EventAttachment(event1.type());
+  TriggerAttachment attach = ra::EventAttachment(event1_.type());
 
-  if (event_control != MultiStyle::kOnly) {
-    attach = attach | ra::EventAttachment(event2.type());
+  if (event_control_ != MultiStyle::kOnly) {
+    attach = attach | ra::EventAttachment(event2_.type());
   }
   return attach;
 }
@@ -209,18 +209,18 @@ void TriggerType::ReadIniEntry(const std::string_view name,
   Set_Name(name);
 
   base::Tokenizer tokens(entry);
-  persistence =
+  persistence_ =
       static_cast<Persistence>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  house = static_cast<HousesType>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  event_control =
+  house_ = static_cast<HousesType>(base::ParseIntegerOr<int>(tokens.Next(), 0));
+  event_control_ =
       static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  action_control =
+  action_control_ =
       static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
 
-  event1.ReadIni(tokens);
-  event2.ReadIni(tokens);
-  action1 = MakeTriggerAction(ReadTriggerActionRecord(tokens));
-  action2 = MakeTriggerAction(ReadTriggerActionRecord(tokens));
+  event1_.ReadIni(tokens);
+  event2_.ReadIni(tokens);
+  action1_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
+  action2_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
 }
 
 void TriggerType::WriteIni(engine::file::IniFile& ini) {
@@ -240,21 +240,21 @@ void TriggerType::WriteIni(engine::file::IniFile& ini) {
 
 std::string TriggerType::ToIniEntry() const {
   // The enums are stored as their numbers, which ReadIniEntry() casts back.
-  std::string entry =
-      std::format("{},{},{},{},", std::to_underlying(persistence),
-                  std::to_underlying(house), std::to_underlying(event_control),
-                  std::to_underlying(action_control));
+  std::string entry = std::format(
+      "{},{},{},{},", std::to_underlying(persistence_),
+      std::to_underlying(house_), std::to_underlying(event_control_),
+      std::to_underlying(action_control_));
 
-  entry += event1.ToIniEntry();
+  entry += event1_.ToIniEntry();
   entry += ',';
 
-  entry += event2.ToIniEntry();
+  entry += event2_.ToIniEntry();
   entry += ',';
 
-  entry += ra::ToIniEntry(action1->ToRecord());
+  entry += ra::ToIniEntry(action1_->ToRecord());
   entry += ',';
 
-  entry += ra::ToIniEntry(action2->ToRecord());
+  entry += ra::ToIniEntry(action2_->ToRecord());
   return entry;
 }
 

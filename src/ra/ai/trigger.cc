@@ -60,9 +60,9 @@ TriggerInstance::~TriggerInstance() {
   // "allow win" (unless the action control is "only"), but only the first
   // action is checked here, so such a trigger blocks its house's win forever.
   if (TheGameState().active() && type_ != nullptr &&
-      type_->house != HOUSE_NONE &&
-      type_->action1->type() == TriggerActionType::kAllowWin) {
-    if (HouseClass* house = HouseClass::As_Pointer(type_->house)) {
+      type_->house() != HOUSE_NONE &&
+      type_->action1().type() == TriggerActionType::kAllowWin) {
+    if (HouseClass* house = HouseClass::As_Pointer(type_->house())) {
       if (house->Blockage != 0) {
         house->Blockage--;
       }
@@ -79,8 +79,8 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
                              Cell cell, const bool forced) {
   DCHECK_HEAP_SLOT(TheObjectHeaps().trigger(), this);
 
-  const bool event1_happened = type_->event1.HasHappened(
-      event1_state_, event, type_->house, object, forced);
+  const bool event1_happened = type_->event1().HasHappened(
+      event1_state_, event, type_->house(), object, forced);
   bool event2_happened = false;
   bool events_happened = false;
 
@@ -91,21 +91,21 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
   } else {
     // The event control decides whether the trigger needs its first event,
     // both events, or either of them.
-    switch (type_->event_control) {
+    switch (type_->event_control()) {
       case MultiStyle::kOnly:
         events_happened = event1_happened;
         break;
 
       case MultiStyle::kAnd:
-        event2_happened = type_->event2.HasHappened(
-            event2_state_, event, type_->house, object, forced);
+        event2_happened = type_->event2().HasHappened(
+            event2_state_, event, type_->house(), object, forced);
         events_happened = event1_happened && event2_happened;
         break;
 
       case MultiStyle::kLinked:
       case MultiStyle::kOr:
-        event2_happened = type_->event2.HasHappened(
-            event2_state_, event, type_->house, object, forced);
+        event2_happened = type_->event2().HasHappened(
+            event2_state_, event, type_->house(), object, forced);
         events_happened = event1_happened || event2_happened;
         break;
       default:
@@ -118,7 +118,7 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
 
   // A semi-persistent trigger only acts once every object and cell it is
   // attached to has set it off.
-  if (type_->persistence == TriggerType::Persistence::kSemiPersistent) {
+  if (type_->persistence() == TriggerType::Persistence::kSemiPersistent) {
     // Let go of whatever set it off, so that one cannot set it off again,
     // and count one attachment fewer. Cell{} (index 0) is the "no cell"
     // the callers pass.
@@ -142,19 +142,21 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
   // event, and never checks the second). Otherwise the action control
   // decides whether one action or both run.
   bool performed = false;
-  const TriggerActionContext context{
-      .house = type_->house, .object = object, .trigger_id = ID, .cell = cell};
-  if (type_->event_control == MultiStyle::kLinked) {
+  const TriggerActionContext context{.house = type_->house(),
+                                     .object = object,
+                                     .trigger_id = ID,
+                                     .cell = cell};
+  if (type_->event_control() == MultiStyle::kLinked) {
     if (event1_happened) {
-      performed |= type_->action1->Perform(context);
+      performed |= type_->mutable_action1().Perform(context);
     }
     if (event2_happened) {
-      performed |= type_->action2->Perform(context);
+      performed |= type_->mutable_action2().Perform(context);
     }
   } else {
-    performed |= type_->action1->Perform(context);
-    if (type_->action_control != MultiStyle::kOnly) {
-      performed |= type_->action2->Perform(context);
+    performed |= type_->mutable_action1().Perform(context);
+    if (type_->action_control() != MultiStyle::kOnly) {
+      performed |= type_->mutable_action2().Perform(context);
     }
   }
   // An action may have destroyed this trigger (TriggerActionType::
@@ -176,8 +178,8 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
   // count is checked again because an action can attach the trigger to new
   // objects (a team carrying it takes on members through
   // ObjectClass::Attach_Trigger()).
-  if (type_->persistence == TriggerType::Persistence::kVolatile ||
-      (type_->persistence == TriggerType::Persistence::kSemiPersistent &&
+  if (type_->persistence() == TriggerType::Persistence::kVolatile ||
+      (type_->persistence() == TriggerType::Persistence::kSemiPersistent &&
        attach_count_ <= 1)) {
     Detach_This_From_All(AsTarget());
     delete this;
@@ -196,9 +198,9 @@ Target TriggerInstance::AsTarget() const {
   return Target::Make(RTTI_TRIGGER, ID);
 }
 
-void TriggerInstance::RearmEvent1() { type_->event1.Reset(event1_state_); }
+void TriggerInstance::RearmEvent1() { type_->event1().Reset(event1_state_); }
 
-void TriggerInstance::RearmEvent2() { type_->event2.Reset(event2_state_); }
+void TriggerInstance::RearmEvent2() { type_->event2().Reset(event2_state_); }
 
 void* TriggerInstance::operator new(std::size_t /*unused*/) noexcept {
   void* slot = TheObjectHeaps().trigger().Allocate();

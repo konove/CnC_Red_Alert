@@ -66,7 +66,7 @@ class TriggerTypeTest : public GameFixture {
   static std::string DescriptionPrefix(const TriggerType& type,
                                        const std::string_view marks) {
     return absl::StrCat(type.Name(), "\t ",
-                        HouseTypeClass::As_Reference(type.house).Suffix, " ",
+                        HouseTypeClass::As_Reference(type.house()).Suffix, " ",
                         marks, "  ");
   }
 
@@ -75,12 +75,12 @@ class TriggerTypeTest : public GameFixture {
 };
 
 TEST_F(TriggerTypeTest, ANewTriggerTypeIsVolatileWithOneEventAndOneAction) {
-  EXPECT_TRUE(trigger_type_->is_active);
-  EXPECT_EQ(trigger_type_->persistence, TriggerType::Persistence::kVolatile);
-  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
-  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kOnly);
-  EXPECT_EQ(trigger_type_->event1.type(), TriggerEventType::kNone);
-  EXPECT_EQ(trigger_type_->action1->type(), TriggerActionType::kNone);
+  EXPECT_TRUE(trigger_type_->is_active());
+  EXPECT_EQ(trigger_type_->persistence(), TriggerType::Persistence::kVolatile);
+  EXPECT_EQ(trigger_type_->event_control(), MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->action_control(), MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->event1().type(), TriggerEventType::kNone);
+  EXPECT_EQ(trigger_type_->action1().type(), TriggerActionType::kNone);
   EXPECT_EQ(trigger_type_->ID, 0);
 }
 
@@ -127,47 +127,46 @@ TEST_F(TriggerTypeTest, FromNameGivesNullForAnUnknownOrEmptyName) {
 }
 
 TEST_F(TriggerTypeTest, DetachClearsTheTeamTypeOfItsEventsAndActions) {
-  trigger_type_->event1.set_team_type(team_type_);
-  trigger_type_->event2.set_team_type(team_type_);
-  trigger_type_->action1 = MakeTriggerAction(
+  trigger_type_->mutable_event1().set_team_type(team_type_);
+  trigger_type_->mutable_event2().set_team_type(team_type_);
+  trigger_type_->set_action1(
       {.type = TriggerActionType::kCreateTeam, .team_type = team_type_});
-  trigger_type_->action2 = MakeTriggerAction(
+  trigger_type_->set_action2(
       {.type = TriggerActionType::kCreateTeam, .team_type = team_type_});
 
   trigger_type_->Detach(team_type_->As_Target());
 
-  EXPECT_EQ(trigger_type_->event1.team_type(), nullptr);
-  EXPECT_EQ(trigger_type_->event2.team_type(), nullptr);
-  EXPECT_EQ(trigger_type_->action1->ToRecord().team_type, nullptr);
-  EXPECT_EQ(trigger_type_->action2->ToRecord().team_type, nullptr);
+  EXPECT_EQ(trigger_type_->event1().team_type(), nullptr);
+  EXPECT_EQ(trigger_type_->event2().team_type(), nullptr);
+  EXPECT_EQ(trigger_type_->action1().ToRecord().team_type, nullptr);
+  EXPECT_EQ(trigger_type_->action2().ToRecord().team_type, nullptr);
 }
 
 TEST_F(TriggerTypeTest, DetachLeavesAnotherTeamTypeAlone) {
-  trigger_type_->event1.set_team_type(team_type_);
-  trigger_type_->event2.set_team_type(team_type_);
+  trigger_type_->mutable_event1().set_team_type(team_type_);
+  trigger_type_->mutable_event2().set_team_type(team_type_);
 
   trigger_type_->Detach(base::NewPooled<TeamType>()->As_Target());
 
-  EXPECT_EQ(trigger_type_->event1.team_type(), team_type_);
-  EXPECT_EQ(trigger_type_->event2.team_type(), team_type_);
+  EXPECT_EQ(trigger_type_->event1().team_type(), team_type_);
+  EXPECT_EQ(trigger_type_->event2().team_type(), team_type_);
 }
 
 TEST_F(TriggerTypeTest, DetachLeavesItsNamesakesAlone) {
-  trigger_type_->event1.set_team_type(team_type_);
-  trigger_type_->action1 =
-      MakeTriggerAction({.type = TriggerActionType::kForceTrigger,
-                         .trigger_type = trigger_type_});
+  trigger_type_->mutable_event1().set_team_type(team_type_);
+  trigger_type_->set_action1({.type = TriggerActionType::kForceTrigger,
+                              .trigger_type = trigger_type_});
 
   // A trigger type in the same slot number as the team type.
   trigger_type_->Detach(trigger_type_->As_Target());
 
-  EXPECT_EQ(trigger_type_->event1.team_type(), team_type_);
-  EXPECT_EQ(trigger_type_->action1->ToRecord().trigger_type, nullptr);
+  EXPECT_EQ(trigger_type_->event1().team_type(), team_type_);
+  EXPECT_EQ(trigger_type_->action1().ToRecord().trigger_type, nullptr);
 }
 
 TEST_F(TriggerTypeTest, OneEventAttachesWhereThatEventDoes) {
-  trigger_type_->event1.set_type(TriggerEventType::kPlayerEntered);
-  trigger_type_->event2.set_type(TriggerEventType::kTime);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kPlayerEntered);
+  trigger_type_->mutable_event2().set_type(TriggerEventType::kTime);
   ASSERT_NE(EventAttachment(TriggerEventType::kPlayerEntered),
             EventAttachment(TriggerEventType::kPlayerEntered) |
                 EventAttachment(TriggerEventType::kTime));
@@ -177,11 +176,11 @@ TEST_F(TriggerTypeTest, OneEventAttachesWhereThatEventDoes) {
 }
 
 TEST_F(TriggerTypeTest, TwoEventsAttachWhereEitherDoes) {
-  trigger_type_->event1.set_type(TriggerEventType::kPlayerEntered);
-  trigger_type_->event2.set_type(TriggerEventType::kTime);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kPlayerEntered);
+  trigger_type_->mutable_event2().set_type(TriggerEventType::kTime);
   for (const MultiStyle control :
        {MultiStyle::kAnd, MultiStyle::kOr, MultiStyle::kLinked}) {
-    trigger_type_->event_control = control;
+    trigger_type_->set_event_control(control);
     EXPECT_EQ(trigger_type_->AttachesTo(),
               EventAttachment(TriggerEventType::kPlayerEntered) |
                   EventAttachment(TriggerEventType::kTime));
@@ -198,23 +197,23 @@ TEST_F(TriggerTypeTest, ReadIniEntrySetsEveryField) {
   type->ReadIniEntry("wave", kEntry);
 
   EXPECT_EQ(type->Name(), std::string_view("wave"));
-  EXPECT_EQ(type->persistence, TriggerType::Persistence::kPersistent);
-  EXPECT_EQ(type->house, static_cast<HousesType>(1));
-  EXPECT_EQ(type->event_control, MultiStyle::kOr);
-  EXPECT_EQ(type->action_control, MultiStyle::kAnd);
-  EXPECT_EQ(type->event1.type(), TriggerEventType::kTime);
-  EXPECT_EQ(type->event1.team_type(), nullptr);
-  EXPECT_EQ(type->event1.value(), 50);
-  EXPECT_EQ(type->event2.type(), TriggerEventType::kLeavesMap);
-  EXPECT_EQ(type->event2.team_type(), team_type_);
-  EXPECT_EQ(type->action1->type(), TriggerActionType::kCreateTeam);
-  EXPECT_EQ(type->action1->ToRecord().team_type, team_type_);
-  EXPECT_EQ(type->action1->ToRecord().trigger_type, nullptr);
+  EXPECT_EQ(type->persistence(), TriggerType::Persistence::kPersistent);
+  EXPECT_EQ(type->house(), static_cast<HousesType>(1));
+  EXPECT_EQ(type->event_control(), MultiStyle::kOr);
+  EXPECT_EQ(type->action_control(), MultiStyle::kAnd);
+  EXPECT_EQ(type->event1().type(), TriggerEventType::kTime);
+  EXPECT_EQ(type->event1().team_type(), nullptr);
+  EXPECT_EQ(type->event1().value(), 50);
+  EXPECT_EQ(type->event2().type(), TriggerEventType::kLeavesMap);
+  EXPECT_EQ(type->event2().team_type(), team_type_);
+  EXPECT_EQ(type->action1().type(), TriggerActionType::kCreateTeam);
+  EXPECT_EQ(type->action1().ToRecord().team_type, team_type_);
+  EXPECT_EQ(type->action1().ToRecord().trigger_type, nullptr);
   // A team action takes no value.
-  EXPECT_EQ(type->action1->ToRecord().value, -1);
-  EXPECT_EQ(type->action2->type(), TriggerActionType::kForceTrigger);
-  EXPECT_EQ(type->action2->ToRecord().team_type, nullptr);
-  EXPECT_EQ(type->action2->ToRecord().trigger_type, trigger_type_);
+  EXPECT_EQ(type->action1().ToRecord().value, -1);
+  EXPECT_EQ(type->action2().type(), TriggerActionType::kForceTrigger);
+  EXPECT_EQ(type->action2().ToRecord().team_type, nullptr);
+  EXPECT_EQ(type->action2().ToRecord().trigger_type, trigger_type_);
 }
 
 TEST_F(TriggerTypeTest, ToIniEntryWritesWhatReadIniEntryReads) {
@@ -225,18 +224,18 @@ TEST_F(TriggerTypeTest, ToIniEntryWritesWhatReadIniEntryReads) {
 }
 
 TEST_F(TriggerTypeTest, MissingFieldsReadAsZero) {
-  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
-  trigger_type_->event_control = MultiStyle::kLinked;
-  trigger_type_->action_control = MultiStyle::kAnd;
+  trigger_type_->set_persistence(TriggerType::Persistence::kPersistent);
+  trigger_type_->set_event_control(MultiStyle::kLinked);
+  trigger_type_->set_action_control(MultiStyle::kAnd);
 
   trigger_type_->ReadIniEntry("bare", "");
 
-  EXPECT_EQ(trigger_type_->persistence, TriggerType::Persistence::kVolatile);
-  EXPECT_EQ(trigger_type_->house, static_cast<HousesType>(0));
-  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
-  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kOnly);
-  EXPECT_EQ(trigger_type_->event1.type(), TriggerEventType::kNone);
-  EXPECT_EQ(trigger_type_->action1->type(), TriggerActionType::kNone);
+  EXPECT_EQ(trigger_type_->persistence(), TriggerType::Persistence::kVolatile);
+  EXPECT_EQ(trigger_type_->house(), static_cast<HousesType>(0));
+  EXPECT_EQ(trigger_type_->event_control(), MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->action_control(), MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->event1().type(), TriggerEventType::kNone);
+  EXPECT_EQ(trigger_type_->action1().type(), TriggerActionType::kNone);
 }
 
 TEST_F(TriggerTypeTest, ReadIniCreatesATriggerTypePerEntry) {
@@ -253,11 +252,11 @@ TEST_F(TriggerTypeTest, ReadIniCreatesATriggerTypePerEntry) {
   const TriggerType* const dawn = TriggerType::FromName("dawn");
   ASSERT_NE(wave, nullptr);
   ASSERT_NE(dawn, nullptr);
-  EXPECT_EQ(wave->event1.value(), 50);
+  EXPECT_EQ(wave->event1().value(), 50);
   // The trigger in slot 0, which is the first entry: itself.
-  EXPECT_EQ(wave->action2->ToRecord().trigger_type, wave);
-  EXPECT_EQ(dawn->action1->type(), TriggerActionType::kWin);
-  EXPECT_EQ(dawn->event1.value(), 5);
+  EXPECT_EQ(wave->action2().ToRecord().trigger_type, wave);
+  EXPECT_EQ(dawn->action1().type(), TriggerActionType::kWin);
+  EXPECT_EQ(dawn->event1().value(), 5);
 }
 
 // From format 2 an action gives its trigger type's heap slot, which may be a
@@ -274,10 +273,10 @@ TEST_F(TriggerTypeTest, ReadIniResolvesALaterSlotInTheCurrentFormat) {
 
   const TriggerType* const first = TriggerType::FromName("frst");
   ASSERT_NE(first, nullptr);
-  EXPECT_EQ(first->action1->ToRecord().trigger_type,
+  EXPECT_EQ(first->action1().ToRecord().trigger_type,
             TriggerType::FromName("last"));
   // Slot 2 exists but the scenario never filled it.
-  EXPECT_EQ(first->action2->ToRecord().trigger_type, nullptr);
+  EXPECT_EQ(first->action2().ToRecord().trigger_type, nullptr);
 }
 
 TEST_F(TriggerTypeTest, ReadIniDropsTheEntriesTheHeapHasNoRoomFor) {
@@ -321,10 +320,10 @@ TEST_F(TriggerTypeTest, ReadIniResolvesTriggerNamesInTheOldFormats) {
   const TriggerType* const last = TriggerType::FromName("last");
   ASSERT_NE(first, nullptr);
   ASSERT_NE(last, nullptr);
-  EXPECT_EQ(first->action1->ToRecord().trigger_type, last);
+  EXPECT_EQ(first->action1().ToRecord().trigger_type, last);
   // A name no trigger type has resolves to none.
-  EXPECT_EQ(first->action2->ToRecord().trigger_type, nullptr);
-  EXPECT_EQ(last->action1->ToRecord().trigger_type, nullptr);
+  EXPECT_EQ(first->action2().ToRecord().trigger_type, nullptr);
+  EXPECT_EQ(last->action1().ToRecord().trigger_type, nullptr);
 }
 
 // The two action records of every trigger type, in heap order.
@@ -333,7 +332,7 @@ std::vector<std::array<TriggerActionRecord, 2>> ActionRecords() {
   for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
        index++) {
     const TriggerType* type = TheObjectHeaps().trigger_type().ActiveAt(index);
-    records.push_back({type->action1->ToRecord(), type->action2->ToRecord()});
+    records.push_back({type->action1().ToRecord(), type->action2().ToRecord()});
   }
   return records;
 }
@@ -432,10 +431,10 @@ TEST_F(TriggerTypeTest, TheDescriptionMarksPersistence) {
   if (!HasDescriptions()) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
-  trigger_type_->persistence = TriggerType::Persistence::kSemiPersistent;
+  trigger_type_->set_persistence(TriggerType::Persistence::kSemiPersistent);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "S..") + "-No Event-");
-  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
+  trigger_type_->set_persistence(TriggerType::Persistence::kPersistent);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "P..") + "-No Event-");
 }
@@ -444,16 +443,16 @@ TEST_F(TriggerTypeTest, TheDescriptionMarksTheSecondEventAndAction) {
   if (!HasDescriptions()) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
-  trigger_type_->event_control = MultiStyle::kAnd;
+  trigger_type_->set_event_control(MultiStyle::kAnd);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V&.") + "-No Event-");
-  trigger_type_->event_control = MultiStyle::kOr;
+  trigger_type_->set_event_control(MultiStyle::kOr);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V|.") + "-No Event-");
-  trigger_type_->event_control = MultiStyle::kLinked;
+  trigger_type_->set_event_control(MultiStyle::kLinked);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V=.") + "-No Event-");
-  trigger_type_->action_control = MultiStyle::kAnd;
+  trigger_type_->set_action_control(MultiStyle::kAnd);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V=&") + "-No Event-");
 }
@@ -462,8 +461,8 @@ TEST_F(TriggerTypeTest, TheDescriptionAddsTheNumberAnEventTakes) {
   if (!HasDescriptions()) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
-  trigger_type_->event1.set_type(TriggerEventType::kCredits);
-  trigger_type_->event1.set_value(50);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kCredits);
+  trigger_type_->mutable_event1().set_value(50);
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V..") + "Credits exceed...50");
 }
@@ -493,8 +492,8 @@ TEST_F(TriggerTypeObjectNameTest, TheDescriptionNamesTheUnitAnEventTakes) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
   SetText(UnitTypeClass::As_Reference(UNIT_JEEP).Full_Name(), "Ranger");
-  trigger_type_->event1.set_type(TriggerEventType::kBuildUnit);
-  trigger_type_->event1.set_unit(UNIT_JEEP);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kBuildUnit);
+  trigger_type_->mutable_event1().set_unit(UNIT_JEEP);
 
   EXPECT_TRUE(DescriptionEnding().ends_with("Ranger")) << DescriptionEnding();
 }
@@ -504,8 +503,8 @@ TEST_F(TriggerTypeObjectNameTest, TheDescriptionNamesTheAircraftAnEventTakes) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
   SetText(AircraftTypeClass::As_Reference(AIRCRAFT_HIND).Full_Name(), "Hind");
-  trigger_type_->event1.set_type(TriggerEventType::kBuildAircraft);
-  trigger_type_->event1.set_aircraft(AIRCRAFT_HIND);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kBuildAircraft);
+  trigger_type_->mutable_event1().set_aircraft(AIRCRAFT_HIND);
 
   EXPECT_TRUE(DescriptionEnding().ends_with("Hind")) << DescriptionEnding();
 }
@@ -516,8 +515,8 @@ TEST_F(TriggerTypeObjectNameTest, TheDescriptionNamesTheBuildingAnEventTakes) {
   }
   SetText(BuildingTypeClass::As_Reference(STRUCT_POWER).Full_Name(),
           "Power Plant");
-  trigger_type_->event1.set_type(TriggerEventType::kBuildBuilding);
-  trigger_type_->event1.set_structure(STRUCT_POWER);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kBuildBuilding);
+  trigger_type_->mutable_event1().set_structure(STRUCT_POWER);
 
   EXPECT_TRUE(DescriptionEnding().ends_with("Power Plant"))
       << DescriptionEnding();
@@ -529,8 +528,8 @@ TEST_F(TriggerTypeObjectNameTest, TheDescriptionNamesTheInfantryAnEventTakes) {
   }
   SetText(InfantryTypeClass::As_Reference(INFANTRY_E1).Full_Name(),
           "Rifle Infantry");
-  trigger_type_->event1.set_type(TriggerEventType::kBuildInfantry);
-  trigger_type_->event1.set_infantry(INFANTRY_E1);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kBuildInfantry);
+  trigger_type_->mutable_event1().set_infantry(INFANTRY_E1);
 
   EXPECT_TRUE(DescriptionEnding().ends_with("Rifle Infantry"))
       << DescriptionEnding();
@@ -545,17 +544,17 @@ TEST_F(TriggerTypeTest, ASavedHeapLoadsEveryTriggerTypeIntoItsOldSlot) {
   auto* const second = base::NewPooled<TriggerType>();
   second->Set_Name("wave");
   base::DeletePooled(gap);
-  trigger_type_->house = HOUSE_USSR;
-  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
-  trigger_type_->event_control = MultiStyle::kAnd;
-  trigger_type_->action_control = MultiStyle::kAnd;
-  trigger_type_->event1.set_type(TriggerEventType::kCredits);
-  trigger_type_->event1.set_value(50);
-  trigger_type_->event2.set_type(TriggerEventType::kLeavesMap);
-  trigger_type_->event2.set_team_type(team_type_);
-  trigger_type_->action1 = MakeTriggerAction(
+  trigger_type_->set_house(HOUSE_USSR);
+  trigger_type_->set_persistence(TriggerType::Persistence::kPersistent);
+  trigger_type_->set_event_control(MultiStyle::kAnd);
+  trigger_type_->set_action_control(MultiStyle::kAnd);
+  trigger_type_->mutable_event1().set_type(TriggerEventType::kCredits);
+  trigger_type_->mutable_event1().set_value(50);
+  trigger_type_->mutable_event2().set_type(TriggerEventType::kLeavesMap);
+  trigger_type_->mutable_event2().set_team_type(team_type_);
+  trigger_type_->set_action1(
       {.type = TriggerActionType::kCreateTeam, .team_type = team_type_});
-  trigger_type_->action2 = MakeTriggerAction(
+  trigger_type_->set_action2(
       {.type = TriggerActionType::kForceTrigger, .trigger_type = second});
   const std::string entry = trigger_type_->ToIniEntry();
   std::vector<std::byte> saved;
@@ -574,12 +573,12 @@ TEST_F(TriggerTypeTest, ASavedHeapLoadsEveryTriggerTypeIntoItsOldSlot) {
   TriggerType* const loaded = TriggerType::FromName("alrm");
   ASSERT_EQ(loaded, trigger_type_);
   EXPECT_EQ(TriggerType::FromName("wave"), second);
-  EXPECT_TRUE(loaded->is_active);
+  EXPECT_TRUE(loaded->is_active());
   EXPECT_EQ(loaded->ID, 0);
   EXPECT_EQ(second->ID, 2);
   EXPECT_EQ(loaded->ToIniEntry(), entry);
-  EXPECT_EQ(loaded->event2.team_type(), team_type_);
-  EXPECT_EQ(loaded->action2->ToRecord().trigger_type, second);
+  EXPECT_EQ(loaded->event2().team_type(), team_type_);
+  EXPECT_EQ(loaded->action2().ToRecord().trigger_type, second);
 }
 
 // Draws a trigger type as a list entry on a page of its own. Each colour

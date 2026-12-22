@@ -197,16 +197,16 @@ template void TriggerActionRecord::Serialize(ArchiveReader&);
 template <class Archive>
 void TriggerType::Serialize(Archive& ar) {
   AbstractTypeClass::Serialize(ar);
-  bool active = is_active;
+  bool active = is_active_;
   // The actions travel as their records.
-  TriggerActionRecord record1 = action1->ToRecord();
-  TriggerActionRecord record2 = action2->ToRecord();
-  ar(active, persistence, house, event1, event2, event_control, record1,
-     record2, action_control);
-  is_active = active;
+  TriggerActionRecord record1 = action1_->ToRecord();
+  TriggerActionRecord record2 = action2_->ToRecord();
+  ar(active, persistence_, house_, event1_, event2_, event_control_, record1,
+     record2, action_control_);
+  is_active_ = active;
   if constexpr (Archive::kIsReading) {
-    action1 = MakeTriggerAction(record1);
-    action2 = MakeTriggerAction(record2);
+    action1_ = MakeTriggerAction(record1);
+    action2_ = MakeTriggerAction(record2);
   }
 }
 template void TriggerType::Serialize(ArchiveWriter&);

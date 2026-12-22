@@ -138,7 +138,7 @@ TEST_F(TriggerListTest, DeletingTwiceRemovesTheFirstTwo) {
 // Edit opens the trigger dialog on the entry clicked; the list keeps that
 // entry selected when it comes back.
 TEST_F(TriggerListTest, EditOpensTheDialogOnTheEntryClicked) {
-  TriggerType::FromName("mike")->action_control = MultiStyle::kOnly;
+  TriggerType::FromName("mike")->set_action_control(MultiStyle::kOnly);
   // The trigger dialog's second-action button, under its first action list.
   constexpr int kActionControlX = 45 + 5;
   constexpr int kActionControlY = 120 + 11 + 3;
@@ -161,8 +161,8 @@ TEST_F(TriggerListTest, EditOpensTheDialogOnTheEntryClicked) {
   EXPECT_TRUE(player().finished());
   // The trigger edited was the one clicked, and the one then deleted.
   EXPECT_FALSE(Exists("mike"));
-  EXPECT_EQ(TriggerType::FromName("Alfa")->action_control, MultiStyle::kOnly);
-  EXPECT_EQ(TriggerType::FromName("zulu")->action_control, MultiStyle::kOnly);
+  EXPECT_EQ(TriggerType::FromName("Alfa")->action_control(), MultiStyle::kOnly);
+  EXPECT_EQ(TriggerType::FromName("zulu")->action_control(), MultiStyle::kOnly);
 }
 
 TEST_F(TriggerListTest, NewAddsTheTriggerTheDialogAccepts) {

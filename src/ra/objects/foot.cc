@@ -1479,10 +1479,10 @@ bool FootClass::Per_Cell_Process(PCPType why) {
         trigger =
             TheMap().at(Cell::FromXY(index + TheMap().MapCellX, y)).Trigger;
         if ((trigger != nullptr) &&
-            (trigger->type()->event1.type() ==
+            (trigger->type()->event1().type() ==
                  TriggerEventType::kCrossHorizontal ||
-             (trigger->type()->event_control != MultiStyle::kOnly &&
-              trigger->type()->event2.type() ==
+             (trigger->type()->event_control() != MultiStyle::kOnly &&
+              trigger->type()->event2().type() ==
                   TriggerEventType::kCrossHorizontal))) {
           trigger->Spring(TriggerEventType::kCrossHorizontal, this,
                           Cell::Containing(Coord));
@@ -1499,10 +1499,10 @@ bool FootClass::Per_Cell_Process(PCPType why) {
         trigger =
             TheMap().at(Cell::FromXY(x, index + TheMap().MapCellY)).Trigger;
         if ((trigger != nullptr) &&
-            (trigger->type()->event1.type() ==
+            (trigger->type()->event1().type() ==
                  TriggerEventType::kCrossVertical ||
-             (trigger->type()->event_control != MultiStyle::kOnly &&
-              trigger->type()->event2.type() ==
+             (trigger->type()->event_control() != MultiStyle::kOnly &&
+              trigger->type()->event2().type() ==
                   TriggerEventType::kCrossVertical))) {
           trigger->Spring(TriggerEventType::kCrossVertical, this,
                           Cell::Containing(Coord));
@@ -1520,9 +1520,10 @@ bool FootClass::Per_Cell_Process(PCPType why) {
            TheWorld().map_trigger_id()++) {
         trigger =
             base::At(TheWorld().map_triggers(), TheWorld().map_trigger_id());
-        if ((trigger->type()->event1.type() == TriggerEventType::kEntersZone ||
-             (trigger->type()->event_control != MultiStyle::kOnly &&
-              trigger->type()->event2.type() ==
+        if ((trigger->type()->event1().type() ==
+                 TriggerEventType::kEntersZone ||
+             (trigger->type()->event_control() != MultiStyle::kOnly &&
+              trigger->type()->event2().type() ==
                   TriggerEventType::kEntersZone)) &&
             (TheMap()
                  .at(trigger->cell())

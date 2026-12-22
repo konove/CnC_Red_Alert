@@ -261,13 +261,13 @@ bool TriggerType::Edit() {
   event1_list.Sort(by_description);
   event2_list.Sort(by_description);
 
-  event1_list.Set_Selected_Index(&event_choices.at(event1.type()));
-  event2_list.Set_Selected_Index(&event_choices.at(event2.type()));
+  event1_list.Set_Selected_Index(&event_choices.at(event1_.type()));
+  event2_list.Set_Selected_Index(&event_choices.at(event2_.type()));
 
   // The dialog shows and edits the actions as records; OK makes the actions
   // from them.
-  TriggerActionRecord action1_record = action1->ToRecord();
-  TriggerActionRecord action2_record = action2->ToRecord();
+  TriggerActionRecord action1_record = action1_->ToRecord();
+  TriggerActionRecord action2_record = action2_->ToRecord();
 
   // The two action lists, likewise.
   base::EnumArray<TriggerActionType, ActionChoice> action_choices{};
@@ -328,10 +328,10 @@ bool TriggerType::Edit() {
       kUiSkin, kEvent1Number, event1_number_text, sizeof(event1_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent1DataX, kEvent1DataY},
       kDataWidth, 9, game::EditField::kNumeric);
-  if (const NeedType need = EventNeed(event1.type());
+  if (const NeedType need = EventNeed(event1_.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event1_number_text, sizeof(event1_number_text), "%d",
-                   static_cast<int>(event1.value()));
+                   static_cast<int>(event1_.value()));
   }
 
   char event2_number_text[kNumberSize] = "";
@@ -339,10 +339,10 @@ bool TriggerType::Edit() {
       kUiSkin, kEvent2Number, event2_number_text, sizeof(event2_number_text),
       FontType::kEditor, TPF_NOSHADOW, base::Point{kEvent2DataX, kEvent2DataY},
       kDataWidth, 9, game::EditField::kNumeric);
-  if (const NeedType need = EventNeed(event2.type());
+  if (const NeedType need = EventNeed(event2_.type());
       need == NeedType::kTime || need == NeedType::kNumber) {
     absl::SNPrintF(event2_number_text, sizeof(event2_number_text), "%d",
-                   static_cast<int>(event2.value()));
+                   static_cast<int>(event2_.value()));
   }
 
   char action1_number_text[kNumberSize] = "";
@@ -406,13 +406,13 @@ bool TriggerType::Edit() {
         TheObjectHeaps().team_type().ActiveAt(index)->IniName);
   }
 
-  if (event1.team_type() != nullptr) {
-    event1_team_list.Set_Selected_Index(event1.team_type()->IniName);
+  if (event1_.team_type() != nullptr) {
+    event1_team_list.Set_Selected_Index(event1_.team_type()->IniName);
   } else {
     event1_team_list.Set_Selected_Index(0);
   }
-  if (event2.team_type() != nullptr) {
-    event2_team_list.Set_Selected_Index(event2.team_type()->IniName);
+  if (event2_.team_type() != nullptr) {
+    event2_team_list.Set_Selected_Index(event2_.team_type()->IniName);
   } else {
     event2_team_list.Set_Selected_Index(0);
   }
@@ -648,15 +648,15 @@ bool TriggerType::Edit() {
         TextString(BuildingTypeClass::As_Reference(building).Full_Name()));
   }
 
-  if (EventNeed(event1.type()) == NeedType::kStructure) {
+  if (EventNeed(event1_.type()) == NeedType::kStructure) {
     event1_building_list.Set_Selected_Index(
-        static_cast<int>(event1.structure()));
+        static_cast<int>(event1_.structure()));
   } else {
     event1_building_list.Set_Selected_Index(0);
   }
-  if (EventNeed(event2.type()) == NeedType::kStructure) {
+  if (EventNeed(event2_.type()) == NeedType::kStructure) {
     event2_building_list.Set_Selected_Index(
-        static_cast<int>(event2.structure()));
+        static_cast<int>(event2_.structure()));
   } else {
     event2_building_list.Set_Selected_Index(0);
   }
@@ -684,15 +684,15 @@ bool TriggerType::Edit() {
         TextString(InfantryTypeClass::As_Reference(infantry).Full_Name()));
   }
 
-  if (EventNeed(event1.type()) == NeedType::kInfantry) {
+  if (EventNeed(event1_.type()) == NeedType::kInfantry) {
     event1_infantry_list.Set_Selected_Index(
-        static_cast<int>(event1.infantry()));
+        static_cast<int>(event1_.infantry()));
   } else {
     event1_infantry_list.Set_Selected_Index(0);
   }
-  if (EventNeed(event2.type()) == NeedType::kInfantry) {
+  if (EventNeed(event2_.type()) == NeedType::kInfantry) {
     event2_infantry_list.Set_Selected_Index(
-        static_cast<int>(event2.infantry()));
+        static_cast<int>(event2_.infantry()));
   } else {
     event2_infantry_list.Set_Selected_Index(0);
   }
@@ -720,15 +720,15 @@ bool TriggerType::Edit() {
         TextString(AircraftTypeClass::As_Reference(aircraft).Full_Name()));
   }
 
-  if (EventNeed(event1.type()) == NeedType::kAircraft) {
+  if (EventNeed(event1_.type()) == NeedType::kAircraft) {
     event1_aircraft_list.Set_Selected_Index(
-        static_cast<int>(event1.aircraft()));
+        static_cast<int>(event1_.aircraft()));
   } else {
     event1_aircraft_list.Set_Selected_Index(0);
   }
-  if (EventNeed(event2.type()) == NeedType::kAircraft) {
+  if (EventNeed(event2_.type()) == NeedType::kAircraft) {
     event2_aircraft_list.Set_Selected_Index(
-        static_cast<int>(event2.aircraft()));
+        static_cast<int>(event2_.aircraft()));
   } else {
     event2_aircraft_list.Set_Selected_Index(0);
   }
@@ -754,13 +754,13 @@ bool TriggerType::Edit() {
         TextString(UnitTypeClass::As_Reference(unit).Full_Name()));
   }
 
-  if (EventNeed(event1.type()) == NeedType::kUnit) {
-    event1_unit_list.Set_Selected_Index(static_cast<int>(event1.unit()));
+  if (EventNeed(event1_.type()) == NeedType::kUnit) {
+    event1_unit_list.Set_Selected_Index(static_cast<int>(event1_.unit()));
   } else {
     event1_unit_list.Set_Selected_Index(0);
   }
-  if (EventNeed(event2.type()) == NeedType::kUnit) {
-    event2_unit_list.Set_Selected_Index(static_cast<int>(event2.unit()));
+  if (EventNeed(event2_.type()) == NeedType::kUnit) {
+    event2_unit_list.Set_Selected_Index(static_cast<int>(event2_.unit()));
   } else {
     event2_unit_list.Set_Selected_Index(0);
   }
@@ -804,13 +804,13 @@ bool TriggerType::Edit() {
         HouseTypeClass::As_Reference(house_type).IniName);
   }
 
-  if (EventNeed(event1.type()) == NeedType::kHouse) {
-    event1_house_list.Set_Selected_Index(static_cast<int>(event1.house()));
+  if (EventNeed(event1_.type()) == NeedType::kHouse) {
+    event1_house_list.Set_Selected_Index(static_cast<int>(event1_.house()));
   } else {
     event1_house_list.Set_Selected_Index(0);
   }
-  if (EventNeed(event2.type()) == NeedType::kHouse) {
-    event2_house_list.Set_Selected_Index(static_cast<int>(event2.house()));
+  if (EventNeed(event2_.type()) == NeedType::kHouse) {
+    event2_house_list.Set_Selected_Index(static_cast<int>(event2_.house()));
   } else {
     event2_house_list.Set_Selected_Index(0);
   }
@@ -917,10 +917,10 @@ bool TriggerType::Edit() {
   for (const HousesType house_type : magic_enum::enum_values<HousesType>()) {
     owner_list.Add_Item(HouseTypeClass::As_Reference(house_type).IniName);
   }
-  if (house == HOUSE_NONE) {
-    house = HOUSE_GOOD;
+  if (house_ == HOUSE_NONE) {
+    house_ = HOUSE_GOOD;
   }
-  owner_list.Set_Selected_Index(static_cast<int>(house));
+  owner_list.Set_Selected_Index(static_cast<int>(house_));
 
   // The persistence list; the list index is the Persistence, so the names
   // must stay in the enum's order.
@@ -936,11 +936,11 @@ bool TriggerType::Edit() {
   for (const char* const name : kPersistenceNames) {
     persistence_list.Add_Item(name);
   }
-  persistence_list.Set_Selected_Index(static_cast<int>(persistence));
+  persistence_list.Set_Selected_Index(static_cast<int>(persistence_));
 
   // This button cycles through the four MultiStyle values for the events;
   // `event_style` is the one showing.
-  MultiStyle event_style = event_control;
+  MultiStyle event_style = event_control_;
   game::TextButton event_control_button(
       kUiSkin, kEventControlButton, TXT_TRIGGER_JUST_EVENT, kEButtonFont,
       kEButtonFlags, base::Point{event1_list.x(), event1_list.y() + 11}, 100,
@@ -948,7 +948,7 @@ bool TriggerType::Edit() {
 
   // This button toggles the second action. Linked events always have one, so
   // the button is hidden then and `has_second_action` is not consulted.
-  bool has_second_action = action_control != MultiStyle::kOnly;
+  bool has_second_action = action_control_ != MultiStyle::kOnly;
   game::TextButton action_control_button(
       kUiSkin, kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
       kEButtonFlags, base::Point{action1_list.x(), action1_list.y() + 11}, 100,
@@ -1408,8 +1408,8 @@ bool TriggerType::Edit() {
       // takes only the field it needs; the rest of its data is left alone.
       case KN_RETURN:
       case engine::window::ButtonKey(kButtonOk):
-        house = HousesType(owner_list.Current_Index());
-        persistence = Persistence(persistence_list.Current_Index());
+        house_ = HousesType(owner_list.Current_Index());
+        persistence_ = Persistence(persistence_list.Current_Index());
         if (std::string_view(name_text).empty()) {
           Set_Name("____");
         } else {
@@ -1417,39 +1417,39 @@ bool TriggerType::Edit() {
         }
 
         // The first event and its data.
-        event_control = event_style;
-        event1.set_type(*event1_list.Current_Item());
-        switch (EventNeed(event1.type())) {
+        event_control_ = event_style;
+        event1_.set_type(*event1_list.Current_Item());
+        switch (EventNeed(event1_.type())) {
           case NeedType::kHouse:
-            event1.set_house(HousesType(event1_house_list.Current_Index()));
+            event1_.set_house(HousesType(event1_house_list.Current_Index()));
             break;
 
           case NeedType::kNumber:
-            event1.set_value(
+            event1_.set_value(
                 base::ParseIntegerOr<int>(event1_number_edit.text(), 0));
             break;
 
           case NeedType::kStructure:
-            event1.set_structure(
+            event1_.set_structure(
                 StructType(event1_building_list.Current_Index()));
             break;
 
           case NeedType::kUnit:
-            event1.set_unit(UnitType(event1_unit_list.Current_Index()));
+            event1_.set_unit(UnitType(event1_unit_list.Current_Index()));
             break;
 
           case NeedType::kInfantry:
-            event1.set_infantry(
+            event1_.set_infantry(
                 InfantryType(event1_infantry_list.Current_Index()));
             break;
 
           case NeedType::kAircraft:
-            event1.set_aircraft(
+            event1_.set_aircraft(
                 AircraftType(event1_aircraft_list.Current_Index()));
             break;
 
           case NeedType::kTeam:
-            event1.set_team_type(
+            event1_.set_team_type(
                 TeamType::FromName(SelectedName(event1_team_list)));
             break;
           case NeedType::kNone:
@@ -1472,38 +1472,38 @@ bool TriggerType::Edit() {
 
         // The second event and its data. They are stored even when only one
         // event is in use.
-        event2.set_type(*event2_list.Current_Item());
-        switch (EventNeed(event2.type())) {
+        event2_.set_type(*event2_list.Current_Item());
+        switch (EventNeed(event2_.type())) {
           case NeedType::kHouse:
-            event2.set_house(HousesType(event2_house_list.Current_Index()));
+            event2_.set_house(HousesType(event2_house_list.Current_Index()));
             break;
 
           case NeedType::kNumber:
-            event2.set_value(
+            event2_.set_value(
                 base::ParseIntegerOr<int>(event2_number_edit.text(), 0));
             break;
 
           case NeedType::kStructure:
-            event2.set_structure(
+            event2_.set_structure(
                 StructType(event2_building_list.Current_Index()));
             break;
 
           case NeedType::kUnit:
-            event2.set_unit(UnitType(event2_unit_list.Current_Index()));
+            event2_.set_unit(UnitType(event2_unit_list.Current_Index()));
             break;
 
           case NeedType::kInfantry:
-            event2.set_infantry(
+            event2_.set_infantry(
                 InfantryType(event2_infantry_list.Current_Index()));
             break;
 
           case NeedType::kAircraft:
-            event2.set_aircraft(
+            event2_.set_aircraft(
                 AircraftType(event2_aircraft_list.Current_Index()));
             break;
 
           case NeedType::kTeam:
-            event2.set_team_type(
+            event2_.set_team_type(
                 TeamType::FromName(SelectedName(event2_team_list)));
             break;
           case NeedType::kNone:
@@ -1526,7 +1526,7 @@ bool TriggerType::Edit() {
 
         // The first action and its data. `has_second_action` converts to
         // MultiStyle::kOnly or MultiStyle::kAnd.
-        action_control = MultiStyle(has_second_action);
+        action_control_ = MultiStyle(has_second_action);
         action1_record.type = *action1_list.Current_Item();
         switch (ActionNeed(action1_record.type)) {
           case NeedType::kSpecial:
@@ -1659,8 +1659,8 @@ bool TriggerType::Edit() {
           default:
             break;
         }
-        action1 = MakeTriggerAction(action1_record);
-        action2 = MakeTriggerAction(action2_record);
+        action1_ = MakeTriggerAction(action1_record);
+        action2_ = MakeTriggerAction(action2_record);
         return true;
 
       case KN_ESC:

@@ -547,7 +547,7 @@ TEST_F(TriggerActionGameTest, DestroyTriggerKeepsTheListCursorsInPlace) {
 // Removing a surplus AI house while the scenario is read deletes its trigger
 // types and their triggers; a cell must not keep pointing at one.
 TEST_F(TriggerActionGameTest, ClobberingAHouseDetachesItsTriggers) {
-  trigger_type_->house = HOUSE_USSR;
+  trigger_type_->set_house(HOUSE_USSR);
   const Cell cell = Cell::FromXY(10, 10);
   TheMap().at(cell).Trigger = FindOrMakeTrigger(trigger_type_);
 

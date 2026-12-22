@@ -50,13 +50,13 @@ class TriggerTest : public GameFixture {
     // NOLINTNEXTLINE(cppcoreguidelines-prefer-member-initializer)
     type_ = base::NewPooled<TriggerType>();
     type_->Set_Name("alrm");
-    type_->house = HOUSE_USSR;
-    type_->event1.set_type(TriggerEventType::kAttacked);
-    type_->event2.set_type(TriggerEventType::kGlobalSet);
-    type_->event2.set_value(kEventGlobal);
-    type_->action1 = MakeTriggerAction(
+    type_->set_house(HOUSE_USSR);
+    type_->mutable_event1().set_type(TriggerEventType::kAttacked);
+    type_->mutable_event2().set_type(TriggerEventType::kGlobalSet);
+    type_->mutable_event2().set_value(kEventGlobal);
+    type_->set_action1(
         {.type = TriggerActionType::kSetGlobal, .value = kAction1Global});
-    type_->action2 = MakeTriggerAction(
+    type_->set_action2(
         {.type = TriggerActionType::kSetGlobal, .value = kAction2Global});
   }
 
@@ -89,7 +89,7 @@ TEST_F(TriggerTest, TheFirstEventSpringsAVolatileTriggerOnce) {
 }
 
 TEST_F(TriggerTest, BothEventsAreNeededWhenTheControlIsAnd) {
-  type_->event_control = MultiStyle::kAnd;
+  type_->set_event_control(MultiStyle::kAnd);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kAttacked));
@@ -102,7 +102,7 @@ TEST_F(TriggerTest, BothEventsAreNeededWhenTheControlIsAnd) {
 }
 
 TEST_F(TriggerTest, EitherEventIsEnoughWhenTheControlIsOr) {
-  type_->event_control = MultiStyle::kOr;
+  type_->set_event_control(MultiStyle::kOr);
   auto* const first = base::NewPooled<TriggerInstance>(type_);
   auto* const second = base::NewPooled<TriggerInstance>(type_);
 
@@ -118,7 +118,7 @@ TEST_F(TriggerTest, EitherEventIsEnoughWhenTheControlIsOr) {
 
 // With linked events, each event that happens performs its own action.
 TEST_F(TriggerTest, ALinkedEventPerformsOnlyItsOwnAction) {
-  type_->event_control = MultiStyle::kLinked;
+  type_->set_event_control(MultiStyle::kLinked);
   auto* const first = base::NewPooled<TriggerInstance>(type_);
   auto* const second = base::NewPooled<TriggerInstance>(type_);
 
@@ -134,7 +134,7 @@ TEST_F(TriggerTest, ALinkedEventPerformsOnlyItsOwnAction) {
 }
 
 TEST_F(TriggerTest, AForcedLinkedTriggerPerformsOnlyTheFirstAction) {
-  type_->event_control = MultiStyle::kLinked;
+  type_->set_event_control(MultiStyle::kLinked);
   TheScenario().SetGlobal(kEventGlobal, true);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
@@ -145,7 +145,7 @@ TEST_F(TriggerTest, AForcedLinkedTriggerPerformsOnlyTheFirstAction) {
 }
 
 TEST_F(TriggerTest, AForcedTriggerActsWhateverItsEventsSay) {
-  type_->action_control = MultiStyle::kAnd;
+  type_->set_action_control(MultiStyle::kAnd);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_TRUE(trigger->Spring(TriggerEventType::kSpied, nullptr, Cell{}, true));
@@ -158,7 +158,7 @@ TEST_F(TriggerTest, AForcedTriggerActsWhateverItsEventsSay) {
 TEST_F(TriggerTest, AnUnknownEventControlNeverSpringsTheTrigger) {
   // The INI reader's own cast, which no range check precedes.
   // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
-  type_->event_control = static_cast<MultiStyle>(9);
+  type_->set_event_control(static_cast<MultiStyle>(9));
   TheScenario().SetGlobal(kEventGlobal, true);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
@@ -169,9 +169,9 @@ TEST_F(TriggerTest, AnUnknownEventControlNeverSpringsTheTrigger) {
 // A persistent trigger stays, and its time event counts down again.
 TEST_F(TriggerTest, APersistentTriggerStaysAndRearmsItsEvents) {
   constexpr int kTicks = 10 * (kTicksPerMinute / 10);
-  type_->persistence = TriggerType::Persistence::kPersistent;
-  type_->event1.set_type(TriggerEventType::kTime);
-  type_->event1.set_value(10);
+  type_->set_persistence(TriggerType::Persistence::kPersistent);
+  type_->mutable_event1().set_type(TriggerEventType::kTime);
+  type_->mutable_event1().set_value(10);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kTime));
   trigger->mutable_event1_state().timer.Set(0);
@@ -186,8 +186,7 @@ TEST_F(TriggerTest, APersistentTriggerStaysAndRearmsItsEvents) {
 // A trigger whose action could not be carried out has not done its job.
 TEST_F(TriggerTest, ATriggerWhoseActionFailedStays) {
   // A reinforcement with no team fails.
-  type_->action1 =
-      MakeTriggerAction({.type = TriggerActionType::kReinforcements});
+  type_->set_action1({.type = TriggerActionType::kReinforcements});
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
   EXPECT_FALSE(trigger->Spring(TriggerEventType::kAttacked));
@@ -195,8 +194,8 @@ TEST_F(TriggerTest, ATriggerWhoseActionFailedStays) {
 }
 
 TEST_F(TriggerTest, ATriggerThatDestroysItselfIsReportedGone) {
-  type_->persistence = TriggerType::Persistence::kPersistent;
-  type_->action1 = MakeTriggerAction(
+  type_->set_persistence(TriggerType::Persistence::kPersistent);
+  type_->set_action1(
       {.type = TriggerActionType::kDestroyTrigger, .trigger_type = type_});
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
 
@@ -207,7 +206,7 @@ TEST_F(TriggerTest, ATriggerThatDestroysItselfIsReportedGone) {
 // A semi-persistent trigger in two cells lets go of the first cell that sets
 // it off and acts only when the second does.
 TEST_F(TriggerTest, ASemiPersistentTriggerWaitsForEveryCell) {
-  type_->persistence = TriggerType::Persistence::kSemiPersistent;
+  type_->set_persistence(TriggerType::Persistence::kSemiPersistent);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
   constexpr Cell first = Cell::FromXY(10, 10);
   constexpr Cell second = Cell::FromXY(12, 10);
@@ -231,7 +230,7 @@ TEST_F(TriggerTest, ASemiPersistentTriggerWaitsForEveryCell) {
 // The object that sets a semi-persistent trigger off is let go of even while
 // the trigger waits for its other attachments.
 TEST_F(TriggerTest, ASemiPersistentTriggerLetsGoOfTheObject) {
-  type_->persistence = TriggerType::Persistence::kSemiPersistent;
+  type_->set_persistence(TriggerType::Persistence::kSemiPersistent);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
   auto* const unit = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_USSR);
   ASSERT_NE(unit, nullptr);
@@ -247,7 +246,7 @@ TEST_F(TriggerTest, ASemiPersistentTriggerLetsGoOfTheObject) {
 // A forced spring has no cell of its own, so the trigger lets go of the cell
 // it was placed in.
 TEST_F(TriggerTest, AForcedTriggerActsAtItsOwnCell) {
-  type_->persistence = TriggerType::Persistence::kSemiPersistent;
+  type_->set_persistence(TriggerType::Persistence::kSemiPersistent);
   auto* const trigger = base::NewPooled<TriggerInstance>(type_);
   constexpr Cell cell = Cell::FromXY(10, 10);
   TheMap().at(cell).Trigger = trigger;
@@ -273,7 +272,7 @@ TEST_F(TriggerTest, AttachmentsAreCountedBothWays) {
 // In a running game an "allow win" trigger holds its house's win back until it
 // goes away, and its going starts the pause before the win.
 TEST_F(TriggerTest, DestroyingAnAllowWinTriggerReleasesItsHousesWin) {
-  type_->action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  type_->set_action1({.type = TriggerActionType::kAllowWin});
   TheGameState().active() = true;
   house_->Blockage = 2;
 
@@ -288,7 +287,7 @@ TEST_F(TriggerTest, DestroyingAnAllowWinTriggerReleasesItsHousesWin) {
 }
 
 TEST_F(TriggerTest, DestroyingATriggerOutsideAGameLeavesTheHouseAlone) {
-  type_->action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  type_->set_action1({.type = TriggerActionType::kAllowWin});
   house_->Blockage = 1;
 
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
@@ -301,10 +300,10 @@ TEST_F(TriggerTest, OnlyAnAllowWinTriggerOfAHouseReleasesAWin) {
   TheGameState().active() = true;
   house_->Blockage = 1;
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
-  type_->action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
-  type_->house = HOUSE_ENGLAND;
+  type_->set_action1({.type = TriggerActionType::kAllowWin});
+  type_->set_house(HOUSE_ENGLAND);
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
-  type_->house = HOUSE_NONE;
+  type_->set_house(HOUSE_NONE);
   base::DeletePooled(base::NewPooled<TriggerInstance>(type_));
 
   EXPECT_EQ(house_->Blockage, 1);
@@ -313,7 +312,7 @@ TEST_F(TriggerTest, OnlyAnAllowWinTriggerOfAHouseReleasesAWin) {
 
 // Clearing the scenario frees the triggers without running their destructors.
 TEST_F(TriggerTest, FreeAllLeavesTheHousesWinAlone) {
-  type_->action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  type_->set_action1({.type = TriggerActionType::kAllowWin});
   TheGameState().active() = true;
   house_->Blockage = 1;
   base::NewPooled<TriggerInstance>(type_);

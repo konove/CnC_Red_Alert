@@ -2952,7 +2952,7 @@ void HouseClass::Clobber_All() {
   }
   for (int i = 0; i < TheObjectHeaps().trigger_type().Count(); i++) {
     TriggerType* trigger_type = TheObjectHeaps().trigger_type().ActiveAt(i);
-    if (trigger_type->house == Class->House) {
+    if (trigger_type->house() == Class->House) {
       Detach_This_From_All(trigger_type->As_Target());
       base::DeletePooled(trigger_type);
       i--;

@@ -366,16 +366,16 @@ TEST_F(TeamTypeTest, ReferencesSurviveWritingAndReadingHeapsWithHoles) {
   boats->set_trigger(flare);
   tanks->set_trigger(alarm);
   jeeps->set_trigger(siren);
-  alarm->event1.set_team_type(jeeps);
-  siren->event1.set_team_type(boats);
-  flare->event1.set_team_type(tanks);
-  alarm->action1 = MakeTriggerAction(
+  alarm->mutable_event1().set_team_type(jeeps);
+  siren->mutable_event1().set_team_type(boats);
+  flare->mutable_event1().set_team_type(tanks);
+  alarm->set_action1(
       {.type = TriggerActionType::kCreateTeam, .team_type = tanks});
-  alarm->action2 = MakeTriggerAction(
+  alarm->set_action2(
       {.type = TriggerActionType::kForceTrigger, .trigger_type = flare});
-  flare->action1 = MakeTriggerAction(
+  flare->set_action1(
       {.type = TriggerActionType::kCreateTeam, .team_type = jeeps});
-  flare->action2 = MakeTriggerAction(
+  flare->set_action2(
       {.type = TriggerActionType::kForceTrigger, .trigger_type = siren});
 
   engine::file::IniFile ini;
@@ -395,13 +395,15 @@ TEST_F(TeamTypeTest, ReferencesSurviveWritingAndReadingHeapsWithHoles) {
   EXPECT_EQ(team("boats")->trigger(), trigger("flar"));
   EXPECT_EQ(team("tanks")->trigger(), trigger("alrm"));
   EXPECT_EQ(team("jeeps")->trigger(), trigger("sirn"));
-  EXPECT_EQ(trigger("alrm")->event1.team_type(), team("jeeps"));
-  EXPECT_EQ(trigger("sirn")->event1.team_type(), team("boats"));
-  EXPECT_EQ(trigger("flar")->event1.team_type(), team("tanks"));
-  EXPECT_EQ(trigger("alrm")->action1->ToRecord().team_type, team("tanks"));
-  EXPECT_EQ(trigger("alrm")->action2->ToRecord().trigger_type, trigger("flar"));
-  EXPECT_EQ(trigger("flar")->action1->ToRecord().team_type, team("jeeps"));
-  EXPECT_EQ(trigger("flar")->action2->ToRecord().trigger_type, trigger("sirn"));
+  EXPECT_EQ(trigger("alrm")->event1().team_type(), team("jeeps"));
+  EXPECT_EQ(trigger("sirn")->event1().team_type(), team("boats"));
+  EXPECT_EQ(trigger("flar")->event1().team_type(), team("tanks"));
+  EXPECT_EQ(trigger("alrm")->action1().ToRecord().team_type, team("tanks"));
+  EXPECT_EQ(trigger("alrm")->action2().ToRecord().trigger_type,
+            trigger("flar"));
+  EXPECT_EQ(trigger("flar")->action1().ToRecord().team_type, team("jeeps"));
+  EXPECT_EQ(trigger("flar")->action2().ToRecord().trigger_type,
+            trigger("sirn"));
 }
 
 TEST_F(TeamTypeTest, ReadIniDropsTheEntriesTheHeapHasNoRoomFor) {

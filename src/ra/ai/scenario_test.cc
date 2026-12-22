@@ -395,10 +395,10 @@ class ScenarioWorldTest : public UiFixture {
   static TriggerType& MakeTriggerType() {
     auto* type = base::NewPooled<TriggerType>();
     EXPECT_NE(type, nullptr);
-    type->house = HOUSE_USSR;
-    type->event1.set_type(TriggerEventType::kAny);
-    type->action1 = MakeTriggerAction({.type = TriggerActionType::kNone});
-    type->action2 = MakeTriggerAction({.type = TriggerActionType::kNone});
+    type->set_house(HOUSE_USSR);
+    type->mutable_event1().set_type(TriggerEventType::kAny);
+    type->set_action1({.type = TriggerActionType::kNone});
+    type->set_action2({.type = TriggerActionType::kNone});
     return *type;
   }
 
@@ -430,8 +430,8 @@ TEST_F(ScenarioWorldTest, DerivingFilesEachTriggerWhereItsEventsAttach) {
 TEST_F(ScenarioWorldTest, MissingHousesLeaveOtherTriggerAttachmentsIntact) {
   for (const HousesType house : {HOUSE_NONE, HOUSE_ENGLAND}) {
     TriggerType& type = MakeTriggerType();
-    type.house = house;
-    type.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+    type.set_house(house);
+    type.set_action1({.type = TriggerActionType::kAllowWin});
   }
 
   DeriveInTheEditor();
@@ -446,7 +446,7 @@ TEST_F(ScenarioWorldTest, MissingHousesLeaveOtherTriggerAttachmentsIntact) {
 TEST_F(ScenarioWorldTest, AFullHeapSkipsOnlyTriggersThatNeedANewInstance) {
   TheObjectHeaps().trigger().Reset(1);
   TriggerType& skipped = MakeTriggerType();
-  skipped.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  skipped.set_action1({.type = TriggerActionType::kAllowWin});
   auto* const existing = FindOrMakeTrigger(&MakeTriggerType());
   ASSERT_NE(existing, nullptr);
 
@@ -462,15 +462,15 @@ TEST_F(ScenarioWorldTest, AFullHeapSkipsOnlyTriggersThatNeedANewInstance) {
 
 TEST_F(ScenarioWorldTest, AnAllowWinActionHoldsTheHousesWinBack) {
   TriggerType& first = MakeTriggerType();
-  first.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  first.set_action1({.type = TriggerActionType::kAllowWin});
   // The second action counts when the trigger runs both.
   TriggerType& second = MakeTriggerType();
-  second.action_control = MultiStyle::kAnd;
-  second.action2 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  second.set_action_control(MultiStyle::kAnd);
+  second.set_action2({.type = TriggerActionType::kAllowWin});
   // A trigger that runs only its first action does not.
   TriggerType& only = MakeTriggerType();
-  only.action_control = MultiStyle::kOnly;
-  only.action2 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
+  only.set_action_control(MultiStyle::kOnly);
+  only.set_action2({.type = TriggerActionType::kAllowWin});
 
   DeriveInTheEditor();
 

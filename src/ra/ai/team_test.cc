@@ -500,10 +500,10 @@ TEST_F(TeamTest, ATeamWhoseMembersLeftTheMapSpringsItsTriggers) {
   team_type->AddMission({TeamMissionType::kGuard, 100});
   auto* trigger_type = base::NewPooled<TriggerType>();
   ASSERT_NE(trigger_type, nullptr);
-  trigger_type->house = HOUSE_USSR;
-  trigger_type->event1.set_type(TriggerEventType::kLeavesMap);
-  trigger_type->event1.set_team_type(team_type);
-  trigger_type->action1 = MakeTriggerAction(
+  trigger_type->set_house(HOUSE_USSR);
+  trigger_type->mutable_event1().set_type(TriggerEventType::kLeavesMap);
+  trigger_type->mutable_event1().set_team_type(team_type);
+  trigger_type->set_action1(
       {.type = TriggerActionType::kSetGlobal, .value = kTriggerGlobal});
   TheWorld().logic_triggers().push_back(
       base::NewPooled<TriggerInstance>(trigger_type));
@@ -1465,10 +1465,10 @@ TEST_F(TeamTest, AForcedEmptyTeamWhoseMembersLeftSpringsItsTriggers) {
   TeamType* team_type = NewTeamType(UnitTypeClass::As_Reference(UNIT_JEEP));
   auto* trigger_type = base::NewPooled<TriggerType>();
   ASSERT_NE(trigger_type, nullptr);
-  trigger_type->house = HOUSE_USSR;
-  trigger_type->event1.set_type(TriggerEventType::kLeavesMap);
-  trigger_type->event1.set_team_type(team_type);
-  trigger_type->action1 = MakeTriggerAction(
+  trigger_type->set_house(HOUSE_USSR);
+  trigger_type->mutable_event1().set_type(TriggerEventType::kLeavesMap);
+  trigger_type->mutable_event1().set_team_type(team_type);
+  trigger_type->set_action1(
       {.type = TriggerActionType::kSetGlobal, .value = kTriggerGlobal});
   TheWorld().logic_triggers().push_back(
       base::NewPooled<TriggerInstance>(trigger_type));

@@ -380,10 +380,10 @@ bool Scenario::SetGlobal(const int global, const bool value) {
   };
   for (int index = 0; index < TheObjectHeaps().trigger().Count(); index++) {
     TriggerInstance* trigger = TheObjectHeaps().trigger().ActiveAt(index);
-    if (waits_on_global(trigger->type()->event1)) {
+    if (waits_on_global(trigger->type()->event1())) {
       trigger->RearmEvent2();
     }
-    if (waits_on_global(trigger->type()->event2)) {
+    if (waits_on_global(trigger->type()->event2())) {
       trigger->RearmEvent1();
     }
   }
@@ -821,7 +821,7 @@ void DeriveScenarioState() {
 
     DCHECK(trigger_type != nullptr);
 
-    HouseClass* const house = HouseClass::As_Pointer(trigger_type->house);
+    HouseClass* const house = HouseClass::As_Pointer(trigger_type->house());
     const TriggerAttachment attachments = trigger_type->AttachesTo();
     const bool on_map = base::Any(attachments & TriggerAttachment::kMap);
     const bool on_logic = base::Any(attachments & TriggerAttachment::kGeneral);
@@ -840,16 +840,19 @@ void DeriveScenarioState() {
         TheWorld().logic_triggers().push_back(trigger);
       }
       if (on_house) {
-        TheWorld().house_triggers().at(trigger_type->house).push_back(trigger);
+        TheWorld()
+            .house_triggers()
+            .at(trigger_type->house())
+            .push_back(trigger);
       }
     }
 
     // Count "allow win" once per type, including types attached only to
     // objects or cells. The second action only runs outside MultiStyle::kOnly.
     if (house != nullptr &&
-        (trigger_type->action1->type() == TriggerActionType::kAllowWin ||
-         (trigger_type->action_control != MultiStyle::kOnly &&
-          trigger_type->action2->type() == TriggerActionType::kAllowWin))) {
+        (trigger_type->action1().type() == TriggerActionType::kAllowWin ||
+         (trigger_type->action_control() != MultiStyle::kOnly &&
+          trigger_type->action2().type() == TriggerActionType::kAllowWin))) {
       house->Blockage++;
     }
   }

@@ -90,7 +90,7 @@ TEST_F(TriggerTypeDialogTest, TheOkButtonAcceptsIt) {
 }
 
 TEST_F(TriggerTypeDialogTest, TheCancelButtonLeavesTheTriggerAsItWas) {
-  trigger_type_->event_control = MultiStyle::kOnly;
+  trigger_type_->set_event_control(MultiStyle::kOnly);
   player()
       .At(3)
       .Click(kEventControlX, kEventControlY)
@@ -98,7 +98,7 @@ TEST_F(TriggerTypeDialogTest, TheCancelButtonLeavesTheTriggerAsItWas) {
       .Click(kCancelX, kButtonsY);
 
   EXPECT_FALSE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->event_control(), MultiStyle::kOnly);
 }
 
 // The button under the first event goes round the four ways two events can
@@ -110,7 +110,7 @@ TEST_F(TriggerTypeDialogTest, TheEventButtonCyclesThroughTheEventStyles) {
   for (const MultiStyle style : expected) {
     ++clicks;
     SCOPED_TRACE(clicks);
-    trigger_type_->event_control = MultiStyle::kOnly;
+    trigger_type_->set_event_control(MultiStyle::kOnly);
     engine::window::ScriptedPlayer clicking(engine::window::TheDisplay(),
                                             game::TheKeyboard(),
                                             game::TheMouse(), clock());
@@ -120,12 +120,12 @@ TEST_F(TriggerTypeDialogTest, TheEventButtonCyclesThroughTheEventStyles) {
     clicking.At(3 + (clicks * 5)).Key(engine::window::KN_RETURN);
 
     EXPECT_TRUE(trigger_type_->Edit());
-    EXPECT_EQ(trigger_type_->event_control, style);
+    EXPECT_EQ(trigger_type_->event_control(), style);
   }
 }
 
 TEST_F(TriggerTypeDialogTest, TheActionButtonTogglesTheSecondAction) {
-  trigger_type_->action_control = MultiStyle::kOnly;
+  trigger_type_->set_action_control(MultiStyle::kOnly);
   player()
       .At(3)
       .Click(kActionControlX, kActionControlY)
@@ -133,7 +133,7 @@ TEST_F(TriggerTypeDialogTest, TheActionButtonTogglesTheSecondAction) {
       .Key(engine::window::KN_RETURN);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kAnd);
+  EXPECT_EQ(trigger_type_->action_control(), MultiStyle::kAnd);
 }
 
 TEST_F(TriggerTypeDialogTest, TheNameCanBeTypedOver) {
@@ -165,11 +165,11 @@ TEST_F(TriggerTypeDialogTest, AnEmptyNameBecomesUnderscores) {
 // The owner list cannot show "no house", so the dialog gives the trigger one
 // as it opens, and a cancel does not take it back.
 TEST_F(TriggerTypeDialogTest, ATriggerWithoutAHouseGetsOneEvenWhenCancelled) {
-  trigger_type_->house = HOUSE_NONE;
+  trigger_type_->set_house(HOUSE_NONE);
   player().At(3).Key(engine::window::KN_ESC);
 
   EXPECT_FALSE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->house, HOUSE_GOOD);
+  EXPECT_EQ(trigger_type_->house(), HOUSE_GOOD);
 }
 
 TEST_F(TriggerTypeDialogTest, StaysOpenUntilAnswered) {
@@ -224,18 +224,18 @@ int EventValue(const TriggerEvent& event) {
 
 Contents ContentsOf(const TriggerType& type) {
   return {.name = type.Name(),
-          .house = type.house,
-          .persistence = type.persistence,
-          .event_control = type.event_control,
-          .action_control = type.action_control,
-          .event1 = type.event1.type(),
-          .event2 = type.event2.type(),
-          .event1_team = type.event1.team_type(),
-          .event2_team = type.event2.team_type(),
-          .event1_value = EventValue(type.event1),
-          .event2_value = EventValue(type.event2),
-          .action1 = type.action1->ToRecord(),
-          .action2 = type.action2->ToRecord()};
+          .house = type.house(),
+          .persistence = type.persistence(),
+          .event_control = type.event_control(),
+          .action_control = type.action_control(),
+          .event1 = type.event1().type(),
+          .event2 = type.event2().type(),
+          .event1_team = type.event1().team_type(),
+          .event2_team = type.event2().team_type(),
+          .event1_value = EventValue(type.event1()),
+          .event2_value = EventValue(type.event2()),
+          .action1 = type.action1().ToRecord(),
+          .action2 = type.action2().ToRecord()};
 }
 
 // A trigger opened in the dialog and accepted with Return must come out as
@@ -248,10 +248,10 @@ class TriggerTypeDialogRoundTripTest : public TriggerTypeDialogTest {
     TriggerTypeDialogTest::SetUp();
     other_trigger_type_ = base::NewPooled<TriggerType>();
     other_trigger_type_->Set_Name("othr");
-    trigger_type_->house = HOUSE_USSR;
-    trigger_type_->persistence = TriggerType::Persistence::kPersistent;
-    trigger_type_->event_control = MultiStyle::kAnd;
-    trigger_type_->action_control = MultiStyle::kAnd;
+    trigger_type_->set_house(HOUSE_USSR);
+    trigger_type_->set_persistence(TriggerType::Persistence::kPersistent);
+    trigger_type_->set_event_control(MultiStyle::kAnd);
+    trigger_type_->set_action_control(MultiStyle::kAnd);
   }
 
   // Gives `event` the kind `type` and a value of the sort that kind takes.
@@ -317,8 +317,8 @@ TEST_F(TriggerTypeDialogRoundTripTest, EveryKindOfEventComesBackAsItWas) {
   for (const TriggerEventType type :
        magic_enum::enum_values<TriggerEventType>()) {
     SCOPED_TRACE(magic_enum::enum_name(type));
-    Fill(trigger_type_->event1, type);
-    Fill(trigger_type_->event2, type);
+    Fill(trigger_type_->mutable_event1(), type);
+    Fill(trigger_type_->mutable_event2(), type);
     const Contents before = ContentsOf(*trigger_type_);
 
     const Contents after = EditAndAccept();
@@ -336,8 +336,8 @@ TEST_F(TriggerTypeDialogRoundTripTest, EveryKindOfActionComesBackAsItWas) {
   for (const TriggerActionType type :
        magic_enum::enum_values<TriggerActionType>()) {
     SCOPED_TRACE(magic_enum::enum_name(type));
-    trigger_type_->action1 = MakeTriggerAction(Record(type));
-    trigger_type_->action2 = MakeTriggerAction(Record(type));
+    trigger_type_->set_action1(Record(type));
+    trigger_type_->set_action2(Record(type));
     const Contents before = ContentsOf(*trigger_type_);
 
     const Contents after = EditAndAccept();
@@ -509,8 +509,8 @@ TEST_F(TriggerTypeDialogDropListTest, AnEventPickedFromTheListIsStored) {
   player().At(frame).Click(kOkX, kButtonsY);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->event1.type(), second);
-  EXPECT_EQ(trigger_type_->event2.type(), TriggerEventType::kNone);
+  EXPECT_EQ(trigger_type_->event1().type(), second);
+  EXPECT_EQ(trigger_type_->event2().type(), TriggerEventType::kNone);
 }
 
 TEST_F(TriggerTypeDialogDropListTest, AnActionPickedFromTheListIsStored) {
@@ -527,8 +527,8 @@ TEST_F(TriggerTypeDialogDropListTest, AnActionPickedFromTheListIsStored) {
   player().At(frame).Click(kOkX, kButtonsY);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->action1->type(), second);
-  EXPECT_EQ(trigger_type_->action2->type(), TriggerActionType::kNone);
+  EXPECT_EQ(trigger_type_->action1().type(), second);
+  EXPECT_EQ(trigger_type_->action2().type(), TriggerActionType::kNone);
 }
 
 // The open list shows the action chosen, the first row here, as a bar of
@@ -560,33 +560,29 @@ TEST_F(TriggerTypeDialogDropListTest, TheOpenActionListHighlightsTheChoice) {
 // Picking a speech or a sound plays it, which nothing here can hear; what
 // the test sees is that the pick is kept.
 TEST_F(TriggerTypeDialogDropListTest, ASpeechPickedFromTheListIsStored) {
-  trigger_type_->action1 =
-      MakeTriggerAction({.type = TriggerActionType::kPlaySpeech});
-  trigger_type_->action2 =
-      MakeTriggerAction({.type = TriggerActionType::kPlaySpeech});
-  trigger_type_->action_control = MultiStyle::kAnd;
+  trigger_type_->set_action1({.type = TriggerActionType::kPlaySpeech});
+  trigger_type_->set_action2({.type = TriggerActionType::kPlaySpeech});
+  trigger_type_->set_action_control(MultiStyle::kAnd);
   int frame = PickSecondRow(3, kDataX, kAction1Y, kDataWidth, kDataListTop);
   frame = PickSecondRow(frame, kDataX, kAction2Y, kDataWidth, kDataListTop);
   player().At(frame).Click(kOkX, kButtonsY);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->action1->ToRecord().value, 1);
-  EXPECT_EQ(trigger_type_->action2->ToRecord().value, 1);
+  EXPECT_EQ(trigger_type_->action1().ToRecord().value, 1);
+  EXPECT_EQ(trigger_type_->action2().ToRecord().value, 1);
 }
 
 TEST_F(TriggerTypeDialogDropListTest, ASoundPickedFromTheListIsStored) {
-  trigger_type_->action1 =
-      MakeTriggerAction({.type = TriggerActionType::kPlaySound});
-  trigger_type_->action2 =
-      MakeTriggerAction({.type = TriggerActionType::kPlaySound});
-  trigger_type_->action_control = MultiStyle::kAnd;
+  trigger_type_->set_action1({.type = TriggerActionType::kPlaySound});
+  trigger_type_->set_action2({.type = TriggerActionType::kPlaySound});
+  trigger_type_->set_action_control(MultiStyle::kAnd);
   int frame = PickSecondRow(3, kDataX, kAction1Y, kDataWidth, kDataListTop);
   frame = PickSecondRow(frame, kDataX, kAction2Y, kDataWidth, kDataListTop);
   player().At(frame).Click(kOkX, kButtonsY);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->action1->ToRecord().value, 1);
-  EXPECT_EQ(trigger_type_->action2->ToRecord().value, 1);
+  EXPECT_EQ(trigger_type_->action1().ToRecord().value, 1);
+  EXPECT_EQ(trigger_type_->action2().ToRecord().value, 1);
 }
 
 }  // namespace
