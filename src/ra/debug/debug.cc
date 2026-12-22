@@ -61,7 +61,7 @@ namespace ra {
 
 using enum engine::window::KeyNumber;
 
-void Debug_Key(unsigned input) {
+void Debug_Key(const engine::window::KeyNumber input) {
   // The scenario's own playable area, in cells, while Alt+Z has it widened.
   static std::optional<base::Rect> scenario_area;
 
@@ -70,7 +70,7 @@ void Debug_Key(unsigned input) {
   }
 
   if (TheDebugState().developer_mode()) {
-    switch (input) {
+    switch (static_cast<int>(input)) {
       // Opens the chronal vortex at the mouse, or closes the open one.
       case KN_BACKSPACE:
 

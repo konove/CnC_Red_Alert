@@ -20,6 +20,8 @@
 
 // File: The developers' debug keys, and the developer text table's TXT_* ids.
 
+#include "engine/window/keyboard.h"
+
 namespace ra {
 
 // Indices into the developer text table, DEBUG.ENG, which holds the text of the
@@ -66,13 +68,12 @@ namespace ra {
 #define TXT_TRUCK_CRATE 0x412          // Trucks drop crate when
 
 // Acts on a debug key, or does nothing when `input` is not one. The keys do
-// nothing unless developer_mode() is on; mouse buttons are ignored. `input` is
-// a KeyNumber with its modifier bits, and must not be a key release, which
-// would not match any key.
+// nothing unless developer_mode() is on. `input` carries the modifiers held; a
+// mouse button, a gadget's key and a key release match no debug key.
 //
 // The keys change the game directly rather than through the event queue, so in
 // a multiplayer game they put this machine out of step with the others.
-void Debug_Key(unsigned input);
+void Debug_Key(engine::window::KeyNumber input);
 
 }  // namespace ra
 
