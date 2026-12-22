@@ -184,6 +184,16 @@ target_compile_definitions(ra_carryover_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_carryover_test)
 apply_language_setting(ra_carryover_test)
 
+# Places buildings and reads, writes and saves the prebuilt base in a real Game.
+add_gtest(
+    NAME ra_prebuilt_base_test
+    SOURCES ai/prebuilt_base_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
+    LIBS ra_engine absl::core_headers
+)
+target_compile_definitions(ra_prebuilt_base_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_prebuilt_base_test)
+apply_language_setting(ra_prebuilt_base_test)
+
 # Plays a score through SDL's dummy audio device in a real Game.
 add_gtest(
     NAME ra_focus_test
