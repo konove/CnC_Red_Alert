@@ -310,7 +310,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
                                     (-MAP_CELL_W * 3) + 1,
                                     kRefreshEol};
     return _list;
-    //		return(OverlappedCellOffsets(Coord, 64));
+    //		return(CellOffsetsUnder(Coord, 64));
   }
 
   /*
@@ -320,7 +320,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   if (Height > 0) {
     static int16_t _list[25];
     std::span<int16_t> free_slots(_list);
-    for (const int16_t offset : OffsetsIn(OverlappedCellOffsets(Coord, 5))) {
+    for (const int16_t offset : OffsetsIn(CellOffsetsUnder(Coord, 5))) {
       base::ConsumeFront(free_slots) = offset;
     }
 
@@ -328,7 +328,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
         MoveCoordinate(Coord, game::Direction::kNorth, Height);
     const int image_offset =
         Cell::Containing(image).index() - Cell::Containing(Coord).index();
-    for (const int16_t offset : OffsetsIn(OverlappedCellOffsets(image, 5))) {
+    for (const int16_t offset : OffsetsIn(CellOffsetsUnder(image, 5))) {
       base::ConsumeFront(free_slots) =
           static_cast<int16_t>(offset + image_offset);
     }
@@ -336,7 +336,7 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
     return _list;
   }
 
-  return OverlappedCellOffsets(Coord, 10);
+  return CellOffsetsUnder(Coord, 10);
 }
 
 /***********************************************************************************************

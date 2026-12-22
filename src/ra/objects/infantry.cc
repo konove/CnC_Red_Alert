@@ -1519,7 +1519,7 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
   DCHECK(IsActive);
 
   if (Class->IsDog) {
-    return OverlappedCellOffsets(
+    return CellOffsetsUnder(
         Coord, 24 + (Doing == DO_DOG_MAUL ? 40 : 0) +
                    (Doing >= DO_GUN_DEATH && Doing <= DO_FIRE_DEATH ? 40 : 0));
   }
@@ -1529,9 +1529,9 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
    */
 
   static constexpr base::Rect rect{-16, -24, 32, 36};
-  return OverlappedCellOffsets(Coord, rect);
+  return CellOffsetsUnder(Coord, rect);
 
-  //		return(OverlappedCellOffsets(Coord, 24 /*+ ((Doing > DO_WALK ||
+  //		return(CellOffsetsUnder(Coord, 24 /*+ ((Doing > DO_WALK ||
   // IsSelected)?12:0)*/ ));
 }
 

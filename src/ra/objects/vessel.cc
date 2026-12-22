@@ -567,7 +567,7 @@ std::span<const int16_t> VesselClass::Overlap_List(bool /*redraw*/) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().vessel(), this);
   DCHECK(IsActive);
 
-  return OverlappedCellOffsets(Coord, 56).subspan(1);
+  return CellOffsetsUnder(Coord, 56).subspan(1);
 }
 
 /***********************************************************************************************

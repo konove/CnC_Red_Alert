@@ -380,7 +380,7 @@ std::span<const int16_t> AnimClass::Overlap_List(bool /*redraw*/) const {
     return OverlapAtom;
   }
 
-  return OverlappedCellOffsets(Center_Coord(), Class->Size);
+  return CellOffsetsUnder(Center_Coord(), Class->Size);
 }
 
 /***********************************************************************************************

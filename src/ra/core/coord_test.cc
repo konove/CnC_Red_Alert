@@ -171,15 +171,14 @@ TEST_F(ScatterCoordinateTest, StaysPutRatherThanLeavingTheMap) {
 }
 
 TEST(CoordTest, ASmallImageAtTheCellCenterOverlapsOnlyItsCell) {
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(kCell.Center(), 10)),
-              ElementsAre(0));
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), 10)), ElementsAre(0));
 }
 
 TEST(CoordTest, ASmallImageOverlapsTheCellsItSpillsInto) {
   // An image of 10 pixels has 7 pixels, 75 leptons, to spare on each side.
   const auto offsets_at = [](const int dx, const int dy) {
-    return CopyOffsetList(OverlappedCellOffsets(
-        kCell.Center() + Coordinate::FromLeptons(dx, dy), 10));
+    return CopyOffsetList(
+        CellOffsetsUnder(kCell.Center() + Coordinate::FromLeptons(dx, dy), 10));
   };
 
   EXPECT_THAT(offsets_at(75, -75), ElementsAre(0));
@@ -199,7 +198,7 @@ TEST(CoordTest, ASmallImageOverlapsTheCellsItSpillsInto) {
 
 TEST(CoordTest, AnImageOfTwoCellsOverlapsAllNeighboursOfItsCell) {
   const std::span<const int16_t> offsets =
-      OffsetsIn(OverlappedCellOffsets(kCell.Center(), 48));
+      OffsetsIn(CellOffsetsUnder(kCell.Center(), 48));
 
   EXPECT_THAT(offsets,
               UnorderedElementsAre(0, -1, 1, -MAP_CELL_W - 1, -MAP_CELL_W,
@@ -212,7 +211,7 @@ TEST(CoordTest, AnImageOfTwoCellsOverlapsAllNeighboursOfItsCell) {
 TEST(CoordTest, ALargerImageInACornerOfItsCellOverlapsThatSideOnly) {
   const Coordinate corner = kCell.Center().Whole();
 
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(corner, 26)),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(corner, 26)),
               UnorderedElementsAre(0, -1, -MAP_CELL_W, -MAP_CELL_W - 1));
 }
 
@@ -224,7 +223,7 @@ TEST(CoordTest, AnImageLargerThanTwoCellsOverlapsFiveByFive) {
     }
   }
 
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(kCell.Center(), 49)),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), 49)),
               UnorderedElementsAreArray(block));
 }
 
@@ -232,17 +231,17 @@ TEST(CoordTest, ARectOverlapsTheCellsItTouchesButTheObjectsOwn) {
   // The rectangle infantry redraws: 32 by 36 pixels, mostly above its feet.
   constexpr base::Rect kRect{-16, -24, 32, 36};
 
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(kCell.Center(), kRect)),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), kRect)),
               UnorderedElementsAre(-MAP_CELL_W - 1, -MAP_CELL_W,
                                    -MAP_CELL_W + 1, -1, 1));
 }
 
 TEST(CoordTest, AnEmptyOrWrappedRectOverlapsNoCells) {
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(kCell.Center(), base::Rect{})),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), base::Rect{})),
               IsEmpty());
   // Reaches past the world's west edge.
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(Cell::FromXY(0, 20).Center(),
-                                              base::Rect{-16, -24, 32, 36})),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(Cell::FromXY(0, 20).Center(),
+                                         base::Rect{-16, -24, 32, 36})),
               IsEmpty());
 }
 
@@ -250,7 +249,7 @@ TEST(CoordTest, ARectOverMoreCellsThanTheListHoldsIsCutShort) {
   // 16 by 16 cells.
   constexpr base::Rect kRect{0, 0, 16 * 24, 16 * 24};
 
-  EXPECT_THAT(OffsetsIn(OverlappedCellOffsets(kCell.Center().Whole(), kRect)),
+  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center().Whole(), kRect)),
               SizeIs(127));
 }
 

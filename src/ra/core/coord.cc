@@ -115,8 +115,8 @@ int Distance(const Target a, const Target b) {
   return Distance(a.AsCoordinate(), b.AsCoordinate());
 }
 
-std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
-                                               const base::Rect& rect) {
+std::span<const int16_t> CellOffsetsUnder(const Coordinate coord,
+                                          const base::Rect& rect) {
   static int16_t offsets[128];
   std::span<int16_t> free_slots(offsets);
 
@@ -146,8 +146,8 @@ std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
   return offsets;
 }
 
-std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
-                                               const int size) {
+std::span<const int16_t> CellOffsetsUnder(const Coordinate coord,
+                                          const int size) {
   // An object larger than two cells gets the whole 5x5 block around its cell.
   //
   // TODO: VesselClass::Overlap_List() skips the first element to leave out the

@@ -136,8 +136,8 @@ int Distance(Target a, Target b);
 // that reaches past the world's left or top edge.
 //
 // The list lies in a static buffer that the next call overwrites.
-std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
-                                               const base::Rect& rect);
+std::span<const int16_t> CellOffsetsUnder(Coordinate coord,
+                                          const base::Rect& rect);
 
 // Returns the offset list of the cells that a square image `size` pixels on
 // a side, centered on `coord`, touches. Above 48 pixels (two cells) the list is
@@ -148,7 +148,7 @@ std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
 // want only the others skip one element. In the 5x5 block it is in the middle.
 //
 // The list may lie in a static buffer that the next call overwrites.
-std::span<const int16_t> OverlappedCellOffsets(Coordinate coord, int size);
+std::span<const int16_t> CellOffsetsUnder(Coordinate coord, int size);
 
 // Returns the offsets of a cell offset list, without the kRefreshEol that ends
 // it, for looping over. The result views `list`.

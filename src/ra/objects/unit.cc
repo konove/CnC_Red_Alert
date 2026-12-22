@@ -3122,7 +3122,7 @@ int UnitClass::Mission_Hunt() {
  * WARNINGS:   none *
  *                                                                                             *
  * HISTORY: * 05/26/1994 JLB : Created. * 06/19/1994 JLB : Uses
- *OverlappedCellOffsets function.                                      *
+ *CellOffsetsUnder function.                                      *
  *=============================================================================================*/
 std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
   DCHECK_HEAP_SLOT(TheObjectHeaps().unit(), this);
@@ -3137,7 +3137,7 @@ std::span<const int16_t> UnitClass::Overlap_List(bool redraw) const {
     size = game::kCellWidthPixels * 2;
   }
 
-  return OverlappedCellOffsets(Coord, size).subspan(1);
+  return CellOffsetsUnder(Coord, size).subspan(1);
 }
 
 /***********************************************************************************************
