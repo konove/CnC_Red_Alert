@@ -195,7 +195,6 @@ void PowerClass::Draw_It(PixelView& view, bool complete) {
       **	Determine how much the power production exceeds or falls short
       **	of power demands.
       */
-      int bottom = (kPowerY + kPowerHeight - 1) * 2;
       int power_height =
           PowerHeight == DesiredPowerHeight
               ? PowerHeight + (base::At(_modtable, PowerBounce) * PowerDir)
@@ -206,6 +205,25 @@ void PowerClass::Draw_It(PixelView& view, bool complete) {
               : DrainHeight;
       power_height = std::clamp(power_height, 0, kPowerHeight - 2);
       drain_height = std::clamp(drain_height, 0, kPowerHeight - 2);
+
+      /*
+      ** New power bar is in slightly different place
+      **
+      ** Old power bar was 107 pixels high. New bar is 153 pixels high.
+      **
+      ** ST - 5/2/96 11:23AM
+      */
+      // The heights become positions on the scale drawn beside the bar, whose
+      // zero tick is the row `kBottom` and whose top tick is `kScaleRows` above
+      // it. The clamp above allows 108, one more than the 107 this scales from,
+      // so the result is held to the top tick. Power_Height() stops at 104 and
+      // the bounce adds 2 at most, so no game reaches it.
+      constexpr int kScaleRows = 152 + 1;
+      constexpr int kBottom = 350 + 1;
+      power_height =
+          std::min(power_height * kScaleRows / (106 + 1), kScaleRows);
+      drain_height =
+          std::min(drain_height * kScaleRows / (106 + 1), kScaleRows);
 
       /*
       **	Draw the power output graphic on top of the power bar framework.
@@ -223,32 +241,13 @@ void PowerClass::Draw_It(PixelView& view, bool complete) {
           color2 = engine::gfx::PaletteIndex{230};
         }
 
-        /*
-        ** New power bar is in slightly different place
-        **
-        ** Old power bar was 107 pixels high. New bar is 153 pixels high.
-        **
-        ** ST - 5/2/96 11:23AM
-        */
-        // The clamp above allows 108, one more than the 107 this scales from,
-        // so the result is held to the top tick. Power_Height() stops at 104
-        // and the bounce adds 2 at most, so no game reaches it.
-        constexpr int kScaleRows = 152 + 1;
-        power_height =
-            std::min(power_height * kScaleRows / (106 + 1), kScaleRows);
-        drain_height =
-            std::min(drain_height * kScaleRows / (106 + 1), kScaleRows);
-        bottom = 350 + 1;
-
-        // The heights are positions on the scale drawn beside the bar, whose
-        // zero tick is the row `bottom` and whose top tick is `kScaleRows`
-        // above it. The fill runs from the zero tick to the tick of its
-        // height, both included, so it is `power_height + 1` rows.
-        view.FillRect(base::Rect::FromCorners(490, bottom - power_height,
-                                              490 + 1, bottom),
+        // The fill runs from the zero tick to the tick of its height, both
+        // included, so it is `power_height + 1` rows.
+        view.FillRect(base::Rect::FromCorners(490, kBottom - power_height,
+                                              490 + 1, kBottom),
                       color2);
-        view.FillRect(base::Rect::FromCorners(492, bottom - power_height,
-                                              492 + 1, bottom),
+        view.FillRect(base::Rect::FromCorners(492, kBottom - power_height,
+                                              492 + 1, kBottom),
                       color1);
       }
 
@@ -256,7 +255,7 @@ void PowerClass::Draw_It(PixelView& view, bool complete) {
       **	Draw the power drain threshold marker.
       */
       CC_Draw_Shape(view, PowerShape, 0, (kPowerX * 2) + 2,
-                    bottom - (drain_height + 4), WINDOW_MAIN, flags, remap);
+                    kBottom - (drain_height + 4), WINDOW_MAIN, flags, remap);
     }
     view.Unlock();
   }

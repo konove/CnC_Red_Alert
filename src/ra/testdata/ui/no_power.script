@@ -1,0 +1,35 @@
+# The power bar of a base that uses power and makes none, in a skirmish game:
+# the construction vehicle is deployed, a power plant and a barracks are built,
+# and the plant is sold.
+# args: -PLAYTEST
+at 300 click 320 279
+at 341 click 320 252
+at 501 click 105 369
+at 900 move 600 30
+at 1001 key H
+at 1100 click 140 290
+at 1500 key H
+at 1521 click 240 208
+at 1522 move 600 30
+at 1790 shot nothing_built
+at 1801 click 530 205
+at 1802 move 600 30
+at 2801 click 530 205
+at 2820 move 270 215
+at 2841 click 270 215
+at 2842 move 600 30
+at 3001 key DOWN
+at 3005 key DOWN
+at 3041 click 530 348
+at 3042 move 600 30
+at 4201 click 530 348
+at 4220 move 316 215
+at 4241 click 316 215
+at 4242 move 600 30
+at 4500 shot power_and_drain
+at 4501 key Y
+at 4510 click 280 235
+at 4511 move 600 30
+at 4530 key Y
+at 4900 shot drain_only
+at 4901 quit
