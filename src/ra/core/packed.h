@@ -57,7 +57,9 @@ constexpr int Lepton_To_Pixel(int lepton) noexcept {
 }
 
 // Converts a pixel distance to the nearest lepton distance, as a 16-bit
-// lepton word in 0..65535: a negative pixel count wraps.
+// lepton word in 0..65535: a negative pixel count wraps. It can also come out
+// one lepton high, since the division rounds toward zero: -24 pixels give
+// 0xFF01, -255 leptons and not -256.
 constexpr int Pixel_To_Lepton(int pixel) noexcept {
   return static_cast<uint16_t>(
       ((pixel * game::kCellWidthLeptons) + (game::kCellWidthPixels / 2)) /
