@@ -9,8 +9,8 @@ namespace ra {
 
 // The developer and cheat switches, all of which start off. The command line
 // turns some of them on before the game starts (see StartupOptions and
-// Parse_Command_Line()), and the debug keys in debug.cc, the map editor and
-// the mission code toggle them while it runs. Game owns the one DebugState;
+// Parse_Command_Line()), and the debug keys in debug_keys.cc, the map editor
+// and the mission code toggle them while it runs. Game owns the one DebugState;
 // everything else reaches it through TheDebugState().
 //
 // A shipping build leaves the debug keys and most of the command line's
