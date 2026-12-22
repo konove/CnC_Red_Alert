@@ -467,7 +467,7 @@ void GameOptionsClass::Process() {
             ThePalettes().black_palette() = engine::gfx::Palette();
             Set_Palette(ThePalettes().black_palette());
             TheMap().Flag_To_Redraw(true);
-            TheThemePlayer().Queue(Theme::kPickAnother);
+            TheThemePlayer().QueueNext();
             process = false;
           }
           break;

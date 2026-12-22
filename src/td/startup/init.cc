@@ -399,7 +399,7 @@ bool Init_Game() {
       archives.movies = MixArchive::Register("DEMOM.MIX");
     }
     TheGameState().scores_present() = true;
-    ThemePlayer::ScanThemeFiles();
+    TheThemePlayer().ScanThemeFiles();
   }
 
 #else
@@ -429,7 +429,7 @@ bool Init_Game() {
   TheGameState().scores_present() = true;
   if (archives.score == nullptr) {
     archives.score = MixArchive::Register("SCORES.MIX");
-    ThemePlayer::ScanThemeFiles();
+    TheThemePlayer().ScanThemeFiles();
   }
 //	}
 #endif

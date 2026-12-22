@@ -9,7 +9,6 @@
 #include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "td/assets/theme.h"
-#include "td/core/defines.h"
 #include "td/startup/game_state.h"
 #include "td/startup/game_test_util.h"
 #include "td/startup/winstub.h"
@@ -43,7 +42,8 @@ class FocusTest : public GameFixture {
 
 TEST_F(FocusTest, LosingTheFocusKeepsTheSongWhereItWas) {
   ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
-  ASSERT_NE(TheThemePlayer().PlayNow(Theme::kAirstrike), -1);
+  TheThemePlayer().PlayNow(Theme::kAirstrike);
+  ASSERT_TRUE(TheThemePlayer().IsPlaying());
 
   Focus_Loss();
   // A stopped song would be started again from its first note.

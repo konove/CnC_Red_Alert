@@ -16,51 +16,16 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header:   F:\projects\c&c\vcs\code\theme.cpv   2.18   16 Oct 1995 16:51:10
- * JOE_BOSTIC  $ */
-/***********************************************************************************************
- ***             C O N F I D E N T I A L  ---  W E S T W O O D   S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : THEME.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : August 14, 1994 *
- *                                                                                             *
- *                  Last Update : May 29, 1995 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * ThemePlayer::ScanThemeFiles -- Scans all scores for
- * availability. * ThemePlayer::AI -- Process the theme engine and restart
- * songs. * ThemePlayer::BaseName -- Fetches the base filename for the theme
- * specified.
- ** ThemePlayer::FromName -- Determines theme number from specified name. *
- *   ThemePlayer::Title -- Retrieves the full score name. *
- *   ThemePlayer::IsOnPlayList -- Checks to see if the specified theme is legal.
- * * ThemePlayer::NextTheme -- Calculates the next song number to play. *
- *   ThemePlayer::PlayNow -- Starts the specified song play NOW. *
- *   ThemePlayer::Queue -- Queues the song to the play queue. *
- *   ThemePlayer::IsPlaying -- Determines if music is still playing. *
- *   ThemePlayer::Stop -- Stops the current theme from playing. *
- *   ThemePlayer::ThemePlayer -- Default constructor for the theme manager
- * class.
- ** ThemePlayer::FileName -- Constructs a filename for the specified
- *theme.             * ThemePlayer::DurationSeconds -- Caclulates the length of
- * the song (in seconds).               *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
-
 #include "td/assets/theme.h"
 
-#include <filesystem>
+#include <algorithm>
+#include <iterator>
+#include <ranges>
 #include <string>
 #include <string_view>
 
 #include "absl/strings/match.h"
+#include "absl/strings/str_cat.h"
 #include "base/enum_array.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/file/game_file.h"
@@ -77,488 +42,288 @@
 #include "td/startup/game_state.h"
 
 namespace td {
+namespace {
 
-/*
-**	These are the actual filename list for the theme sample files.
-*/
-base::EnumArray<Theme, ThemePlayer::ThemeControl> ThemePlayer::_themes = {{
-    {"AIRSTRIK", TXT_THEME_AIRSTRIKE, 0, 200, false, false, false, true},
-    {"80MX226M", TXT_THEME_80MX, 0, 248, false, false, false, true},
-    {"CHRG226M", TXT_THEME_CHRG, 0, 256, true, false, false, true},
-    {"CREP226M", TXT_THEME_CREP, 0, 222, true, false, false, true},
-    {"DRIL226M", TXT_THEME_DRIL, 0, 272, true, false, false, true},
-    {"DRON226M", TXT_THEME_DRON, 0, 275, true, false, false, true},
-    {"FIST226M", TXT_THEME_FIST, 0, 212, true, false, false, true},
-    {"RECN226M", TXT_THEME_RECON, 0, 261, true, false, false, true},
-    {"VOIC226M", TXT_THEME_VOICE, 0, 306, true, false, false, true},
-    {"HEAVYG", TXT_THEME_HEAVYG, 0, 180, true, false, false, true},
-    {"J1", TXT_THEME_J1, 4, 187, true, false, false, true},
-    {"JDI_V2", TXT_THEME_JDI_V2, 5, 183, true, false, false, true},
-    {"RADIO", TXT_THEME_RADIO, 6, 183, true, false, false, true},
-    {"RAIN", TXT_THEME_RAIN, 7, 156, true, false, false, true},
-    {"AOI", TXT_THEME_AOI, 0, 168, true, true, false, true},
-    {"CCTHANG", TXT_THEME_CCTHANG, 12, 193, true, false, false, true},
-    {"DIE", TXT_THEME_DIE, 11, 162, false, false, false, true},
-    {"FWP", TXT_THEME_FWP, 10, 53, true, false, false, true},
-    {"IND", TXT_THEME_IND, 1, 175, true, false, false, true},
-    {"IND2", TXT_THEME_IND2, 1, 38, true, false, false, true},
-    {"JUSTDOIT", TXT_THEME_JUSTDOIT, 9, 142, true, false, false, true},
-    {"LINEFIRE", TXT_THEME_LINEFIRE, 8, 125, true, false, false, true},
-    {"MARCH", TXT_THEME_MARCH, 7, 157, true, false, false, true},
-    {"TARGET", TXT_THEME_TARGET, 0, 173, true, false, false, true},
-    {"NOMERCY", TXT_THEME_NOMERCY, 2, 204, true, false, false, true},
-    {"OTP", TXT_THEME_OTP, 3, 182, true, false, false, true},
-    {"PRP", TXT_THEME_PRP, 4, 211, true, false, false, true},
-    {"ROUT", TXT_THEME_ROUT, 12, 121, false, true, false, true},
-    {"HEART", TXT_THEME_HEART, 5, 206, false, true, false, true},
-    {"STOPTHEM", TXT_THEME_STOPTHEM, 0, 190, true, false, false, true},
-    {"TROUBLE", TXT_THEME_TROUBLE, 6, 191, true, true, false, true},
-    {"WARFARE", TXT_THEME_WARFARE, 0, 182, true, false, false, true},
-    {"BEFEARED", TXT_THEME_BEFEARED, 13, 164, false, true, false, true},
-    {"I_AM", TXT_THEME_IAM, 6, 161, false, false, false, true},
-    {"WIN1", TXT_THEME_WIN1, 0, 41, false, true, true, true},
-    {"MAP1", TXT_THEME_WIN1, 0, 61, false, false, true, true},
-    {"VALKYRIE", TXT_THEME_VALK, 0, 306, false, false, true, true},
+// Whether scores can be played at all: the score mixfile was registered, there
+// is a sound device, and sound is not turned off for debugging.
+bool MusicIsOn() {
+  return TheGameState().scores_present() &&
+         engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
+}
+
+// Whether a score started now would be heard.
+bool CanStartScore() { return MusicIsOn() && TheOptions().ScoreVolume != 0; }
+
+// What the game's data says about a theme.
+struct ThemeInfo {
+  // File name of the score without the extension; its name in INI files.
+  std::string_view base_name;
+  int title_text_id;
+  // The campaign scenario that brings the score onto the play list. Only a
+  // variation that is not battle music goes by it.
+  int first_scenario;
+  int duration_seconds;
+  // Always on the play list.
+  bool battle_music = true;
+  // There may be a second recording, NAME.VAR, which the score variations
+  // option plays in place of NAME.AUD. The option also brings the score onto
+  // the play list.
+  bool has_variation = false;
+  // Plays again when it ends, whatever the options say.
+  bool always_repeats = false;
+};
+
+// The scores, in Theme order. The last three repeat until something replaces
+// them: the score screen's, the map screen's and one that nothing plays.
+constexpr base::EnumArray<Theme, ThemeInfo> kThemes = {{
+    {"AIRSTRIK", TXT_THEME_AIRSTRIKE, 0, 200, /*battle_music=*/false},
+    {"80MX226M", TXT_THEME_80MX, 0, 248, /*battle_music=*/false},
+    {"CHRG226M", TXT_THEME_CHRG, 0, 256},
+    {"CREP226M", TXT_THEME_CREP, 0, 222},
+    {"DRIL226M", TXT_THEME_DRIL, 0, 272},
+    {"DRON226M", TXT_THEME_DRON, 0, 275},
+    {"FIST226M", TXT_THEME_FIST, 0, 212},
+    {"RECN226M", TXT_THEME_RECON, 0, 261},
+    {"VOIC226M", TXT_THEME_VOICE, 0, 306},
+    {"HEAVYG", TXT_THEME_HEAVYG, 0, 180},
+    {"J1", TXT_THEME_J1, 4, 187},
+    {"JDI_V2", TXT_THEME_JDI_V2, 5, 183},
+    {"RADIO", TXT_THEME_RADIO, 6, 183},
+    {"RAIN", TXT_THEME_RAIN, 7, 156},
+    {"AOI", TXT_THEME_AOI, 0, 168, /*battle_music=*/true,
+     /*has_variation=*/true},
+    {"CCTHANG", TXT_THEME_CCTHANG, 12, 193},
+    {"DIE", TXT_THEME_DIE, 11, 162, /*battle_music=*/false},
+    {"FWP", TXT_THEME_FWP, 10, 53},
+    {"IND", TXT_THEME_IND, 1, 175},
+    {"IND2", TXT_THEME_IND2, 1, 38},
+    {"JUSTDOIT", TXT_THEME_JUSTDOIT, 9, 142},
+    {"LINEFIRE", TXT_THEME_LINEFIRE, 8, 125},
+    {"MARCH", TXT_THEME_MARCH, 7, 157},
+    {"TARGET", TXT_THEME_TARGET, 0, 173},
+    {"NOMERCY", TXT_THEME_NOMERCY, 2, 204},
+    {"OTP", TXT_THEME_OTP, 3, 182},
+    {"PRP", TXT_THEME_PRP, 4, 211},
+    {"ROUT", TXT_THEME_ROUT, 12, 121, /*battle_music=*/false,
+     /*has_variation=*/true},
+    {"HEART", TXT_THEME_HEART, 5, 206, /*battle_music=*/false,
+     /*has_variation=*/true},
+    {"STOPTHEM", TXT_THEME_STOPTHEM, 0, 190},
+    {"TROUBLE", TXT_THEME_TROUBLE, 6, 191, /*battle_music=*/true,
+     /*has_variation=*/true},
+    {"WARFARE", TXT_THEME_WARFARE, 0, 182},
+    {"BEFEARED", TXT_THEME_BEFEARED, 13, 164, /*battle_music=*/false,
+     /*has_variation=*/true},
+    {"I_AM", TXT_THEME_IAM, 6, 161, /*battle_music=*/false},
+    {"WIN1", TXT_THEME_WIN1, 0, 41, /*battle_music=*/false,
+     /*has_variation=*/true, /*always_repeats=*/true},
+    {"MAP1", TXT_THEME_WIN1, 0, 61, /*battle_music=*/false,
+     /*has_variation=*/false, /*always_repeats=*/true},
+    {"VALKYRIE", TXT_THEME_VALK, 0, 306, /*battle_music=*/false,
+     /*has_variation=*/false, /*always_repeats=*/true},
 }};
 
-/***********************************************************************************************
- * ThemePlayer::BaseName -- Fetches the base filename for the theme specified. *
- *                                                                                             *
- *    This routine is used to retrieve a pointer to the base filename for the
- *theme            * specified. *
- *                                                                                             *
- * INPUT:   theme -- The theme number to convert into a base filename. *
- *                                                                                             *
- * OUTPUT:  Returns with a pointer to the base filename for the theme specified.
- *If the        * theme number is invalid, then a pointer to "No Theme" is
- *returned instead.         *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 05/29/1995 JLB : Created. *
- *=============================================================================================*/
-const char* ThemePlayer::BaseName(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return _themes.at(theme).Name;
-  }
-  return "No theme";
-}
+}  // namespace
 
-/***********************************************************************************************
- * ThemePlayer::ThemePlayer -- Default constructor for the theme manager class.
- * *
- *                                                                                             *
- *    This is the default constructor for the theme class object. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. *
- *=============================================================================================*/
-ThemePlayer::ThemePlayer() = default;
-
-/***********************************************************************************************
- * ThemePlayer::Title -- Retrieves the full score name. *
- *                                                                                             *
- *    This routine will fetch and return with a pointer to the full name of the
- *theme          * specified. *
- *                                                                                             *
- * INPUT:   theme -- The theme to fetch the full name for. *
- *                                                                                             *
- * OUTPUT:  Returns with a pointer to the full name for this score. This pointer
- *may point to  * EMS memory. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. *
- *=============================================================================================*/
-const char* ThemePlayer::Title(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return Text_String(_themes.at(theme).Fullname);
-  }
-  return nullptr;
-}
-
-/***********************************************************************************************
- * ThemePlayer::AI -- Process the theme engine and restart songs. *
- *                                                                                             *
- *    This is a maintenance function that will restart an appropriate theme if
- *the current one * has finished. This routine should be called frequently. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 09/08/1994 JLB : Created. * 01/23/1995 JLB : Picks new song just
- *as it is about to play it.                           *
- *=============================================================================================*/
-void ThemePlayer::AI() {
-  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
-    if (TheGameState().scores_present() && TheOptions().ScoreVolume &&
-        !IsPlaying() && Pending != Theme::kNone) {
-      /*
-      **	If the pending song needs to be picked, then pick it now.
-      */
-      if (Pending == Theme::kPickAnother) {
-        Pending = NextTheme(Score);
-      }
-
-      /*
-      **	Start the song playing and then flag it so that a new song will
-      **	be picked when this one ends.
-      */
-      PlayNow(Pending);
-      Pending = Theme::kPickAnother;
-    }
-    engine::audio::TheAudio().PumpStreams();
+ThemePlayer::ThemePlayer() {
+  for (bool& available : available_) {
+    available = true;
   }
 }
 
-/***********************************************************************************************
- * ThemePlayer::NextTheme -- Calculates the next song number to play. *
- *                                                                                             *
- *    use this routine to figure out what song number to play. It examines the
- *option settings * for repeat and shuffle so that it can return the correct
- *value.                          *
- *                                                                                             *
- * INPUT:   theme -- The origin (last) index. The new value is related to this
- *for all but     * the shuffling method of play. *
- *                                                                                             *
- * OUTPUT:  Returns with the song number for the next song to play. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. * 01/19/1995 JLB : Will not play the
- *same song twice when in shuffle mode.                  *
- *=============================================================================================*/
-Theme ThemePlayer::NextTheme(Theme theme) {
-  if (theme == Theme::kNone) {
-    theme = NextTheme(Theme::kPickAnother);
-  } else {
-    // Screen scores can repeat outside the normal play list, but only
-    // while their files are available.
-    if (theme == Theme::kPickAnother || !_themes.at(theme).Available ||
-        (!_themes.at(theme).Repeat && !TheOptions().IsScoreRepeat)) {
-      // Both searches below end only at an allowed score other than `theme`.
-      // Without one (a score mixfile with a single track, or none that the
-      // scenario has unlocked) it is the same score again, or none.
-      bool has_another = false;
-      for (const Theme other : magic_enum::enum_values<Theme>()) {
-        if (other != theme && IsOnPlayList(other)) {
-          has_another = true;
-          break;
-        }
-      }
-      if (!has_another) {
-        return theme >= Theme::kAirstrike && IsOnPlayList(theme) ? theme
-                                                                 : Theme::kNone;
-      }
+Theme ThemePlayer::FromName(const std::string_view name) {
+  if (name.empty()) {
+    return Theme::kNone;
+  }
 
-      if (TheOptions().IsScoreShuffle) {
-        /*
-        **	Shuffle the theme, but never pick the same theme that was just
-        **	playing.
-        */
-        Theme newtheme = Theme::kNone;
-        do {
-          newtheme = Sim_Random_Pick(Theme::kAirstrike, Theme::kBFeared);
-        } while (newtheme == theme || !IsOnPlayList(newtheme));
-        theme = newtheme;
-
-      } else {
-        /*
-        **	Sequential score playing.
-        */
-        // From Theme::kPickAnother the increment lands on Theme::kNone, which
-        // IsOnPlayList() lets through; the list starts at its first score.
-        do {
-          theme = theme >= Theme::kAirstrike && theme < Theme::kBFeared
-                      ? static_cast<Theme>(static_cast<int>(theme) + 1)
-                      : Theme::kAirstrike;
-        } while (!IsOnPlayList(theme));
-      }
+  // The file name first: it is unique, and it is what the INI files hold.
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
+    if (absl::EqualsIgnoreCase(kThemes.at(theme).base_name, name)) {
+      return theme;
     }
   }
-  return theme;
-}
 
-/***********************************************************************************************
- * ThemePlayer::Queue -- Queues the song to the play queue. *
- *                                                                                             *
- *    This routine will cause the current song to fade and the specified song to
- *start. This   * is the normal and friendly method of changing the current
- *song.                          *
- *                                                                                             *
- * INPUT:   theme -- The song to start playing. If -1 is pssed in, then just the
- *current song  * is faded. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. *
- *=============================================================================================*/
-void ThemePlayer::Queue(Theme theme) {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      !TheDebugState().quiet() &&
-      (Pending == Theme::kNone || Pending == Theme::kPickAnother)) {
-    if (!TheOptions().ScoreVolume && theme != Theme::kNone) {
-      return;
-    }
-
-    Pending = theme;
-    engine::audio::TheAudio().FadeOut(Current, kThemeDelay);
-  }
-}
-
-/***********************************************************************************************
- * ThemePlayer::PlayNow -- Starts the specified song play NOW. *
- *                                                                                             *
- *    This routine is used to start the specified theme playing right now. If
- *there is already * a theme playing, it is cut short so that this one may
- *start.                             *
- *                                                                                             *
- * INPUT:   theme -- The theme number to start playing. *
- *                                                                                             *
- * OUTPUT:  Returns with the sample play handle. *
- *                                                                                             *
- * WARNINGS:   This cuts off any current song in a abrubt manner. Only use this
- *routine when   * necessary. *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. *
- *=============================================================================================*/
-int ThemePlayer::PlayNow(Theme theme) {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      !TheDebugState().quiet() && TheOptions().ScoreVolume) {
-    Stop();
-    Score = theme;
-    if (theme >= Theme::kAirstrike) {
-      const std::string_view file_name = FileName(theme);
-      Current = engine::audio::TheAudio().Stream(file_name, 0xFF);
-      // A busy mixer may have a free channel next frame. Only drop a
-      // score if its file would fail even with a channel available.
-      if (Current == -1 && !engine::audio::AudioMixer::IsScoreFile(file_name)) {
-        _themes.at(theme).Available = false;
-      }
-    }
-  }
-  return Current;
-}
-
-/***********************************************************************************************
- * ThemePlayer::FileName -- Constructs a filename for the specified theme.
- **
- *                                                                                             *
- *    This routine will construct (into a static buffer) a filename that matches
- *the theme     * number specified. This constructed filename is returned as a
- *pointer. The filename will  * remain valid until the next call to this
- *routine.                                        *
- *                                                                                             *
- * INPUT:   theme -- The theme number to convert to a filename. *
- *                                                                                             *
- * OUTPUT:  Returns with a pointer to the constructed filename for the specified
- *theme number. *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. * 05/09/1995 JLB : Theme variation
- *support.                                                 *
- *=============================================================================================*/
-const char* ThemePlayer::FileName(Theme theme) {
-  // Assigned on every call: a static initializer would keep the name of the
-  // first score ever asked for.
-  static std::string name;
-  if (_themes.at(theme).Variation && TheSpecialFlags().score_variations) {
-    name = std::filesystem::path(_themes.at(theme).Name)
-               .replace_extension(".VAR")
-               .string();
-    if (GameFileExists(name)) {
-      return name.data();
-    }
-  }
-  name = std::filesystem::path(_themes.at(theme).Name)
-             .replace_extension(".AUD")
-             .string();
-
-  return name.data();
-}
-
-/***********************************************************************************************
- * ThemePlayer::DurationSeconds -- Caclulates the length of the song (in
- * seconds). *
- *                                                                                             *
- *    Use this routine to calculate the length of the song. The length is
- *determined by        * reading the header of the song and dividing the sample
- *rate into the sample length.      *
- *                                                                                             *
- * INPUT:   theme -- The song number to examine to find its length. *
- *                                                                                             *
- * OUTPUT:  Returns with the length of the specified theme. This length is in
- *the form of      * seconds. *
- *                                                                                             *
- * WARNINGS:   This routine goes to disk to fetch this information. Don't call
- *frivolously.    *
- *                                                                                             *
- * HISTORY: * 01/16/1995 JLB : Created. *
- *=============================================================================================*/
-int ThemePlayer::DurationSeconds(Theme theme) {
-  if (magic_enum::enum_contains(theme)) {
-    return _themes.at(theme).Duration;
-  }
-  return 0;
-}
-
-/***********************************************************************************************
- * ThemePlayer::Stop -- Stops the current theme from playing. *
- *                                                                                             *
- *    Use this routine to stop the current theme. After this routine is called,
- *no more music  * will play until the Start() function is called. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 09/08/1994 JLB : Created. *
- *=============================================================================================*/
-void ThemePlayer::Stop() {
-  if ((TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-       !TheDebugState().quiet()) &&
-      (Current != -1)) {
-    engine::audio::TheAudio().Stop(Current);
-    Current = -1;
-    Score = Theme::kNone;
-    Pending = Theme::kNone;
-  }
-}
-
-/***********************************************************************************************
- * ThemePlayer::IsPlaying -- Determines if music is still playing. *
- *                                                                                             *
- *    Use this routine to determine if music is still playing. *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  bool; Is the music still audible? *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 12/20/1994 JLB : Created. *
- *=============================================================================================*/
-bool ThemePlayer::IsPlaying() const {
-  if (TheGameState().scores_present() && engine::audio::TheAudio().is_open() &&
-      Current != -1 && !TheDebugState().quiet()) {
-    return engine::audio::TheAudio().IsPlaying(Current);
-  }
-  return false;
-}
-
-/***********************************************************************************************
- * ThemePlayer::IsOnPlayList -- Checks to see if the specified theme is legal. *
- *                                                                                             *
- *    Use this routine to determine if a theme is allowed to be played. A theme
- *is not allowed * if the scenario is too early for that score, or the score
- *only is allowed in special     * cases. *
- *                                                                                             *
- * INPUT:   index -- The score the check to see if it is allowed to play. *
- *                                                                                             *
- * OUTPUT:  Is the specified score allowed to play in the normal score playlist?
- **
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 05/09/1995 JLB : Created. *
- *=============================================================================================*/
-bool ThemePlayer::IsOnPlayList(Theme index) {
-  if (index == Theme::kNone) {
-    return true;
-  }
-
-  if (!_themes.at(index).Available) {
-    return false;
-  }
-
-  return _themes.at(index).Normal ||
-         (TheSpecialFlags().score_variations && _themes.at(index).Variation &&
-          index != Theme::kWin1 &&
-          (TheSession().type() != GAME_NORMAL ||
-           _themes.at(index).Scenario <= TheWorld().scenario()));
-}
-
-/***********************************************************************************************
- * ThemePlayer::FromName -- Determines theme number from specified name. *
- *                                                                                             *
- *    Use this routine to convert a name (either the base filename of the theme,
- *or a partial  * substring of the full name) into the matching Theme value.
- *Typical use of this is    * when parsing the INI file for theme control
- *values.                                      *
- *                                                                                             *
- * INPUT:   name  -- Base filename of theme or a partial substring of
- *the full      * theme name. *
- *                                                                                             *
- * OUTPUT:  Returns with the matching theme number. If no match could be found,
- *then           * Theme::kNone is returned. *
- *                                                                                             *
- * WARNINGS:   If a filename is specified the comparison is case insensitive.
- *When scanning    * the full theme name, the comparison is case sensitive. *
- *                                                                                             *
- * HISTORY: * 05/29/1995 JLB : Created. *
- *=============================================================================================*/
-Theme ThemePlayer::FromName(std::string_view name) {
-  if (!name.empty()) {
-    /*
-    **	First search for an exact name match with the filename
-    **	of the theme. This is guaranteed to be unique.
-    */
-    for (const Theme theme : magic_enum::enum_values<Theme>()) {
-      if (absl::EqualsIgnoreCase(_themes.at(theme).Name, name)) {
-        return theme;
-      }
-    }
-
-    /*
-    **	If the filename scan failed to find a match, then scan for
-    **	a substring within the full name of the score. This might
-    **	yeild a match, but is not guaranteed to be unique.
-    */
-    for (const Theme theme : magic_enum::enum_values<Theme>()) {
-      if (std::string_view(Text_String(_themes.at(theme).Fullname))
-              .contains(name)) {
-        return theme;
-      }
+  // Then a piece of the title, which need not be unique: the first score in
+  // table order wins.
+  for (const Theme theme : magic_enum::enum_values<Theme>()) {
+    if (std::string_view(Title(theme)).contains(name)) {
+      return theme;
     }
   }
 
   return Theme::kNone;
 }
 
-/***********************************************************************************************
- * ThemePlayer::ScanThemeFiles -- Scans all scores for availability. *
- *                                                                                             *
- *    This routine should be called whenever a score mixfile is registered. It
- *will scan       * to see if any score is unavailable. If this is the case,
- *then the score will be so       * flagged in order not to appear on the play
- *list. This condition is likely to occur       * when expansion mission disks
- *contain a different score mix than the release version.     *
- *                                                                                             *
- * INPUT:   none *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 01/04/1996 JLB : Created. *
- *=============================================================================================*/
+int ThemePlayer::DurationSeconds(const Theme theme) {
+  return kThemes.at(theme).duration_seconds;
+}
+
+const char* ThemePlayer::Title(const Theme theme) {
+  return Text_String(kThemes.at(theme).title_text_id);
+}
+
+std::string_view ThemePlayer::BaseName(const Theme theme) {
+  return theme == Theme::kNone ? "No theme" : kThemes.at(theme).base_name;
+}
+
+void ThemePlayer::AI() {
+  if (pending_ != Pending::kNothing && CanStartScore() && !IsPlaying()) {
+    // The choice is left until now so that it follows the options and the
+    // scenario as they are when the score starts, not when it was queued.
+    PlayNow(pending_ == Pending::kQueuedTheme ? queued_theme_
+                                              : NextTheme(current_theme_));
+    pending_ = Pending::kNextTheme;
+  }
+
+  // The mixer is fed even without the score mixfile.
+  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
+    engine::audio::TheAudio().PumpStreams();
+  }
+}
+
+void ThemePlayer::Queue(const Theme theme) {
+  if (theme == Theme::kNone) {
+    // Unlike a score, silence can be asked for at zero volume.
+    if (MusicIsOn()) {
+      FadeInto(Pending::kNothing);
+    }
+  } else if (CanStartScore()) {
+    // At zero volume the request is dropped, not kept for when the volume
+    // comes back up.
+    FadeInto(Pending::kQueuedTheme, theme);
+  }
+}
+
+void ThemePlayer::QueueNext() {
+  if (CanStartScore()) {
+    FadeInto(Pending::kNextTheme);
+  }
+}
+
+void ThemePlayer::PlayNow(const Theme theme) {
+  if (!CanStartScore()) {
+    return;
+  }
+
+  Stop();
+  current_theme_ = theme;
+  if (magic_enum::enum_contains(theme)) {
+    const std::string file_name = FileName(theme);
+    // 0xFF is full volume; the mixer scales it by the score volume.
+    stream_handle_ = engine::audio::TheAudio().Stream(file_name, 0xFF);
+    // A score that found no channel is worth another try, and gets one from
+    // AI(). A file that cannot be streamed is not: with the score repeating,
+    // AI() would open and reject it every frame.
+    if (stream_handle_ == -1 &&
+        !engine::audio::AudioMixer::IsScoreFile(file_name)) {
+      available_.at(theme) = false;
+    }
+  }
+}
+
+void ThemePlayer::Stop() {
+  if (stream_handle_ == -1) {
+    return;
+  }
+
+  // The mixer ignores the handle of a score that has ended.
+  engine::audio::TheAudio().Stop(stream_handle_);
+  stream_handle_ = -1;
+  current_theme_ = Theme::kNone;
+  pending_ = Pending::kNothing;
+}
+
+bool ThemePlayer::IsPlaying() const {
+  return engine::audio::TheAudio().IsPlaying(stream_handle_);
+}
+
+Theme ThemePlayer::NextTheme(const Theme theme) const {
+  // A score that repeats plays again. One whose file is missing or would not
+  // play is not asked for a second time: AI() would open and reject it every
+  // frame.
+  if (magic_enum::enum_contains(theme) && available_.at(theme) &&
+      (kThemes.at(theme).always_repeats || TheOptions().IsScoreRepeat)) {
+    return theme;
+  }
+
+  // The scores to move on to, in table order.
+  auto others = magic_enum::enum_values<Theme>() |
+                std::views::filter([this, theme](const Theme other) {
+                  return other != theme && IsOnPlayList(other);
+                });
+  // There may be none, with a score mixfile of a single track. Then it is the
+  // same score again if that one may play.
+  if (others.empty()) {
+    return IsOnPlayList(theme) ? theme : Theme::kNone;
+  }
+
+  if (TheOptions().IsScoreShuffle) {
+    // The number comes from the table that serves this machine's effects, not
+    // from the simulation's: what a player hears must not affect a multiplayer
+    // game. The remainder is used because Sim_Random_Pick() rounds, which gives
+    // the first and last choice half the chance of the others.
+    const int count = static_cast<int>(std::ranges::distance(others));
+    return *std::ranges::next(others.begin(), Sim_Random() % count);
+  }
+
+  // The next one down the table, wrapping around. Theme::kNone sorts before
+  // every score, so after it comes the first.
+  const auto next = std::ranges::find_if(
+      others, [theme](const Theme other) { return other > theme; });
+  return next != others.end() ? *next : others.front();
+}
+
+bool ThemePlayer::IsOnPlayList(const Theme theme) const {
+  // Theme::kNone has no table entry to check.
+  if (!magic_enum::enum_contains(theme) || !available_.at(theme)) {
+    return false;
+  }
+
+  const ThemeInfo& info = kThemes.at(theme);
+  if (info.battle_music) {
+    return true;
+  }
+
+  // The score screen's music has a variation too, but stays off the list.
+  if (!TheSpecialFlags().score_variations || !info.has_variation ||
+      theme == Theme::kWin1) {
+    return false;
+  }
+
+  // A campaign unlocks the variations as it goes. A multiplayer game has no
+  // place in the campaign, so there all of them are unlocked.
+  return TheSession().type() != GAME_NORMAL ||
+         info.first_scenario <= TheWorld().scenario();
+}
+
 void ThemePlayer::ScanThemeFiles() {
   for (const Theme theme : magic_enum::enum_values<Theme>()) {
-    _themes.at(theme).Available = GameFileExists(FileName(theme));
+    available_.at(theme) = GameFileExists(FileName(theme));
   }
+}
+
+std::string ThemePlayer::FileName(const Theme theme) {
+  const ThemeInfo& info = kThemes.at(theme);
+  if (info.has_variation && TheSpecialFlags().score_variations) {
+    std::string variation = absl::StrCat(info.base_name, ".VAR");
+    if (GameFileExists(variation)) {
+      return variation;
+    }
+  }
+  return absl::StrCat(info.base_name, ".AUD");
+}
+
+void ThemePlayer::FadeInto(const Pending pending, const Theme theme) {
+  // The first score queued wins: another request must not replace it before it
+  // has played.
+  if (pending_ == Pending::kQueuedTheme) {
+    return;
+  }
+
+  pending_ = pending;
+  queued_theme_ = theme;
+  // The mixer ignores a handle whose score has ended.
+  engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
 }
 
 }  // namespace td

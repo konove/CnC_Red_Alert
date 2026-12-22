@@ -1653,7 +1653,7 @@ bool Main_Loop() {
   */
   if (engine::audio::TheAudio().is_open() &&
       TheThemePlayer().current_theme() == Theme::kNone) {
-    TheThemePlayer().Queue(Theme::kPickAnother);
+    TheThemePlayer().QueueNext();
   }
 
   /*
@@ -2890,7 +2890,7 @@ bool Force_CD_Available(int cd) {
     archives.movies = MixArchive::Register("MOVIES.MIX");
     archives.general = MixArchive::Register("GENERAL.MIX");
     archives.score = MixArchive::Register("SCORES.MIX");
-    ThemePlayer::ScanThemeFiles();
+    TheThemePlayer().ScanThemeFiles();
   }
 #endif
 
