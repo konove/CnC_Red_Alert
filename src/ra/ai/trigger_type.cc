@@ -69,11 +69,120 @@ void TriggerType::operator delete(void* memory) {
   TheObjectHeaps().trigger_type().Free(static_cast<TriggerType*>(memory));
 }
 
+void TriggerType::DestroyAll() {
+  // Not FreeAll(): a trigger type owns its two actions.
+  TheObjectHeaps().trigger_type().DestroyAll();
+}
+
+void TriggerType::ReadIni(const engine::file::IniFile& ini) {
+  // An action may name a trigger type that comes later in the section, so
+  // every trigger type is created and named before any entry is read.
+  struct Pending {
+    TriggerType* trigger_type;
+    std::string_view name;
+    std::string_view entry;
+  };
+  std::vector<Pending> pending;
+  for (const auto& [name, entry] : ini.Entries(kIniSection)) {
+    auto* const trigger_type = base::NewPooled<TriggerType>();
+    // The scenario lists more trigger types than the heap holds; the rest
+    // are dropped.
+    if (trigger_type == nullptr) {
+      break;
+    }
+    trigger_type->Set_Name(name);
+    pending.push_back(
+        {.trigger_type = trigger_type, .name = name, .entry = entry});
+  }
+
+  for (const Pending& read : pending) {
+    read.trigger_type->ReadIniEntry(read.name, read.entry);
+  }
+}
+
+void TriggerType::WriteIni(engine::file::IniFile& ini) {
+  // [Triggers] is where older formats kept them; a file with both would
+  // describe the triggers twice.
+  ini.Clear("Triggers");
+  ini.Clear(kIniSection);
+
+  for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
+       index++) {
+    const TriggerType* trigger_type =
+        TheObjectHeaps().trigger_type().ActiveAt(index);
+    ini.PutString(kIniSection, trigger_type->IniName,
+                  trigger_type->ToIniEntry());
+  }
+}
+
+void TriggerType::ReadIniEntry(const std::string_view name,
+                               const std::string_view entry) {
+  DCHECK_HEAP_SLOT(TheObjectHeaps().trigger_type(), this);
+
+  Set_Name(name);
+
+  base::Tokenizer tokens(entry);
+  persistence_ =
+      static_cast<Persistence>(base::ParseIntegerOr<int>(tokens.Next(), 0));
+  house_ = static_cast<HousesType>(base::ParseIntegerOr<int>(tokens.Next(), 0));
+  event_control_ =
+      static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
+  action_control_ =
+      static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
+
+  event1_.ReadIni(tokens);
+  event2_.ReadIni(tokens);
+  action1_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
+  action2_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
+}
+
+std::string TriggerType::ToIniEntry() const {
+  // The enums are stored as their numbers, which ReadIniEntry() casts back.
+  std::string entry = std::format(
+      "{},{},{},{},", std::to_underlying(persistence_),
+      std::to_underlying(house_), std::to_underlying(event_control_),
+      std::to_underlying(action_control_));
+
+  entry += event1_.ToIniEntry();
+  entry += ',';
+
+  entry += event2_.ToIniEntry();
+  entry += ',';
+
+  entry += ra::ToIniEntry(action1_->ToRecord());
+  entry += ',';
+
+  entry += ra::ToIniEntry(action2_->ToRecord());
+  return entry;
+}
+
 void TriggerType::Detach(const Target target) {
   event1_.Detach(target);
   event2_.Detach(target);
   action1_->Detach(target);
   action2_->Detach(target);
+}
+
+TriggerAttachment TriggerType::AttachesTo() const {
+  TriggerAttachment attach = ra::EventAttachment(event1_.type());
+
+  if (event_control_ != MultiStyle::kOnly) {
+    attach = attach | ra::EventAttachment(event2_.type());
+  }
+  return attach;
+}
+
+TriggerType* TriggerType::FromName(const std::string_view name) {
+  if (!name.empty()) {
+    for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
+         index++) {
+      TriggerType* const type = TheObjectHeaps().trigger_type().ActiveAt(index);
+      if (absl::EqualsIgnoreCase(type->Name(), name)) {
+        return type;
+      }
+    }
+  }
+  return nullptr;
 }
 
 std::string TriggerType::Description() const {
@@ -167,97 +276,6 @@ std::string TriggerType::Description() const {
                          EventName(event1_.type()), value_text);
 }
 
-TriggerAttachment TriggerType::AttachesTo() const {
-  TriggerAttachment attach = ra::EventAttachment(event1_.type());
-
-  if (event_control_ != MultiStyle::kOnly) {
-    attach = attach | ra::EventAttachment(event2_.type());
-  }
-  return attach;
-}
-
-void TriggerType::ReadIni(const engine::file::IniFile& ini) {
-  // An action may name a trigger type that comes later in the section, so
-  // every trigger type is created and named before any entry is read.
-  struct Pending {
-    TriggerType* trigger_type;
-    std::string_view name;
-    std::string_view entry;
-  };
-  std::vector<Pending> pending;
-  for (const auto& [name, entry] : ini.Entries(kIniSection)) {
-    auto* const trigger_type = base::NewPooled<TriggerType>();
-    // The scenario lists more trigger types than the heap holds; the rest
-    // are dropped.
-    if (trigger_type == nullptr) {
-      break;
-    }
-    trigger_type->Set_Name(name);
-    pending.push_back(
-        {.trigger_type = trigger_type, .name = name, .entry = entry});
-  }
-
-  for (const Pending& read : pending) {
-    read.trigger_type->ReadIniEntry(read.name, read.entry);
-  }
-}
-
-void TriggerType::ReadIniEntry(const std::string_view name,
-                               const std::string_view entry) {
-  DCHECK_HEAP_SLOT(TheObjectHeaps().trigger_type(), this);
-
-  Set_Name(name);
-
-  base::Tokenizer tokens(entry);
-  persistence_ =
-      static_cast<Persistence>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  house_ = static_cast<HousesType>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  event_control_ =
-      static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-  action_control_ =
-      static_cast<MultiStyle>(base::ParseIntegerOr<int>(tokens.Next(), 0));
-
-  event1_.ReadIni(tokens);
-  event2_.ReadIni(tokens);
-  action1_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
-  action2_ = MakeTriggerAction(ReadTriggerActionRecord(tokens));
-}
-
-void TriggerType::WriteIni(engine::file::IniFile& ini) {
-  // [Triggers] is where older formats kept them; a file with both would
-  // describe the triggers twice.
-  ini.Clear("Triggers");
-  ini.Clear(kIniSection);
-
-  for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
-       index++) {
-    const TriggerType* trigger_type =
-        TheObjectHeaps().trigger_type().ActiveAt(index);
-    ini.PutString(kIniSection, trigger_type->IniName,
-                  trigger_type->ToIniEntry());
-  }
-}
-
-std::string TriggerType::ToIniEntry() const {
-  // The enums are stored as their numbers, which ReadIniEntry() casts back.
-  std::string entry = std::format(
-      "{},{},{},{},", std::to_underlying(persistence_),
-      std::to_underlying(house_), std::to_underlying(event_control_),
-      std::to_underlying(action_control_));
-
-  entry += event1_.ToIniEntry();
-  entry += ',';
-
-  entry += event2_.ToIniEntry();
-  entry += ',';
-
-  entry += ra::ToIniEntry(action1_->ToRecord());
-  entry += ',';
-
-  entry += ra::ToIniEntry(action2_->ToRecord());
-  return entry;
-}
-
 void TriggerType::Draw_It(PixelView& view, int /*unused*/, const int x,
                           const int y, const int width, const int height,
                           const bool selected, const FontType font,
@@ -268,24 +286,6 @@ void TriggerType::Draw_It(PixelView& view, int /*unused*/, const int x,
   // Description() puts a tab after the name.
   kUiSkin.DrawListEntry(view, Description(), base::Rect{x, y, width, height},
                         font, flags, selected, UiSkin::kEditorListTabStops);
-}
-
-void TriggerType::DestroyAll() {
-  // Not FreeAll(): a trigger type owns its two actions.
-  TheObjectHeaps().trigger_type().DestroyAll();
-}
-
-TriggerType* TriggerType::FromName(const std::string_view name) {
-  if (!name.empty()) {
-    for (int index = 0; index < TheObjectHeaps().trigger_type().Count();
-         index++) {
-      TriggerType* const type = TheObjectHeaps().trigger_type().ActiveAt(index);
-      if (absl::EqualsIgnoreCase(type->Name(), name)) {
-        return type;
-      }
-    }
-  }
-  return nullptr;
 }
 
 }  // namespace ra

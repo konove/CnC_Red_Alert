@@ -75,12 +75,15 @@ class TriggerType : public AbstractTypeClass {
     kPersistent = 2
   };
 
+  // The INI section the trigger types are stored in.
+  static constexpr std::string_view kIniSection = "Trigs";
+
   TriggerType();
-  ~TriggerType() override;
   TriggerType(const TriggerType&) = delete;
   TriggerType& operator=(const TriggerType&) = delete;
   TriggerType(TriggerType&&) = delete;
   TriggerType& operator=(TriggerType&&) = delete;
+  ~TriggerType() override;
 
   // Takes a slot from the trigger type heap; returns nullptr when it is full.
   // noexcept is what makes `new` test for that instead of constructing at
@@ -119,9 +122,6 @@ class TriggerType : public AbstractTypeClass {
 
   // Returns the INI value ReadIniEntry() reads.
   [[nodiscard]] std::string ToIniEntry() const;
-
-  // The INI section the trigger types are stored in.
-  static constexpr std::string_view kIniSection = "Trigs";
 
   // Saved-game support; defined in ioobj.cc.
   template <class Archive>
