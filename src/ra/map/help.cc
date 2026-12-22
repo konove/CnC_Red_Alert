@@ -57,8 +57,10 @@
 #include <cstring>
 #include <iterator>
 #include <span>
+#include <vector>
 
 #include "absl/strings/str_format.h"
+#include "base/array.h"
 #include "base/rect.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/palette_index.h"
@@ -344,9 +346,11 @@ void HelpClass::Set_Text(int text) {
       DrawX = std::max(DrawX, TacPixelX + 1);
       DrawY = std::max(DrawY, TacPixelY + 1);
     }
-    List_Copy(Text_Overlap_List(TextString(Text), DrawX - 1, DrawY),
-              std::ssize(OverlapList), OverlapList);
-    std::span(OverlapList).back() = kRefreshEol;
+    const std::vector<int16_t> offsets =
+        CopyOffsetList(Text_Overlap_List(TextString(Text), DrawX - 1, DrawY));
+    // Checks that the list fits before the copy.
+    base::At(OverlapList, std::ssize(offsets)) = kRefreshEol;
+    std::ranges::copy(offsets, OverlapList);
   }
 }
 

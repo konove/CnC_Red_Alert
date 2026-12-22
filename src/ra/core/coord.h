@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <span>
+#include <vector>
 
 #include "base/rect.h"
 #include "game/sim/direction.h"
@@ -122,12 +123,11 @@ int Distance(Target target1, Target target2);
 // The list may lie in a static buffer that the next call overwrites.
 std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize);
 
-// Copies an offset list, its kRefreshEol included, so that it outlives the next
-// call to the function whose static buffer it lies in. At most `len` elements
-// are written, and `dest` must have room for that many; a longer list is cut
-// short and then has no terminator.
-void List_Copy(std::span<const int16_t> source, int len,
-               std::span<int16_t> dest);
+// Returns the offsets of a cell offset list, without the kRefreshEol that ends
+// it. The copy outlives the next call to the function whose static buffer
+// `list` lies in, so the caller can loop over it while calling code that may
+// ask for another list.
+std::vector<int16_t> CopyOffsetList(std::span<const int16_t> list);
 
 }  // namespace ra
 

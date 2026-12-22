@@ -2,13 +2,24 @@
 
 #include "ra/core/coord.h"
 
+#include <array>
+#include <cstdint>
+#include <span>
+#include <vector>
+
 #include "game/sim/direction.h"
+#include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "ra/core/cell.h"
 #include "ra/core/coordinate.h"
+#include "ra/core/defines.h"
 
 namespace ra {
 namespace {
+
+using ::testing::ElementsAre;
+using ::testing::IsEmpty;
+using ::testing::SizeIs;
 
 constexpr Cell kCell = Cell::FromXY(10, 20);
 
@@ -78,6 +89,22 @@ TEST(CoordTest, AdjacentOffsetTablesAgree) {
     EXPECT_EQ(Cell::Containing(AdjacentCell(kCell.Center(), facing)),
               AdjacentCell(kCell, facing));
   }
+}
+
+TEST(CoordTest, CopyOffsetListStopsAtTheTerminator) {
+  constexpr std::array<int16_t, 4> kList = {0, -MAP_CELL_W, kRefreshEol, 7};
+
+  EXPECT_THAT(CopyOffsetList(kList), ElementsAre(0, -MAP_CELL_W));
+  EXPECT_THAT(CopyOffsetList(std::span(kList).subspan(2)), IsEmpty());
+}
+
+// Help text covers up to 60 cells, more than the fixed arrays that such lists
+// were once copied into.
+TEST(CoordTest, CopyOffsetListKeepsALongListWhole) {
+  std::vector<int16_t> list(60, 1);
+  list.back() = kRefreshEol;
+
+  EXPECT_THAT(CopyOffsetList(list), SizeIs(59));
 }
 
 }  // namespace

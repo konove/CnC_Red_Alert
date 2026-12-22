@@ -1347,16 +1347,12 @@ bool DisplayClass::Scroll_Map(game::Direction facing, int& distance,
  * HISTORY: * 05/14/1994 JLB : Created. * 08/01/1994 JLB : Simplified. *
  *=============================================================================================*/
 void DisplayClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
-  int16_t tlist[36];
-
   if (list.front() == kRefreshSidebar) {
     list = list.subspan(1);
   }
 
-  List_Copy(list, std::ssize(tlist), tlist);
-  std::span<const int16_t> tt = tlist;
-  while (tt.front() != kRefreshEol) {
-    const Cell newcell = cell.Offset(base::ConsumeFront(tt));
+  for (const int16_t offset : CopyOffsetList(list)) {
+    const Cell newcell = cell.Offset(offset);
     if (In_Radar(newcell)) {
       (*this).at(newcell).Redraw_Objects();
     }

@@ -18,16 +18,13 @@
 
 #include "ra/core/coord.h"
 
-#include <absl/log/check.h>
-
 #include <algorithm>
-#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <span>
+#include <vector>
 
 #include "base/array.h"
-#include "base/numeric.h"
 #include "base/rect.h"
 #include "base/trig.h"
 #include "game/core/cell_size.h"
@@ -259,16 +256,8 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   return base::At(kFacingOffsets, base::At(kSpillToFacing, index));
 }
 
-void List_Copy(const std::span<const int16_t> source, const int len,
-               const std::span<int16_t> dest) {
-  CHECK_GE(len, 0);
-  CHECK_LE(base::ToSize(len), dest.size());
-  for (std::size_t i = 0; i < base::ToSize(len) && i < source.size(); ++i) {
-    base::At(dest, i) = base::At(source, i);
-    if (base::At(source, i) == kRefreshEol) {
-      break;
-    }
-  }
+std::vector<int16_t> CopyOffsetList(const std::span<const int16_t> list) {
+  return {list.begin(), std::ranges::find(list, kRefreshEol)};
 }
 
 }  // namespace ra

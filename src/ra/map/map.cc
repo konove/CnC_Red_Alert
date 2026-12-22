@@ -886,11 +886,8 @@ void MapClass::Place_Down(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    int16_t xlist[32];
-    List_Copy(object->Occupy_List(), std::ssize(xlist), xlist);
-    std::span<const int16_t> list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Occupy_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Occupy_Down(object);
         (*this).at(newcell).Recalc_Attributes();
@@ -898,10 +895,8 @@ void MapClass::Place_Down(Cell cell, ObjectClass* object) {
       }
     }
 
-    List_Copy(object->Overlap_List(), std::ssize(xlist), xlist);
-    list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Down(object);
         (*this).at(newcell).Redraw_Objects();
@@ -935,11 +930,8 @@ void MapClass::Pick_Up(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    int16_t xlist[32];
-    List_Copy(object->Occupy_List(), std::ssize(xlist), xlist);
-    std::span<const int16_t> list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Occupy_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Occupy_Up(object);
         (*this).at(newcell).Recalc_Attributes();
@@ -947,10 +939,8 @@ void MapClass::Pick_Up(Cell cell, ObjectClass* object) {
       }
     }
 
-    List_Copy(object->Overlap_List(), std::ssize(xlist), xlist);
-    list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Up(object);
         (*this).at(newcell).Redraw_Objects();
@@ -984,11 +974,8 @@ void MapClass::Overlap_Down(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    int16_t xlist[32];
-    List_Copy(object->Overlap_List(), std::ssize(xlist), xlist);
-    std::span<const int16_t> list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Down(object);
         (*this).at(newcell).Redraw_Objects();
@@ -1021,11 +1008,8 @@ void MapClass::Overlap_Up(Cell cell, ObjectClass* object) {
 
   if (object->Class_Of().IsFootprint &&
       object->In_Which_Layer() == LAYER_GROUND) {
-    int16_t xlist[32];
-    List_Copy(object->Overlap_List(), std::ssize(xlist), xlist);
-    std::span<const int16_t> list = xlist;
-    while (list.front() != kRefreshEol) {
-      const Cell newcell = cell.Offset(base::ConsumeFront(list));
+    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
+      const Cell newcell = cell.Offset(offset);
       if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
         (*this).at(newcell).Overlap_Up(object);
         (*this).at(newcell).Redraw_Objects();
