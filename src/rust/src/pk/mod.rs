@@ -9,7 +9,6 @@
 //!
 //! - A DER integer whose top bit is set is negative and is sign-extended to
 //!   the whole register, which then reads as a very large unsigned number.
-//! - `der_encode` looks only at the low 512 bits of a register.
 //! - Raising to a power gives 1, not an error, when the exponent is zero,
 //!   the modulus is zero, or the block or the exponent is not below the
 //!   modulus.
@@ -26,9 +25,9 @@ pub type Number = [u8; NUMBER_BYTES];
 /// The exponent of the public half of every key pair.
 pub const FAST_EXPONENT: u32 = 65537;
 
-/// The longest encoding `der_encode` produces: tag, length, a sign byte and
-/// the 64 bytes it looks at.
-pub const MAX_DER_BYTES: usize = 67;
+/// The longest encoding `der_encode` produces: the tag, a length in the
+/// three-byte long form and the whole register.
+pub const MAX_DER_BYTES: usize = 4 + NUMBER_BYTES;
 
 /// Decodes the DER integer at the front of `input` into `number`. Leaves
 /// `number` as it was if `input` is not a tag 2, a length in at most two
@@ -68,25 +67,36 @@ pub fn der_decode(input: &[u8], number: &mut Number) {
 }
 
 /// Encodes `number` as a DER integer and returns the buffer and the number
-/// of bytes of it used.
-///
-/// Only the low 64 bytes of the register are encoded, with the sign of the
-/// whole register: the C++ encoder started its search for the top byte at
-/// the register's length in 32-bit digits instead of in bytes. A number of
-/// more than 512 bits comes out cut short.
+/// of bytes of it used. The register's top bit is its sign, as `der_decode`
+/// extends it, so every register decodes back to itself.
 pub fn der_encode(number: &Number) -> ([u8; MAX_DER_BYTES], usize) {
-    const ENCODED_BYTES: usize = NUMBER_BYTES / 4;
     let negative = number[NUMBER_BYTES - 1] & 0x80 != 0;
     let filler = if negative { 0xff } else { 0 };
     // The top byte that is not just sign extension; byte 0 if none is.
-    let top = (1..ENCODED_BYTES)
-        .rev()
-        .find(|&at| number[at] != filler)
+    let top = number
+        .iter()
+        .rposition(|&digit| digit != filler)
         .unwrap_or(0);
-    let mut encoded = [0; MAX_DER_BYTES];
-    let mut len = 2;
     // A byte of sign in front if the top byte's own top bit says otherwise.
-    if (number[top] & 0x80 != 0) != negative {
+    // The register's last byte never needs one, so `count` is at most 256.
+    let sign_byte = (number[top] & 0x80 != 0) != negative;
+    let count = top + 1 + usize::from(sign_byte);
+
+    let mut encoded = [0; MAX_DER_BYTES];
+    encoded[0] = 2;
+    let [high, low] = (count as u16).to_be_bytes();
+    let mut len = if count < 0x80 {
+        encoded[1] = low;
+        2
+    } else if high == 0 {
+        // The long form: the number of length bytes, then the length.
+        encoded[1..3].copy_from_slice(&[0x81, low]);
+        3
+    } else {
+        encoded[1..4].copy_from_slice(&[0x82, high, low]);
+        4
+    };
+    if sign_byte {
         encoded[len] = filler;
         len += 1;
     }
@@ -94,9 +104,6 @@ pub fn der_encode(number: &Number) -> ([u8; MAX_DER_BYTES], usize) {
         encoded[len] = digit;
         len += 1;
     }
-    encoded[0] = 2;
-    // At most 65, so the length is always the short form.
-    encoded[1] = (len - 2) as u8;
     (encoded, len)
 }
 
@@ -432,14 +439,45 @@ mod tests {
         assert_eq!(encoded(&negative), [2, 2, 0xff, 0x7f]);
     }
 
+    /// A positive number of `len` bytes whose DER digits need no sign byte.
+    fn number_of_len(len: usize) -> Number {
+        let mut number = [0; NUMBER_BYTES];
+        number[..len].fill(0x55);
+        number
+    }
+
     #[test]
-    fn der_encode_sees_only_the_low_512_bits() {
+    fn der_encodes_long_numbers_with_a_long_length() {
+        for (len, header) in [
+            (65, &[2, 65][..]),
+            (127, &[2, 127]),
+            (128, &[2, 0x81, 128]),
+            (255, &[2, 0x81, 255]),
+            (256, &[2, 0x82, 1, 0]),
+        ] {
+            let want = [header, &vec![0x55; len]].concat();
+            assert_eq!(encoded(&number_of_len(len)), want, "{len} bytes");
+        }
+        // The sign byte counts towards the length.
         let mut value = [0; NUMBER_BYTES];
-        value[63] = 0x80;
-        value[64] = 1;
-        let want = [&[2, 65, 0, 0x80][..], &[0; 63]].concat();
-        assert_eq!(encoded(&value), want);
-        assert_eq!(want.len(), MAX_DER_BYTES);
+        value[126] = 0x80;
+        assert_eq!(encoded(&value)[..5], [2, 0x81, 128, 0, 0x80]);
+    }
+
+    #[test]
+    fn der_round_trips_every_length() {
+        for len in 1..=NUMBER_BYTES {
+            // With 0x80 on top a shorter number needs a sign byte; one that
+            // fills the register is negative.
+            for top in [0x01, 0x7f, 0x80, 0xff] {
+                let mut value = number_of_len(len);
+                value[len - 1] = top;
+                let der = encoded(&value);
+                assert!(der.len() <= MAX_DER_BYTES);
+                assert_eq!(decoded(&der), value, "{len} bytes, top {top:#x}");
+            }
+        }
+        assert_eq!(encoded(&number_of_len(NUMBER_BYTES)).len(), MAX_DER_BYTES);
     }
 
     #[test]

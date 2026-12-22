@@ -25,8 +25,10 @@ Written 2026-10-10. Phase 6 of `docs/RUST_MIGRATION_PLAN.md`, in the form of
   (`src/rust/src/pk/mod.rs` documents each):
   - A DER integer with its top bit set is negative and is sign-extended over the register.
   - Malformed DER leaves the number as it was.
-  - `Encode_Modulus()` and `Encode_Exponent()` encode only the low 512 bits. The C++ encoder began
-    its search for the top byte at the register's length in digits, not bytes.
+  - `Encode_Modulus()` and `Encode_Exponent()` encoded only the low 512 bits. The C++ encoder began
+    its search for the top byte at the register's length in digits, not bytes. Fixed after the
+    reference was deleted (T-359): they write the whole number, and one of up to 512 bits encodes as
+    before.
   - A zero exponent, a zero modulus, or a block or exponent that is not below the modulus gives 1.
 - **Key generation is seeded.** `Generate()` used to pull bytes from its `ByteSource` as it went,
   which a leaf kernel cannot do. It now reads `PKey::kSeedBytes` (64) once and Rust derives

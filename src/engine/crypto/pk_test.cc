@@ -142,6 +142,32 @@ TEST(PKeyTest, GeneratedKeysUndoEachOther) {
             24 * 2);
 }
 
+// The C++ encoder cut numbers of more than 512 bits short.
+TEST(PKeyTest, AKeyLongerThan512BitsSurvivesEncoding) {
+  RandomSource rng;
+  Seed(rng);
+  PKey fast;
+  PKey slow;
+  PKey::Generate(rng, 512, fast, slow);
+
+  const std::vector<uint8_t> modulus = Encoded(slow, /*modulus=*/true);
+  const std::vector<uint8_t> exponent = Encoded(slow, /*modulus=*/false);
+  PKey copy;
+  copy.Decode_Modulus(std::as_bytes(std::span(modulus)));
+  copy.Decode_Exponent(std::as_bytes(std::span(exponent)));
+  ASSERT_EQ(copy.Plain_Block_Size(), slow.Plain_Block_Size());
+
+  std::vector<std::byte> plain(
+      static_cast<std::size_t>(fast.Plain_Block_Size()));
+  rng.Read(plain);
+  std::vector<std::byte> cipher(
+      static_cast<std::size_t>(fast.Crypt_Block_Size()));
+  ASSERT_EQ(fast.Encrypt(plain, cipher), std::ssize(cipher));
+  std::vector<std::byte> round_trip(plain.size());
+  ASSERT_EQ(copy.Decrypt(cipher, round_trip), std::ssize(plain));
+  EXPECT_EQ(round_trip, plain);
+}
+
 // The slow key wins, as it did in C++.
 TEST(PKeyTest, GeneratingBothHalvesIntoOneKeyKeepsTheSlowOne) {
   RandomSource rng;

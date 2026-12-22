@@ -95,7 +95,7 @@ class PKey {
 
   // Writes the modulus (exponent) as a DER integer to the front of `buffer`,
   // which must hold it (kMaxEncodedBytes always does), and returns its size;
-  // 0 for an empty buffer. Only the low 512 bits are encoded.
+  // 0 for an empty buffer.
   [[nodiscard]] int Encode_Modulus(std::span<std::byte> buffer) const;
   [[nodiscard]] int Encode_Exponent(std::span<std::byte> buffer) const;
 
@@ -113,7 +113,7 @@ class PKey {
   // How much Generate() reads from its random source.
   static constexpr int kSeedBytes = 64;
   // The most Encode_Modulus() and Encode_Exponent() write.
-  static constexpr int kMaxEncodedBytes = 67;
+  static constexpr int kMaxEncodedBytes = 260;
 
  private:
   // A 2048-bit number, least significant byte first.

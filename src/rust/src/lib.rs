@@ -105,7 +105,7 @@ mod ffi {
         fn pk_der_decode(input: &[u8], number: &mut [u8; 256]);
 
         /// Encodes a register as a DER integer at the front of `output` and
-        /// returns its length, at most 67; see pk::der_encode. Aborts if
+        /// returns its length, at most 260; see pk::der_encode. Aborts if
         /// `output` is too short.
         fn pk_der_encode(number: &[u8; 256], output: &mut [u8]) -> usize;
 
