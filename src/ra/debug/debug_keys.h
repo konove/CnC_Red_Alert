@@ -15,8 +15,8 @@
 **	You should have received a copy of the GNU General Public License
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#ifndef CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
-#define CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
+#ifndef CNC_RED_ALERT_RA_DEBUG_DEBUG_KEYS_H_
+#define CNC_RED_ALERT_RA_DEBUG_DEBUG_KEYS_H_
 
 // File: The developers' debug keys.
 
@@ -34,4 +34,4 @@ void HandleDebugKey(engine::window::KeyNumber key);
 
 }  // namespace ra
 
-#endif  // CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
+#endif  // CNC_RED_ALERT_RA_DEBUG_DEBUG_KEYS_H_

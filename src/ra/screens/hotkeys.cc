@@ -38,7 +38,7 @@
 #include "ra/core/object_heaps.h"
 #include "ra/core/target.h"
 #include "ra/data/text_ids.h"
-#include "ra/debug/debug.h"
+#include "ra/debug/debug_keys.h"
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/selection.h"

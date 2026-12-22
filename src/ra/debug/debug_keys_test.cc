@@ -1,6 +1,6 @@
 // Tests for the debug keys, pressed in a real Game with no game data.
 
-#include "ra/debug/debug.h"
+#include "ra/debug/debug_keys.h"
 
 #include <cstddef>
 #include <cstdint>
