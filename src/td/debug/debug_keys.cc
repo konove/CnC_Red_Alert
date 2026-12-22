@@ -54,6 +54,8 @@
 #include "td/objects/techno.h"
 #include "td/objects/type.h"
 #include "td/screens/ending.h"
+#include "td/screens/special_options.h"
+#include "td/startup/game_state.h"
 
 namespace td {
 
@@ -90,6 +92,15 @@ void PauseUntilPress() {
     engine::audio::TheAudio().PumpStreams();
   }
   keyboard.Clear();
+}
+
+// Opens the special options, over the running game when it has other players.
+void OpenSpecialOptions() {
+  if (TheSession().type() == GAME_NORMAL) {
+    RunSpecialOptionsDialog();
+  } else {
+    TheGameState().special_dialog() = SDLG_SPECIAL;
+  }
 }
 
 // Puts a helicopter of the player's on the ground at the mouse, unless the cell
@@ -220,6 +231,16 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
       ToggleBuildAnything();
       break;
 
+    case Shift(KN_M):
+    case Alt(KN_M):
+    case Ctrl(KN_M):
+      ThePlayer()->Credits += 10'000;
+      break;
+
+    case KN_SLASH:
+      OpenSpecialOptions();
+      break;
+
     case Alt(KN_Z):
       TheMap().ToggleWidenedArea();
       break;
@@ -232,7 +253,8 @@ void HandleDebugKey(const engine::window::KeyNumber key) {
       ThePlayer()->Flag_To_Lose();
       break;
 
-    case KN_F:
+    // F alone toggles free scrolling, in Keyboard_Process().
+    case Ctrl(KN_F):
       TheDebugState().set_trace_path_search(
           !TheDebugState().trace_path_search());
       break;

@@ -35,6 +35,8 @@
 #include "td/objects/house.h"
 #include "td/objects/type.h"
 #include "td/objects/unit.h"
+#include "td/screens/goptions.h"
+#include "td/startup/conquer.h"
 #include "td/startup/game_state.h"
 #include "td/startup/ui_test_util.h"
 #include "td/ui/screenshot.h"
@@ -199,6 +201,31 @@ TEST_F(DebugKeyTest, CLetsThePlayerBuildEverything) {
   EXPECT_FALSE(TheDebugState().build_anything());
 }
 
+TEST_F(DebugKeyTest, MWithAModifierGivesThePlayerMoney) {
+  HandleDebugKey(Shift(KN_M));
+  HandleDebugKey(Alt(KN_M));
+  HandleDebugKey(Ctrl(KN_M));
+
+  EXPECT_EQ(ThePlayer()->Credits, 30'000);
+}
+
+TEST_F(DebugKeyTest, SlashRunsTheSpecialOptionsInASinglePlayerGame) {
+  player().At(2).Key(KN_ESC);
+
+  HandleDebugKey(KN_SLASH);
+
+  EXPECT_TRUE(player().finished());
+  EXPECT_EQ(TheGameState().special_dialog(), SDLG_NONE);
+}
+
+TEST_F(DebugKeyTest, SlashAsksForTheSpecialOptionsInAMultiplayerGame) {
+  TheSession().type() = GAME_NULL_MODEM;
+
+  HandleDebugKey(KN_SLASH);
+
+  EXPECT_EQ(TheGameState().special_dialog(), SDLG_SPECIAL);
+}
+
 TEST_F(DebugKeyTest, AltWWinsTheMission) {
   HandleDebugKey(Alt(KN_W));
 
@@ -213,11 +240,11 @@ TEST_F(DebugKeyTest, AltLLosesTheMission) {
   EXPECT_FALSE(ThePlayer()->IsToWin);
 }
 
-TEST_F(DebugKeyTest, FTogglesTheTraceOfThePathSearch) {
-  HandleDebugKey(KN_F);
+TEST_F(DebugKeyTest, CtrlFTogglesTheTraceOfThePathSearch) {
+  HandleDebugKey(Ctrl(KN_F));
   EXPECT_TRUE(TheDebugState().trace_path_search());
 
-  HandleDebugKey(KN_F);
+  HandleDebugKey(Ctrl(KN_F));
   EXPECT_FALSE(TheDebugState().trace_path_search());
 }
 
@@ -348,6 +375,57 @@ TEST_F(DebugKeyTest, PPausesUntilAKeyIsPressed) {
 
   EXPECT_TRUE(player().finished());
   EXPECT_TRUE(game::TheKeyboard().Peek().IsEmpty());
+}
+
+// Once: with a second handler of the same key the money would double.
+TEST_F(DebugKeyTest, KeyboardProcessPassesOnTheDevelopersKeys) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  engine::window::KeyNumber key = Ctrl(KN_M);
+
+  Keyboard_Process(key);
+
+  EXPECT_EQ(ThePlayer()->Credits, 10'000);
+}
+
+TEST_F(DebugKeyTest, ThePlaytestersAltWIsTakenBeforeTheDevelopers) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  TheDebugState().set_playtest(true);
+  ThePlayer()->Blockage = 3;
+  engine::window::KeyNumber key = Alt(KN_W);
+
+  Keyboard_Process(key);
+
+  EXPECT_TRUE(ThePlayer()->IsToWin);
+  EXPECT_EQ(ThePlayer()->Blockage, 0);
+  EXPECT_EQ(key, KN_NONE);
+}
+
+TEST_F(DebugKeyTest, AltWDoesNothingForAnOrdinaryPlayer) {
+  TheDebugState().set_developer_mode(false);
+  engine::window::KeyNumber key = Alt(KN_W);
+
+  Keyboard_Process(key);
+
+  EXPECT_FALSE(ThePlayer()->IsToWin);
+}
+
+TEST_F(DebugKeyTest, FreeScrollingAndThePathTraceHaveAKeyEach) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  engine::window::KeyNumber key = KN_F;
+  Keyboard_Process(key);
+  EXPECT_TRUE(TheOptions().IsFreeScroll);
+  EXPECT_FALSE(TheDebugState().trace_path_search());
+
+  key = Ctrl(KN_F);
+  Keyboard_Process(key);
+  EXPECT_TRUE(TheOptions().IsFreeScroll);
+  EXPECT_TRUE(TheDebugState().trace_path_search());
 }
 
 // Every key reaches Screenshot_Key() and then the debug keys, and both used to

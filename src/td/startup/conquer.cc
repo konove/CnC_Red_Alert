@@ -549,43 +549,14 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
   const engine::window::KeyNumber plain =
       engine::window::WithoutModifiers(input);
 
+  // The playtesters' key. HandleDebugKey(), below, has the developers'.
   if constexpr (config::kCheatKeysEnabled) {
-    if (TheDebugState().developer_mode()) {
-      switch (static_cast<int>(input)) {
-        case Shift(KN_M):
-        case Alt(KN_M):
-        case Ctrl(KN_M):
-          ThePlayer()->Credits += 10000;
-          break;
-
-        default:
-          break;
-      }
-    }
-  }
-
-  if constexpr (config::kVirginCheatKeysEnabled) {
     if (TheDebugState().playtest() && input == Alt(KN_W)) {
       ThePlayer()->Blockage = 0;
       ThePlayer()->Flag_To_Win();
-    }
-  }
-
-  // #ifdef CHEAT_KEYS
-  if (/*TheDebugState().playtest() && */ input == Alt(KN_W)) {
-    ThePlayer()->Blockage = 0;
-    ThePlayer()->Flag_To_Win();
-  }
-
-  if (TheDebugState().developer_mode() && input == KN_SLASH) {
-    if (TheSession().type() != GAME_NORMAL) {
-      TheGameState().special_dialog() = SDLG_SPECIAL;
       input = KN_NONE;
-    } else {
-      RunSpecialOptionsDialog();
     }
   }
-  // #endif
 
   /*
   **	If the options key(s) were pressed, then bring up the options screen.
@@ -657,12 +628,15 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
       break;
 
     /*
-    **	Toggle free scrolling mode.
+    **	Toggle free scrolling mode. With a modifier the key is not this one:
+    **	HandleDebugKey() has Ctrl+F.
     */
     case KN_F:
       if constexpr (config::kCheatKeysEnabled) {
-        TheOptions().IsFreeScroll =
-            !static_cast<bool>(TheOptions().IsFreeScroll);
+        if (input == KN_F) {
+          TheOptions().IsFreeScroll =
+              !static_cast<bool>(TheOptions().IsFreeScroll);
+        }
       }
       break;
 
