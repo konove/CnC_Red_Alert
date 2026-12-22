@@ -59,7 +59,6 @@
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/pooled.h"
-#include "base/strings/safe_string.h"
 #include "engine/file/game_file.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/timer.h"
@@ -708,16 +707,6 @@ void Do_Restart() {
  *=============================================================================================*/
 bool Restate_Mission(const char* name, int right_btn, int left_btn) {
   if (name) {
-#ifdef JAPANESE
-    char fname[14];
-    base::SafeCopy(fname, name);
-    base::SafeAppend(fname, ".CPS");
-
-    if (GameFile(fname).IsAvailable()) {
-      MessageDialog box(TXT_NONE, true);
-      return (box.Show(fname, right_btn, left_btn));
-    }
-#else
     /*
     **	Make sure that if there is no briefing movie, that the briefing text is
     **	the only option available.
@@ -740,17 +729,12 @@ bool Restate_Mission(const char* name, int right_btn, int left_btn) {
     **	If mission object text was found, then display it.
     */
     if (!std::string_view(TheWorld().briefing_text()).empty()) {
-      static char _buff[512];
-
-      base::SafeCopy(_buff, TheWorld().briefing_text());
-      // base::SafeCopy(_ShapeBuffer, BriefingText);
-
       const engine::window::HardwareCursor::ShownScope shown(game::TheMouse());
       const int button =
-          MessageDialog(TXT_OBJECTIVE).Show(_buff, right_btn, left_btn);
+          MessageDialog(TXT_OBJECTIVE)
+              .Show(TheWorld().briefing_text(), right_btn, left_btn);
       return button != 0 || !brief;
     }
-#endif
   }
   return false;
 }
