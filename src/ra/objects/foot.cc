@@ -1481,7 +1481,7 @@ bool FootClass::Per_Cell_Process(PCPType why) {
         if ((trigger != nullptr) &&
             (trigger->type()->event1.type() ==
                  TriggerEventType::kCrossHorizontal ||
-             (trigger->type()->event_control != MULTI_ONLY &&
+             (trigger->type()->event_control != MultiStyle::kOnly &&
               trigger->type()->event2.type() ==
                   TriggerEventType::kCrossHorizontal))) {
           trigger->Spring(TriggerEventType::kCrossHorizontal, this,
@@ -1501,7 +1501,7 @@ bool FootClass::Per_Cell_Process(PCPType why) {
         if ((trigger != nullptr) &&
             (trigger->type()->event1.type() ==
                  TriggerEventType::kCrossVertical ||
-             (trigger->type()->event_control != MULTI_ONLY &&
+             (trigger->type()->event_control != MultiStyle::kOnly &&
               trigger->type()->event2.type() ==
                   TriggerEventType::kCrossVertical))) {
           trigger->Spring(TriggerEventType::kCrossVertical, this,
@@ -1521,7 +1521,7 @@ bool FootClass::Per_Cell_Process(PCPType why) {
         trigger =
             base::At(TheWorld().map_triggers(), TheWorld().map_trigger_id());
         if ((trigger->type()->event1.type() == TriggerEventType::kEntersZone ||
-             (trigger->type()->event_control != MULTI_ONLY &&
+             (trigger->type()->event_control != MultiStyle::kOnly &&
               trigger->type()->event2.type() ==
                   TriggerEventType::kEntersZone)) &&
             (TheMap()

@@ -76,9 +76,9 @@ class TriggerTypeTest : public GameFixture {
 
 TEST_F(TriggerTypeTest, ANewTriggerTypeIsVolatileWithOneEventAndOneAction) {
   EXPECT_TRUE(trigger_type_->is_active);
-  EXPECT_EQ(trigger_type_->persistence, TriggerType::VOLATILE);
-  EXPECT_EQ(trigger_type_->event_control, MULTI_ONLY);
-  EXPECT_EQ(trigger_type_->action_control, MULTI_ONLY);
+  EXPECT_EQ(trigger_type_->persistence, TriggerType::Persistence::kVolatile);
+  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kOnly);
   EXPECT_EQ(trigger_type_->event1.type(), TriggerEventType::kNone);
   EXPECT_EQ(trigger_type_->action1->type(), TriggerActionType::kNone);
   EXPECT_EQ(trigger_type_->ID, 0);
@@ -179,7 +179,8 @@ TEST_F(TriggerTypeTest, OneEventAttachesWhereThatEventDoes) {
 TEST_F(TriggerTypeTest, TwoEventsAttachWhereEitherDoes) {
   trigger_type_->event1.set_type(TriggerEventType::kPlayerEntered);
   trigger_type_->event2.set_type(TriggerEventType::kTime);
-  for (const MultiStyle control : {MULTI_AND, MULTI_OR, MULTI_LINKED}) {
+  for (const MultiStyle control :
+       {MultiStyle::kAnd, MultiStyle::kOr, MultiStyle::kLinked}) {
     trigger_type_->event_control = control;
     EXPECT_EQ(trigger_type_->AttachesTo(),
               EventAttachment(TriggerEventType::kPlayerEntered) |
@@ -197,10 +198,10 @@ TEST_F(TriggerTypeTest, ReadIniEntrySetsEveryField) {
   type->ReadIniEntry("wave", kEntry);
 
   EXPECT_EQ(type->Name(), std::string_view("wave"));
-  EXPECT_EQ(type->persistence, TriggerType::PERSISTANT);
+  EXPECT_EQ(type->persistence, TriggerType::Persistence::kPersistent);
   EXPECT_EQ(type->house, static_cast<HousesType>(1));
-  EXPECT_EQ(type->event_control, MULTI_OR);
-  EXPECT_EQ(type->action_control, MULTI_AND);
+  EXPECT_EQ(type->event_control, MultiStyle::kOr);
+  EXPECT_EQ(type->action_control, MultiStyle::kAnd);
   EXPECT_EQ(type->event1.type(), TriggerEventType::kTime);
   EXPECT_EQ(type->event1.team_type(), nullptr);
   EXPECT_EQ(type->event1.value(), 50);
@@ -224,16 +225,16 @@ TEST_F(TriggerTypeTest, ToIniEntryWritesWhatReadIniEntryReads) {
 }
 
 TEST_F(TriggerTypeTest, MissingFieldsReadAsZero) {
-  trigger_type_->persistence = TriggerType::PERSISTANT;
-  trigger_type_->event_control = MULTI_LINKED;
-  trigger_type_->action_control = MULTI_AND;
+  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
+  trigger_type_->event_control = MultiStyle::kLinked;
+  trigger_type_->action_control = MultiStyle::kAnd;
 
   trigger_type_->ReadIniEntry("bare", "");
 
-  EXPECT_EQ(trigger_type_->persistence, TriggerType::VOLATILE);
+  EXPECT_EQ(trigger_type_->persistence, TriggerType::Persistence::kVolatile);
   EXPECT_EQ(trigger_type_->house, static_cast<HousesType>(0));
-  EXPECT_EQ(trigger_type_->event_control, MULTI_ONLY);
-  EXPECT_EQ(trigger_type_->action_control, MULTI_ONLY);
+  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
+  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kOnly);
   EXPECT_EQ(trigger_type_->event1.type(), TriggerEventType::kNone);
   EXPECT_EQ(trigger_type_->action1->type(), TriggerActionType::kNone);
 }
@@ -431,10 +432,10 @@ TEST_F(TriggerTypeTest, TheDescriptionMarksPersistence) {
   if (!HasDescriptions()) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
-  trigger_type_->persistence = TriggerType::SEMIPERSISTANT;
+  trigger_type_->persistence = TriggerType::Persistence::kSemiPersistent;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "S..") + "-No Event-");
-  trigger_type_->persistence = TriggerType::PERSISTANT;
+  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "P..") + "-No Event-");
 }
@@ -443,16 +444,16 @@ TEST_F(TriggerTypeTest, TheDescriptionMarksTheSecondEventAndAction) {
   if (!HasDescriptions()) {
     GTEST_SKIP() << "this build has no editor descriptions";
   }
-  trigger_type_->event_control = MULTI_AND;
+  trigger_type_->event_control = MultiStyle::kAnd;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V&.") + "-No Event-");
-  trigger_type_->event_control = MULTI_OR;
+  trigger_type_->event_control = MultiStyle::kOr;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V|.") + "-No Event-");
-  trigger_type_->event_control = MULTI_LINKED;
+  trigger_type_->event_control = MultiStyle::kLinked;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V=.") + "-No Event-");
-  trigger_type_->action_control = MULTI_AND;
+  trigger_type_->action_control = MultiStyle::kAnd;
   EXPECT_EQ(trigger_type_->Description(),
             DescriptionPrefix(*trigger_type_, "V=&") + "-No Event-");
 }
@@ -545,9 +546,9 @@ TEST_F(TriggerTypeTest, ASavedHeapLoadsEveryTriggerTypeIntoItsOldSlot) {
   second->Set_Name("wave");
   base::DeletePooled(gap);
   trigger_type_->house = HOUSE_USSR;
-  trigger_type_->persistence = TriggerType::PERSISTANT;
-  trigger_type_->event_control = MULTI_AND;
-  trigger_type_->action_control = MULTI_AND;
+  trigger_type_->persistence = TriggerType::Persistence::kPersistent;
+  trigger_type_->event_control = MultiStyle::kAnd;
+  trigger_type_->action_control = MultiStyle::kAnd;
   trigger_type_->event1.set_type(TriggerEventType::kCredits);
   trigger_type_->event1.set_value(50);
   trigger_type_->event2.set_type(TriggerEventType::kLeavesMap);

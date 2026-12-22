@@ -47,14 +47,13 @@ namespace ra {
 // How a trigger type's second event or action relates to its first. Scenario
 // INI files and saved games store the number, so the order is fixed.
 enum class MultiStyle {
-  MULTI_ONLY,   // Only the first event or action counts.
-  MULTI_AND,    // Both events must occur; both actions are performed.
-  MULTI_OR,     // Events only: either event springs the trigger.
-  MULTI_LINKED  // Events only: either event springs the trigger, and each
-                // performs just its own action (event 1 -> action 1, event 2
-                // -> action 2).
+  kOnly,   // Only the first event or action counts.
+  kAnd,    // Both events must occur; both actions are performed.
+  kOr,     // Events only: either event springs the trigger.
+  kLinked  // Events only: either event springs the trigger, and each
+           // performs just its own action (event 1 -> action 1, event 2
+           // -> action 2).
 };
-using enum MultiStyle;
 
 // One trigger of a scenario, as its INI file describes it. Trigger types live
 // in the trigger type heap (TheObjectHeaps().trigger_type()): create one with
@@ -72,33 +71,31 @@ class TriggerType : public AbstractTypeClass {
   enum class Persistence {
     // The trigger destroys itself as soon as it has gone off, detaching from
     // everything it is attached to.
-    VOLATILE = 0,
+    kVolatile = 0,
     // The trigger counts the objects it is attached to and springs only once
     // every one of them has set it off; then it destroys itself.
-    SEMIPERSISTANT = 1,
+    kSemiPersistent = 1,
     // The trigger never goes away and springs every time its events occur.
-    PERSISTANT = 2
+    kPersistent = 2
   };
-  using enum Persistence;
 
-  Persistence persistence = VOLATILE;
+  Persistence persistence = Persistence::kVolatile;
 
   // The house the trigger belongs to: the one its house events are about and
   // the one its actions affect when they name no house of their own.
   HousesType house = HOUSE_SPAIN;
 
   // The events that spring the trigger. event2 only counts when event_control
-  // is not MULTI_ONLY.
+  // is not kOnly.
   TriggerEvent event1;
   TriggerEvent event2;
-  MultiStyle event_control = MULTI_ONLY;
+  MultiStyle event_control = MultiStyle::kOnly;
 
   // The actions performed when the trigger springs; never null. action2 is
-  // only performed when action_control is MULTI_AND or event_control is
-  // MULTI_LINKED.
+  // only performed when action_control is kAnd or event_control is kLinked.
   std::unique_ptr<TriggerAction> action1 = MakeTriggerAction({});
   std::unique_ptr<TriggerAction> action2 = MakeTriggerAction({});
-  MultiStyle action_control = MULTI_ONLY;  // MULTI_ONLY or MULTI_AND.
+  MultiStyle action_control = MultiStyle::kOnly;  // kOnly or kAnd.
 
   TriggerType();
   ~TriggerType() override;

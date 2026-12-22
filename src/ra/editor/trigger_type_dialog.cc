@@ -948,7 +948,7 @@ bool TriggerType::Edit() {
 
   // This button toggles the second action. Linked events always have one, so
   // the button is hidden then and `has_second_action` is not consulted.
-  bool has_second_action = action_control != MULTI_ONLY;
+  bool has_second_action = action_control != MultiStyle::kOnly;
   game::TextButton action_control_button(
       kUiSkin, kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
       kEButtonFlags, base::Point{action1_list.x(), action1_list.y() + 11}, 100,
@@ -1003,7 +1003,7 @@ bool TriggerType::Edit() {
 
       // For linked events, draw a bracket from each event list to the action
       // list it sets off.
-      if (event_style == MULTI_LINKED) {
+      if (event_style == MultiStyle::kLinked) {
         view.DrawLine(event1_list.x() - 1, event1_list.y() + 3,
                       event1_list.x() - 4, event1_list.y() + 3, game::kWhite);
         view.DrawLine(event1_list.x() - 4, event1_list.y() + 3,
@@ -1024,21 +1024,21 @@ bool TriggerType::Edit() {
       // Show the second event list unless there is only one event.
       gadgets.Remove(event2_list);
       switch (event_style) {
-        case MULTI_ONLY:
+        case MultiStyle::kOnly:
           event_control_button.SetText(TXT_TRIGGER_JUST_EVENT);
           break;
 
-        case MULTI_AND:
+        case MultiStyle::kAnd:
           event_control_button.SetText(TXT_TRIGGER_AND);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
-        case MULTI_OR:
+        case MultiStyle::kOr:
           event_control_button.SetText(TXT_TRIGGER_OR);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
-        case MULTI_LINKED:
+        case MultiStyle::kLinked:
           event_control_button.SetText(TXT_TRIGGER_LINKED);
           gadgets.AddAfter(event2_list, ok_button);
           break;
@@ -1162,7 +1162,7 @@ bool TriggerType::Edit() {
       // that toggles it and the list when it is toggled on.
       gadgets.Remove(action_control_button);
       gadgets.Remove(action2_list);
-      if (event_style == MULTI_LINKED) {
+      if (event_style == MultiStyle::kLinked) {
         gadgets.AddAfter(action2_list, ok_button);
       } else {
         gadgets.AddAfter(action_control_button, ok_button);
@@ -1525,7 +1525,7 @@ bool TriggerType::Edit() {
         }
 
         // The first action and its data. `has_second_action` converts to
-        // MULTI_ONLY or MULTI_AND.
+        // MultiStyle::kOnly or MultiStyle::kAnd.
         action_control = MultiStyle(has_second_action);
         action1_record.type = *action1_list.Current_Item();
         switch (ActionNeed(action1_record.type)) {

@@ -92,18 +92,18 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
     // The event control decides whether the trigger needs its first event,
     // both events, or either of them.
     switch (type_->event_control) {
-      case MULTI_ONLY:
+      case MultiStyle::kOnly:
         events_happened = event1_happened;
         break;
 
-      case MULTI_AND:
+      case MultiStyle::kAnd:
         event2_happened = type_->event2.HasHappened(
             event2_state_, event, type_->house, object, forced);
         events_happened = event1_happened && event2_happened;
         break;
 
-      case MULTI_LINKED:
-      case MULTI_OR:
+      case MultiStyle::kLinked:
+      case MultiStyle::kOr:
         event2_happened = type_->event2.HasHappened(
             event2_state_, event, type_->house, object, forced);
         events_happened = event1_happened || event2_happened;
@@ -118,7 +118,7 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
 
   // A semi-persistent trigger only acts once every object and cell it is
   // attached to has set it off.
-  if (type_->persistence == TriggerType::SEMIPERSISTANT) {
+  if (type_->persistence == TriggerType::Persistence::kSemiPersistent) {
     // Let go of whatever set it off, so that one cannot set it off again,
     // and count one attachment fewer. Cell{} (index 0) is the "no cell"
     // the callers pass.
@@ -144,7 +144,7 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
   bool performed = false;
   const TriggerActionContext context{
       .house = type_->house, .object = object, .trigger_id = ID, .cell = cell};
-  if (type_->event_control == MULTI_LINKED) {
+  if (type_->event_control == MultiStyle::kLinked) {
     if (event1_happened) {
       performed |= type_->action1->Perform(context);
     }
@@ -153,7 +153,7 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
     }
   } else {
     performed |= type_->action1->Perform(context);
-    if (type_->action_control != MULTI_ONLY) {
+    if (type_->action_control != MultiStyle::kOnly) {
       performed |= type_->action2->Perform(context);
     }
   }
@@ -176,8 +176,8 @@ bool TriggerInstance::Spring(const TriggerEventType event, ObjectClass* object,
   // count is checked again because an action can attach the trigger to new
   // objects (a team carrying it takes on members through
   // ObjectClass::Attach_Trigger()).
-  if (type_->persistence == TriggerType::VOLATILE ||
-      (type_->persistence == TriggerType::SEMIPERSISTANT &&
+  if (type_->persistence == TriggerType::Persistence::kVolatile ||
+      (type_->persistence == TriggerType::Persistence::kSemiPersistent &&
        attach_count_ <= 1)) {
     Detach_This_From_All(AsTarget());
     delete this;

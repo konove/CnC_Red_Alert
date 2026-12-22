@@ -465,11 +465,11 @@ TEST_F(ScenarioWorldTest, AnAllowWinActionHoldsTheHousesWinBack) {
   first.action1 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
   // The second action counts when the trigger runs both.
   TriggerType& second = MakeTriggerType();
-  second.action_control = MULTI_AND;
+  second.action_control = MultiStyle::kAnd;
   second.action2 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
   // A trigger that runs only its first action does not.
   TriggerType& only = MakeTriggerType();
-  only.action_control = MULTI_ONLY;
+  only.action_control = MultiStyle::kOnly;
   only.action2 = MakeTriggerAction({.type = TriggerActionType::kAllowWin});
 
   DeriveInTheEditor();

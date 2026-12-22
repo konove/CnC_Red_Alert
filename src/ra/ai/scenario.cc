@@ -845,10 +845,10 @@ void DeriveScenarioState() {
     }
 
     // Count "allow win" once per type, including types attached only to
-    // objects or cells. The second action only runs outside MULTI_ONLY.
+    // objects or cells. The second action only runs outside MultiStyle::kOnly.
     if (house != nullptr &&
         (trigger_type->action1->type() == TriggerActionType::kAllowWin ||
-         (trigger_type->action_control != MULTI_ONLY &&
+         (trigger_type->action_control != MultiStyle::kOnly &&
           trigger_type->action2->type() == TriggerActionType::kAllowWin))) {
       house->Blockage++;
     }

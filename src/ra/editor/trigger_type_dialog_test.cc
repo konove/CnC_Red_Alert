@@ -90,7 +90,7 @@ TEST_F(TriggerTypeDialogTest, TheOkButtonAcceptsIt) {
 }
 
 TEST_F(TriggerTypeDialogTest, TheCancelButtonLeavesTheTriggerAsItWas) {
-  trigger_type_->event_control = MULTI_ONLY;
+  trigger_type_->event_control = MultiStyle::kOnly;
   player()
       .At(3)
       .Click(kEventControlX, kEventControlY)
@@ -98,18 +98,19 @@ TEST_F(TriggerTypeDialogTest, TheCancelButtonLeavesTheTriggerAsItWas) {
       .Click(kCancelX, kButtonsY);
 
   EXPECT_FALSE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->event_control, MULTI_ONLY);
+  EXPECT_EQ(trigger_type_->event_control, MultiStyle::kOnly);
 }
 
 // The button under the first event goes round the four ways two events can
 // combine.
 TEST_F(TriggerTypeDialogTest, TheEventButtonCyclesThroughTheEventStyles) {
-  const MultiStyle expected[] = {MULTI_AND, MULTI_OR, MULTI_LINKED, MULTI_ONLY};
+  const MultiStyle expected[] = {MultiStyle::kAnd, MultiStyle::kOr,
+                                 MultiStyle::kLinked, MultiStyle::kOnly};
   int clicks = 0;
   for (const MultiStyle style : expected) {
     ++clicks;
     SCOPED_TRACE(clicks);
-    trigger_type_->event_control = MULTI_ONLY;
+    trigger_type_->event_control = MultiStyle::kOnly;
     engine::window::ScriptedPlayer clicking(engine::window::TheDisplay(),
                                             game::TheKeyboard(),
                                             game::TheMouse(), clock());
@@ -124,7 +125,7 @@ TEST_F(TriggerTypeDialogTest, TheEventButtonCyclesThroughTheEventStyles) {
 }
 
 TEST_F(TriggerTypeDialogTest, TheActionButtonTogglesTheSecondAction) {
-  trigger_type_->action_control = MULTI_ONLY;
+  trigger_type_->action_control = MultiStyle::kOnly;
   player()
       .At(3)
       .Click(kActionControlX, kActionControlY)
@@ -132,7 +133,7 @@ TEST_F(TriggerTypeDialogTest, TheActionButtonTogglesTheSecondAction) {
       .Key(engine::window::KN_RETURN);
 
   EXPECT_TRUE(trigger_type_->Edit());
-  EXPECT_EQ(trigger_type_->action_control, MULTI_AND);
+  EXPECT_EQ(trigger_type_->action_control, MultiStyle::kAnd);
 }
 
 TEST_F(TriggerTypeDialogTest, TheNameCanBeTypedOver) {
@@ -248,9 +249,9 @@ class TriggerTypeDialogRoundTripTest : public TriggerTypeDialogTest {
     other_trigger_type_ = base::NewPooled<TriggerType>();
     other_trigger_type_->Set_Name("othr");
     trigger_type_->house = HOUSE_USSR;
-    trigger_type_->persistence = TriggerType::Persistence::PERSISTANT;
-    trigger_type_->event_control = MULTI_AND;
-    trigger_type_->action_control = MULTI_AND;
+    trigger_type_->persistence = TriggerType::Persistence::kPersistent;
+    trigger_type_->event_control = MultiStyle::kAnd;
+    trigger_type_->action_control = MultiStyle::kAnd;
   }
 
   // Gives `event` the kind `type` and a value of the sort that kind takes.
@@ -563,7 +564,7 @@ TEST_F(TriggerTypeDialogDropListTest, ASpeechPickedFromTheListIsStored) {
       MakeTriggerAction({.type = TriggerActionType::kPlaySpeech});
   trigger_type_->action2 =
       MakeTriggerAction({.type = TriggerActionType::kPlaySpeech});
-  trigger_type_->action_control = MULTI_AND;
+  trigger_type_->action_control = MultiStyle::kAnd;
   int frame = PickSecondRow(3, kDataX, kAction1Y, kDataWidth, kDataListTop);
   frame = PickSecondRow(frame, kDataX, kAction2Y, kDataWidth, kDataListTop);
   player().At(frame).Click(kOkX, kButtonsY);
@@ -578,7 +579,7 @@ TEST_F(TriggerTypeDialogDropListTest, ASoundPickedFromTheListIsStored) {
       MakeTriggerAction({.type = TriggerActionType::kPlaySound});
   trigger_type_->action2 =
       MakeTriggerAction({.type = TriggerActionType::kPlaySound});
-  trigger_type_->action_control = MULTI_AND;
+  trigger_type_->action_control = MultiStyle::kAnd;
   int frame = PickSecondRow(3, kDataX, kAction1Y, kDataWidth, kDataListTop);
   frame = PickSecondRow(frame, kDataX, kAction2Y, kDataWidth, kDataListTop);
   player().At(frame).Click(kOkX, kButtonsY);

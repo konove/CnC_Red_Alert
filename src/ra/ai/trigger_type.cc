@@ -83,25 +83,25 @@ std::string TriggerType::Description() const {
   // Marks for how the second event and action are used: '.' for unused.
   char event_mark = '.';
   switch (event_control) {
-    case MULTI_AND:
+    case MultiStyle::kAnd:
       event_mark = '&';
       break;
 
-    case MULTI_OR:
+    case MultiStyle::kOr:
       event_mark = '|';
       break;
 
-    case MULTI_LINKED:
+    case MultiStyle::kLinked:
       event_mark = '=';
       break;
 
-    case MultiStyle::MULTI_ONLY:
+    case MultiStyle::kOnly:
     default:
       break;
   }
 
   char action_mark = '.';
-  if (action_control == MULTI_AND) {
+  if (action_control == MultiStyle::kAnd) {
     action_mark = '&';
   }
 
@@ -154,10 +154,10 @@ std::string TriggerType::Description() const {
 
   // Persistence mark: V(olatile), S(emi-persistent) or P(ersistent).
   char persistence_mark = 'V';
-  if (persistence == SEMIPERSISTANT) {
+  if (persistence == Persistence::kSemiPersistent) {
     persistence_mark = 'S';
   }
-  if (persistence == PERSISTANT) {
+  if (persistence == Persistence::kPersistent) {
     persistence_mark = 'P';
   }
 
@@ -170,7 +170,7 @@ std::string TriggerType::Description() const {
 TriggerAttachment TriggerType::AttachesTo() const {
   TriggerAttachment attach = ra::EventAttachment(event1.type());
 
-  if (event_control != MULTI_ONLY) {
+  if (event_control != MultiStyle::kOnly) {
     attach = attach | ra::EventAttachment(event2.type());
   }
   return attach;
