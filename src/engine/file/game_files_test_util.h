@@ -13,8 +13,8 @@ namespace engine::file {
 
 // A directory of the running test's own on the game's search path, so that
 // OpenGameFile() finds what the test writes there. The directory is made on
-// first use, named after the test, and removed, with the search path cleared,
-// when this is destroyed. Both games' fixtures own one.
+// first use, named after the test and its source file, and removed, with the
+// search path cleared, when this is destroyed. Both games' fixtures own one.
 //
 // Example:
 //   TestGameFiles files;
