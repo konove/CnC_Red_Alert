@@ -78,7 +78,6 @@
 #include "td/objects/combat.h"
 #include "td/objects/house.h"
 #include "td/objects/object.h"
-#include "td/objects/techno.h"
 #include "td/objects/type.h"
 #include "td/screens/ending.h"
 
@@ -146,7 +145,6 @@ void Debug_Key(unsigned input) {
                                          CurrentPalette)) {
             DLOG(WARNING) << "Cannot write screenshot " << filename;
           }
-          // Map.Place_Random_Crate();
         }
         break;
 
@@ -240,26 +238,6 @@ void Debug_Key(unsigned input) {
         TheMap().ToggleWidenedArea();
         break;
 
-#ifdef NEVER
-      case KN_G:
-        HouseClass::As_Pointer(HOUSE_GOOD)
-            ->Flag_Attach(TheMap().Click_Cell_Calc(game::TheMouse().x(),
-                                                   game::TheMouse().y()));
-        break;
-
-      case KN_N:
-        HouseClass::As_Pointer(HOUSE_BAD)->Flag_Attach(TheMap().Click_Cell_Calc(
-            game::TheMouse().x(), game::TheMouse().y()));
-        break;
-#endif
-
-      case KN_R:
-        if (std::ssize(TheWorld().current_object())) {
-          dynamic_cast<TechnoClass*>(base::At(TheWorld().current_object(), 0))
-              ->IsCloakable = true;
-        }
-        break;
-
       case Alt(KN_W):
         ThePlayer()->Flag_To_Win();
         break;
@@ -276,7 +254,6 @@ void Debug_Key(unsigned input) {
       case KN_DELETE:
         if (std::ssize(TheWorld().current_object())) {
           TheMap().Recalc();
-          // CurrentObject[0]->Detach_All();
           base::DeletePooled(base::At(TheWorld().current_object(), 0));
         }
         break;
@@ -295,44 +272,6 @@ void Debug_Key(unsigned input) {
               ->Take_Damage(damage, 0, WARHEAD_SA);
         }
         break;
-
-#ifdef NEVER
-      case Shift(KN_F1):
-        TheSpecialFlags().all_health_bars =
-            (TheSpecialFlags().all_health_bars == false);
-        TheMap().Flag_To_Redraw(true);
-        break;
-
-      case Shift(KN_F1):  // quick load/save for debugging
-        if (!Save_Game(0, "Command & Conquer Save Game File")) {
-          MessageDialog().Show("Error saving game!");
-          ShutDownEngine();
-          exit(EXIT_SUCCESS);
-        }
-        break;
-
-      case Shift(KN_F2):  // quick load/save for debugging
-        if (!Load_Game(0)) {
-          MessageDialog().Show("Error loading game!");
-          ShutDownEngine();
-          exit(EXIT_SUCCESS);
-        }
-        break;
-
-        // #ifdef SCENARIO_EDITOR
-      case KN_F2:  // enable/disable the map editor
-        Go_Editor(!TheDebugState().map_editor_active());
-        break;
-// #endif
-#endif
-
-#ifdef NEVER
-      case Alt(KN_F3):  // quick load/save for debugging
-        TheDebugState().set_show_threat(!TheDebugState().show_threat());
-        TheMap().Flag_To_Redraw(true);
-        break;
-
-#endif
 
       case KN_F3:
         TheDebugState().set_show_cell_info(!TheDebugState().show_cell_info());
@@ -411,25 +350,6 @@ void Debug_Key(unsigned input) {
         TheMap().Flag_To_Redraw(true);
         break;
 
-#ifdef NEVER
-      case KN_F5:
-        TheSpecialFlags().show_find_path =
-            (TheSpecialFlags().show_find_path == false);
-        // PlayerPtr->Credits += 1000;
-        break;
-
-      case Ctrl(KN_F9):
-        if (HouseClass::As_Pointer(HOUSE_GOOD)) {
-          (HouseClass::As_Pointer(HOUSE_GOOD))->Blowup_All();
-        }
-        break;
-
-      case Ctrl(KN_F10):
-        if (HouseClass::As_Pointer(HOUSE_BAD)) {
-          (HouseClass::As_Pointer(HOUSE_BAD))->Blowup_All();
-        }
-        break;
-#endif
       default:
         break;
     }
