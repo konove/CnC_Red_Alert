@@ -2,6 +2,8 @@
 
 #include "td/debug/debug.h"
 
+#include <filesystem>
+
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
@@ -14,6 +16,7 @@
 #include "gtest/gtest.h"
 #include "td/assets/screen.h"
 #include "td/core/cell.h"
+#include "td/core/config.h"
 #include "td/core/defines.h"
 #include "td/core/object_heaps.h"
 #include "td/debug/debug_state.h"
@@ -27,6 +30,7 @@
 #include "td/objects/unit.h"
 #include "td/startup/game_state.h"
 #include "td/startup/ui_test_util.h"
+#include "td/ui/screenshot.h"
 
 namespace td {
 namespace {
@@ -140,6 +144,36 @@ TEST_F(DebugKeyTest, AltZWidensAnAreaSetWhileItWasWidened) {
 
   Debug_Key(Alt(KN_Z));
   EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 10, 4));
+}
+
+TEST_F(DebugKeyTest, PPausesUntilAKeyIsPressed) {
+  // The pause ends no frames of its own, and a script moves on frames.
+  player().set_idle_pumps_per_frame(10);
+  // P comes up again while the game is paused.
+  player().At(2).KeyUp(KN_P).At(5).Key(KN_SPACE);
+
+  Debug_Key(KN_P);
+
+  EXPECT_TRUE(player().finished());
+  EXPECT_TRUE(game::TheKeyboard().Peek().IsEmpty());
+}
+
+// Every key reaches Screenshot_Key() and then the debug keys, and both used to
+// save the screen.
+TEST_F(DebugKeyTest, KSavesOneScreenshot) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build takes no screenshots";
+  }
+  const std::filesystem::path old_directory = std::filesystem::current_path();
+  const std::filesystem::path directory = GameFilePath("").parent_path();
+  std::filesystem::current_path(directory);
+
+  Screenshot_Key(KN_K);
+  Debug_Key(KN_K);
+
+  std::filesystem::current_path(old_directory);
+  EXPECT_TRUE(std::filesystem::exists(directory / "scrsht00.pcx"));
+  EXPECT_FALSE(std::filesystem::exists(directory / "scrsht01.pcx"));
 }
 
 // The game with a selected jeep.

@@ -8,8 +8,9 @@
 
 namespace td {
 
-// For game::GadgetList::SetKeyHook(): on K, in a build with the scenario
-// editor, saves the visible page as the first free scrshtNN.pcx.
+// For game::GadgetList::SetKeyHook(): on K, saves the visible page as the first
+// free scrshtNN.pcx in the working directory. A build with the scenario editor
+// always does so, a playtest build in developer mode, a release build never.
 void Screenshot_Key(engine::window::KeyNumber key);
 
 }  // namespace td

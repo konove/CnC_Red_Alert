@@ -11,12 +11,14 @@
 #include "td/assets/palette.h"
 #include "td/assets/screen.h"
 #include "td/core/config.h"
+#include "td/debug/debug_state.h"
 
 namespace td {
 
 void Screenshot_Key(const engine::window::KeyNumber key) {
-  if constexpr (config::kScenarioEditorEnabled) {
-    if (key == engine::window::KN_K) {
+  if constexpr (config::kCheatKeysEnabled) {
+    if (key == engine::window::KN_K &&
+        (config::kScenarioEditorEnabled || TheDebugState().developer_mode())) {
       PixelBuffer temp_page(
           TheScreen().visible_view().width(),
           TheScreen().visible_view().height(), {},

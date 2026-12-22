@@ -42,17 +42,12 @@
 #include "td/debug/debug.h"
 
 #include <cstdint>
-#include <cstdio>
-#include <filesystem>
 #include <iterator>
 
-#include "absl/log/log.h"
-#include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/audio/audio_mixer.h"
-#include "engine/gfx/pcx_file.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -61,7 +56,6 @@
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "td/ai/team.h"  // IWYU pragma: keep (DeletePooled needs TeamClass complete)
-#include "td/assets/palette.h"
 #include "td/assets/screen.h"
 #include "td/core/const.h"
 #include "td/core/coord.h"
@@ -74,7 +68,6 @@
 #include "td/net/session.h"
 #include "td/objects/aircraft.h"
 #include "td/objects/anim.h"
-#include "td/objects/building.h"
 #include "td/objects/combat.h"
 #include "td/objects/house.h"
 #include "td/objects/object.h"
@@ -117,40 +110,17 @@ void Debug_Key(unsigned input) {
         ScreenRecording = true;
         break;
 
-      case KN_K:
-        /*
-        ** time to create a screen shot using the PCX code (if it works)
-        */
-        {
-          PixelBuffer temp_page(
-              TheScreen().visible_view().width(),
-              TheScreen().visible_view().height(), {},
-              static_cast<int32_t>(TheScreen().visible_view().width()) *
-                  TheScreen().visible_view().height());
-          char filename[30];
-
-          TheScreen().visible_view().BlitTo(temp_page.view());
-          for (int lp = 0; lp < 99; lp++) {
-            if (lp < 10) {
-              absl::SNPrintF(filename, sizeof(filename), "scrsht0%d.pcx", lp);
-            } else {
-              absl::SNPrintF(filename, sizeof(filename), "scrsht%d.pcx", lp);
-            }
-            if (!std::filesystem::exists(filename)) {
-              break;
-            }
-          }
-
-          if (!engine::gfx::WritePcxFile(filename, temp_page.view(),
-                                         CurrentPalette)) {
-            DLOG(WARNING) << "Cannot write screenshot " << filename;
-          }
-        }
-        break;
-
       case KN_P:
         game::TheKeyboard().Clear();
-        while (!game::TheKeyboard().Peek()) {
+        // The release of a key does not end the pause, or P coming up again
+        // would.
+        while (true) {
+          game::TheKeyboard().Peek();  // Pumps the display's events.
+          const engine::window::InputEvent event =
+              game::TheKeyboard().TryRead();
+          if (event && !event.release && !IsRelease(event.key)) {
+            break;
+          }
           engine::audio::TheAudio().PumpStreams();
         }
         game::TheKeyboard().Clear();
@@ -220,18 +190,6 @@ void Debug_Key(unsigned input) {
         ThePlayer()->Add_Nuke_Piece();
         ThePlayer()->Add_Nuke_Piece();
         ThePlayer()->Add_Nuke_Piece();
-
-        /*
-        **	This placement might affect any prerequisite requirements for
-        *construction *	lists. Update the buildable options accordingly.
-        */
-        if (!TheWorld().scenario_init()) {
-          TheMap().Recalc();
-          for (int index = 0; index < TheObjectHeaps().building().Count();
-               index++) {
-            TheObjectHeaps().building().ActiveAt(index)->Update_Buildables();
-          }
-        }
         break;
 
       case Alt(KN_Z):
@@ -253,7 +211,6 @@ void Debug_Key(unsigned input) {
 
       case KN_DELETE:
         if (std::ssize(TheWorld().current_object())) {
-          TheMap().Recalc();
           base::DeletePooled(base::At(TheWorld().current_object(), 0));
         }
         break;
@@ -266,7 +223,6 @@ void Debug_Key(unsigned input) {
 
       case Shift(KN_DELETE):
         if (std::ssize(TheWorld().current_object())) {
-          TheMap().Recalc();
           int damage = 50;
           base::At(TheWorld().current_object(), 0)
               ->Take_Damage(damage, 0, WARHEAD_SA);
