@@ -56,6 +56,16 @@ bool IsOnMap(const Coordinate coord) {
   return coord.cell_x() < MAP_CELL_W && coord.cell_y() < MAP_CELL_H;
 }
 
+// Returns an iterator to the first of `nodes` that `building` fills, or the end
+// of `nodes` if it fills none. A template because HasNodeFor() searches a const
+// list, and MoveNodeFor() changes the node it finds.
+template <class Nodes>
+auto FindNodeFor(Nodes& nodes, const BuildingClass& building) {
+  return std::ranges::find_if(nodes, [&building](const BaseNode& node) {
+    return FillsNode(building, node);
+  });
+}
+
 }  // namespace
 
 void PrebuiltBase::ReadIni(const engine::file::IniFile& ini) {
@@ -134,29 +144,23 @@ BuildingClass* PrebuiltBase::FindBuilding(const BaseNode& node) {
 }
 
 bool PrebuiltBase::HasNodeFor(const BuildingClass& building) const {
-  return std::ranges::any_of(nodes_, [&building](const BaseNode& node) {
-    return FillsNode(building, node);
-  });
-}
-
-BaseNode* PrebuiltBase::FindNode(const BuildingClass& building) {
-  for (BaseNode& node : nodes_) {
-    if (FillsNode(building, node)) {
-      return &node;
-    }
-  }
-  return nullptr;
+  return FindNodeFor(nodes_, building) != nodes_.end();
 }
 
 void PrebuiltBase::AddNode(const StructType type, const Coordinate coord) {
   nodes_.emplace_back(type, coord);
 }
 
+void PrebuiltBase::MoveNodeFor(const BuildingClass& building,
+                               const Coordinate coord) {
+  const auto node = FindNodeFor(nodes_, building);
+  if (node != nodes_.end()) {
+    node->coord = coord;
+  }
+}
+
 void PrebuiltBase::RemoveNodeFor(const BuildingClass& building) {
-  const auto node =
-      std::ranges::find_if(nodes_, [&building](const BaseNode& candidate) {
-        return FillsNode(building, candidate);
-      });
+  const auto node = FindNodeFor(nodes_, building);
   if (node != nodes_.end()) {
     nodes_.erase(node);
   }

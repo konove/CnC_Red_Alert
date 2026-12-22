@@ -94,13 +94,14 @@ class PrebuiltBase {
   // coordinate.
   [[nodiscard]] bool HasNodeFor(const BuildingClass& building) const;
 
-  // Returns the first node for `building`, or nullptr if the base has none.
-  BaseNode* FindNode(const BuildingClass& building)
-      ABSL_ATTRIBUTE_LIFETIME_BOUND;
-
   // Appends a node for a building of `type` placed at `coord`, which must be
   // on the map.
   void AddNode(StructType type, Coordinate coord);
+
+  // Moves the first node for `building`, if the base has one, to `coord`, which
+  // must be on the map. The building itself stays where it is: call this before
+  // moving it, while it still matches its node.
+  void MoveNodeFor(const BuildingClass& building, Coordinate coord);
 
   // Removes the first node for `building`, if the base has one.
   void RemoveNodeFor(const BuildingClass& building);

@@ -244,6 +244,14 @@ target_compile_definitions(td_team_type_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_team_type_test)
 
 add_gtest(
+    NAME td_prebuilt_base_test
+    SOURCES ai/prebuilt_base_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
+    LIBS td_engine absl::core_headers
+)
+target_compile_definitions(td_prebuilt_base_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_prebuilt_base_test)
+
+add_gtest(
     NAME td_reinforcements_test
     SOURCES ai/reinforcements_test.cc startup/startup.cc
     LIBS td_engine absl::core_headers

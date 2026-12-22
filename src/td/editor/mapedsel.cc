@@ -564,11 +564,8 @@ int MapEditClass::Move_Grabbed_Object() {
     ** in the Base's Node list.
     */
     if (GrabbedObject->What_Am_I() == RTTI_BUILDING) {
-      BaseNode* node = TheWorld().base().FindNode(
-          dynamic_cast<const BuildingClass&>(*GrabbedObject));
-      if (node != nullptr) {
-        node->coord = new_coord;
-      }
+      TheWorld().base().MoveNodeFor(
+          dynamic_cast<const BuildingClass&>(*GrabbedObject), new_coord);
     }
 
     GrabbedObject->Coord = new_coord;
