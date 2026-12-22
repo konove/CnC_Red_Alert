@@ -22,9 +22,11 @@
 
 #include <cstdint>
 #include <iterator>
+#include <optional>
 
 #include "base/array.h"
 #include "base/pooled.h"
+#include "base/rect.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
@@ -41,6 +43,7 @@
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/display.h"
+#include "ra/map/map.h"
 #include "ra/map/vortex.h"
 #include "ra/map/world.h"
 #include "ra/objects/aircraft.h"
@@ -59,14 +62,8 @@ namespace ra {
 using enum engine::window::KeyNumber;
 
 void Debug_Key(unsigned input) {
-  // The playable area before Alt+Z widened it, in cells. All -1 while the area
-  // is not widened.
-  // TODO: These outlive the mission. Alt+Z in one mission and again in the next
-  // gives the second mission the first one's area.
-  static int map_x = -1;
-  static int map_y = -1;
-  static int map_width = -1;
-  static int map_height = -1;
+  // The scenario's own playable area, in cells, while Alt+Z has it widened.
+  static std::optional<base::Rect> scenario_area;
 
   if (!input || input & KN_BUTTON) {
     return;
@@ -80,14 +77,11 @@ void Debug_Key(unsigned input) {
         if (TheWorld().chronal_vortex().Is_Active()) {
           TheWorld().chronal_vortex().Disappear();
         } else {
-          // TODO: Click_Cell_Calc() takes a screen position and subtracts the
-          // map's corner itself, so adding it here puts the vortex 16 pixels
-          // below the mouse. Off the map it answers Cell::None(), which puts
-          // the vortex in the map's last cell.
-          const int xxxx = game::TheMouse().x() + TheMap().TacPixelX;
-          const int yyyy = game::TheMouse().y() + TheMap().TacPixelY;
-          const Cell cell = TheMap().DisplayClass::Click_Cell_Calc(xxxx, yyyy);
-          TheWorld().chronal_vortex().Appear(cell.Center());
+          const Cell cell = TheMap().DisplayClass::Click_Cell_Calc(
+              game::TheMouse().x(), game::TheMouse().y());
+          if (cell != Cell::None()) {
+            TheWorld().chronal_vortex().Appear(cell.Center());
+          }
         }
         break;
 
@@ -113,31 +107,36 @@ void Debug_Key(unsigned input) {
         TheMap().Flash_Money();
       } break;
 
-      // Puts a Hind on the ground at the mouse.
-      // TODO: Unlimbo() refuses a cell that is shrouded, blocked or off the
-      // map, and the helicopter then stays in limbo for the rest of the
-      // mission, holding a slot and counting as one the house owns. KN_B does
-      // the same.
+      // Puts a Hind on the ground at the mouse, unless the cell there is
+      // shrouded, blocked or off the map.
       case KN_O: {
         auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_HIND,
                                                    ThePlayer()->Class->House);
         if (air) {
           air->Height = 0;
-          air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                               game::TheMouse().y()),
-                       game::Direction::kNorth);
+          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
+                                                    game::TheMouse().y()),
+                            game::Direction::kNorth)) {
+            // Left in limbo it would count as one the house owns for the rest
+            // of the mission.
+            base::DeletePooled(air);
+          }
         }
       } break;
 
-      // Puts a Longbow on the ground at the mouse.
+      // The same with a Longbow.
       case KN_B: {
         auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_LONGBOW,
                                                    ThePlayer()->Class->House);
         if (air) {
           air->Height = 0;
-          air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                               game::TheMouse().y()),
-                       game::Direction::kNorth);
+          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
+                                                    game::TheMouse().y()),
+                            game::Direction::kNorth)) {
+            // Left in limbo it would count as one the house owns for the rest
+            // of the mission.
+            base::DeletePooled(air);
+          }
         }
       } break;
 
@@ -172,27 +171,25 @@ void Debug_Key(unsigned input) {
 
       // Widens the playable area to the whole map less its one-cell border, or
       // puts the scenario's own area back.
-      case Alt(KN_Z):
-        if (map_x == -1) {
-          map_x = TheMap().MapCellX;
-          map_y = TheMap().MapCellY;
-          map_width = TheMap().MapCellWidth;
-          map_height = TheMap().MapCellHeight;
-          TheMap().MapCellX = 1;
-          TheMap().MapCellY = 1;
-          TheMap().MapCellWidth = MAP_CELL_W - 2;
-          TheMap().MapCellHeight = MAP_CELL_H - 2;
-        } else {
-          TheMap().MapCellX = map_x;
-          TheMap().MapCellY = map_y;
-          TheMap().MapCellWidth = map_width;
-          TheMap().MapCellHeight = map_height;
-          map_x = -1;
-          map_y = -1;
-          map_width = -1;
-          map_height = -1;
+      case Alt(KN_Z): {
+        constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
+        const base::Rect area{TheMap().MapCellX, TheMap().MapCellY,
+                              TheMap().MapCellWidth, TheMap().MapCellHeight};
+        // Looking at the area rather than only at scenario_area keeps an area
+        // widened in one mission from being put back in the next.
+        if (area != kWholeMap) {
+          scenario_area = area;
+          TheMap().MapClass::Set_Map_Dimensions(kWholeMap.x(), kWholeMap.y(),
+                                                kWholeMap.width(),
+                                                kWholeMap.height());
+        } else if (scenario_area.has_value()) {
+          TheMap().MapClass::Set_Map_Dimensions(
+              scenario_area->x(), scenario_area->y(), scenario_area->width(),
+              scenario_area->height());
+          scenario_area.reset();
         }
         break;
+      }
 
       case Alt(KN_W):
         ThePlayer()->Flag_To_Win();
@@ -272,7 +269,13 @@ void Debug_Key(unsigned input) {
           if (ttype.PrimaryWeapon != nullptr) {
             weapon = ttype.PrimaryWeapon->Range;
           }
-          PixelView& view = TheScreen().visible_view();
+          // Coord_To_Pixel() answers relative to the map view, so draw into
+          // that alone. It also keeps the circles off the tab bar.
+          PixelView& screen = TheScreen().visible_view();
+          PixelView view(screen.buffer(), screen.x_pos() + TheMap().TacPixelX,
+                         screen.y_pos() + TheMap().TacPixelY,
+                         Lepton_To_Pixel(TheMap().TacLeptonWidth),
+                         Lepton_To_Pixel(TheMap().TacLeptonHeight));
           const Coordinate center =
               base::At(TheWorld().current_object(), 0)->Center_Coord();
           const Coordinate center2 =
@@ -280,11 +283,8 @@ void Debug_Key(unsigned input) {
 
           // Each circle is 26 chords of 10 steps of the 256-step circle. The
           // last chord overshoots north, which closes the circle.
-          // TODO: Coord_To_Pixel() answers relative to the map view, whose
-          // corner is 16 pixels down the screen, not the 8 added here, so the
-          // circles are 8 pixels too high. It also leaves x1 and y1 at 0 for a
-          // point off the view, which draws that chord into the screen's
-          // corner.
+          // A chord with an end too far off the view to have a pixel is left
+          // out.
           for (int r = 0; r < 255; r += 10) {
             int x = 0;
             int y = 0;
@@ -295,18 +295,19 @@ void Debug_Key(unsigned input) {
 
             if (TheMap().Coord_To_Pixel(
                     Coord_Move(center, r1, static_cast<uint16_t>(sight)), x,
-                    y)) {
-              TheMap().Coord_To_Pixel(
-                  Coord_Move(center, r2, static_cast<uint16_t>(sight)), x1, y1);
-              view.DrawLine(x, y + 8, x1, y1 + 8, game::kWhite);
+                    y) &&
+                TheMap().Coord_To_Pixel(
+                    Coord_Move(center, r2, static_cast<uint16_t>(sight)), x1,
+                    y1)) {
+              view.DrawLine(x, y, x1, y1, game::kWhite);
             }
             if (TheMap().Coord_To_Pixel(
                     Coord_Move(center2, r1, static_cast<uint16_t>(weapon)), x,
-                    y)) {
-              TheMap().Coord_To_Pixel(
-                  Coord_Move(center2, r2, static_cast<uint16_t>(weapon)), x1,
-                  y1);
-              view.DrawLine(x, y + 8, x1, y1 + 8, game::kRed);
+                    y) &&
+                TheMap().Coord_To_Pixel(
+                    Coord_Move(center2, r2, static_cast<uint16_t>(weapon)), x1,
+                    y1)) {
+              view.DrawLine(x, y, x1, y1, game::kRed);
             }
           }
         }
