@@ -20,7 +20,6 @@
 
 #include "ra/debug/debug_keys.h"
 
-
 #include "absl/log/check.h"
 #include "base/array.h"
 #include "base/pooled.h"

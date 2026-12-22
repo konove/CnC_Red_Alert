@@ -227,8 +227,6 @@ class MapClass : public GScreenClass {
   static constexpr int kScanAmount = MAP_CELL_TOTAL;
 };
 
-int Coord_Spillage_Number(Coordinate coord, int maxsize);
-
 extern template void MapClass::Serialize<ArchiveWriter>(ArchiveWriter&);
 extern template void MapClass::Serialize<ArchiveReader>(ArchiveReader&);
 

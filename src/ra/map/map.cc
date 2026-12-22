@@ -895,13 +895,7 @@ void MapClass::Place_Down(Cell cell, ObjectClass* object) {
       }
     }
 
-    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
-      const Cell newcell = cell.Offset(offset);
-      if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
-        (*this).at(newcell).Overlap_Down(object);
-        (*this).at(newcell).Redraw_Objects();
-      }
-    }
+    Overlap_Down(cell, object);
   }
 }
 
@@ -939,13 +933,7 @@ void MapClass::Pick_Up(Cell cell, ObjectClass* object) {
       }
     }
 
-    for (const int16_t offset : CopyOffsetList(object->Overlap_List())) {
-      const Cell newcell = cell.Offset(offset);
-      if (static_cast<unsigned>(newcell.index()) < MAP_CELL_TOTAL) {
-        (*this).at(newcell).Overlap_Up(object);
-        (*this).at(newcell).Redraw_Objects();
-      }
-    }
+    Overlap_Up(cell, object);
   }
 }
 

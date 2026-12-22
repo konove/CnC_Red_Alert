@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "base/array.h"
+#include "base/numeric.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "base/trig.h"
@@ -186,8 +187,14 @@ std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
   return offsets;
 }
 
+std::span<const int16_t> OffsetsIn(const std::span<const int16_t> list) {
+  const auto end = std::ranges::find(list, kRefreshEol);
+  return list.first(base::ToSize(end - list.begin()));
+}
+
 std::vector<int16_t> CopyOffsetList(const std::span<const int16_t> list) {
-  return {list.begin(), std::ranges::find(list, kRefreshEol)};
+  const std::span<const int16_t> offsets = OffsetsIn(list);
+  return {offsets.begin(), offsets.end()};
 }
 
 }  // namespace ra

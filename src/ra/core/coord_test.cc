@@ -126,9 +126,10 @@ TEST(CoordTest, MoveCoordinateTakesANegativeDistanceBackwards) {
             start - Coordinate::FromLeptons(300, 0));
 }
 
-TEST(CoordTest, CopyOffsetListStopsAtTheTerminator) {
+TEST(CoordTest, OffsetListsAreReadUpToTheTerminator) {
   constexpr std::array<int16_t, 4> kList = {0, -MAP_CELL_W, kRefreshEol, 7};
 
+  EXPECT_THAT(OffsetsIn(kList), ElementsAre(0, -MAP_CELL_W));
   EXPECT_THAT(CopyOffsetList(kList), ElementsAre(0, -MAP_CELL_W));
   EXPECT_THAT(CopyOffsetList(std::span(kList).subspan(2)), IsEmpty());
 }

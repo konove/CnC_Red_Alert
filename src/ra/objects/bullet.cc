@@ -65,7 +65,6 @@
 #include "absl/log/check.h"
 #include "absl/strings/match.h"
 #include "base/array.h"
-#include "base/numeric.h"
 #include "base/pooled.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/gfx/shape.h"
@@ -320,25 +319,20 @@ std::span<const int16_t> BulletClass::Occupy_List(bool /*placement*/) const {
   */
   if (Height > 0) {
     static int16_t _list[25];
-    std::span<const int16_t> ptr = OverlappedCellOffsets(Coord, 5);
-    int index = 0;
-    const Cell cell1 = Cell::Containing(Coord);
-
-    while (base::At(ptr, base::ToSize(index)) != kRefreshEol) {
-      base::At(_list, index) = base::At(ptr, base::ToSize(index));
-      index++;
+    std::span<int16_t> free_slots(_list);
+    for (const int16_t offset : OffsetsIn(OverlappedCellOffsets(Coord, 5))) {
+      base::ConsumeFront(free_slots) = offset;
     }
 
-    const Coordinate coord =
+    const Coordinate image =
         MoveCoordinate(Coord, game::Direction::kNorth, Height);
-    const Cell cell2 = Cell::Containing(coord);
-    ptr = OverlappedCellOffsets(coord, 5);
-    while (ptr.front() != kRefreshEol) {
-      base::At(_list, index++) =
-          static_cast<int16_t>(ptr.front() + (cell2.index() - cell1.index()));
-      ptr = ptr.subspan(1);
+    const int image_offset =
+        Cell::Containing(image).index() - Cell::Containing(Coord).index();
+    for (const int16_t offset : OffsetsIn(OverlappedCellOffsets(image, 5))) {
+      base::ConsumeFront(free_slots) =
+          static_cast<int16_t>(offset + image_offset);
     }
-    base::At(_list, index) = kRefreshEol;
+    free_slots.front() = kRefreshEol;
     return _list;
   }
 

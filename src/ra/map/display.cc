@@ -1351,7 +1351,7 @@ void DisplayClass::Refresh_Cells(Cell cell, std::span<const int16_t> list) {
     list = list.subspan(1);
   }
 
-  for (const int16_t offset : CopyOffsetList(list)) {
+  for (const int16_t offset : OffsetsIn(list)) {
     const Cell newcell = cell.Offset(offset);
     if (In_Radar(newcell)) {
       (*this).at(newcell).Redraw_Objects();

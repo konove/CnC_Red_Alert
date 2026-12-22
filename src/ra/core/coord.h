@@ -21,11 +21,7 @@
 
 namespace ra {
 
-/***************************************************************************
-**	This array is used to index a facing in order to retrieve a cell
-**	offset that, when added to another cell, will achieve the adjacent cell
-**	in the indexed direction.
-*/
+// The cell offset of the adjacent cell in each direction.
 constexpr base::EnumArray<game::Facing, int> kAdjacentCellOffsets = {
     -MAP_CELL_W,        // North
     -(MAP_CELL_W - 1),  // North East
@@ -155,9 +151,12 @@ int Distance(Target a, Target b);
 std::span<const int16_t> OverlappedCellOffsets(Coordinate coord, int size);
 
 // Returns the offsets of a cell offset list, without the kRefreshEol that ends
-// it. The copy outlives the next call to the function whose static buffer
-// `list` lies in, so the caller can loop over it while calling code that may
-// ask for another list.
+// it, for looping over. The result views `list`.
+std::span<const int16_t> OffsetsIn(std::span<const int16_t> list);
+
+// As OffsetsIn(), but returns a copy. It outlives the next call to the function
+// whose static buffer `list` lies in, so the caller can loop over it while
+// calling code that may ask for another list.
 std::vector<int16_t> CopyOffsetList(std::span<const int16_t> list);
 
 }  // namespace ra
