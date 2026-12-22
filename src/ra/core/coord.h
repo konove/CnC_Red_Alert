@@ -45,15 +45,6 @@ constexpr base::EnumArray<game::Facing, Coordinate> kAdjacentCoordOffsets = {
     Coordinate::FromLeptons(-0x100, 0),        // West
     Coordinate::FromLeptons(-0x100, -0x100)};  // North West
 
-// Returns the offset list of the cells that `rect` touches, relative to the
-// cell `coord` lies in, which is left out. `rect` is in pixels, its corner
-// relative to `coord`. An empty `rect` gives an empty list, and so does one
-// that reaches past the world's left or top edge.
-//
-// The list lies in a static buffer that the next call overwrites.
-std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
-                                               const base::Rect& rect);
-
 // Returns `start` moved `distance` leptons in `direction`, or in the
 // opposite one if `distance` is negative. The distance keeps its low 16 bits,
 // read as signed. A move past the edge of the world wraps around: there is no
@@ -138,6 +129,15 @@ int Distance(Coordinate a, Coordinate b);
 // As above, between two targets. A target that is not on the map, such as
 // Target{}, counts as Coordinate{}, the world's upper left corner.
 int Distance(Target a, Target b);
+
+// Returns the offset list of the cells that `rect` touches, relative to the
+// cell `coord` lies in, which is left out. `rect` is in pixels, its corner
+// relative to `coord`. An empty `rect` gives an empty list, and so does one
+// that reaches past the world's left or top edge.
+//
+// The list lies in a static buffer that the next call overwrites.
+std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
+                                               const base::Rect& rect);
 
 // Returns the offset list of the cells that a square image `size` pixels on
 // a side, centered on `coord`, touches. Above 48 pixels (two cells) the list is

@@ -57,37 +57,6 @@ constexpr std::array<int16_t, 26> kFiveByFiveBlock = [] {
 
 }  // namespace
 
-std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
-                                               const base::Rect& rect) {
-  static int16_t offsets[128];
-  std::span<int16_t> free_slots(offsets);
-
-  if (rect.IsValid()) {
-    // The rect in world leptons. Each edge is a 16-bit lepton word, so a rect
-    // reaching past the world's left or top edge wraps to a left or top beyond
-    // its right or bottom, and the loops below find no cells.
-    const int left = coord.x() + Pixel_To_Lepton(rect.x());
-    const int top = coord.y() + Pixel_To_Lepton(rect.y());
-    const int right = Lepton_Cell(left + Pixel_To_Lepton(rect.width() - 1));
-    const int bottom = Lepton_Cell(top + Pixel_To_Lepton(rect.height() - 1));
-
-    const int own_index = Cell::Containing(coord).index();
-    for (int cell_y = Lepton_Cell(top); cell_y <= bottom; cell_y++) {
-      for (int cell_x = Lepton_Cell(left); cell_x <= right; cell_x++) {
-        const int offset = Cell::FromXY(cell_x, cell_y).index() - own_index;
-        // A rect that covers more cells than fit is cut short, leaving room for
-        // the terminator.
-        if (offset != 0 && free_slots.size() > 1) {
-          base::ConsumeFront(free_slots) = static_cast<int16_t>(offset);
-        }
-      }
-    }
-  }
-
-  free_slots.front() = kRefreshEol;
-  return offsets;
-}
-
 Coordinate MoveCoordinate(const Coordinate start,
                           const game::Direction direction, const int distance) {
   const base::Point offset = base::MoveOffset(
@@ -117,6 +86,37 @@ int Distance(const Coordinate a, const Coordinate b) {
 
 int Distance(const Target a, const Target b) {
   return Distance(a.AsCoordinate(), b.AsCoordinate());
+}
+
+std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
+                                               const base::Rect& rect) {
+  static int16_t offsets[128];
+  std::span<int16_t> free_slots(offsets);
+
+  if (rect.IsValid()) {
+    // The rect in world leptons. Each edge is a 16-bit lepton word, so a rect
+    // reaching past the world's left or top edge wraps to a left or top beyond
+    // its right or bottom, and the loops below find no cells.
+    const int left = coord.x() + Pixel_To_Lepton(rect.x());
+    const int top = coord.y() + Pixel_To_Lepton(rect.y());
+    const int right = Lepton_Cell(left + Pixel_To_Lepton(rect.width() - 1));
+    const int bottom = Lepton_Cell(top + Pixel_To_Lepton(rect.height() - 1));
+
+    const int own_index = Cell::Containing(coord).index();
+    for (int cell_y = Lepton_Cell(top); cell_y <= bottom; cell_y++) {
+      for (int cell_x = Lepton_Cell(left); cell_x <= right; cell_x++) {
+        const int offset = Cell::FromXY(cell_x, cell_y).index() - own_index;
+        // A rect that covers more cells than fit is cut short, leaving room for
+        // the terminator.
+        if (offset != 0 && free_slots.size() > 1) {
+          base::ConsumeFront(free_slots) = static_cast<int16_t>(offset);
+        }
+      }
+    }
+  }
+
+  free_slots.front() = kRefreshEol;
+  return offsets;
 }
 
 std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
