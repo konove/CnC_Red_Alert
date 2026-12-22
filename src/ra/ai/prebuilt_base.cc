@@ -60,6 +60,23 @@ bool IsOnMap(const Cell cell) {
   return cell.index() >= 0 && cell.index() < MAP_CELL_TOTAL;
 }
 
+// Returns whether a building can fill `node`: it names a building type and lies
+// on the map. ReadIni() and Serialize() keep any other node out of the list,
+// because FindBuilding() indexes the map with the node's cell.
+bool IsFillable(const BaseNode& node) {
+  return magic_enum::enum_contains(node.type) && IsOnMap(node.cell);
+}
+
+// Returns an iterator to the first of `nodes` that `building` fills, or the end
+// of `nodes` if it fills none. A template because HasNodeFor() searches a const
+// list, and MoveNodeFor() changes the node it finds.
+template <class Nodes>
+auto FindNodeFor(Nodes& nodes, const BuildingClass& building) {
+  return std::ranges::find_if(nodes, [&building](const BaseNode& node) {
+    return FillsNode(building, node);
+  });
+}
+
 }  // namespace
 
 BuildingClass* PrebuiltBase::FindBuilding(const BaseNode& node) {
@@ -82,29 +99,22 @@ BuildingClass* PrebuiltBase::FindBuilding(const BaseNode& node) {
 }
 
 bool PrebuiltBase::HasNodeFor(const BuildingClass& building) const {
-  return std::ranges::any_of(nodes_, [&building](const BaseNode& node) {
-    return FillsNode(building, node);
-  });
-}
-
-BaseNode* PrebuiltBase::FindNode(const BuildingClass& building) {
-  for (BaseNode& node : nodes_) {
-    if (FillsNode(building, node)) {
-      return &node;
-    }
-  }
-  return nullptr;
+  return FindNodeFor(nodes_, building) != nodes_.end();
 }
 
 void PrebuiltBase::AddNode(StructType type, Cell cell) {
   nodes_.emplace_back(type, cell);
 }
 
+void PrebuiltBase::MoveNodeFor(const BuildingClass& building, const Cell cell) {
+  const auto node = FindNodeFor(nodes_, building);
+  if (node != nodes_.end()) {
+    node->cell = cell;
+  }
+}
+
 void PrebuiltBase::RemoveNodeFor(const BuildingClass& building) {
-  const auto node =
-      std::ranges::find_if(nodes_, [&building](const BaseNode& candidate) {
-        return FillsNode(building, candidate);
-      });
+  const auto node = FindNodeFor(nodes_, building);
   if (node != nodes_.end()) {
     nodes_.erase(node);
   }
@@ -144,15 +154,9 @@ void PrebuiltBase::ReadIni(const engine::file::IniFile& ini) {
     const StructType type = BuildingTypeClass::From_Name(tokens.Next());
     const Cell cell =
         Cell::FromIndex(base::ParseIntegerOr<int16_t>(tokens.Next(), -1));
-
-    // A missing or malformed entry would leave a node no building can fill:
-    // FindBuilding() indexes the map with its cell, and a save holding its
-    // STRUCT_NONE type is rejected when loaded.
-    if (type == STRUCT_NONE || !IsOnMap(cell)) {
-      continue;
+    if (IsFillable({.type = type, .cell = cell})) {
+      AddNode(type, cell);
     }
-
-    AddNode(type, cell);
   }
 }
 
@@ -194,8 +198,7 @@ void PrebuiltBase::Serialize(Archive& ar) {
     for (int i = 0; i < count; ++i) {
       BaseNode node;
       ar(node.type, node.cell);
-      if (!ar.ok() || !magic_enum::enum_contains(node.type) ||
-          !IsOnMap(node.cell)) {
+      if (!ar.ok() || !IsFillable(node)) {
         ar.Fail("invalid base node");
         return;
       }

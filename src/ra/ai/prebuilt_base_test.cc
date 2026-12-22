@@ -154,20 +154,26 @@ TEST_F(PrebuiltBaseTest, HasANodeForABuildingOfItsTypeAndCell) {
   EXPECT_TRUE(base_.HasNodeFor(barracks));
 }
 
-TEST_F(PrebuiltBaseTest, FindNodeReturnsTheNodeItself) {
+TEST_F(PrebuiltBaseTest, MovesOnlyTheFirstNodeForABuilding) {
   const BuildingClass& barracks = Place(STRUCT_BARRACKS, kCell);
   base_.AddNode(STRUCT_POWER, kCell);
-  EXPECT_EQ(base_.FindNode(barracks), nullptr);
-
   base_.AddNode(STRUCT_BARRACKS, kCell);
-  BaseNode* const node = base_.FindNode(barracks);
-  ASSERT_NE(node, nullptr);
-  // The scenario editor moves the node along with its building.
-  node->cell = kSecondCell;
+  base_.AddNode(STRUCT_BARRACKS, kCell);
 
-  EXPECT_THAT(base_.nodes(),
-              ElementsAre(BaseNode{STRUCT_POWER, kCell},
-                          BaseNode{STRUCT_BARRACKS, kSecondCell}));
+  base_.MoveNodeFor(barracks, kSecondCell);
+
+  EXPECT_THAT(base_.nodes(), ElementsAre(BaseNode{STRUCT_POWER, kCell},
+                                         BaseNode{STRUCT_BARRACKS, kSecondCell},
+                                         BaseNode{STRUCT_BARRACKS, kCell}));
+}
+
+TEST_F(PrebuiltBaseTest, MovesNothingForABuildingWithoutANode) {
+  const BuildingClass& barracks = Place(STRUCT_BARRACKS, kCell);
+  base_.AddNode(STRUCT_POWER, kCell);
+
+  base_.MoveNodeFor(barracks, kSecondCell);
+
+  EXPECT_THAT(base_.nodes(), ElementsAre(BaseNode{STRUCT_POWER, kCell}));
 }
 
 TEST_F(PrebuiltBaseTest, RemovesOnlyTheFirstNodeForABuilding) {
