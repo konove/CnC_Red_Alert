@@ -57,9 +57,9 @@ inline constexpr int kDebugTextSpeedBuild = 1030;
 // "Size Map"
 inline constexpr int kDebugTextSizeMap = 1041;
 
-// Acts on a debug key, or does nothing when `key` is not one. The keys do
-// nothing unless developer_mode() is on. `key` carries the modifiers held; a
-// mouse button, a gadget's key and a key release match no debug key.
+// Acts on a debug key, or does nothing when `key` is not one. The caller has
+// checked developer_mode(). `key` carries the modifiers held; a mouse button, a
+// gadget's key and a key release match no debug key.
 //
 // The keys change the game directly rather than through the event queue, so in
 // a multiplayer game they put this machine out of step with the others.
