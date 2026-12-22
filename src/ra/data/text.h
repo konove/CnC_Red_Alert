@@ -37,7 +37,8 @@ namespace ra {
 //   below 0     the scenario's name overrides, slot -text_id - 1, as
 //               AbstractTypeClass::Full_Name() hands them out
 //   0..999      the game's text table (the TXT_* constants)
-//   1000 and up the developer text table, entry text_id - 1000
+//   1000 and up the developer text table, entry text_id - 1000 (the
+//               kDebugText... constants, ra/data/debug_text_ids.h)
 // The view is into the loaded table or the override, is followed by a null
 // character, and stays valid until the next scenario starts.
 inline std::string_view TextStringView(const int text_id) {
