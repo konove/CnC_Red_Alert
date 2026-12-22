@@ -12,14 +12,42 @@
 #include <span>
 #include <vector>
 
+#include "base/enum_array.h"
 #include "base/point.h"
 #include "base/rect.h"
 #include "game/sim/direction.h"
-#include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/packed.h"  // IWYU pragma: export
 
 namespace ra {
+
+/***************************************************************************
+**	This array is used to index a facing in order to retrieve a cell
+**	offset that, when added to another cell, will achieve the adjacent cell
+**	in the indexed direction.
+*/
+constexpr base::EnumArray<game::Facing, int> kAdjacentCellOffsets = {
+    -MAP_CELL_W,        // North
+    -(MAP_CELL_W - 1),  // North East
+    1,                  // East
+    MAP_CELL_W + 1,     // South East
+    MAP_CELL_W,         // South
+    MAP_CELL_W - 1,     // South West
+    -1,                 // West
+    -(MAP_CELL_W + 1)   // North West
+};
+
+// The lepton offset of the adjacent cell in each direction. Negative
+// components wrap to their 16-bit words, which operator+ undoes.
+constexpr base::EnumArray<game::Facing, Coordinate> kAdjacentCoordOffsets = {
+    Coordinate::FromLeptons(0, -0x100),        // North
+    Coordinate::FromLeptons(0x100, -0x100),    // North East
+    Coordinate::FromLeptons(0x100, 0),         // East
+    Coordinate::FromLeptons(0x100, 0x100),     // South East
+    Coordinate::FromLeptons(0, 0x100),         // South
+    Coordinate::FromLeptons(-0x100, 0x100),    // South West
+    Coordinate::FromLeptons(-0x100, 0),        // West
+    Coordinate::FromLeptons(-0x100, -0x100)};  // North West
 
 // Returns the offset list of the cells that `rect` touches, relative to the
 // cell `coord` lies in, which is left out. `rect` is in pixels, its corner

@@ -137,34 +137,6 @@ constexpr Coordinate StoppingCoordAbs[5] = {
     Coordinate::FromLeptons(0xC0, 0xC0)   // lower right
 };
 
-/***************************************************************************
-**	This array is used to index a facing in order to retrieve a cell
-**	offset that, when added to another cell, will achieve the adjacent cell
-**	in the indexed direction.
-*/
-constexpr base::EnumArray<game::Facing, int> kAdjacentCellOffsets = {
-    -MAP_CELL_W,        // North
-    -(MAP_CELL_W - 1),  // North East
-    1,                  // East
-    MAP_CELL_W + 1,     // South East
-    MAP_CELL_W,         // South
-    MAP_CELL_W - 1,     // South West
-    -1,                 // West
-    -(MAP_CELL_W + 1)   // North West
-};
-
-// The lepton offset of the adjacent cell in each direction. Negative
-// components wrap to their 16-bit words, which operator+ undoes.
-constexpr base::EnumArray<game::Facing, Coordinate> kAdjacentCoordOffsets = {
-    Coordinate::FromLeptons(0, -0x100),        // North
-    Coordinate::FromLeptons(0x100, -0x100),    // North East
-    Coordinate::FromLeptons(0x100, 0),         // East
-    Coordinate::FromLeptons(0x100, 0x100),     // South East
-    Coordinate::FromLeptons(0, 0x100),         // South
-    Coordinate::FromLeptons(-0x100, 0x100),    // South West
-    Coordinate::FromLeptons(-0x100, 0),        // West
-    Coordinate::FromLeptons(-0x100, -0x100)};  // North West
-
 constexpr base::EnumArray<CrateType, const char*> CrateNames = {
     "Money",           "Unit",         "ParaBomb", "HealBase",
     "Cloak",           "Explosion",    "Napalm",   "Squad",
