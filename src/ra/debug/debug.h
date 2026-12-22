@@ -56,7 +56,6 @@ namespace ra {
 #define TXT_SIZE_MAP 0x411             // Size Map
 #define TXT_TRUCK_CRATE 0x412          // Trucks drop crate when
 
-void Log_Event(const char* text, ...);
 void Debug_Key(unsigned input);
 
 }  // namespace ra

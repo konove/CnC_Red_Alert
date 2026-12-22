@@ -221,7 +221,6 @@ void Debug_Key(unsigned input) {
       case KN_DELETE:
         if (std::ssize(TheWorld().current_object())) {
           TheMap().Recalc();
-          // CurrentObject[0]->Detach_All();
           if (base::At(TheWorld().current_object(), 0)->What_Am_I() ==
               RTTI_BUILDING) {
             dynamic_cast<BuildingClass*>(
@@ -249,15 +248,13 @@ void Debug_Key(unsigned input) {
         if (std::ssize(TheWorld().current_object())) {
           TheMap().PendingObject =
               &base::At(TheWorld().current_object(), 0)->Class_Of();
-          if (TheMap().PendingObject) {
-            TheMap().PendingHouse =
-                base::At(TheWorld().current_object(), 0)->Owner();
-            TheMap().PendingObjectPtr = TheMap().PendingObject->Create_One_Of(
-                HouseClass::As_Pointer(TheMap().PendingHouse));
-            if (TheMap().PendingObjectPtr) {
-              TheMap().Set_Cursor_Pos();
-              TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List());
-            }
+          TheMap().PendingHouse =
+              base::At(TheWorld().current_object(), 0)->Owner();
+          TheMap().PendingObjectPtr = TheMap().PendingObject->Create_One_Of(
+              HouseClass::As_Pointer(TheMap().PendingHouse));
+          if (TheMap().PendingObjectPtr) {
+            TheMap().Set_Cursor_Pos();
+            TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List());
           }
         }
         break;
