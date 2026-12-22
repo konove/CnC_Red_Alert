@@ -156,12 +156,11 @@ Theme ThemePlayer::FromName(const std::string_view name) {
 }
 
 Theme ThemePlayer::NextTheme(const Theme theme) const {
-  // Silence stays silent, and a score that repeats plays again. One whose
-  // file is missing or would not play is not asked for a second time: AI()
-  // would open and reject it every frame.
-  if (theme == Theme::kQuiet ||
-      (magic_enum::enum_contains(theme) && play_list_.at(theme).available &&
-       (kThemes.at(theme).always_repeats || TheOptions().IsScoreRepeat))) {
+  // A score that repeats plays again. One whose file is missing or would not
+  // play is not asked for a second time: AI() would open and reject it every
+  // frame.
+  if (magic_enum::enum_contains(theme) && play_list_.at(theme).available &&
+      (kThemes.at(theme).always_repeats || TheOptions().IsScoreRepeat)) {
     return theme;
   }
 
@@ -184,15 +183,16 @@ Theme ThemePlayer::NextTheme(const Theme theme) const {
     return *std::ranges::next(others.begin(), LocalRandomPick(0, count - 1));
   }
 
-  // The next one down the table, wrapping around. The requests sort before
-  // every score, so after Theme::kNone comes the first.
+  // The next one down the table, wrapping around. Theme::kNone sorts before
+  // every score, so after it comes the first.
   const auto next = std::ranges::find_if(
       others, [theme](const Theme other) { return other > theme; });
   return next != others.end() ? *next : others.front();
 }
 
 bool ThemePlayer::IsOnPlayList(const Theme theme) const {
-  // Theme::kNone and the other requests have no table entry to check.
+  // Theme::kNone has no table entry to check, nor has a number that a
+  // scenario's trigger made up.
   if (!magic_enum::enum_contains(theme)) {
     return false;
   }
@@ -241,7 +241,7 @@ void ThemePlayer::PlayNow(const Theme theme) {
     return;
   }
 
-  // Stop() clears pending_theme_ as well, so the caller's score is followed
+  // Stop() clears pending_ as well, so the caller's score is followed
   // by silence unless AI() made the call and queues the next one.
   Stop();
   current_theme_ = theme;
@@ -275,37 +275,45 @@ void ThemePlayer::ScanThemeFiles() {
 }
 
 void ThemePlayer::AI() {
-  if (CanStartScore() && pending_theme_ != Theme::kNone && !IsPlaying()) {
-    // The choice is left until now so that it follows the options and the
-    // scenario as they are when the score starts, not when it was queued.
-    if (pending_theme_ == Theme::kPickAnother) {
-      pending_theme_ = NextTheme(current_theme_);
-    }
-
-    // PlayNow() also handles Theme::kQuiet, which starts nothing and leaves
-    // current_theme_ at Theme::kQuiet; NextTheme() then answers Theme::kQuiet
-    // every frame, and the music stays off until a score is queued.
-    PlayNow(pending_theme_);
-    pending_theme_ = Theme::kPickAnother;
-  }
-}
-
-void ThemePlayer::Queue(const Theme theme) {
-  // At zero volume nothing would be heard. The request is dropped, not kept
-  // for when the volume comes back up.
-  if (!CanStartScore()) {
+  if (!CanStartScore() || IsPlaying()) {
     return;
   }
 
-  // The first score queued wins: a second one must not replace it before it
-  // has played. A request for silence always gets through.
-  if (pending_theme_ == Theme::kNone || pending_theme_ == Theme::kPickAnother ||
-      theme == Theme::kNone || theme == Theme::kQuiet) {
-    pending_theme_ = theme;
-    // AI() starts the pending score when this one has faded out.
-    if (IsPlaying()) {
-      engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
-    }
+  switch (pending_) {
+    case Pending::kNothing:
+    default:
+      return;
+    case Pending::kSilence:
+      Stop();
+      silenced_ = true;
+      return;
+    case Pending::kQueuedTheme:
+      PlayNow(queued_theme_);
+      break;
+    case Pending::kNextTheme:
+      // The choice is left until now so that it follows the options and the
+      // scenario as they are when the score starts, not when it was queued.
+      PlayNow(NextTheme(current_theme_));
+      break;
+  }
+  pending_ = Pending::kNextTheme;
+}
+
+void ThemePlayer::FadeOut() { FadeInto(Pending::kSilence); }
+
+void ThemePlayer::Queue(const Theme theme) {
+  if (theme == Theme::kNone) {
+    FadeInto(Pending::kNothing);
+  } else if (!HasRequestPending()) {
+    // The first score queued wins: a second one must not replace it before it
+    // has played.
+    FadeInto(Pending::kQueuedTheme, theme);
+  }
+}
+
+void ThemePlayer::QueueNext() {
+  if (!silenced_ && !HasRequestPending()) {
+    FadeInto(Pending::kNextTheme);
   }
 }
 
@@ -324,11 +332,26 @@ void ThemePlayer::Stop() {
   engine::audio::TheAudio().Stop(stream_handle_);
   stream_handle_ = -1;
   current_theme_ = Theme::kNone;
-  pending_theme_ = Theme::kNone;
+  pending_ = Pending::kNothing;
+  silenced_ = false;
 }
 
 std::string ThemePlayer::FileName(const Theme theme) {
   return absl::StrCat(kThemes.at(theme).base_name, ".AUD");
+}
+
+void ThemePlayer::FadeInto(const Pending pending, const Theme theme) {
+  // At zero volume nothing would be heard. The request is dropped, not kept
+  // for when the volume comes back up.
+  if (!CanStartScore()) {
+    return;
+  }
+
+  pending_ = pending;
+  queued_theme_ = theme;
+  if (IsPlaying()) {
+    engine::audio::TheAudio().FadeOut(stream_handle_, kFadeOutTicks);
+  }
 }
 
 }  // namespace ra

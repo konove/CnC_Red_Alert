@@ -32,14 +32,10 @@
 
 namespace ra {
 
-// The scores the game can play, and three requests that are not scores. The
-// scores are in the order of kThemes in theme.cc, which they index, and of the
-// TXT_THEME_* titles; saved games and trigger actions store the numbers.
+// The scores the game can play. They are in the order of kThemes in theme.cc,
+// which they index, and of the TXT_THEME_* titles; saved games and trigger
+// actions store the numbers.
 enum class Theme {
-  // Fade out and stay silent.
-  kQuiet = -3,
-  // Whatever the repeat and shuffle options choose next.
-  kPickAnother = -2,
   // No score.
   kNone = -1,
   kBigf = 0,
@@ -90,8 +86,8 @@ enum class Theme {
 //
 // Queue() is the usual way to change the music. It fades the current
 // score out, and AI(), which the main loop calls every frame, starts the queued
-// one when the fade has finished. AI() then queues Theme::kPickAnother, so the
-// music carries on down the play list by itself.
+// one when the fade has finished. The music then carries on down the play list
+// by itself.
 //
 // Which scores are on the play list is the player's own state:
 // ScanThemeFiles() and SetThemeControl() change it.
@@ -113,15 +109,13 @@ class ThemePlayer {
   // Returns the score to play after `theme`: the same one if it always repeats
   // or the repeat option is on, and its file is there and has not failed to
   // play; otherwise another allowed score, picked at random when shuffling and
-  // in table order when not. Theme::kNone and Theme::kPickAnother mean there
-  // was no score before. Theme::kQuiet is returned as it is, which is what
-  // keeps the music off after a fade-out. With no other score allowed it is
-  // `theme` again if that is allowed, else Theme::kNone.
+  // in table order when not. Theme::kNone means there was no score before.
+  // With no other score allowed it is `theme` again if that is allowed, else
+  // Theme::kNone.
   [[nodiscard]] Theme NextTheme(Theme theme) const;
 
   // The score last started. It is not cleared when the score ends; ask
-  // IsPlaying() for that. Theme::kQuiet after a fade to silence, Theme::kNone
-  // after Stop().
+  // IsPlaying() for that. Theme::kNone after Stop() or a fade to silence.
   [[nodiscard]] Theme current_theme() const { return current_theme_; }
 
   // Whether `theme` belongs on the play list now: its file is there and has
@@ -138,11 +132,11 @@ class ThemePlayer {
   // that is not a score.
   [[nodiscard]] static const char* Title(Theme theme);
 
-  // Cuts the current score off and starts `theme` now; Theme::kNone and
-  // Theme::kQuiet only cut it off. Queue() is the gentle way. A score whose
-  // file turns out not to be one the mixer can stream starts nothing and is
-  // not played again until the next ScanThemeFiles(). Does nothing without
-  // an open mixer or some score volume.
+  // Cuts the current score off and starts `theme` now; Theme::kNone only cuts
+  // it off. Queue() is the gentle way. A score whose file turns out not to be
+  // one the mixer can stream starts nothing and is not played again until the
+  // next ScanThemeFiles(). Does nothing without an open mixer or some score
+  // volume.
   void PlayNow(Theme theme);
 
   // Whether the score last started still sounds, its fade-out included.
@@ -162,15 +156,23 @@ class ThemePlayer {
   // AudioMixer::PumpStreams().
   void AI();
 
-  // Fades the music out and keeps it silent until a score is queued.
-  void FadeOut() { Queue(Theme::kQuiet); }
+  // Fades the music out and keeps it silent until a score is queued or
+  // started. Replaces a score that is already queued. Does nothing without an
+  // open mixer or some score volume.
+  void FadeOut();
 
-  // Fades the current score out and has `theme` follow it. Theme::kNone and
-  // Theme::kQuiet fade it out and play nothing afterwards; only Theme::kQuiet
-  // shows in current_theme(). A score that is already queued is not replaced
-  // by another score. Does nothing without an open mixer or some score
-  // volume.
+  // Fades the current score out and has `theme` follow it. Theme::kNone fades
+  // it out, drops a score that is already queued and plays nothing afterwards,
+  // but unlike FadeOut() lets QueueNext() start the music again. A score that
+  // is already queued is not replaced by another score. Does nothing without
+  // an open mixer or some score volume.
   void Queue(Theme theme);
+
+  // Fades the current score out and has the play list carry on with the score
+  // NextTheme() chooses. Leaves a queued score, and the silence after
+  // FadeOut(), as they are. Does nothing without an open mixer or some score
+  // volume.
+  void QueueNext();
 
   // Applies a [ThemeControl] entry, making `theme` battle music for the given
   // houses (a bit per HousesType) starting at `first_scenario`. Screen scores
@@ -182,6 +184,18 @@ class ThemePlayer {
   void Stop();
 
  private:
+  // What AI() does once the current score has ended.
+  enum class Pending {
+    // Leaves it at that.
+    kNothing,
+    // Plays queued_theme_.
+    kQueuedTheme,
+    // Plays what NextTheme() chooses.
+    kNextTheme,
+    // Turns the music off until a score is queued or started.
+    kSilence,
+  };
+
   // What the files on disk and the rules make of a theme's place on the play
   // list.
   struct PlayListEntry {
@@ -204,15 +218,27 @@ class ThemePlayer {
   // must be a score.
   static std::string FileName(Theme theme);
 
+  // Whether a score or a silence is waiting that another score must not
+  // replace.
+  [[nodiscard]] bool HasRequestPending() const {
+    return pending_ == Pending::kQueuedTheme || pending_ == Pending::kSilence;
+  }
+
+  // Fades the current score out and has `pending` follow it, with `theme` for
+  // Pending::kQueuedTheme. Does nothing without an open mixer or some score
+  // volume.
+  void FadeInto(Pending pending, Theme theme = Theme::kNone);
+
   // Mixer handle of the score last started; -1 if there is none. It is not
   // reset when the score ends or fades out by itself.
   int stream_handle_{-1};
-  // The score last started. Theme::kQuiet once a fade to silence has finished,
-  // Theme::kNone after Stop().
+  // The score last started; Theme::kNone after Stop().
   Theme current_theme_{Theme::kNone};
-  // What AI() starts when the current score has ended; Theme::kNone keeps the
-  // silence.
-  Theme pending_theme_{Theme::kNone};
+  Pending pending_{Pending::kNothing};
+  // The score to start when pending_ is Pending::kQueuedTheme.
+  Theme queued_theme_{Theme::kNone};
+  // A fade to silence has finished, and no score was started since.
+  bool silenced_{false};
   base::EnumArray<Theme, PlayListEntry> play_list_{};
 };
 

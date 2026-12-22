@@ -281,7 +281,7 @@ TEST_F(ScenarioTest, ClearingTheScenarioResetsWhatTheLastOneSet) {
   TheScenario().set_skips_score(true);
   TheScenario().set_carryover_cap(500);
   TheScenario().set_base_percent(50);
-  TheScenario().set_action_theme(Theme::kQuiet);
+  TheScenario().set_action_theme(Theme::kMap);
   TheScenario().set_waypoint(3, Cell::FromXY(10, 10));
   TheScenario().SetGlobal(2, true);
   TheScenario().set_local_proposes_draw(true);

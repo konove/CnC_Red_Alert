@@ -664,10 +664,10 @@ bool RunFrame() {
 
   // If there is no theme playing, but it looks like one is required, then
   // start one playing. This is usually the symptom of there being no
-  // transition score.
+  // transition score. After a fade to silence QueueNext() does nothing.
   if (engine::audio::TheAudio().is_open() &&
       TheThemePlayer().current_theme() == Theme::kNone) {
-    TheThemePlayer().Queue(Theme::kPickAnother);
+    TheThemePlayer().QueueNext();
   }
 
   StartFrameTimer();

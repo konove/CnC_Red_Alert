@@ -75,23 +75,21 @@ TEST_F(ThemeTest, BaseNameIsTheFileNameWithoutItsExtension) {
   EXPECT_EQ(ThemePlayer::BaseName(Theme::kSecondHand), "2ND_HAND");
 }
 
-TEST_F(ThemeTest, BaseNameOfARequestIsNoTheme) {
+TEST_F(ThemeTest, BaseNameOfNoneIsNoTheme) {
   EXPECT_EQ(ThemePlayer::BaseName(Theme::kNone), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(Theme::kQuiet), "No theme");
-  EXPECT_EQ(ThemePlayer::BaseName(Theme::kPickAnother), "No theme");
 }
 
-TEST_F(ThemeTest, TitleIsTheScoresTextAndNullForARequest) {
+TEST_F(ThemeTest, TitleIsTheScoresTextAndNullForNone) {
   SetText(TXT_THEME_BIGF, "Bigfoot");
 
   EXPECT_STREQ(ThemePlayer::Title(Theme::kBigf), "Bigfoot");
   EXPECT_EQ(ThemePlayer::Title(Theme::kNone), nullptr);
 }
 
-TEST_F(ThemeTest, DurationIsTheTablesAndZeroForARequest) {
+TEST_F(ThemeTest, DurationIsTheTablesAndZeroForNone) {
   EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kBigf), 307);
   EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kMap), 63);
-  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kQuiet), 0);
+  EXPECT_EQ(ThemePlayer::DurationSeconds(Theme::kNone), 0);
 }
 
 TEST_F(ThemeTest, AScoreWithoutItsFileIsNotOnThePlayList) {
@@ -101,10 +99,8 @@ TEST_F(ThemeTest, AScoreWithoutItsFileIsNotOnThePlayList) {
   EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kFac1));
 }
 
-TEST_F(ThemeTest, ARequestIsNotOnThePlayList) {
+TEST_F(ThemeTest, NoneIsNotOnThePlayList) {
   EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kNone));
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kPickAnother));
 }
 
 TEST_F(ThemeTest, TheOtherSidesScoreIsNotOnThePlayList) {
@@ -164,12 +160,10 @@ TEST_F(ThemeTest, ThemeControlAddsScreenScoresWithoutChangingHowTheyRepeat) {
   }
 }
 
-TEST_F(ThemeTest, SetThemeControlIgnoresARequest) {
-  TheThemePlayer().SetThemeControl(Theme::kQuiet, 3, kHouseFlagSoviet);
-  TheThemePlayer().SetThemeControl(Theme::kPickAnother, 3, kHouseFlagSoviet);
+TEST_F(ThemeTest, SetThemeControlIgnoresNone) {
   TheThemePlayer().SetThemeControl(Theme::kNone, 3, kHouseFlagSoviet);
 
-  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kQuiet));
+  EXPECT_FALSE(TheThemePlayer().IsOnPlayList(Theme::kNone));
 }
 
 TEST_F(ThemeTest, EveryPlayerStartsWithItsOwnPlayList) {
@@ -225,15 +219,8 @@ TEST_F(ThemeTest, NextThemeStartsThePlayListAtItsFirstTheme) {
   SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD"});
 
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kNone), Theme::kBigf);
-  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kPickAnother), Theme::kBigf);
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kBigf), Theme::kFac1);
   EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kFac1), Theme::kBigf);
-}
-
-TEST_F(ThemeTest, NextThemeAfterSilenceIsSilence) {
-  SetScoreFiles({"BIGF226M.AUD", "FAC1226M.AUD"});
-
-  EXPECT_EQ(TheThemePlayer().NextTheme(Theme::kQuiet), Theme::kQuiet);
 }
 
 TEST_F(ThemeTest, NextThemeRepeatsAScreenScore) {
@@ -383,18 +370,62 @@ TEST_F(ThemePlaybackTest, ARequestForNothingReplacesAQueuedScore) {
 TEST_F(ThemePlaybackTest, FadeOutKeepsTheMusicOffUntilAScoreIsQueued) {
   TheThemePlayer().Queue(Theme::kBigf);
   TheThemePlayer().FadeOut();
+  // Neither before the silence has set in nor after it does the play list
+  // carry on, not even when it is asked to.
+  TheThemePlayer().QueueNext();
   TheThemePlayer().AI();
+  TheThemePlayer().QueueNext();
   TheThemePlayer().AI();
   TheThemePlayer().AI();
 
   EXPECT_FALSE(TheThemePlayer().IsPlaying());
-  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kQuiet);
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
 
   TheThemePlayer().Queue(Theme::kBigf);
   TheThemePlayer().AI();
 
   EXPECT_TRUE(TheThemePlayer().IsPlaying());
   EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+}
+
+TEST_F(ThemePlaybackTest, StopEndsTheSilenceOfAFadeOut) {
+  TheThemePlayer().FadeOut();
+  TheThemePlayer().AI();
+  TheThemePlayer().Stop();
+  TheThemePlayer().QueueNext();
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+}
+
+TEST_F(ThemePlaybackTest, QueueNextFadesIntoTheNextScoreOnThePlayList) {
+  TheThemePlayer().PlayNow(Theme::kBigf);
+  TheThemePlayer().QueueNext();
+  ASSERT_TRUE(WaitForSilence());
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
+}
+
+TEST_F(ThemePlaybackTest, QueueNextLeavesAQueuedScoreAlone) {
+  TheThemePlayer().Queue(Theme::kFac1);
+  TheThemePlayer().QueueNext();
+  TheThemePlayer().AI();
+
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
+}
+
+TEST_F(ThemePlaybackTest, QueueNextStartsTheMusicAgainAfterARequestForNothing) {
+  TheThemePlayer().Queue(Theme::kNone);
+  TheThemePlayer().AI();
+  ASSERT_FALSE(TheThemePlayer().IsPlaying());
+
+  TheThemePlayer().QueueNext();
+  TheThemePlayer().AI();
+
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
 }
 
 TEST_F(ThemePlaybackTest, QueueFadesTheCurrentScoreOutBeforeTheNextStarts) {
@@ -451,13 +482,8 @@ TEST_F(ThemePlaybackTest, PlayNowCutsTheCurrentScoreOff) {
   EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kFac1);
 }
 
-TEST_F(ThemePlaybackTest, PlayNowWithARequestOnlyStopsTheMusic) {
+TEST_F(ThemePlaybackTest, PlayNowWithNoneOnlyStopsTheMusic) {
   TheThemePlayer().PlayNow(Theme::kBigf);
-  TheThemePlayer().PlayNow(Theme::kQuiet);
-
-  EXPECT_FALSE(TheThemePlayer().IsPlaying());
-  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kQuiet);
-
   TheThemePlayer().PlayNow(Theme::kNone);
 
   EXPECT_FALSE(TheThemePlayer().IsPlaying());
