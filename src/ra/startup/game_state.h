@@ -61,11 +61,7 @@ class GameState {
   // is given one order, so it is not acknowledged once per unit.
   bool& allow_voice() ABSL_ATTRIBUTE_LIFETIME_BOUND { return allow_voice_; }
 
-  // Whether the streaming music files were found, and whether sound is on
-  // at all.
-  bool& scores_present() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return scores_present_;
-  }
+  // Whether sound is on at all.
   bool& sound_on() ABSL_ATTRIBUTE_LIFETIME_BOUND { return sound_on_; }
 
   // The disc the game wants in the drive and the one it believes is there.
@@ -111,7 +107,6 @@ class GameState {
   bool player_restarts_ = false;
 
   bool allow_voice_ = true;
-  bool scores_present_ = false;
   bool sound_on_ = false;
 
   int required_cd_ = -1;

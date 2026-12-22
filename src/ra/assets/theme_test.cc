@@ -28,7 +28,6 @@
 #include "ra/net/session.h"
 #include "ra/objects/house.h"
 #include "ra/screens/goptions.h"
-#include "ra/startup/game_state.h"
 #include "ra/startup/game_test_util.h"
 
 namespace ra {
@@ -272,7 +271,6 @@ TEST_F(ThemeTest, NextThemeIsNoneWhenTheOnlyScoreToRepeatIsMissing) {
 
 TEST_F(ThemeTest, NothingPlaysWithoutASoundDevice) {
   SetScoreFiles({"BIGF226M.AUD"});
-  TheGameState().scores_present() = true;
   TheOptions().ScoreVolume = Fixed(1, 2);
 
   TheThemePlayer().Queue(Theme::kBigf);
@@ -301,7 +299,6 @@ class ThemePlaybackTest : public GameFixture {
     WriteGameFile("MAP.AUD", SilentScore(kRate, kShortScoreBlocks));
     WriteGameFile("SMSH226M.AUD", "not a score");
     TheThemePlayer().ScanThemeFiles();
-    TheGameState().scores_present() = true;
     TheOptions().ScoreVolume = Fixed(1, 2);
   }
 
@@ -583,17 +580,6 @@ TEST_F(ThemePlaybackTest, AQueuedScoreWaitsForTheVolumeToComeBack) {
   TheOptions().ScoreVolume = Fixed(1, 2);
   TheThemePlayer().AI();
   EXPECT_TRUE(TheThemePlayer().IsPlaying());
-}
-
-TEST_F(ThemePlaybackTest, NothingPlaysWithoutTheScoreMixfile) {
-  TheGameState().scores_present() = false;
-
-  TheThemePlayer().Queue(Theme::kBigf);
-  TheThemePlayer().AI();
-  TheThemePlayer().PlayNow(Theme::kBigf);
-
-  EXPECT_FALSE(TheThemePlayer().IsPlaying());
-  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
 }
 
 TEST_F(ThemePlaybackTest, SoundTurnedOffLeavesAPlayingScoreAlone) {

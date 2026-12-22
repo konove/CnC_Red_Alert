@@ -11,7 +11,6 @@
 #include "gtest/gtest.h"
 #include "ra/assets/theme.h"
 #include "ra/screens/goptions.h"
-#include "ra/startup/game_state.h"
 #include "ra/startup/game_test_util.h"
 #include "ra/startup/winstub.h"
 
@@ -28,7 +27,6 @@ class FocusTest : public GameFixture {
     // About ten seconds long, far more than a test plays.
     WriteGameFile("BIGF226M.AUD",
                   engine::audio::SilentScore(kRate, /*block_count=*/2000));
-    TheGameState().scores_present() = true;
     TheOptions().ScoreVolume = Fixed(1, 2);
   }
 

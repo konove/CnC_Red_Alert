@@ -43,16 +43,14 @@
 #include "ra/net/session.h"
 #include "ra/objects/house.h"
 #include "ra/screens/goptions.h"
-#include "ra/startup/game_state.h"
 
 namespace ra {
 namespace {
 
-// Whether scores can be played at all: the score mixfile was found, there is
-// a sound device, and sound is not turned off for debugging.
+// Whether scores can be played at all: there is a sound device, and sound is
+// not turned off for debugging.
 bool MusicIsOn() {
-  return TheGameState().scores_present() &&
-         engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
+  return engine::audio::TheAudio().is_open() && !TheDebugState().quiet();
 }
 
 // Whether a score started now would be heard.
@@ -298,8 +296,7 @@ void ThemePlayer::AI() {
     pending_theme_ = Theme::kPickAnother;
   }
 
-  // The mixer is fed even without the score mixfile.
-  if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
+  if (MusicIsOn()) {
     engine::audio::TheAudio().PumpStreams();
   }
 }

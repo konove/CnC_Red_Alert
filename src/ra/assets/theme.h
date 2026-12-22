@@ -141,8 +141,8 @@ class ThemePlayer {
   // Cuts the current score off and starts `theme` now; Theme::kNone and
   // Theme::kQuiet only cut it off. Queue() is the gentle way. A score whose
   // file turns out not to be one the mixer can stream starts nothing and is
-  // not played again until the next ScanThemeFiles(). Does nothing without the
-  // scores, an open mixer or some score volume.
+  // not played again until the next ScanThemeFiles(). Does nothing without
+  // an open mixer or some score volume.
   void PlayNow(Theme theme);
 
   // Whether the score last started still sounds, its fade-out included.
@@ -167,8 +167,8 @@ class ThemePlayer {
   // Fades the current score out and has `theme` follow it. Theme::kNone and
   // Theme::kQuiet fade it out and play nothing afterwards; only Theme::kQuiet
   // shows in current_theme(). A score that is already queued is not replaced
-  // by another score. Does nothing without the scores, an open mixer or some
-  // score volume.
+  // by another score. Does nothing without an open mixer or some score
+  // volume.
   void Queue(Theme theme);
 
   // Applies a [ThemeControl] entry, making `theme` battle music for the given

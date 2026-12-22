@@ -2235,7 +2235,6 @@ static void Init_Secondary_Mixfiles() {
   /*
   **	Register the score mixfile.
   */
-  TheGameState().scores_present() = true;
   archives.score = MixArchive::Register("SCORES.MIX", &TheAssets().mix_key());
   TheThemePlayer().ScanThemeFiles();
 
