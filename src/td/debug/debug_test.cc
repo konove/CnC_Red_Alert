@@ -3,6 +3,7 @@
 #include "td/debug/debug.h"
 
 #include "base/pooled.h"
+#include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/keyboard.h"
@@ -41,6 +42,9 @@ constexpr Cell kViewCell = Cell::FromXY(20, 30);
 // A cell in the middle of the view.
 constexpr Cell kCell = Cell::FromXY(28, 37);
 
+// The whole map less its one-cell border, in cells.
+constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
+
 // Where the center of `cell` is on the screen.
 int ScreenX(const Cell cell) {
   return kViewX + ((cell.x() - kViewCell.x()) * game::kCellWidthPixels) +
@@ -49,6 +53,12 @@ int ScreenX(const Cell cell) {
 int ScreenY(const Cell cell) {
   return kViewY + ((cell.y() - kViewCell.y()) * game::kCellHeightPixels) +
          (game::kCellHeightPixels / 2);
+}
+
+// The part of the map the player can use, in cells.
+base::Rect PlayableArea() {
+  return {TheMap().MapCellX, TheMap().MapCellY, TheMap().MapCellWidth,
+          TheMap().MapCellHeight};
 }
 
 // A single-player game with a map the player has explored, whose developer
@@ -101,32 +111,35 @@ TEST_F(DebugKeyTest, AltZWidensThePlayableAreaAndPutsItBack) {
   TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
 
   Debug_Key(Alt(KN_Z));
-  EXPECT_EQ(TheMap().MapCellX, 1);
-  EXPECT_EQ(TheMap().MapCellY, 1);
-  EXPECT_EQ(TheMap().MapCellWidth, MAP_CELL_W - 2);
-  EXPECT_EQ(TheMap().MapCellHeight, MAP_CELL_H - 2);
+  EXPECT_EQ(PlayableArea(), kWholeMap);
 
   Debug_Key(Alt(KN_Z));
-  EXPECT_EQ(TheMap().MapCellX, 10);
-  EXPECT_EQ(TheMap().MapCellY, 20);
-  EXPECT_EQ(TheMap().MapCellWidth, 30);
-  EXPECT_EQ(TheMap().MapCellHeight, 40);
+  EXPECT_EQ(PlayableArea(), base::Rect(10, 20, 30, 40));
 }
 
 TEST_F(DebugKeyTest, AltZForgetsTheAreaOfTheMissionBefore) {
   TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
   Debug_Key(Alt(KN_Z));
-  // The next mission starts.
-  TheMap().MapClass::Set_Map_Dimensions(50, 60, 20, 25);
+  // The next mission starts, on a map that is all playable.
+  TheMap().Init_Clear();
+  TheMap().MapClass::Set_Map_Dimensions(1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2);
 
   Debug_Key(Alt(KN_Z));
-  EXPECT_EQ(TheMap().MapCellWidth, MAP_CELL_W - 2);
+
+  EXPECT_EQ(PlayableArea(), kWholeMap);
+}
+
+// As when the scenario editor resizes the map.
+TEST_F(DebugKeyTest, AltZWidensAnAreaSetWhileItWasWidened) {
+  TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
+  Debug_Key(Alt(KN_Z));
+  TheMap().MapClass::Set_Map_Dimensions(50, 60, 10, 4);
 
   Debug_Key(Alt(KN_Z));
-  EXPECT_EQ(TheMap().MapCellX, 50);
-  EXPECT_EQ(TheMap().MapCellY, 60);
-  EXPECT_EQ(TheMap().MapCellWidth, 20);
-  EXPECT_EQ(TheMap().MapCellHeight, 25);
+  EXPECT_EQ(PlayableArea(), kWholeMap);
+
+  Debug_Key(Alt(KN_Z));
+  EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 10, 4));
 }
 
 // The game with a selected jeep.

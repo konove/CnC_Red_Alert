@@ -464,6 +464,7 @@ void MapClass::One_Time() {
 void MapClass::Init_Clear() {
   GScreenClass::Init_Clear();
   Init_Cells();
+  scenario_area_.reset();
   TiberiumScan = Cell{};
   IsForwardScan = true;
   TiberiumGrowthCount = 0;
@@ -559,6 +560,25 @@ void MapClass::Set_Map_Dimensions(int x, int y, int w, int h) {
   MapCellY = y;
   MapCellWidth = w;
   MapCellHeight = h;
+}
+
+void MapClass::ToggleWidenedArea() {
+  constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
+  // Not the radar's version, which also moves the radar.
+  const auto set_area = [this](const base::Rect& area) {
+    MapClass::Set_Map_Dimensions(area.x(), area.y(), area.width(),
+                                 area.height());
+  };
+  const base::Rect area{MapCellX, MapCellY, MapCellWidth, MapCellHeight};
+  // The scenario editor can resize a map that is widened. Its new area is then
+  // the one to come back to.
+  if (area != kWholeMap) {
+    scenario_area_ = area;
+    set_area(kWholeMap);
+  } else if (scenario_area_.has_value()) {
+    set_area(*scenario_area_);
+    scenario_area_.reset();
+  }
 }
 
 /***********************************************************************************************

@@ -45,7 +45,6 @@
 #include <cstdio>
 #include <filesystem>
 #include <iterator>
-#include <optional>
 
 #include "absl/log/log.h"
 #include "absl/strings/str_format.h"
@@ -71,7 +70,6 @@
 #include "td/debug/debug_state.h"
 #include "td/editor/mapedit.h"
 #include "td/map/gscreen.h"
-#include "td/map/map.h"
 #include "td/map/world.h"
 #include "td/net/session.h"
 #include "td/objects/aircraft.h"
@@ -104,9 +102,6 @@ using enum engine::window::KeyNumber;
  * HISTORY: * 10/07/1992 JLB : Created. *
  *=============================================================================================*/
 void Debug_Key(unsigned input) {
-  // The scenario's own playable area, in cells, while Alt+Z has it widened.
-  static std::optional<base::Rect> scenario_area;
-
   if (!input || input & KN_BUTTON) {
     return;
   }
@@ -241,27 +236,9 @@ void Debug_Key(unsigned input) {
         }
         break;
 
-      // Widens the playable area to the whole map less its one-cell border, or
-      // puts the scenario's own area back.
-      case Alt(KN_Z): {
-        constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
-        const base::Rect area{TheMap().MapCellX, TheMap().MapCellY,
-                              TheMap().MapCellWidth, TheMap().MapCellHeight};
-        // Looking at the area rather than only at scenario_area keeps an area
-        // widened in one mission from being put back in the next.
-        if (area != kWholeMap) {
-          scenario_area = area;
-          TheMap().MapClass::Set_Map_Dimensions(kWholeMap.x(), kWholeMap.y(),
-                                                kWholeMap.width(),
-                                                kWholeMap.height());
-        } else if (scenario_area.has_value()) {
-          TheMap().MapClass::Set_Map_Dimensions(
-              scenario_area->x(), scenario_area->y(), scenario_area->width(),
-              scenario_area->height());
-          scenario_area.reset();
-        }
+      case Alt(KN_Z):
+        TheMap().ToggleWidenedArea();
         break;
-      }
 
 #ifdef NEVER
       case KN_G:

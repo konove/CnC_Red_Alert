@@ -42,7 +42,9 @@
 #define CNC_RED_ALERT_TD_MAP_MAP_H_
 
 #include <cstdint>
+#include <optional>
 
+#include "base/rect.h"
 #include "td/core/defines.h"
 #include "td/map/gscreen.h"
 #include "td/objects/object.h"
@@ -95,6 +97,10 @@ class MapClass : public GScreenClass {
 
   virtual void Logic();
   virtual void Set_Map_Dimensions(int x, int y, int w, int h);
+  // Widens the playable area to the whole map less its one-cell border, or puts
+  // the scenario's own area back: a debug key. The radar stays where it is. The
+  // scenario's area is not saved, so a game saved while widened stays so.
+  void ToggleWidenedArea();
 
   /*
   **	File I/O.
@@ -135,6 +141,10 @@ class MapClass : public GScreenClass {
 
  private:
   friend class CellClass;
+
+  // The scenario's own playable area, in cells, while ToggleWidenedArea() has
+  // it widened.
+  std::optional<base::Rect> scenario_area_;
 
   /*
   **	Tiberium growth potiential cells are recorded here.
