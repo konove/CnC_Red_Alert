@@ -138,15 +138,6 @@ constexpr Coordinate StoppingCoordAbs[5] = {
 };
 
 /***************************************************************************
-**	Converts pixel values (cell relative) into the appropriate lepton (sub
-*cell) *	value. This is used to convert pixel (screen) coordinates into
-*the underlying *	coordinate system.
-*/
-constexpr unsigned char Pixel2Lepton[24] = {
-    0x00, 0x0B, 0x15, 0x20, 0x2B, 0x35, 0x40, 0x4B, 0x55, 0x60, 0x6B, 0x75,
-    0x80, 0x8B, 0x95, 0xA0, 0xAB, 0xB5, 0xC0, 0xCB, 0xD5, 0xE0, 0xEB, 0xF5};
-
-/***************************************************************************
 **	This array is used to index a facing in order to retrieve a cell
 **	offset that, when added to another cell, will achieve the adjacent cell
 **	in the indexed direction.

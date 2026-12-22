@@ -19,8 +19,8 @@
 #include "ra/core/coord.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
-#include <iterator>
 #include <span>
 #include <vector>
 
@@ -30,61 +30,55 @@
 #include "base/trig.h"
 #include "game/core/cell_size.h"
 #include "game/sim/direction.h"
-#include "magic_enum/magic_enum.hpp"
-#include "ra/core/const.h"
 #include "ra/core/defines.h"
 #include "ra/core/random_pick.h"
 #include "ra/core/target.h"
 
 namespace ra {
 
+namespace {
+
+// The offset list of the 5x5 block of cells around an object's own, row by row
+// and each row from right to left.
+constexpr std::array<int16_t, 26> kFiveByFiveBlock = [] {
+  std::array<int16_t, 26> offsets{};
+  std::span<int16_t> free_slots(offsets);
+  for (int y = -2; y <= 2; ++y) {
+    for (int x = 2; x >= -2; --x) {
+      base::ConsumeFront(free_slots) =
+          static_cast<int16_t>((y * MAP_CELL_W) + x);
+    }
+  }
+  free_slots.front() = kRefreshEol;
+  return offsets;
+}();
+
+}  // namespace
+
 std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
                                                const base::Rect& rect) {
-  if (!rect.IsValid()) {
-    static constexpr int16_t kNothing[] = {kRefreshEol};
-    return kNothing;
-  }
-
-  const Cell origin_cell = Cell::Containing(coord);
-  const int x = coord.x();
-  const int y = coord.y();
-
-  // The rect in world leptons. Each edge is a 16-bit lepton word, so a rect
-  // reaching past the world's left or top edge wraps to a left or top beyond
-  // its right or bottom, and the loops below find no cells.
-  const int left = static_cast<uint16_t>(
-      x + static_cast<int16_t>(Pixel_To_Lepton(rect.x())));
-  const int top = static_cast<uint16_t>(
-      y + static_cast<int16_t>(Pixel_To_Lepton(rect.y())));
-  const int right =
-      static_cast<uint16_t>(left + Pixel_To_Lepton(rect.width() - 1));
-  const int bottom =
-      static_cast<uint16_t>(top + Pixel_To_Lepton(rect.height() - 1));
-
-  const int cell_left = Lepton_Cell(left);
-  const int cell_right = Lepton_Cell(right);
-  const int cell_top = Lepton_Cell(top);
-  const int cell_bottom = Lepton_Cell(bottom);
-
-  // A rect that covers more cells than fit is cut short, leaving room for the
-  // terminator.
-  int count = 0;
   static int16_t offsets[128];
   std::span<int16_t> free_slots(offsets);
-  for (int cell_y = cell_top; cell_y <= cell_bottom; cell_y++) {
-    for (int cell_x = cell_left; cell_x <= cell_right; cell_x++) {
-      if (const auto offset = static_cast<int16_t>(
-              Cell::FromXY(cell_x, cell_y).index() - origin_cell.index());
-          offset != 0) {
-        base::ConsumeFront(free_slots) = offset;
-        count++;
-        if (count + 2 >= std::ssize(offsets)) {
-          break;
+
+  if (rect.IsValid()) {
+    // The rect in world leptons. Each edge is a 16-bit lepton word, so a rect
+    // reaching past the world's left or top edge wraps to a left or top beyond
+    // its right or bottom, and the loops below find no cells.
+    const int left = coord.x() + Pixel_To_Lepton(rect.x());
+    const int top = coord.y() + Pixel_To_Lepton(rect.y());
+    const int right = Lepton_Cell(left + Pixel_To_Lepton(rect.width() - 1));
+    const int bottom = Lepton_Cell(top + Pixel_To_Lepton(rect.height() - 1));
+
+    const int own_index = Cell::Containing(coord).index();
+    for (int cell_y = Lepton_Cell(top); cell_y <= bottom; cell_y++) {
+      for (int cell_x = Lepton_Cell(left); cell_x <= right; cell_x++) {
+        const int offset = Cell::FromXY(cell_x, cell_y).index() - own_index;
+        // A rect that covers more cells than fit is cut short, leaving room for
+        // the terminator.
+        if (offset != 0 && free_slots.size() > 1) {
+          base::ConsumeFront(free_slots) = static_cast<int16_t>(offset);
         }
       }
-    }
-    if (count + 2 >= std::ssize(offsets)) {
-      break;
     }
   }
 
@@ -131,119 +125,71 @@ int Distance(const Target a, const Target b) {
 }
 
 std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
-                                               int size) {
-  // The cells touched by an image of at most one cell, by the direction in
-  // which it spills out of its own cell.
-  static const int16_t
-      kFacingOffsets[static_cast<int>(magic_enum::enum_count<game::Facing>()) +
-                     1][5] = {
-          {0, -MAP_CELL_W, kRefreshEol, 0, 0},                   // N
-          {0, -MAP_CELL_W, 1, -(MAP_CELL_W - 1), kRefreshEol},   // NE
-          {0, 1, kRefreshEol, 0, 0},                             // E
-          {0, 1, MAP_CELL_W, MAP_CELL_W + 1, kRefreshEol},       // SE
-          {0, MAP_CELL_W, kRefreshEol, 0, 0},                    // S
-          {0, -1, MAP_CELL_W, MAP_CELL_W - 1, kRefreshEol},      // SW
-          {0, -1, kRefreshEol, 0, 0},                            // W
-          {0, -1, -MAP_CELL_W, -(MAP_CELL_W + 1), kRefreshEol},  // NW
-          {0, kRefreshEol, 0, 0, 0}                              // non-moving.
-  };
-  static int16_t computed_offsets[10];
-  // Maps the sides an image spills over to a row of kFacingOffsets. The index
-  // has one bit per side: 8 south, 4 north, 2 east, 1 west. -1 marks the
-  // combinations that cannot occur: opposite sides at once.
-  static constexpr int8_t kSpillToFacing[16] = {8, 6, 2, -1, 0,  7,  1,  -1,
-                                                4, 5, 3, -1, -1, -1, -1, -1};
-  int index = 0;
-  int x = 0;
-  int y = 0;
-
+                                               const int size) {
   // An object larger than two cells gets the whole 5x5 block around its cell.
   //
   // TODO: VesselClass::Overlap_List() skips the first element to leave out the
   // object's own cell, which is not first here. So a vessel overlaps its own
   // cell but never the block's upper right corner, (+2, -2).
   if (size > game::kCellWidthPixels * 2) {
-    static constexpr int16_t kFiveByFive[] = {
-        -((2 * MAP_CELL_W) - 2), -((2 * MAP_CELL_W) - 1),
-        -(2 * MAP_CELL_W),       -((2 * MAP_CELL_W) + 1),
-        -((2 * MAP_CELL_W) + 2), -((1 * MAP_CELL_W) - 2),
-        -((1 * MAP_CELL_W) - 1), -(1 * MAP_CELL_W),
-        -((1 * MAP_CELL_W) + 1), -((1 * MAP_CELL_W) + 2),
-        -((0 * MAP_CELL_W) - 2), -((0 * MAP_CELL_W) - 1),
-        -(0 * MAP_CELL_W),       -((0 * MAP_CELL_W) + 1),
-        -((0 * MAP_CELL_W) + 2), (1 * MAP_CELL_W - 2),
-        (1 * MAP_CELL_W - 1),    (1 * MAP_CELL_W),
-        (1 * MAP_CELL_W + 1),    (1 * MAP_CELL_W + 2),
-        +((2 * MAP_CELL_W) - 2), +((2 * MAP_CELL_W) - 1),
-        +(2 * MAP_CELL_W),       +((2 * MAP_CELL_W) + 1),
-        +((2 * MAP_CELL_W) + 2), kRefreshEol};
-    return kFiveByFive;
+    return kFiveByFiveBlock;
   }
 
-  // An object of one to two cells reaches at most the eight neighbours. Finding
-  // out which ones is cheaper than redrawing a cell for nothing.
+  // Which of the neighbouring cells the image reaches. Finding out is cheaper
+  // than redrawing a cell for nothing.
+  bool west = false;
+  bool east = false;
+  bool north = false;
+  bool south = false;
   if (size > game::kCellWidthPixels) {
-    size = std::min(size, game::kCellWidthPixels * 2) / 2;
-
-    // The object's center in pixels from its cell's upper left corner.
-    x = game::kCellWidthPixels * coord.sub_x() / game::kCellWidthLeptons;
-    y = game::kCellHeightPixels * coord.sub_y() / game::kCellHeightLeptons;
-    const int left = x - size;
-    const int right = x + size;
-    const int top = y - size;
-    const int bottom = y + size;
-
-    base::At(computed_offsets, index++) = 0;
-    if (left < 0) {
-      base::At(computed_offsets, index++) = -1;
-    }
-    if (right >= game::kCellWidthPixels) {
-      base::At(computed_offsets, index++) = 1;
-    }
-    if (top < 0) {
-      base::At(computed_offsets, index++) = -MAP_CELL_W;
-    }
-    if (bottom >= game::kCellHeightPixels) {
-      base::At(computed_offsets, index++) = MAP_CELL_W;
-    }
-    if (left < 0 && top < 0) {
-      base::At(computed_offsets, index++) = -(MAP_CELL_W + 1);
-    }
-    if (right >= game::kCellWidthPixels && bottom >= game::kCellHeightPixels) {
-      base::At(computed_offsets, index++) = MAP_CELL_W + 1;
-    }
-    if (left < 0 && bottom >= game::kCellHeightPixels) {
-      base::At(computed_offsets, index++) = MAP_CELL_W - 1;
-    }
-    if (right >= game::kCellWidthPixels && top < 0) {
-      base::At(computed_offsets, index++) = -(MAP_CELL_W - 1);
-    }
-    base::At(computed_offsets, index) = kRefreshEol;
-    return computed_offsets;
+    // Measured in pixels from the upper left corner of the object's cell. An
+    // image this large can reach the cells on opposite sides at once.
+    const int x =
+        game::kCellWidthPixels * coord.sub_x() / game::kCellWidthLeptons;
+    const int y =
+        game::kCellHeightPixels * coord.sub_y() / game::kCellHeightLeptons;
+    const int reach = size / 2;
+    west = x - reach < 0;
+    east = x + reach >= game::kCellWidthPixels;
+    north = y - reach < 0;
+    south = y + reach >= game::kCellHeightPixels;
+  } else {
+    // Measured in leptons from the center of the object's cell: how far the
+    // image can be from there before it spills over.
+    const int leeway = Pixel_To_Lepton((game::kCellWidthPixels - size) / 2);
+    const int x = coord.sub_x() - (game::kCellWidthLeptons / 2);
+    const int y = coord.sub_y() - (game::kCellHeightLeptons / 2);
+    west = x < -leeway;
+    east = x > leeway;
+    north = y < -leeway;
+    south = y > leeway;
   }
 
-  // How far, in leptons, the object's center can be from its cell's center
-  // before the image spills into the next cell.
-  const int spill_threshold =
-      base::At(Pixel2Lepton, (game::kCellWidthPixels - size) / 2);
+  const struct {
+    bool is_reached;
+    int16_t offset;
+  } neighbours[] = {
+      {west, -1},
+      {east, 1},
+      {north, -MAP_CELL_W},
+      {south, MAP_CELL_W},
+      {north && west, -MAP_CELL_W - 1},
+      {north && east, -MAP_CELL_W + 1},
+      {south && west, MAP_CELL_W - 1},
+      {south && east, MAP_CELL_W + 1},
+  };
 
-  // The object's center in leptons from its cell's center, which is at 0x80.
-  x = coord.sub_x() - 0x0080;
-  y = coord.sub_y() - 0x0080;
-  // "else if" keeps opposite sides from both being set, and so the index away
-  // from the -1 entries of kSpillToFacing.
-  if (y > spill_threshold) {
-    index += 8;  // Spilling South.
-  } else if (y < -spill_threshold) {
-    index += 4;  // Spilling North.
+  // The object's own cell, its eight neighbours and the terminator.
+  static int16_t offsets[10];
+  std::span<int16_t> free_slots(offsets);
+  base::ConsumeFront(free_slots) = 0;
+  for (const auto& [is_reached, offset] : neighbours) {
+    if (is_reached) {
+      base::ConsumeFront(free_slots) = offset;
+    }
   }
-  if (x > spill_threshold) {
-    index += 2;  // Spilling East.
-  } else if (x < -spill_threshold) {
-    index += 1;  // Spilling West.
-  }
-
-  return base::At(kFacingOffsets, base::At(kSpillToFacing, index));
+  free_slots.front() = kRefreshEol;
+  return offsets;
 }
 
 std::vector<int16_t> CopyOffsetList(const std::span<const int16_t> list) {
