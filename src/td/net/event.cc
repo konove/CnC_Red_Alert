@@ -703,7 +703,7 @@ void EventClass::Execute() {
     */
     case EXIT:
       CCDebugString("C&C95 - Exit game packet received\n");
-      TheTheme().Queue_Song(THEME_NONE);
+      TheThemePlayer().Queue(Theme::kNone);
       Stop_Speaking();
       Speak(VOX_CONTROL_EXIT);
       while (Is_Speaking()) {

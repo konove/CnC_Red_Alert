@@ -540,7 +540,7 @@ void Map_Selection() {
     return;
   }
 
-  TheTheme().Queue_Song(THEME_MAP1);
+  TheThemePlayer().Queue(Theme::kMap1);
 
   Presentation show;
 
@@ -1284,7 +1284,7 @@ void Map_Selection() {
     Print_Statistics(show, 20, 160, house == HOUSE_GOOD ? 0 : 160);
   }
 
-  TheTheme().Queue_Song(THEME_NONE);
+  TheThemePlayer().Queue(Theme::kNone);
   Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteMedium, nullptr);
 
 }

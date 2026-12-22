@@ -1298,7 +1298,7 @@ void Call_Back() {
   **	Score maintenance
   */
   if (engine::audio::TheAudio().is_open()) {
-    TheTheme().AI();
+    TheThemePlayer().AI();
     Speak_AI();
   }
 
@@ -1652,8 +1652,8 @@ bool Main_Loop() {
   *transition score.
   */
   if (engine::audio::TheAudio().is_open() &&
-      TheTheme().What_Is_Playing() == THEME_NONE) {
-    TheTheme().Queue_Song(THEME_PICK_ANOTHER);
+      TheThemePlayer().current_theme() == Theme::kNone) {
+    TheThemePlayer().Queue(Theme::kPickAnother);
   }
 
   /*
@@ -2089,7 +2089,7 @@ void Go_Editor(bool flag) {
  *                                                                                             *
  * HISTORY: * 12/19/1994 JLB : Created. *
  *=============================================================================================*/
-void Play_Movie(const char* name, ThemeType theme, bool clear_screen) {
+void Play_Movie(const char* name, Theme theme, bool clear_screen) {
   if (TheStartupOptions().no_movies) {
     return;
   }
@@ -2118,7 +2118,7 @@ void Play_Movie(const char* name, ThemeType theme, bool clear_screen) {
     *the score has finished fading *	before launching the movie.
     */
     game::TheMouse().Hide();
-    TheTheme().Queue_Song(theme);
+    TheThemePlayer().Queue(theme);
     if (!TheGameState().preserve_movie_screen()) {
       Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteMedium,
                       Call_Back);
@@ -2755,7 +2755,7 @@ bool Force_CD_Available(int cd) {
 
   int new_cd_drive = 0;
 
-  ThemeType theme_playing = THEME_NONE;
+  Theme theme_playing = Theme::kNone;
 
   /*
   ** If the required CD is set to -2 then it means that the file is present
@@ -2780,8 +2780,8 @@ bool Force_CD_Available(int cd) {
   /*
   ** Flag that we will have to restart the theme
   */
-  theme_playing = TheTheme().What_Is_Playing();
-  TheTheme().Stop();
+  theme_playing = TheThemePlayer().current_theme();
+  TheThemePlayer().Stop();
 
   if (!new_cd_drive) {
     /*
@@ -2834,7 +2834,7 @@ bool Force_CD_Available(int cd) {
       }
       // The theme was already stopped above, and the only way out of this
       // loop is the cancel below, so there is nothing to remember here.
-      TheTheme().Stop();
+      TheThemePlayer().Stop();
       _palette = CurrentPalette;
 
       /*
@@ -2876,7 +2876,7 @@ bool Force_CD_Available(int cd) {
   if (cd > -1 && _last != cd) {
     _last = cd;
 
-    TheTheme().Stop();
+    TheThemePlayer().Stop();
 
     Assets::DiscArchives& archives = TheAssets().disc_archives();
     // The archive registry owns the archives; unregistering one deletes it.
@@ -2890,12 +2890,12 @@ bool Force_CD_Available(int cd) {
     archives.movies = MixArchive::Register("MOVIES.MIX");
     archives.general = MixArchive::Register("GENERAL.MIX");
     archives.score = MixArchive::Register("SCORES.MIX");
-    ThemeClass::Scan();
+    ThemePlayer::ScanThemeFiles();
   }
 #endif
 
-  if (theme_playing != THEME_NONE) {
-    TheTheme().Queue_Song(theme_playing);
+  if (theme_playing != Theme::kNone) {
+    TheThemePlayer().Queue(theme_playing);
   }
 
   return true;

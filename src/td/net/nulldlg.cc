@@ -6734,10 +6734,10 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
   /*
   ** Completely disable audio. This is required for MWave devices
   */
-  ThemeType old_theme = THEME_NONE;
+  Theme old_theme = Theme::kNone;
   if (TheGameState().sound_on()) {
-    old_theme = TheTheme().What_Is_Playing();
-    TheTheme().Stop();
+    old_theme = TheThemePlayer().current_theme();
+    TheThemePlayer().Stop();
     engine::platform::Countdown<engine::platform::SystemTickSource> wait;
     Call_Back();
     wait.Set(60);
@@ -6810,7 +6810,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
   TheGameState().sound_on() =
       engine::audio::TheAudio().Open(11025 * 2, /*stereo=*/false);
   if (TheGameState().sound_on()) {
-    TheTheme().Play_Song(old_theme);
+    TheThemePlayer().PlayNow(old_theme);
   }
 
   TheNetwork().modem_service() = true;
@@ -6910,10 +6910,10 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
   /*
   ** Completely disable audio. This is required for MWave devices
   */
-  ThemeType old_theme = THEME_NONE;
+  Theme old_theme = Theme::kNone;
   if (TheGameState().sound_on()) {
-    old_theme = TheTheme().What_Is_Playing();
-    TheTheme().Stop();
+    old_theme = TheThemePlayer().current_theme();
+    TheThemePlayer().Stop();
     engine::platform::Countdown<engine::platform::SystemTickSource> wait;
     Call_Back();
     wait.Set(60);
@@ -6975,7 +6975,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
   TheGameState().sound_on() =
       engine::audio::TheAudio().Open(11025 * 2, /*stereo=*/false);
   if (TheGameState().sound_on()) {
-    TheTheme().Play_Song(old_theme);
+    TheThemePlayer().PlayNow(old_theme);
   }
 
   TheNetwork().modem_service() = true;

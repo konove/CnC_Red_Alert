@@ -409,9 +409,9 @@ bool Read_Scenario_Ini(const char* root, bool fresh) {
   /*
   **	Fetch the transition theme for this scenario.
   */
-  TheWorld().transit_theme() = THEME_NONE;
+  TheWorld().transit_theme() = Theme::kNone;
   TheWorld().transit_theme() =
-      ThemeClass::From_Name(scenario.GetString("Basic", "Theme", "No Theme"));
+      ThemePlayer::FromName(scenario.GetString("Basic", "Theme", "No Theme"));
 
   /*
   **	Read in the team-type data. The team types must be created before any
@@ -720,7 +720,7 @@ void Write_Scenario_Ini(const char* root) {
     ini.PutString("Basic", "Action", TheWorld().action_movie());
     ini.PutString("Basic", "Player", ThePlayer()->Class->IniName);
     ini.PutString("Basic", "Theme",
-                  ThemeClass::Base_Name(TheWorld().transit_theme()));
+                  ThemePlayer::BaseName(TheWorld().transit_theme()));
     ini.PutInt("Basic", "BuildLevel", TheWorld().build_level());
     ini.PutInt("Basic", "CarryOverMoney",
                base::FixedToCardinal(100, TheWorld().carry_over_percent()));

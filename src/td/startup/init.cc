@@ -399,7 +399,7 @@ bool Init_Game() {
       archives.movies = MixArchive::Register("DEMOM.MIX");
     }
     TheGameState().scores_present() = true;
-    ThemeClass::Scan();
+    ThemePlayer::ScanThemeFiles();
   }
 
 #else
@@ -429,7 +429,7 @@ bool Init_Game() {
   TheGameState().scores_present() = true;
   if (archives.score == nullptr) {
     archives.score = MixArchive::Register("SCORES.MIX");
-    ThemeClass::Scan();
+    ThemePlayer::ScanThemeFiles();
   }
 //	}
 #endif
@@ -752,7 +752,7 @@ bool Select_Game(bool fade) {
     **	Menu selection processing loop
     */
     TheWorld().scenario_init()++;
-    TheTheme().Queue_Song(THEME_MAP1);
+    TheThemePlayer().Queue(Theme::kMap1);
     TheWorld().scenario_init()--;
 
     /*
@@ -765,7 +765,7 @@ bool Select_Game(bool fade) {
         Load_Recording_Values(*record);
         TheSession().record_stream() = std::move(record);
         process = false;
-        TheTheme().Fade_Out();
+        TheThemePlayer().FadeOut();
       } else {
         TheSession().playback_game() = false;
       }
@@ -778,7 +778,7 @@ bool Select_Game(bool fade) {
       TheSpecialFlags().from_install =
           false;  // Dont play intro if we were spawned from wchat
       selection = kSelInternet;
-      TheTheme().Queue_Song(THEME_NONE);
+      TheThemePlayer().Queue(Theme::kNone);
       TheSession().type() = GAME_INTERNET;
       display = false;
     }
@@ -852,7 +852,7 @@ bool Select_Game(bool fade) {
       */
       if (TheSpecialFlags().from_install) {
         selection = kSelStartNewGame;
-        TheTheme().Queue_Song(THEME_NONE);
+        TheThemePlayer().Queue(Theme::kNone);
       }
 
 #ifdef _WIN32
@@ -862,7 +862,7 @@ bool Select_Game(bool fade) {
       if (TheSpecialFlags().from_wchat && DDEServer.Get_MPlayer_Game_Info()) {
         Check_From_WChat(NULL);
         selection = kSelMultiplayerGame;
-        TheTheme().Queue_Song(THEME_NONE);
+        TheThemePlayer().Queue(Theme::kNone);
         TheSession().type() = GAME_INTERNET;
       } else {
         /*
@@ -927,8 +927,7 @@ bool Select_Game(bool fade) {
         case kSelNewScenario:
           TheWorld().carry_over_money() = 0;
           if (Expansion_Dialog()) {
-            TheTheme().Fade_Out();
-            //						Theme.Queue_Song(THEME_AOI);
+            TheThemePlayer().FadeOut();
             TheSession().type() = GAME_NORMAL;
             process = false;
           } else {
@@ -962,7 +961,7 @@ bool Select_Game(bool fade) {
           }
 
           if (Bonus_Dialog()) {
-            TheTheme().Fade_Out();
+            TheThemePlayer().FadeOut();
             TheSession().type() = GAME_NORMAL;
             process = false;
           } else {
@@ -1010,7 +1009,7 @@ bool Select_Game(bool fade) {
           TheWorld().whom() = HOUSE_GOOD;
 
 #ifndef DEMO
-          TheTheme().Fade_Out();
+          TheThemePlayer().FadeOut();
           Choose_Side();
 #endif
 
@@ -1034,8 +1033,7 @@ bool Select_Game(bool fade) {
         */
         case kSelLoadMission:
           if (LoadOptionsClass(LoadOptionsClass::LOAD).Process()) {
-            // Theme.Fade_Out();
-            TheTheme().Queue_Song(THEME_AOI);
+            TheThemePlayer().Queue(Theme::kAoi);
             process = false;
             gameloaded = true;
           } else {
@@ -1264,7 +1262,7 @@ bool Select_Game(bool fade) {
             case GAME_MODEM:
             case GAME_NULL_MODEM:
             case GAME_INTERNET:
-              TheTheme().Fade_Out();
+              TheThemePlayer().FadeOut();
               TheWorld().scen_player() = SCEN_PLAYER_2PLAYER;
               TheWorld().scen_dir() = game::SCEN_DIR_EAST;
               process = false;
@@ -1283,7 +1281,7 @@ bool Select_Game(bool fade) {
                 TheWorld().scen_player() = SCEN_PLAYER_MPLAYER;
                 TheWorld().scen_dir() = game::SCEN_DIR_EAST;
                 process = false;
-                TheTheme().Fade_Out();
+                TheThemePlayer().FadeOut();
               } else {  // user hit cancel, or init failed
                 TheSession().type() = GAME_NORMAL;
                 display = true;
@@ -1301,8 +1299,8 @@ bool Select_Game(bool fade) {
         **	Play a VQ
         */
         case kSelIntro:
-          TheTheme().Fade_Out();
-          TheTheme().Stop();
+          TheThemePlayer().FadeOut();
+          TheThemePlayer().Stop();
           Call_Back();
 
           Force_CD_Available(-1);
@@ -1414,7 +1412,7 @@ bool Select_Game(bool fade) {
           game::TheMouse().Show();
 
           TheWorld().scenario_init()++;
-          TheTheme().Play_Song(THEME_MAP1);
+          TheThemePlayer().PlayNow(Theme::kMap1);
           TheWorld().scenario_init()--;
           display = true;
           fade = true;
@@ -1428,7 +1426,7 @@ bool Select_Game(bool fade) {
 #ifdef JAPANESE
           game::TheMouse().Hide();
 #endif
-          TheTheme().Fade_Out();
+          TheThemePlayer().FadeOut();
           Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteSlow,
                           nullptr);
 #ifdef JAPANESE
@@ -1451,7 +1449,7 @@ bool Select_Game(bool fade) {
             Load_Recording_Values(*record);
             TheSession().record_stream() = std::move(record);
             process = false;
-            TheTheme().Fade_Out();
+            TheThemePlayer().FadeOut();
           } else {
             selection = kSelNone;
           }
@@ -1981,7 +1979,7 @@ static void Play_Intro(bool for_real) {
   game::TheKeyboard().Clear();
   if (for_real) {
     game::TheMouse().Hide();
-    Play_Movie("LOGO", THEME_NONE, false);
+    Play_Movie("LOGO", Theme::kNone, false);
     game::TheMouse().Show();
   } else {
     if (!TheDebugState().developer_mode()) {
@@ -1995,7 +1993,7 @@ static void Play_Intro(bool for_real) {
       }
     }
     game::TheMouse().Hide();
-    Play_Movie(base::At(_names, _counter), THEME_NONE);
+    Play_Movie(base::At(_names, _counter), Theme::kNone);
     game::TheMouse().Show();
     if (!base::At(_names, _counter)) {
       _counter = -1;

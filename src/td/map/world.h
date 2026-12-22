@@ -14,6 +14,7 @@
 #include "game/core/game_clock.h"
 #include "td/ai/prebuilt_base.h"
 #include "td/ai/trigger.h"
+#include "td/assets/theme.h"
 #include "td/core/defines.h"
 #include "td/editor/mapedit.h"
 #include "td/map/logic.h"
@@ -156,7 +157,7 @@ class World {
   auto& action_movie() ABSL_ATTRIBUTE_LIFETIME_BOUND { return action_movie_; }
   auto& win_movie() ABSL_ATTRIBUTE_LIFETIME_BOUND { return win_movie_; }
   auto& lose_movie() ABSL_ATTRIBUTE_LIFETIME_BOUND { return lose_movie_; }
-  ThemeType& transit_theme() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  Theme& transit_theme() ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return transit_theme_;
   }
 
@@ -214,7 +215,7 @@ class World {
   char action_movie_[engine::platform::kMaxFname + engine::platform::kMaxExt]{};
   char win_movie_[engine::platform::kMaxFname + engine::platform::kMaxExt]{};
   char lose_movie_[engine::platform::kMaxFname + engine::platform::kMaxExt]{};
-  ThemeType transit_theme_ = THEME_NONE;
+  Theme transit_theme_ = Theme::kNone;
 
   int end_count_down_ = 0;
   StructType sabotaged_type_{};

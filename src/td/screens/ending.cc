@@ -66,6 +66,7 @@
 #include "td/assets/palettes.h"
 #include "td/assets/presentation.h"
 #include "td/assets/screen.h"
+#include "td/assets/theme.h"
 #include "td/core/defines.h"
 #include "td/core/jshell.h"
 #include "td/data/text.h"
@@ -197,7 +198,7 @@ void Nod_Ending() {
       loopie6m_file ? loopie6m_file->ReadBytes(loopie6m_file->Size())
                     : std::vector<std::byte>{};
 
-  Play_Movie("NODFINAL", THEME_NONE, false);
+  Play_Movie("NODFINAL", Theme::kNone, false);
 
   game::TheMouse().Hide();
   engine::window::TheDisplay().EndFrame();

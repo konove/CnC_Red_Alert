@@ -49,13 +49,60 @@
 
 namespace td {
 
-class ThemeClass {
+// The scores the game can play, and a request that is not a score. The scores
+// are in the order of the table in theme.cc, which they index, and of the
+// TXT_THEME_* titles.
+enum class Theme {
+  // Whatever the repeat and shuffle options choose next.
+  kPickAnother = -2,
+  // No score.
+  kNone = -1,
+  kAirstrike = 0,
+  kEightyMx = 1,
+  kChrg = 2,
+  kCrep = 3,
+  kDril = 4,
+  kDron = 5,
+  kFist = 6,
+  kRecon = 7,
+  kVoice = 8,
+  kHeavyG = 9,
+  kJ1 = 10,
+  kJdiV2 = 11,
+  kRadio = 12,
+  kRain = 13,
+  kAoi = 14,       // Act On Instinct
+  kCcThang = 15,   // C&C Thang
+  kDie = 16,       // Die!!
+  kFwp = 17,       // Fight, Win, Prevail
+  kInd = 18,       // Industrial
+  kInd2 = 19,      // Industrial 2
+  kJustDoIt = 20,  // Just Do It!
+  kLineFire = 21,  // In The Line Of Fire
+  kMarch = 22,     // March To Your Doom
+  kMechMan = 23,   // Mechanical Man
+  kNoMercy = 24,   // No Mercy
+  kOtp = 25,       // On The Prowl
+  kPrp = 26,       // Prepare For Battle
+  kRout = 27,      // Reaching Out
+  kHeart = 28,
+  kStopThem = 29,  // Stop Them
+  kTrouble = 30,   // Looks Like Trouble
+  kWarfare = 31,   // Warfare
+  kBFeared = 32,   // Enemies To Be Feared
+  kIAm = 33,       // I Am
+  kWin1 = 34,      // Great Shot!
+  kMap1 = 35,      // The map screen's score.
+  kValkyrie = 36,  // Ride of the Valkyries
+};
+
+class ThemePlayer {
  private:
-  static const char* Theme_File_Name(ThemeType theme);
+  static const char* FileName(Theme theme);
 
   int Current{-1};                // Handle to current score.
-  ThemeType Score{THEME_NONE};    // Score number currently being played.
-  ThemeType Pending{THEME_NONE};  // Score to play next.
+  Theme Score{Theme::kNone};      // Score number currently being played.
+  Theme Pending{Theme::kNone};    // Score to play next.
 
   struct ThemeControl {
     const char* Name;  // Filename of score.
@@ -68,33 +115,34 @@ class ThemeClass {
     bool Available;    // Is the score available?
   };
 
-  static base::EnumArray<ThemeType, ThemeControl, kThemeCount> _themes;
+  static base::EnumArray<Theme, ThemeControl> _themes;
 
   static constexpr int kThemeDelay = kTimerSecond;
 
  public:
-  ThemeClass();
+  ThemePlayer();
 
-  static ThemeType From_Name(std::string_view name);
-  static int Track_Length(ThemeType theme);
-  static int Max_Themes() { return kThemeCount; }
-  [[nodiscard]] static const char* Full_Name(ThemeType theme);
-  [[nodiscard]] static const char* Base_Name(ThemeType theme);
+  static Theme FromName(std::string_view name);
+  static int DurationSeconds(Theme theme);
+  [[nodiscard]] static const char* Title(Theme theme);
+  [[nodiscard]] static const char* BaseName(Theme theme);
   void AI();
-  void Queue_Song(ThemeType theme);
-  int Play_Song(ThemeType theme);
-  ThemeType What_Is_Playing() { return Score; }
+  void Queue(Theme theme);
+  int PlayNow(Theme theme);
+  Theme current_theme() { return Score; }
   void Stop();
-  void Fade_Out() { Queue_Song(THEME_NONE); }
-  [[nodiscard]] bool Still_Playing() const;
-  ThemeType Next_Song(ThemeType theme);
-  [[nodiscard]] static bool Is_Allowed(ThemeType index);
-  static void Scan();
+  void FadeOut() { Queue(Theme::kNone); }
+  [[nodiscard]] bool IsPlaying() const;
+  Theme NextTheme(Theme theme);
+  [[nodiscard]] static bool IsOnPlayList(Theme index);
+  static void ScanThemeFiles();
 };
 
 // Returns the music player that Game installed. CHECK-fails outside a
 // Game's lifetime unless a test installed its own.
-inline ThemeClass& TheTheme() { return base::Installed<ThemeClass>::Get(); }
+inline ThemePlayer& TheThemePlayer() {
+  return base::Installed<ThemePlayer>::Get();
+}
 
 }  // namespace td
 

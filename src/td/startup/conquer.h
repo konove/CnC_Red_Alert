@@ -29,6 +29,7 @@
 #include "engine/gfx/shape.h"
 #include "engine/video/vqa/vqa_player.h"
 #include "engine/window/keyboard.h"
+#include "td/assets/theme.h"
 #include "td/core/defines.h"
 
 namespace td {
@@ -810,7 +811,7 @@ class TechnoTypeClass;
 const TechnoTypeClass* Fetch_Techno_Type(RTTIType type, int id);
 std::string Fading_Table_Name(const char* base, TheaterType theater);
 void Unselect_All();
-void Play_Movie(const char* name, ThemeType theme = THEME_NONE,
+void Play_Movie(const char* name, Theme theme = Theme::kNone,
                 bool clear_screen = true);
 bool Main_Loop();
 TheaterType Theater_From_Name(const char* name);

@@ -68,6 +68,7 @@
 #include "td/assets/palettes.h"
 #include "td/assets/presentation.h"
 #include "td/assets/screen.h"
+#include "td/assets/theme.h"
 #include "td/core/defines.h"
 #include "td/core/jshell.h"
 #include "td/core/special_flags.h"
@@ -164,7 +165,7 @@ void Choose_Side() {
     {
       TheScreen().visible_page().view().Clear();
       TheGameState().preserve_movie_screen() = true;
-      Play_Movie("INTRO2", THEME_NONE, false);
+      Play_Movie("INTRO2", Theme::kNone, false);
     }
     TheGameState().breakout_allowed() = true;
   }

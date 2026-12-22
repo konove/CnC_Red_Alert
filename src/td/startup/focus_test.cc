@@ -43,17 +43,17 @@ class FocusTest : public GameFixture {
 
 TEST_F(FocusTest, LosingTheFocusKeepsTheSongWhereItWas) {
   ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
-  ASSERT_NE(TheTheme().Play_Song(THEME_AIRSTRIKE), -1);
+  ASSERT_NE(TheThemePlayer().PlayNow(Theme::kAirstrike), -1);
 
   Focus_Loss();
   // A stopped song would be started again from its first note.
-  EXPECT_TRUE(TheTheme().Still_Playing());
-  EXPECT_EQ(TheTheme().What_Is_Playing(), THEME_AIRSTRIKE);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kAirstrike);
 
   Focus_Restore();
-  TheTheme().AI();
-  EXPECT_TRUE(TheTheme().Still_Playing());
-  EXPECT_EQ(TheTheme().What_Is_Playing(), THEME_AIRSTRIKE);
+  TheThemePlayer().AI();
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kAirstrike);
 }
 
 }  // namespace

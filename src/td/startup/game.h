@@ -104,8 +104,8 @@ class Game {
   // The mixer comes before the music player, which plays through it.
   engine::audio::AudioMixer audio_;
   base::Installed<engine::audio::AudioMixer>::Scope audio_scope_{audio_};
-  ThemeClass theme_;
-  base::Installed<ThemeClass>::Scope theme_scope_{theme_};
+  ThemePlayer theme_;
+  base::Installed<ThemePlayer>::Scope theme_scope_{theme_};
   SessionClass session_;
   base::Installed<SessionClass>::Scope session_scope_{session_};
   Network network_;

@@ -726,7 +726,7 @@ void ScoreClass::Show() {
 
   ControlQ = false;
   TheMap().Override_Mouse_Shape(MOUSE_NORMAL);
-  TheTheme().Queue_Song(THEME_WIN1);
+  TheThemePlayer().Queue(Theme::kWin1);
 
   TheScreen().visible_page().view().Clear();
   show.page().view().Clear();
@@ -1125,7 +1125,7 @@ void ScoreClass::Show() {
   game::TheMouse().Show();
   //	Map_Selection();
 
-  TheTheme().Queue_Song(THEME_NONE);
+  TheThemePlayer().Queue(Theme::kNone);
 
   Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteFast, nullptr);
   TheScreen().visible_page().view().Clear();
@@ -2190,7 +2190,7 @@ void Multi_Score_Presentation() {
       yellowpal, redpal, bluepal, _orangepal, greenpal, _graypal};
 
   TheMap().Override_Mouse_Shape(MOUSE_NORMAL);
-  TheTheme().Queue_Song(THEME_WIN1);
+  TheThemePlayer().Queue(Theme::kWin1);
 
   Presentation show;
 
@@ -2274,7 +2274,7 @@ void Multi_Score_Presentation() {
   /* get rid of all the animating objects */
   Clear_Score_Objects();
 
-  TheTheme().Queue_Song(THEME_NONE);
+  TheThemePlayer().Queue(Theme::kNone);
 
   Fade_Palette_To(ThePalettes().black_palette(), kFadePaletteFast, nullptr);
   TheScreen().visible_page().view().Clear();

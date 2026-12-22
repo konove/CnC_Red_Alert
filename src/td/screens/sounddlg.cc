@@ -65,6 +65,7 @@
 #include "game/ui/standard_colors.h"
 #include "game/ui/text_button.h"
 #include "game/ui/widget_skin.h"
+#include "magic_enum/magic_enum.hpp"
 #include "td/assets/screen.h"
 #include "td/assets/theme.h"
 #include "td/core/defines.h"
@@ -94,13 +95,14 @@ class MusicListClass : public game::ListBox {
   MusicListClass& operator=(MusicListClass&&) = delete;
 
   // Appends a line for `theme`, returning its index.
-  int Add_Track(ThemeType theme, const char* text) {
+  int Add_Track(Theme theme, const char* text) {
     Themes.push_back(theme);
     return game::ListBox::AddItem(text);
   }
-  // The selected line's theme, or THEME_NONE when the list is empty.
-  [[nodiscard]] ThemeType Current_Theme() const {
-    return Count() > 0 ? Themes.at(base::ToSize(selected_index())) : THEME_NONE;
+  // The selected line's theme, or Theme::kNone when the list is empty.
+  [[nodiscard]] Theme Current_Theme() const {
+    return Count() > 0 ? Themes.at(base::ToSize(selected_index()))
+                       : Theme::kNone;
   }
   void RemoveItem(int index) override {
     if (index >= 0 && index < Count()) {
@@ -115,7 +117,7 @@ class MusicListClass : public game::ListBox {
 
  private:
   // One per item, parallel to List.
-  std::vector<ThemeType> Themes;
+  std::vector<Theme> Themes;
 };
 
 int SoundControlsClass::Init() {
@@ -335,18 +337,17 @@ void SoundControlsClass::Process() {
   **	Add all the themes to the list box. The list box entries are constructed
   **	and then stored into allocated EMS memory blocks.
   */
-  for (ThemeType index = THEME_AIRSTRIKE;
-       static_cast<int>(index) < ThemeClass::Max_Themes(); index++) {
-    if (ThemeClass::Is_Allowed(index)) {
+  for (const Theme index : magic_enum::enum_values<Theme>()) {
+    if (ThemePlayer::IsOnPlayList(index)) {
       char buffer[100];
-      const int length = ThemeClass::Track_Length(index);
-      const char* fullname = ThemeClass::Full_Name(index);
+      const int length = ThemePlayer::DurationSeconds(index);
+      const char* fullname = ThemePlayer::Title(index);
 
       absl::SNPrintF(buffer, sizeof(buffer), "Track %d\t%d:%02d\t%s",
                      listbox.Count() + 1, length / 60, length % 60, fullname);
       listbox.Add_Track(index, buffer);
 
-      if (TheTheme().What_Is_Playing() == index) {
+      if (TheThemePlayer().current_theme() == index) {
         listbox.SelectItem(listbox.Count() - 1);
       }
     }
@@ -441,7 +442,7 @@ void SoundControlsClass::Process() {
       **	Stop all themes from playing.
       */
       case engine::window::ButtonKey(kButtonStop):
-        TheTheme().Queue_Song(THEME_NONE);
+        TheThemePlayer().Queue(Theme::kNone);
         break;
 
       /*
@@ -450,7 +451,7 @@ void SoundControlsClass::Process() {
       case engine::window::KN_SPACE:
       case engine::window::ButtonKey(kButtonPlay):
         if (listbox.Count()) {
-          TheTheme().Queue_Song(listbox.Current_Theme());
+          TheThemePlayer().Queue(listbox.Current_Theme());
         }
         break;
 
@@ -479,7 +480,7 @@ void SoundControlsClass::Process() {
   **	stop the scores from being played.
   */
   if (!TheOptions().ScoreVolume) {
-    TheTheme().Stop();
+    TheThemePlayer().Stop();
   }
 
   /*

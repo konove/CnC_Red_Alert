@@ -142,7 +142,7 @@ bool Start_Scenario(char* root, bool briefing) {
     Play_Movie(BriefMovie);
     Play_Movie(ActionMovie, TheWorld().transit_theme());
   }
-  TheTheme().Queue_Song(THEME_AOI);
+  TheThemePlayer().Queue(Theme::kAoi);
 
 #else
 
@@ -163,8 +163,8 @@ bool Start_Scenario(char* root, bool briefing) {
       Play_Movie(TheWorld().brief_movie());
     }
     Play_Movie(TheWorld().action_movie(), TheWorld().transit_theme());
-    if (TheWorld().transit_theme() == THEME_NONE) {
-      TheTheme().Queue_Song(THEME_AOI);
+    if (TheWorld().transit_theme() == Theme::kNone) {
+      TheThemePlayer().Queue(Theme::kAoi);
     }
   } else {
     Play_Movie(TheWorld().brief_movie());
@@ -187,8 +187,8 @@ bool Start_Scenario(char* root, bool briefing) {
       TheGameState().in_main_loop() = true;
       Restate_Mission(TheWorld().scenario_name(), TXT_OK, TXT_NONE);
       TheGameState().in_main_loop() = oldinmain;
-      if (TheWorld().transit_theme() == THEME_NONE) {
-        TheTheme().Queue_Song(THEME_AOI);
+      if (TheWorld().transit_theme() == Theme::kNone) {
+        TheThemePlayer().Queue(Theme::kAoi);
       }
     }
 

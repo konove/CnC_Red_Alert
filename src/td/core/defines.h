@@ -274,58 +274,6 @@ using enum SpecialWeaponType;
 #define OBELISK_ANIMATION_RATE 15
 
 /**********************************************************************
-**	These are the themes that the game can play. They must be in exact
-**	same order as specified in the CONQUER.TXT file as well as the filename
-**	list located in the ThemeClass.
-*/
-enum class ThemeType {
-  THEME_PICK_ANOTHER = -2,
-  THEME_NONE = -1,
-  THEME_AIRSTRIKE = 0,
-  THEME_80MX = 1,
-  THEME_CHRG = 2,
-  THEME_CREP = 3,
-  THEME_DRIL = 4,
-  THEME_DRON = 5,
-  THEME_FIST = 6,
-  THEME_RECON = 7,
-  THEME_VOICE = 8,
-  THEME_HEAVYG = 9,
-  THEME_J1 = 10,
-  THEME_JDI_V2 = 11,
-  THEME_RADIO = 12,
-  THEME_RAIN = 13,
-  THEME_AOI = 14,       // Act On Instinct
-  THEME_CCTHANG = 15,   //	C&C Thang
-  THEME_DIE = 16,       //	Die!!
-  THEME_FWP = 17,       //	Fight, Win, Prevail
-  THEME_IND = 18,       //	Industrial
-  THEME_IND2 = 19,      //	Industrial2
-  THEME_JUSTDOIT = 20,  //	Just Do It!
-  THEME_LINEFIRE = 21,  //	In The Line Of Fire
-  THEME_MARCH = 22,     //	March To Your Doom
-  THEME_MECHMAN = 23,   // Mechanical Man
-  THEME_NOMERCY = 24,   //	No Mercy
-  THEME_OTP = 25,       //	On The Prowl
-  THEME_PRP = 26,       //	Prepare For Battle
-  THEME_ROUT = 27,      //	Reaching Out
-  THEME_HEART = 28,     //
-  THEME_STOPTHEM = 29,  //	Stop Them
-  THEME_TROUBLE = 30,   //	Looks Like Trouble
-  THEME_WARFARE = 31,   //	Warfare
-  THEME_BFEARED = 32,   //	Enemies To Be Feared
-  THEME_IAM = 33,       // I Am
-  THEME_WIN1 = 34,      //	Great Shot!
-  THEME_MAP1 = 35,      // Map subliminal techno "theme".
-  THEME_VALKYRIE = 36,  // Ride of the valkyries.
-
-  THEME_COUNT = 37,
-  THEME_LAST = THEME_BFEARED,
-};
-using enum ThemeType;
-inline constexpr int kThemeCount = static_cast<int>(THEME_COUNT);
-
-/**********************************************************************
 **	This is the various threat scan methods that can be used when looking
 **	for targets.
 */
@@ -2509,8 +2457,6 @@ inline constexpr int kCrateKindCount = 15;
 // Enums that loops walk with ++ and --.
 template <>
 inline constexpr bool base::kIsSteppableEnum<td::HousesType> = true;
-template <>
-inline constexpr bool base::kIsSteppableEnum<td::ThemeType> = true;
 template <>
 inline constexpr bool base::kIsSteppableEnum<td::LayerType> = true;
 template <>
