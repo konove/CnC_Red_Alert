@@ -1529,7 +1529,7 @@ std::span<const int16_t> InfantryClass::Overlap_List(bool /*redraw*/) const {
    */
 
   static constexpr base::Rect rect{-16, -24, 32, 36};
-  return OverlappedCellOffsets(Coord, rect, true);
+  return OverlappedCellOffsets(Coord, rect);
 
   //		return(OverlappedCellOffsets(Coord, 24 /*+ ((Doing > DO_WALK ||
   // IsSelected)?12:0)*/ ));

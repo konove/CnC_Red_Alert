@@ -7617,7 +7617,7 @@ Cell HouseClass::Random_Cell_In_Zone(ZoneType zone) const {
   };
   switch (zone) {
     case ZONE_CORE:
-      coord = ScatterCoordinate(Center, RandomPick(0, Radius), true);
+      coord = ScatterCoordinate(Center, RandomPick(0, Radius)).Snapped();
       break;
 
     case ZONE_NORTH:

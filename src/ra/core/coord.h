@@ -21,15 +21,13 @@
 namespace ra {
 
 // Returns the offset list of the cells that `rect` touches, relative to the
-// cell `coord` lies in. `rect` is in pixels, its corner relative to `coord`. If
-// `no_center` is true, the cell `coord` lies in (offset 0) is left out. An
-// empty `rect` gives an empty list, and so does one that reaches past the
-// world's left or top edge.
+// cell `coord` lies in, which is left out. `rect` is in pixels, its corner
+// relative to `coord`. An empty `rect` gives an empty list, and so does one
+// that reaches past the world's left or top edge.
 //
 // The list lies in a static buffer that the next call overwrites.
 std::span<const int16_t> OverlappedCellOffsets(Coordinate coord,
-                                               const base::Rect& rect,
-                                               bool no_center = true);
+                                               const base::Rect& rect);
 
 // Returns `start` moved `distance` leptons in `direction`, or in the
 // opposite one if `distance` is negative. The distance keeps its low 16 bits,
@@ -40,12 +38,10 @@ Coordinate MoveCoordinate(Coordinate start, game::Direction direction,
 
 // Returns the point `distance` leptons from `coord` in a random direction, or
 // `coord` itself if that point is off the map. To scatter over an area, pass a
-// random distance. If `snap_to_cell` is true, the result is the center of the
-// cell it lies in.
+// random distance.
 //
 // Draws the direction from the synchronized random stream.
-Coordinate ScatterCoordinate(Coordinate coord, int distance,
-                             bool snap_to_cell = false);
+Coordinate ScatterCoordinate(Coordinate coord, int distance);
 
 // Returns the offset `x` pixels right and `y` pixels down as a coordinate, for
 // adding to a position: a building's exit point, a tree's base, or the mouse's

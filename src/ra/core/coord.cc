@@ -39,8 +39,7 @@
 namespace ra {
 
 std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
-                                               const base::Rect& rect,
-                                               const bool no_center) {
+                                               const base::Rect& rect) {
   if (!rect.IsValid()) {
     static constexpr int16_t kNothing[] = {kRefreshEol};
     return kNothing;
@@ -76,7 +75,7 @@ std::span<const int16_t> OverlappedCellOffsets(const Coordinate coord,
     for (int cell_x = cell_left; cell_x <= cell_right; cell_x++) {
       if (const auto offset = static_cast<int16_t>(
               Cell::FromXY(cell_x, cell_y).index() - origin_cell.index());
-          !no_center || offset != 0) {
+          offset != 0) {
         base::ConsumeFront(free_slots) = offset;
         count++;
         if (count + 2 >= std::ssize(offsets)) {
@@ -101,22 +100,13 @@ Coordinate MoveCoordinate(const Coordinate start,
                                  start.y() + offset.y());
 }
 
-Coordinate ScatterCoordinate(const Coordinate coord, const int distance,
-                             const bool snap_to_cell) {
-  Coordinate result = MoveCoordinate(
+Coordinate ScatterCoordinate(const Coordinate coord, const int distance) {
+  const Coordinate result = MoveCoordinate(
       coord, RandomPick(game::Direction::kNorth, kMaxRandomDirection),
       distance);
 
-  // The point is off the map: stay where we were.
-  if (result.packed() & kHighCoordMask) {
-    result = coord;
-  }
-
-  if (snap_to_cell) {
-    result = result.Snapped();
-  }
-
-  return result;
+  const bool is_off_map = (result.packed() & kHighCoordMask) != 0;
+  return is_off_map ? coord : result;
 }
 
 int Distance(const Coordinate a, const Coordinate b) {
