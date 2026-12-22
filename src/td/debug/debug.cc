@@ -320,23 +320,6 @@ void Debug_Key(unsigned input) {
         }
         break;
 
-      case KN_INSERT:
-        if (std::ssize(TheWorld().current_object())) {
-          TheMap().PendingObject =
-              &base::At(TheWorld().current_object(), 0)->Class_Of();
-          if (TheMap().PendingObject) {
-            TheMap().PendingHouse =
-                base::At(TheWorld().current_object(), 0)->Owner();
-            TheMap().PendingObjectPtr = TheMap().PendingObject->Create_One_Of(
-                HouseClass::As_Pointer(TheMap().PendingHouse));
-            if (TheMap().PendingObjectPtr) {
-              TheMap().Set_Cursor_Pos();
-              TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List());
-            }
-          }
-        }
-        break;
-
 #ifdef NEVER
       case Shift(KN_F1):
         TheSpecialFlags().all_health_bars =
