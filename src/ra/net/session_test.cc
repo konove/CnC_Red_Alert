@@ -1,6 +1,7 @@
 // Tests the multiplayer settings REDALERT.INI keeps, the order the serial
 // settings dialog lists the modem init strings in, how deleting one keeps the
-// indexes into the list, and the unit count's conversion for the Bases option.
+// indexes into the list, and how the unit count and its gauge follow the Bases
+// option.
 
 #include "ra/net/session.h"
 
@@ -11,11 +12,16 @@
 #include <vector>
 
 #include "absl/cleanup/cleanup.h"
+#include "base/rect.h"
 #include "base/strings/safe_string.h"
 #include "engine/file/game_files_test_util.h"
 #include "engine/file/ini_file.h"
+#include "game/ui/gauge.h"
 #include "gtest/gtest.h"
 #include "ra/core/defines.h"
+#include "ra/net/mplayer.h"
+#include "ra/startup/game_test_util.h"
+#include "ra/ui/ui_skin.h"
 
 namespace ra {
 namespace {
@@ -289,22 +295,56 @@ TEST(SessionTest, EveryMultiPlayerSettingReadsBackAsItWasWritten) {
   EXPECT_STREQ(read.PhoneBook.at(1)->Number, "555-9876");
 }
 
-// The multiplayer dialogs convert the count each time the player toggles the
-// Bases option.
-TEST(SessionTest, TogglingBasesKeepsTheUnitCountInTheNewRange) {
-  // 1..50 units without bases, 0..12 with them.
-  EXPECT_EQ(SessionClass::UnitCountForBases(1, true), 0);
-  EXPECT_EQ(SessionClass::UnitCountForBases(50, true), 12);
-  EXPECT_EQ(SessionClass::UnitCountForBases(0, false), 1);
-  EXPECT_EQ(SessionClass::UnitCountForBases(12, false), 50);
+// Switches a session with `count` starting units to the other Bases setting and
+// returns the count it has then.
+int UnitCountAfterSwitch(const int count, const bool bases) {
+  SessionClass session;
+  session.Options.Bases = bases ? 0 : 1;
+  session.Options.UnitCount = count;
+  session.SwitchBases(bases);
+  EXPECT_EQ(session.Options.Bases, bases ? 1 : 0);
+  return session.Options.UnitCount;
 }
 
-TEST(SessionTest, TogglingBasesTwiceKeepsTheUnitCount) {
+TEST(SessionTest, SwitchingBasesKeepsTheUnitCountInTheNewRange) {
+  // 1..50 units without bases, 0..12 with them.
+  EXPECT_EQ(UnitCountAfterSwitch(1, true), 0);
+  EXPECT_EQ(UnitCountAfterSwitch(50, true), 12);
+  EXPECT_EQ(UnitCountAfterSwitch(0, false), 1);
+  EXPECT_EQ(UnitCountAfterSwitch(12, false), 50);
+}
+
+TEST(SessionTest, SwitchingBasesTwiceKeepsTheUnitCount) {
   for (int count = 0; count <= 12; ++count) {
-    EXPECT_EQ(SessionClass::UnitCountForBases(
-                  SessionClass::UnitCountForBases(count, false), true),
+    EXPECT_EQ(UnitCountAfterSwitch(UnitCountAfterSwitch(count, false), true),
               count);
   }
+}
+
+TEST(SessionTest, SwitchingBasesToTheirSettingChangesNothing) {
+  SessionClass session;
+  session.Options.Bases = 1;
+  session.Options.UnitCount = 7;
+
+  session.SwitchBases(true);
+
+  EXPECT_EQ(session.Options.Bases, 1);
+  EXPECT_EQ(session.Options.UnitCount, 7);
+}
+
+using UnitCountGaugeTest = GameFixture;
+
+TEST_F(UnitCountGaugeTest, StartsAtTheSmallestCount) {
+  game::Gauge gauge(kUiSkin, 1, base::Rect{0, 0, 100, 10});
+
+  TheSession().Options.Bases = 0;
+  TheSession().Options.UnitCount = 50;
+  ShowUnitCount(gauge);
+  EXPECT_EQ(gauge.value(), 49);
+
+  TheSession().SwitchBases(true);
+  ShowUnitCount(gauge);
+  EXPECT_EQ(gauge.value(), 12);
 }
 
 }  // namespace

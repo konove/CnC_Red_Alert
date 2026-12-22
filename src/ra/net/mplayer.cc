@@ -60,6 +60,7 @@
 #include "game/ui/button_row.h"
 #include "game/ui/gadget.h"
 #include "game/ui/gadget_list.h"
+#include "game/ui/gauge.h"
 #include "game/ui/input.h"
 #include "game/ui/list_box.h"
 #include "game/ui/standard_colors.h"
@@ -456,6 +457,13 @@ GameType Select_MPlayer_Game() {
 void Clear_Listbox(game::ListBox* list) {
   list->Clear();
 }  // end of Clear_Listbox
+
+void ShowUnitCount(game::Gauge& gauge) {
+  const GameOptionsType& options = TheSession().Options;
+  const int min = base::At(SessionClass::CountMin, options.Bases);
+  gauge.SetMaximum(base::At(SessionClass::CountMax, options.Bases) - min);
+  gauge.SetValue(options.UnitCount - min);
+}
 
 /***************************************************************************
  * Computer_Message -- "sends" a message from the computer                 *

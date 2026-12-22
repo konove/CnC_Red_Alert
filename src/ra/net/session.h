@@ -631,10 +631,10 @@ class SessionClass {
   int Create_Connections();
   static bool Am_I_Master();
   static uint32_t Compute_Unique_ID();
-  // Returns the starting unit count that a player switching the Bases option
-  // to `bases` gets for `count`: the same fraction of the way from CountMin to
-  // CountMax, whose values differ between the two settings.
-  [[nodiscard]] static int UnitCountForBases(int count, bool bases);
+  // Sets Options.Bases to `bases`. If that changes it, Options.UnitCount moves
+  // to the same fraction of the way from CountMin to CountMax, whose values
+  // differ between the two settings.
+  void SwitchBases(bool bases);
 
   //.....................................................................
   // File I/O

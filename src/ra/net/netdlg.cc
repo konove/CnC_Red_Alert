@@ -1684,12 +1684,7 @@ static int Net_Join_Dialog() {
   // Option gauges
   //........................................................................
   countgauge.set_has_thumb(false);
-  countgauge.SetMaximum(
-      base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.SetValue(
-      TheSession().Options.UnitCount -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
+  ShowUnitCount(countgauge);
 
   levelgauge.set_has_thumb(false);
   levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
@@ -2679,12 +2674,7 @@ static int Net_Join_Dialog() {
       //.....................................................................
       //	If the game options have changed, print them.
       //.....................................................................
-      countgauge.SetMaximum(
-          base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-          base::At(SessionClass::CountMin, TheSession().Options.Bases));
-      countgauge.SetValue(
-          TheSession().Options.UnitCount -
-          base::At(SessionClass::CountMin, TheSession().Options.Bases));
+      ShowUnitCount(countgauge);
       levelgauge.SetValue(TheWorld().build_level() - 1);
       creditsgauge.SetValue(TheSession().Options.Credits);
       if (TheSession().Options.AIPlayers >
@@ -4401,12 +4391,7 @@ static int Net_New_Dialog() {
   optionlist.Check_Item(3, TheSpecialFlags().capture_the_flag);
   optionlist.Check_Item(4, TheSpecialFlags().shadow_grows);
 
-  countgauge.SetMaximum(
-      base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  countgauge.SetValue(
-      TheSession().Options.UnitCount -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
+  ShowUnitCount(countgauge);
 
   levelgauge.SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
   levelgauge.SetValue(TheWorld().build_level() - 1);
@@ -4764,18 +4749,11 @@ static int Net_New_Dialog() {
           optionlist.Check_Item(0, true);
         }
         if ((TheSession().Options.Bases != 0) != optionlist.Is_Checked(0)) {
-          TheSession().Options.Bases = optionlist.Is_Checked(0) ? 1 : 0;
-          TheSession().Options.UnitCount = SessionClass::UnitCountForBases(
-              TheSession().Options.UnitCount, TheSession().Options.Bases != 0);
+          TheSession().SwitchBases(optionlist.Is_Checked(0));
           if (!TheSession().Options.Bases) {
             optionlist.Check_Item(3, false);
           }
-          countgauge.SetMaximum(
-              base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-              base::At(SessionClass::CountMin, TheSession().Options.Bases));
-          countgauge.SetValue(
-              TheSession().Options.UnitCount -
-              base::At(SessionClass::CountMin, TheSession().Options.Bases));
+          ShowUnitCount(countgauge);
         }
         TheSession().Options.Tiberium = optionlist.Is_Checked(1) ? 1 : 0;
         TheSpecialFlags().ore_grows =

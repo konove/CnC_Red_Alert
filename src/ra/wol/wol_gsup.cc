@@ -76,6 +76,7 @@
 #include "ra/data/text.h"
 #include "ra/data/text_ids.h"
 #include "ra/map/world.h"
+#include "ra/net/mplayer.h"
 #include "ra/net/netdlg.h"
 #include "ra/net/network.h"
 #include "ra/net/nulldlg.h"
@@ -1570,18 +1571,11 @@ RESULT_WOLGSUP WOL_GameSetupDialog::Show() {
         }
         if ((TheSession().Options.Bases != 0) !=
             pCheckListOptions->Is_Checked(0)) {
-          TheSession().Options.Bases = pCheckListOptions->Is_Checked(0) ? 1 : 0;
-          TheSession().Options.UnitCount = SessionClass::UnitCountForBases(
-              TheSession().Options.UnitCount, TheSession().Options.Bases != 0);
+          TheSession().SwitchBases(pCheckListOptions->Is_Checked(0));
           if (!TheSession().Options.Bases) {
             pCheckListOptions->Check_Item(3, false);
           }
-          pGaugeCount->SetMaximum(
-              base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-              base::At(SessionClass::CountMin, TheSession().Options.Bases));
-          pGaugeCount->SetValue(
-              TheSession().Options.UnitCount -
-              base::At(SessionClass::CountMin, TheSession().Options.Bases));
+          ShowUnitCount(*pGaugeCount);
         }
         TheSession().Options.Tiberium =
             pCheckListOptions->Is_Checked(1) ? 1 : 0;
@@ -1736,12 +1730,7 @@ void WOL_GameSetupDialog::SetSpecialControlStates() {
   pCheckListOptions->Check_Item(
       5, bSlowUnitBuildRate);  //	Ugh. Use of "Special" global.
 
-  pGaugeCount->SetMaximum(
-      base::At(SessionClass::CountMax, TheSession().Options.Bases) -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
-  pGaugeCount->SetValue(
-      TheSession().Options.UnitCount -
-      base::At(SessionClass::CountMin, TheSession().Options.Bases));
+  ShowUnitCount(*pGaugeCount);
 
   pGaugeLevel->SetMaximum(MPLAYER_BUILD_LEVEL_MAX - 1);
   pGaugeLevel->SetValue(TheWorld().build_level() - 1);

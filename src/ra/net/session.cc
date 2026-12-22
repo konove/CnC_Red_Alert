@@ -1089,15 +1089,20 @@ uint32_t SessionClass::Compute_Unique_ID() {
 
 }  // end of Compute_Unique_ID
 
-int SessionClass::UnitCountForBases(const int count, const bool bases) {
+void SessionClass::SwitchBases(const bool bases) {
+  if ((Options.Bases != 0) == bases) {
+    return;
+  }
+
   const int from = bases ? 0 : 1;
   const int to = bases ? 1 : 0;
   const int from_span = base::At(CountMax, from) - base::At(CountMin, from);
   const int to_span = base::At(CountMax, to) - base::At(CountMin, to);
-  const int steps = count - base::At(CountMin, from);
+  const int steps = Options.UnitCount - base::At(CountMin, from);
+  Options.Bases = to;
   // Half the divisor rounds to the nearest count.
-  return base::At(CountMin, to) +
-         (((steps * to_span) + (from_span / 2)) / from_span);
+  Options.UnitCount = base::At(CountMin, to) +
+                      (((steps * to_span) + (from_span / 2)) / from_span);
 }
 
 MultiMission::MultiMission(const char* filename, const char* description,
