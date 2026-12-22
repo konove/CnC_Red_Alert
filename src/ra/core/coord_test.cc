@@ -223,8 +223,13 @@ TEST(CoordTest, AnImageLargerThanTwoCellsOverlapsFiveByFive) {
     }
   }
 
-  EXPECT_THAT(OffsetsIn(CellOffsetsUnder(kCell.Center(), 49)),
-              UnorderedElementsAreArray(block));
+  const std::span<const int16_t> offsets =
+      OffsetsIn(CellOffsetsUnder(kCell.Center(), 49));
+
+  EXPECT_THAT(offsets, UnorderedElementsAreArray(block));
+  // VesselClass::Overlap_List() skips the first element to leave out the
+  // vessel's own cell.
+  EXPECT_EQ(offsets.front(), 0);
 }
 
 TEST(CoordTest, ARectOverlapsTheCellsItTouchesButTheObjectsOwn) {

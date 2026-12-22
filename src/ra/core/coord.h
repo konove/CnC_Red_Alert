@@ -144,8 +144,8 @@ std::span<const int16_t> CellOffsetsUnder(Coordinate coord,
 // always the 5x5 block around the object's cell, which an image more than 96
 // pixels across can reach past.
 //
-// Up to 48 pixels the object's own cell (offset 0) comes first, so callers that
-// want only the others skip one element. In the 5x5 block it is in the middle.
+// The object's own cell (offset 0) comes first, so callers that want only the
+// others skip one element.
 //
 // The list may lie in a static buffer that the next call overwrites.
 std::span<const int16_t> CellOffsetsUnder(Coordinate coord, int size);

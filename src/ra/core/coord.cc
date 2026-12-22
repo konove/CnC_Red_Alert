@@ -40,15 +40,19 @@ namespace ra {
 
 namespace {
 
-// The offset list of the 5x5 block of cells around an object's own, row by row
-// and each row from right to left.
+// The offset list of the 5x5 block of cells around an object's own. The
+// object's cell comes first, for the callers that skip it, and the others
+// follow row by row.
 constexpr std::array<int16_t, 26> kFiveByFiveBlock = [] {
   std::array<int16_t, 26> offsets{};
   std::span<int16_t> free_slots(offsets);
+  base::ConsumeFront(free_slots) = 0;
   for (int y = -2; y <= 2; ++y) {
     for (int x = 2; x >= -2; --x) {
-      base::ConsumeFront(free_slots) =
-          static_cast<int16_t>((y * MAP_CELL_W) + x);
+      if (x != 0 || y != 0) {
+        base::ConsumeFront(free_slots) =
+            static_cast<int16_t>((y * MAP_CELL_W) + x);
+      }
     }
   }
   free_slots.front() = kRefreshEol;
@@ -149,10 +153,6 @@ std::span<const int16_t> CellOffsetsUnder(const Coordinate coord,
 std::span<const int16_t> CellOffsetsUnder(const Coordinate coord,
                                           const int size) {
   // An object larger than two cells gets the whole 5x5 block around its cell.
-  //
-  // TODO: VesselClass::Overlap_List() skips the first element to leave out the
-  // object's own cell, which is not first here. So a vessel overlaps its own
-  // cell but never the block's upper right corner, (+2, -2).
   if (size > game::kCellWidthPixels * 2) {
     return kFiveByFiveBlock;
   }
