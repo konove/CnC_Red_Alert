@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "absl/log/check.h"
 #include "base/array.h"
 #include "base/pooled.h"
 #include "base/rect.h"
@@ -161,7 +162,8 @@ void ToggleWidenedMap() {
   const base::Rect area{TheMap().MapCellX, TheMap().MapCellY,
                         TheMap().MapCellWidth, TheMap().MapCellHeight};
   // Looking at the area rather than only at scenario_area keeps an area widened
-  // in one mission from being put back in the next.
+  // in one mission from being put back in the next, unless the next one's own
+  // area is the whole map.
   if (area != kWholeMap) {
     scenario_area = area;
     set_area(kWholeMap);
@@ -173,8 +175,8 @@ void ToggleWidenedMap() {
 
 // Sells `object` if it is a building, or removes it from the game.
 void SellOrDelete(ObjectClass& object) {
-  if (object.What_Am_I() == RTTI_BUILDING) {
-    dynamic_cast<BuildingClass&>(object).Sell_Back(1);
+  if (auto* building = dynamic_cast<BuildingClass*>(&object)) {
+    building->Sell_Back(1);
     return;
   }
   object.Unselect();
@@ -247,6 +249,7 @@ void DrawRanges(const TechnoClass& techno) {
 }  // namespace
 
 void HandleDebugKey(const engine::window::KeyNumber key) {
+  DCHECK(TheDebugState().developer_mode());
   switch (static_cast<int>(key)) {
     case KN_BACKSPACE:
       ToggleVortex();
