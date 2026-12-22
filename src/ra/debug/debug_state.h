@@ -13,12 +13,13 @@ namespace ra {
 // the mission code toggle them while it runs. Game owns the one DebugState;
 // everything else reaches it through TheDebugState().
 //
-// Most reads sit inside `if constexpr (config::kCheatKeysEnabled)`, so a
-// shipping build drops them and the switches stay off.
+// A shipping build leaves the debug keys and most of the command line's
+// switches out through config::kCheatKeysEnabled, so there only the secret
+// phrases, -XQ and the game itself turn anything on.
 //
 // Example:
 //   if (TheDebugState().developer_mode()) {
-//     DebugKeys(input);
+//     Debug_Key(input);
 //   }
 class DebugState {
  public:
@@ -31,12 +32,14 @@ class DebugState {
   DebugState& operator=(DebugState&&) = delete;
 
   // Whether the debug keys, the developer shortcuts and the extra reporting
-  // are live. A cheat phrase on the command line turns it on.
+  // are live. A cheat phrase, -PLAYTEST or -EDITOR on the command line turns it
+  // on.
   [[nodiscard]] bool developer_mode() const { return developer_mode_; }
   void set_developer_mode(bool on) { developer_mode_ = on; }
 
-  // Whether the smaller set of playtester shortcuts is live. Every cheat
-  // phrase turns this on too; -PLAYTEST turns on only this.
+  // Whether the smaller set of playtester shortcuts is live. Everything that
+  // turns developer_mode() on turns this on too; one secret phrase turns on
+  // only this.
   [[nodiscard]] bool playtest() const { return playtest_; }
   void set_playtest(bool on) { playtest_ = on; }
 
@@ -44,8 +47,9 @@ class DebugState {
   [[nodiscard]] bool map_editor_active() const { return map_editor_active_; }
   void set_map_editor_active(bool on) { map_editor_active_ = on; }
 
-  // Whether the whole map is drawn regardless of the shroud. Saved with a
-  // multiplayer game, so it stays in sync between the players.
+  // Whether the whole map is drawn regardless of the shroud. Besides the debug
+  // keys, the game turns it on for a multiplayer player who is defeated, and it
+  // is saved with a multiplayer game and with a recording.
   [[nodiscard]] bool unshroud() const { return unshroud_; }
   void set_unshroud(bool on) { unshroud_ = on; }
 
@@ -75,8 +79,8 @@ class DebugState {
   [[nodiscard]] bool build_anything() const { return build_anything_; }
   void set_build_anything(bool on) { build_anything_ = on; }
 
-  // Whether each cell is drawn as its coordinates and movement zones instead
-  // of its terrain.
+  // Whether each cell is drawn as its coordinates, movement zones and overlay
+  // instead of its terrain.
   [[nodiscard]] bool show_cell_info() const { return show_cell_info_; }
   void set_show_cell_info(bool on) { show_cell_info_ = on; }
 
@@ -84,8 +88,9 @@ class DebugState {
   [[nodiscard]] bool show_passability() const { return show_passability_; }
   void set_show_passability(bool on) { show_passability_ = on; }
 
-  // Whether the next frame is dumped for a motion capture. RunFrame() clears
-  // it again after the frame it applies to.
+  // Whether a motion capture is running: RunFrame() keeps every frame it draws
+  // until it has Rule.MovieTime minutes of them, then writes them to files and
+  // clears this. Screenshots are off meanwhile.
   [[nodiscard]] bool motion_capture() const { return motion_capture_; }
   void set_motion_capture(bool on) { motion_capture_ = on; }
 

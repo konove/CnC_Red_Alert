@@ -16,26 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /CounterStrike/DEBUG.CPP 1     3/03/97 10:24a Joe_bostic $ */
-/***********************************************************************************************
- ***              C O N F I D E N T I A L  ---  W E S T W O O D  S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : DEBUG.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : September 10, 1993 *
- *                                                                                             *
- *                  Last Update : July 18, 1996 [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions: * Debug_Key -- Debug mode keyboard processing. *
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// File: The developers' debug keys.
 
 #include "ra/debug/debug.h"
 
@@ -77,22 +58,11 @@ namespace ra {
 
 using enum engine::window::KeyNumber;
 
-/***********************************************************************************************
- * Debug_Key -- Debug mode keyboard processing. *
- *                                                                                             *
- *    If debugging is enabled, then this routine will be called for every
- *keystroke that the   * game doesn't recognize. These extra keys usually
- *perform some debugging function.        *
- *                                                                                             *
- * INPUT:   input -- The key code that was pressed. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 10/07/1992 JLB : Created. *
- *=============================================================================================*/
 void Debug_Key(unsigned input) {
+  // The playable area before Alt+Z widened it, in cells. All -1 while the area
+  // is not widened.
+  // TODO: These outlive the mission. Alt+Z in one mission and again in the next
+  // gives the second mission the first one's area.
   static int map_x = -1;
   static int map_y = -1;
   static int map_width = -1;
@@ -102,16 +72,18 @@ void Debug_Key(unsigned input) {
     return;
   }
 
-  /*
-  **	Processing of normal keystrokes.
-  */
   if (TheDebugState().developer_mode()) {
     switch (input) {
+      // Opens the chronal vortex at the mouse, or closes the open one.
       case KN_BACKSPACE:
 
         if (TheWorld().chronal_vortex().Is_Active()) {
           TheWorld().chronal_vortex().Disappear();
         } else {
+          // TODO: Click_Cell_Calc() takes a screen position and subtracts the
+          // map's corner itself, so adding it here puts the vortex 16 pixels
+          // below the mouse. Off the map it answers Cell::None(), which puts
+          // the vortex in the map's last cell.
           const int xxxx = game::TheMouse().x() + TheMap().TacPixelX;
           const int yyyy = game::TheMouse().y() + TheMap().TacPixelY;
           const Cell cell = TheMap().DisplayClass::Click_Cell_Calc(xxxx, yyyy);
@@ -119,10 +91,12 @@ void Debug_Key(unsigned input) {
         }
         break;
 
+      // Records the screen to cap####.pcx files; see CaptureMotionFrame().
       case KN_J:
         TheDebugState().set_motion_capture(true);
         break;
 
+      // Gives the player every special weapon, charged, for one use each.
       case KN_P: {
         for (const SpecialWeaponType spc :
              magic_enum::enum_values<SpecialWeaponType>()) {
@@ -133,11 +107,17 @@ void Debug_Key(unsigned input) {
         }
       } break;
 
+      // Flashes the power bar and the credits, to look at the effect.
       case KN_I: {
         TheMap().Flash_Power();
         TheMap().Flash_Money();
       } break;
 
+      // Puts a Hind on the ground at the mouse.
+      // TODO: Unlimbo() refuses a cell that is shrouded, blocked or off the
+      // map, and the helicopter then stays in limbo for the rest of the
+      // mission, holding a slot and counting as one the house owns. KN_B does
+      // the same.
       case KN_O: {
         auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_HIND,
                                                    ThePlayer()->Class->House);
@@ -149,6 +129,7 @@ void Debug_Key(unsigned input) {
         }
       } break;
 
+      // Puts a Longbow on the ground at the mouse.
       case KN_B: {
         auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_LONGBOW,
                                                    ThePlayer()->Class->House);
@@ -160,6 +141,8 @@ void Debug_Key(unsigned input) {
         }
       } break;
 
+      // Sets off an explosion at the mouse, strong enough to destroy most
+      // things, with a random warhead.
       case KN_GRAVE: {
         const WarheadType warhead = RandomPick(WARHEAD_HE, WARHEAD_FIRE);
         const Coordinate coord =
@@ -171,14 +154,13 @@ void Debug_Key(unsigned input) {
         Explosion_Damage(coord, damage, nullptr, warhead);
       } break;
 
+      // Toggles whether the player can build everything.
       case KN_C:
         TheDebugState().set_build_anything(!TheDebugState().build_anything());
         ThePlayer()->IsRecalcNeeded = true;
 
-        /*
-        **	This placement might affect any prerequisite requirements for
-        *construction *	lists. Update the buildable options accordingly.
-        */
+        // Every building offers its own list of things to build, so each has to
+        // look again at what the switch allows.
         if (!TheWorld().scenario_init()) {
           TheMap().Recalc();
           for (int index = 0; index < TheObjectHeaps().building().Count();
@@ -188,6 +170,8 @@ void Debug_Key(unsigned input) {
         }
         break;
 
+      // Widens the playable area to the whole map less its one-cell border, or
+      // puts the scenario's own area back.
       case Alt(KN_Z):
         if (map_x == -1) {
           map_x = TheMap().MapCellX;
@@ -218,6 +202,7 @@ void Debug_Key(unsigned input) {
         ThePlayer()->Flag_To_Lose();
         break;
 
+      // Sells the first selected object if it is a building, or removes it.
       case KN_DELETE:
         if (std::ssize(TheWorld().current_object())) {
           TheMap().Recalc();
@@ -235,6 +220,7 @@ void Debug_Key(unsigned input) {
         }
         break;
 
+      // Damages the first selected object a little.
       case Shift(KN_DELETE):
         if (std::ssize(TheWorld().current_object())) {
           TheMap().Recalc();
@@ -244,6 +230,12 @@ void Debug_Key(unsigned input) {
         }
         break;
 
+      // Starts placing another object of the first selected object's type, for
+      // the same house.
+      // TODO: The object can never be placed. The click sends a PLACE event,
+      // and HouseClass::Place_Object() ignores one that no factory stands
+      // behind. Only a right click ends the placement, and the object then
+      // stays in limbo for the rest of the mission.
       case KN_INSERT:
         if (std::ssize(TheWorld().current_object())) {
           TheMap().PendingObject =
@@ -259,22 +251,22 @@ void Debug_Key(unsigned input) {
         }
         break;
 
+      // Toggles drawing each cell's numbers instead of its terrain.
       case KN_V:
       case KN_F3:
         TheDebugState().set_show_cell_info(!TheDebugState().show_cell_info());
         TheMap().Flag_To_Redraw(true);
         break;
 
-      /*
-      **	Shows sight and fire range in the form of circles emanating from
-      *the currently *	selected unit. The white circle is for sight range, the
-      *red circle is for *	fire range.
-      */
+      // Draws the first selected unit's sight range as a white circle and its
+      // primary weapon's range as a red one. They go straight to the visible
+      // page, so they last until the map under them is redrawn.
       case KN_F7:
         if (std::ssize(TheWorld().current_object()) &&
             base::At(TheWorld().current_object(), 0)->Is_Techno()) {
           const auto& ttype = dynamic_cast<const TechnoTypeClass&>(
               base::At(TheWorld().current_object(), 0)->Class_Of());
+          // SightRange is in cells, a weapon's Range in leptons.
           const int sight = ttype.SightRange * 256;
           int weapon = 0;
           if (ttype.PrimaryWeapon != nullptr) {
@@ -286,6 +278,13 @@ void Debug_Key(unsigned input) {
           const Coordinate center2 =
               base::At(TheWorld().current_object(), 0)->Fire_Coord(0);
 
+          // Each circle is 26 chords of 10 steps of the 256-step circle. The
+          // last chord overshoots north, which closes the circle.
+          // TODO: Coord_To_Pixel() answers relative to the map view, whose
+          // corner is 16 pixels down the screen, not the 8 added here, so the
+          // circles are 8 pixels too high. It also leaves x1 and y1 at 0 for a
+          // point off the view, which draws that chord into the screen's
+          // corner.
           for (int r = 0; r < 255; r += 10) {
             int x = 0;
             int y = 0;
@@ -313,9 +312,7 @@ void Debug_Key(unsigned input) {
         }
         break;
 
-      /*
-      **	Reveal the entire map to the player.
-      */
+      // Toggles showing the whole map regardless of the shroud.
       case Ctrl(KN_F4):
         TheDebugState().set_unshroud(!TheDebugState().unshroud());
         TheMap().Flag_To_Redraw(true);

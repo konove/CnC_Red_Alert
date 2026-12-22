@@ -18,8 +18,17 @@
 #ifndef CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
 #define CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
 
+// File: The developers' debug keys, and the developer text table's TXT_* ids.
+
 namespace ra {
 
+// Indices into the developer text table, DEBUG.ENG, which holds the text of the
+// scenario editor and the special options. TextString() turns one of these into
+// its string: numbers from 1000 up mean this table, so that they cannot be
+// taken for one of the game's own strings in ra/data/text_ids.h. The table
+// exists in English only. The trailing comments are the strings, some of them
+// cut short.
+//
 // TODO(konove): Should be switched to decimal
 #define TXT_CLEAR_MAP 0x3e8            // Clear the map
 #define TXT_INHERIT_MAP 0x3e9          // Inherit previous map
@@ -56,6 +65,13 @@ namespace ra {
 #define TXT_SIZE_MAP 0x411             // Size Map
 #define TXT_TRUCK_CRATE 0x412          // Trucks drop crate when
 
+// Acts on a debug key, or does nothing when `input` is not one. The keys do
+// nothing unless developer_mode() is on; mouse buttons are ignored. `input` is
+// a KeyNumber with its modifier bits, and must not be a key release, which
+// would not match any key.
+//
+// The keys change the game directly rather than through the event queue, so in
+// a multiplayer game they put this machine out of step with the others.
 void Debug_Key(unsigned input);
 
 }  // namespace ra

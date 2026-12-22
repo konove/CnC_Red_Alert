@@ -1,4 +1,4 @@
-// Tests the initial state of DebugState and TheDebugState().
+// Tests for DebugState and TheDebugState().
 
 #include "ra/debug/debug_state.h"
 
