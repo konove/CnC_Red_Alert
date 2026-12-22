@@ -67,7 +67,6 @@
 #include "td/core/const.h"
 #include "td/core/coord.h"
 #include "td/core/defines.h"
-#include "td/core/inline.h"
 #include "td/core/object_heaps.h"
 #include "td/debug/debug_state.h"
 #include "td/editor/mapedit.h"
@@ -391,10 +390,10 @@ void Debug_Key(unsigned input) {
           // Coord_To_Pixel() answers relative to the map view, so draw into
           // that alone. It also keeps the circles off the tab bar.
           PixelView& screen = TheScreen().visible_view();
-          PixelView view(screen.buffer(), screen.x_pos() + TheMap().TacPixelX,
-                         screen.y_pos() + TheMap().TacPixelY,
-                         Lepton_To_Pixel(TheMap().TacLeptonWidth),
-                         Lepton_To_Pixel(TheMap().TacLeptonHeight));
+          const base::Rect area = TheMap().tactical_rect();
+          PixelView view(screen.buffer(), screen.x_pos() + area.x(),
+                         screen.y_pos() + area.y(), area.width(),
+                         area.height());
           const Coordinate center =
               base::At(TheWorld().current_object(), 0)->Center_Coord();
           const Coordinate center2 =

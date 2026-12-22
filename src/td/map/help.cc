@@ -71,7 +71,6 @@
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "td/core/defines.h"
-#include "td/core/inline.h"
 #include "td/data/text.h"
 #include "td/map/tab.h"
 #include "td/startup/conquer.h"
@@ -338,8 +337,8 @@ void HelpClass::Set_Text(int text) {
       DrawX = X - Width;
       DrawY = Y;
     } else {
-      const int right = TacPixelX + Lepton_To_Pixel(TacLeptonWidth) - 3;
-      const int bottom = TacPixelY + Lepton_To_Pixel(TacLeptonHeight) - 1;
+      const int right = tactical_rect().right() - 3;
+      const int bottom = tactical_rect().bottom() - 1;
 
       DrawX = X + kXOffset;
       DrawY = Y + kYOffset;

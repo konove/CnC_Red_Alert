@@ -267,6 +267,15 @@ add_gtest(
 )
 
 # Presses the debug keys in a real Game on a headless screen.
+# How the map view relates to the screen, in a real Game.
+add_gtest(
+    NAME td_display_test
+    SOURCES map/display_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
+    LIBS td_engine base
+)
+target_compile_definitions(td_display_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_display_test)
+
 add_gtest(
     NAME td_debug_test
     SOURCES debug/debug_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}

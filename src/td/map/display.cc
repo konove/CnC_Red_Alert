@@ -525,14 +525,14 @@ std::span<const int16_t> DisplayClass::Text_Overlap_List(const char* text,
     const FontStyle font = TextFontStyle(FontType::kMap, TPF_NOSHADOW);
     std::span<int16_t> ptr(_list);
     int len = StringPixelWidth(font, text) + game::kCellWidthPixels;
-    const int right = TacPixelX + Lepton_To_Pixel(TacLeptonWidth);
+    const int right = tactical_rect().right();
 
     /*
     **	If the help text would spill into the sidebar, then flag this fact, but
     **	shorten the apparent length so that the icon list calculation will
     **	function correctly.
     */
-    if (x + len >= TacPixelX + Lepton_To_Pixel(TacLeptonWidth)) {
+    if (x + len >= right) {
       len = right - x;
       base::ConsumeFront(ptr) = REFRESH_SIDEBAR;
     }
@@ -635,9 +635,7 @@ void DisplayClass::Set_View_Dimensions(int x, int y, int width, int height) {
   IsDisplayToRedraw = true;
   Flag_To_Redraw(false);
 
-  TacButton.set_region(base::Rect{TacPixelX, TacPixelY,
-                                  Lepton_To_Pixel(TacLeptonWidth),
-                                  Lepton_To_Pixel(TacLeptonHeight)});
+  TacButton.set_region(tactical_rect());
 }
 
 /***********************************************************************************************
@@ -977,9 +975,7 @@ void DisplayClass::Cursor_Mark(Cell pos, bool on) {
  *=============================================================================================*/
 void DisplayClass::AI(engine::window::InputEvent& event, int x, int y) {
   if (IsRubberBand &&
-      (game::TheMouse().x() < TacPixelX || game::TheMouse().y() < TacPixelY ||
-       game::TheMouse().x() >= TacPixelX + Lepton_To_Pixel(TacLeptonWidth) ||
-       game::TheMouse().y() >= TacPixelY + Lepton_To_Pixel(TacLeptonHeight))) {
+      !tactical_rect().Contains(game::TheMouse().x(), game::TheMouse().y())) {
     Mouse_Left_Release(Cell::None(), game::TheMouse().x(), game::TheMouse().y(),
                        nullptr, ACTION_NONE);
   }
@@ -1560,6 +1556,11 @@ bool DisplayClass::Map_Cell(Cell cell, HouseClass* house) {
   return true;
 }
 
+base::Rect DisplayClass::tactical_rect() const {
+  return {TacPixelX, TacPixelY, Lepton_To_Pixel(TacLeptonWidth),
+          Lepton_To_Pixel(TacLeptonHeight)};
+}
+
 /***********************************************************************************************
  * DisplayClass::Coord_To_Pixel -- Determines X and Y pixel coordinates. *
  *                                                                                             *
@@ -1716,10 +1717,7 @@ void DisplayClass::Draw_It(PixelView& view, bool forced) {
   CellRedraw.set();
 
   if (view.Lock()) {
-    view.FillRect(
-        base::Rect{TacPixelX, TacPixelY, Lepton_To_Pixel(TacLeptonWidth),
-                   Lepton_To_Pixel(TacLeptonHeight)},
-        game::kBlack);
+    view.FillRect(tactical_rect(), game::kBlack);
     Redraw_Icons(view, 0);
     RenderObjects(view);
     Redraw_Shadow(view);
@@ -2458,14 +2456,12 @@ void DisplayClass::Refresh_Band() {
     Cell cell{};
     for (int y = y1; y <= y2 + game::kCellHeightPixels;
          y += game::kCellHeightPixels) {
-      cell = Click_Cell_Calc(
-          x1, std::clamp(y, 0, TacPixelY + Lepton_To_Pixel(TacLeptonHeight)));
+      cell = Click_Cell_Calc(x1, std::clamp(y, 0, tactical_rect().bottom()));
       if (cell != Cell::None()) {
         (*this).at(cell).Redraw_Objects();
       }
 
-      cell = Click_Cell_Calc(
-          x2, std::clamp(y, 0, TacPixelY + Lepton_To_Pixel(TacLeptonHeight)));
+      cell = Click_Cell_Calc(x2, std::clamp(y, 0, tactical_rect().bottom()));
       if (cell != Cell::None()) {
         (*this).at(cell).Redraw_Objects();
       }
@@ -2473,14 +2469,12 @@ void DisplayClass::Refresh_Band() {
 
     for (int x = x1; x <= x2 + game::kCellWidthPixels;
          x += game::kCellWidthPixels) {
-      cell = Click_Cell_Calc(
-          std::clamp(x, 0, TacPixelX + Lepton_To_Pixel(TacLeptonWidth)), y1);
+      cell = Click_Cell_Calc(std::clamp(x, 0, tactical_rect().right()), y1);
       if (cell != Cell::None()) {
         (*this).at(cell).Redraw_Objects();
       }
 
-      cell = Click_Cell_Calc(
-          std::clamp(x, 0, TacPixelX + Lepton_To_Pixel(TacLeptonWidth)), y2);
+      cell = Click_Cell_Calc(std::clamp(x, 0, tactical_rect().right()), y2);
       if (cell != Cell::None()) {
         (*this).at(cell).Redraw_Objects();
       }
