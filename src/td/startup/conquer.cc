@@ -524,7 +524,6 @@ void Main_Game() {
  * HISTORY: * 01/21/1992 JLB : Created. * 07/04/1995 JLB : Handles team and map
  *control hotkeys.                                    *
  *=============================================================================================*/
-extern int DebugColour;
 void Keyboard_Process(engine::window::KeyNumber& input) {
   ObjectClass* obj = nullptr;
   int index = 0;
@@ -565,8 +564,6 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
     TheMap().Help_Text(TXT_NONE);  // Turns off help text.
     Queue_Options();
     input = KN_NONE;
-    // DebugColour++;
-    // DebugColour &=7;
   }
 
   /*
