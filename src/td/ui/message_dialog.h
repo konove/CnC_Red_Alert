@@ -33,8 +33,8 @@ namespace td {
 //
 // The buttons sit along the bottom: the first on the left (centred when it is
 // alone), the second on the right and the third between them. Enter picks the
-// highlighted button, which starts as the first of two or three and moves with
-// the Left and Right keys; Esc picks the rightmost one.
+// highlighted button, which starts as the first and moves with the Left and
+// Right keys; Esc picks the rightmost one.
 //
 // Unlike Red Alert's MessageDialog, the box reports a pick by where the button
 // sits on the screen, not by which argument labelled it: with three buttons
@@ -49,14 +49,15 @@ class MessageDialog {
 
   // Shows `message` with one button for each of `labels`, at most three and
   // none empty, given in screen order from the left, and waits for the player
-  // to pick one. `message` is wrapped to lines of at most 255 pixels (510 on
-  // a 640-wide screen). When `restore_screen` is true, the screen under the box
-  // is saved first and put back before returning.
+  // to pick one. `message` is wrapped to lines of at most 510 pixels. When
+  // `restore_screen` is true, the screen under the box is saved first and put
+  // back before returning; otherwise the box stays on screen, with the picked
+  // button shown pressed.
   //
   // Returns the picked button's index in `labels`, which is its place from
-  // the left. With no labels the box stays up for four seconds, the keyboard
-  // buffer is cleared and -1 is returned, leaving the box on screen unless
-  // `restore_screen` takes it down again.
+  // the left. With no labels there is nothing to wait for: the keyboard buffer
+  // is cleared and -1 is returned at once, so a caller whose message has to be
+  // read keeps it up itself.
   // Informational boxes ignore which button was pressed.
   // NOLINTNEXTLINE(modernize-use-nodiscard)
   int Show(std::string_view message, std::span<const std::string_view> labels,

@@ -13,6 +13,7 @@
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/platform/timer.h"
 #include "engine/window/keyboard.h"
 #include "engine/window/scripted_player.h"
 #include "gtest/gtest.h"
@@ -28,6 +29,14 @@ using engine::window::KN_LEFT;
 using engine::window::KN_RETURN;
 using engine::window::KN_RIGHT;
 
+// Where the box puts its buttons on the 640x400 screen for a short message:
+// the box is 180 by 130 at 230, 135, and its buttons sit on the row through
+// y 248, the outer two 60 wide and 20 in from each side.
+constexpr int kButtonsY = 248;
+constexpr int kLeftX = 280;
+constexpr int kRightX = 360;
+constexpr int kCentreX = 320;
+
 class MessageDialogTest : public UiFixture {
  protected:
   // Shows `message` with `labels` as the buttons, in screen order.
@@ -41,6 +50,17 @@ class MessageDialogTest : public UiFixture {
     PixelView& view = TheScreen().visible_view();
     std::vector<uint8_t> pixels(base::ToSize(view.width() * view.height()));
     view.CopyToBuffer(base::Rect{0, 0, view.width(), view.height()}, pixels);
+    return pixels;
+  }
+
+  // The pixels of the 60-pixel-wide button centred on column `centre_x`.
+  static std::vector<uint8_t> Button(const int centre_x) {
+    constexpr int kWidth = 60;
+    constexpr int kHeight = 14;
+    const base::Rect box{centre_x - (kWidth / 2), kButtonsY - (kHeight / 2),
+                         kWidth, kHeight};
+    std::vector<uint8_t> pixels(base::ToSize(kWidth * kHeight));
+    TheScreen().visible_view().CopyToBuffer(box, pixels);
     return pixels;
   }
 };
@@ -75,14 +95,6 @@ TEST_F(MessageDialogTest, AMessageNumberWithoutTextDrawsAnEmptyBox) {
   EXPECT_EQ(MessageDialog().Show(kNoSuchText, TXT_OK), 0);
   EXPECT_EQ(null, empty);
 }
-
-// Where the box puts its buttons on the 640x400 screen for a short message:
-// the box is 180 by 130 at 230, 135, and its buttons sit on the row through
-// y 248, the outer two 60 wide and 20 in from each side.
-constexpr int kButtonsY = 248;
-constexpr int kLeftX = 280;
-constexpr int kRightX = 360;
-constexpr int kCentreX = 320;
 
 TEST_F(MessageDialogTest, ReturnPicksTheFirstButton) {
   player().At(2).Key(KN_RETURN);
@@ -147,6 +159,46 @@ TEST_F(MessageDialogTest, ALoneButtonKeepsItsPlace) {
   EXPECT_EQ(Ask("Hi", {"OK"}), 0);
 }
 
+TEST_F(MessageDialogTest, TheFirstButtonStartsHighlightedEvenWhenAlone) {
+  // The same label everywhere, so that only the highlight can differ.
+  std::vector<uint8_t> left;
+  std::vector<uint8_t> right;
+  std::vector<uint8_t> lone;
+  player()
+      .At(2)
+      .Do([&] {
+        left = Button(kLeftX);
+        right = Button(kRightX);
+      })
+      .Key(KN_RETURN)
+      .At(10)
+      .Do([&] { lone = Button(kCentreX); })
+      .Key(KN_RETURN);
+
+  EXPECT_EQ(Ask("Hi", {"OK", "OK"}), 0);
+  EXPECT_EQ(Ask("Hi", {"OK"}), 0);
+  EXPECT_NE(left, right);
+  EXPECT_EQ(lone, left);
+}
+
+TEST_F(MessageDialogTest, ThePickedButtonIsLeftPressedAndHighlighted) {
+  // The same label on both, so that only their state can differ.
+  std::vector<uint8_t> highlighted;
+  std::vector<uint8_t> plain;
+  player()
+      .At(2)
+      .Do([&] {
+        highlighted = Button(kLeftX);
+        plain = Button(kRightX);
+      })
+      .Key(KN_ESC);
+
+  EXPECT_EQ(Ask("Hi", {"OK", "OK"}), 1);
+  EXPECT_EQ(Button(kLeftX), plain);
+  EXPECT_NE(Button(kRightX), plain);
+  EXPECT_NE(Button(kRightX), highlighted);
+}
+
 TEST_F(MessageDialogTest, OtherKeysAreIgnored) {
   player().At(2).Key(engine::window::KN_A).At(3).Key(KN_ESC);
 
@@ -183,11 +235,13 @@ TEST_F(MessageDialogTest, TheLabelsDefaultToASingleOk) {
   EXPECT_EQ(MessageDialog().Show("Hi"), 0);
 }
 
-TEST_F(MessageDialogTest, WithoutButtonsItWaitsFourSecondsAndStaysUp) {
+TEST_F(MessageDialogTest, WithoutButtonsItReturnsAtOnceAndStaysUp) {
   TheScreen().visible_view().Clear(engine::gfx::PaletteIndex{5});
   const std::vector<uint8_t> before = Screen();
+  const int64_t start = engine::platform::SystemTicks();
 
   EXPECT_EQ(Ask("Hi", {}), -1);
+  EXPECT_EQ(engine::platform::SystemTicks(), start);
   EXPECT_NE(Screen(), before);
 }
 

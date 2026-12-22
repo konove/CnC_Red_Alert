@@ -39,7 +39,6 @@
 #include "base/types.h"
 #include "engine/gfx/font.h"
 #include "engine/gfx/pixel_buffer.h"
-#include "engine/platform/timer.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/button_row.h"
 #include "game/ui/gadget_list.h"
@@ -71,27 +70,30 @@ constexpr TextPrintType kFlags = TPF_USE_GRAD_PAL | TPF_NOSHADOW;
 
 // Runs the box's input loop until the player picks one of `screen_order`'s
 // buttons, all of which are in `button_list`, and returns its place from the
-// left. The first button is the highlighted one on entry when there are
-// several; Left and Right move the highlight, Enter picks it, Esc picks the
+// left, with the button shown pressed. The first button is the highlighted one
+// on entry; Left and Right move the highlight, Enter picks it, Esc picks the
 // rightmost button and a click the one clicked.
 int WaitForPick(game::GadgetList& button_list,
                 const std::span<game::TextButton* const> screen_order,
                 PixelView& view) {
   int highlighted = 0;
-  for (;;) {
+  int picked = -1;  // -1 until the player picks one
+  while (picked < 0) {
     // Keep sound, the network and the screen alive while the box waits.
     Call_Back();
 
     const engine::window::KeyNumber key = button_list.Input(view).key;
     switch (static_cast<int>(key)) {
       case KN_ESC:
-        return static_cast<int>(std::ssize(screen_order)) - 1;
+        picked = static_cast<int>(std::ssize(screen_order)) - 1;
+        break;
 
       // Only the buttons in the box can be clicked.
       case engine::window::ButtonKey(kFirstButtonId):
       case engine::window::ButtonKey(kFirstButtonId + 1):
       case engine::window::ButtonKey(kFirstButtonId + 2):
-        return engine::window::ButtonId(key) - kFirstButtonId;
+        picked = engine::window::ButtonId(key) - kFirstButtonId;
+        break;
 
       case KN_LEFT:
         highlighted = game::StepHighlight(screen_order, highlighted, -1);
@@ -102,12 +104,24 @@ int WaitForPick(game::GadgetList& button_list,
         break;
 
       case KN_RETURN:
-        return highlighted;
+        picked = highlighted;
+        break;
 
       default:
         break;
     }
   }
+
+  // Show the pick: every button raised and unhighlighted, then the picked one
+  // pressed and highlighted, all drawn at once.
+  for (game::TextButton* button : screen_order) {
+    button->TurnOff();
+    button->ShowRaised();
+  }
+  base::At(screen_order, picked)->TurnOn();
+  base::At(screen_order, picked)->ShowPressed();
+  button_list.DrawAll(view);
+  return picked;
 }
 
 }  // namespace
@@ -172,9 +186,7 @@ int MessageDialog::Show(const std::string_view message,
     button_list.Add(button);
     screen_order.push_back(&button);
   }
-  // The first of two or three buttons is highlighted; a lone button is not,
-  // though Enter still picks it.
-  if (button_count > 1) {
+  if (!screen_order.empty()) {
     screen_order.front()->TurnOn();
   }
 
@@ -194,18 +206,13 @@ int MessageDialog::Show(const std::string_view message,
 
   button_list.DrawAll(view);
 
-  // Wait for a button. A box without buttons stays up for four seconds
-  // instead, so that it can be read, then drops the keys pressed meanwhile.
+  // Wait for a button. A box without buttons returns at once, dropping any
+  // keys pressed before it went up.
   int picked = -1;
-  if (button_count > 0) {
-    picked = WaitForPick(button_list, screen_order, view);
-  } else {
-    const engine::platform::Countdown<engine::platform::SystemTickSource> timer{
-        int64_t{kTicksPerSecond} * 4};
-    while (timer.HasTimeLeft()) {
-      Call_Back();
-    }
+  if (screen_order.empty()) {
     game::TheKeyboard().Clear();
+  } else {
+    picked = WaitForPick(button_list, screen_order, view);
   }
 
   // Put back what the box covered, when the caller asked for that.

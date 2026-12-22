@@ -70,6 +70,7 @@
 #include "engine/file/disk_file.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/platform/file_system.h"
+#include "engine/platform/timer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/ui/edit_field.h"
@@ -438,7 +439,15 @@ bool LoadOptionsClass::Process() {
         if (!Save_Game(game_num, game_descr)) {
           MessageDialog().Show(TXT_ERROR_SAVING_GAME);
         } else {
-          MessageDialog().Show(TXT_GAME_WAS_SAVED, TXT_NONE, TXT_NONE);
+          MessageDialog().Show(TXT_GAME_WAS_SAVED, TXT_NONE);
+
+          // Give the player a second to read the message.
+          const engine::platform::Countdown<engine::platform::SystemTickSource>
+              timer{engine::platform::kSystemTicksPerSecond};
+          while (timer.HasTimeLeft()) {
+            Call_Back();
+          }
+          game::TheKeyboard().Clear();
         }
         process = false;
         break;
