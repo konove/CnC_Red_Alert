@@ -266,6 +266,16 @@ add_gtest(
     LIBS base engine_file SDL2::SDL2 magic_enum::magic_enum absl::check absl::log absl::strings
 )
 
+# Presses the debug keys in a real Game on a headless screen.
+add_gtest(
+    NAME td_debug_test
+    SOURCES debug/debug_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS td_engine base
+)
+target_compile_definitions(td_debug_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_debug_test)
+
 add_gtest(
     NAME td_debug_state_test
     SOURCES debug/debug_state_test.cc
