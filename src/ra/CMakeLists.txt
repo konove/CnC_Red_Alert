@@ -273,6 +273,7 @@ add_gtest(
         core/random_pick_test.cc
         core/coord_test.cc
         map/display_scroll_test.cc
+        map/display_test.cc
         ${RA_GAME_TEST_UTIL}
         startup/startup.cc
     LIBS ra_engine absl::core_headers

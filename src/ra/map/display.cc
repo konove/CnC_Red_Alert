@@ -1193,7 +1193,7 @@ Cell DisplayClass::Click_Cell_Calc(int x, int y) const {
   y -= TacPixelY;
   y = Pixel_To_Lepton(y);
 
-  if (std::cmp_less(x, TacLeptonWidth) && std::cmp_less(y, TacLeptonHeight)) {
+  if (base::Rect{0, 0, TacLeptonWidth, TacLeptonHeight}.Contains(x, y)) {
     const Coordinate tcoord = Coordinate::FromLeptons(
         Pixel_To_Lepton(Lepton_To_Pixel(TacticalCoord.x())),
         Pixel_To_Lepton(Lepton_To_Pixel(TacticalCoord.y())));
@@ -2063,7 +2063,7 @@ Coordinate DisplayClass::Pixel_To_Coord(int x, int y) const {
   **	If pixel coordinate is over the tactical map, then translate it into a
   *coordinate *	value. If not, then just return with nullptr.
   */
-  if (std::cmp_less(x, TacLeptonWidth) && std::cmp_less(y, TacLeptonHeight)) {
+  if (base::Rect{0, 0, TacLeptonWidth, TacLeptonHeight}.Contains(x, y)) {
     return TacticalCoord + Coordinate::FromLeptons(x, y);
   }
   return Coordinate{};
