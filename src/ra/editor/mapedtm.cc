@@ -341,7 +341,7 @@ int MapEditClass::Select_Team(const char* /*unused*/) {
     */
     if (display) {
       Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
-      Draw_Caption(view, TXT_TEAM_EDIT, kDialogX, kDialogY, kDialogW);
+      Draw_Caption(view, kDebugTextTeamEditor, kDialogX, kDialogY, kDialogW);
       commands.DrawAll(view);
       display = false;
     }

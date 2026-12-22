@@ -107,7 +107,7 @@ TEST_F(DebugKeyTest, BackspaceOpensTheVortexAtTheMouse) {
   expected.Set_Speed(0);
   expected.Appear(kCell.Center());
 
-  Debug_Key(KN_BACKSPACE);
+  HandleDebugKey(KN_BACKSPACE);
 
   EXPECT_TRUE(TheWorld().chronal_vortex().Is_Active());
   EXPECT_EQ(Save(TheWorld().chronal_vortex()), Save(expected));
@@ -116,13 +116,13 @@ TEST_F(DebugKeyTest, BackspaceOpensTheVortexAtTheMouse) {
 TEST_F(DebugKeyTest, BackspaceOpensNoVortexOffTheMap) {
   game::TheMouse().RecordPosition(ScreenX(kCell), 10'000);
 
-  Debug_Key(KN_BACKSPACE);
+  HandleDebugKey(KN_BACKSPACE);
 
   EXPECT_FALSE(TheWorld().chronal_vortex().Is_Active());
 }
 
 TEST_F(DebugKeyTest, OPutsAHindOnTheMap) {
-  Debug_Key(KN_O);
+  HandleDebugKey(KN_O);
 
   ASSERT_EQ(TheObjectHeaps().aircraft().Count(), 1);
   const AircraftClass& hind = *TheObjectHeaps().aircraft().ActiveAt(0);
@@ -134,8 +134,8 @@ TEST_F(DebugKeyTest, OPutsAHindOnTheMap) {
 TEST_F(DebugKeyTest, AHelicopterThatDoesNotFitIsDeletedAgain) {
   TheMap().at(kCell).IsMapped = false;
 
-  Debug_Key(KN_O);
-  Debug_Key(KN_B);
+  HandleDebugKey(KN_O);
+  HandleDebugKey(KN_B);
 
   EXPECT_EQ(TheObjectHeaps().aircraft().Count(), 0);
   EXPECT_EQ(ThePlayer()->CurAircraft, 0);
@@ -144,13 +144,13 @@ TEST_F(DebugKeyTest, AHelicopterThatDoesNotFitIsDeletedAgain) {
 TEST_F(DebugKeyTest, AltZWidensThePlayableAreaAndPutsItBack) {
   TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
 
-  Debug_Key(Alt(KN_Z));
+  HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(TheMap().MapCellX, 1);
   EXPECT_EQ(TheMap().MapCellY, 1);
   EXPECT_EQ(TheMap().MapCellWidth, MAP_CELL_W - 2);
   EXPECT_EQ(TheMap().MapCellHeight, MAP_CELL_H - 2);
 
-  Debug_Key(Alt(KN_Z));
+  HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(TheMap().MapCellX, 10);
   EXPECT_EQ(TheMap().MapCellY, 20);
   EXPECT_EQ(TheMap().MapCellWidth, 30);
@@ -159,14 +159,14 @@ TEST_F(DebugKeyTest, AltZWidensThePlayableAreaAndPutsItBack) {
 
 TEST_F(DebugKeyTest, AltZForgetsTheAreaOfTheMissionBefore) {
   TheMap().MapClass::Set_Map_Dimensions(10, 20, 30, 40);
-  Debug_Key(Alt(KN_Z));
+  HandleDebugKey(Alt(KN_Z));
   // The next mission starts.
   TheMap().MapClass::Set_Map_Dimensions(50, 60, 20, 25);
 
-  Debug_Key(Alt(KN_Z));
+  HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(TheMap().MapCellWidth, MAP_CELL_W - 2);
 
-  Debug_Key(Alt(KN_Z));
+  HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(TheMap().MapCellX, 50);
   EXPECT_EQ(TheMap().MapCellY, 60);
   EXPECT_EQ(TheMap().MapCellWidth, 20);
@@ -211,7 +211,7 @@ class RangeCircleTest : public DebugKeyTest {
 TEST_F(RangeCircleTest, F7DrawsTheSightRangeAroundTheUnit) {
   SelectJeepAt(kCell);
 
-  Debug_Key(KN_F7);
+  HandleDebugKey(KN_F7);
 
   PixelView& view = TheScreen().visible_view();
   const int radius = kSightCells * game::kCellHeightPixels;
@@ -223,7 +223,7 @@ TEST_F(RangeCircleTest, F7DrawsTheSightRangeAroundTheUnit) {
 TEST_F(RangeCircleTest, F7DrawsNothingOutsideTheMapView) {
   SelectJeepAt(kViewCell);
 
-  Debug_Key(KN_F7);
+  HandleDebugKey(KN_F7);
 
   EXPECT_GT(CountPixels(game::kWhite, kViewY, 400), 0);
   EXPECT_EQ(CountPixels(game::kWhite, 0, kViewY), 0);

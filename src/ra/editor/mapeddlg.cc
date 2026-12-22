@@ -1125,7 +1125,8 @@ int MapEditClass::Load_Scenario() {
           **	Background
           */
           Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-          Draw_Caption(view, TXT_SIZE_MAP, kDDialogX, kDDialogY, kDDialogW);
+          Draw_Caption(view, kDebugTextSizeMap, kDDialogX, kDDialogY,
+                       kDDialogW);
 
           /*
           **	Draw the map border
@@ -2747,7 +2748,8 @@ int MapEditClass::Load_Scenario() {
       */
       if (display) {
         Dialog_Box(kDDialogX, kDDialogY, kDDialogW, kDDialogH);
-        Draw_Caption(view, TXT_TRIGGER_EDITOR, kDDialogX, kDDialogY, kDDialogW);
+        Draw_Caption(view, kDebugTextTriggerEditor, kDDialogX, kDDialogY,
+                     kDDialogW);
         commands.FlagToRedraw();
         commands.DrawAll(view);
         display = false;

@@ -570,7 +570,7 @@ bool TeamType::Edit() {
       // Display the dialog box
       Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
 
-      Draw_Caption(view, TXT_TEAM_EDIT, kDialogX, kDialogY, kDialogW);
+      Draw_Caption(view, kDebugTextTeamEditor, kDialogX, kDialogY, kDialogW);
 
       // Draw the captions
       caption.Print("Name:", {name_edit.x(), name_edit.y() - 7});

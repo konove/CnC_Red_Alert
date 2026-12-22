@@ -251,11 +251,11 @@ void MapEditClass::One_Time() {
   **	Building attribute buttons.
   */
   Sellable = std::make_unique<game::TextButton>(
-      kUiSkin, kPopupSellable, TXT_SELLABLE, kEButtonFont, kEButtonFlags,
+      kUiSkin, kPopupSellable, kDebugTextSellable, kEButtonFont, kEButtonFlags,
       base::Point{320 - 65, 200 - 25}, 60);
   Rebuildable = std::make_unique<game::TextButton>(
-      kUiSkin, kPopupRebuildable, TXT_REBUILD, kEButtonFont, kEButtonFlags,
-      base::Point{320 - 65, 200 - 15}, 60);
+      kUiSkin, kPopupRebuildable, kDebugTextRebuild, kEButtonFont,
+      kEButtonFlags, base::Point{320 - 65, 200 - 15}, 60);
 
   /*
   **	The facing dial

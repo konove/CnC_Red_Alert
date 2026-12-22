@@ -19,7 +19,7 @@ namespace ra {
 //
 // Example:
 //   if (TheDebugState().developer_mode()) {
-//     Debug_Key(input);
+//     HandleDebugKey(input);
 //   }
 class DebugState {
  public:

@@ -18,40 +18,52 @@
 #ifndef CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
 #define CNC_RED_ALERT_RA_DEBUG_DEBUG_H_
 
-// File: The developers' debug keys, and the developer text table's TXT_* ids.
+// File: The developers' debug keys, and the developer text table's string
+// numbers.
 
 #include "engine/window/keyboard.h"
 
 namespace ra {
 
-// Indices into the developer text table, DEBUG.ENG, which holds the text of the
-// scenario editor and the special options. TextString() turns one of these into
-// its string: numbers from 1000 up mean this table, so that they cannot be
-// taken for one of the game's own strings in ra/data/text_ids.h. The table
-// exists in English only, and holds more strings than the ones named here. The
-// trailing comments are the strings.
+// Numbers of strings in the developer text table, DEBUG.ENG, which holds the
+// text of the scenario editor and the special options. TextString() turns one
+// of these into its string: numbers from 1000 up mean this table, so that they
+// cannot be taken for one of the game's own strings in ra/data/text_ids.h. The
+// table exists in English only, and holds more strings than the ones named
+// here.
 //
-// TODO(konove): Should be switched to decimal
-#define TXT_SPECIAL_OPTIONS 0x3ea      // Select Special Options
-#define TXT_TRIGGER_EDITOR 0x3fd       // Trigger Editor
-#define TXT_TRIGGER_JUST_EVENT 0x3fe   // Just This Event
-#define TXT_TRIGGER_AND 0x3ff          // ... and ...
-#define TXT_TRIGGER_OR 0x400           // ... or ...
-#define TXT_TRIGGER_LINKED 0x401       // ... linked ...
-#define TXT_TRIGGER_JUST_ACTION 0x402  // Just This Action
-#define TXT_TEAM_EDIT 0x403            // Team Editor
-#define TXT_SELLABLE 0x404             // Sellable
-#define TXT_REBUILD 0x405              // Rebuild
-#define TXT_SPEED_BUILD 0x406          // Building constructin time
-#define TXT_SIZE_MAP 0x411             // Size Map
+// "Select Special Options"
+inline constexpr int kDebugTextSpecialOptions = 1002;
+// "Trigger Editor"
+inline constexpr int kDebugTextTriggerEditor = 1021;
+// "Just This Event"
+inline constexpr int kDebugTextTriggerJustEvent = 1022;
+// "... and ..."
+inline constexpr int kDebugTextTriggerAnd = 1023;
+// "... or ..."
+inline constexpr int kDebugTextTriggerOr = 1024;
+// "... linked ..."
+inline constexpr int kDebugTextTriggerLinked = 1025;
+// "Just This Action"
+inline constexpr int kDebugTextTriggerJustAction = 1026;
+// "Team Editor"
+inline constexpr int kDebugTextTeamEditor = 1027;
+// "Sellable"
+inline constexpr int kDebugTextSellable = 1028;
+// "Rebuild"
+inline constexpr int kDebugTextRebuild = 1029;
+// "Building constructin time accelerated?"
+inline constexpr int kDebugTextSpeedBuild = 1030;
+// "Size Map"
+inline constexpr int kDebugTextSizeMap = 1041;
 
-// Acts on a debug key, or does nothing when `input` is not one. The keys do
-// nothing unless developer_mode() is on. `input` carries the modifiers held; a
+// Acts on a debug key, or does nothing when `key` is not one. The keys do
+// nothing unless developer_mode() is on. `key` carries the modifiers held; a
 // mouse button, a gadget's key and a key release match no debug key.
 //
 // The keys change the game directly rather than through the event queue, so in
 // a multiplayer game they put this machine out of step with the others.
-void Debug_Key(engine::window::KeyNumber input);
+void HandleDebugKey(engine::window::KeyNumber key);
 
 }  // namespace ra
 

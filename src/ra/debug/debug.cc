@@ -61,16 +61,16 @@ namespace ra {
 
 using enum engine::window::KeyNumber;
 
-void Debug_Key(const engine::window::KeyNumber input) {
+void HandleDebugKey(const engine::window::KeyNumber key) {
   // The scenario's own playable area, in cells, while Alt+Z has it widened.
   static std::optional<base::Rect> scenario_area;
 
-  if (!input || input & KN_BUTTON) {
+  if (!key || key & KN_BUTTON) {
     return;
   }
 
   if (TheDebugState().developer_mode()) {
-    switch (static_cast<int>(input)) {
+    switch (static_cast<int>(key)) {
       // Opens the chronal vortex at the mouse, or closes the open one.
       case KN_BACKSPACE:
 
@@ -92,11 +92,11 @@ void Debug_Key(const engine::window::KeyNumber input) {
 
       // Gives the player every special weapon, charged, for one use each.
       case KN_P: {
-        for (const SpecialWeaponType spc :
+        for (const SpecialWeaponType weapon :
              magic_enum::enum_values<SpecialWeaponType>()) {
-          ThePlayer()->SuperWeapon.at(spc).Enable(true, true);
-          ThePlayer()->SuperWeapon.at(spc).Forced_Charge(true);
-          TheMap().Add(RTTI_SPECIAL, static_cast<int>(spc));
+          ThePlayer()->SuperWeapon.at(weapon).Enable(true, true);
+          ThePlayer()->SuperWeapon.at(weapon).Forced_Charge(true);
+          TheMap().Add(RTTI_SPECIAL, static_cast<int>(weapon));
           base::At(TheMap().Column, 1).Flag_To_Redraw();
         }
       } break;
@@ -110,32 +110,34 @@ void Debug_Key(const engine::window::KeyNumber input) {
       // Puts a Hind on the ground at the mouse, unless the cell there is
       // shrouded, blocked or off the map.
       case KN_O: {
-        auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_HIND,
-                                                   ThePlayer()->Class->House);
-        if (air) {
-          air->Height = 0;
-          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                    game::TheMouse().y()),
-                            game::Direction::kNorth)) {
+        auto* helicopter = base::NewPooled<AircraftClass>(
+            AIRCRAFT_HIND, ThePlayer()->Class->House);
+        if (helicopter) {
+          helicopter->Height = 0;
+          if (!helicopter->Unlimbo(
+                  TheMap().Pixel_To_Coord(game::TheMouse().x(),
+                                          game::TheMouse().y()),
+                  game::Direction::kNorth)) {
             // Left in limbo it would count as one the house owns for the rest
             // of the mission.
-            base::DeletePooled(air);
+            base::DeletePooled(helicopter);
           }
         }
       } break;
 
       // The same with a Longbow.
       case KN_B: {
-        auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_LONGBOW,
-                                                   ThePlayer()->Class->House);
-        if (air) {
-          air->Height = 0;
-          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                    game::TheMouse().y()),
-                            game::Direction::kNorth)) {
+        auto* helicopter = base::NewPooled<AircraftClass>(
+            AIRCRAFT_LONGBOW, ThePlayer()->Class->House);
+        if (helicopter) {
+          helicopter->Height = 0;
+          if (!helicopter->Unlimbo(
+                  TheMap().Pixel_To_Coord(game::TheMouse().x(),
+                                          game::TheMouse().y()),
+                  game::Direction::kNorth)) {
             // Left in limbo it would count as one the house owns for the rest
             // of the mission.
-            base::DeletePooled(air);
+            base::DeletePooled(helicopter);
           }
         }
       } break;
@@ -261,13 +263,13 @@ void Debug_Key(const engine::window::KeyNumber input) {
       case KN_F7:
         if (std::ssize(TheWorld().current_object()) &&
             base::At(TheWorld().current_object(), 0)->Is_Techno()) {
-          const auto& ttype = dynamic_cast<const TechnoTypeClass&>(
+          const auto& type = dynamic_cast<const TechnoTypeClass&>(
               base::At(TheWorld().current_object(), 0)->Class_Of());
           // SightRange is in cells, a weapon's Range in leptons.
-          const int sight = ttype.SightRange * 256;
-          int weapon = 0;
-          if (ttype.PrimaryWeapon != nullptr) {
-            weapon = ttype.PrimaryWeapon->Range;
+          const int sight_range = type.SightRange * 256;
+          int weapon_range = 0;
+          if (type.PrimaryWeapon != nullptr) {
+            weapon_range = type.PrimaryWeapon->Range;
           }
           // Coord_To_Pixel() answers relative to the map view, so draw into
           // that alone. It also keeps the circles off the tab bar.
@@ -278,35 +280,37 @@ void Debug_Key(const engine::window::KeyNumber input) {
                          Lepton_To_Pixel(TheMap().TacLeptonHeight));
           const Coordinate center =
               base::At(TheWorld().current_object(), 0)->Center_Coord();
-          const Coordinate center2 =
+          const Coordinate muzzle =
               base::At(TheWorld().current_object(), 0)->Fire_Coord(0);
 
           // Each circle is 26 chords of 10 steps of the 256-step circle. The
           // last chord overshoots north, which closes the circle.
           // A chord with an end too far off the view to have a pixel is left
           // out.
-          for (int r = 0; r < 255; r += 10) {
+          for (int angle = 0; angle < 255; angle += 10) {
             int x = 0;
             int y = 0;
             int x1 = 0;
             int y1 = 0;
-            const game::Direction r1 = game::Direction(r);
-            const game::Direction r2 = game::Direction(r + 10);
+            const game::Direction from = game::Direction(angle);
+            const game::Direction to = game::Direction(angle + 10);
 
             if (TheMap().Coord_To_Pixel(
-                    Coord_Move(center, r1, static_cast<uint16_t>(sight)), x,
-                    y) &&
+                    Coord_Move(center, from,
+                               static_cast<uint16_t>(sight_range)),
+                    x, y) &&
                 TheMap().Coord_To_Pixel(
-                    Coord_Move(center, r2, static_cast<uint16_t>(sight)), x1,
-                    y1)) {
+                    Coord_Move(center, to, static_cast<uint16_t>(sight_range)),
+                    x1, y1)) {
               view.DrawLine(x, y, x1, y1, game::kWhite);
             }
             if (TheMap().Coord_To_Pixel(
-                    Coord_Move(center2, r1, static_cast<uint16_t>(weapon)), x,
-                    y) &&
+                    Coord_Move(muzzle, from,
+                               static_cast<uint16_t>(weapon_range)),
+                    x, y) &&
                 TheMap().Coord_To_Pixel(
-                    Coord_Move(center2, r2, static_cast<uint16_t>(weapon)), x1,
-                    y1)) {
+                    Coord_Move(muzzle, to, static_cast<uint16_t>(weapon_range)),
+                    x1, y1)) {
               view.DrawLine(x, y, x1, y1, game::kRed);
             }
           }

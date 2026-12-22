@@ -107,13 +107,13 @@ void RunSpecialOptionsDialog() {
       redraw = false;
 
       Dialog_Box(kDialog.x(), kDialog.y(), kDialog.width(), kDialog.height());
-      Draw_Caption(view, TXT_SPECIAL_OPTIONS, kDialog.x(), kDialog.y(),
+      Draw_Caption(view, kDebugTextSpecialOptions, kDialog.x(), kDialog.y(),
                    kDialog.width());
 
       TextPrinter(view,
                   {Get_Color_Scheme(), game::kTransparentBlack,
                    FontType::k6PointGradient, TPF_USE_GRAD_PAL | TPF_NOSHADOW})
-          .Print(TXT_SPEED_BUILD,
+          .Print(kDebugTextSpeedBuild,
                  {speed_build_box.region().right() + kLabelGapX,
                   speed_build_box.y()});
       gadgets.DrawAll(view);

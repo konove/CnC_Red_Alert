@@ -942,7 +942,7 @@ bool TriggerType::Edit() {
   // `event_style` is the one showing.
   MultiStyle event_style = event_control_;
   game::TextButton event_control_button(
-      kUiSkin, kEventControlButton, TXT_TRIGGER_JUST_EVENT, kEButtonFont,
+      kUiSkin, kEventControlButton, kDebugTextTriggerJustEvent, kEButtonFont,
       kEButtonFlags, base::Point{event1_list.x(), event1_list.y() + 11}, 100,
       9);
 
@@ -950,7 +950,7 @@ bool TriggerType::Edit() {
   // the button is hidden then and `has_second_action` is not consulted.
   bool has_second_action = action_control_ != MultiStyle::kOnly;
   game::TextButton action_control_button(
-      kUiSkin, kActionControlButton, TXT_TRIGGER_JUST_ACTION, kEButtonFont,
+      kUiSkin, kActionControlButton, kDebugTextTriggerJustAction, kEButtonFont,
       kEButtonFlags, base::Point{action1_list.x(), action1_list.y() + 11}, 100,
       9);
 
@@ -988,7 +988,7 @@ bool TriggerType::Edit() {
     if (redraw) {
       game::TheMouse().Hide();
       Dialog_Box(kDialogX, kDialogY, kDialogW, kDialogH);
-      Draw_Caption(view, TXT_TRIGGER_EDITOR, kDialogX, kDialogY, kDialogW);
+      Draw_Caption(view, kDebugTextTriggerEditor, kDialogX, kDialogY, kDialogW);
 
       // Draw the captions
       const TextPrinter caption(view, {scheme, game::kTransparentBlack,
@@ -1025,21 +1025,21 @@ bool TriggerType::Edit() {
       gadgets.Remove(event2_list);
       switch (event_style) {
         case MultiStyle::kOnly:
-          event_control_button.SetText(TXT_TRIGGER_JUST_EVENT);
+          event_control_button.SetText(kDebugTextTriggerJustEvent);
           break;
 
         case MultiStyle::kAnd:
-          event_control_button.SetText(TXT_TRIGGER_AND);
+          event_control_button.SetText(kDebugTextTriggerAnd);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
         case MultiStyle::kOr:
-          event_control_button.SetText(TXT_TRIGGER_OR);
+          event_control_button.SetText(kDebugTextTriggerOr);
           gadgets.AddAfter(event2_list, ok_button);
           break;
 
         case MultiStyle::kLinked:
-          event_control_button.SetText(TXT_TRIGGER_LINKED);
+          event_control_button.SetText(kDebugTextTriggerLinked);
           gadgets.AddAfter(event2_list, ok_button);
           break;
         default:
@@ -1167,10 +1167,10 @@ bool TriggerType::Edit() {
       } else {
         gadgets.AddAfter(action_control_button, ok_button);
         if (has_second_action) {
-          action_control_button.SetText(TXT_TRIGGER_AND);
+          action_control_button.SetText(kDebugTextTriggerAnd);
           gadgets.AddAfter(action2_list, ok_button);
         } else {
-          action_control_button.SetText(TXT_TRIGGER_JUST_ACTION);
+          action_control_button.SetText(kDebugTextTriggerJustAction);
         }
       }
 

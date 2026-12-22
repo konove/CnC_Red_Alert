@@ -482,7 +482,7 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
 
   if constexpr (config::kCheatKeysEnabled) {
     if (input != 0 && TheDebugState().developer_mode() && !IsRelease(input)) {
-      Debug_Key(input);
+      HandleDebugKey(input);
     }
   }
 }
