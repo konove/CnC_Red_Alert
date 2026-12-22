@@ -921,7 +921,7 @@ void WriteScenarioIni(const std::string_view file_name) {
     PutVQType(ini, kBasic, "Lose", TheScenario().lose_movie());
     PutVQType(ini, kBasic, "Action", TheScenario().action_movie());
     PutHousesType(ini, kBasic, "Player", ThePlayer()->Class->House);
-    PutThemeType(ini, kBasic, "Theme", TheScenario().action_theme());
+    PutTheme(ini, kBasic, "Theme", TheScenario().action_theme());
     ini.PutFixed(kBasic, "CarryOverMoney", TheScenario().carryover_fraction());
     ini.PutBool(kBasic, "ToCarryOver", TheScenario().carries_over());
     ini.PutBool(kBasic, "ToInherit", TheScenario().inherits_objects());
@@ -1127,8 +1127,7 @@ bool ReadScenarioIni(const std::string_view file_name) {
       ini.GetBool(kBasic, "EndOfGame", TheScenario().is_last_mission()));
   TheScenario().set_evacuates_civilians(
       ini.GetBool(kBasic, "CivEvac", TheScenario().evacuates_civilians()));
-  TheScenario().set_action_theme(
-      GetThemeType(ini, kBasic, "Theme", Theme::kNone));
+  TheScenario().set_action_theme(GetTheme(ini, kBasic, "Theme", Theme::kNone));
   TheWorld().new_ini_format() = ini.GetInt(kBasic, "NewINIFormat", 0);
   TheScenario().set_carryover_fraction(ini.GetFixed(
       kBasic, "CarryOverMoney", TheScenario().carryover_fraction()));

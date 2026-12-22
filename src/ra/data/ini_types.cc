@@ -925,7 +925,7 @@ bool PutTriggerType(engine::file::IniFile& ini, std::string_view section,
 }
 
 /***********************************************************************************************
- * GetThemeType -- Fetch the theme identifier. *
+ * GetTheme -- Fetch the theme identifier. *
  *                                                                                             *
  *    This routine will fetch the theme identifier from the INI database. *
  *                                                                                             *
@@ -943,8 +943,8 @@ bool PutTriggerType(engine::file::IniFile& ini, std::string_view section,
  *                                                                                             *
  * HISTORY: * 07/03/1996 JLB : Created. *
  *=============================================================================================*/
-Theme GetThemeType(const engine::file::IniFile& ini, std::string_view section,
-                   std::string_view entry, Theme defvalue) {
+Theme GetTheme(const engine::file::IniFile& ini, std::string_view section,
+               std::string_view entry, Theme defvalue) {
   const std::string value = ini.GetString(section, entry, "");
   if (!value.empty()) {
     return ThemePlayer::FromName(value);
@@ -953,7 +953,7 @@ Theme GetThemeType(const engine::file::IniFile& ini, std::string_view section,
 }
 
 /***********************************************************************************************
- * PutThemeType -- Store the theme identifier to the INI database.
+ * PutTheme -- Store the theme identifier to the INI database.
  **
  *                                                                                             *
  *    This routine will store the specified theme identifier to the INI
@@ -971,8 +971,8 @@ Theme GetThemeType(const engine::file::IniFile& ini, std::string_view section,
  *                                                                                             *
  * HISTORY: * 07/03/1996 JLB : Created. *
  *=============================================================================================*/
-bool PutThemeType(engine::file::IniFile& ini, std::string_view section,
-                  std::string_view entry, Theme value) {
+bool PutTheme(engine::file::IniFile& ini, std::string_view section,
+              std::string_view entry, Theme value) {
   return ini.PutString(section, entry, ThemePlayer::BaseName(value));
 }
 

@@ -566,7 +566,7 @@ TEST_F(ScenarioWorldTest, WritingTheScenarioWritesItsBasicSection) {
   EXPECT_EQ(ini.GetString("Basic", "Name", ""), "Written");
   EXPECT_EQ(GetVQType(ini, "Basic", "Intro", VQ_NONE), VQ_ALLYEND);
   EXPECT_EQ(GetHousesType(ini, "Basic", "Player", HOUSE_NONE), HOUSE_USSR);
-  EXPECT_EQ(GetThemeType(ini, "Basic", "Theme", Theme::kNone), Theme::kBigf);
+  EXPECT_EQ(GetTheme(ini, "Basic", "Theme", Theme::kNone), Theme::kBigf);
   EXPECT_EQ(ini.GetFixed("Basic", "CarryOverMoney", Fixed(0)), Fixed(1, 2));
   // The cap is written in hundreds; see the TODO in ReadScenarioIni().
   EXPECT_EQ(ini.GetInt("Basic", "CarryOverCap", 0), 50);
