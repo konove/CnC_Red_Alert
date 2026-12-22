@@ -16,41 +16,21 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header:   F:\projects\c&c\vcs\code\debug.cpv   2.17   16 Oct 1995 16:49:18
- * JOE_BOSTIC  $ */
-/***********************************************************************************************
- ***             C O N F I D E N T I A L  ---  W E S T W O O D   S T U D I O S
- ****
- ***********************************************************************************************
- *                                                                                             *
- *                 Project Name : Command & Conquer *
- *                                                                                             *
- *                    File Name : DEBUG.CPP *
- *                                                                                             *
- *                   Programmer : Joe L. Bostic *
- *                                                                                             *
- *                   Start Date : September 10, 1993 *
- *                                                                                             *
- *                  Last Update : July 5, 1994   [JLB] *
- *                                                                                             *
- *---------------------------------------------------------------------------------------------*
- * Functions:
- *   Debug_Key -- Debug mode keyboard processing.
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
- *- - - - - - - */
+// File: The developers' debug keys.
 
 #include "td/debug/debug.h"
 
 #include <cstdint>
-#include <iterator>
 
-#include "base/array.h"
+#include "absl/log/check.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/audio/audio_mixer.h"
+#include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
+#include "game/core/cell_size.h"
 #include "game/core/object_heap.h"
 #include "game/sim/direction.h"
 #include "game/ui/input.h"
@@ -71,6 +51,7 @@
 #include "td/objects/combat.h"
 #include "td/objects/house.h"
 #include "td/objects/object.h"
+#include "td/objects/techno.h"
 #include "td/objects/type.h"
 #include "td/screens/ending.h"
 
@@ -78,237 +59,233 @@ namespace td {
 
 using enum engine::window::KeyNumber;
 
-/***********************************************************************************************
- * Debug_Key -- Debug mode keyboard processing. *
- *                                                                                             *
- *    If debugging is enabled, then this routine will be called for every
- *keystroke that the   * game doesn't recognize. These extra keys usually
- *perform some debugging function.        *
- *                                                                                             *
- * INPUT:   input -- The key code that was pressed. *
- *                                                                                             *
- * OUTPUT:  none *
- *                                                                                             *
- * WARNINGS:   none *
- *                                                                                             *
- * HISTORY: * 10/07/1992 JLB : Created. *
- *=============================================================================================*/
-void Debug_Key(unsigned input) {
-  if (!input || input & KN_BUTTON) {
+namespace {
+
+// Returns the first object the player has selected, or nullptr if there is
+// none.
+ObjectClass* SelectedObject() {
+  const auto& selected = TheWorld().current_object();
+  return selected.empty() ? nullptr : selected.front();
+}
+
+// Returns where the mouse points on the map, or a zero coordinate if it is not
+// over the map view.
+Coordinate MouseCoordinate() {
+  return TheMap().Pixel_To_Coord(game::TheMouse().x(), game::TheMouse().y());
+}
+
+// Stops the game, but not the music, until the player presses a key or a mouse
+// button, which does nothing else.
+void PauseUntilPress() {
+  engine::window::KeyBuffer& keyboard = game::TheKeyboard();
+  keyboard.Clear();
+  while (true) {
+    keyboard.Peek();  // Pumps the display's events.
+    const engine::window::InputEvent event = keyboard.TryRead();
+    // The key that started the pause is still down, so a release is no reason
+    // to end it.
+    if (event && !event.release && !IsRelease(event.key)) {
+      break;
+    }
+    engine::audio::TheAudio().PumpStreams();
+  }
+  keyboard.Clear();
+}
+
+// Puts a helicopter of the player's on the ground at the mouse, unless the cell
+// there is shrouded, blocked or off the map.
+void PlaceHelicopter(const AircraftType type) {
+  auto* helicopter =
+      base::NewPooled<AircraftClass>(type, ThePlayer()->Class->House);
+  if (helicopter == nullptr) {
     return;
   }
+  helicopter->Altitude = 0;
+  if (!helicopter->Unlimbo(MouseCoordinate(), game::Direction::kNorth)) {
+    // Left in limbo it would hold its slot for the rest of the mission.
+    base::DeletePooled(helicopter);
+  }
+}
 
-  /*
-  **	Processing of normal keystrokes.
-  */
-  if (TheDebugState().developer_mode()) {
-    switch (input) {
-      /*
-      ** Start saving off screens
-      */
-      case Ctrl(KN_K):
-        ScreenRecording = true;
-        break;
+// Sets off an explosion at the mouse, strong enough to destroy most things.
+void ExplodeAtMouse() {
+  constexpr int kDamage = 250;
+  const Coordinate coord = MouseCoordinate();
+  base::NewPooled<AnimClass>(ANIM_ART_EXP1, coord);
+  Explosion_Damage(coord, kDamage, nullptr, WARHEAD_HE);
+}
 
-      case KN_P:
-        game::TheKeyboard().Clear();
-        // The release of a key does not end the pause, or P coming up again
-        // would.
-        while (true) {
-          game::TheKeyboard().Peek();  // Pumps the display's events.
-          const engine::window::InputEvent event =
-              game::TheKeyboard().TryRead();
-          if (event && !event.release && !IsRelease(event.key)) {
-            break;
-          }
-          engine::audio::TheAudio().PumpStreams();
-        }
-        game::TheKeyboard().Clear();
-        break;
+// Toggles whether the player can build everything, and gives the player all
+// parts of the nuclear strike. The sidebar offers what can be built after the
+// house's next AI(), and keeps it when the switch goes off again.
+void ToggleBuildAnything() {
+  TheDebugState().set_build_anything(!TheDebugState().build_anything());
+  ThePlayer()->IsRecalcNeeded = true;
+  constexpr int kNukePieces = 3;
+  for (int piece = 1; piece <= kNukePieces; piece++) {
+    ThePlayer()->Add_Nuke_Piece(piece);
+  }
+}
 
-      case KN_O: {
-        auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_ORCA,
-                                                   ThePlayer()->Class->House);
-        if (air) {
-          air->Altitude = 0;
-          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                    game::TheMouse().y()),
-                            game::Direction::kNorth)) {
-            // Left in limbo it would hold its slot for the rest of the mission.
-            base::DeletePooled(air);
-          }
-        }
-      } break;
+// Toggles showing the whole map regardless of the shroud.
+void ToggleShroud() {
+  TheDebugState().set_unshroud(!TheDebugState().unshroud());
+  TheMap().Flag_To_Redraw(true);
+}
 
-      case Alt(KN_B): {
-        TheDebugState().set_instant_build(!TheDebugState().instant_build());
-      } break;
-      case KN_B: {
-        auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_HELICOPTER,
-                                                   ThePlayer()->Class->House);
-        if (air) {
-          air->Altitude = 0;
-          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                    game::TheMouse().y()),
-                            game::Direction::kNorth)) {
-            // Left in limbo it would hold its slot for the rest of the mission.
-            base::DeletePooled(air);
-          }
-        }
-      } break;
-
-      case KN_T: {
-        auto* air = base::NewPooled<AircraftClass>(AIRCRAFT_TRANSPORT,
-                                                   ThePlayer()->Class->House);
-        if (air) {
-          air->Altitude = 0;
-          if (!air->Unlimbo(TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                    game::TheMouse().y()),
-                            game::Direction::kNorth)) {
-            // Left in limbo it would hold its slot for the rest of the mission.
-            base::DeletePooled(air);
-          }
-        }
-      } break;
-
-      case KN_GRAVE:
-        base::NewPooled<AnimClass>(
-            ANIM_ART_EXP1, TheMap().Pixel_To_Coord(game::TheMouse().x(),
-                                                   game::TheMouse().y()));
-        Explosion_Damage(
-            TheMap().Pixel_To_Coord(game::TheMouse().x(), game::TheMouse().y()),
-            250, nullptr, WARHEAD_HE);
-        break;
-
-      case KN_Z:
-        GDI_Ending();
-        break;
-
-      case KN_C:
-        TheDebugState().set_build_anything(!TheDebugState().build_anything());
-        ThePlayer()->IsRecalcNeeded = true;
-        ThePlayer()->Add_Nuke_Piece();
-        ThePlayer()->Add_Nuke_Piece();
-        ThePlayer()->Add_Nuke_Piece();
-        break;
-
-      case Alt(KN_Z):
-        TheMap().ToggleWidenedArea();
-        break;
-
-      case Alt(KN_W):
-        ThePlayer()->Flag_To_Win();
-        break;
-
-      case Alt(KN_L):
-        ThePlayer()->Flag_To_Lose();
-        break;
-
-      case KN_F:
-        TheDebugState().set_trace_path_search(
-            !TheDebugState().trace_path_search());
-        break;
-
-      case KN_DELETE:
-        if (std::ssize(TheWorld().current_object())) {
-          base::DeletePooled(base::At(TheWorld().current_object(), 0));
-        }
-        break;
-
-      case KN_D:
-        if (TheObjectHeaps().team().Count() > 0) {
-          base::DeletePooled(TheObjectHeaps().team().ActiveAt(0));
-        }
-        break;
-
-      case Shift(KN_DELETE):
-        if (std::ssize(TheWorld().current_object())) {
-          int damage = 50;
-          base::At(TheWorld().current_object(), 0)
-              ->Take_Damage(damage, 0, WARHEAD_SA);
-        }
-        break;
-
-      case KN_F3:
-        TheDebugState().set_show_cell_info(!TheDebugState().show_cell_info());
-        TheMap().Flag_To_Redraw(true);
-        break;
-
-      /*
-      **	Reveal entire map to player.
-      */
-      case KN_F4:
-        if (TheSession().type() == GAME_NORMAL) {
-          TheDebugState().set_unshroud(!TheDebugState().unshroud());
-          TheMap().Flag_To_Redraw(true);
-        }
-        break;
-
-      /*
-      **	Shows sight and fire range in the form of circles emanating from
-      *the currently *	selected unit. The white circle is for sight range, the
-      *red circle is for *	fire range.
-      */
-      case KN_F7:
-        if (std::ssize(TheWorld().current_object()) &&
-            base::At(TheWorld().current_object(), 0)->Is_Techno()) {
-          const auto& ttype = dynamic_cast<const TechnoTypeClass&>(
-              base::At(TheWorld().current_object(), 0)->Class_Of());
-          const int sight = ttype.SightRange * 256;
-          int weapon = 0;
-          if (ttype.Primary != WEAPON_NONE) {
-            weapon = Weapons.at(ttype.Primary).Range;
-          }
-          // Coord_To_Pixel() answers relative to the map view, so draw into
-          // that alone. It also keeps the circles off the tab bar.
-          PixelView& screen = TheScreen().visible_view();
-          const base::Rect area = TheMap().tactical_rect();
-          PixelView view(screen.buffer(), screen.x_pos() + area.x(),
-                         screen.y_pos() + area.y(), area.width(),
-                         area.height());
-          const Coordinate center =
-              base::At(TheWorld().current_object(), 0)->Center_Coord();
-          const Coordinate center2 =
-              base::At(TheWorld().current_object(), 0)->Fire_Coord(0);
-
-          // A chord with an end too far off the view to have a pixel is left
-          // out.
-          for (int r = 0; r < 255; r += 10) {
-            int x = 0;
-            int y = 0;
-            int x1 = 0;
-            int y1 = 0;
-            const game::Direction r1 = game::Direction(r);
-            const game::Direction r2 = game::Direction(r + 10);
-
-            if (TheMap().Coord_To_Pixel(
-                    Coord_Move(center, r1, static_cast<uint16_t>(sight)), x,
-                    y) &&
-                TheMap().Coord_To_Pixel(
-                    Coord_Move(center, r2, static_cast<uint16_t>(sight)), x1,
-                    y1)) {
-              view.DrawLine(x, y, x1, y1, game::kWhite);
-            }
-            if (TheMap().Coord_To_Pixel(
-                    Coord_Move(center2, r1, static_cast<uint16_t>(weapon)), x,
-                    y) &&
-                TheMap().Coord_To_Pixel(
-                    Coord_Move(center2, r2, static_cast<uint16_t>(weapon)), x1,
-                    y1)) {
-              view.DrawLine(x, y, x1, y1, game::kRed);
-            }
-          }
-        }
-        break;
-
-      case Ctrl(KN_F4):
-        TheDebugState().set_unshroud(!TheDebugState().unshroud());
-        TheMap().Flag_To_Redraw(true);
-        break;
-
-      default:
-        break;
+// Draws a circle of `radius` leptons around `center` into `map_view`, which
+// shows the map from the view's top left corner on.
+void DrawRangeCircle(PixelView& map_view, const Coordinate center,
+                     const int radius, const engine::gfx::PaletteIndex color) {
+  // 26 chords, each 10 steps of the 256-step circle. The last one overshoots
+  // north, which closes the circle.
+  constexpr int kChordAngle = 10;
+  const auto point_at = [&](const int angle) {
+    return Coord_Move(center, game::Direction(angle),
+                      static_cast<uint16_t>(radius));
+  };
+  for (int angle = 0; angle < 256; angle += kChordAngle) {
+    int x1 = 0;
+    int y1 = 0;
+    int x2 = 0;
+    int y2 = 0;
+    // A chord with an end too far off the view to have a pixel is left out.
+    if (TheMap().Coord_To_Pixel(point_at(angle), x1, y1) &&
+        TheMap().Coord_To_Pixel(point_at(angle + kChordAngle), x2, y2)) {
+      map_view.DrawLine(x1, y1, x2, y2, color);
     }
+  }
+}
+
+// Draws the sight range of `techno` as a white circle and its primary weapon's
+// range as a red one. They go straight to the visible page, so they last until
+// the map under them is redrawn.
+void DrawRanges(const TechnoClass& techno) {
+  const auto& type = dynamic_cast<const TechnoTypeClass&>(techno.Class_Of());
+  // Coord_To_Pixel() answers relative to the map view, so draw into that alone.
+  // It also keeps the circles off the tab bar.
+  PixelView& screen = TheScreen().visible_view();
+  const base::Rect area = TheMap().tactical_rect();
+  PixelView map_view(screen.buffer(), screen.x_pos() + area.x(),
+                     screen.y_pos() + area.y(), area.width(), area.height());
+  // SightRange is in cells, a weapon's Range in leptons.
+  DrawRangeCircle(map_view, techno.Center_Coord(),
+                  type.SightRange * game::kCellWidthLeptons, game::kWhite);
+  if (type.Primary != WEAPON_NONE) {
+    DrawRangeCircle(map_view, techno.Fire_Coord(0),
+                    Weapons.at(type.Primary).Range, game::kRed);
+  }
+}
+
+}  // namespace
+
+void HandleDebugKey(const engine::window::KeyNumber key) {
+  DCHECK(TheDebugState().developer_mode());
+  switch (static_cast<int>(key)) {
+    // Records the next 450 screens and writes them to SCRN####.PCX files.
+    case Ctrl(KN_K):
+      ScreenRecording = true;
+      break;
+
+    case KN_P:
+      PauseUntilPress();
+      break;
+
+    case KN_O:
+      PlaceHelicopter(AIRCRAFT_ORCA);
+      break;
+
+    case KN_B:
+      PlaceHelicopter(AIRCRAFT_HELICOPTER);
+      break;
+
+    case KN_T:
+      PlaceHelicopter(AIRCRAFT_TRANSPORT);
+      break;
+
+    case Alt(KN_B):
+      TheDebugState().set_instant_build(!TheDebugState().instant_build());
+      break;
+
+    case KN_GRAVE:
+      ExplodeAtMouse();
+      break;
+
+    // Plays the end of the GDI campaign.
+    case KN_Z:
+      GDI_Ending();
+      break;
+
+    case KN_C:
+      ToggleBuildAnything();
+      break;
+
+    case Alt(KN_Z):
+      TheMap().ToggleWidenedArea();
+      break;
+
+    case Alt(KN_W):
+      ThePlayer()->Flag_To_Win();
+      break;
+
+    case Alt(KN_L):
+      ThePlayer()->Flag_To_Lose();
+      break;
+
+    case KN_F:
+      TheDebugState().set_trace_path_search(
+          !TheDebugState().trace_path_search());
+      break;
+
+    // Removes the selected object from the game; its destructor takes it off
+    // the map and out of the selection.
+    case KN_DELETE:
+      if (ObjectClass* object = SelectedObject()) {
+        base::DeletePooled(object);
+      }
+      break;
+
+    // Damages the selected object a little.
+    case Shift(KN_DELETE):
+      if (ObjectClass* object = SelectedObject()) {
+        int damage = 50;
+        object->Take_Damage(damage, 0, WARHEAD_SA);
+      }
+      break;
+
+    // Disbands the first team in the heap.
+    case KN_D:
+      if (TheObjectHeaps().team().Count() > 0) {
+        base::DeletePooled(TheObjectHeaps().team().ActiveAt(0));
+      }
+      break;
+
+    // Toggles drawing each cell's numbers instead of its terrain.
+    case KN_F3:
+      TheDebugState().set_show_cell_info(!TheDebugState().show_cell_info());
+      TheMap().Flag_To_Redraw(true);
+      break;
+
+    case KN_F4:
+      if (TheSession().type() == GAME_NORMAL) {
+        ToggleShroud();
+      }
+      break;
+
+    // Also in a multiplayer game.
+    case Ctrl(KN_F4):
+      ToggleShroud();
+      break;
+
+    case KN_F7:
+      if (const auto* techno =
+              dynamic_cast<const TechnoClass*>(SelectedObject())) {
+        DrawRanges(*techno);
+      }
+      break;
+
+    default:
+      break;
   }
 }
 

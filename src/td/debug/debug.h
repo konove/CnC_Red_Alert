@@ -18,9 +18,19 @@
 #ifndef CNC_RED_ALERT_TD_DEBUG_DEBUG_H_
 #define CNC_RED_ALERT_TD_DEBUG_DEBUG_H_
 
+// File: The developers' debug keys.
+
+#include "engine/window/keyboard.h"
+
 namespace td {
 
-void Debug_Key(unsigned input);
+// Acts on a debug key, or does nothing when `key` is not one. The caller has
+// checked developer_mode(). `key` carries the modifiers held; a mouse button, a
+// gadget's key and a key release match no debug key.
+//
+// The keys change the game directly rather than through the event queue, so in
+// a multiplayer game they put this machine out of step with the others.
+void HandleDebugKey(engine::window::KeyNumber key);
 
 }  // namespace td
 

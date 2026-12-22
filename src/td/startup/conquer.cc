@@ -829,7 +829,7 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
 
   if constexpr (config::kCheatKeysEnabled) {
     if (TheDebugState().developer_mode() && input && !IsRelease(input)) {
-      Debug_Key(input);
+      HandleDebugKey(input);
     }
   }
 }
