@@ -3,8 +3,11 @@
 #include "ra/debug/debug.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
+#include "base/array.h"
+#include "base/bit.h"
 #include "base/fixed.h"
 #include "base/pooled.h"
 #include "base/rect.h"
@@ -18,11 +21,13 @@
 #include "game/ui/input.h"
 #include "game/ui/standard_colors.h"
 #include "gtest/gtest.h"
+#include "magic_enum/magic_enum.hpp"
 #include "ra/assets/screen.h"
 #include "ra/core/cell.h"
 #include "ra/core/config.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
+#include "ra/core/type_heaps.h"
 #include "ra/data/rules.h"
 #include "ra/debug/debug_state.h"
 #include "ra/map/display.h"
@@ -30,10 +35,14 @@
 #include "ra/map/vortex.h"
 #include "ra/map/world.h"
 #include "ra/objects/aircraft.h"
+#include "ra/objects/anim.h"
+#include "ra/objects/building.h"
 #include "ra/objects/cell.h"
 #include "ra/objects/house.h"
 #include "ra/objects/type.h"
 #include "ra/objects/unit.h"
+#include "ra/objects/warhead.h"
+#include "ra/objects/weapon.h"
 #include "ra/screens/hotkeys.h"
 #include "ra/startup/game_state.h"
 #include "ra/startup/ui_test_util.h"
@@ -52,6 +61,8 @@ constexpr Cell kViewCell = Cell::FromXY(20, 30);
 constexpr Cell kCell = Cell::FromXY(28, 37);
 // The whole map less its one-cell border, in cells.
 constexpr base::Rect kWholeMap{1, 1, MAP_CELL_W - 2, MAP_CELL_H - 2};
+// The name of each type a test makes; a type keeps the pointer.
+constexpr const char* kTestName = "TEST";
 
 // Where the center of `cell` is on the screen.
 int ScreenX(const Cell cell) {
@@ -101,11 +112,50 @@ class DebugKeyTest : public UiFixture {
     GroundType& clear = TheRules().ground().at(LAND_CLEAR);
     clear.Cost.at(SPEED_TRACK) = Fixed(1);
     clear.Cost.at(SPEED_WHEEL) = Fixed(1);
+    ThePlayer()->ArmorBias = Fixed(1);
     PointAt(kCell);
   }
 
   static void PointAt(const Cell cell) {
     game::TheMouse().RecordPosition(ScreenX(cell), ScreenY(cell));
+  }
+
+  // A jeep of the player's in `cell`, the only object selected.
+  static UnitClass* SelectJeepAt(const Cell cell) {
+    auto* jeep = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_GREECE);
+    EXPECT_NE(jeep, nullptr);
+    EXPECT_TRUE(jeep->Unlimbo(cell.Center(), game::Direction::kNorth));
+    TheWorld().current_object().push_back(jeep);
+    return jeep;
+  }
+
+  // A war factory of the player's at kCell.
+  static BuildingClass* PlaceWarFactory() {
+    InitBuildingTypes();
+    TheObjectHeaps().building().Reset(1);
+    BuildingTypeClass::As_Reference(STRUCT_WEAP).MaxStrength = 100;
+    auto* factory = base::NewPooled<BuildingClass>(STRUCT_WEAP, HOUSE_GREECE);
+    EXPECT_NE(factory, nullptr);
+    // With no rules loaded a building is only placed while a scenario is read.
+    TheWorld().scenario_init()++;
+    EXPECT_TRUE(factory->Unlimbo(kCell.Center(), game::Direction::kNorth));
+    TheWorld().scenario_init()--;
+    factory->IsDiscoveredByPlayer = true;
+    return factory;
+  }
+
+  // The warheads, which do full damage to everything. The three an explosion
+  // picks from have the fireballs they have in the game's rules.
+  static void InitWarheads() {
+    TheTypeHeaps().warhead().Reset(magic_enum::enum_count<WarheadType>());
+    for (const WarheadType type : magic_enum::enum_values<WarheadType>()) {
+      const auto* warhead = base::NewPooled<WarheadTypeClass>(kTestName);
+      ASSERT_NE(warhead, nullptr);
+      ASSERT_EQ(warhead->ID, static_cast<int>(type));
+    }
+    WarheadTypeClass::As_Pointer(WARHEAD_HE)->ExplosionSet = 5;
+    WarheadTypeClass::As_Pointer(WARHEAD_AP)->ExplosionSet = 4;
+    WarheadTypeClass::As_Pointer(WARHEAD_FIRE)->ExplosionSet = 3;
   }
 };
 
@@ -173,7 +223,233 @@ TEST_F(DebugKeyTest, AltZForgetsTheAreaOfTheMissionBefore) {
   EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 20, 25));
 }
 
-TEST_F(DebugKeyTest, CtrlF4TogglesTheShroudOnce) {
+TEST_F(DebugKeyTest, BackspaceClosesTheOpenVortex) {
+  HandleDebugKey(KN_BACKSPACE);
+  ChronalVortexClass& vortex = TheWorld().chronal_vortex();
+  ASSERT_TRUE(vortex.Is_Active());
+  const std::vector<std::byte> open = Save(vortex);
+
+  HandleDebugKey(KN_BACKSPACE);
+
+  // It is still there while it fades, so ask what a save holds of it.
+  EXPECT_NE(Save(vortex), open);
+}
+
+TEST_F(DebugKeyTest, JStartsTheMotionCapture) {
+  HandleDebugKey(KN_J);
+
+  EXPECT_TRUE(TheDebugState().motion_capture());
+}
+
+TEST_F(DebugKeyTest, PGivesEverySpecialWeaponReadyForOneUse) {
+  HandleDebugKey(KN_P);
+
+  for (const SpecialWeaponType weapon :
+       magic_enum::enum_values<SpecialWeaponType>()) {
+    EXPECT_TRUE(ThePlayer()->SuperWeapon.at(weapon).Is_One_Time());
+    EXPECT_TRUE(ThePlayer()->SuperWeapon.at(weapon).Is_Ready());
+  }
+  EXPECT_EQ(base::At(TheMap().Column, 1).BuildableCount,
+            static_cast<int>(magic_enum::enum_count<SpecialWeaponType>()));
+}
+
+TEST_F(DebugKeyTest, IFlashesThePowerBar) {
+  TheMap().IsPowerToRedraw = false;
+
+  HandleDebugKey(KN_I);
+
+  EXPECT_TRUE(TheMap().IsPowerToRedraw);
+}
+
+TEST_F(DebugKeyTest, BPutsALongbowOnTheMap) {
+  HandleDebugKey(KN_B);
+
+  ASSERT_EQ(TheObjectHeaps().aircraft().Count(), 1);
+  EXPECT_EQ(TheObjectHeaps().aircraft().ActiveAt(0)->Class->Type,
+            AIRCRAFT_LONGBOW);
+}
+
+TEST_F(DebugKeyTest, AHelicopterPastTheLimitIsNotMade) {
+  TheObjectHeaps().aircraft().Reset(1);
+  HandleDebugKey(KN_O);
+  PointAt(Cell::FromXY(30, 37));
+
+  HandleDebugKey(KN_B);
+
+  EXPECT_EQ(TheObjectHeaps().aircraft().Count(), 1);
+}
+
+TEST_F(DebugKeyTest, GraveExplodesAtTheMouse) {
+  InitWarheads();
+  TheTypeHeaps().anim().Reset(magic_enum::enum_count<AnimType>());
+  AnimTypeClass::Init_Heap();
+  for (const AnimType type : magic_enum::enum_values<AnimType>()) {
+    // There is no artwork to count the stages of.
+    TheTypeHeaps().anim().ActiveAt(static_cast<int>(type))->Stages = 1;
+  }
+  TheObjectHeaps().anim().Reset(4);
+  TheRules().MaxDamage = 1000;
+  UnitTypeClass::As_Reference(UNIT_JEEP).MaxStrength = 100;
+  UnitTypeClass::As_Reference(UNIT_JEEP).Explosion = ANIM_NONE;
+  SelectJeepAt(kCell);
+
+  HandleDebugKey(KN_GRAVE);
+
+  EXPECT_EQ(TheObjectHeaps().unit().Count(), 0);
+  ASSERT_GE(TheObjectHeaps().anim().Count(), 1);
+  EXPECT_EQ(Cell::Containing(TheObjectHeaps().anim().ActiveAt(0)->Coord),
+            kCell);
+}
+
+TEST_F(DebugKeyTest, COffersWhatTheTechLevelForbids) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build never lets the player build everything";
+  }
+  UnitTypeClass& type = UnitTypeClass::As_Reference(UNIT_JEEP);
+  type.Level = 5;
+  ThePlayer()->Control.TechLevel = 1;
+  // The factory decides whose units it builds.
+  type.Ownable = base::Bit<uint32_t>(PlaceWarFactory()->ActLike);
+  const auto& units = base::At(TheMap().Column, 1);
+  ASSERT_EQ(units.BuildableCount, 0);
+
+  HandleDebugKey(KN_C);
+
+  EXPECT_TRUE(TheDebugState().build_anything());
+  EXPECT_TRUE(ThePlayer()->IsRecalcNeeded);
+  ASSERT_EQ(units.BuildableCount, 1);
+  EXPECT_EQ(base::At(units.Buildables, 0).BuildableID,
+            static_cast<int>(UNIT_JEEP));
+
+  HandleDebugKey(KN_C);
+  EXPECT_FALSE(TheDebugState().build_anything());
+}
+
+TEST_F(DebugKeyTest, CLeavesTheSidebarAloneWhileAScenarioIsRead) {
+  UnitTypeClass& type = UnitTypeClass::As_Reference(UNIT_JEEP);
+  type.Level = 1;
+  ThePlayer()->Control.TechLevel = 1;
+  // The factory decides whose units it builds.
+  type.Ownable = base::Bit<uint32_t>(PlaceWarFactory()->ActLike);
+  TheWorld().scenario_init()++;
+
+  HandleDebugKey(KN_C);
+
+  TheWorld().scenario_init()--;
+  EXPECT_TRUE(TheDebugState().build_anything());
+  EXPECT_EQ(base::At(TheMap().Column, 1).BuildableCount, 0);
+}
+
+TEST_F(DebugKeyTest, AltWWinsTheMission) {
+  HandleDebugKey(Alt(KN_W));
+
+  EXPECT_TRUE(ThePlayer()->IsToWin);
+  EXPECT_FALSE(ThePlayer()->IsToLose);
+}
+
+TEST_F(DebugKeyTest, AltLLosesTheMission) {
+  HandleDebugKey(Alt(KN_L));
+
+  EXPECT_TRUE(ThePlayer()->IsToLose);
+  EXPECT_FALSE(ThePlayer()->IsToWin);
+}
+
+TEST_F(DebugKeyTest, DeleteRemovesTheSelectedUnit) {
+  SelectJeepAt(kCell)->IsSelected = true;
+
+  HandleDebugKey(KN_DELETE);
+
+  EXPECT_EQ(TheObjectHeaps().unit().Count(), 0);
+  EXPECT_TRUE(TheWorld().current_object().empty());
+  EXPECT_EQ(TheMap().at(kCell).Cell_Occupier(), nullptr);
+}
+
+// Delete sells a building instead of removing it, and one without the artwork
+// of its construction, as here, cannot be sold.
+TEST_F(DebugKeyTest, DeleteDoesNotRemoveABuildingOutright) {
+  BuildingClass* factory = PlaceWarFactory();
+  TheWorld().current_object().push_back(factory);
+
+  HandleDebugKey(KN_DELETE);
+
+  ASSERT_EQ(TheObjectHeaps().building().Count(), 1);
+  EXPECT_FALSE(factory->IsInLimbo);
+}
+
+TEST_F(DebugKeyTest, ShiftDeleteDamagesTheSelectedUnit) {
+  InitWarheads();
+  TheRules().MaxDamage = 1000;
+  UnitTypeClass::As_Reference(UNIT_JEEP).MaxStrength = 200;
+  const UnitClass* jeep = SelectJeepAt(kCell);
+
+  HandleDebugKey(Shift(KN_DELETE));
+
+  EXPECT_EQ(jeep->Strength, 150);
+}
+
+TEST_F(DebugKeyTest, InsertHangsAnotherOfTheSelectedUnitOnTheCursor) {
+  SelectJeepAt(kCell);
+
+  HandleDebugKey(KN_INSERT);
+
+  EXPECT_EQ(TheMap().PendingObject, &UnitTypeClass::As_Reference(UNIT_JEEP));
+  EXPECT_EQ(TheMap().PendingHouse, HOUSE_GREECE);
+  ASSERT_NE(TheMap().PendingObjectPtr, nullptr);
+  EXPECT_TRUE(TheMap().PendingObjectPtr->IsInLimbo);
+  EXPECT_EQ(TheMap().ZoneCell, kCell);
+  EXPECT_FALSE(TheMap().CursorSize.empty());
+}
+
+TEST_F(DebugKeyTest, InsertPastTheUnitLimitLeavesTheCursorAlone) {
+  TheObjectHeaps().unit().Reset(1);
+  SelectJeepAt(kCell);
+
+  HandleDebugKey(KN_INSERT);
+
+  EXPECT_EQ(TheMap().PendingObjectPtr, nullptr);
+  EXPECT_TRUE(TheMap().CursorSize.empty());
+}
+
+TEST_F(DebugKeyTest, KeysForTheSelectedObjectNeedOne) {
+  SelectJeepAt(kCell);
+  TheWorld().current_object().clear();
+
+  HandleDebugKey(KN_DELETE);
+  HandleDebugKey(Shift(KN_DELETE));
+  HandleDebugKey(KN_INSERT);
+  HandleDebugKey(KN_F7);
+
+  EXPECT_EQ(TheObjectHeaps().unit().Count(), 1);
+  EXPECT_EQ(TheMap().PendingObjectPtr, nullptr);
+}
+
+TEST_F(DebugKeyTest, VAndF3ToggleTheCellNumbers) {
+  HandleDebugKey(KN_V);
+  EXPECT_TRUE(TheDebugState().show_cell_info());
+
+  HandleDebugKey(KN_F3);
+  EXPECT_FALSE(TheDebugState().show_cell_info());
+}
+
+TEST_F(DebugKeyTest, AKeyThatIsNoDebugKeyDoesNothing) {
+  SelectJeepAt(kCell);
+
+  HandleDebugKey(KN_Y);
+
+  EXPECT_EQ(TheObjectHeaps().unit().Count(), 1);
+  EXPECT_FALSE(TheDebugState().unshroud());
+}
+
+TEST_F(DebugKeyTest, CtrlF4TogglesTheShroud) {
+  HandleDebugKey(Ctrl(KN_F4));
+  EXPECT_TRUE(TheDebugState().unshroud());
+
+  HandleDebugKey(Ctrl(KN_F4));
+  EXPECT_FALSE(TheDebugState().unshroud());
+}
+
+// In a single-player game Keyboard_Process() has a key of its own for this.
+TEST_F(DebugKeyTest, CtrlF4TogglesTheShroudOnceInASinglePlayerGame) {
   if constexpr (!config::kCheatKeysEnabled) {
     GTEST_SKIP() << "This build has no debug keys";
   }
@@ -195,13 +471,6 @@ class RangeCircleTest : public DebugKeyTest {
     UnitTypeClass& type = UnitTypeClass::As_Reference(UNIT_JEEP);
     type.SightRange = kSightCells;
     type.PrimaryWeapon = nullptr;
-  }
-
-  static void SelectJeepAt(const Cell cell) {
-    auto* jeep = base::NewPooled<UnitClass>(UNIT_JEEP, HOUSE_GREECE);
-    ASSERT_NE(jeep, nullptr);
-    ASSERT_TRUE(jeep->Unlimbo(cell.Center(), game::Direction::kNorth));
-    TheWorld().current_object().push_back(jeep);
   }
 
   // How many pixels of the screen's rows `top` up to `bottom` are `color`.
@@ -230,6 +499,26 @@ TEST_F(RangeCircleTest, F7DrawsTheSightRangeAroundTheUnit) {
   EXPECT_EQ(view.GetPixel(ScreenX(kCell), ScreenY(kCell) - radius),
             game::kWhite);
   EXPECT_EQ(CountPixels(game::kWhite, 0, ScreenY(kCell) - radius - 1), 0);
+}
+
+TEST_F(RangeCircleTest, F7DrawsTheWeaponRangeInRed) {
+  TheTypeHeaps().weapon().Reset(1);
+  auto* weapon = base::NewPooled<WeaponTypeClass>(kTestName);
+  ASSERT_NE(weapon, nullptr);
+  weapon->Range = 3 * game::kCellWidthLeptons;
+  UnitTypeClass::As_Reference(UNIT_JEEP).PrimaryWeapon = weapon;
+  const UnitClass* jeep = SelectJeepAt(kCell);
+
+  HandleDebugKey(KN_F7);
+
+  // The circle is around the muzzle, which is a little off the unit's center.
+  const Coordinate muzzle = jeep->Fire_Coord(0);
+  int x = 0;
+  int y = 0;
+  ASSERT_TRUE(TheMap().Coord_To_Pixel(muzzle, x, y));
+  EXPECT_EQ(TheScreen().visible_view().GetPixel(
+                kViewX + x, kViewY + y - (3 * game::kCellHeightPixels)),
+            game::kRed);
 }
 
 TEST_F(RangeCircleTest, F7DrawsNothingOutsideTheMapView) {
