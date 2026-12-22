@@ -20,6 +20,7 @@
 #include "gtest/gtest.h"
 #include "ra/assets/screen.h"
 #include "ra/core/cell.h"
+#include "ra/core/config.h"
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
 #include "ra/data/rules.h"
@@ -33,6 +34,7 @@
 #include "ra/objects/house.h"
 #include "ra/objects/type.h"
 #include "ra/objects/unit.h"
+#include "ra/screens/hotkeys.h"
 #include "ra/startup/game_state.h"
 #include "ra/startup/ui_test_util.h"
 
@@ -169,6 +171,19 @@ TEST_F(DebugKeyTest, AltZForgetsTheAreaOfTheMissionBefore) {
 
   HandleDebugKey(Alt(KN_Z));
   EXPECT_EQ(PlayableArea(), base::Rect(50, 60, 20, 25));
+}
+
+TEST_F(DebugKeyTest, CtrlF4TogglesTheShroudOnce) {
+  if constexpr (!config::kCheatKeysEnabled) {
+    GTEST_SKIP() << "This build has no debug keys";
+  }
+  engine::window::KeyNumber key = Ctrl(KN_F4);
+  Keyboard_Process(key);
+  EXPECT_TRUE(TheDebugState().unshroud());
+
+  key = Ctrl(KN_F4);
+  Keyboard_Process(key);
+  EXPECT_FALSE(TheDebugState().unshroud());
 }
 
 // A selected jeep that sees two cells far and has no weapon.

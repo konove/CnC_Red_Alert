@@ -138,6 +138,8 @@ void Keyboard_Process(engine::window::KeyNumber& input) {
         (TheSession().Type == GAME_NORMAL)) {
       TheDebugState().set_unshroud(!TheDebugState().unshroud());
       TheMap().Flag_To_Redraw(true);
+      // HandleDebugKey() toggles it on Ctrl+F4, which would undo this.
+      input = KN_NONE;
     }
 
     if (TheDebugState().developer_mode() && input == KN_SLASH) {
