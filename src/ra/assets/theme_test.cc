@@ -582,19 +582,31 @@ TEST_F(ThemePlaybackTest, AQueuedScoreWaitsForTheVolumeToComeBack) {
   EXPECT_TRUE(TheThemePlayer().IsPlaying());
 }
 
-TEST_F(ThemePlaybackTest, SoundTurnedOffLeavesAPlayingScoreAlone) {
+// The quiet flag keeps scores from starting. One that already plays is still
+// reported and can still be stopped.
+TEST_F(ThemePlaybackTest, StopEndsAScoreAfterSoundIsTurnedOff) {
   TheThemePlayer().PlayNow(Theme::kBigf);
   TheDebugState().set_quiet(true);
+  EXPECT_TRUE(TheThemePlayer().IsPlaying());
 
-  // The player reports silence and will not touch the mixer, Stop() included.
-  EXPECT_FALSE(TheThemePlayer().IsPlaying());
-  TheThemePlayer().Stop();
   TheThemePlayer().Queue(Theme::kFac1);
-  TheThemePlayer().AI();
+  TheThemePlayer().Stop();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kNone);
 
   TheDebugState().set_quiet(false);
-  EXPECT_TRUE(TheThemePlayer().IsPlaying());
-  EXPECT_EQ(TheThemePlayer().current_theme(), Theme::kBigf);
+  TheThemePlayer().AI();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
+}
+
+TEST_F(ThemePlaybackTest, StopForgetsTheQueuedScoreWithoutASoundDevice) {
+  TheThemePlayer().Queue(Theme::kBigf);
+  engine::audio::TheAudio().Close();
+  TheThemePlayer().Stop();
+
+  ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
+  TheThemePlayer().AI();
+  EXPECT_FALSE(TheThemePlayer().IsPlaying());
 }
 
 }  // namespace

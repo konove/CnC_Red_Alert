@@ -260,8 +260,7 @@ void ThemePlayer::PlayNow(const Theme theme) {
 }
 
 bool ThemePlayer::IsPlaying() const {
-  return AudioIsOn() && stream_handle_ != -1 &&
-         engine::audio::TheAudio().IsPlaying(stream_handle_);
+  return engine::audio::TheAudio().IsPlaying(stream_handle_);
 }
 
 int ThemePlayer::DurationSeconds(const Theme theme) {
@@ -321,17 +320,9 @@ void ThemePlayer::SetThemeControl(const Theme theme, const int first_scenario,
 }
 
 void ThemePlayer::Stop() {
-  // With the sound off the mixer is left alone, and so is the record of what
-  // it may still be playing.
-  if (!AudioIsOn()) {
-    return;
-  }
-
-  if (stream_handle_ != -1) {
-    engine::audio::TheAudio().Stop(stream_handle_);
-    stream_handle_ = -1;
-  }
-  // Also when no score was started: one that is only queued must not start.
+  // The mixer ignores the -1 of no score and the handle of one that has ended.
+  engine::audio::TheAudio().Stop(stream_handle_);
+  stream_handle_ = -1;
   current_theme_ = Theme::kNone;
   pending_theme_ = Theme::kNone;
 }
