@@ -391,8 +391,9 @@ void ServiceRealTimeFor(const int ticks) {
 void ServiceBackgroundTasks() {
   // Music and speech maintenance
   if (engine::audio::TheAudio().is_open()) {
-    engine::audio::TheAudio().PumpStreams();
     TheThemePlayer().AI();
+    // After AI(), so that a score it starts gets its first block at once.
+    engine::audio::TheAudio().PumpStreams();
     ServiceSpeech();
   }
 

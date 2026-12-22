@@ -289,10 +289,6 @@ void ThemePlayer::AI() {
     PlayNow(pending_theme_);
     pending_theme_ = Theme::kPickAnother;
   }
-
-  if (AudioIsOn()) {
-    engine::audio::TheAudio().PumpStreams();
-  }
 }
 
 void ThemePlayer::Queue(const Theme theme) {

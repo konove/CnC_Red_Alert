@@ -157,8 +157,9 @@ class ThemePlayer {
   // carry a different set of scores.
   void ScanThemeFiles();
 
-  // Starts the pending score once the current one has ended, and keeps the
-  // mixer's streamed scores fed. Call it every frame.
+  // Starts the pending score once the current one has ended. Call it every
+  // frame. The caller feeds the score to the mixer with
+  // AudioMixer::PumpStreams().
   void AI();
 
   // Fades the music out and keeps it silent until a score is queued.
