@@ -1,4 +1,4 @@
-// Tests the inline direction and adjacency helpers of ra/core/coord.h.
+// Tests the coordinate and cell geometry of ra/core/coord.h.
 
 #include "ra/core/coord.h"
 

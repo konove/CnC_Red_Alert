@@ -16,9 +16,6 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Coordinate system utilities: conversions, distance calculations, movement,
-// and cell spillage lists. Called frequently during gameplay.
-
 #include "ra/core/coord.h"
 
 #include <absl/log/check.h>
@@ -55,9 +52,9 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   const int x = coord.x();
   const int y = coord.y();
 
-  // Convert the rect from coord-relative to absolute world leptons. Each edge
-  // is a 16-bit lepton word, so a rect reaching past the world's left or top
-  // edge wraps, as it always has.
+  // The rect in world leptons. Each edge is a 16-bit lepton word, so a rect
+  // reaching past the world's left or top edge wraps to a left or top beyond
+  // its right or bottom, and the loops below find no cells.
   const int left = static_cast<uint16_t>(
       x + static_cast<int16_t>(Pixel_To_Lepton(rect.x())));
   const int top = static_cast<uint16_t>(
@@ -72,6 +69,8 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
   const int cell_top = Lepton_Cell(top);
   const int cell_bottom = Lepton_Cell(bottom);
 
+  // A rect that covers more cells than fit is cut short, leaving room for the
+  // terminator.
   int count = 0;
   static int16_t offsets[128];
   std::span<int16_t> ptr(offsets);
@@ -111,7 +110,7 @@ Coordinate Coord_Scatter(const Coordinate coord, const int distance,
       coord, RandomPick(game::Direction::kNorth, kMaxRandomDirection),
       static_cast<uint16_t>(distance));
 
-  // If the move overflowed the valid coordinate range, discard it.
+  // The point is off the map: stay where we were.
   if (result.packed() & kHighCoordMask) {
     result = coord;
   }
@@ -123,7 +122,6 @@ Coordinate Coord_Scatter(const Coordinate coord, const int distance,
   return result;
 }
 
-// "Dragon Strike" approximation: max + min/2. Fast and avoids sqrt.
 int Distance(const Coordinate coord1, const Coordinate coord2) {
   int diff1 = coord1.y() - coord2.y();
   if (diff1 < 0) {
@@ -147,6 +145,8 @@ int Distance(const Target target1, const Target target2) {
 
 std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
                                              int maxsize) {
+  // The cells touched by an image of at most one cell, by the direction in
+  // which it spills out of its own cell.
   static const int16_t
       kFacingOffsets[static_cast<int>(magic_enum::enum_count<game::Facing>()) +
                      1][5] = {
@@ -161,15 +161,20 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
           {0, kRefreshEol, 0, 0, 0}                              // non-moving.
   };
   static int16_t computed_offsets[10];
-  // 4-bit index encoding: bit3=south, bit2=north, bit1=east, bit0=west.
-  // Maps each spill combination to a kFacingOffsets row index. -1 = invalid.
+  // Maps the sides an image spills over to a row of kFacingOffsets. The index
+  // has one bit per side: 8 south, 4 north, 2 east, 1 west. -1 marks the
+  // combinations that cannot occur: opposite sides at once.
   static constexpr signed char kSpillToFacing[16] = {
       8, 6, 2, -1, 0, 7, 1, -1, 4, 5, 3, -1, -1, -1, -1, -1};
   int index = 0;
   int x = 0;
   int y = 0;
 
-  // Objects larger than 2 tiles use a prebuilt 5x5 cell region.
+  // An object larger than two cells gets the whole 5x5 block around its cell.
+  //
+  // TODO: VesselClass::Overlap_List() skips the first element to leave out the
+  // object's own cell, which is not first here. So a vessel overlaps its own
+  // cell but never the block's upper right corner, (+2, -2).
   if (maxsize > game::kCellWidthPixels * 2) {
     static constexpr int16_t _gigundo[] = {
         -((2 * MAP_CELL_W) - 2), -((2 * MAP_CELL_W) - 1),
@@ -188,11 +193,12 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
     return _gigundo;
   }
 
-  // Objects between 1-2 tiles: compute overlap by checking which cell
-  // boundaries the bounding box crosses. Cheaper than redundant redraws.
+  // An object of one to two cells reaches at most the eight neighbours. Finding
+  // out which ones is cheaper than redrawing a cell for nothing.
   if (maxsize > game::kCellWidthPixels) {
     maxsize = std::min(maxsize, game::kCellWidthPixels * 2) / 2;
 
+    // The object's center in pixels from its cell's upper left corner.
     x = game::kCellWidthPixels * coord.sub_x() / game::kCellWidthLeptons;
     y = game::kCellHeightPixels * coord.sub_y() / game::kCellHeightLeptons;
     const int left = x - maxsize;
@@ -229,15 +235,16 @@ std::span<const int16_t> Coord_Spillage_List(const Coordinate coord,
     return computed_offsets;
   }
 
-  // Lepton threshold: how far from cell center before spilling into neighbors.
+  // How far, in leptons, the object's center can be from its cell's center
+  // before the image spills into the next cell.
   const int spill_threshold =
       base::At(Pixel2Lepton, (game::kCellWidthPixels - maxsize) / 2);
 
+  // The object's center in leptons from its cell's center, which is at 0x80.
   x = coord.sub_x() - 0x0080;
   y = coord.sub_y() - 0x0080;
-  // The north/south and east/west bits are set with "else if" so that opposing
-  // pairs can never both be set. That keeps index away from the -1 entries in
-  // kSpillToFacing, which stand for combinations that cannot occur.
+  // "else if" keeps opposite sides from both being set, and so the index away
+  // from the -1 entries of kSpillToFacing.
   if (y > spill_threshold) {
     index += 8;  // Spilling South.
   } else if (y < -spill_threshold) {

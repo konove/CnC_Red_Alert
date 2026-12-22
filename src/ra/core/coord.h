@@ -1,3 +1,10 @@
+// Geometry on Red Alert's coordinates and cells: distances, directions, moves
+// and neighbours, and the lists of the cells an object's image covers.
+//
+// A cell offset list holds differences between cell indices (MAP_CELL_W is one
+// row down), relative to the cell an object stands in. It ends at kRefreshEol,
+// not at the end of its span, which may be longer.
+
 #ifndef CNC_RED_ALERT_RA_CORE_COORD_H_
 #define CNC_RED_ALERT_RA_CORE_COORD_H_
 
@@ -13,25 +20,35 @@
 
 namespace ra {
 
-// Returns a list of cell offsets that a dirty rectangle overlaps, relative to
-// the cell containing `coord`. The list is kRefreshEol-terminated. If
-// `no_center` is true, the center cell (offset 0) is excluded.
+// Returns the offset list of the cells that `rect` touches, relative to the
+// cell `coord` lies in. `rect` is in pixels, its corner relative to `coord`. If
+// `no_center` is true, the cell `coord` lies in (offset 0) is left out. An
+// empty `rect` gives an empty list, and so does one that reaches past the
+// world's left or top edge.
+//
+// The list lies in a static buffer that the next call overwrites.
 std::span<const int16_t> Coord_Spillage_List(Coordinate coord,
                                              const base::Rect& rect,
                                              bool no_center = true);
 
-// Moves `start` by `distance` leptons in the given `facing` direction.
+// Returns `start` moved `distance` leptons in direction `facing`. A distance
+// of 0x8000 or more moves backwards, and a move past the edge of the world
+// wraps around: there is no map edge check.
 Coordinate Coord_Move(Coordinate start, game::Direction facing,
                       uint16_t distance);
 
-// Returns a random coordinate within `distance` pixels of `coord`. If `lock`
-// is true, the result is snapped to the nearest cell center.
+// Returns the point `distance` leptons from `coord` in a random direction, or
+// `coord` itself if that point is off the map. To scatter over an area, pass a
+// random distance. If `lock` is true, the result is the center of the cell it
+// lies in.
+//
+// Draws the direction from the synchronized random stream.
 Coordinate Coord_Scatter(Coordinate coord, int distance, bool lock = false);
 
-// Returns the coordinate `x` and `y` pixels right of and below the map's upper
-// left corner, each rounded to the nearest lepton. Mouse positions come
-// through here; the caller adds the tactical view's own coordinate to get a
-// position in the world.
+// Returns the offset `x` pixels right and `y` pixels down as a coordinate, for
+// adding to a position: a building's exit point, a tree's base, or the mouse's
+// place in the tactical view. Each component is rounded to a whole lepton, and
+// a negative one wraps to its 16-bit word, which operator+ undoes.
 inline Coordinate CoordFromPixels(const int x, const int y) noexcept {
   return Coordinate::FromLeptons(Pixel_To_Lepton(x), Pixel_To_Lepton(y));
 }
@@ -67,7 +84,7 @@ inline Coordinate AdjacentCell(const Coordinate coord,
 // Returns the cell next to `cell` in direction `dir`. A `dir` outside the eight
 // facings, Facing::kNone included, wraps into them. No map edge check:
 // stepping off the east or west edge lands on the opposite edge of a
-// neighbouring row.
+// neighbouring row, and off the north edge on a negative index.
 inline Cell AdjacentCell(const Cell cell, const game::Facing dir) {
   // Wrapped so that Facing::kNone (-1) does not index before the start of
   // the table.
@@ -80,43 +97,52 @@ inline Cell AdjacentCell(const Cell cell, const game::Direction dir) {
   return AdjacentCell(cell, game::NearestFacing(dir));
 }
 
-// Calculates the Direction from one cell to another (8-direction accuracy).
+// Returns the direction from `cell1` to `cell2` as one of the eight compass
+// points, unlike the Coordinate overload above.
 inline game::Direction DirectionBetween(Cell cell1, Cell cell2) {
   return game::Direction8Toward({cell1.x(), cell1.y()}, {cell2.x(), cell2.y()});
 }
 
-// Returns the lepton distance between two coordinates using the "Dragon
-// Strike" approximation: max(dx,dy) + min(dx,dy)/2.
+// Returns the approximate distance between two coordinates in leptons: the
+// longer axis difference plus half the shorter one (the "Dragon Strike"
+// method). Exact along an axis, up to 12% long in between.
 int Distance(Coordinate coord1, Coordinate coord2);
 
-// Returns the lepton distance between two targets. Both targets must be valid.
+// As above, between two targets. A target that is not on the map, such as
+// Target{}, counts as Coordinate{}, the world's upper left corner.
 int Distance(Target target1, Target target2);
 
-// Returns a kRefreshEol-terminated list of cell offsets that an object of
-// `maxsize` pixels overlaps. Limited to maxsize <= 48 for the lookup path;
-// larger objects use a manually computed or prebuilt 5x5 table.
+// Returns the offset list of the cells that a square image `maxsize` pixels on
+// a side, centered on `coord`, touches. Above 48 pixels (two cells) the list is
+// always the 5x5 block around the object's cell, which an image more than 96
+// pixels across can reach past.
+//
+// Up to 48 pixels the object's own cell (offset 0) comes first, so callers that
+// want only the others skip one element. In the 5x5 block it is in the middle.
+//
+// The list may lie in a static buffer that the next call overwrites.
 std::span<const int16_t> Coord_Spillage_List(Coordinate coord, int maxsize);
 
-// Rescales a value from an old range to a new range with rounding.
-// Maps: (value / old_base) * new_base
+// Returns `value`, a position in 0..old_base, as the matching position in
+// 0..new_base, rounded to the nearest. Returns 0xFFFF if `old_base` is 0 or the
+// result would be larger, as the fixed-point functions this replaced did.
 constexpr uint32_t Rescale(const uint32_t value, const uint32_t old_base,
                            const uint32_t new_base) {
   if (old_base == 0) {
-    return 0xFFFF;  // Maintain existing sentinel behavior
+    return 0xFFFF;
   }
 
-  // Use uint64_t for intermediate product to prevent 32-bit overflow.
-  // This is critical for maintainability and correctness.
+  // The product of two 32-bit values needs 64 bits.
   const uint64_t intermediate = static_cast<uint64_t>(value) * new_base;
   const uint64_t rounded = (intermediate + (old_base / 2)) / old_base;
 
-  // Cast back to uint32_t, ensuring we don't exceed the original sentinel
-  // range.
   return static_cast<uint32_t>(std::min<uint64_t>(rounded, 0xFFFF));
 }
 
-// Copies a cell offset list, stopping early at the kRefreshEol terminator.
-// At most len elements are written, so dest must have room for that many.
+// Copies an offset list, its kRefreshEol included, so that it outlives the next
+// call to the function whose static buffer it lies in. At most `len` elements
+// are written, and `dest` must have room for that many; a longer list is cut
+// short and then has no terminator.
 void List_Copy(std::span<const int16_t> source, int len,
                std::span<int16_t> dest);
 
