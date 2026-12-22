@@ -10,9 +10,9 @@ namespace td {
 
 // The developer and cheat switches, all of which start off. The command line
 // turns some of them on before the game starts (see Parse_Command_Line()),
-// and the debug keys in debug.cc, the map editor and the mission code toggle
-// them while it runs. Game owns the one DebugState; everything else reaches
-// it through TheDebugState().
+// and the debug keys in debug_keys.cc, the map editor and the mission code
+// toggle them while it runs. Game owns the one DebugState; everything else
+// reaches it through TheDebugState().
 //
 // Most reads sit inside `if constexpr (config::kCheatKeysEnabled)`, so a
 // shipping build drops them and the switches stay off.

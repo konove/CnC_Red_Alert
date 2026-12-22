@@ -18,7 +18,7 @@
 
 // File: The developers' debug keys.
 
-#include "td/debug/debug.h"
+#include "td/debug/debug_keys.h"
 
 #include <cstdint>
 

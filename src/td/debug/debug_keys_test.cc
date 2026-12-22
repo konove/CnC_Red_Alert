@@ -1,6 +1,6 @@
 // Tests for the debug keys, pressed in a real Game with no game data.
 
-#include "td/debug/debug.h"
+#include "td/debug/debug_keys.h"
 
 #include <filesystem>
 

@@ -135,7 +135,7 @@
 #include "td/core/randomstate.h"
 #include "td/core/special_flags.h"
 #include "td/data/text.h"
-#include "td/debug/debug.h"
+#include "td/debug/debug_keys.h"
 #include "td/debug/debug_state.h"
 #include "td/editor/mapedit.h"
 #include "td/map/display.h"

@@ -277,13 +277,13 @@ target_compile_definitions(td_display_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_display_test)
 
 add_gtest(
-    NAME td_debug_test
-    SOURCES debug/debug_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
+    NAME td_debug_keys_test
+    SOURCES debug/debug_keys_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
             startup/startup.cc
     LIBS td_engine base
 )
-target_compile_definitions(td_debug_test PRIVATE TD_NO_ENTRY_POINT=1)
-apply_dotenv_settings(td_debug_test)
+target_compile_definitions(td_debug_keys_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_debug_keys_test)
 
 add_gtest(
     NAME td_debug_state_test
