@@ -11,14 +11,14 @@ Steps:
 2. Run `git diff` to see the actual changes (both staged and unstaged)
 3. Read CLAUDE.md to understand project style guidelines
 4. For each changed file, review the diff for:
-    - Bugs and logic errors
-    - Memory safety issues (buffer overflows, leaks)
-    - Style violations per CLAUDE.md and Google C++ Style Guide
-    - Missing error handling
-    - Security issues
+   - Bugs and logic errors
+   - Memory safety issues (buffer overflows, leaks)
+   - Style violations per CLAUDE.md and Google C++ Style Guide
+   - Missing error handling
+   - Security issues
 5. Provide a concise summary of issues found, grouped by severity:
-    - **Critical**: Bugs that will cause crashes or incorrect behavior
-    - **Important**: Style violations, potential issues
-    - **Minor**: Nitpicks, suggestions
+   - **Critical**: Bugs that will cause crashes or incorrect behavior
+   - **Important**: Style violations, potential issues
+   - **Minor**: Nitpicks, suggestions
 
 Keep feedback actionable and specific. Reference file:line for each issue.
