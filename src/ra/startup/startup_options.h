@@ -91,6 +91,12 @@ struct StartupOptions {
   std::string script;
 };
 
+// Returns whether `options` name a game to start or load without the menu:
+// -NEWGAME, alone or with -NETGAME, or -LOADGAME.
+inline bool StartsGameDirectly(const StartupOptions& options) {
+  return !options.new_game.empty() || options.load_game >= 0;
+}
+
 // Returns the options Game was given. CHECK-fails outside a Game's lifetime
 // unless a test installed its own.
 inline const StartupOptions& TheStartupOptions() {

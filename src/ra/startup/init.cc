@@ -456,8 +456,7 @@ bool Select_Game(bool /*fade*/) {
   // -LOADGAME, each started once, or recording playback) brings control back
   // here. Leave rather than wait at the menu for input that never comes.
   const bool startup_game_pending =
-      !startup_game_started &&
-      (!options.new_game.empty() || options.load_game >= 0);
+      !startup_game_started && StartsGameDirectly(options);
   if (options.quit_at_frame >= 0 && !startup_game_pending &&
       !TheSession().Play) {
     return false;

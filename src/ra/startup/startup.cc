@@ -405,7 +405,13 @@ static int Run(const int argc, char* argv[])
   // from_install means "first launch after installing": play the intro
   // movie. The installer used to write PlayIntro=yes; with no entry it
   // still defaults to yes, so a fresh install sees the movie once.
-  if (!TheSpecialFlags().from_install) {
+  //
+  // A first launch starts the campaign in place of the menu, which would
+  // override a game named on the command line. Such a run is not a first
+  // launch, and leaves PlayIntro alone for the one that is.
+  if (StartsGameDirectly(*options)) {
+    TheSpecialFlags().from_install = false;
+  } else if (!TheSpecialFlags().from_install) {
     TheSpecialFlags().from_install = ini.GetBool("Intro", "PlayIntro", true);
   }
   ThePalettes().set_slow_palette(ini.GetBool("Options", "SlowPalette", false));

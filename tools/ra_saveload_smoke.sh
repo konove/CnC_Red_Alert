@@ -50,9 +50,6 @@ trap 'rm -rf "$WORK"' EXIT
 ln -s "$RASDL" "$WORK/rasdl"
 RASDL="$WORK/rasdl"
 cd "$WORK"
-# Without this the game takes the run for the first launch after installing,
-# which starts the campaign and ignores -NEWGAME and -LOADGAME.
-printf '[Intro]\nPlayIntro=no\n' > REDALERT.INI
 
 run() {
   timeout "$TIMEOUT" env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
