@@ -14,24 +14,9 @@ namespace td {
 /*
 **	Inline miscellaneous functions.
 */
-// Packs a pixel offset into a Coordinate, truncating each component to whole
-// leptons (XYP_Coord rounds instead). Negative offsets wrap in their 16-bit
-// component, as the packed sum always did.
-constexpr Coordinate Pixel_Offset_Coord(int x, int y) noexcept {
-  const auto x_lepton = static_cast<uint32_t>((x * game::kCellWidthLeptons) /
-                                              game::kCellWidthPixels);
-  const auto y_lepton = static_cast<uint32_t>((y * game::kCellHeightLeptons) /
-                                              game::kCellHeightPixels);
-  return Coordinate::FromPacked((y_lepton << 16) + x_lepton);
-}
 inline int Cell_To_Lepton(int cell) { return cell * 256; }
 inline int Lepton_To_Cell(int lepton) {
   return static_cast<unsigned>(lepton + 0x0080) >> 8;
-}
-inline Coordinate XYPixel_Coord(int x, int y) {
-  return Coordinate::FromLeptons(
-      x * game::kCellWidthLeptons / game::kCellWidthPixels,
-      y * game::kCellHeightLeptons / game::kCellHeightPixels);
 }
 inline game::Direction Direction256(Coordinate coord1, Coordinate coord2) {
   return game::Direction256Toward({coord1.x(), coord1.y()},
@@ -63,15 +48,21 @@ inline Cell Adjacent_Cell(Cell cell, game::Facing dir) {
 inline Cell Adjacent_Cell(Cell cell, game::Direction dir) {
   return cell.Offset(AdjacentCell.at(game::NearestFacing(dir)));
 }
-inline int Lepton_To_Pixel(int lepton) {
+constexpr int Lepton_To_Pixel(int lepton) noexcept {
   return ((lepton * game::kCellWidthPixels) + (game::kCellWidthLeptons / 2)) /
          game::kCellWidthLeptons;
 }
-inline int Pixel_To_Lepton(int pixel) {
+// Converts a pixel distance to leptons, rounding to the nearest. A negative one
+// can come out one lepton short, since the division rounds toward zero: -24
+// pixels give -255 leptons and not -256.
+constexpr int Pixel_To_Lepton(int pixel) noexcept {
   return ((pixel * game::kCellWidthLeptons) + (game::kCellWidthPixels / 2)) /
          game::kCellWidthPixels;
 }
-inline Coordinate XYP_Coord(int x, int y) {
+// Returns the offset `x` pixels right and `y` pixels down as a coordinate, for
+// adding to a position. Each component is rounded to a whole lepton, and a
+// negative one wraps to its 16-bit word, which operator+ undoes.
+constexpr Coordinate XYP_Coord(int x, int y) noexcept {
   return Coordinate::FromLeptons(Pixel_To_Lepton(x), Pixel_To_Lepton(y));
 }
 

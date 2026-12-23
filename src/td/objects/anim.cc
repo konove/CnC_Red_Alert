@@ -185,10 +185,10 @@ Coordinate AnimClass::Sort_Y() const {
     return Object->Sort_Y() + Coordinate::FromLeptons(0, 1);
   }
   if (*this == ANIM_MOVE_FLASH) {
-    return Center_Coord() + Pixel_Offset_Coord(0, -24);
+    return Center_Coord() + XYP_Coord(0, -24);
   }
   if (*this == ANIM_LZ_SMOKE) {
-    return Center_Coord() + Pixel_Offset_Coord(0, 14);
+    return Center_Coord() + XYP_Coord(0, 14);
   }
   return Coord;
 }
@@ -1427,7 +1427,7 @@ Coordinate AnimClass::Adjust_Coord(Coordinate coord) {
   } else {
     return coord;
   }
-  const Coordinate addval = XYPixel_Coord(x, y);
+  const Coordinate addval = XYP_Coord(x, y);
   coord = coord + addval;
   return coord;
 }

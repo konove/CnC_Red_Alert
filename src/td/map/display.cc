@@ -3031,7 +3031,7 @@ void DisplayClass::Mouse_Left_Release(Cell cell, int x, int y,
   } else {
     if (IsRubberBand) {
       Refresh_Band();
-      Select_These(XYPixel_Coord(BandX, BandY), XYPixel_Coord(x, y));
+      Select_These(XYP_Coord(BandX, BandY), XYP_Coord(x, y));
 
       Set_Default_Mouse(MOUSE_NORMAL, wwsmall);
 #ifdef NEVER

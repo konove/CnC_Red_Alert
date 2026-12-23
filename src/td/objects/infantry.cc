@@ -2828,7 +2828,7 @@ Coordinate InfantryClass::Fire_Coord(int /*unused*/) const {
   if (Class->Type == INFANTRY_E4) {
     return Coord;  // special case for flame thrower guy
   }
-  return Coord + Pixel_Offset_Coord(0, -5);
+  return Coord + XYP_Coord(0, -5);
 }
 
 /***************************************************************************

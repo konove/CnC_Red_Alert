@@ -181,11 +181,11 @@ static const int16_t OListTmpl[] = {0, 1, 2, REFRESH_EOL};
  */
 static const BuildingTypeClass ClassTemple(
     STRUCT_TEMPLE,
-    TXT_TEMPLE,                // NAME:			Short name of the structure.
-    "TMPL",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    7,                         // Build level.
-    kStructFlagRadar,          // Building prerequisite.
+    TXT_TEMPLE,               // NAME:			Short name of the structure.
+    "TMPL",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    7,                        // Build level.
+    kStructFlagRadar,         // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -231,11 +231,11 @@ static const BuildingTypeClass ClassTemple(
 
 static const BuildingTypeClass ClassEye(
     STRUCT_EYE,
-    TXT_EYE,                   // NAME:			Short name of the structure.
-    "EYE",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    7,                         // Build level.
-    kStructFlagRadar,          // Building prerequisite.
+    TXT_EYE,               // NAME:			Short name of the structure.
+    "EYE",                 // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),       // Exit point for produced units.
+    7,                     // Build level.
+    kStructFlagRadar,      // Building prerequisite.
     false,                 // Has ability to detect adjacent cloaked objects?
     true,                  // Animation rate is regulated for constant speed?
     true,                  // Requires a bib dirt patch?
@@ -284,12 +284,11 @@ static const BuildingTypeClass ClassWeapon(
     TXT_WEAPON_FACTORY,  // NAME:			Short name of the
                          // structure.
     "WEAP",              // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(10 + (game::kCellWidthPixels / 2),
-                       ((game::kCellHeightPixels * 3) -
-                        (game::kCellHeightPixels / 2)) -
-                           21),  // Exit point for produced units.
-    2,                           // Build level.
-    kStructFlagRefinery,         // Building prerequisite.
+    XYP_Coord(10 + (game::kCellWidthPixels / 2),
+              ((game::kCellHeightPixels * 3) - (game::kCellHeightPixels / 2)) -
+                  21),        // Exit point for produced units.
+    2,                        // Build level.
+    kStructFlagRefinery,      // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -339,11 +338,11 @@ static const BuildingTypeClass ClassWeapon(
 
 static const BuildingTypeClass ClassGTower(
     STRUCT_GTOWER,
-    TXT_GUARD_TOWER,           // NAME:			Short name of the structure.
-    "GTWR",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    2,                         // Build level.
-    kStructFlagBarracks,       // Building prerequisite.
+    TXT_GUARD_TOWER,          // NAME:			Short name of the structure.
+    "GTWR",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    2,                        // Build level.
+    kStructFlagBarracks,      // Building prerequisite.
     true,                     // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -390,11 +389,11 @@ static const BuildingTypeClass ClassGTower(
 
 static const BuildingTypeClass ClassATower(
     STRUCT_ATOWER,
-    TXT_AGUARD_TOWER,          // NAME:			Short name of the structure.
-    "ATWR",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    4,                         // Build level.
-    kStructFlagRadar,          // Building prerequisite.
+    TXT_AGUARD_TOWER,         // NAME:			Short name of the structure.
+    "ATWR",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    4,                        // Build level.
+    kStructFlagRadar,         // Building prerequisite.
     true,                     // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -441,11 +440,11 @@ static const BuildingTypeClass ClassATower(
 
 static const BuildingTypeClass ClassObelisk(
     STRUCT_OBELISK,
-    TXT_OBELISK,               // NAME:			Short name of the structure.
-    "OBLI",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    4,                         // Build level.
-    kStructFlagRadar,          // Building prerequisite.
+    TXT_OBELISK,              // NAME:			Short name of the structure.
+    "OBLI",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    4,                        // Build level.
+    kStructFlagRadar,         // Building prerequisite.
     true,                     // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -491,11 +490,11 @@ static const BuildingTypeClass ClassObelisk(
 
 static const BuildingTypeClass ClassTurret(
     STRUCT_TURRET,
-    TXT_TURRET,                // NAME:			Short name of the structure.
-    "GUN",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    2,                         // Build level.
-    kStructFlagBarracks,       // Building prerequisite.
+    TXT_TURRET,            // NAME:			Short name of the structure.
+    "GUN",                 // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),       // Exit point for produced units.
+    2,                     // Build level.
+    kStructFlagBarracks,   // Building prerequisite.
     true,                  // Has ability to detect adjacent cloaked objects?
     false,                 // Animation rate is regulated for constant speed?
     false,                 // Requires a bib dirt patch?
@@ -549,11 +548,11 @@ static const BuildingTypeClass ClassTurret(
 
 static const BuildingTypeClass ClassConst(
     STRUCT_CONST,
-    TXT_CONST_YARD,            // NAME:			Short name of the structure.
-    "FACT",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // Building prerequisite.
+    TXT_CONST_YARD,           // NAME:			Short name of the structure.
+    "FACT",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -599,11 +598,11 @@ static const BuildingTypeClass ClassConst(
 
 static const BuildingTypeClass ClassRefinery(
     STRUCT_REFINERY,
-    TXT_REFINERY,              // NAME:			Short name of the structure.
-    "PROC",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    1,                         // Build level.
-    kStructFlagPower,          // Building prerequisite.
+    TXT_REFINERY,             // NAME:			Short name of the structure.
+    "PROC",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    1,                        // Build level.
+    kStructFlagPower,         // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -649,11 +648,11 @@ static const BuildingTypeClass ClassRefinery(
 
 static const BuildingTypeClass ClassStorage(
     STRUCT_STORAGE,
-    TXT_STORAGE,               // NAME:			Short name of the structure.
-    "SILO",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    1,                         // Build level.
-    kStructFlagRefinery,       // Building prerequisite.
+    TXT_STORAGE,              // NAME:			Short name of the structure.
+    "SILO",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    1,                        // Build level.
+    kStructFlagRefinery,      // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -701,11 +700,11 @@ static const BuildingTypeClass ClassStorage(
 
 static const BuildingTypeClass ClassHelipad(
     STRUCT_HELIPAD,
-    TXT_HELIPAD,               // NAME:			Short name of the structure.
-    "HPAD",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    6,                         // Build level.
-    kStructFlagBarracks,       // Building prerequisite.
+    TXT_HELIPAD,              // NAME:			Short name of the structure.
+    "HPAD",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    6,                        // Build level.
+    kStructFlagBarracks,      // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -751,11 +750,11 @@ static const BuildingTypeClass ClassHelipad(
 
 static const BuildingTypeClass ClassCommand(
     STRUCT_RADAR,
-    TXT_COMMAND,               // NAME:			Short name of the structure.
-    "HQ",                      // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    2,                         // Build level.
-    kStructFlagRefinery,       // Building prerequisite.
+    TXT_COMMAND,           // NAME:			Short name of the structure.
+    "HQ",                  // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),       // Exit point for produced units.
+    2,                     // Build level.
+    kStructFlagRefinery,   // Building prerequisite.
     true,                  // Has ability to detect adjacent cloaked objects?
     true,                  // Animation rate is regulated for constant speed?
     true,                  // Requires a bib dirt patch?
@@ -801,11 +800,11 @@ static const BuildingTypeClass ClassCommand(
 
 static const BuildingTypeClass ClassSAM(
     STRUCT_SAM,
-    TXT_SAM,                   // NAME:			Short name of the structure.
-    "SAM",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    6,                         // Build level.
-    kStructFlagBarracks,       // Building prerequisite.
+    TXT_SAM,                  // NAME:			Short name of the structure.
+    "SAM",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    6,                        // Build level.
+    kStructFlagBarracks,      // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -851,11 +850,11 @@ static const BuildingTypeClass ClassSAM(
 
 static const BuildingTypeClass ClassAirStrip(
     STRUCT_AIRSTRIP,
-    TXT_AIRSTRIP,              // NAME:			Short name of the structure.
-    "AFLD",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    2,                         // Build level.
-    kStructFlagRefinery,       // Building prerequisite.
+    TXT_AIRSTRIP,             // NAME:			Short name of the structure.
+    "AFLD",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    2,                        // Build level.
+    kStructFlagRefinery,      // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -901,11 +900,11 @@ static const BuildingTypeClass ClassAirStrip(
 
 static const BuildingTypeClass ClassPower(
     STRUCT_POWER,
-    TXT_POWER,                 // NAME:			Short name of the structure.
-    "NUKE",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    0,                         // Build level.
-    kStructFlagNone,           // Building prerequisite.
+    TXT_POWER,                // NAME:			Short name of the structure.
+    "NUKE",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    0,                        // Build level.
+    kStructFlagNone,          // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -951,12 +950,12 @@ static const BuildingTypeClass ClassPower(
 
 static const BuildingTypeClass ClassAdvancedPower(
     STRUCT_ADVANCED_POWER,
-    TXT_ADVANCED_POWER,        // NAME:			Short name of the
-                               // structure.
-    "NUK2",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    5,                         // Build level.
-    kStructFlagPower,          // PREREQ:		Buildings that must exist first.
+    TXT_ADVANCED_POWER,       // NAME:			Short name of the
+                              // structure.
+    "NUK2",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    5,                        // Build level.
+    kStructFlagPower,         // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1002,11 +1001,11 @@ static const BuildingTypeClass ClassAdvancedPower(
 
 static const BuildingTypeClass ClassHospital(
     STRUCT_HOSPITAL,
-    TXT_HOSPITAL,              // NAME:			Short name of the structure.
-    "HOSP",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagBarracks,       // PREREQ:		Buildings that must exist first.
+    TXT_HOSPITAL,             // NAME:			Short name of the structure.
+    "HOSP",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagBarracks,      // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1052,11 +1051,11 @@ static const BuildingTypeClass ClassHospital(
 
 static const BuildingTypeClass ClassBioLab(
     STRUCT_BIO_LAB,
-    TXT_BIO_LAB,               // NAME:			Short name of the structure.
-    "BIO",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagHospital,       // PREREQ:		Buildings that must exist first.
+    TXT_BIO_LAB,              // NAME:			Short name of the structure.
+    "BIO",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagHospital,      // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1102,11 +1101,11 @@ static const BuildingTypeClass ClassBioLab(
 
 static const BuildingTypeClass ClassBarracks(
     STRUCT_BARRACKS,
-    TXT_BARRACKS,                // NAME:			Short name of the structure.
-    "PYLE",                      // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(30, 33),  // Exit point for produced units.
-    0,                           // Build level.
-    kStructFlagPower,            // Building prerequisite.
+    TXT_BARRACKS,             // NAME:			Short name of the structure.
+    "PYLE",                   // NAME:			Short name of the structure.
+    XYP_Coord(30, 33),        // Exit point for produced units.
+    0,                        // Build level.
+    kStructFlagPower,         // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1152,11 +1151,11 @@ static const BuildingTypeClass ClassBarracks(
 
 static const BuildingTypeClass ClassHand(
     STRUCT_HAND,
-    TXT_HAND,                    // NAME:			Short name of the structure.
-    "HAND",                      // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(36, 63),  // Exit point for produced units.
-    0,                           // Build level.
-    kStructFlagPower,            // Building prerequisite.
+    TXT_HAND,                 // NAME:			Short name of the structure.
+    "HAND",                   // NAME:			Short name of the structure.
+    XYP_Coord(36, 63),        // Exit point for produced units.
+    0,                        // Build level.
+    kStructFlagPower,         // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1202,11 +1201,11 @@ static const BuildingTypeClass ClassHand(
 
 static const BuildingTypeClass ClassTanker(
     STRUCT_TANKER,
-    TXT_TANKER,                // NAME:			Short name of the structure.
-    "ARCO",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagPower,          // PREREQ:		Buildings that must exist first.
+    TXT_TANKER,               // NAME:			Short name of the structure.
+    "ARCO",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagPower,         // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1252,11 +1251,11 @@ static const BuildingTypeClass ClassTanker(
 
 static const BuildingTypeClass ClassRepair(
     STRUCT_REPAIR,
-    TXT_FIX_IT,                // NAME:			Short name of the structure.
-    "FIX",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    5,                         // Build level.
-    kStructFlagPower,          // PREREQ:		Buildings that must exist first.
+    TXT_FIX_IT,               // NAME:			Short name of the structure.
+    "FIX",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    5,                        // Build level.
+    kStructFlagPower,         // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -1303,12 +1302,12 @@ static const BuildingTypeClass ClassRepair(
 #ifdef OBSOLETE
 static const BuildingTypeClass ClassRoad(
     STRUCT_ROAD,
-    TXT_ROAD,                  // NAME:			Short name of the structure.
-    "ROAD",                    // NAME:			Short name of the structure.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    0,                         // Building prerequisite.
+    TXT_ROAD,                 // NAME:			Short name of the structure.
+    "ROAD",                   // NAME:			Short name of the structure.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    0,                        // Building prerequisite.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1355,11 +1354,11 @@ static const BuildingTypeClass ClassRoad(
 
 static const BuildingTypeClass ClassV01(
     STRUCT_V01,
-    TXT_CIV1,                  // NAME:			Short name of the structure.
-    "V01",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV1,                 // NAME:			Short name of the structure.
+    "V01",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1405,11 +1404,11 @@ static const BuildingTypeClass ClassV01(
 
 static const BuildingTypeClass ClassV02(
     STRUCT_V02,
-    TXT_CIV2,                  // NAME:			Short name of the structure.
-    "V02",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV2,                 // NAME:			Short name of the structure.
+    "V02",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1455,11 +1454,11 @@ static const BuildingTypeClass ClassV02(
 
 static const BuildingTypeClass ClassV03(
     STRUCT_V03,
-    TXT_CIV3,                  // NAME:			Short name of the structure.
-    "V03",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV3,                 // NAME:			Short name of the structure.
+    "V03",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1505,11 +1504,11 @@ static const BuildingTypeClass ClassV03(
 
 static const BuildingTypeClass ClassV04(
     STRUCT_V04,
-    TXT_CIV4,                  // NAME:			Short name of the structure.
-    "V04",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV4,                 // NAME:			Short name of the structure.
+    "V04",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1555,11 +1554,11 @@ static const BuildingTypeClass ClassV04(
 
 static const BuildingTypeClass ClassV05(
     STRUCT_V05,
-    TXT_CIV5,                  // NAME:			Short name of the structure.
-    "V05",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV5,                 // NAME:			Short name of the structure.
+    "V05",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1605,11 +1604,11 @@ static const BuildingTypeClass ClassV05(
 
 static const BuildingTypeClass ClassV06(
     STRUCT_V06,
-    TXT_CIV6,                  // NAME:			Short name of the structure.
-    "V06",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV6,                 // NAME:			Short name of the structure.
+    "V06",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1655,11 +1654,11 @@ static const BuildingTypeClass ClassV06(
 
 static const BuildingTypeClass ClassV07(
     STRUCT_V07,
-    TXT_CIV7,                  // NAME:			Short name of the structure.
-    "V07",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV7,                 // NAME:			Short name of the structure.
+    "V07",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1705,11 +1704,11 @@ static const BuildingTypeClass ClassV07(
 
 static const BuildingTypeClass ClassV08(
     STRUCT_V08,
-    TXT_CIV8,                  // NAME:			Short name of the structure.
-    "V08",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV8,                 // NAME:			Short name of the structure.
+    "V08",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1755,11 +1754,11 @@ static const BuildingTypeClass ClassV08(
 
 static const BuildingTypeClass ClassV09(
     STRUCT_V09,
-    TXT_CIV9,                  // NAME:			Short name of the structure.
-    "V09",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV9,                 // NAME:			Short name of the structure.
+    "V09",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1805,11 +1804,11 @@ static const BuildingTypeClass ClassV09(
 
 static const BuildingTypeClass ClassV10(
     STRUCT_V10,
-    TXT_CIV10,                 // NAME:			Short name of the structure.
-    "V10",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV10,                // NAME:			Short name of the structure.
+    "V10",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1855,11 +1854,11 @@ static const BuildingTypeClass ClassV10(
 
 static const BuildingTypeClass ClassV11(
     STRUCT_V11,
-    TXT_CIV11,                 // NAME:			Short name of the structure.
-    "V11",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV11,                // NAME:			Short name of the structure.
+    "V11",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1905,11 +1904,11 @@ static const BuildingTypeClass ClassV11(
 
 static const BuildingTypeClass ClassV12(
     STRUCT_V12,
-    TXT_CIV12,                 // NAME:			Short name of the structure.
-    "V12",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV12,                // NAME:			Short name of the structure.
+    "V12",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -1955,11 +1954,11 @@ static const BuildingTypeClass ClassV12(
 
 static const BuildingTypeClass ClassV13(
     STRUCT_V13,
-    TXT_CIV13,                 // NAME:			Short name of the structure.
-    "V13",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV13,                // NAME:			Short name of the structure.
+    "V13",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2005,11 +2004,11 @@ static const BuildingTypeClass ClassV13(
 
 static const BuildingTypeClass ClassV14(
     STRUCT_V14,
-    TXT_CIV14,                 // NAME:			Short name of the structure.
-    "V14",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV14,                // NAME:			Short name of the structure.
+    "V14",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2055,11 +2054,11 @@ static const BuildingTypeClass ClassV14(
 
 static const BuildingTypeClass ClassV15(
     STRUCT_V15,
-    TXT_CIV15,                 // NAME:			Short name of the structure.
-    "V15",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV15,                // NAME:			Short name of the structure.
+    "V15",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2105,11 +2104,11 @@ static const BuildingTypeClass ClassV15(
 
 static const BuildingTypeClass ClassV16(
     STRUCT_V16,
-    TXT_CIV16,                 // NAME:			Short name of the structure.
-    "V16",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV16,                // NAME:			Short name of the structure.
+    "V16",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2155,11 +2154,11 @@ static const BuildingTypeClass ClassV16(
 
 static const BuildingTypeClass ClassV17(
     STRUCT_V17,
-    TXT_CIV17,                 // NAME:			Short name of the structure.
-    "V17",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV17,                // NAME:			Short name of the structure.
+    "V17",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2205,11 +2204,11 @@ static const BuildingTypeClass ClassV17(
 
 static const BuildingTypeClass ClassV18(
     STRUCT_V18,
-    TXT_CIV18,                 // NAME:			Short name of the structure.
-    "V18",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV18,                // NAME:			Short name of the structure.
+    "V18",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2255,11 +2254,11 @@ static const BuildingTypeClass ClassV18(
 
 static const BuildingTypeClass ClassV19(
     STRUCT_PUMP,
-    TXT_PUMP,                  // NAME:			Short name of the structure.
-    "V19",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_PUMP,                 // NAME:			Short name of the structure.
+    "V19",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2305,11 +2304,11 @@ static const BuildingTypeClass ClassV19(
 
 static const BuildingTypeClass ClassV20(
     STRUCT_V20,
-    TXT_CIV20,                 // NAME:			Short name of the structure.
-    "V20",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV20,                // NAME:			Short name of the structure.
+    "V20",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2355,11 +2354,11 @@ static const BuildingTypeClass ClassV20(
 
 static const BuildingTypeClass ClassV21(
     STRUCT_V21,
-    TXT_CIV21,                 // NAME:			Short name of the structure.
-    "V21",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV21,                // NAME:			Short name of the structure.
+    "V21",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2405,11 +2404,11 @@ static const BuildingTypeClass ClassV21(
 
 static const BuildingTypeClass ClassV22(
     STRUCT_V22,
-    TXT_CIV22,                 // NAME:			Short name of the structure.
-    "V22",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV22,                // NAME:			Short name of the structure.
+    "V22",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2455,11 +2454,11 @@ static const BuildingTypeClass ClassV22(
 
 static const BuildingTypeClass ClassV23(
     STRUCT_V23,
-    TXT_CIV23,                 // NAME:			Short name of the structure.
-    "V23",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV23,                // NAME:			Short name of the structure.
+    "V23",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2505,11 +2504,11 @@ static const BuildingTypeClass ClassV23(
 
 static const BuildingTypeClass ClassV24(
     STRUCT_V24,
-    TXT_CIV24,                 // NAME:			Short name of the structure.
-    "V24",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV24,                // NAME:			Short name of the structure.
+    "V24",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2555,11 +2554,11 @@ static const BuildingTypeClass ClassV24(
 
 static const BuildingTypeClass ClassV25(
     STRUCT_V25,
-    TXT_CIV25,                 // NAME:			Short name of the structure.
-    "V25",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV25,                // NAME:			Short name of the structure.
+    "V25",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2605,11 +2604,11 @@ static const BuildingTypeClass ClassV25(
 
 static const BuildingTypeClass ClassV26(
     STRUCT_V26,
-    TXT_CIV26,                 // NAME:			Short name of the structure.
-    "V26",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV26,                // NAME:			Short name of the structure.
+    "V26",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2655,11 +2654,11 @@ static const BuildingTypeClass ClassV26(
 
 static const BuildingTypeClass ClassV27(
     STRUCT_V27,
-    TXT_CIV27,                 // NAME:			Short name of the structure.
-    "V27",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV27,                // NAME:			Short name of the structure.
+    "V27",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2705,11 +2704,11 @@ static const BuildingTypeClass ClassV27(
 
 static const BuildingTypeClass ClassV28(
     STRUCT_V28,
-    TXT_CIV28,                 // NAME:			Short name of the structure.
-    "V28",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV28,                // NAME:			Short name of the structure.
+    "V28",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2755,11 +2754,11 @@ static const BuildingTypeClass ClassV28(
 
 static const BuildingTypeClass ClassV29(
     STRUCT_V29,
-    TXT_CIV29,                 // NAME:			Short name of the structure.
-    "V29",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV29,                // NAME:			Short name of the structure.
+    "V29",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2805,11 +2804,11 @@ static const BuildingTypeClass ClassV29(
 
 static const BuildingTypeClass ClassV30(
     STRUCT_V30,
-    TXT_CIV30,                 // NAME:			Short name of the structure.
-    "V30",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV30,                // NAME:			Short name of the structure.
+    "V30",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2855,11 +2854,11 @@ static const BuildingTypeClass ClassV30(
 
 static const BuildingTypeClass ClassV31(
     STRUCT_V31,
-    TXT_CIV31,                 // NAME:			Short name of the structure.
-    "V31",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV31,                // NAME:			Short name of the structure.
+    "V31",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2905,11 +2904,11 @@ static const BuildingTypeClass ClassV31(
 
 static const BuildingTypeClass ClassV32(
     STRUCT_V32,
-    TXT_CIV32,                 // NAME:			Short name of the structure.
-    "V32",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV32,                // NAME:			Short name of the structure.
+    "V32",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -2955,11 +2954,11 @@ static const BuildingTypeClass ClassV32(
 
 static const BuildingTypeClass ClassV33(
     STRUCT_V33,
-    TXT_CIV33,                 // NAME:			Short name of the structure.
-    "V33",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV33,                // NAME:			Short name of the structure.
+    "V33",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3005,11 +3004,11 @@ static const BuildingTypeClass ClassV33(
 
 static const BuildingTypeClass ClassV34(
     STRUCT_V34,
-    TXT_CIV34,                 // NAME:			Short name of the structure.
-    "V34",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV34,                // NAME:			Short name of the structure.
+    "V34",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3055,11 +3054,11 @@ static const BuildingTypeClass ClassV34(
 
 static const BuildingTypeClass ClassV35(
     STRUCT_V35,
-    TXT_CIV35,                 // NAME:			Short name of the structure.
-    "V35",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV35,                // NAME:			Short name of the structure.
+    "V35",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3105,11 +3104,11 @@ static const BuildingTypeClass ClassV35(
 
 static const BuildingTypeClass ClassV36(
     STRUCT_V36,
-    TXT_CIV36,                 // NAME:			Short name of the structure.
-    "V36",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV36,                // NAME:			Short name of the structure.
+    "V36",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3154,11 +3153,11 @@ static const BuildingTypeClass ClassV36(
 );
 static const BuildingTypeClass ClassV37(
     STRUCT_V37,
-    TXT_CIV37,                 // NAME:			Short name of the structure.
-    "V37",                     // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIV37,                // NAME:			Short name of the structure.
+    "V37",                    // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3203,11 +3202,11 @@ static const BuildingTypeClass ClassV37(
 );
 static const BuildingTypeClass ClassMission(
     STRUCT_MISSION,
-    TXT_CIVMISS,               // NAME:			Short name of the structure.
-    "MISS",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CIVMISS,              // NAME:			Short name of the structure.
+    "MISS",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     true,                     // Has ability to detect adjacent cloaked objects?
     true,                     // Animation rate is regulated for constant speed?
     true,                     // Requires a bib dirt patch?
@@ -3255,11 +3254,11 @@ static const BuildingTypeClass ClassMission(
 // Sandbag wall
 static const BuildingTypeClass Sandbag(
     STRUCT_SANDBAG_WALL,
-    TXT_SANDBAG_WALL,          // NAME:			Short name of the structure.
-    "SBAG",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    2,                         // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_SANDBAG_WALL,         // NAME:			Short name of the structure.
+    "SBAG",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    2,                        // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3305,11 +3304,11 @@ static const BuildingTypeClass Sandbag(
 // Cyclone fence
 static const BuildingTypeClass Cyclone(
     STRUCT_CYCLONE_WALL,
-    TXT_CYCLONE_WALL,          // NAME:			Short name of the structure.
-    "CYCL",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    5,                         // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_CYCLONE_WALL,         // NAME:			Short name of the structure.
+    "CYCL",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    5,                        // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3355,11 +3354,11 @@ static const BuildingTypeClass Cyclone(
 // Brick wall
 static const BuildingTypeClass Brick(
     STRUCT_BRICK_WALL,
-    TXT_BRICK_WALL,            // NAME:			Short name of the structure.
-    "BRIK",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    7,                         // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_BRICK_WALL,           // NAME:			Short name of the structure.
+    "BRIK",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    7,                        // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3405,12 +3404,12 @@ static const BuildingTypeClass Brick(
 // Barbwire wall
 static const BuildingTypeClass Barbwire(
     STRUCT_BARBWIRE_WALL,
-    TXT_BARBWIRE_WALL,         // NAME:			Short name of the
-                               // structure.
-    "BARB",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    98,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_BARBWIRE_WALL,        // NAME:			Short name of the
+                              // structure.
+    "BARB",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    98,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?
@@ -3457,11 +3456,11 @@ static const BuildingTypeClass Barbwire(
 // Wood wall
 static const BuildingTypeClass Wood(
     STRUCT_WOOD_WALL,
-    TXT_WOOD_WALL,             // NAME:			Short name of the structure.
-    "WOOD",                    // NAME:			Short name of the structure.
-    Pixel_Offset_Coord(0, 0),  // Exit point for produced units.
-    99,                        // Build level.
-    kStructFlagNone,           // PREREQ:		Buildings that must exist first.
+    TXT_WOOD_WALL,            // NAME:			Short name of the structure.
+    "WOOD",                   // NAME:			Short name of the structure.
+    XYP_Coord(0, 0),          // Exit point for produced units.
+    99,                       // Build level.
+    kStructFlagNone,          // PREREQ:		Buildings that must exist first.
     false,                    // Has ability to detect adjacent cloaked objects?
     false,                    // Animation rate is regulated for constant speed?
     false,                    // Requires a bib dirt patch?

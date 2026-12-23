@@ -20,7 +20,9 @@
 namespace td {
 namespace {
 
+using ::testing::Contains;
 using ::testing::ElementsAre;
+using ::testing::Not;
 using ::testing::SizeIs;
 using ::testing::UnorderedElementsAre;
 using ::testing::UnorderedElementsAreArray;
@@ -30,6 +32,14 @@ constexpr Cell kCell = Cell::FromXY(10, 20);
 // The offsets of `list` before its terminator.
 std::vector<int16_t> OffsetsIn(const std::span<const int16_t> list) {
   return {list.begin(), std::ranges::find(list, REFRESH_EOL)};
+}
+
+TEST(CoordTest, XYPCoordRoundsToTheNearestLepton) {
+  // A pixel is 256/24 = 10.67 leptons.
+  EXPECT_EQ(XYP_Coord(24, 48), Coordinate::FromLeptons(256, 512));
+  EXPECT_EQ(XYP_Coord(1, 2), Coordinate::FromLeptons(11, 21));
+  // A negative offset can come out one lepton short: -20 pixels are -213.3.
+  EXPECT_EQ(XYP_Coord(10, -20), Coordinate::FromLeptons(107, -212));
 }
 
 TEST(CoordTest, MoveCoordinateGoesTheDistanceInTheDirection) {
@@ -146,6 +156,21 @@ TEST(CoordTest, ALaterCallLeavesAnEarlierListAlone) {
 
   EXPECT_THAT(OffsetsIn(east), ElementsAre(0, 1));
   EXPECT_THAT(OffsetsIn(all), SizeIs(9));
+}
+
+TEST(CoordTest, ALargerImageReachesTheCellsItIsDrawnIn) {
+  // An image of 26 pixels reaches 13 to each side of its center, which is drawn
+  // at the nearest whole pixel: 16 leptons left of the cell's center is 1.5
+  // pixels, drawn as 1, and 5 leptons right of it is 0.47, drawn as 0.
+  const auto offsets_at = [](const int dx) {
+    return OffsetsIn(
+        CellOffsetsUnder(kCell.Center() + Coordinate::FromLeptons(dx, 0), 26));
+  };
+
+  EXPECT_THAT(offsets_at(-17), Not(Contains(1)));
+  EXPECT_THAT(offsets_at(-16), Contains(1));
+  EXPECT_THAT(offsets_at(5), Contains(-1));
+  EXPECT_THAT(offsets_at(6), Not(Contains(-1)));
 }
 
 TEST(CoordTest, AnImageLargerThanTwoCellsOverlapsFiveByFive) {

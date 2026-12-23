@@ -3649,10 +3649,10 @@ Coordinate BuildingClass::Center_Coord() const {
 Coordinate BuildingClass::Docking_Coord() const {
   Validate();
   if (*this == STRUCT_HELIPAD) {
-    return Coord + Pixel_Offset_Coord(24, 18);
+    return Coord + XYP_Coord(24, 18);
   }
   if (*this == STRUCT_AIRSTRIP) {
-    return Coord + Pixel_Offset_Coord(18, 30);
+    return Coord + XYP_Coord(18, 30);
   }
   return TechnoClass::Docking_Coord();
 }
@@ -4278,7 +4278,7 @@ int BuildingClass::Mission_Deconstruction() {
                 base::NewPooled<InfantryClass>(typ, House->Class->House);
             if (infantry) {
               TheWorld().scenario_init()++;
-              Coordinate coord = Center_Coord() + Pixel_Offset_Coord(0, -12);
+              Coordinate coord = Center_Coord() + XYP_Coord(0, -12);
               coord = TheMap()
                           .at(Cell::Containing(coord))
                           .Closest_Free_Spot(coord, false);
