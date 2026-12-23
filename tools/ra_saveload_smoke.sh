@@ -45,7 +45,14 @@ fi
 RASDL=$(realpath "$RASDL")
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-cd "$(dirname "$RASDL")"
+# The game saves next to its binary, so run it through a link in a directory of
+# this run's own: a run started meanwhile, such as the ctest, uses the same slot.
+ln -s "$RASDL" "$WORK/rasdl"
+RASDL="$WORK/rasdl"
+cd "$WORK"
+# Without this the game takes the run for the first launch after installing,
+# which starts the campaign and ignores -NEWGAME and -LOADGAME.
+printf '[Intro]\nPlayIntro=no\n' > REDALERT.INI
 
 run() {
   timeout "$TIMEOUT" env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
