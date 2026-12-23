@@ -27,34 +27,32 @@ brew install include-what-you-use
 
 ### Windows
 
-IWYU is not officially supported on Windows/MSVC. It is automatically disabled for Windows builds.
+IWYU is not officially supported on Windows/MSVC. With MSVC, CMake prints a warning and builds
+without it.
 
 ## Usage
 
-### Building with IWYU (Default)
+### Building with IWYU
+
+IWYU is off by default, because it parses every file a second time and slows the build down. Turn it
+on with `-DENABLE_IWYU=ON`:
 
 ```bash
-cmake -Bbuild -G Ninja
+cmake -Bbuild -G Ninja -DENABLE_IWYU=ON
 JOBS=$(($(getconf _NPROCESSORS_ONLN) / 2)) && cmake --build build --parallel $JOBS
 ```
 
 IWYU warnings will appear during compilation but won't fail the build.
 
-### Disabling IWYU
-
-For faster builds without IWYU analysis:
-
-```bash
-cmake -Bbuild -G Ninja -DENABLE_IWYU=OFF
-JOBS=$(($(getconf _NPROCESSORS_ONLN) / 2)) && cmake --build build --parallel $JOBS
-```
+The setting stays in the build directory's CMake cache. Configure again with `-DENABLE_IWYU=OFF` to
+turn it off.
 
 ### Custom IWYU Path
 
 If IWYU is installed in a non-standard location:
 
 ```bash
-cmake -Bbuild -G Ninja -DIWYU_PATH=/path/to/include-what-you-use
+cmake -Bbuild -G Ninja -DENABLE_IWYU=ON -DIWYU_PATH=/path/to/include-what-you-use
 JOBS=$(($(getconf _NPROCESSORS_ONLN) / 2)) && cmake --build build --parallel $JOBS
 ```
 
@@ -109,11 +107,6 @@ Common options:
 - `--max_line_length=N` - Maximum suggested line length
 - `--no_fwd_decls` - Don't suggest forward declarations
 - `--cxx17ns` - Use C++17 nested namespace syntax
-
-## CI/CD Integration
-
-IWYU is automatically enabled in GitHub Actions for Linux/macOS builds. The CI build will show IWYU
-warnings but won't fail on them.
 
 ## Troubleshooting
 
