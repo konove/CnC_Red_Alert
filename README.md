@@ -49,7 +49,8 @@ edit before finishing a change.
 In VS Code, install the recommended **Prettier - Code formatter** extension; Markdown then formats
 automatically on save. Other editors can use the same config with their Prettier integration.
 
-From the repository root, with Node.js/npm installed:
+Prettier versions format some files differently, so use the pinned one. From the repository root,
+with Node.js/npm installed:
 
 ```bash
 npx prettier@3.6.2 --write README.md
@@ -64,15 +65,16 @@ Replace `README.md` with the files you edited, or use `"**/*.md"` for all Markdo
 Enable the Git hook once per clone:
 
 ```bash
-npm install --global prettier@3.6.2
 git config core.hooksPath .githooks
 ```
 
 The hook blocks commits when staged Markdown fails Prettier's check. It checks the staged contents,
 so partial staging is supported, and does not modify files or the index. Format the reported files,
-stage the fixes, and retry. The hook runs Prettier from the committing process's `PATH`, or else
-from the newest nvm-installed Node that has it, which covers IDEs started from the desktop without
-nvm's shell setup. When committing from CLion, keep its **Run Git hooks** option enabled.
+stage the fixes, and retry. The hook runs the Prettier version above through `npx`, whatever version
+is installed globally, and downloads it on the first run. It takes `npx` from the committing
+process's `PATH`, or else from the newest nvm-installed Node, which covers IDEs started from the
+desktop without nvm's shell setup. When committing from CLion, keep its **Run Git hooks** option
+enabled.
 
 Git hooks are local and can be bypassed with `--no-verify`. For team-wide enforcement, also run
 formatting checks in CI and require that check before merging.

@@ -3,15 +3,18 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-# Puts Prettier on PATH, or fails. Processes that never read ~/.zshrc, such as
-# an IDE started from the desktop, lack nvm's PATH, so fall back to the newest
-# nvm-installed Node that has Prettier; its bin also supplies the node that
-# Prettier's shebang needs.
-find_prettier() {
-  command -v prettier >/dev/null 2>&1 && return 0
+# Prettier versions disagree about files that are already committed, so every
+# clone has to check with the same one. README.md names it too.
+readonly prettier_version=3.6.2
+
+# Puts npx on PATH, or fails. Processes that never read ~/.zshrc, such as an IDE
+# started from the desktop, lack nvm's PATH, so fall back to the newest
+# nvm-installed Node; its bin also supplies the node that npx's shebang needs.
+find_npx() {
+  command -v npx >/dev/null 2>&1 && return 0
   local bins=("${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin) bin
   while IFS= read -r bin; do
-    if [[ -x "$bin/prettier" ]]; then
+    if [[ -x "$bin/npx" ]]; then
       PATH="$bin:$PATH"
       return 0
     fi
@@ -19,24 +22,45 @@ find_prettier() {
   return 1
 }
 
-failed=0
+# Runs the pinned Prettier whatever version is installed globally. npx downloads
+# it the first time and uses its cache, without the network, from then on.
+run_prettier() {
+  npx --yes --loglevel=error "prettier@$prettier_version" "$@"
+}
+
+markdown_files=()
 while IFS= read -r -d '' file; do
-  [[ "$file" == *.md ]] || continue
-
-  if ! find_prettier; then
-    echo 'Markdown check requires Prettier, on PATH or in an nvm-installed Node. Run: npm install --global prettier@3.6.2' >&2
-    exit 1
-  fi
-
-  # Check the index, including partial staging, without modifying any files.
-  # stdin-filepath lets Prettier apply the repository config and ignore rules.
-  if ! git show ":$file" | prettier --check --stdin-filepath "$file"; then
-    printf 'Markdown formatting check failed: %s\n' "$file" >&2
-    failed=1
+  if [[ "$file" == *.md ]]; then
+    markdown_files+=("$file")
   fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
+if (( ${#markdown_files[@]} == 0 )); then
+  exit 0
+fi
+
+if ! find_npx; then
+  echo 'Markdown check requires npx, on PATH or in an nvm-installed Node. Install Node.js with npm.' >&2
+  exit 1
+fi
+
+# A failed download would otherwise be reported as badly formatted files.
+if ! run_prettier --version >/dev/null; then
+  echo "Markdown check could not run prettier@$prettier_version; the first run has to download it." >&2
+  exit 1
+fi
+
+failed=0
+for file in "${markdown_files[@]}"; do
+  # Check the index, including partial staging, without modifying any files.
+  # stdin-filepath lets Prettier apply the repository config and ignore rules.
+  if ! git show ":$file" | run_prettier --check --stdin-filepath "$file"; then
+    printf 'Markdown formatting check failed: %s\n' "$file" >&2
+    failed=1
+  fi
+done
+
 if (( failed )); then
-  echo 'Format the listed files with Prettier, stage the fixes, and commit again.' >&2
+  echo "Format the listed files with 'npx prettier@$prettier_version --write', stage the fixes, and commit again." >&2
   exit 1
 fi

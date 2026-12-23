@@ -1749,9 +1749,10 @@ A fresh sweep found 3,363 sites (TD 2,101, RA 902, tech 172, sdllib 156, winvq 2
   predator offset) are floor divisions and keep the shift under `NOLINT` with a comment.
 - **Bit patterns in unsigned types (about 900).** Clip codes, codec words, shroud and overlay
   indices, facing composites, key numbers where they are masked, the CRC and cipher in each game's
-  `Obfuscate`; `XYP_COORD` is `Pixel_Offset_Coord`, and the target, cell and coordinate packers cast
-  each component once and combine in `uint32_t`; `FacingType` arithmetic wraps through `AsFacing`
-  (TD) and `WrapFacing` (RA) instead of `& 7`; `cell & 0xF000` legality tests are range checks.
+  `Obfuscate`; `XYP_COORD` is now the function `XYP_Coord()`, and the target, cell and coordinate
+  packers cast each component once and combine in `uint32_t`; `FacingType` arithmetic wraps through
+  `AsFacing` (TD) and `WrapFacing` (RA) instead of `& 7`; `cell & 0xF000` legality tests are range
+  checks.
 
 The `base::Bit` check found a defect: `1L << Class->Type` for the building scans (`BScan` and the
 active and old variants) with 87 RA and 67 TD building types on a 64-bit `long`. x86 masks the
