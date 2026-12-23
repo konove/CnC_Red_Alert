@@ -21,8 +21,10 @@
 namespace ra {
 namespace {
 
+using ::testing::Contains;
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
+using ::testing::Not;
 using ::testing::SizeIs;
 using ::testing::UnorderedElementsAre;
 using ::testing::UnorderedElementsAreArray;
@@ -211,6 +213,21 @@ TEST(CoordTest, ALargerImageInACornerOfItsCellOverlapsThatSideOnly) {
 
   EXPECT_THAT(CellOffsetsUnder(corner, 26),
               UnorderedElementsAre(0, -1, -MAP_CELL_W, -MAP_CELL_W - 1));
+}
+
+TEST(CoordTest, ALargerImageReachesTheCellsItIsDrawnIn) {
+  // An image of 26 pixels reaches 13 to each side of its center, which is drawn
+  // at the nearest whole pixel: 16 leptons left of the cell's center is 1.5
+  // pixels, drawn as 1, and 5 leptons right of it is 0.47, drawn as 0.
+  const auto offsets_at = [](const int dx) {
+    return CellOffsetsUnder(kCell.Center() + Coordinate::FromLeptons(dx, 0),
+                            26);
+  };
+
+  EXPECT_THAT(offsets_at(-17), Not(Contains(1)));
+  EXPECT_THAT(offsets_at(-16), Contains(1));
+  EXPECT_THAT(offsets_at(5), Contains(-1));
+  EXPECT_THAT(offsets_at(6), Not(Contains(-1)));
 }
 
 TEST(CoordTest, AnImageLargerThanTwoCellsOverlapsFiveByFive) {

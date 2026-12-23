@@ -62,10 +62,9 @@ struct AxisReach {
 // leptons. Cells are square, so the axes are alike.
 AxisReach ReachAlongAxis(const int position, const int size) {
   if (size > game::kCellWidthPixels) {
-    // In pixels from the edge of the cell. An image this large can reach the
-    // cells on both sides.
-    const int center =
-        game::kCellWidthPixels * position / game::kCellWidthLeptons;
+    // In pixels from the edge of the cell, rounded as the drawing rounds it. An
+    // image this large can reach the cells on both sides.
+    const int center = Lepton_To_Pixel(position);
     const int reach = size / 2;
     return {.before = center - reach < 0,
             .after = center + reach >= game::kCellWidthPixels};
