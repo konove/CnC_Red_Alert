@@ -89,7 +89,6 @@
 
 #include <array>
 
-#include "absl/strings/str_split.h"
 #include "td/net/internet.h"
 #include "td/startup/ccdde.h"
 #endif
@@ -193,7 +192,7 @@ static void ApplyStartupOptions(const StartupOptions& options) {
 // goes wrong; EXIT_SUCCESS otherwise, including when the command line keeps
 // the game from starting.
 #ifdef _WIN32
-static int Run(HINSTANCE instance, char* command_line, int command_show)
+static int Run(HINSTANCE instance)
 #else   // _WIN32
 static int Run(int argc, char* argv[])
 #endif  // _WIN32
@@ -206,16 +205,15 @@ static int Run(int argc, char* argv[])
 #ifdef _WIN32
   ProgramInstance = instance;
 
-  // WinMain gets the command line as one string without the program name,
-  // possibly ending in a carriage return; arguments are separated by spaces.
   std::array<char, 280> path_to_exe{};
   GetModuleFileName(instance, path_to_exe.data(), path_to_exe.size());
   const std::filesystem::path program_path = path_to_exe.data();
 
-  std::string_view line = command_line;
-  line = line.substr(0, line.find('\r'));
-  const std::vector<std::string_view> arguments =
-      absl::StrSplit(line, ' ', absl::SkipEmpty());
+  // The C runtime has split the command line already. Unlike splitting it at
+  // the spaces, that keeps a quoted -CD"<path>" with spaces in one piece.
+  const std::span raw_arguments(__argv, static_cast<size_t>(__argc));
+  const std::vector<std::string_view> arguments(raw_arguments.begin() + 1,
+                                                raw_arguments.end());
 #else
   // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
   const std::span raw_arguments(argv, base::ToSize(argc));
@@ -482,9 +480,9 @@ void ApplySetupOptions(const engine::file::IniFile& ini,
 
 #ifndef TD_NO_ENTRY_POINT
 #ifdef _WIN32
-int PASCAL WinMain(HINSTANCE instance, HINSTANCE, char* command_line,
-                   int command_show) {
-  return td::Run(instance, command_line, command_show);
+int PASCAL WinMain(HINSTANCE instance, HINSTANCE, char* /*command_line*/,
+                   int /*command_show*/) {
+  return td::Run(instance);
 }
 #else   // _WIN32
 int main(int argc, char* argv[]) { return td::Run(argc, argv); }
