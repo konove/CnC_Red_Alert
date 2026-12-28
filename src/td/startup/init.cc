@@ -65,6 +65,7 @@
 #include "absl/log/log.h"
 #include "absl/strings/ascii.h"
 #include "absl/strings/match.h"
+#include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "absl/strings/str_split.h"
 #include "base/array.h"
@@ -91,6 +92,7 @@
 #include "engine/platform/timer.h"
 #include "engine/stream/byte_stream.h"
 #include "engine/window/display.h"
+#include "engine/window/error_exit.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/game_clock.h"
@@ -170,6 +172,19 @@ namespace td {
 **	Function prototypes for this module **
 *****************************************/
 static void Play_Intro(bool for_real = false);
+
+// Exits because the game data is missing or damaged; `problem` says what.
+[[noreturn]] static void ExitForGameData(const std::string_view problem) {
+  // The message box needs the mouse the game window has confined.
+  engine::window::TheDisplay().SetMouseGrab(false);
+  engine::window::ExitWithError(
+      "Command & Conquer",
+      absl::StrCat(problem,
+                   "\n\nCopy the game's files beside this program, or name "
+                   "their directory with -CD<path>, for example "
+                   "-CD\"<Steam library>/steamapps/common/Command & "
+                   "Conquer\""));
+}
 
 #define ATTRACT_MODE_TIMEOUT 3600  // timeout for attract mode
 
@@ -317,6 +332,10 @@ bool Init_Game() {
 
   DLOG(INFO) << "C&C95 - About to load the language file";
   TheAssets().LoadStrings();
+  if (TheAssets().system_strings().empty()) {
+    // Every screen prints from this table, the error dialogs included.
+    ExitForGameData("Cannot find the game data.");
+  }
 
   /*
   **	Default palette initialization. Uses the desert palette for convenience,
@@ -486,7 +505,9 @@ bool Init_Game() {
   /*
   **	Cache the main game data. This operation can take a very long time.
   */
-  MixArchive::Cache("CONQUER.MIX");
+  if (!MixArchive::Cache("CONQUER.MIX")) {
+    ExitForGameData("Cannot read CONQUER.MIX: it is missing or damaged.");
+  }
   if (engine::audio::TheAudio().is_open() && !TheDebugState().quiet()) {
     MixArchive::Cache("SOUNDS.MIX");
     if (TheSpecialFlags().juvenile_sounds) {
