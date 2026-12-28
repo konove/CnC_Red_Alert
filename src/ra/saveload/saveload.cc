@@ -977,7 +977,7 @@ bool Load_Game(int id) {
   if (TheMap().PendingObjectPtr) {
     TheMap().PendingObject = &TheMap().PendingObjectPtr->Class_Of();
     DCHECK(TheMap().PendingObject != nullptr);
-    TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List(true));
+    TheMap().RestoreCursorShape(TheMap().PendingObject->Occupy_List(true));
 #ifdef BG
     TheMap().Set_Placement_List(TheMap().PendingObject->Placement_List(true));
 #endif

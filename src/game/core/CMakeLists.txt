@@ -31,6 +31,6 @@ include(Testing)
 add_gtest(
         NAME game_core_test
         SOURCES heap_slot_ptr_test.cc object_heap_test.cc owned_vector_test.cc
-            path_overlap_test.cc queue_test.cc
+            path_overlap_test.cc placement_cursor_test.cc queue_test.cc
         LIBS game_core
 )

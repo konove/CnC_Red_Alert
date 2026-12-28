@@ -45,8 +45,7 @@
  *   DisplayClass::DisplayClass -- Default constructor for display class. *
  *   DisplayClass::Draw_It -- Draws the tactical map. *
  *   DisplayClass::Flag_To_Redraw -- Flags the display so that it will be
- *redrawn as soon as poss* DisplayClass::Get_Occupy_Dimensions -- computes width
- *& height of the given occupy list   * DisplayClass::Init_Clear -- Clears the
+ *redrawn as soon as poss* DisplayClass::Init_Clear -- Clears the
  *display to a known state.                          * DisplayClass::Init_IO --
  *Creates the map's button list                                    *
  *   DisplayClass::Init_Theater -- Theater-specific initialization *
@@ -128,6 +127,7 @@
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
 #include "game/core/object_heap.h"
+#include "game/core/placement_cursor.h"
 #include "game/sim/direction.h"
 #include "game/ui/gadget.h"
 #include "game/ui/input.h"
@@ -665,8 +665,6 @@ void DisplayClass::Set_Cursor_Shape(std::span<const int16_t> list) {
   ZoneOffset = 0;
 
   if (!list.empty()) {
-    int w = 0;
-    int h = 0;
     static int16_t _list[50];
 
     for (int i = 0; !i || base::At(list, base::ToSize(i - 1)) != REFRESH_EOL;
@@ -674,12 +672,19 @@ void DisplayClass::Set_Cursor_Shape(std::span<const int16_t> list) {
       base::At(_list, i) = base::At(list, base::ToSize(i));
     }
     CursorSize = _list;
-    Get_Occupy_Dimensions(w, h, CursorSize);
-    ZoneOffset = static_cast<int16_t>(-((h / 2 * MAP_CELL_W) + (w / 2)));
+    ZoneOffset =
+        static_cast<int16_t>(game::CenteringOffset(CursorBounds(), MAP_CELL_W));
     Cursor_Mark(ZoneCell.Offset(ZoneOffset), true);
   } else {
     CursorSize = {};
   }
+}
+
+void DisplayClass::RestoreCursorShape(std::span<const int16_t> list) {
+  // Set_Cursor_Shape() clears the marks of the shape it replaces, at the
+  // ZoneCell and ZoneOffset the save was made with.
+  CursorSize = list;
+  Set_Cursor_Shape(list);
 }
 
 /***********************************************************************************************
@@ -795,24 +800,10 @@ Cell DisplayClass::Set_Cursor_Pos(Cell pos) {
     return prevpos;
   }
 
-  /*
-  **	Adjusts the position so that the placement cursor is never partway off
-  *the *	tactical map.
-  */
-  int w = 0;
-  int h = 0;
-  Get_Occupy_Dimensions(w, h, CursorSize);
-
-  int x = pos.Offset(ZoneOffset).x();
-  int y = static_cast<int16_t>(pos.Offset(ZoneOffset).y());
-
-  x = std::clamp<int>(
-      x, TacticalCoord.cell_x(),
-      TacticalCoord.cell_x() + Lepton_To_Cell(TacLeptonWidth) - w);
-  y = std::clamp<int>(
-      y, TacticalCoord.cell_y(),
-      TacticalCoord.cell_y() + Lepton_To_Cell(TacLeptonHeight) - h);
-  pos = Cell::FromXY(x, y).Offset(-ZoneOffset);
+  // Keep all of the placement cursor inside the view.
+  const base::Point center = game::KeepInView(base::Point(pos.x(), pos.y()),
+                                              CursorBounds(), VisibleCells());
+  pos = Cell::FromXY(center.x(), center.y());
 
   /*
   ** This checks to see if NO animation or drawing is to occur and, if so,
@@ -847,53 +838,19 @@ Cell DisplayClass::Set_Cursor_Pos(Cell pos) {
   return prevpos;
 }
 
-/***********************************************************************************************
- * DisplayClass::Get_Occupy_Dimensions -- computes width & height of the given
- *occupy list     *
- *                                                                                             *
- * INPUT: * w      ptr to fill in with height * h      ptr to fill in with width
- **
- *                                                                                             *
- * OUTPUT: * none. *
- *                                                                                             *
- * WARNINGS: * none. *
- *                                                                                             *
- * HISTORY: * 03/31/1995 BRR : Created. *
- *=============================================================================================*/
-void DisplayClass::Get_Occupy_Dimensions(int& w, int& h,
-                                         std::span<const int16_t> list) {
-  int min_x = MAP_CELL_W;
-  int max_x = -MAP_CELL_W;
-  int min_y = MAP_CELL_H;
-  int max_y = -MAP_CELL_H;
+base::Rect DisplayClass::CursorBounds() const {
+  // The list ends at its REFRESH_EOL; the span goes on behind it.
+  const auto end = std::ranges::find(CursorSize, REFRESH_EOL);
+  const auto count = static_cast<size_t>(end - CursorSize.begin());
+  return game::CellOffsetBounds(CursorSize.first(count), MAP_CELL_W);
+}
 
-  w = 0;
-  h = 0;
-
-  if (list.empty()) {
-    /*
-    ** Loop through all cell offsets, accumulating max & min x- & y-coords
-    */
-    while (list.front() != REFRESH_EOL) {
-      /*
-      ** Compute x & y coords of the current cell offset.  We can't use
-      ** Cell's x() & y(), because they use shifts to compute the values, and
-      ** if the offset is negative we'll get a bogus coordinate!
-      */
-      const int x = list.front() % MAP_CELL_W;
-      const int y = list.front() / MAP_CELL_H;
-
-      max_x = std::max(max_x, x);
-      min_x = std::min(min_x, x);
-      max_y = std::max(max_y, y);
-      min_y = std::min(min_y, y);
-
-      list = list.subspan(1);
-    }
-
-    w = std::max(1, max_x - min_x + 1);
-    h = std::max(1, max_y - min_y + 1);
-  }
+base::Rect DisplayClass::VisibleCells() const {
+  const Coordinate last =
+      Coordinate::FromLeptons(TacticalCoord.x() + TacLeptonWidth - 1,
+                              TacticalCoord.y() + TacLeptonHeight - 1);
+  return base::Rect::FromCorners(TacticalCoord.cell_x(), TacticalCoord.cell_y(),
+                                 last.cell_x(), last.cell_y());
 }
 
 /***********************************************************************************************
@@ -2531,9 +2488,7 @@ bool DisplayClass::TacticalClass::Action(InputFlags flags,
     /*
     ** Cause any displayed cursor to move along with the mouse cursor.
     */
-    if (cell != TheMap().ZoneCell) {
-      TheMap().Set_Cursor_Pos(cell);
-    }
+    TheMap().Set_Cursor_Pos(cell);
 
     /*
     **	Determine the object that the mouse is currently over.
@@ -2623,9 +2578,7 @@ bool DisplayClass::TacticalClass::Action(InputFlags flags,
     /*
     **	Move any cursor displayed.
     */
-    if (cell != TheMap().ZoneCell) {
-      TheMap().Set_Cursor_Pos(cell);
-    }
+    TheMap().Set_Cursor_Pos(cell);
 
     /*
     **	A right mouse button press cancels the current action or selection.
@@ -3019,11 +2972,15 @@ void DisplayClass::Mouse_Left_Release(Cell cell, int x, int y,
     **	Try to place the pending object onto the map.
     */
     if (ProximityCheck) {
+      // At the edge of the view the cursor stops short of the mouse, and the
+      // object goes where the cursor is. A click on the radar has no cursor
+      // under it.
+      const Cell center = wwsmall ? cell : ZoneCell;
       // An int, as in the original: it picks the (type, object, id)
       // constructor, so the cell rides in Specific.ID's low half.
       TheNetwork().out_list().Add(EventClass(EventClass::PLACE,
                                              PendingObjectPtr->What_Am_I(),
-                                             cell.index() + ZoneOffset));
+                                             center.index() + ZoneOffset));
     } else {
       Speak(VOX_DEPLOY);
     }

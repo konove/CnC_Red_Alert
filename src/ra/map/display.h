@@ -93,7 +93,10 @@ class DisplayClass : public MapClass {
   **	over the map. This cursor is used when placing buildings and also used
   **	extensively by the scenario editor.
   */
+  // The cell the cursor is centered on: the one under the mouse, unless that
+  // would put part of the cursor outside the view.
   Cell ZoneCell{};
+  // From ZoneCell to the cell the pending object is placed at.
   int16_t ZoneOffset{0};
   CellOffsetList CursorSize;   // Empty while no cursor is shown.
   bool ProximityCheck{false};  // Is proximity check ok?
@@ -188,10 +191,20 @@ class DisplayClass : public MapClass {
   }  // Affects 'pending' system.
   void Cursor_Mark(Cell pos, bool on);
   void Set_Cursor_Shape(CellOffsetList list);
+  // Shows the cursor again after a load. The loaded cells still have the marks
+  // of the cursor in the saved game, which this takes away first.
+  void RestoreCursorShape(CellOffsetList list);
   Cell Set_Cursor_Pos(Cell pos = Cell::None());
-  static void Get_Occupy_Dimensions(int& w, int& h,
-                                    std::span<const int16_t> list);
 
+ private:
+  // The cells the placement cursor covers, relative to the object's own cell;
+  // empty while no cursor is shown.
+  [[nodiscard]] base::Rect CursorBounds() const;
+  // The cells of the map the tactical view shows, those at its edges that it
+  // shows only in part included.
+  [[nodiscard]] base::Rect VisibleCells() const;
+
+ public:
   /*
   **	Tactical map only functionality.
   */

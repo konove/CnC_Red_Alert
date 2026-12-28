@@ -69,7 +69,7 @@ at 900 click 30 116
 at 940 shot unit_edited
 at 941 key DELETE
 at 980 shot unit_deleted
-at 981 press 400 210
-at 984 release 400 210
+at 981 press 375 195
+at 984 release 375 195
 at 1020 shot building_selected
 at 1021 quit

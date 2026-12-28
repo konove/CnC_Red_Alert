@@ -457,7 +457,7 @@ bool Load_Game(int id) {
   // Placement type resources need every object heap to be loaded first.
   if (TheMap().PendingObjectPtr) {
     TheMap().PendingObject = &TheMap().PendingObjectPtr->Class_Of();
-    TheMap().Set_Cursor_Shape(TheMap().PendingObject->Occupy_List(true));
+    TheMap().RestoreCursorShape(TheMap().PendingObject->Occupy_List(true));
   } else {
     TheMap().PendingObject = nullptr;
     TheMap().Set_Cursor_Shape({});
