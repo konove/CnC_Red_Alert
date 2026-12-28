@@ -2248,10 +2248,12 @@ struct SerialPacketType {
   unsigned char Color;                  // player's color or SIGNOFF ID
   unsigned char Scenario;               // Scenario #
   uint32_t Credits;                     // player's credits
-  unsigned int IsBases : 1;             // 1 = bases are allowed
-  unsigned int IsTiberium : 1;          // 1 = tiberium is allowed
-  unsigned int IsGoodies : 1;           // 1 = goodies are allowed
-  unsigned int IsGhosties : 1;          // 1 = ghosts are allowed
+  // uint8_t, because MSVC gives an unsigned int bit-field four bytes, where GCC
+  // and Clang put BuildLevel in the second one.
+  uint8_t IsBases : 1;                  // 1 = bases are allowed
+  uint8_t IsTiberium : 1;               // 1 = tiberium is allowed
+  uint8_t IsGoodies : 1;                // 1 = goodies are allowed
+  uint8_t IsGhosties : 1;               // 1 = ghosts are allowed
   unsigned char BuildLevel;             // buildable level
   unsigned char UnitCount;              // max # units
   int Seed;                             // random number seed
@@ -2261,6 +2263,9 @@ struct SerialPacketType {
   char Message[COMPAT_MESSAGE_LENGTH];  // inter-player message
   unsigned char ID;                     // ID of sender of message
 };
+// The flags take one byte with every compiler; the packet is sent as raw bytes.
+static_assert(offsetof(SerialPacketType, BuildLevel) ==
+              offsetof(SerialPacketType, Credits) + sizeof(uint32_t) + 1);
 
 enum class ModemGameType {
   MODEM_NULL_HOST = 0,
@@ -2327,10 +2332,11 @@ class GlobalPacketType {
     }
     unsigned char Scenario;       // Scenario #
     uint32_t Credits;             // player's credits
-    unsigned int IsBases : 1;     // 1 = bases are allowed
-    unsigned int IsTiberium : 1;  // 1 = tiberium is allowed
-    unsigned int IsGoodies : 1;   // 1 = goodies are allowed
-    unsigned int IsGhosties : 1;  // 1 = ghosts are allowed
+    // uint8_t for the layout, as in SerialPacketType.
+    uint8_t IsBases : 1;          // 1 = bases are allowed
+    uint8_t IsTiberium : 1;       // 1 = tiberium is allowed
+    uint8_t IsGoodies : 1;        // 1 = goodies are allowed
+    uint8_t IsGhosties : 1;       // 1 = ghosts are allowed
     unsigned char BuildLevel;     // buildable level
     unsigned char UnitCount;      // max # units
     int Seed;                     // random number seed
