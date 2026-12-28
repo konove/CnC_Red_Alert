@@ -275,7 +275,6 @@ add_gtest(
     LIBS base engine_file SDL2::SDL2 magic_enum::magic_enum absl::check absl::log absl::strings
 )
 
-# Presses the debug keys in a real Game on a headless screen.
 # How the map view relates to the screen, in a real Game.
 add_gtest(
     NAME td_display_test
@@ -285,6 +284,7 @@ add_gtest(
 target_compile_definitions(td_display_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_display_test)
 
+# Presses the debug keys in a real Game on a headless screen.
 add_gtest(
     NAME td_debug_keys_test
     SOURCES debug/debug_keys_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
@@ -293,6 +293,16 @@ add_gtest(
 )
 target_compile_definitions(td_debug_keys_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_debug_keys_test)
+
+# Reads a real Game's state for the debug overlay.
+add_gtest(
+    NAME td_debug_report_test
+    SOURCES debug/debug_report_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS td_engine base engine_window
+)
+target_compile_definitions(td_debug_report_test PRIVATE TD_NO_ENTRY_POINT=1)
+apply_dotenv_settings(td_debug_report_test)
 
 add_gtest(
     NAME td_debug_state_test

@@ -8,6 +8,7 @@
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/window/display.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
 #include "game/sim/direction.h"
@@ -23,6 +24,7 @@
 #include "td/core/coordinate.h"
 #include "td/core/defines.h"
 #include "td/core/object_heaps.h"
+#include "td/debug/debug_report.h"
 #include "td/debug/debug_state.h"
 #include "td/map/display.h"
 #include "td/map/gscreen.h"
@@ -171,6 +173,17 @@ TEST_F(DebugKeyTest, GraveExplodesAtTheMouse) {
   // It is gone, or at least hurt.
   EXPECT_TRUE(TheObjectHeaps().unit().Count() == 0 ||
               jeep->Strength < strength);
+}
+
+TEST_F(DebugKeyTest, CtrlDShowsAndHidesTheOverlay) {
+  const engine::window::Display& display = engine::window::TheDisplay();
+  ASSERT_EQ(display.debug_source(), nullptr);
+
+  HandleDebugKey(engine::window::Ctrl(KN_D));
+  EXPECT_NE(dynamic_cast<const DebugReport*>(display.debug_source()), nullptr);
+
+  HandleDebugKey(engine::window::Ctrl(KN_D));
+  EXPECT_EQ(display.debug_source(), nullptr);
 }
 
 TEST_F(DebugKeyTest, CtrlKStartsTheRecording) {

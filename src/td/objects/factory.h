@@ -108,10 +108,10 @@ class FactoryClass {
   */
   bool IsActive : 1 = true;
 
- protected:
   // Number of steps to break production down into.
   static constexpr int kStepCount = 108;
 
+ protected:
   int Cost_Per_Tick();
 
  private:

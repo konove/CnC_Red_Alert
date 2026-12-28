@@ -20,6 +20,7 @@
 
 #include "td/debug/debug_keys.h"
 
+#include <memory>
 
 #include "absl/log/check.h"
 #include "base/pooled.h"
@@ -27,6 +28,7 @@
 #include "engine/audio/audio_mixer.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/window/display.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
@@ -40,6 +42,7 @@
 #include "td/core/coord.h"
 #include "td/core/defines.h"
 #include "td/core/object_heaps.h"
+#include "td/debug/debug_report.h"
 #include "td/debug/debug_state.h"
 #include "td/editor/mapedit.h"
 #include "td/map/gscreen.h"
@@ -186,11 +189,27 @@ void DrawRanges(const TechnoClass& techno) {
   }
 }
 
+// Shows what the game is doing in a window over its picture, or closes that
+// window.
+void ToggleOverlay() {
+  engine::window::Display& display = engine::window::TheDisplay();
+  if (display.debug_source() != nullptr) {
+    display.set_debug_source(nullptr);
+  } else {
+    display.set_debug_source(std::make_unique<DebugReport>());
+  }
+}
+
 }  // namespace
 
 void HandleDebugKey(const engine::window::KeyNumber key) {
   DCHECK(TheDebugState().developer_mode());
   switch (static_cast<int>(key)) {
+    // Shows or hides the debug overlay.
+    case Ctrl(KN_D):
+      ToggleOverlay();
+      break;
+
     // Records the next 450 screens and writes them to SCRN####.PCX files.
     case Ctrl(KN_K):
       ScreenRecording = true;

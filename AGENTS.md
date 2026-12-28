@@ -72,7 +72,8 @@ engine/      the shared libraries, one folder per domain
   net/       packets and sockets; serial/ is the null-modem driver [depends: engine_platform]
   gfx/       pixel buffers and everything that draws into them; no SDL [depends: engine_file]
   audio/     the audio mixer (links SDL2) [depends: engine_file, engine_codec]
-  window/    the SDL2 window: presenting, palette, cursor, keyboard, event loop [depends: engine_gfx]
+  window/    the SDL2 window: presenting, palette, cursor, keyboard, event loop, and the debug
+             overlay (Ctrl+D in developer mode; links Dear ImGui) [depends: engine_gfx]
   video/     movie-file glue for VQA playback (links SDL2) [depends: engine_file, engine_audio, engine_vqa]
     vqa/     the standalone VQA codec, a library of its own [depends: engine_stream, engine_codec, SDL2]
 game/        the code both games share, namespace game::, above the engine and below the games
