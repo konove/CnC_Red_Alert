@@ -42,7 +42,13 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
-STEAM = Path.home() / ".local/share/Steam/steamapps/common"
+WINDOWS = sys.platform == "win32"
+
+STEAM = (
+    Path(os.environ.get("ProgramFiles(x86)", "C:/")) / "Steam/steamapps/common"
+    if WINDOWS
+    else Path.home() / ".local/share/Steam/steamapps/common"
+)
 
 
 @dataclass(frozen=True)
@@ -72,6 +78,10 @@ GAMES = {
 
 # A run that has not ended by now is stuck: scripts take seconds.
 TIMEOUT_SECONDS = 120
+
+
+def exe_name(game: Game) -> str:
+    return game.binary + (".exe" if WINDOWS else "")
 
 
 def game_of(script: Path) -> Game:
@@ -173,11 +183,17 @@ def compare(expected: dict[str, str], actual: dict[str, str]) -> list[str]:
 
 def run_game(game: Game, binary: Path, data: Path, run_dir: Path, script: Path) -> int:
     """Runs one script in run_dir and returns the game's exit code."""
-    link = run_dir / game.binary
+    link = run_dir / exe_name(game)
     if link.is_symlink() or link.exists():
         link.unlink()
-    link.symlink_to(binary)
-    env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
+    if WINDOWS:
+        # Creating a symlink takes a privilege there. SDL2.dll comes from PATH.
+        shutil.copy(binary, link)
+    else:
+        link.symlink_to(binary)
+    # The SDL2.dll from SDL's own Windows package has no offscreen driver.
+    driver = "dummy" if WINDOWS else "offscreen"
+    env = dict(os.environ, SDL_VIDEODRIVER=driver, SDL_AUDIODRIVER="dummy")
     command = [
         str(link),
         "-NOMOVIES",
@@ -243,7 +259,7 @@ def warm_up(game: Game, binary: Path, data: Path, run_dir: Path) -> None:
     script.write_text("at 30 quit\n")
     run_game(game, binary, data, run_dir, script)
     script.unlink()
-    (run_dir / game.binary).unlink()
+    (run_dir / exe_name(game)).unlink()
     for path in list(run_dir.iterdir()):
         if not is_kept(path):
             path.rename(path.with_name(path.name + BASE_SUFFIX))
@@ -265,7 +281,7 @@ def relative(path: Path) -> Path:
 def check(script: Path, args: argparse.Namespace) -> bool:
     """Runs one script; returns whether its screenshots are as recorded."""
     game = game_of(script)
-    binary = Path(args.build_dir) / "src" / game.name / game.binary
+    binary = Path(args.build_dir) / "src" / game.name / exe_name(game)
     if not binary.exists():
         raise SystemExit(f"{binary} is not built")
     data = Path(os.environ.get(game.data_env, game.data_default))
