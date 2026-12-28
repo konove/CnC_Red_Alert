@@ -20,12 +20,15 @@
 
 #include "ra/debug/debug_keys.h"
 
+#include <memory>
+
 #include "absl/log/check.h"
 #include "base/array.h"
 #include "base/pooled.h"
 #include "base/rect.h"
 #include "engine/gfx/palette_index.h"
 #include "engine/gfx/pixel_buffer.h"
+#include "engine/window/display.h"
 #include "engine/window/hardware_cursor.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
@@ -39,6 +42,7 @@
 #include "ra/core/defines.h"
 #include "ra/core/object_heaps.h"
 #include "ra/core/random_pick.h"
+#include "ra/debug/debug_report.h"
 #include "ra/debug/debug_state.h"
 #include "ra/editor/mapedit.h"
 #include "ra/map/display.h"
@@ -201,11 +205,27 @@ void DrawRanges(const TechnoClass& techno) {
   }
 }
 
+// Shows what the game is doing in a window over its picture, or closes that
+// window.
+void ToggleOverlay() {
+  engine::window::Display& display = engine::window::TheDisplay();
+  if (display.debug_source() != nullptr) {
+    display.set_debug_source(nullptr);
+  } else {
+    display.set_debug_source(std::make_unique<DebugReport>());
+  }
+}
+
 }  // namespace
 
 void HandleDebugKey(const engine::window::KeyNumber key) {
   DCHECK(TheDebugState().developer_mode());
   switch (static_cast<int>(key)) {
+    // Shows or hides the debug overlay.
+    case Ctrl(KN_D):
+      ToggleOverlay();
+      break;
+
     case KN_BACKSPACE:
       ToggleVortex();
       break;

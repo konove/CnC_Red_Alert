@@ -18,6 +18,7 @@
 #include "engine/gfx/pixel_buffer.h"
 #include "engine/stream/archive.h"
 #include "engine/stream/vector_sink.h"
+#include "engine/window/display.h"
 #include "engine/window/keyboard.h"
 #include "game/core/cell_size.h"
 #include "game/sim/direction.h"
@@ -32,6 +33,7 @@
 #include "ra/core/object_heaps.h"
 #include "ra/core/type_heaps.h"
 #include "ra/data/rules.h"
+#include "ra/debug/debug_report.h"
 #include "ra/debug/debug_state.h"
 #include "ra/map/display.h"
 #include "ra/map/map.h"
@@ -458,6 +460,17 @@ TEST_F(DebugKeyTest, VAndF3ToggleTheCellNumbers) {
 
   HandleDebugKey(KN_F3);
   EXPECT_FALSE(TheDebugState().show_cell_info());
+}
+
+TEST_F(DebugKeyTest, CtrlDShowsAndHidesTheOverlay) {
+  const engine::window::Display& display = engine::window::TheDisplay();
+  ASSERT_EQ(display.debug_source(), nullptr);
+
+  HandleDebugKey(Ctrl(KN_D));
+  EXPECT_NE(dynamic_cast<const DebugReport*>(display.debug_source()), nullptr);
+
+  HandleDebugKey(Ctrl(KN_D));
+  EXPECT_EQ(display.debug_source(), nullptr);
 }
 
 TEST_F(DebugKeyTest, AKeyThatIsNoDebugKeyDoesNothing) {

@@ -130,6 +130,9 @@ class MissionClass {
   [[nodiscard]] int step() const { return step_; }
   void set_step(int step) { step_ = step; }
 
+  // The frames left until AI() next runs the current mission.
+  [[nodiscard]] int64_t FramesToNextStep() const { return timer_.Remaining(); }
+
   // The current mission, or the queued one while there is no current one.
   [[nodiscard]] MissionType CurrentOrQueued() const {
     return current_ == MISSION_NONE ? queued_ : current_;

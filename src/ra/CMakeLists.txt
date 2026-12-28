@@ -413,6 +413,17 @@ target_compile_definitions(ra_debug_keys_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_debug_keys_test)
 apply_language_setting(ra_debug_keys_test)
 
+# Reads a real Game's state for the debug overlay.
+add_gtest(
+    NAME ra_debug_report_test
+    SOURCES debug/debug_report_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
+            startup/startup.cc
+    LIBS ra_engine base engine_window
+)
+target_compile_definitions(ra_debug_report_test PRIVATE RA_NO_ENTRY_POINT=1)
+apply_dotenv_settings(ra_debug_report_test)
+apply_language_setting(ra_debug_report_test)
+
 add_gtest(
     NAME ra_debug_state_test
     SOURCES debug/debug_state_test.cc
