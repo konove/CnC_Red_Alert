@@ -40,6 +40,9 @@ class QueueClass {
   // need it to be non-zero.
   [[nodiscard]] int Count() const { return Count_; }
 
+  // Returns the most objects the queue can hold.
+  [[nodiscard]] static constexpr int Capacity() { return size; }
+
   // Returns the object `index` places from the head: 0 is the oldest and
   // Count() - 1 the newest. Any other index fails in every build mode.
   T& at(int index) ABSL_ATTRIBUTE_LIFETIME_BOUND;

@@ -22,15 +22,17 @@ target_sources(game_core PUBLIC
 )
 
 target_link_libraries(game_core
-        PUBLIC base engine_stream absl::check absl::core_headers absl::log
-        PRIVATE absl::str_format absl::strings
+        PUBLIC base engine_stream engine_window absl::check absl::core_headers
+            absl::log absl::strings
+        PRIVATE engine_net absl::str_format
 )
 
 # Tests
 include(Testing)
 add_gtest(
         NAME game_core_test
-        SOURCES heap_slot_ptr_test.cc object_heap_test.cc owned_vector_test.cc
-            path_overlap_test.cc placement_cursor_test.cc queue_test.cc
+        SOURCES debug_report_test.cc heap_slot_ptr_test.cc object_heap_test.cc
+            owned_vector_test.cc path_overlap_test.cc placement_cursor_test.cc
+            queue_test.cc
         LIBS game_core
 )
