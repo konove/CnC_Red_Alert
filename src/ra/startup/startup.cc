@@ -92,11 +92,6 @@
 #include "ra/startup/winstub.h"
 #endif  // RA_NO_ENTRY_POINT
 
-#ifdef _WIN32
-#include "absl/strings/str_split.h"
-
-#endif  // _WIN32
-
 namespace ra {
 
 // The one Game; main() creates it and ShutDown() destroys it. nullptr before
@@ -240,16 +235,15 @@ static int Run(const int argc, char* argv[])
     return (EXIT_FAILURE);
   }
 
-  // WinMain gets the command line as one string without the program name,
-  // possibly ending in a carriage return; arguments are separated by spaces.
   std::array<char, 260> path_to_exe{};
   GetModuleFileName(instance, path_to_exe.data(), path_to_exe.size());
   const std::filesystem::path program_path = path_to_exe.data();
 
-  std::string_view line = command_line;
-  line = line.substr(0, line.find('\r'));
-  const std::vector<std::string_view> arguments =
-      absl::StrSplit(line, ' ', absl::SkipEmpty());
+  // The C runtime has split the command line already. Unlike splitting it at
+  // the spaces, that keeps a quoted -CD"<path>" with spaces in one piece.
+  const std::span raw_arguments(__argv, static_cast<size_t>(__argc));
+  const std::vector<std::string_view> arguments(raw_arguments.begin() + 1,
+                                                raw_arguments.end());
 
 #else  // _WIN32
 
