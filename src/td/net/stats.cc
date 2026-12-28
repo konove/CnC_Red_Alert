@@ -165,6 +165,7 @@ constexpr int kCompletionPlayer2WonByDisconnection = 6;
 
 static engine::platform::Stopwatch<engine::platform::SystemTickSource>
     GameTimer;
+static bool GameTimerInUse = false;
 static int32_t GameEndTime;
 
 namespace {
@@ -563,10 +564,18 @@ void Send_Statistics_Packet() {
 #endif  // DEMO
 }
 
-void Register_Game_Start_Time() { GameTimer.Reset(); }
+void Register_Game_Start_Time() {
+  GameTimer.Reset();
+  GameTimerInUse = true;
+}
 
 extern void Register_Game_End_Time() {
   GameEndTime = static_cast<int32_t>(GameTimer.Elapsed());
+  GameTimerInUse = false;
 }
+
+bool IsGameTimerRunning() { return GameTimerInUse; }
+
+int GameTimerTicks() { return static_cast<int>(GameTimer.Elapsed()); }
 
 }  // namespace td

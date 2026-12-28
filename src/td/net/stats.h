@@ -10,6 +10,12 @@ namespace td {
 void Register_Game_Start_Time();
 void Register_Game_End_Time();
 
+// Whether a game has started and not ended yet, and the ticks since the last
+// one started. The Westwood Chat link, which only Windows builds, times the
+// chat program's heartbeats with them.
+bool IsGameTimerRunning();
+int GameTimerTicks();
+
 // Sends the finished game's statistics, once. Does nothing if they have
 // gone already or if this was not an internet game.
 void Send_Statistics_Packet();

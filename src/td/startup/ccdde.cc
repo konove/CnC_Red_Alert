@@ -60,7 +60,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "engine/platform/timer.h"
+#include "td/net/stats.h"
 #include "td/startup/winstub.h"
 
 namespace td {
@@ -73,9 +73,6 @@ Instance_Class* DDE_Class = NULL;  // pointer for client callback
 bool CC95AlreadyRunning =
     FALSE;  // Was there an instance of C&C 95 already running when we started?
 
-extern engine::platform::Stopwatch<engine::platform::SystemTickSource>
-    GameTimer;
-extern bool GameTimerInUse;
 extern void CCDebugString(const char* string);
 
 /***********************************************************************************************
@@ -254,8 +251,8 @@ BOOL DDEServerClass::Callback(unsigned char* data, int32_t length) {
 
       case DDE_PACKET_HEART_BEAT:
         CCDebugString("C&C95 - Received heart beat packet.");
-        if (GameTimerInUse) {
-          LastHeartbeat = GameTimer.Elapsed();
+        if (IsGameTimerRunning()) {
+          LastHeartbeat = GameTimerTicks();
         } else {
           LastHeartbeat = 0;
         }
@@ -321,7 +318,7 @@ void DDEServerClass::Delete_MPlayer_Game_Info() {
  * HISTORY: * 6/9/96 11:05PM ST : Created *
  *=============================================================================================*/
 int DDEServerClass::Time_Since_Heartbeat() {
-  return (GameTimer.Elapsed() - LastHeartbeat);
+  return (GameTimerTicks() - LastHeartbeat);
 }
 
 /***********************************************************************************************
