@@ -106,7 +106,6 @@
 #include "engine/gfx/shape.h"
 #include "engine/net/ipxaddr.h"
 #include "engine/platform/file_system.h"
-#include "engine/platform/platform.h"
 #include "engine/platform/random_seed.h"
 #include "engine/platform/timer.h"
 #include "engine/stream/archive.h"
@@ -2563,29 +2562,11 @@ void Extract(const char* filename, const char* outname) {
 static bool bUsingDVD = false;
 
 //***********************************************************************************************
-// Whether the installer recorded a DVD edition. Off Windows there is no
-// installer, and the disc logic treats the data on disk as the DVD.
-static bool Is_DVD_Installed() {
-  if constexpr (engine::platform::kIsWindows) {
-    return ReadInstallerFlag("DVD");
-  } else {
-    return true;
-  }
-}
-
-//***********************************************************************************************
 bool Determine_If_Using_DVD() {
-  //	Determines if the user has a DVD currently available. If they do, we'll
-  // use it throughout the 	session. Else we won't check for it again and
-  // will always ask for CDs.
-  if (Is_DVD_Installed()) {
-    // User hit cancel. Allow things to progress normally. They will be
-    // prompted for a Red Alert disk as usual.
-    bUsingDVD = Force_CD_Available(5);
-  } else {
-    bUsingDVD = false;
-  }
-
+  // The data is on disk, which the disc logic treats as the DVD: that is the
+  // one disc Get_CD_Index() ever reports. Asking for any other would prompt the
+  // player for a CD that no drive can be found to hold.
+  bUsingDVD = Force_CD_Available(5);
   return bUsingDVD;
 }
 

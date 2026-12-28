@@ -28,22 +28,23 @@ namespace ra {
 const char* Game_Registry_Key();
 
 // Reads one of the DWORD flags the Windows installer left under
-// Game_Registry_Key() -- CStrikeInstalled, AftermathInstalled, DVD. False when
+// Game_Registry_Key() -- CStrikeInstalled and AftermathInstalled. False when
 // the flag is absent or zero, which is always the case off Windows.
 bool ReadInstallerFlag(const char* value_name);
 
-// Reports whether the Counterstrike expansion is installed, by reading the flag
-// the installer left in the registry. The answer is cached: it cannot change
-// while the game is running.
+// Reports whether the Counterstrike expansion is installed: the installer left
+// its flag in the registry, or EXPAND.MIX is among the game's files. The flag
+// alone is not enough: Steam sets it for 32-bit programs only, and a copied
+// installation has none. The answer is cached: it cannot change while the game
+// is running.
 //
 // Off Windows there is no registry and no separate expansion installer, so the
-// content is simply assumed to be present. Before the installer wrote a
-// registry flag, this was decided by probing for EXPAND.MIX.
+// content is simply assumed to be present.
 bool Is_Counterstrike_Installed();
 
 // Reports whether the Aftermath expansion is installed. See
-// Is_Counterstrike_Installed(); this works the same way, and the probe
-// it replaced was for EXPAND2.MIX.
+// Is_Counterstrike_Installed(); this works the same way, with
+// EXPAND2.MIX.
 bool Is_Aftermath_Installed();
 
 // Identifies which C&C disc is in the given drive by matching its volume label.

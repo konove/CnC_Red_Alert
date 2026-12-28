@@ -67,7 +67,9 @@ bool ReadInstallerFlag(const char* value_name) {
 
 bool Is_Counterstrike_Installed() {
   if constexpr (engine::platform::kIsWindows) {
-    static const bool installed = ReadInstallerFlag("CStrikeInstalled");
+    static const bool installed =
+        ReadInstallerFlag("CStrikeInstalled") ||
+        SearchPaths::Resolve("EXPAND.MIX").has_value();
     return installed;
   } else {
     return true;
@@ -76,7 +78,9 @@ bool Is_Counterstrike_Installed() {
 
 bool Is_Aftermath_Installed() {
   if constexpr (engine::platform::kIsWindows) {
-    static const bool installed = ReadInstallerFlag("AftermathInstalled");
+    static const bool installed =
+        ReadInstallerFlag("AftermathInstalled") ||
+        SearchPaths::Resolve("EXPAND2.MIX").has_value();
     return installed;
   } else {
     return true;
