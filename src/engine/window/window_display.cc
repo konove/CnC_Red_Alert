@@ -39,9 +39,6 @@ namespace engine::window {
 
 namespace {
 
-// The game's resolution is scaled up by this much to get the window size.
-constexpr int kWindowScale = 3;
-
 // How long drawing may sit in the surface before the redraw timer presents it
 // anyway. A thirtieth of a second, the rate the original game ran its frames
 // at.
@@ -88,7 +85,7 @@ bool WindowDisplay::Init(const char* title, int width, int height) {
                                   Uint32{SDL_WINDOW_HIDDEN};
   SdlPtr<SDL_Window> window(SDL_CreateWindow(
       title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-      width * kWindowScale, height * kWindowScale, kWindowFlags));
+      width * window_scale(), height * window_scale(), kWindowFlags));
   if (!window) {
     return false;
   }

@@ -147,6 +147,9 @@ class WindowDisplay : public Display {
   // not spin a core.
   virtual void WaitForPresentSlot();
 
+  // How many times the game's resolution Init() makes the window.
+  [[nodiscard]] virtual int window_scale() const { return 3; }
+
  private:
   // Tells the observer a frame has ended and pumps events. Every path that
   // ends a frame finishes here.
@@ -241,6 +244,9 @@ class ScriptedWindowDisplay final : public WindowDisplay {
   // would never end. The frames the script's game ends show the overlay.
   void RefreshDebugOverlay() override {}
   void WaitForPresentSlot() override;
+  // Nobody looks at the window, and screenshots hold the unscaled picture.
+  // SDL's software renderer took most of a run to scale it up.
+  [[nodiscard]] int window_scale() const override { return 1; }
 
  private:
   // Whether the next PumpEvents() presents the surface.
