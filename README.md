@@ -32,6 +32,23 @@ brew install sdl2 llvm ninja                          # macOS
 4. Run `tdsdl` or `rasdl`
 5. (optional) Command and/or conquer
 
+### Windows
+
+Needs Visual Studio 2022 or newer, or its Build Tools, with the **Desktop development with C++**
+workload, plus [rustup](https://rustup.rs) and the `SDL2-devel-*-VC.zip` package from the
+[SDL 2 releases](https://github.com/libsdl-org/SDL/releases). In an **x64 Native Tools Command
+Prompt**, with `C:\SDL2` standing for the folder the package was unpacked to:
+
+```bat
+set PATH=C:\SDL2\lib\x64;%PATH%
+cmake -Bbuild -G Ninja -DSTRICT_CHECKS=OFF -DCMAKE_BUILD_TYPE=Release -DSDL2_DIR=C:/SDL2/cmake
+cmake --build build --parallel 10
+ctest --test-dir build --parallel 10
+```
+
+`SDL2.dll` must be on `PATH` during the build too, because it runs the test programs to list their
+tests. To start a game outside that prompt, copy the DLL next to the `.exe`.
+
 ## Code Quality Tools
 
 This project uses [Include-What-You-Use (IWYU)](https://include-what-you-use.org/) to analyze C++
