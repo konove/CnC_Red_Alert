@@ -166,13 +166,13 @@ void CommBufferClass::Init() {
   //------------------------------------------------------------------------
   //	Init data members
   //------------------------------------------------------------------------
-  SendTotal = 0L;
-  ReceiveTotal = 0L;
+  SendTotal = 0;
+  ReceiveTotal = 0;
 
-  DelaySum = 0L;
+  DelaySum = 0;
   NumDelay = 0;
-  MeanDelay = 0L;
-  MaxDelay = 0L;
+  MeanDelay = 0;
+  MaxDelay = 0;
 
   SendCount = 0;
 
@@ -184,8 +184,8 @@ void CommBufferClass::Init() {
   for (int i = 0; i < MaxSend; i++) {
     SendQueue.at(base::ToSize(i)).IsActive = 0;
     SendQueue.at(base::ToSize(i)).IsACK = 0;
-    SendQueue.at(base::ToSize(i)).FirstTime = 0L;
-    SendQueue.at(base::ToSize(i)).LastTime = 0L;
+    SendQueue.at(base::ToSize(i)).FirstTime = 0;
+    SendQueue.at(base::ToSize(i)).LastTime = 0;
     SendQueue.at(base::ToSize(i)).SendCount = 0;
     SendQueue.at(base::ToSize(i)).BufLen = 0;
     SendQueue.at(base::ToSize(i)).ExtraLen = 0;
@@ -235,8 +235,8 @@ void CommBufferClass::Init_Send_Queue() {
   for (int i = 0; i < MaxSend; i++) {
     SendQueue.at(base::ToSize(i)).IsActive = 0;
     SendQueue.at(base::ToSize(i)).IsACK = 0;
-    SendQueue.at(base::ToSize(i)).FirstTime = 0L;
-    SendQueue.at(base::ToSize(i)).LastTime = 0L;
+    SendQueue.at(base::ToSize(i)).FirstTime = 0;
+    SendQueue.at(base::ToSize(i)).LastTime = 0;
     SendQueue.at(base::ToSize(i)).SendCount = 0;
     SendQueue.at(base::ToSize(i)).BufLen = 0;
     SendQueue.at(base::ToSize(i)).ExtraLen = 0;
@@ -298,9 +298,9 @@ int CommBufferClass::Queue_Send(std::span<const std::byte> buf, int buflen,
   SendQueue.at(base::ToSize(index)).IsActive = 1;  // entry is now active
   SendQueue.at(base::ToSize(index)).IsACK = 0;     // entry hasn't been ACK'd
   SendQueue.at(base::ToSize(index)).FirstTime =
-      0L;  // filled in by Manager when sent
+      0;  // filled in by Manager when sent
   SendQueue.at(base::ToSize(index)).LastTime =
-      0L;  // filled in by Manager when sent
+      0;  // filled in by Manager when sent
   SendQueue.at(base::ToSize(index)).SendCount =
       0;  // filled in by Manager when sent
   SendQueue.at(base::ToSize(index)).BufLen = buflen;  // save buffer size
@@ -423,8 +423,8 @@ int CommBufferClass::UnQueue_Send(std::span<std::byte> buf, int* buflen,
   //------------------------------------------------------------------------
   SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).IsActive = 0;
   SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).IsACK = 0;
-  SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).FirstTime = 0L;
-  SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).LastTime = 0L;
+  SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).FirstTime = 0;
+  SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).LastTime = 0;
   SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).SendCount = 0;
   SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).BufLen = 0;
   SendQueue.at(base::ToSize(SendIndex.at(base::ToSize(index)))).ExtraLen = 0;
@@ -819,10 +819,10 @@ int32_t CommBufferClass::Max_Response_Time() const {
  *   01/19/1995 BR : Created.                                              *
  *=========================================================================*/
 void CommBufferClass::Reset_Response_Time() {
-  DelaySum = 0L;
+  DelaySum = 0;
   NumDelay = 0;
-  MeanDelay = 0L;
-  MaxDelay = 0L;
+  MeanDelay = 0;
+  MaxDelay = 0;
 
 } /* end of Reset_Response_Time */
 

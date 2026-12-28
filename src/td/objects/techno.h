@@ -270,7 +270,7 @@ class TechnoClass : public ObjectClass,
   // Adds a kill to this object's tally and returns the new total.
   virtual int Made_A_Kill() { return ++kills_; }
   [[nodiscard]] int kills() const { return kills_; }
-  void set_kills(int kills) { kills_ = static_cast<uint16_t>(kills); }
+  void set_kills(int kills) { kills_ = static_cast<int16_t>(kills); }
 
   // The missions this object has been given and its place in the current
   // one. Orders go through Assign_Mission() and the functions next to it,
@@ -469,7 +469,7 @@ class TechnoClass : public ObjectClass,
  private:
   // Kills this object has scored. It is 16 bits wide because the save game
   // stores it that way; the tally wraps past 65535.
-  uint16_t kills_{0};
+  int16_t kills_{0};
 
   // The answer to a message no techno class handles itself: the radio's
   // answer to RADIO_HELLO and RADIO_OVER_OUT, a redraw for RADIO_REDRAW,

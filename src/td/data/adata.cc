@@ -2229,7 +2229,7 @@ AnimTypeClass::AnimTypeClass(AnimType anim, const char* name, int size,
                              int biggest, bool isnormal, bool iswhitetrans,
                              bool isscorcher, bool iscrater, bool issticky,
                              bool ground, bool istrans, bool isflame,
-                             unsigned int damage, int delaytime, int start,
+                             int damage, int delaytime, int start,
                              int loopstart, int loopend, int stages, int loops,
                              VocType sound, AnimType chainto) noexcept
     : ObjectTypeClass(true, false, false, true, false, false, true, true,

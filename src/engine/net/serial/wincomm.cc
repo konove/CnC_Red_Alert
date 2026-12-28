@@ -1,5 +1,6 @@
 #include "engine/net/serial/wincomm.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <memory>
 
@@ -135,7 +136,7 @@ void WinModemClass::Set_Modem_Dial_Type(WinCommDialMethodType /*method*/) {
   absl::PrintF("WinModemClass::%s\n", __func__);
 }
 
-unsigned WinModemClass::Get_Modem_Status() {
+uint32_t WinModemClass::Get_Modem_Status() {
   absl::PrintF("WinModemClass::%s\n", __func__);
   return 0;
 }

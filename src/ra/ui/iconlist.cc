@@ -648,18 +648,18 @@ int IconListClass::FindColor(RemapControlType* pColorRemap) {
 }
 
 //***********************************************************************************************
-bool IconListClass::Set_Item(unsigned int index, const char* szText) {
-  if (index >= items().size()) {
+bool IconListClass::Set_Item(int index, const char* szText) {
+  if (index < 0 || index >= Count()) {
     return false;
   }
-  game::ListBox::SetItem(static_cast<int>(index), szText);
+  game::ListBox::SetItem(index, szText);
   return true;
 }
 
 //***********************************************************************************************
-bool IconListClass::Set_Icon(unsigned int index, unsigned int iIconNumber,
-                             IconListIcon pIcon, ICONKIND IconKind) {
-  if (index >= items().size()) {
+bool IconListClass::Set_Icon(int index, int iIconNumber, IconListIcon pIcon,
+                             ICONKIND IconKind) {
+  if (index < 0 || index >= Count()) {
     return false;
   }
 

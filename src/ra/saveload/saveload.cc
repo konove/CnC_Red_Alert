@@ -38,7 +38,6 @@
 
 #include "ra/saveload/saveload.h"
 
-#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstddef>
@@ -1046,8 +1045,7 @@ bool Load_Game(int id) {
           base::SafeCopy(TheSession().ScenarioFileName,
                          TheScenario().file_name());
           TheSession().ScenarioFileLength =
-              static_cast<decltype(TheSession().ScenarioFileLength)>(
-                  GameFileSize(TheScenario().file_name()));
+              static_cast<int>(GameFileSize(TheScenario().file_name()));
           base::CopyBytes(
               base::ObjectBytes(TheSession().ScenarioDigest),
               std::as_bytes(TheSession().Scenarios.at(s)->Get_Digest_Bytes()),
@@ -1318,8 +1316,8 @@ bool Load_MPlayer_Values(ArchiveReader& reader) {
  * HISTORY:                                                                *
  *   01/12/1995 BR : Created.                                              *
  *=========================================================================*/
-bool Get_Savefile_Info(int id, std::span<char> buf, size_t buf_size,
-                       unsigned* scenp, HousesType* housep) {
+bool Get_Savefile_Info(int id, std::span<char> buf, int* scenp,
+                       HousesType* housep) {
   char name[engine::platform::kMaxFname + engine::platform::kMaxExt];
   char descr_buf[kDescripMax];
 
@@ -1347,7 +1345,7 @@ bool Get_Savefile_Info(int id, std::span<char> buf, size_t buf_size,
       base::At(descr_buf, length - 1) == '\n') {
     base::At(descr_buf, length - 2) = '\0';
   }
-  base::SafeCopy(buf.first(std::min(buf_size, buf.size())), descr_buf);
+  base::SafeCopy(buf, descr_buf);
 
   ArchiveReader header(straw);
   uint32_t magic = 0;
@@ -1358,7 +1356,7 @@ bool Get_Savefile_Info(int id, std::span<char> buf, size_t buf_size,
   if (!header.ok() || magic != kSaveGameMagic || version != kSaveGameVersion) {
     return false;
   }
-  *scenp = static_cast<unsigned>(scenario32);
+  *scenp = scenario32;
   *housep = house;
   return true;
 }

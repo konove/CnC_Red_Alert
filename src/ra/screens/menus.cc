@@ -140,7 +140,7 @@ static int MenuSkip;
 //   selection=2 -> entry_index=3 (third enabled, skips disabled entry 2)
 static int Select_To_Entry(int selection, const uint32_t enabled_mask,
                            const int start_bit) {
-  if (enabled_mask == 0xFFFFFFFFL) {
+  if (enabled_mask == 0xFFFFFFFF) {
     return selection;  // All entries enabled, direct mapping.
   }
 
@@ -501,14 +501,14 @@ int Do_Menu(std::span<const char* const> strings, bool /*unused*/) {
   */
   game::TheMouse().Show();
   Window_Box(view, WINDOW_MENU, BOXSTYLE_RAISED);
-  Setup_Menu(view, 0, strings, 0xFFFFL, 0, 0);
+  Setup_Menu(view, 0, strings, 0xFFFF, 0, 0);
 
   game::TheKeyboard().Clear();
   int selection = -1;  // Selection from user.
   TheGameState().unknown_input() = {};
   while (selection == -1) {
     ServiceRealTime();
-    selection = Check_Menu(view, 0, strings, nullptr, 0xFFL, 0);
+    selection = Check_Menu(view, 0, strings, nullptr, 0xFF, 0);
     if (!TheGameState().unknown_input().IsEmpty()) {
       break;
     }

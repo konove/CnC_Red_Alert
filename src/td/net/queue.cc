@@ -657,7 +657,7 @@ static void Queue_AI_Multiplayer() {
       base::At(TheSession().their_process_time(), i) = -1;
     }
     my_sent = 0;
-    for (unsigned int& i : CRC) {
+    for (uint32_t& i : CRC) {
       i = 0;
     }
 

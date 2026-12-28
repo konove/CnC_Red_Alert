@@ -126,6 +126,7 @@ class CommBufferClass {
   [[nodiscard]] int Max_Send() const { return MaxSend; }
   SendQueueType* Get_Send(int index)
       ABSL_ATTRIBUTE_LIFETIME_BOUND;  // random access to queue
+  // Unsigned because it goes on the wire as a packet ID, which wraps.
   [[nodiscard]] uint32_t Send_Total() const { return SendTotal; }
 
   /*
@@ -142,7 +143,7 @@ class CommBufferClass {
   [[nodiscard]] int Max_Receive() const { return MaxReceive; }
   ReceiveQueueType* Get_Receive(int index)
       ABSL_ATTRIBUTE_LIFETIME_BOUND;  // random access to queue
-  [[nodiscard]] uint32_t Receive_Total() const { return ReceiveTotal; }
+  [[nodiscard]] int Receive_Total() const { return ReceiveTotal; }
 
   /*
   ....................... Response time routines ........................
@@ -185,7 +186,7 @@ class CommBufferClass {
   */
   std::vector<ReceiveQueueType> ReceiveQueue;  // outgoing packets
   int ReceiveCount = 0;                        // # packets in the queue
-  uint32_t ReceiveTotal = 0;                   // total # added to receive queue
+  int ReceiveTotal = 0;                        // total # added to receive queue
   std::vector<int> ReceiveIndex;               // array of Receive entry indices
 };
 

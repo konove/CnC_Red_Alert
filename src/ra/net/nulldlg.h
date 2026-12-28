@@ -20,8 +20,7 @@ int Com_Show_Scenario_Dialog();
 // Finds the scenario file whose description and digest match, and writes
 // its name into 'filename'. Returns whether one was found.
 bool Find_Local_Scenario(const char* description, std::span<char> filename,
-                         unsigned int length, const char* digest,
-                         bool official);
+                         int length, const char* digest, bool official);
 
 }  // namespace ra
 

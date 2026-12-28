@@ -1300,12 +1300,12 @@ int NullModemClass::Change_IRQ_Priority(int /*unused*/) {
  *                                                                                             *
  * HISTORY: * 8/2/96 3:06PM ST : Documented / Win32 support added *
  *=============================================================================================*/
-unsigned NullModemClass::Get_Modem_Status() {
+uint32_t NullModemClass::Get_Modem_Status() {
   char buffer[81];
 
   // modemstatus = GetModemStatus( Port );
   // Modem status is a small bit mask (CTS/DSR/RI/CD).
-  unsigned modemstatus = SerialPort->Get_Modem_Status();
+  uint32_t modemstatus = SerialPort->Get_Modem_Status();
 
   const int status =
       Send_Modem_Command("AT", '\r', buffer, 81, DEFAULT_TIMEOUT, 1);

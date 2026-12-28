@@ -187,7 +187,7 @@ BOOL Instance_Class::Enable_Callback(BOOL flag)  // enable or disable callback
 
 BOOL Instance_Class::Register_Server(BOOL(CALLBACK* callback_fnc)(LPBYTE,
                                                                   int32_t)) {
-  if (DdeNameService(id_inst, local_name, 0L, DNS_REGISTER) != 0L) {
+  if (DdeNameService(id_inst, local_name, 0, DNS_REGISTER) != 0) {
     callback = callback_fnc;
     return (true);
   } else {

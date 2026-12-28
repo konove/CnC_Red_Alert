@@ -160,7 +160,7 @@ void GameControlsClass::Process() {
   **	Dialog variables
   */
 
-  int gamespeed = static_cast<int>(TheOptions().GameSpeed);
+  int gamespeed = TheOptions().GameSpeed;
   int scrollrate = TheOptions().ScrollRate;
   int selection = 0;
   bool pressed = false;
@@ -443,11 +443,11 @@ void GameControlsClass::Process() {
       ** go out of sync.
       */
       if (TheSession().Type == GAME_NORMAL) {
-        TheOptions().GameSpeed = static_cast<unsigned int>(gamespeed);
+        TheOptions().GameSpeed = gamespeed;
         TheOptions().Save_Settings();  // save new value
       } else {
         const auto old = TheOptions().GameSpeed;  // save orig value
-        TheOptions().GameSpeed = static_cast<unsigned int>(gamespeed);
+        TheOptions().GameSpeed = gamespeed;
         TheOptions().Save_Settings();  // save new value
         TheOptions().GameSpeed = old;  // restore old value
       }

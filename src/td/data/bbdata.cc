@@ -544,7 +544,7 @@ BulletTypeClass::BulletTypeClass(
     bool is_arcing, bool is_dropping, bool is_invisible,
     bool is_proximity_armed, bool is_flame_equipped, bool is_fueled,
     bool is_faceless, bool is_inaccurate, bool is_translucent,
-    bool is_antiaircraft, int arming, int range, int maxspeed, unsigned rot,
+    bool is_antiaircraft, int arming, int range, int maxspeed, int rot,
     WarheadType warhead, AnimType explosion) noexcept
     : ObjectTypeClass(true, false, false, true, false, false, true, true,
                       TXT_NONE, ininame, game::ARMOR_NONE, 0),

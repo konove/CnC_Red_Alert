@@ -24,8 +24,8 @@ bool Load_Misc_Values(ArchiveReader& reader);
 bool Save_Misc_Values(ArchiveWriter& writer);
 bool Load_MPlayer_Values(ArchiveReader& reader);
 bool Save_MPlayer_Values(ArchiveWriter& writer);
-bool Get_Savefile_Info(int id, std::span<char> buf, size_t buf_size,
-                       unsigned* scenp, HousesType* housep);
+bool Get_Savefile_Info(int id, std::span<char> buf, int* scenp,
+                       HousesType* housep);
 bool Load_Game(int id);
 bool Save_Game(int id, std::string_view descr, bool bargraph = false);
 void Dump();

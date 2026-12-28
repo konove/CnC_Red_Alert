@@ -56,7 +56,7 @@ namespace td {
 class FileEntryClass {
  public:
   char Descr[40];          // save-game description
-  unsigned Scenario;       // scenario #
+  int Scenario;            // scenario #
   HousesType House;        // house
   int Num;                 // save file number (from the extension)
   int64_t DateTime;  // date/time stamp of file

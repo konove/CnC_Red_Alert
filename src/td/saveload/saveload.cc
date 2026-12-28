@@ -247,7 +247,7 @@ bool Save_Game(int id, const char* descr) {
 bool Load_Game(int id) {
   char name[engine::platform::kMaxFname + engine::platform::kMaxExt];
   int32_t version = 0;
-  unsigned scenario = 0;
+  int32_t scenario = 0;
   HousesType house = HOUSE_NONE;
   char descr_buf[kDescripMax];
 
@@ -565,7 +565,7 @@ bool Load_Misc_Values(ArchiveReader& file) {
  * HISTORY:                                                                *
  *   01/12/1995 BR : Created.                                              *
  *=========================================================================*/
-bool Get_Savefile_Info(int id, std::span<char> buf, unsigned* scenp,
+bool Get_Savefile_Info(int id, std::span<char> buf, int* scenp,
                        HousesType* housep) {
   char name[engine::platform::kMaxFname + engine::platform::kMaxExt];
   int32_t version = 0;

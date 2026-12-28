@@ -306,11 +306,11 @@ bool TriggerEvent::HasHappened(TriggerEventState& state,
 
     case TriggerEventType::kBuildingsLost:
       return HouseMeets(trigger_house, [this](const HouseClass& owner) {
-        return std::cmp_greater_equal(owner.BuildingsLost, value());
+        return owner.BuildingsLost >= value();
       });
     case TriggerEventType::kUnitsLost:
       return HouseMeets(trigger_house, [this](const HouseClass& owner) {
-        return std::cmp_greater_equal(owner.UnitsLost, value());
+        return owner.UnitsLost >= value();
       });
 
     // Then the house the event names.

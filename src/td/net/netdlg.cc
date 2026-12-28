@@ -422,7 +422,7 @@ bool Process_Global_Packet(GlobalPacketType* packet,
     mypacket.UpdateData<GlobalPacketType::PlayerInfoData>(
         [&](GlobalPacketType::PlayerInfoData& d) {
           d.House = TheSession().house();
-          d.Color = static_cast<unsigned int>(TheSession().color_index());
+          d.Color = static_cast<uint32_t>(TheSession().color_index());
           d.NameCRC = Compute_Name_CRC(TheSession().game_name());
         });
 
@@ -2188,7 +2188,7 @@ static bool Request_To_Join(const char* playername, int join_index,
   TheNetwork().global_packet().UpdateData<GlobalPacketType::PlayerInfoData>(
       [&](GlobalPacketType::PlayerInfoData& d) {
         d.House = house;
-        d.Color = static_cast<unsigned int>(color);
+        d.Color = static_cast<uint32_t>(color);
       });
 
   TheNetwork().ipx().Send_Global_Message(
@@ -2662,10 +2662,11 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
                               .global_packet()
                               .data<GlobalPacketType::ScenarioInfoData>()
                               .Special;
-      TheOptions().GameSpeed = TheNetwork()
-                                   .global_packet()
-                                   .data<GlobalPacketType::ScenarioInfoData>()
-                                   .GameSpeed;
+      TheOptions().GameSpeed =
+          static_cast<int>(TheNetwork()
+                               .global_packet()
+                               .data<GlobalPacketType::ScenarioInfoData>()
+                               .GameSpeed);
 
       if (TheSession().tiberium()) {
         TheSpecialFlags().tiberium_grows = 1;
@@ -3880,7 +3881,7 @@ static int Net_New_Dialog() {
                   d.Scenario = static_cast<unsigned char>(
                       base::At(TheSession().scenario_files(),
                                TheSession().scenario_index()));
-                  d.Credits = static_cast<unsigned int>(TheSession().credits());
+                  d.Credits = static_cast<uint32_t>(TheSession().credits());
                   d.IsBases = static_cast<unsigned int>(TheSession().bases());
                   d.IsTiberium =
                       static_cast<unsigned int>(TheSession().tiberium());
@@ -3894,7 +3895,7 @@ static int Net_New_Dialog() {
                       static_cast<unsigned char>(TheSession().unit_count());
                   d.Seed = TheWorld().seed();
                   d.Special = TheSpecialFlags();
-                  d.GameSpeed = TheOptions().GameSpeed;
+                  d.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
                 });
 
         TheNetwork().ipx().Send_Global_Message(
@@ -4312,7 +4313,7 @@ static JoinEventType Get_NewGame_Responses(ColorListClass* playerlist) {
  *=========================================================================*/
 uint32_t Compute_Name_CRC(const char* name) {
   char buf[80];
-  uint32_t crc = 0L;
+  uint32_t crc = 0;
 
   base::SafeCopy(buf, name);
   std::ranges::transform(base::MutableCString(buf), buf, absl::ascii_toupper);
@@ -4854,7 +4855,7 @@ static int Net_Fake_New_Dialog() {
                   d.Scenario = static_cast<unsigned char>(
                       TheSession()
                           .scenario_index());  // MPlayerFilenum[ScenarioIdx];
-                  d.Credits = static_cast<unsigned int>(TheSession().credits());
+                  d.Credits = static_cast<uint32_t>(TheSession().credits());
                   d.IsBases = static_cast<unsigned int>(TheSession().bases());
                   d.IsTiberium =
                       static_cast<unsigned int>(TheSession().tiberium());
@@ -4868,7 +4869,7 @@ static int Net_Fake_New_Dialog() {
                       static_cast<unsigned char>(TheSession().unit_count());
                   d.Seed = TheWorld().seed();
                   d.Special = TheSpecialFlags();
-                  d.GameSpeed = TheOptions().GameSpeed;
+                  d.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
                 });
 
         TheNetwork().ipx().Send_Global_Message(

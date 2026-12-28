@@ -2017,7 +2017,7 @@ void WOL_GameSetupDialog::SetPlayerHouse(const char* szName, HousesType House) {
   char szItem[100];
   pWO->WritePlayerListItem(szItem, szName, House);
   //	debugprint ( "%i, %s\n", iItem, szItem );
-  pILPlayers->Set_Item(static_cast<unsigned int>(iItem), szItem);
+  pILPlayers->Set_Item(iItem, szItem);
   pILPlayers->FlagToRedraw();
 }
 
@@ -2599,8 +2599,7 @@ bool WOL_GameSetupDialog::AcceptParams(const char* szParams) {
   if (szToken.empty()) {
     return false;
   }
-  TheSession().ScenarioFileLength =
-      static_cast<unsigned int>(base::ParseIntegerOr<int>(szToken, 0));
+  TheSession().ScenarioFileLength = base::ParseIntegerOr<int>(szToken, 0);
 
   szToken = tokens.Next();
   if (szToken.empty()) {
@@ -2758,8 +2757,7 @@ bool WOL_GameSetupDialog::AcceptParams(const char* szParams) {
   if (szToken.empty()) {
     return false;
   }
-  TheOptions().GameSpeed =
-      static_cast<unsigned int>(base::ParseIntegerOr<int>(szToken, 0));
+  TheOptions().GameSpeed = base::ParseIntegerOr<int>(szToken, 0);
 
   szToken = tokens.Next();
   if (szToken.empty()) {
@@ -2796,7 +2794,7 @@ void WOL_GameSetupDialog::SetGParamsToCurrent(GAMEPARAMS& GParams) const {
                  TheSession()
                      .Scenarios.at(TheSession().Options.ScenarioIndex)
                      ->Description());
-  GParams.Scenario.FileLength = static_cast<unsigned int>(
+  GParams.Scenario.FileLength = static_cast<uint32_t>(
       GameFileSize(TheSession()
                        .Scenarios.at(TheSession().Options.ScenarioIndex)
                        ->Get_Filename()));
@@ -2827,7 +2825,7 @@ void WOL_GameSetupDialog::SetGParamsToCurrent(GAMEPARAMS& GParams) const {
       static_cast<unsigned char>(TheSession().Options.AIPlayers);
   GParams.Scenario.Seed = TheWorld().seed();
   GParams.Scenario.Special = TheSpecialFlags();
-  GParams.Scenario.GameSpeed = TheOptions().GameSpeed;
+  GParams.Scenario.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
   GParams.Scenario.Version = TheVersion().Get_Clipped_Version();
 
   GParams.bAftermathUnits = bAftermathUnits;
@@ -3593,9 +3591,7 @@ void WOL_GameSetupDialog::TriggerGameStart(const char* szGoMessage) {
       }
       //	Wait for download from game host.
       // debugprint( "Wait for download from game host.\n" );
-      if (!Get_Scenario_File_From_Host(TheSession().ScenarioFileName,
-                                       sizeof(TheSession().ScenarioFileName),
-                                       1)) {
+      if (!Get_Scenario_File_From_Host(TheSession().ScenarioFileName, 1)) {
         //				debugprint( "Get_Scenario_File_From_Host
         // failed!\n" );
         bExitForGameTrigger = false;

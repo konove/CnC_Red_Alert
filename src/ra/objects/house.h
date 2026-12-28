@@ -536,10 +536,10 @@ class HouseClass {
   ** For multiplayer games, each house needs to keep track of how many
   ** objects of each other house they've killed.
   */
-  base::EnumArray<HousesType, unsigned> UnitsKilled = {};
-  unsigned UnitsLost = 0;
-  base::EnumArray<HousesType, unsigned> BuildingsKilled = {};
-  unsigned BuildingsLost = 0;
+  base::EnumArray<HousesType, int32_t> UnitsKilled = {};
+  int32_t UnitsLost = 0;
+  base::EnumArray<HousesType, int32_t> BuildingsKilled = {};
+  int32_t BuildingsLost = 0;
 
   /*
   ** This keeps track of the last house to destroy one of my units.
@@ -907,7 +907,7 @@ class HouseClass {
   **	this house. It is presumed that any house that isn't an ally, is
   *therefore *	an enemy. A house is always considered allied with itself.
   */
-  unsigned Allies = 0;
+  uint32_t Allies = 0;
 
   /*
   **	General low-power related damaged is doled out whenever this timer

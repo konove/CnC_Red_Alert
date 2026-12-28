@@ -459,7 +459,7 @@ static void StartFrameTimer() {
     return;
   }
 
-  int delay = static_cast<int>(TheOptions().GameSpeed);
+  int delay = TheOptions().GameSpeed;
   if (ThePlayer()->Difficulty == DifficultyLevel::kEasy) {
     delay++;
   } else if (ThePlayer()->Difficulty == DifficultyLevel::kHard && delay > 0) {

@@ -470,7 +470,7 @@ void OptionsClass::ReadSettings(const engine::file::IniFile& ini) {
   /*
   **	Read in the Options values
   */
-  GameSpeed = static_cast<unsigned>(ini.GetInt("Options", "GameSpeed", 4));
+  GameSpeed = ini.GetInt("Options", "GameSpeed", 4);
   ScrollRate = ini.GetInt("Options", "ScrollRate", 4);
   // The file holds the stored values, not the slider positions the setters
   // take.
@@ -618,7 +618,7 @@ void OptionsClass::WriteSettings(engine::file::IniFile& ini) const {
   /*
   **	Save Options settings
   */
-  ini.PutInt("Options", "GameSpeed", static_cast<int>(GameSpeed));
+  ini.PutInt("Options", "GameSpeed", GameSpeed);
   ini.PutInt("Options", "ScrollRate", ScrollRate);
   ini.PutInt("Options", "Brightness", Brightness);
   ini.PutInt("Options", "Volume", Volume);
@@ -687,7 +687,7 @@ int OptionsClass::Normalize_Delay(int delay) const {
     if (delay < 5) {
       delay = base::At(base::At(_adjust, delay - 1), GameSpeed);
     } else {
-      delay = delay * 8 / static_cast<int>(GameSpeed + 1);
+      delay = delay * 8 / (GameSpeed + 1);
     }
   }
   return delay;

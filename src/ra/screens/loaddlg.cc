@@ -609,7 +609,7 @@ void LoadOptionsClass::Clear_List(game::ListBox* list) {
  *=============================================================================================*/
 void LoadOptionsClass::Fill_List(game::ListBox* list) {
   char descr[kDescripMax + 32];
-  unsigned scenario = 0;  // scenario #
+  int scenario = 0;  // scenario #
   HousesType house = HOUSE_NONE;
   int id = 0;
 
@@ -640,8 +640,7 @@ void LoadOptionsClass::Fill_List(game::ListBox* list) {
       /*
       ** get the game's info; if success, add it to the list
       */
-      const bool ok =
-          Get_Savefile_Info(id, descr, sizeof(descr), &scenario, &house);
+      const bool ok = Get_Savefile_Info(id, descr, &scenario, &house);
 
       FileEntryClass& fdata = Files.emplace_back();
 

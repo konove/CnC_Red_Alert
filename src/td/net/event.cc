@@ -724,7 +724,7 @@ void EventClass::Execute() {
     */
     case GAMESPEED:
       CCDebugString("C&C95 - Game speed packet received\n");
-      TheOptions().GameSpeed = static_cast<unsigned>(data<GeneralData>().Value);
+      TheOptions().GameSpeed = data<GeneralData>().Value;
       break;
 
     /*

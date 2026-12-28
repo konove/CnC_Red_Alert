@@ -108,7 +108,7 @@ class OptionsClass {
   **	This is actually the delay between game frames expressed as 1/60 of
   **	a second. The default value is 4 (1/15 second).
   */
-  unsigned int GameSpeed{3};
+  int32_t GameSpeed{3};
 
   int ScrollRate{3};             // Distance to scroll.
   Fixed Volume;                  // Volume for sound effects.

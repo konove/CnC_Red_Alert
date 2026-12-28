@@ -737,7 +737,7 @@ static void Queue_AI_Multiplayer() {
     }
     my_sent = 0;
     skip_crc.Set(32);
-    for (unsigned int& i : CRC) {
+    for (uint32_t& i : CRC) {
       i = 0;
     }
 

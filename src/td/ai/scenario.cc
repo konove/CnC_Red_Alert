@@ -523,7 +523,7 @@ void Do_Win() {
 
   TheWorld().carry_over_money() = static_cast<int>(ThePlayer()->Credits);
 
-  const unsigned pieces = ThePlayer()->NukePieces;
+  const uint8_t pieces = ThePlayer()->NukePieces;
 
   /*
   ** Generate a new scenario filename
@@ -533,7 +533,7 @@ void Do_Win() {
                     TheWorld().scen_var());
   Start_Scenario(TheWorld().scenario_name());
 
-  ThePlayer()->NukePieces = static_cast<uint8_t>(pieces);
+  ThePlayer()->NukePieces = pieces;
 
   /*
   **	Destroy the building that was sabotaged in the previous scenario. This

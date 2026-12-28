@@ -1295,7 +1295,7 @@ UnitTypeClass::UnitTypeClass(
     bool is_cloakable, bool is_animating, int ammo, int16_t strength,
     int sightrange, int cost, int scenario, int risk, int reward, int ownable,
     WeaponType primary, WeaponType secondary, game::ArmorType armor,
-    SpeedType speed, int maxSpeed, unsigned rot, int toffset,
+    SpeedType speed, int maxSpeed, int rot, int toffset,
     MissionType order) noexcept
     : TechnoTypeClass(name, ininame, level, pre, is_leader, false, is_nominal,
                       is_transporter, false, is_crushable, is_stealthy,

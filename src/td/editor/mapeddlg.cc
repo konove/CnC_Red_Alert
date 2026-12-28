@@ -1703,9 +1703,9 @@ int MapEditClass::Scenario_Dialog() {
   */
   const TheaterType orig_theater = Theater;  // original theater
   if (TheWorld().scen_player() != SCEN_PLAYER_MPLAYER) {
-    gdi_credits = HouseClass::As_Pointer(HOUSE_GOOD)->Credits / 1000L;
-    nod_credits = HouseClass::As_Pointer(HOUSE_BAD)->Credits / 1000L;
-    neut_credits = HouseClass::As_Pointer(HOUSE_NEUTRAL)->Credits / 1000L;
+    gdi_credits = HouseClass::As_Pointer(HOUSE_GOOD)->Credits / 1000;
+    nod_credits = HouseClass::As_Pointer(HOUSE_BAD)->Credits / 1000;
+    neut_credits = HouseClass::As_Pointer(HOUSE_NEUTRAL)->Credits / 1000;
     gdi_edge = HouseClass::As_Pointer(HOUSE_GOOD)->Edge;
     nod_edge = HouseClass::As_Pointer(HOUSE_BAD)->Edge;
   } else {
@@ -1970,9 +1970,9 @@ int MapEditClass::Scenario_Dialog() {
     nod_credits = base::ParseIntegerOr<decltype(nod_credits)>(nodcred_buf, 0);
     neut_credits =
         base::ParseIntegerOr<decltype(neut_credits)>(neutcred_buf, 0);
-    HouseClass::As_Pointer(HOUSE_GOOD)->Credits = gdi_credits * 1000L;
-    HouseClass::As_Pointer(HOUSE_BAD)->Credits = nod_credits * 1000L;
-    HouseClass::As_Pointer(HOUSE_NEUTRAL)->Credits = neut_credits * 1000L;
+    HouseClass::As_Pointer(HOUSE_GOOD)->Credits = gdi_credits * 1000;
+    HouseClass::As_Pointer(HOUSE_BAD)->Credits = nod_credits * 1000;
+    HouseClass::As_Pointer(HOUSE_NEUTRAL)->Credits = neut_credits * 1000;
     /*
     ............................... Edges .................................
     */

@@ -554,8 +554,7 @@ void OptionsClass::Load_Settings() {
   **	Read in the Options values
   */
   static const char* const OPTIONS = "Options";
-  GameSpeed = static_cast<unsigned>(
-      ini.GetInt(OPTIONS, "GameSpeed", static_cast<int>(GameSpeed)));
+  GameSpeed = ini.GetInt(OPTIONS, "GameSpeed", GameSpeed);
   ScrollRate = ini.GetInt(OPTIONS, "ScrollRate", ScrollRate);
   // The file holds the stored values, not the slider positions the setters
   // take.
@@ -607,7 +606,7 @@ void OptionsClass::Save_Settings() const {
   **	Save Options settings
   */
   static const char* const OPTIONS = "Options";
-  ini.PutInt(OPTIONS, "GameSpeed", static_cast<int>(GameSpeed));
+  ini.PutInt(OPTIONS, "GameSpeed", GameSpeed);
   ini.PutInt(OPTIONS, "ScrollRate", ScrollRate);
   ini.PutFixed(OPTIONS, "Brightness", Brightness);
   ini.PutFixed(OPTIONS, "Volume", Volume);
@@ -703,7 +702,7 @@ int OptionsClass::Normalize_Delay(int delay) const {
     if (delay < 5) {
       delay = base::At(base::At(_adjust, delay - 1), GameSpeed);
     } else {
-      delay = delay * 8 / static_cast<int>(GameSpeed + 1);
+      delay = delay * 8 / (GameSpeed + 1);
     }
   }
   return delay;

@@ -378,10 +378,22 @@ types and are migrated only when they are built. The one suppression is the gene
 Online header `ra/wolapi/wolapi.h` and the two event-sink overrides that must match its Win32 COM
 signatures.
 
-## Migration Priority
+## Status
 
-1. **`long` / `unsigned long`** -- highest priority, these have different sizes on Win64 vs Linux
-   x86_64.
-2. **`short` / `unsigned short`** -- lower priority, same size everywhere but still non-portable by
-   spec.
-3. **`unsigned int` used for numbers** -- lowest priority, more of a style improvement.
+`long`, `short` and the `int`-sized `unsigned` numbers are migrated in all live code. Blocks no
+build compiles (`#ifdef NEVER`, `OBSOLETE`) keep their old types. Apart from `size_t` at STL
+boundaries, an unsigned type wider than a byte should now mean one of these:
+
+- a bit mask, hash, checksum, magic number, version or random seed
+- a field of a packet or file, spelled with its fixed width (`uint32_t GameSpeed` in
+  `GlobalPacketType`), which is cast to a signed type where the game takes it over
+  (`OptionsClass::GameSpeed` is signed)
+- a number that wraps by design: packet IDs and sequence numbers in `engine/net/`, and the sent and
+  received command counts in `net/queue.cc`
+- the bit packing of `Cell`, `Coordinate` and `Target` in `core/`
+- the cast in a range check such as `static_cast<unsigned>(index) < count`
+
+Integer literals carry no `L` suffix, since that makes them `long`: 32 bits on Windows, 64 on Linux.
+
+Byte-sized numbers (`unsigned char Fear`, `Speed`, `ROT`) are still unsigned; many are saved or
+sent.

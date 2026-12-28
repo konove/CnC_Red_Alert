@@ -3633,7 +3633,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                   static_cast<unsigned char>(TheSession().Options.UnitCount);
               d.Seed = TheWorld().seed();
               d.Special = TheSpecialFlags();
-              d.GameSpeed = TheOptions().GameSpeed;
+              d.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
             });
         SendPacket.ID = static_cast<unsigned char>(TheSession().ModemType);
 
@@ -3649,7 +3649,7 @@ int Com_Scenario_Dialog(bool skirmish) {
                   TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Description());
-              d.FileLength = static_cast<unsigned int>(GameFileSize(
+              d.FileLength = static_cast<uint32_t>(GameFileSize(
                   TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Get_Filename()));
@@ -4311,8 +4311,7 @@ int Com_Scenario_Dialog(bool skirmish) {
  * HISTORY: * 8/23/96 12:36PM ST : Created *
  *=============================================================================================*/
 bool Find_Local_Scenario(const char* description, std::span<char> filename,
-                         unsigned int length, const char* digest,
-                         bool official) {
+                         int length, const char* digest, bool official) {
   // FILE *fp;
   // fp = fopen("findscen.txt","wt");
   // debugprint("looking for local scenario: description = %s, name=%s,
@@ -4336,7 +4335,7 @@ bool Find_Local_Scenario(const char* description, std::span<char> filename,
       */
       if (const auto file =
               OpenGameFile(TheSession().Scenarios.at(index)->Get_Filename());
-          file && std::cmp_equal(file->Size(), length)) {
+          file && file->Size() == length) {
         // debugprint("length matches.\n");
         /*
         ** We don't know the digest for 'official' scenarios so assume its
@@ -5438,9 +5437,9 @@ int Com_Show_Scenario_Dialog() {
             TheSpecialFlags() =
                 ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
                     .Special;
-            TheOptions().GameSpeed =
+            TheOptions().GameSpeed = static_cast<int32_t>(
                 ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
-                    .GameSpeed;
+                    .GameSpeed);
 
             if (TheSession().Options.Tiberium) {
               TheSpecialFlags().ore_grows = true;
@@ -5502,9 +5501,9 @@ int Com_Show_Scenario_Dialog() {
             TheSession().ScenarioIsOfficial =
                 ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
                     .OfficialScenario;
-            TheSession().ScenarioFileLength =
+            TheSession().ScenarioFileLength = static_cast<int>(
                 ReceivePacket.data<SerialPacketType::ScenarioInfoData>()
-                    .FileLength;
+                    .FileLength);
 
             //.........................................................
             // "Clip" the other system's version range to our own
@@ -5762,9 +5761,8 @@ int Com_Show_Scenario_Dialog() {
                         TheSession().Options.ScenarioDescription)) {
                   break;
                 }
-                if (!Get_Scenario_File_From_Host(
-                        TheSession().ScenarioFileName,
-                        sizeof(TheSession().ScenarioFileName), 0)) {
+                if (!Get_Scenario_File_From_Host(TheSession().ScenarioFileName,
+                                                 0)) {
                   rc = 0;
                   break;
                 }

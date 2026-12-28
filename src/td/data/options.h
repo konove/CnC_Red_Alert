@@ -97,7 +97,7 @@ class OptionsClass {
   **	This is actually the delay between game frames expressed as 1/60 of
   **	a second. The default value is 4 (1/15 second).
   */
-  unsigned int GameSpeed;
+  int GameSpeed;
 
   int ScrollRate;  // Distance to scroll.
   // Brightness and Contrast hold 0x40 + slider / 2, not the slider position.

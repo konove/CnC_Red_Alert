@@ -102,7 +102,7 @@ IPXGlobalConnClass::IPXGlobalConnClass(
           sizeof(engine::net::IPXAddressClass)),
       ProductID(product_id)  // extra storage for the sender's address
 {
-  for (unsigned int& i : LastPacketID) {
+  for (uint32_t& i : LastPacketID) {
     i = 0xffffffff;
   }
 } /* end of IPXGlobalConnClass */
@@ -173,7 +173,7 @@ int IPXGlobalConnClass::Send_Packet(std::span<const std::byte> buf, int buflen,
   packet; it doesn't let us detect re-sends of other systems' packets.
   ------------------------------------------------------------------------*/
   base::AlignedObject<GlobalHeaderType>(PacketBuf.data())->Header.PacketID =
-      static_cast<std::uint32_t>(Queue->Send_Total());
+      Queue->Send_Total();
 
   /*------------------------------------------------------------------------
   Set the product ID for this packet.
@@ -259,7 +259,7 @@ int IPXGlobalConnClass::Receive_Packet(std::span<std::byte> buf, int buflen,
       //..................................................................
       int resend = 0;
       for (int i = 0; i < 4; i++) {
-        if (std::cmp_greater_equal(i, Queue->Receive_Total())) {
+        if (i >= Queue->Receive_Total()) {
           break;
         }
         if (*address == base::At(LastAddress, i) &&

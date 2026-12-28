@@ -111,9 +111,11 @@ class UnitClass final : public DriveClass {
 
   /*
   ** This is the area where a mobile gap generator stores the previously-held
-  ** shroud values for the cells surrounding itself.
+  ** shroud values for the cells surrounding itself: one bit per cell, 31 in
+  ** all, or kNoShroudStored before the first cells are stored.
   */
-  uint64_t ShroudBits = 0xFFFFFFFFUL;
+  static constexpr uint64_t kNoShroudStored = 0xFFFFFFFF;
+  uint64_t ShroudBits = kNoShroudStored;
 
   /*
   ** This is the center coordinate for the mobile gap generator, as to

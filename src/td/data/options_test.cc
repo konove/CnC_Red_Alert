@@ -113,7 +113,7 @@ TEST_F(OptionsSettingsTest, AMissingEmptyOrUnparsableValueGivesTheDefault) {
   OptionsClass options = MakeUnusualOptions();
   options.ReadSettings(ini);
 
-  EXPECT_EQ(options.GameSpeed, 4U);
+  EXPECT_EQ(options.GameSpeed, 4);
   EXPECT_EQ(options.ScrollRate, 4);
   EXPECT_EQ(options.Volume, 0x40);
   // Not in the file at all.

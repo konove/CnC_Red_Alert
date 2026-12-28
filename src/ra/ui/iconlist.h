@@ -223,9 +223,9 @@ class IconListClass : public game::ListBox {
   virtual int FindColor(RemapControlType* pColorRemap);
 
   // Replaces an item's text; false when `index` is out of range.
-  virtual bool Set_Item(unsigned int index, const char* szText);
-  virtual bool Set_Icon(unsigned int index, unsigned int iIconNumber,
-                        IconListIcon pIcon, ICONKIND IconKind);
+  virtual bool Set_Item(int index, const char* szText);
+  virtual bool Set_Icon(int index, int iIconNumber, IconListIcon pIcon,
+                        ICONKIND IconKind);
 
   virtual int GetRealWidth();
   virtual void Resize(int x, int y, int w, int h);

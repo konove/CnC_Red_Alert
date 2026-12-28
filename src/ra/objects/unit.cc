@@ -5027,7 +5027,7 @@ void UnitClass::Shroud_Regen() {
     Cell trycell{};
 
     // Only restore under the shroud if it's a valid field.
-    if (ShroudBits != static_cast<unsigned>(-1L)) {
+    if (ShroudBits != kNoShroudStored) {
       centerx = ShroudCenter.x();
       centery = ShroudCenter.y();
       for (int index = 30; index >= 0 && ShroudBits; index--) {
@@ -5043,7 +5043,7 @@ void UnitClass::Shroud_Regen() {
 
     if (IsActive && Strength) {
       // Now shroud around the new center
-      ShroudBits = 0L;
+      ShroudBits = 0;
       ShroudCenter = Cell::Containing(Center_Coord());
       centerx = ShroudCenter.x();
       centery = ShroudCenter.y();

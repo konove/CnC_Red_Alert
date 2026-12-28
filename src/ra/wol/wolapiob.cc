@@ -1257,7 +1257,7 @@ bool WolapiObject::ListChannelUsers() {
             WritePlayerListItem(szItem,
                                 pUsersSaved.at(base::ToSize(iUser)).szName,
                                 pUsersSaved.at(base::ToSize(iUser)).House);
-            pListToUse->Set_Item(static_cast<unsigned int>(iFind), szItem);
+            pListToUse->Set_Item(iFind, szItem);
           }
           //	Player was marked "accepted" before. If he has one now, it's
           // because he is the host. 	Else it was an accepted icon before, so
@@ -1311,12 +1311,12 @@ bool WolapiObject::MarkItemAccepted(int iIndex, bool bAccept) {
   pILPlayers->FlagToRedraw();
   if (bAccept) {
     return pILPlayers->Set_Icon(
-        static_cast<unsigned int>(iIndex), 0,
-        IconPointer(base::At(DibIconInfos, kDibiconAccept)), ICON_DIB);
+        iIndex, 0, IconPointer(base::At(DibIconInfos, kDibiconAccept)),
+        ICON_DIB);
   }  // return pILPlayers->Set_Icon( iIndex, 0, NULL, ICON_DIB );
   return pILPlayers->Set_Icon(
-      static_cast<unsigned int>(iIndex), 0,
-      IconPointer(base::At(DibIconInfos, kDibiconNotaccept)), ICON_DIB);
+      iIndex, 0, IconPointer(base::At(DibIconInfos, kDibiconNotaccept)),
+      ICON_DIB);
 }
 
 //***********************************************************************************************

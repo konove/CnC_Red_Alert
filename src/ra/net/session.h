@@ -352,9 +352,9 @@ class SerialPacketType {
     unsigned char AIPlayers;            // # of AI players allowed
     int Seed;                           // random number seed
     SpecialFlags Special;               // command-line options
-    unsigned int GameSpeed;             // Game Speed
+    uint32_t GameSpeed;                 // Game Speed
     int32_t ResponseTime;               // packet response time
-    unsigned int FileLength;  // Length of scenario file to expect from host.
+    uint32_t FileLength;  // Length of scenario file to expect from host.
     // Name of the scenario file to expect from the host: 12 characters of
     // 8.3 name plus the terminator.
     char ShortFileName[13];
@@ -455,9 +455,9 @@ class GlobalPacketType {
     unsigned char AIPlayers;       // # of AI players allowed
     int Seed;                      // random number seed
     SpecialFlags Special;          // command-line options
-    unsigned int GameSpeed;        // Game Speed
+    uint32_t GameSpeed;            // Game Speed
     uint32_t Version;              // version # common to all players
-    unsigned int FileLength;  // Length of scenario file to expect from host.
+    uint32_t FileLength;  // Length of scenario file to expect from host.
     // Name of the scenario file to expect from the host: 12 characters of
     // 8.3 name plus the terminator.
     char ShortFileName[13];
@@ -734,7 +734,7 @@ class SessionClass {
                         1]{};  // File name of scenario to load
 
   char ScenarioDigest[32]{};  // Digest of scenario to load
-  unsigned int ScenarioFileLength = 0;
+  int ScenarioFileLength = 0;
   bool ScenarioIsOfficial = false;
 
   char ScenarioRequests[20]{};  // Which players requested scenario files

@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
+#include <limits>
 #include <span>
 #include <utility>
 
@@ -64,8 +65,8 @@ void Toggle_Formation() {
   int team = kNoGroup;
   // Seeded inverted -- min at the largest possible value, max at the smallest
   // -- so the first cell examined replaces both.
-  int32_t minx = 0x7FFFFFFFL;
-  int32_t miny = 0x7FFFFFFFL;
+  int32_t minx = std::numeric_limits<int32_t>::max();
+  int32_t miny = std::numeric_limits<int32_t>::max();
   int32_t maxx = 0;
   int32_t maxy = 0;
   bool set_form = false;
@@ -371,8 +372,8 @@ void Handle_Team(const int team, const int action) {
     // Create the team.
     case 2: {
       // Seeded inverted so the first member examined replaces both bounds.
-      int32_t minx = 0x7FFFFFFFL;
-      int32_t miny = 0x7FFFFFFFL;
+      int32_t minx = std::numeric_limits<int32_t>::max();
+      int32_t miny = std::numeric_limits<int32_t>::max();
       int32_t maxx = 0;
       int32_t maxy = 0;
       base::At(std::span(TheWorld().team_speed()), team) = SPEED_WHEEL;

@@ -201,7 +201,7 @@ class TechnoClass : public ObjectClass,
   ** This is a list of bits of which houses are spying on this building,
   ** if in fact this is a building.
   */
-  unsigned SpiedBy;
+  uint32_t SpiedBy;
 
   /*
   **	For units in area guard mode, this is the recorded home position. The
@@ -593,7 +593,7 @@ class TechnoClass : public ObjectClass,
  private:
   // Kills this object has scored. It is 16 bits wide because the save game
   // stores it that way; the tally wraps past 65535.
-  uint16_t kills_{0};
+  int16_t kills_{0};
 
   // The answer to a message no techno class handles itself: the radio's
   // answer to RADIO_HELLO and RADIO_OVER_OUT, a redraw for RADIO_REDRAW,

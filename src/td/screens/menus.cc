@@ -128,8 +128,7 @@ static int MenuSkip;
  */
 /*=========================================================================*/
 static int Select_To_Entry(int select, uint32_t bitfield, int index) {
-
-  if (bitfield == 0xFFFFFFFFL) { /* if all bits are set	*/
+  if (bitfield == 0xFFFFFFFF) {  /* if all bits are set	*/
     return select;               /*		then it as is		*/
   }
 
@@ -234,12 +233,12 @@ static bool Coordinates_In_Region(int x, int y, int inx1, int iny1, int inx2,
 int Find_Menu_Items(int maxitems, uint32_t field, char index) {
   int loop, ctr;
 
-  if (field == 0xFFFFFFFFL) { /* if all bits are set	*/
+  if (field == 0xFFFFFFFF) {  /* if all bits are set	*/
     return (maxitems);        /* then maxitems set		*/
   }
 
   for (loop = ctr = 0; loop < maxitems; loop++) { /* loop through items	*/
-    if (field & (1L << (loop + index))) {         /* if the bit is set		*/
+    if (field & (1U << (loop + index))) {         /* if the bit is set		*/
       ctr++;                                      /*		count the item		*/
     }
   }
@@ -495,14 +494,14 @@ int Do_Menu(MenuConfig& menu_config, std::span<const char* const> strings,
   */
   game::TheMouse().Show();
   Window_Box(view, WINDOW_MENU, blue ? BOXSTYLE_BLUE_UP : BOXSTYLE_RAISED);
-  Setup_Menu(view, menu_config, strings, 0xFFFFL, 0, 0);
+  Setup_Menu(view, menu_config, strings, 0xFFFF, 0, 0);
 
   game::TheKeyboard().Clear();
   int selection = -1;  // Selection from user.
   TheGameState().unknown_input() = {};
   while (selection == -1) {
     Call_Back();
-    selection = Check_Menu(view, menu_config, strings, 0xFFL, 0);
+    selection = Check_Menu(view, menu_config, strings, 0xFF, 0);
     // Any key or click the menu does not understand ends it.
     if (!TheGameState().unknown_input().IsEmpty()) {
       break;

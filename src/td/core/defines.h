@@ -153,7 +153,7 @@ namespace td {
 /**********************************************************************
 **	Defines for verifying free disk space
 */
-#define INIT_FREE_DISK_SPACE (1024L * 4096)  // 8388608
+#define INIT_FREE_DISK_SPACE 4194304  // 4 MB
 #define SAVE_GAME_DISK_SPACE \
   INIT_FREE_DISK_SPACE  // (INIT_FREE_DISK_SPACE - (1024*4096))
 // #define	SAVE_GAME_DISK_SPACE		 100000
@@ -206,7 +206,7 @@ using enum RTTIType;
 **	as the largest speech sample, plus a few bytes for overhead
 **	(16 bytes is sufficient).
 */
-#define SPEECH_BUFFER_SIZE 50000L
+#define SPEECH_BUFFER_SIZE 50000
 
 // Use this to allow keep track of versions as they affect saved games.
 #define VERSION_NUMBER 1
@@ -2247,7 +2247,7 @@ struct SerialPacketType {
   HousesType House;                     // player's House
   unsigned char Color;                  // player's color or SIGNOFF ID
   unsigned char Scenario;               // Scenario #
-  unsigned int Credits;                 // player's credits
+  uint32_t Credits;                     // player's credits
   unsigned int IsBases : 1;             // 1 = bases are allowed
   unsigned int IsTiberium : 1;          // 1 = tiberium is allowed
   unsigned int IsGoodies : 1;           // 1 = goodies are allowed
@@ -2256,7 +2256,7 @@ struct SerialPacketType {
   unsigned char UnitCount;              // max # units
   int Seed;                             // random number seed
   SpecialFlags Special;                 // command-line options
-  unsigned int GameSpeed;               // Game Speed
+  uint32_t GameSpeed;                   // Game Speed
   uint32_t ResponseTime;                // packet response time
   char Message[COMPAT_MESSAGE_LENGTH];  // inter-player message
   unsigned char ID;                     // ID of sender of message
@@ -2318,7 +2318,7 @@ class GlobalPacketType {
              command == NET_CONFIRM_JOIN;
     }
     HousesType House;    // player's House
-    unsigned int Color;  // player's color
+    uint32_t Color;      // player's color
     uint32_t NameCRC;    // CRC of player's game's name
   };
   struct ScenarioInfoData {
@@ -2326,7 +2326,7 @@ class GlobalPacketType {
       return command == NET_GAME_OPTIONS;
     }
     unsigned char Scenario;       // Scenario #
-    unsigned int Credits;         // player's credits
+    uint32_t Credits;             // player's credits
     unsigned int IsBases : 1;     // 1 = bases are allowed
     unsigned int IsTiberium : 1;  // 1 = tiberium is allowed
     unsigned int IsGoodies : 1;   // 1 = goodies are allowed
@@ -2335,7 +2335,7 @@ class GlobalPacketType {
     unsigned char UnitCount;      // max # units
     int Seed;                     // random number seed
     SpecialFlags Special;         // command-line options
-    unsigned int GameSpeed;       // Game Speed
+    uint32_t GameSpeed;           // Game Speed
   };
   struct MessageData {
     static constexpr bool Carries(NetCommandType command) {

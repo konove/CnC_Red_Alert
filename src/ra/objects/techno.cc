@@ -6099,7 +6099,7 @@ void TechnoClass::Draw_Pips(PixelView& view, int x, int y,
   ** factory-producing item or whatever.
   */
   if (What_Am_I() == RTTI_BUILDING) {
-    unsigned spiedby = SpiedBy & base::Bit<uint32_t>(ThePlayer()->Class->House);
+    uint32_t spiedby = SpiedBy & base::Bit<uint32_t>(ThePlayer()->Class->House);
 
     /*
     ** If it's an ore refinery or other such storage-capable building,

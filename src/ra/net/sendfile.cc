@@ -130,8 +130,7 @@ void PumpWolapi() {
  *                                                                                             *
  * HISTORY: * 8/22/96 3:06PM ST : Created *
  *=============================================================================================*/
-bool Get_Scenario_File_From_Host(std::span<char> return_name, size_t dest_size,
-                                 int gametype) {
+bool Get_Scenario_File_From_Host(std::span<char> return_name, int gametype) {
   // WWDebugString ("RA95 - In Get_Scenario_From_Host\n");
 
   int file_length = 0;
@@ -181,10 +180,9 @@ bool Get_Scenario_File_From_Host(std::span<char> return_name, size_t dest_size,
       if ((TheNetwork().null_modem().Get_Message(
                base::ObjectBytes(receive_packet), &packet_len) > 0) &&
           (receive_packet.Command == SERIAL_FILE_INFO)) {
-        base::SafeCopy(
-            return_name.first(std::min(return_name.size(), dest_size)),
-            receive_packet.data<SerialPacketType::ScenarioInfoData>()
-                .ShortFileName);
+        base::SafeCopy(return_name,
+                       receive_packet.data<SerialPacketType::ScenarioInfoData>()
+                           .ShortFileName);
         file_length = static_cast<int>(
             receive_packet.data<SerialPacketType::ScenarioInfoData>()
                 .FileLength);
@@ -203,7 +201,7 @@ bool Get_Scenario_File_From_Host(std::span<char> return_name, size_t dest_size,
            sender_address == TheSession().HostAddress)) {
         // WWDebugString ("RA95 - Got packet from host\n");
         base::SafeCopy(
-            return_name.first(std::min(return_name.size(), dest_size)),
+            return_name,
             net_receive_packet.data<GlobalPacketType::ScenarioInfoData>()
                 .ShortFileName);
         file_length = static_cast<int>(
@@ -614,7 +612,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
     }
     file_info.UpdateData<SerialPacketType::ScenarioInfoData>(
         [&](SerialPacketType::ScenarioInfoData& d) {
-          d.FileLength = static_cast<unsigned>(file_length);
+          d.FileLength = static_cast<uint32_t>(file_length);
         });
     TheNetwork().null_modem().Send_Message(base::ObjectBytes(file_info),
                                            sizeof(file_info), 1);
@@ -640,7 +638,7 @@ bool Send_Remote_File(const char* file_name, int gametype) {
     // net_file_info.data<GlobalPacketType::ScenarioInfoData>().ShortFileName );
     net_file_info.UpdateData<GlobalPacketType::ScenarioInfoData>(
         [&](GlobalPacketType::ScenarioInfoData& d) {
-          d.FileLength = static_cast<unsigned>(file_length);
+          d.FileLength = static_cast<uint32_t>(file_length);
         });
 
     for (int i = 0; i < TheSession().RequestCount; i++) {

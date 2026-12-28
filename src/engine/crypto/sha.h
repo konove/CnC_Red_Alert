@@ -82,11 +82,11 @@ class SHAEngine {
   mutable Sha1Digest FinalResult{};
 
   static constexpr uint32_t kSa =
-      0x67452301L;  // These are the initial seeds to the block accumulators.
-  static constexpr uint32_t kSb = 0xefcdab89L;
-  static constexpr uint32_t kSc = 0x98badcfeL;
-  static constexpr uint32_t kSd = 0x10325476L;
-  static constexpr uint32_t kSe = 0xc3d2e1f0L;
+      0x67452301;  // These are the initial seeds to the block accumulators.
+  static constexpr uint32_t kSb = 0xefcdab89;
+  static constexpr uint32_t kSc = 0x98badcfe;
+  static constexpr uint32_t kSd = 0x10325476;
+  static constexpr uint32_t kSe = 0xc3d2e1f0;
   // Source data is grouped into blocks of this size. Sizes are constexpr int
   // rather than enumerators: sizeof() makes an enumerator unsigned, which turns
   // every comparison against an int index into a sign mismatch.

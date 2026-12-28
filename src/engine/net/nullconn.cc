@@ -237,9 +237,9 @@ int NullModemConnClass::Compute_CRC(std::span<const std::byte> buf,
                                     int buflen) {
   CHECK_GE(buflen, 0);
   CHECK_LE(base::ToSize(buflen), buf.size());
-  unsigned int hibit = 0;
+  uint32_t hibit = 0;
 
-  unsigned int sum = 0;
+  uint32_t sum = 0;
   for (int i = 0; i < buflen; i++) {
     if (sum & 0x80000000) {  // check hi bit to rotate into low bit
       hibit = 1;

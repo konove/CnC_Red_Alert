@@ -362,7 +362,7 @@ bool FootClass::Register_Cell(PathType* path, Cell cell, game::Facing dir,
       Cell pos = path->Start;
       int newlen = 0;
       int idx = 0;
-      size_t list = 0;
+      int list = 0;
 
       /*
       ** Note that the cell has to be in this list, so theres no sense
@@ -1080,8 +1080,8 @@ int FootClass::Optimize_Moves(PathType* path, game::MoveType threshhold)
       (game::Facing)0, (game::Facing)0, (game::Facing)0, (game::Facing)2,
       (game::Facing)3, kEmptyCommand,   (game::Facing)0, (game::Facing)0};
 #endif
-  size_t cmd1 = 0;
-  size_t cmd2 = 0;
+  int cmd1 = 0;
+  int cmd2 = 0;
   game::Facing newdir =
       game::Facing::kNone;  // Tentative new direction for smoothing.
 

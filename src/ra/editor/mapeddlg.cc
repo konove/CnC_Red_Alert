@@ -2385,7 +2385,7 @@ int MapEditClass::Load_Scenario() {
       HouseClass* hptr = HouseClass::As_Pointer(h);
       if (hptr != nullptr) {
         hptr->Control = hdata.at(h);
-        hptr->Allies = static_cast<unsigned>(hdata.at(h).Allies);
+        hptr->Allies = hdata.at(h).Allies;
         hptr->IsPlayerControl = control.Is_Checked(static_cast<int>(h));
       }
     }

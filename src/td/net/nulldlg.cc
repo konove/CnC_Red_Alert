@@ -589,7 +589,7 @@ int Test_Null_Modem() {
  *=========================================================================*/
 int Reconnect_Modem() {
   int status = 0;
-  unsigned modemstatus = 0;
+  uint32_t modemstatus = 0;
 
   switch (TheNetwork().modem_game_type()) {
     case MODEM_NULL_HOST:
@@ -4130,7 +4130,7 @@ int Com_Scenario_Dialog() {
       SendPacket.Scenario = static_cast<unsigned char>(base::At(
           TheSession().scenario_files(), TheSession().scenario_index()));
 
-      SendPacket.Credits = static_cast<unsigned int>(TheSession().credits());
+      SendPacket.Credits = static_cast<uint32_t>(TheSession().credits());
       SendPacket.IsBases = static_cast<unsigned int>(TheSession().bases());
       SendPacket.IsTiberium =
           static_cast<unsigned int>(TheSession().tiberium());
@@ -4142,7 +4142,7 @@ int Com_Scenario_Dialog() {
           static_cast<unsigned char>(TheSession().unit_count());
       SendPacket.Seed = TheWorld().seed();
       SendPacket.Special = TheSpecialFlags();
-      SendPacket.GameSpeed = TheOptions().GameSpeed;
+      SendPacket.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
       SendPacket.ID =
           static_cast<unsigned char>(TheNetwork().modem_game_type());
 
@@ -5436,7 +5436,7 @@ int Com_Show_Scenario_Dialog() {
             TheSession().unit_count() = ReceivePacket.UnitCount;
             TheWorld().seed() = ReceivePacket.Seed;
             TheSpecialFlags() = ReceivePacket.Special;
-            TheOptions().GameSpeed = ReceivePacket.GameSpeed;
+            TheOptions().GameSpeed = static_cast<int>(ReceivePacket.GameSpeed);
 
             if (TheSession().tiberium()) {
               TheSpecialFlags().tiberium_grows = 1;
@@ -6656,7 +6656,7 @@ static bool Dial_Modem(SerialSettingsType* settings, bool reconnect) {
 
   DialSettings = settings;
 
-  const unsigned carrier = NullModemClass::Get_Modem_Status();
+  const uint32_t carrier = NullModemClass::Get_Modem_Status();
   if (reconnect) {
     if (carrier & kCdSet) {
       connected = true;
@@ -6831,7 +6831,7 @@ static bool Answer_Modem(SerialSettingsType* settings, bool reconnect) {
 
   DialSettings = settings;
 
-  const unsigned carrier = NullModemClass::Get_Modem_Status();
+  const uint32_t carrier = NullModemClass::Get_Modem_Status();
   if (reconnect) {
     if (carrier & kCdSet) {
       connected = true;

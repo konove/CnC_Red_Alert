@@ -564,7 +564,7 @@ void LoadOptionsClass::Clear_List(game::ListBox* list) {
  *=============================================================================================*/
 void LoadOptionsClass::Fill_List(game::ListBox* list) {
   char descr[kDescripMax];
-  unsigned scenario = 0;  // scenario #
+  int scenario = 0;  // scenario #
   HousesType house = HOUSE_NONE;
   int id = 0;
 

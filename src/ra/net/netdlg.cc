@@ -2563,9 +2563,7 @@ static int Net_Join_Dialog() {
             break;
           }
 
-          if (!Get_Scenario_File_From_Host(
-                  TheSession().ScenarioFileName,
-                  sizeof(TheSession().ScenarioFileName), 1)) {
+          if (!Get_Scenario_File_From_Host(TheSession().ScenarioFileName, 1)) {
             break;
           }
           /*
@@ -3791,10 +3789,10 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
           TheSession()
               .GPacket.data<GlobalPacketType::ScenarioInfoData>()
               .Special;
-      TheOptions().GameSpeed =
+      TheOptions().GameSpeed = static_cast<int32_t>(
           TheSession()
               .GPacket.data<GlobalPacketType::ScenarioInfoData>()
-              .GameSpeed;
+              .GameSpeed);
 
       //	Guest receives game version number from host.
       //	Added to the transmitted version number is a bit indicating
@@ -3850,10 +3848,10 @@ static JoinEventType Get_Join_Responses(JoinStateType* joinstate,
           TheSession()
               .GPacket.data<GlobalPacketType::ScenarioInfoData>()
               .OfficialScenario;
-      TheSession().ScenarioFileLength =
+      TheSession().ScenarioFileLength = static_cast<int>(
           TheSession()
               .GPacket.data<GlobalPacketType::ScenarioInfoData>()
-              .FileLength;
+              .FileLength);
 
       retcode = EV_GAME_OPTIONS;
     }
@@ -5027,7 +5025,7 @@ static int Net_New_Dialog() {
                   TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Description());
-              d.FileLength = static_cast<unsigned int>(GameFileSize(
+              d.FileLength = static_cast<uint32_t>(GameFileSize(
                   TheSession()
                       .Scenarios.at(TheSession().Options.ScenarioIndex)
                       ->Get_Filename()));
@@ -5062,7 +5060,7 @@ static int Net_New_Dialog() {
                   static_cast<unsigned char>(TheSession().Options.AIPlayers);
               d.Seed = TheWorld().seed();
               d.Special = TheSpecialFlags();
-              d.GameSpeed = TheOptions().GameSpeed;
+              d.GameSpeed = static_cast<uint32_t>(TheOptions().GameSpeed);
               d.Version = TheVersion().Get_Clipped_Version();
             });
         //	Host encodes whether or not this is an Aftermath game in the
@@ -5685,7 +5683,7 @@ static JoinEventType Get_NewGame_Responses(ColorListClass* playerlist,
  *=========================================================================*/
 uint32_t Compute_Name_CRC(const char* name) {
   char buf[80];
-  uint32_t crc = 0L;
+  uint32_t crc = 0;
 
   base::SafeCopy(buf, name);
   std::ranges::transform(base::MutableCString(buf), buf, absl::ascii_toupper);

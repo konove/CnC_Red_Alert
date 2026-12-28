@@ -961,7 +961,7 @@ void EventClass::Execute() {
     **	Process the options Game Speed
     */
     case GAMESPEED:
-      TheOptions().GameSpeed = static_cast<unsigned>(data<GeneralData>().Value);
+      TheOptions().GameSpeed = data<GeneralData>().Value;
       break;
 
     /*

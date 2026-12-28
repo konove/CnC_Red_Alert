@@ -915,7 +915,7 @@ void AnimClass::AI() {
       **	object.
       */
       if (Object && Class->Damage) {
-        unsigned int accum = Accum;
+        int accum = Accum;
 
         accum += Class->Damage;
 
@@ -924,7 +924,7 @@ void AnimClass::AI() {
           **	Administer the damage. If the object was destroyed by this anim,
           **	then the attached damaging anim is also destroyed.
           */
-          int damage = accum >> 8;
+          int damage = accum / 256;
           if (Object->Take_Damage(damage, 0, WARHEAD_FIRE) ==
               game::RESULT_DESTROYED) {
             // Object = 0;
@@ -932,7 +932,7 @@ void AnimClass::AI() {
             return;
           }
         }
-        Accum = static_cast<unsigned char>(accum & 0x00FF);
+        Accum = static_cast<unsigned char>(accum % 256);
       }
 
       /*

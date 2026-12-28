@@ -763,14 +763,12 @@ void ScoreClass::Show() {
         static_cast<HousesType>(static_cast<int>(HOUSE_GOOD) + index));
   }
 
-  GKilled = static_cast<int>(HouseClass::As_Pointer(HOUSE_GOOD)->UnitsLost);
-  NKilled = static_cast<int>(HouseClass::As_Pointer(HOUSE_BAD)->UnitsLost);
-  CKilled = static_cast<int>(HouseClass::As_Pointer(HOUSE_NEUTRAL)->UnitsLost);
-  GBKilled =
-      static_cast<int>(HouseClass::As_Pointer(HOUSE_GOOD)->BuildingsLost);
-  NBKilled = static_cast<int>(HouseClass::As_Pointer(HOUSE_BAD)->BuildingsLost);
-  CBKilled =
-      static_cast<int>(HouseClass::As_Pointer(HOUSE_NEUTRAL)->BuildingsLost);
+  GKilled = HouseClass::As_Pointer(HOUSE_GOOD)->UnitsLost;
+  NKilled = HouseClass::As_Pointer(HOUSE_BAD)->UnitsLost;
+  CKilled = HouseClass::As_Pointer(HOUSE_NEUTRAL)->UnitsLost;
+  GBKilled = HouseClass::As_Pointer(HOUSE_GOOD)->BuildingsLost;
+  NBKilled = HouseClass::As_Pointer(HOUSE_BAD)->BuildingsLost;
+  CBKilled = HouseClass::As_Pointer(HOUSE_NEUTRAL)->BuildingsLost;
 
   /*
   ** New  - ST 6/12/96 2:40PM

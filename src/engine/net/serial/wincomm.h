@@ -134,7 +134,7 @@ class WinModemClass {
   **
   ** Replacement for Greenleaf function: GetModemStatus
   */
-  virtual unsigned Get_Modem_Status();
+  virtual uint32_t Get_Modem_Status();
 
   /*
   ** Set the DTR line to the given state
@@ -243,7 +243,7 @@ class WinNullModemClass : public WinModemClass {
   WinNullModemClass& operator=(WinNullModemClass&&) = delete;
 
   void Set_Modem_Dial_Type(WinCommDialMethodType /*method*/) override {}
-  unsigned Get_Modem_Status() override { return 0; }
+  uint32_t Get_Modem_Status() override { return 0; }
   void Set_Serial_DTR(bool /*state*/) override {}
   int Get_Modem_Result(int /*delay*/, const char* /*buffer*/,
                        int /*buffer_len*/) override {

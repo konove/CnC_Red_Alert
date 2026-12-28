@@ -981,7 +981,7 @@ class UnitTypeClass : public TechnoTypeClass {
                 bool is_animating, int ammo, int16_t strength, int sightrange,
                 int cost, int scenario, int risk, int reward, int ownable,
                 WeaponType primary, WeaponType secondary, game::ArmorType armor,
-                SpeedType speed, int maxSpeed, unsigned rot, int toffset,
+                SpeedType speed, int maxSpeed, int rot, int toffset,
                 MissionType order) noexcept;
   [[nodiscard]] RTTIType What_Am_I() const override { return RTTI_UNITTYPE; }
 
@@ -1260,7 +1260,7 @@ class BulletTypeClass : public ObjectTypeClass {
                   bool is_invisible, bool is_proximity_armed,
                   bool is_flame_equipped, bool is_fueled, bool is_faceless,
                   bool is_inaccurate, bool is_translucent, bool is_antiair,
-                  int arming, int range, int maxspeed, unsigned rot,
+                  int arming, int range, int maxspeed, int rot,
                   WarheadType warhead, AnimType explosion) noexcept;
   ~BulletTypeClass() override;
   BulletTypeClass(const BulletTypeClass&) = delete;
@@ -1545,7 +1545,7 @@ class AnimTypeClass : public ObjectTypeClass {
   **	fixed point number of the damage that is applied to the attached object
   **	every game tick.
   */
-  unsigned int Damage;
+  int Damage;
 
   /*
   **	Simple animation delay value between advancing of frames. This can
@@ -1602,7 +1602,7 @@ class AnimTypeClass : public ObjectTypeClass {
   AnimTypeClass(AnimType anim, const char* name, int size, int biggest,
                 bool isnormal, bool iswhite, bool isscorcher, bool iscrater,
                 bool issticky, bool ground, bool istrans, bool isflame,
-                unsigned int damage, int delaytime, int start, int loopstart,
+                int damage, int delaytime, int start, int loopstart,
                 int loopend, int stages, int loops, VocType sound,
                 AnimType chainto) noexcept;
   ~AnimTypeClass() override;
