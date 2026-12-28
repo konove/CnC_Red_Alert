@@ -104,11 +104,13 @@ base::ssize DiskStream::Seek(const base::ssize offset,
   // failure. Flush first, the same way Flush() itself does, so a failed
   // write surfaces through ok().
   Flush();
+  const std::streampos here = file_.pubseekoff(0, std::ios_base::cur);
   const std::streampos moved = file_.pubseekoff(offset, SeekDir(origin));
   if (static_cast<std::streamoff>(moved) == -1) {
-    // A seek to before the start fails and leaves the position alone, as
-    // fseek did; report where the stream still is.
-    return ToPosition(file_.pubseekoff(0, std::ios_base::cur));
+    // A seek to before the start fails and must leave the position alone, as
+    // fseek did. MSVC's filebuf loses it when it held buffered data, so go
+    // back explicitly.
+    return ToPosition(file_.pubseekpos(here));
   }
   return ToPosition(moved);
 }

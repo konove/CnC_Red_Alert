@@ -124,9 +124,10 @@ TEST_F(DiskFileTest, RawDiskStreamOpenDoesNotFallBackToLowercaseTwin) {
 
 TEST_F(DiskFileTest, OpenDiskFileForReadOfMissingFileIsNull) {
   EXPECT_EQ(OpenDiskFile(path() + ".missing"), nullptr);
-  const std::unique_ptr<DiskStream> created =
+  std::unique_ptr<DiskStream> created =
       OpenDiskFile(path() + ".new", FileAccess::kWrite);
   EXPECT_NE(created, nullptr);
+  created.reset();  // Windows does not delete a file that is still open.
   std::filesystem::remove(path() + ".new");
 }
 
