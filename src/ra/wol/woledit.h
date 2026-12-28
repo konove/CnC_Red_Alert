@@ -56,8 +56,8 @@ class WOLEditClass : public game::EditField {
  protected:
   bool Action(InputFlags flags, engine::window::KeyNumber& key,
               base::Point event_position) override;  //	Override of base
-  void DrawText(PixelView& view,
-                const char* text) override;  //	Override of base
+  void DrawFieldText(PixelView& view,
+                     const char* text) override;  //	Override of base
 };
 
 }  // namespace ra

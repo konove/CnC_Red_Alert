@@ -45,7 +45,7 @@ class PassEditClass : public WOLEditClass {
   void SetFocus() override;
 
  protected:
-  void DrawText(PixelView& view, const char* text) override;
+  void DrawFieldText(PixelView& view, const char* text) override;
 };
 
 }  // namespace ra

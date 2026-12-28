@@ -72,7 +72,7 @@ void EditField::SetBuffer(const std::span<char> buffer, const int capacity) {
 
 void EditField::Draw(PixelView& view) {
   DrawBox(view);
-  DrawText(view, buffer_.data());
+  DrawFieldText(view, buffer_.data());
 }
 
 bool EditField::Action(InputFlags flags, engine::window::KeyNumber& key,
@@ -122,7 +122,7 @@ bool EditField::Action(InputFlags flags, engine::window::KeyNumber& key,
 
 void EditField::DrawBox(PixelView& view) { skin().DrawEditBox(view, region()); }
 
-void EditField::DrawText(PixelView& view, const char* text) {
+void EditField::DrawFieldText(PixelView& view, const char* text) {
   skin().DrawEditText(view, text, base::Point{x(), y()}, width(), color_, font_,
                       print_flags_, HasFocus(), max_length());
 }

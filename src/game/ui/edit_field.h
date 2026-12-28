@@ -118,7 +118,7 @@ class EditField : public Control {
   }
 
  protected:
-  // Draws the box, then the text through DrawText(), which the subclasses
+  // Draws the box, then the text through DrawFieldText(), which the subclasses
   // override.
   void Draw(PixelView& view) override;
 
@@ -141,8 +141,9 @@ class EditField : public Control {
   void DrawBox(PixelView& view);
 
   // Draws `text`, with the cursor after it while the field has the focus.
-  // Called after DrawBox().
-  virtual void DrawText(PixelView& view, const char* text);
+  // Called after DrawBox(). Not named DrawText(): <windows.h> defines that as a
+  // macro, which would rename the function in the files that include it.
+  virtual void DrawFieldText(PixelView& view, const char* text);
 
   // Applies one typed character: Return drops the focus, Backspace deletes
   // the last character, and anything else is appended if the style,

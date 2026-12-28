@@ -45,7 +45,7 @@ namespace ra {
 using enum engine::window::KeyNumber;
 
 //***********************************************************************************************
-void WOLEditClass::DrawText(PixelView& view, const char* text) {
+void WOLEditClass::DrawFieldText(PixelView& view, const char* text) {
   //	Only difference between this and EditField: cursor shows up when
   //	string is at MaxLength.
 
