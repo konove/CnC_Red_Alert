@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -15,6 +16,8 @@
 #include "engine/gfx/ico_image.h"
 #include "engine/gfx/palette.h"
 #include "engine/gfx/pixel_surface.h"
+#include "engine/window/debug_overlay.h"
+#include "engine/window/debug_source.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
 #include "engine/window/sdl_util.h"
@@ -46,6 +49,10 @@ class WindowDisplay : public Display {
   // game window.
   WindowDisplay(SDL_Window* window ABSL_ATTRIBUTE_LIFETIME_BOUND,
                 SDL_Renderer* renderer ABSL_ATTRIBUTE_LIFETIME_BOUND);
+  // The same, but hands the game's events to `client`.
+  WindowDisplay(SDL_Window* window ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                SDL_Renderer* renderer ABSL_ATTRIBUTE_LIFETIME_BOUND,
+                DisplayClient& client);
   ~WindowDisplay() override;
 
   WindowDisplay(const WindowDisplay&) = delete;
@@ -80,6 +87,10 @@ class WindowDisplay : public Display {
 
   void EndFrame() override;
 
+  // Also schedules a redraw, so that the overlay comes and goes even if the
+  // game draws nothing.
+  void set_debug_source(std::unique_ptr<DebugSource> source) override;
+
   void PresentScaledFrame(std::span<const uint8_t> frame, int width,
                           int height) override;
   void PresentBackdrop(std::span<const uint8_t> frame, int width,
@@ -98,8 +109,8 @@ class WindowDisplay : public Display {
 
   // Runs the client's Pump(), then, if a redraw is due, ends the frame,
   // which pumps again, and returns; otherwise drains SDL's event queue into
-  // the client's HandleEvent(). Works before Init(), with no window to post
-  // events.
+  // the client's HandleEvent(), less the clicks on the debug overlay. Works
+  // before Init(), with no window to post events.
   void PumpEvents() override;
 
   void Restore() override;
@@ -124,6 +135,10 @@ class WindowDisplay : public Display {
   virtual void CancelRedraw();
   // Whether a scheduled redraw is due now: once the timer has fired.
   [[nodiscard]] virtual bool redraw_due() const;
+  // Called by every pump while the debug overlay shows. Schedules a redraw, so
+  // that the overlay follows the game and the mouse while the game draws
+  // nothing.
+  virtual void RefreshDebugOverlay();
   // Called before every present. Holds the frame rate to 70 a second: with
   // working vsync the present itself waits for the display refresh and this
   // never sleeps. Without it (SDL's software renderer, used by the dummy
@@ -141,7 +156,8 @@ class WindowDisplay : public Display {
   // schedules a redraw, so that a burst of drawing is presented once.
   void Present(bool end_frame);
 
-  // Presents the renderer, after WaitForPresentSlot().
+  // Draws the debug overlay, if there is a source for it, and presents the
+  // renderer, after WaitForPresentSlot().
   void PresentFrame();
 
   // What ResetVideoMode() does, apart from cancelling a redraw, as a plain
@@ -173,6 +189,10 @@ class WindowDisplay : public Display {
   SdlPtr<SDL_Renderer> owned_renderer_;
   SDL_Window* window_ = nullptr;      // the program's one window
   SDL_Renderer* renderer_ = nullptr;  // what presents it
+  // Draws the debug source; null until there first is one, and kept after, so
+  // that its window comes back where it was. Its textures belong to the
+  // renderer, so it is declared after it.
+  std::unique_ptr<DebugOverlay> debug_overlay_;
   // The 8-bit pixels the game draws on; null before SetVideoMode().
   SdlPtr<SDL_Surface> palette_surface_;
   // The surface converted to ARGB for presenting, with alpha blending so that
@@ -217,6 +237,9 @@ class ScriptedWindowDisplay final : public WindowDisplay {
   void CancelRedraw() override;
   // Whether drawing waits: the pump presents it at once.
   [[nodiscard]] bool redraw_due() const override;
+  // Does nothing: a redraw is due at once here, so the pump that asked for it
+  // would never end. The frames the script's game ends show the overlay.
+  void RefreshDebugOverlay() override {}
   void WaitForPresentSlot() override;
 
  private:

@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "engine/window/debug_source.h"
 #include "engine/window/display_client.h"
 #include "engine/window/display_observer.h"
 #include "engine/window/headless_display.h"
@@ -30,6 +31,8 @@ DisplayClient& DroppingClient() {
 DisplayClient::~DisplayClient() = default;
 
 DisplayObserver::~DisplayObserver() = default;
+
+DebugSource::~DebugSource() = default;
 
 Display::Display() : client_(&DroppingClient()) {}
 

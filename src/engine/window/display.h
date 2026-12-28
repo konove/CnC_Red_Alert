@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "absl/base/attributes.h"
@@ -13,6 +14,7 @@
 #include "engine/gfx/ico_image.h"
 #include "engine/gfx/palette.h"
 #include "engine/gfx/pixel_surface.h"
+#include "engine/window/debug_source.h"
 #include "engine/window/display_client.h"
 #include "engine/window/display_observer.h"
 
@@ -102,6 +104,18 @@ class Display : public PixelSurface {
   // alive while attached.
   void set_observer(DisplayObserver* observer) { observer_ = observer; }
 
+  // Shows what `source` reports in a window over the game's picture from now
+  // on, replacing the source before; nullptr takes the window away. A display
+  // without a window keeps the source and shows nothing.
+  virtual void set_debug_source(std::unique_ptr<DebugSource> source) {
+    debug_source_ = std::move(source);
+  }
+  // The source being shown, or nullptr when there is none.
+  [[nodiscard]] DebugSource* debug_source() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return debug_source_.get();
+  }
+
   // Presents `frame`, `width` x `height` pixels, stretched to the window -
   // this is how a 320x200 movie fills a 640x400 screen without the game
   // scaling every frame itself. Uses the palette already set. The frame stays
@@ -181,6 +195,7 @@ class Display : public PixelSurface {
  private:
   DisplayClient* client_;                // never null
   DisplayObserver* observer_ = nullptr;  // nullptr when nobody watches
+  std::unique_ptr<DebugSource> debug_source_;  // null while none is shown
   bool mouse_grab_disabled_ = false;
 };
 

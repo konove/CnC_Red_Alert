@@ -18,6 +18,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <thread>
@@ -28,6 +29,8 @@
 #include "engine/gfx/ico_image.h"
 #include "engine/gfx/palette.h"
 #include "engine/gfx/pixel_surface.h"
+#include "engine/window/debug_overlay.h"
+#include "engine/window/debug_source.h"
 #include "engine/window/display.h"
 #include "engine/window/display_client.h"
 #include "engine/window/sdl_util.h"
@@ -62,6 +65,10 @@ WindowDisplay::WindowDisplay(DisplayClient& client) : Display(client) {}
 
 WindowDisplay::WindowDisplay(SDL_Window* window, SDL_Renderer* renderer)
     : window_(window), renderer_(renderer) {}
+
+WindowDisplay::WindowDisplay(SDL_Window* window, SDL_Renderer* renderer,
+                             DisplayClient& client)
+    : Display(client), window_(window), renderer_(renderer) {}
 
 WindowDisplay::~WindowDisplay() {
   // Before the renderer goes: the textures belong to it. Not through the
@@ -178,6 +185,16 @@ void WindowDisplay::Unlock() {
 void WindowDisplay::EndFrame() {
   if (palette_surface_ != nullptr) {
     Present(true);
+  }
+}
+
+void WindowDisplay::set_debug_source(std::unique_ptr<DebugSource> source) {
+  Display::set_debug_source(std::move(source));
+  if (debug_source() == nullptr && debug_overlay_ != nullptr) {
+    debug_overlay_->Hide();
+  }
+  if (palette_surface_ != nullptr) {
+    ScheduleRedraw();
   }
 }
 
@@ -420,6 +437,13 @@ DisplayPicture WindowDisplay::Capture() const {
 }
 
 void WindowDisplay::PresentFrame() {
+  if (DebugSource* source = debug_source();
+      source != nullptr && window_ != nullptr) {
+    if (debug_overlay_ == nullptr) {
+      debug_overlay_ = std::make_unique<DebugOverlay>(*window_, *renderer_);
+    }
+    debug_overlay_->Draw(*source);
+  }
   WaitForPresentSlot();
   SDL_RenderPresent(renderer_);
 }
@@ -446,6 +470,9 @@ void WindowDisplay::WaitForPresentSlot() {
 void WindowDisplay::PumpEvents() {
   NotifyPump();
   client().Pump();
+  if (palette_surface_ != nullptr && debug_source() != nullptr) {
+    RefreshDebugOverlay();
+  }
   if (palette_surface_ != nullptr && redraw_due()) {
     EndFrame();
     return;
@@ -453,9 +480,13 @@ void WindowDisplay::PumpEvents() {
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
-    client().HandleEvent(event);
+    if (debug_overlay_ == nullptr || !debug_overlay_->HandleEvent(event)) {
+      client().HandleEvent(event);
+    }
   }
 }
+
+void WindowDisplay::RefreshDebugOverlay() { ScheduleRedraw(); }
 
 void WindowDisplay::ScheduleRedraw() {
   if (redraw_timer_ == 0) {
