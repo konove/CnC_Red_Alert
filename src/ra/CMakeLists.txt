@@ -96,20 +96,42 @@ if (UNIX)
             PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 endif ()
 
-# What a test that builds a real Game compiles in: GameFixture and the text
-# table it can install; a test of a dialog adds UiFixture and its font.
-set(RA_GAME_TEST_UTIL
+# Tests
+include(Testing)
+
+# What the tests share, compiled once for all of them. A test names these
+# before the engine in its LIBS and needs ra_engine there too: an object library
+# hands its objects only to the targets that link it directly.
+#
+# The startup helpers without the game's entry point.
+add_library(ra_test_startup OBJECT
+    startup/startup.cc
+)
+target_compile_definitions(ra_test_startup PRIVATE RA_NO_ENTRY_POINT=1)
+target_link_libraries(ra_test_startup PUBLIC ra_engine)
+apply_dotenv_settings(ra_test_startup)
+apply_language_setting(ra_test_startup)
+
+# For a test that builds a real Game: GameFixture with the text table and
+# loose files it can install.
+add_library(ra_game_test_util OBJECT
     startup/game_test_util.cc
     ${CMAKE_SOURCE_DIR}/src/engine/file/string_table_test_util.cc
     ${CMAKE_SOURCE_DIR}/src/engine/file/game_files_test_util.cc
 )
-set(RA_UI_TEST_UTIL
+target_link_libraries(ra_game_test_util PUBLIC ra_engine GTest::gtest)
+apply_dotenv_settings(ra_game_test_util)
+apply_language_setting(ra_game_test_util)
+
+# For a test of a dialog, on top of that: UiFixture and its font.
+add_library(ra_ui_test_util OBJECT
     startup/ui_test_util.cc
     ${CMAKE_SOURCE_DIR}/src/engine/gfx/font_test_util.cc
 )
+target_link_libraries(ra_ui_test_util PUBLIC ra_engine GTest::gtest)
+apply_dotenv_settings(ra_ui_test_util)
+apply_language_setting(ra_ui_test_util)
 
-# Tests
-include(Testing)
 add_gtest(
     NAME ra_profile_test
     SOURCES data/profile_test.cc data/profile.cc
@@ -119,10 +141,9 @@ add_gtest(
 # Carries out trigger actions in a real Game.
 add_gtest(
     NAME ra_trigger_action_test
-    SOURCES ai/trigger_action_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/trigger_action_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_trigger_action_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_action_test)
 apply_language_setting(ra_trigger_action_test)
 
@@ -135,30 +156,27 @@ add_gtest(
 # Reads and checks trigger events in a real Game.
 add_gtest(
     NAME ra_trigger_event_test
-    SOURCES ai/trigger_event_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/trigger_event_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_trigger_event_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_event_test)
 apply_language_setting(ra_trigger_event_test)
 
 # Springs, attaches, destroys and saves the triggers in play in a real Game.
 add_gtest(
     NAME ra_trigger_test
-    SOURCES ai/trigger_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/trigger_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_trigger_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_test)
 apply_language_setting(ra_trigger_test)
 
 # Reads, writes, saves, detaches and draws trigger types in a real Game.
 add_gtest(
     NAME ra_trigger_type_test
-    SOURCES ai/trigger_type_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/trigger_type_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_trigger_type_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_type_test)
 apply_language_setting(ra_trigger_type_test)
 
@@ -167,100 +185,90 @@ add_gtest(
     NAME ra_game_test
     SOURCES startup/game_test.cc objects/target_test.cc objects/fuse_test.cc
             objects/mission_test.cc objects/radio_test.cc
-            startup/startup_options_test.cc startup/startup.cc
-    LIBS ra_engine absl::core_headers
+            startup/startup_options_test.cc
+    LIBS ra_test_startup ra_engine absl::core_headers
 )
-target_compile_definitions(ra_game_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_game_test)
 apply_language_setting(ra_game_test)
 
 # Builds type objects, a house and a vehicle in a real Game.
 add_gtest(
     NAME ra_carryover_test
-    SOURCES ai/carryover_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/carryover_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_carryover_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_carryover_test)
 apply_language_setting(ra_carryover_test)
 
 # Places buildings and reads, writes and saves the prebuilt base in a real Game.
 add_gtest(
     NAME ra_prebuilt_base_test
-    SOURCES ai/prebuilt_base_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/prebuilt_base_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_prebuilt_base_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_prebuilt_base_test)
 apply_language_setting(ra_prebuilt_base_test)
 
 # Plays a score through SDL's dummy audio device in a real Game.
 add_gtest(
     NAME ra_focus_test
-    SOURCES startup/focus_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES startup/focus_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_focus_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_focus_test)
 apply_language_setting(ra_focus_test)
 
 # Asks the music player of a real Game what it would play next.
 add_gtest(
     NAME ra_theme_test
-    SOURCES assets/theme_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES assets/theme_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_theme_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_theme_test)
 apply_language_setting(ra_theme_test)
 
 # Reads warhead sections into the type heap of a real Game.
 add_gtest(
     NAME ra_warhead_test
-    SOURCES objects/warhead_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES objects/warhead_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_warhead_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_warhead_test)
 apply_language_setting(ra_warhead_test)
 
 # Records a kill between two vehicles in a real Game.
 add_gtest(
     NAME ra_techno_test
-    SOURCES objects/techno_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES objects/techno_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_techno_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_techno_test)
 apply_language_setting(ra_techno_test)
 
 # Opens and closes an APC's door in a real Game.
 add_gtest(
     NAME ra_unit_test
-    SOURCES objects/unit_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES objects/unit_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_unit_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_unit_test)
 apply_language_setting(ra_unit_test)
 
 # Delivers teams and launches an air strike in a real Game.
 add_gtest(
     NAME ra_reinforcements_test
-    SOURCES ai/reinforcements_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/reinforcements_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_reinforcements_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_reinforcements_test)
 apply_language_setting(ra_reinforcements_test)
 
 # A team working through its script, with a real Game.
 add_gtest(
     NAME ra_team_test
-    SOURCES ai/team_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/team_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_team_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_team_test)
 apply_language_setting(ra_team_test)
 
@@ -274,69 +282,57 @@ add_gtest(
         core/coord_test.cc
         map/display_scroll_test.cc
         map/display_test.cc
-        ${RA_GAME_TEST_UTIL}
-        startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_core_helpers_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_core_helpers_test)
 apply_language_setting(ra_core_helpers_test)
 
 add_gtest(
     NAME ra_drop_test
-    SOURCES ui/drop_test.cc ui/tlist_test.cc ui/msglist_test.cc startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ui/drop_test.cc ui/tlist_test.cc ui/msglist_test.cc
+    LIBS ra_test_startup ra_engine absl::core_headers
 )
-target_compile_definitions(ra_drop_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_drop_test)
 apply_language_setting(ra_drop_test)
 
 add_gtest(
     NAME ra_options_test
-    SOURCES data/options_test.cc startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES data/options_test.cc
+    LIBS ra_test_startup ra_engine absl::core_headers
 )
-target_compile_definitions(ra_options_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_options_test)
 apply_language_setting(ra_options_test)
 
 add_gtest(
     NAME ra_special_options_test
     SOURCES core/special_flags_test.cc screens/special_options_test.cc
-            ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine base
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base
 )
-target_compile_definitions(ra_special_options_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_special_options_test)
 apply_language_setting(ra_special_options_test)
 
 add_gtest(
     NAME ra_difficulty_test
-    SOURCES screens/difficulty_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine base
+    SOURCES screens/difficulty_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base
 )
-target_compile_definitions(ra_difficulty_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_difficulty_test)
 apply_language_setting(ra_difficulty_test)
 
 add_gtest(
     NAME ra_text_style_test
-    SOURCES ui/text_style_test.cc startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ui/text_style_test.cc
+    LIBS ra_test_startup ra_engine absl::core_headers
 )
-target_compile_definitions(ra_text_style_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_text_style_test)
 apply_language_setting(ra_text_style_test)
 
 # Plays MessageDialog's keys and clicks on UiFixture's headless screen.
 add_gtest(
     NAME ra_message_dialog_test
-    SOURCES ui/message_dialog_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine base
+    SOURCES ui/message_dialog_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base
 )
-target_compile_definitions(ra_message_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_message_dialog_test)
 apply_language_setting(ra_message_dialog_test)
 
@@ -344,11 +340,9 @@ apply_language_setting(ra_message_dialog_test)
 # headless screen.
 add_gtest(
     NAME ra_seditdlg_test
-    SOURCES ui/seditdlg_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine base
+    SOURCES ui/seditdlg_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base
 )
-target_compile_definitions(ra_seditdlg_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_seditdlg_test)
 apply_language_setting(ra_seditdlg_test)
 
@@ -356,42 +350,35 @@ apply_language_setting(ra_seditdlg_test)
 # block font.
 add_gtest(
     NAME ra_ui_skin_test
-    SOURCES ui/ui_skin_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine
+    SOURCES ui/ui_skin_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine
 )
-target_compile_definitions(ra_ui_skin_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_ui_skin_test)
 apply_language_setting(ra_ui_skin_test)
 
 # Prints with TextPrinter onto a page of its own, in UiFixture's block font.
 add_gtest(
     NAME ra_text_printer_test
-    SOURCES ui/text_printer_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ui/text_printer_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_text_printer_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_text_printer_test)
 apply_language_setting(ra_text_printer_test)
 
 # Draws a player colour swatch onto a page of its own.
 add_gtest(
     NAME ra_color_box_test
-    SOURCES ui/color_box_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine
+    SOURCES ui/color_box_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine
 )
-target_compile_definitions(ra_color_box_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_color_box_test)
 apply_language_setting(ra_color_box_test)
 
 add_gtest(
     NAME ra_shape_draw_test
-    SOURCES assets/shape_draw_test.cc startup/startup.cc
-    LIBS ra_engine
+    SOURCES assets/shape_draw_test.cc
+    LIBS ra_test_startup ra_engine
 )
-target_compile_definitions(ra_shape_draw_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_shape_draw_test)
 apply_language_setting(ra_shape_draw_test)
 
@@ -405,22 +392,18 @@ apply_language_setting(ra_assets_test)
 # Presses the debug keys in a real Game on a headless screen.
 add_gtest(
     NAME ra_debug_keys_test
-    SOURCES debug/debug_keys_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine base
+    SOURCES debug/debug_keys_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base
 )
-target_compile_definitions(ra_debug_keys_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_debug_keys_test)
 apply_language_setting(ra_debug_keys_test)
 
 # Reads a real Game's state for the debug overlay.
 add_gtest(
     NAME ra_debug_report_test
-    SOURCES debug/debug_report_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine base engine_window
+    SOURCES debug/debug_report_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine base engine_window
 )
-target_compile_definitions(ra_debug_report_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_debug_report_test)
 apply_language_setting(ra_debug_report_test)
 
@@ -439,17 +422,15 @@ apply_language_setting(ra_palettes_test)
 
 add_gtest(
     NAME ra_palette_test
-    SOURCES assets/palette_test.cc startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES assets/palette_test.cc
+    LIBS ra_test_startup ra_engine absl::core_headers
 )
-target_compile_definitions(ra_palette_test PRIVATE RA_NO_ENTRY_POINT=1)
 
 add_gtest(
     NAME ra_fading_table_builders_test
-    SOURCES core/fading_table_builders_test.cc startup/startup.cc
-    LIBS ra_engine
+    SOURCES core/fading_table_builders_test.cc
+    LIBS ra_test_startup ra_engine
 )
-target_compile_definitions(ra_fading_table_builders_test PRIVATE RA_NO_ENTRY_POINT=1)
 
 add_gtest(
     NAME ra_screen_test
@@ -472,62 +453,54 @@ add_gtest(
 # Plays the scenario editor's trigger dialog on a headless screen.
 add_gtest(
     NAME ra_trigger_type_dialog_test
-    SOURCES editor/trigger_type_dialog_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES editor/trigger_type_dialog_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_trigger_type_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_trigger_type_dialog_test)
 apply_language_setting(ra_trigger_type_dialog_test)
 
 # Plays the scenario editor's team type dialog on a headless screen.
 add_gtest(
     NAME ra_team_type_dialog_test
-    SOURCES editor/team_type_dialog_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES editor/team_type_dialog_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_team_type_dialog_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_team_type_dialog_test)
 apply_language_setting(ra_team_type_dialog_test)
 
 # Plays the mission briefing box in a real Game on a headless screen.
 add_gtest(
     NAME ra_briefing_test
-    SOURCES screens/briefing_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES screens/briefing_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_briefing_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_briefing_test)
 apply_language_setting(ra_briefing_test)
 
 # Reads, starts and ends scenarios in a real Game on a headless screen.
 add_gtest(
     NAME ra_scenario_test
-    SOURCES ai/scenario_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/scenario_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_scenario_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_scenario_test)
 apply_language_setting(ra_scenario_test)
 
 # Reads and writes team types in a real Game.
 add_gtest(
     NAME ra_team_type_test
-    SOURCES ai/team_type_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES ai/team_type_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_team_type_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_team_type_test)
 apply_language_setting(ra_team_type_test)
 
 # Golden bytes of the events and packets that cross the wire.
 add_gtest(
     NAME ra_wire_format_test
-    SOURCES net/wire_format_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES net/wire_format_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_wire_format_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_wire_format_test)
 apply_language_setting(ra_wire_format_test)
 
@@ -535,31 +508,27 @@ apply_language_setting(ra_wire_format_test)
 # dialog lists the modem init strings in.
 add_gtest(
     NAME ra_session_test
-    SOURCES net/session_test.cc ${RA_GAME_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::cleanup absl::core_headers
+    SOURCES net/session_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_engine absl::cleanup absl::core_headers
 )
-target_compile_definitions(ra_session_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_session_test)
 apply_language_setting(ra_session_test)
 
 # Plays the scenario editor's trigger and team lists on a headless screen.
 add_gtest(
     NAME ra_map_editor_lists_test
-    SOURCES editor/map_editor_lists_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES editor/map_editor_lists_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_map_editor_lists_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_map_editor_lists_test)
 apply_language_setting(ra_map_editor_lists_test)
 
 # Rolls the credits in a real Game on a headless screen.
 add_gtest(
     NAME ra_credits_roll_test
-    SOURCES screens/credits_roll_test.cc ${RA_GAME_TEST_UTIL} ${RA_UI_TEST_UTIL} startup/startup.cc
-    LIBS ra_engine absl::core_headers
+    SOURCES screens/credits_roll_test.cc
+    LIBS ra_test_startup ra_game_test_util ra_ui_test_util ra_engine absl::core_headers
 )
-target_compile_definitions(ra_credits_roll_test PRIVATE RA_NO_ENTRY_POINT=1)
 apply_dotenv_settings(ra_credits_roll_test)
 apply_language_setting(ra_credits_roll_test)
 
