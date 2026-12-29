@@ -19,6 +19,19 @@ if (USE_CCACHE)
         set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "")
         set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "")
         message(STATUS "ccache enabled: ${CCACHE_PROGRAM}")
+        # ccache cannot cache a compile that writes its debug info to a PDB
+        # shared by the whole target (/Zi); /Z7 keeps it in the object file.
+        # The linker still makes the program's PDB from it.
+        if (MSVC)
+            foreach (_lang C CXX)
+                foreach (_config DEBUG RELWITHDEBINFO)
+                    string(REPLACE "/Zi" "/Z7" CMAKE_${_lang}_FLAGS_${_config}
+                            "${CMAKE_${_lang}_FLAGS_${_config}}")
+                endforeach ()
+            endforeach ()
+            # The same for dependencies whose CMake policies ignore the flags.
+            set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
+        endif ()
     else ()
         message(STATUS "ccache not found - compiling without a cache")
     endif ()

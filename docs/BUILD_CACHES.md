@@ -14,6 +14,11 @@ sudo apt install ccache mold        # Linux
 brew install ccache mold            # macOS (mold is Linux-only; the module skips it elsewhere)
 ```
 
+On Windows, unpack the `windows-x86_64` zip of a
+[ccache release](https://github.com/ccache/ccache/releases) and put its directory on `PATH`, or name
+the program with `-DCCACHE_PROGRAM=<path>/ccache.exe`. With MSVC the module also switches the debug
+information from `/Zi` to `/Z7`, as ccache cannot cache a compile that writes to a shared PDB.
+
 `clang-tidy-cache` has no distro or PyPI package — install it from
 [matus-chochlik/ctcache](https://github.com/matus-chochlik/ctcache) and put `clang-tidy-cache` on
 `PATH` (`ctcache` is also accepted as the binary name).
