@@ -2845,17 +2845,13 @@ bool TechnoClass::Captured(HouseClass* newowner) {
     */
     switch (What_Am_I()) {
       case RTTI_BUILDING:
-        if (newowner) {
-          newowner->BuildingsKilled.at(Owner())++;
-        }
+        newowner->BuildingsKilled.at(Owner())++;
         break;
 
       case RTTI_AIRCRAFT:
       case RTTI_INFANTRY:
       case RTTI_UNIT:
-        if (newowner) {
-          newowner->UnitsKilled.at(Owner())++;
-        }
+        newowner->UnitsKilled.at(Owner())++;
         break;
 
       case RTTIType::RTTI_NONE:
