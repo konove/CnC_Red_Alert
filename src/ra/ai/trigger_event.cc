@@ -18,8 +18,6 @@
 
 #include "ra/ai/trigger_event.h"
 
-#include <cstdlib>
-#include <cstring>
 #include <format>
 #include <optional>
 #include <string>

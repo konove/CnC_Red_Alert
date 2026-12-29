@@ -124,7 +124,6 @@
 #include "ra/net/netdlg.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

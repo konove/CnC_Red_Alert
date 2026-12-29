@@ -1,5 +1,4 @@
 #include <cstdint>
-#include <cstring>
 #include <iterator>
 
 #include "base/array.h"

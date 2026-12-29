@@ -25,7 +25,6 @@
 
 #include "ra/screens/mapsel.h"
 
-#include <cstring>
 #include <format>
 #include <span>
 #include <string>

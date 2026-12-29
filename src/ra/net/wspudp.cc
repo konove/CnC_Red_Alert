@@ -52,8 +52,6 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
 #include <iterator>
 #include <memory>
 #include <span>

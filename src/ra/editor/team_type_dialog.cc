@@ -18,10 +18,6 @@
 
 // The scenario editor's team type dialog, TeamType::Edit().
 
-#include <cctype>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <memory>
 #include <span>
 #include <string>

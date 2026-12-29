@@ -40,7 +40,6 @@
 
 #include "ra/screens/sounddlg.h"
 
-#include <cstdio>
 #include <vector>
 
 #include "absl/base/attributes.h"

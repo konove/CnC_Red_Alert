@@ -26,7 +26,6 @@
 #include "ra/startup/startup.h"
 
 #include <cstdlib>
-#include <cstring>
 
 #include "absl/base/no_destructor.h"
 #include "engine/audio/audio_mixer.h"
@@ -42,6 +41,7 @@
 #include <algorithm>
 #include <array>  // IWYU pragma: keep (WinMain)
 #include <cstdint>
+#include <cstring>  // IWYU pragma: keep (strstr() in WinMain)
 #include <filesystem>
 #include <memory>
 #include <optional>

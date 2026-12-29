@@ -52,8 +52,6 @@
 #include "ra/map/help.h"
 
 #include <algorithm>
-#include <cstdio>
-#include <cstring>
 
 #include "absl/strings/str_format.h"
 #include "base/rect.h"

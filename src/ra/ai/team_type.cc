@@ -21,7 +21,6 @@
 
 #include "ra/ai/team_type.h"
 
-#include <cctype>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

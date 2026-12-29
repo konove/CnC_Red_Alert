@@ -19,7 +19,6 @@
 //	Wol_Logn.cpp - WW online name/password dialog.
 //	ajw 07/16/98
 
-#include <cstring>
 #include <span>
 #include <string_view>
 

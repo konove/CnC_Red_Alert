@@ -20,7 +20,6 @@
 
 #include "ra/ui/tooltip.h"
 
-#include <cstring>
 #include <string_view>
 
 #include "base/numeric.h"

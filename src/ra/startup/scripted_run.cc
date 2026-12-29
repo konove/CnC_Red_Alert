@@ -1,6 +1,6 @@
 #include "ra/startup/scripted_run.h"
 
-#include <cstdio>
+#include <cstdio>  // IWYU pragma: keep (stderr)
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>

@@ -19,7 +19,6 @@
 //	Wol_CGam.cpp - Create game dialog.
 //	ajw 09/9/98
 
-#include <cstring>
 #include <string_view>
 
 #include "base/point.h"

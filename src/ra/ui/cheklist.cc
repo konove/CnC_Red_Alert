@@ -50,7 +50,6 @@
 #include "ra/ui/cheklist.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <span>
 #include <vector>
 

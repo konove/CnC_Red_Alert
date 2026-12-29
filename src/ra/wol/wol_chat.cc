@@ -20,8 +20,6 @@
 //	ajw 7/8/98
 
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
 #include <string>
 #include <string_view>
 

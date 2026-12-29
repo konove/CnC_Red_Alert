@@ -41,7 +41,6 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdio>
 #include <span>
 #include <string_view>
 #include <vector>

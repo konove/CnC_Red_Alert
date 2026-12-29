@@ -45,7 +45,6 @@
 
 #include <array>
 #include <cstdint>
-#include <cstdio>
 #include <iterator>
 
 #include "absl/strings/str_format.h"
