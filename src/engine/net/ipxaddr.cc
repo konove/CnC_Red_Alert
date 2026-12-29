@@ -67,8 +67,6 @@
  *=========================================================================*/
 #include "engine/net/ipxaddr.h"
 
-#include <cstring>
-
 #include "base/array.h"
 #include "base/buffer.h"
 

@@ -1,7 +1,6 @@
 #include "engine/net/serial/wincomm.h"
 
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 
 #include "absl/strings/str_format.h"

@@ -18,7 +18,6 @@
 
 #include "engine/crypto/pk_sink.h"
 
-#include <cstring>
 #include <memory>
 #include <span>
 

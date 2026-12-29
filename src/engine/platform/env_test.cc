@@ -1,7 +1,5 @@
 #include "engine/platform/env.h"
 
-#include <cstdlib>
-
 #include "gtest/gtest.h"
 
 namespace {
