@@ -9,6 +9,7 @@
 #include "engine/gfx/ico_image.h"
 #include "engine/net/net_select.h"
 #include "engine/net/nullconn.h"
+#include "engine/platform/sleep.h"
 #include "engine/window/display.h"
 #include "engine/window/window_events.h"
 #include "game/ui/input.h"
@@ -24,6 +25,16 @@ void Check_For_Focus_Loss() {
     engine::window::TheDisplay().PumpEvents();
     if (TheGameState().in_focus()) {
       engine::audio::TheAudio().SetExtraPaused(false);
+    }
+  }
+}
+
+void WaitForFocus() {
+  constexpr int kPollMilliseconds = 10;
+  while (!TheGameState().in_focus()) {
+    Check_For_Focus_Loss();
+    if (!TheGameState().in_focus()) {
+      engine::platform::SleepMs(kPollMilliseconds);
     }
   }
 }

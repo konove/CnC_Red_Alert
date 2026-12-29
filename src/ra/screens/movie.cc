@@ -130,12 +130,10 @@ class MovieScreen final : public VqaClient {
     }
 
     // The movie's clock follows its sound, so pausing the sound holds the
-    // frames too; Check_For_Focus_Loss() resumes it with the focus.
+    // frames too; WaitForFocus() resumes it with the focus.
     if (!TheGameState().in_focus()) {
       engine::audio::TheAudio().SetExtraPaused(true);
-      while (!TheGameState().in_focus()) {
-        Check_For_Focus_Loss();
-      }
+      WaitForFocus();
     }
     engine::window::TheDisplay().EndFrame();
     return true;

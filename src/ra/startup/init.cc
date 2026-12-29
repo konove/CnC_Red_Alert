@@ -165,6 +165,7 @@
 #include "ra/startup/game_state.h"
 #include "ra/startup/startup.h"
 #include "ra/startup/startup_options.h"
+#include "ra/startup/winstub.h"
 #include "ra/ui/color_scheme.h"
 #include "ra/ui/dialog.h"
 #include "ra/ui/message_dialog.h"
@@ -2277,9 +2278,8 @@ static void Bootstrap() {
   *read pixels from
   ** the screen.
   */
-  do {
-    game::TheKeyboard().Peek();
-  } while (!TheGameState().in_focus());
+  game::TheKeyboard().Peek();
+  WaitForFocus();
 
   /*
   **	Register and make resident all local mixfiles with particular emphasis
