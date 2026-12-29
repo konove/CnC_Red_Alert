@@ -69,21 +69,50 @@ endif ()
 
 # Tests
 include(Testing)
+
+# What the tests share, compiled once for all of them. A test names these
+# before the engine in its LIBS and needs td_engine there too: an object library
+# hands its objects only to the targets that link it directly.
+#
+# The startup helpers without the game's entry point.
+add_library(td_test_startup OBJECT
+    startup/startup.cc
+)
+target_compile_definitions(td_test_startup PRIVATE TD_NO_ENTRY_POINT=1)
+target_link_libraries(td_test_startup PUBLIC td_engine)
+apply_dotenv_settings(td_test_startup)
+
+# For a test that builds a real Game: GameFixture with the text table and
+# loose files it can install.
+add_library(td_game_test_util OBJECT
+    startup/game_test_util.cc
+    ${CMAKE_SOURCE_DIR}/src/engine/file/string_table_test_util.cc
+    ${CMAKE_SOURCE_DIR}/src/engine/file/game_files_test_util.cc
+)
+target_link_libraries(td_game_test_util PUBLIC td_engine GTest::gtest)
+apply_dotenv_settings(td_game_test_util)
+
+# For a test of a dialog, on top of that: UiFixture and its font.
+add_library(td_ui_test_util OBJECT
+    startup/ui_test_util.cc
+    ${CMAKE_SOURCE_DIR}/src/engine/gfx/font_test_util.cc
+)
+target_link_libraries(td_ui_test_util PUBLIC td_engine GTest::gtest)
+apply_dotenv_settings(td_ui_test_util)
+
 # Real engine serializers, with startup helpers but no game entry point.
 add_gtest(
     NAME td_archive_roundtrip_test
-    SOURCES saveload/archive_roundtrip_test.cc data/scenario_ini_test.cc data/options_test.cc startup/setup_options_test.cc net/mplayer_settings_test.cc data/number_parse_test.cc net/queue_alignment_test.cc ui/cheklist_test.cc ui/msglist_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES saveload/archive_roundtrip_test.cc data/scenario_ini_test.cc data/options_test.cc startup/setup_options_test.cc net/mplayer_settings_test.cc data/number_parse_test.cc net/queue_alignment_test.cc ui/cheklist_test.cc ui/msglist_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_archive_roundtrip_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_archive_roundtrip_test)
 
 add_gtest(
     NAME td_text_style_test
-    SOURCES ui/text_style_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ui/text_style_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_text_style_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_text_style_test)
 
 # The serializers' value tests. They derive from and construct AbstractClass,
@@ -91,181 +120,144 @@ apply_dotenv_settings(td_text_style_test)
 # test links the engine without its entry point.
 add_gtest(
     NAME td_saveload_test
-    SOURCES saveload/savevalues_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES saveload/savevalues_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_saveload_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_saveload_test)
 
 add_gtest(
     NAME td_game_test
     SOURCES startup/game_test.cc startup/conquer_test.cc core/target_test.cc
-            objects/mission_test.cc objects/radio_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+            objects/mission_test.cc objects/radio_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_game_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_game_test)
-
-# Delivers teams and launches an air strike in a real Game.
-# What a test that builds a real Game compiles in: GameFixture with the text
-# table and loose files it can install; a test of a dialog adds UiFixture and
-# its font.
-set(TD_GAME_TEST_UTIL
-    startup/game_test_util.cc
-    ${CMAKE_SOURCE_DIR}/src/engine/file/string_table_test_util.cc
-    ${CMAKE_SOURCE_DIR}/src/engine/file/game_files_test_util.cc
-)
-set(TD_UI_TEST_UTIL
-    startup/ui_test_util.cc
-    ${CMAKE_SOURCE_DIR}/src/engine/gfx/font_test_util.cc
-)
 
 # Golden bytes of the events and packets that cross the wire.
 add_gtest(
     NAME td_wire_format_test
-    SOURCES net/wire_format_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES net/wire_format_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_wire_format_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_wire_format_test)
 
 # Moves and scatters coordinates in a real Game, for its random numbers.
 add_gtest(
     NAME td_coord_test
-    SOURCES core/coord_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES core/coord_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_coord_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_coord_test)
 
 # Asks the music player of a real Game what it would play next.
 add_gtest(
     NAME td_theme_test
-    SOURCES assets/theme_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES assets/theme_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_theme_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_theme_test)
 
 # Reads scenario objects from INI text and writes them back in a real Game.
 add_gtest(
     NAME td_scenario_objects_ini_test
-    SOURCES data/scenario_objects_ini_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES data/scenario_objects_ini_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_scenario_objects_ini_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_scenario_objects_ini_test)
 
 # Plays a score through SDL's dummy audio device in a real Game.
 add_gtest(
     NAME td_focus_test
-    SOURCES startup/focus_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES startup/focus_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_focus_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_focus_test)
 
 # Draws the health bar of a vehicle in a real Game.
 add_gtest(
     NAME td_techno_test
-    SOURCES objects/techno_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES objects/techno_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_techno_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_techno_test)
 
 # Opens an APC's door and aims and fires vehicles' turrets in a real Game.
 add_gtest(
     NAME td_unit_test
-    SOURCES objects/unit_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES objects/unit_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_unit_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_unit_test)
 
 # Saves the options and plays the visual controls dialog and editor menus.
 add_gtest(
     NAME td_options_dialogs_test
     SOURCES screens/options_dialogs_test.cc screens/menus_test.cc
-            ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_options_dialogs_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_options_dialogs_test)
 
 # Draws edit field text with UiSkin onto a page of its own, in UiFixture's
 # block font.
 add_gtest(
     NAME td_ui_skin_test
-    SOURCES ui/ui_skin_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine
+    SOURCES ui/ui_skin_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine
 )
-target_compile_definitions(td_ui_skin_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_ui_skin_test)
 
 # Prints with TextPrinter onto a page of its own, in UiFixture's block font.
 add_gtest(
     NAME td_text_printer_test
-    SOURCES ui/text_printer_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ui/text_printer_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_text_printer_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_text_printer_test)
 
 # Plays MessageDialog's keys and clicks on UiFixture's headless screen.
 add_gtest(
     NAME td_message_dialog_test
-    SOURCES ui/message_dialog_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine base
+    SOURCES ui/message_dialog_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine base
 )
-target_compile_definitions(td_message_dialog_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_message_dialog_test)
 
 # Plays the developer options dialog in a real Game.
 add_gtest(
     NAME td_special_options_test
-    SOURCES screens/special_options_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine base
+    SOURCES screens/special_options_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine base
 )
-target_compile_definitions(td_special_options_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_special_options_test)
 
 # Reads scenarios in a real Game on a headless screen.
 add_gtest(
     NAME td_scenario_test
-    SOURCES ai/scenario_test.cc ai/trigger_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ai/scenario_test.cc ai/trigger_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_scenario_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_scenario_test)
 
 add_gtest(
     NAME td_team_type_test
-    SOURCES ai/team_type_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ai/team_type_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_team_type_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_team_type_test)
 
 add_gtest(
     NAME td_prebuilt_base_test
-    SOURCES ai/prebuilt_base_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ai/prebuilt_base_test.cc
+    LIBS td_test_startup td_game_test_util td_engine absl::core_headers
 )
-target_compile_definitions(td_prebuilt_base_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_prebuilt_base_test)
 
+# Delivers teams and launches an air strike in a real Game.
 add_gtest(
     NAME td_reinforcements_test
-    SOURCES ai/reinforcements_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES ai/reinforcements_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_reinforcements_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_reinforcements_test)
 
 add_gtest(
@@ -278,30 +270,25 @@ add_gtest(
 # How the map view relates to the screen, in a real Game.
 add_gtest(
     NAME td_display_test
-    SOURCES map/display_test.cc ${TD_GAME_TEST_UTIL} startup/startup.cc
-    LIBS td_engine base
+    SOURCES map/display_test.cc
+    LIBS td_test_startup td_game_test_util td_engine base
 )
-target_compile_definitions(td_display_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_display_test)
 
 # Presses the debug keys in a real Game on a headless screen.
 add_gtest(
     NAME td_debug_keys_test
-    SOURCES debug/debug_keys_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine base
+    SOURCES debug/debug_keys_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine base
 )
-target_compile_definitions(td_debug_keys_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_debug_keys_test)
 
 # Reads a real Game's state for the debug overlay.
 add_gtest(
     NAME td_debug_report_test
-    SOURCES debug/debug_report_test.cc ${TD_GAME_TEST_UTIL} ${TD_UI_TEST_UTIL}
-            startup/startup.cc
-    LIBS td_engine base engine_window
+    SOURCES debug/debug_report_test.cc
+    LIBS td_test_startup td_game_test_util td_ui_test_util td_engine base engine_window
 )
-target_compile_definitions(td_debug_report_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_debug_report_test)
 
 add_gtest(
@@ -338,8 +325,7 @@ add_gtest(
 # Real cell array from the engine, without a game entry point.
 add_gtest(
     NAME td_cell_adjacent_test
-    SOURCES objects/cell_adjacent_test.cc startup/startup.cc
-    LIBS td_engine absl::core_headers
+    SOURCES objects/cell_adjacent_test.cc
+    LIBS td_test_startup td_engine absl::core_headers
 )
-target_compile_definitions(td_cell_adjacent_test PRIVATE TD_NO_ENTRY_POINT=1)
 apply_dotenv_settings(td_cell_adjacent_test)
