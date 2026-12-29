@@ -156,6 +156,7 @@
 #include "td/startup/game_state.h"
 #include "td/startup/startup.h"
 #include "td/startup/startup_options.h"
+#include "td/startup/winstub.h"
 #include "td/ui/dialog.h"
 #include "td/ui/message_dialog.h"
 #include "td/ui/msglist.h"
@@ -325,10 +326,8 @@ bool Init_Game() {
   /*
   ** Process the message loop until we are in focus.
   */
-  do {
-    DLOG(INFO) << "C&C95 - About to call TheKeyboard().Peek";
-    game::TheKeyboard().Peek();
-  } while (!TheGameState().in_focus());
+  game::TheKeyboard().Peek();
+  WaitForFocus();
 
   DLOG(INFO) << "C&C95 - About to load the language file";
   TheAssets().LoadStrings();

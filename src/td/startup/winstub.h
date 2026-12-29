@@ -18,6 +18,11 @@ void CCDebugString(const char* string);
 // run on while it is in the background.
 void Check_For_Focus_Loss();
 
+// Waits until the window has the input focus, resuming the sound then. Sleeps
+// between looks at the window's events, so a game left in the background does
+// not keep a processor core busy.
+void WaitForFocus();
+
 // The game's side of the window's events: focus changes pause and resume
 // the game, and closing the window shuts it down. Game owns the one
 // instance and hands it to its Display.

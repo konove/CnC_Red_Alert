@@ -4421,39 +4421,6 @@ void Net_Reconnect_Dialog(bool reconn, bool fresh, int oldest_index,
 }
 
 /***********************************************************************************************
- * Wait_For_Focus -- Wait for game to be in focus before proceeding *
- *                                                                                             *
- *                                                                                             *
- *                                                                                             *
- * INPUT:    Nothing *
- *                                                                                             *
- * OUTPUT:   Nothing *
- *                                                                                             *
- * WARNINGS: None *
- *                                                                                             *
- * HISTORY: * 1/6/97 3:23PM ST : Created *
- *=============================================================================================*/
-static void Wait_For_Focus() {
-  engine::platform::Countdown<engine::platform::SystemTickSource> focus_timer;
-  focus_timer.Set(int64_t{5} * 60);
-  /*
-  ** Process the message loop until we are in focus.
-  */
-  if (!TheGameState().in_focus()) {
-    CCDebugString("C&C95 - Waiting for game to come into focus.");
-    do {
-      CCDebugString(".");
-      game::TheKeyboard().Peek();
-      if (!focus_timer.Remaining()) {
-        focus_timer.Set(int64_t{5} * 60);
-      }
-
-    } while (!TheGameState().in_focus());
-    CCDebugString("\n");
-  }
-}
-
-/***********************************************************************************************
  * Net_Fake_New_Dialog -- Just like Net_New_Dialog but without the Dialog. For
  *internet play   *
  *                                                                                             *
@@ -4645,7 +4612,7 @@ static int Net_Fake_New_Dialog() {
   playerlist.Add_Item(
       item, base::At(TheSession().text_colors(), TheSession().color_index()));
 
-  Wait_For_Focus();
+  WaitForFocus();
 
   CCDebugString("C&C95 - About to uncompress title page.\n");
   Load_Title_Page(true);
@@ -5044,7 +5011,7 @@ static int Net_Fake_New_Dialog() {
   Load_Title_Page(true);
 
   if (rc) {
-    Wait_For_Focus();
+    WaitForFocus();
   }
 
   return rc;
@@ -5217,7 +5184,7 @@ static int Net_Fake_Join_Dialog() {
   CCDebugString("C&C95 - About to call Send_Join_Queries.\n");
   Send_Join_Queries(game_index, 1, 0);
 
-  Wait_For_Focus();
+  WaitForFocus();
 
   CCDebugString("C&C95 - About to uncompress title page.\n");
   Load_Title_Page(true);
@@ -5701,7 +5668,7 @@ static int Net_Fake_Join_Dialog() {
   Load_Title_Page(true);
 
   if (rc != -1) {
-    Wait_For_Focus();
+    WaitForFocus();
   }
 
   return rc;
