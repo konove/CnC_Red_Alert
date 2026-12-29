@@ -187,6 +187,8 @@ class WindowDisplay : public Display {
   // Converts scaled_frame_ to RGBA with the current palette and uploads it to
   // scaled_frame_texture_. Returns false if SDL refused the texture.
   bool UploadScaledFrame();
+  // Turns the mouse position in `event` from window units into game pixels.
+  void ConvertToGamePixels(SDL_Event& event) const;
 
   // The window and renderer that Init() created, null for ones a test lent
   // the adopting constructor. Declared in this order so that the renderer is

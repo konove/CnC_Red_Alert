@@ -24,6 +24,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "absl/base/attributes.h"
@@ -581,6 +582,14 @@ TEST_F(DisplayWindowTest, InitTurnsTextInputOn) {
   EXPECT_TRUE(SDL_TextInputActive(window));
 }
 
+// SDL3 has macOS open its accents menu over a key held down.
+TEST_F(DisplayWindowTest, InitKeepsTheAccentsMenuAway) {
+  WindowDisplay display;
+  ASSERT_TRUE(display.Init("title", 320, 200));
+
+  EXPECT_STREQ(SDL_GetHint(SDL_HINT_MAC_PRESS_AND_HOLD), "0");
+}
+
 TEST_F(DisplayWindowTest, InitOpensAWindowWithoutSound) {
   SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "no such driver");
   WindowDisplay display;
@@ -621,13 +630,15 @@ class ClickClient final : public DisplayClient {
 
 // A 320x200 picture in a 700x450 window is drawn twice as large, with borders
 // of 30 units at the sides and 25 above and below.
-TEST_F(DisplayWindowTest, AClickReachesTheClientInGamePixels) {
-  ASSERT_TRUE(SDL_InitSubSystem(SDL_INIT_VIDEO));
-  const SdlPtr<SDL_Window> window(SDL_CreateWindow("title", 700, 450, 0));
-  ASSERT_NE(window, nullptr);
+// Presses the mouse at `x`, `y` in a window of `width` x `height` that shows a
+// 320x200 picture, and returns the game pixel the client is told.
+std::pair<int, int> ClickedPixel(const int width, const int height,
+                                 const float x, const float y) {
+  EXPECT_TRUE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+  const SdlPtr<SDL_Window> window(SDL_CreateWindow("title", width, height, 0));
   const SdlPtr<SDL_Renderer> renderer(
       SDL_CreateRenderer(window.get(), SDL_SOFTWARE_RENDERER));
-  ASSERT_NE(renderer, nullptr);
+  EXPECT_NE(renderer, nullptr);
   SDL_SetRenderLogicalPresentation(renderer.get(), 320, 200,
                                    SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
   ClickClient client;
@@ -638,13 +649,22 @@ TEST_F(DisplayWindowTest, AClickReachesTheClientInGamePixels) {
   event.button.windowID = SDL_GetWindowID(window.get());
   event.button.button = SDL_BUTTON_LEFT;
   event.button.down = true;
-  event.button.x = 130.0F;
-  event.button.y = 45.0F;
-  ASSERT_TRUE(SDL_PushEvent(&event));
+  event.button.x = x;
+  event.button.y = y;
+  EXPECT_TRUE(SDL_PushEvent(&event));
   display.PumpEvents();
+  return {static_cast<int>(client.x), static_cast<int>(client.y)};
+}
 
-  EXPECT_EQ(client.x, 50.0F);
-  EXPECT_EQ(client.y, 10.0F);
+TEST_F(DisplayWindowTest, AClickReachesTheClientInGamePixels) {
+  EXPECT_EQ(ClickedPixel(700, 450, 130, 45), std::pair(50, 10));
+}
+
+// Borders of 30.5 and 25.5: SDL draws the picture from 30, 25.
+TEST_F(DisplayWindowTest, AClickHitsThePixelDrawnThereWhenTheBordersAreOdd) {
+  EXPECT_EQ(ClickedPixel(701, 451, 31, 26), std::pair(0, 0));
+  EXPECT_EQ(ClickedPixel(701, 451, 32, 27), std::pair(1, 1));
+  EXPECT_EQ(ClickedPixel(701, 451, 33, 28), std::pair(1, 1));
 }
 
 // Counts what a Display reports, and the client pumps it has seen by the

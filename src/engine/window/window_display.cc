@@ -7,6 +7,7 @@
 #include <SDL3/SDL_blendmode.h>
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_pixels.h>
@@ -19,6 +20,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -59,6 +61,26 @@ Uint32 OnRedrawTimer(void* display, SDL_TimerID /*timer*/,
   return 0;
 }
 
+// Where the renderer draws the game's picture, in its output pixels, and how
+// many of them a game pixel spans.
+struct Picture {
+  SDL_FRect area;
+  float scale;
+};
+
+// Returns nullopt without a renderer or a picture on it.
+std::optional<Picture> FindPicture(SDL_Renderer* renderer) {
+  int width = 0;
+  SDL_FRect area{};
+  if (renderer == nullptr ||
+      !SDL_GetRenderLogicalPresentation(renderer, &width, nullptr, nullptr) ||
+      width <= 0 || !SDL_GetRenderLogicalPresentationRect(renderer, &area) ||
+      area.w <= 0) {
+    return std::nullopt;
+  }
+  return Picture{.area = area, .scale = area.w / static_cast<float>(width)};
+}
+
 }  // namespace
 
 WindowDisplay::WindowDisplay() = default;
@@ -80,6 +102,8 @@ WindowDisplay::~WindowDisplay() {
 }
 
 bool WindowDisplay::Init(const char* title, int width, int height) {
+  // On macOS a key held down repeats, instead of opening the accents menu.
+  SDL_SetHint(SDL_HINT_MAC_PRESS_AND_HOLD, "0");
   if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
     return false;
   }
@@ -450,6 +474,29 @@ DisplayPicture WindowDisplay::Capture() const {
   return picture;
 }
 
+// SDL draws the picture from a whole output pixel, rounding an odd border down,
+// but converts positions with the half pixel still in the border. Adding that
+// part back gives the game pixel that is drawn under the mouse.
+void WindowDisplay::ConvertToGamePixels(SDL_Event& event) const {
+  const auto picture = FindPicture(renderer_);
+  if (!picture) {
+    return;
+  }
+  SDL_ConvertEventToRenderCoordinates(renderer_, &event);
+  const float shift_x =
+      (picture->area.x - std::floor(picture->area.x)) / picture->scale;
+  const float shift_y =
+      (picture->area.y - std::floor(picture->area.y)) / picture->scale;
+  if (event.type == SDL_EVENT_MOUSE_MOTION) {
+    event.motion.x += shift_x;
+    event.motion.y += shift_y;
+  } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+             event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+    event.button.x += shift_x;
+    event.button.y += shift_y;
+  }
+}
+
 void WindowDisplay::PresentFrame() {
   if (DebugSource* source = debug_source();
       source != nullptr && window_ != nullptr) {
@@ -499,9 +546,7 @@ void WindowDisplay::PumpEvents() {
     if (debug_overlay_ != nullptr && debug_overlay_->HandleEvent(event)) {
       continue;
     }
-    if (renderer_ != nullptr) {
-      SDL_ConvertEventToRenderCoordinates(renderer_, &event);
-    }
+    ConvertToGamePixels(event);
     client().HandleEvent(event);
   }
 }
@@ -544,22 +589,14 @@ bool WindowDisplay::HasInputFocus() const {
 // two widths converts it. A Display adopted without a window has no window
 // units, so its output pixels stand in for them.
 float WindowDisplay::PictureScale() const {
-  SDL_Renderer* renderer = renderer_;
-  if (renderer == nullptr) {
+  const auto picture = FindPicture(renderer_);
+  if (!picture) {
     return 1.0F;
   }
-  int picture_width = 0;
-  SDL_FRect picture{};
-  if (!SDL_GetRenderLogicalPresentation(renderer, &picture_width, nullptr,
-                                        nullptr) ||
-      picture_width <= 0 ||
-      !SDL_GetRenderLogicalPresentationRect(renderer, &picture)) {
-    return 1.0F;
-  }
-  const float scale = picture.w / static_cast<float>(picture_width);
+  const float scale = picture->scale;
   int output_width = 0;
   if (window_ == nullptr ||
-      !SDL_GetRenderOutputSize(renderer, &output_width, nullptr) ||
+      !SDL_GetRenderOutputSize(renderer_, &output_width, nullptr) ||
       output_width <= 0) {
     return scale;
   }
