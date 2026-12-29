@@ -10,7 +10,9 @@ versions of both games.
 - CMake
 - SDL3, 3.4 or newer. Where it is not installed, CMake fetches it and links it into the games. On
   Linux that takes the headers of the desktop and sound libraries SDL is to support; SDL's
-  [README-linux.md](https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md) lists them
+  [README-linux.md](https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md) lists them.
+  Without a sound library's headers (`libpulse-dev`, `libasound2-dev`) the games build but are
+  silent
 - Ninja
 - The Rust toolchain through rustup
   (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`); `rust-toolchain.toml` pins the
