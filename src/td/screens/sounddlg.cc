@@ -41,8 +41,6 @@
 
 #include "td/screens/sounddlg.h"
 
-#include <cstdio>
-#include <cstring>
 #include <span>
 #include <vector>
 

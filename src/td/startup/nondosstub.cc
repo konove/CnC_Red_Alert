@@ -17,9 +17,6 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <cstdio>
-#include <cstring>
-
 #include "engine/audio/audio_mixer.h"
 #include "engine/window/display.h"
 #include "td/editor/mapedit.h"

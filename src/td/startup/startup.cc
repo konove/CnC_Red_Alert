@@ -23,9 +23,6 @@
 #include "td/startup/startup.h"
 
 #include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <memory>
 #include <span>    // IWYU pragma: keep (used only with an entry point)
 #include <string>  // IWYU pragma: keep (used only with an entry point)
@@ -58,6 +55,8 @@
 // serve only main().
 #ifndef TD_NO_ENTRY_POINT
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <optional>
 #include <vector>

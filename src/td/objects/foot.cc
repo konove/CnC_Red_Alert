@@ -101,8 +101,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
 
 #include "base/array.h"
 #include "base/buffer.h"

@@ -43,8 +43,6 @@
 #include "td/screens/goptions.h"
 
 #include <algorithm>
-#include <cstdio>
-#include <cstring>
 #include <iterator>
 #include <memory>
 #include <vector>

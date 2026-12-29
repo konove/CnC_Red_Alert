@@ -51,9 +51,7 @@
 #include "td/ai/scenario.h"
 
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <string_view>
 
 #include "absl/strings/str_format.h"

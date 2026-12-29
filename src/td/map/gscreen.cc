@@ -54,7 +54,6 @@
 
 #include "td/map/gscreen.h"
 
-#include <cstdio>
 #include <memory>
 
 #include "absl/log/log.h"

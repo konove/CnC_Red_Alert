@@ -1,7 +1,6 @@
 // Exercise real game serializers without loading MIX files or starting SDL.
 #include <array>
 #include <cstdint>
-#include <cstring>
 #include <memory>
 #include <new>
 #include <span>

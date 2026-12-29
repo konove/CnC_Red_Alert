@@ -39,9 +39,7 @@
 #include "td/saveload/saveload.h"
 
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <memory>
 #include <span>
 #include <string_view>

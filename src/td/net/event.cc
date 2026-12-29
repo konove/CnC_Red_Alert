@@ -55,7 +55,6 @@
 */
 #include "td/net/event.h"
 
-#include <cstdio>
 #include <string>
 #include <utility>
 

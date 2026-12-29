@@ -53,8 +53,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
 #include <span>
 
 #include "absl/strings/str_format.h"

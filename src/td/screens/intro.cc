@@ -41,7 +41,6 @@
 #include "td/screens/intro.h"
 
 #include <cstddef>
-#include <cstring>
 #include <memory>
 #include <optional>
 #include <span>

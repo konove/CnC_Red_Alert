@@ -51,8 +51,6 @@
 #include "td/net/internet.h"
 
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
 #include <memory>
 #include <span>
 #include <string>
@@ -95,6 +93,8 @@
 #include "td/ui/ui_skin.h"
 
 #ifdef _WIN32
+#include <cstring>
+
 #include "td/startup/ccdde.h"
 #endif
 

@@ -43,7 +43,6 @@
 /*
 **	These are the colors used to identify the various owners.
 */
-#include <cstring>
 #include <span>
 #include <string_view>
 

@@ -41,8 +41,6 @@
  *- - - - - - - */
 
 #include <algorithm>
-#include <cstdio>
-#include <cstring>
 #include <memory>
 #include <numeric>
 #include <span>

@@ -63,7 +63,6 @@
 #include "td/editor/mapedit.h"
 
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <iterator>
 #include <memory>
