@@ -15,6 +15,7 @@
 #include "base/buffer.h"
 #include "base/numeric.h"
 #include "base/types.h"
+#include "base/unaligned.h"
 #include "engine/audio/dummy_audio_driver_test_util.h"
 #include "engine/codec/aud_decoder.h"
 #include "engine/stream/byte_stream.h"
@@ -250,6 +251,21 @@ TEST_F(AudioMixerTest, CorruptBlockEndsTheSample) {
   const int handle = mixer_.Play(sample);
   ASSERT_NE(handle, -1);
   EXPECT_EQ(std::ranges::count(MixOnce(), 0), kCallbackSamples);
+  EXPECT_FALSE(mixer_.IsPlaying(handle));
+}
+
+// SDL makes no converter from a rate of 0.
+TEST_F(AudioMixerTest, ASampleThatCannotBeConvertedEndsAtOnce) {
+  auto sample = ConstantSample(8, 1);
+  auto header = base::ReadUnaligned<AudHeader>(sample);
+  header.sample_rate = 0;
+  std::ranges::copy(base::ObjectBytes(header), sample.begin());
+
+  const int handle = mixer_.Play(sample);
+  std::vector<std::byte> output(1024);
+  mixer_.Mix(output);
+  mixer_.Mix(output);
+
   EXPECT_FALSE(mixer_.IsPlaying(handle));
 }
 

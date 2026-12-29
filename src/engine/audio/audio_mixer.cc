@@ -190,7 +190,8 @@ void AudioMixer::Mix(const std::span<std::byte> output) {
         !channel.remaining_input.empty()) {
       RefillConverter(channel);
     }
-    if (SDL_GetAudioStreamAvailable(channel.converter) == 0 &&
+    // SDL gives -1 where there is no converter, because it could not make one.
+    if (SDL_GetAudioStreamAvailable(channel.converter) <= 0 &&
         channel.remaining_input.empty() && !channel.expecting_data) {
       channel.playing = false;
       continue;
