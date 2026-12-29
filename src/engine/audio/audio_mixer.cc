@@ -1,7 +1,7 @@
 #include "engine/audio/audio_mixer.h"
 
-#include <SDL_audio.h>
-#include <SDL_error.h>
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_error.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -54,20 +54,16 @@ static void LogUnsupported(const AudHeader& header) {
                BitsPerSample(header), header.compression);
 }
 
-// Decodes the payload of one block and queues the PCM on `converter`, taking
-// the lock of `lock_device` for just the queueing; the audio thread, which
-// already holds it, passes 0. A block as long as its decoded size is stored
-// raw. Returns false, queueing nothing, if the block is corrupt or its
-// compression unknown.
+// Decodes the payload of one block and queues the PCM on `converter`, which
+// SDL locks itself, so any thread may do it. A block as long as its decoded
+// size is stored raw. Returns false, queueing nothing, if the block is corrupt
+// or its compression unknown.
 static bool QueueBlock(SDL_AudioStream* converter,
-                       const SDL_AudioDeviceID lock_device,
                        const AudCompression compression, AdpcmState& adpcm,
                        const std::span<const std::byte> block,
                        const int decoded_bytes) {
-  const auto put = [converter, lock_device](std::span<const std::byte> pcm) {
-    SDL_LockAudioDevice(lock_device);
-    SDL_AudioStreamPut(converter, pcm.data(), static_cast<int>(pcm.size()));
-    SDL_UnlockAudioDevice(lock_device);
+  const auto put = [converter](std::span<const std::byte> pcm) {
+    SDL_PutAudioStreamData(converter, pcm.data(), static_cast<int>(pcm.size()));
   };
   if (std::cmp_equal(block.size(), decoded_bytes)) {
     put(block);
@@ -100,11 +96,11 @@ void AudioMixer::SetVolume(Channel& channel, const int scaled_volume) {
 
 void AudioMixer::EndInput(Channel& channel) {
   channel.remaining_input = {};
-  SDL_AudioStreamFlush(channel.converter);
+  SDL_FlushAudioStream(channel.converter);
 }
 
 void AudioMixer::RefillConverter(Channel& channel) {
-  // Assumes the device rate is not lower than the sample's.
+  // Assumes the output rate is not lower than the sample's.
   int samples_needed = std::min(kMixFrames, channel.samples_left);
   while (samples_needed > 0) {
     if (channel.remaining_input.size() < sizeof(AudBlockHeader)) {
@@ -118,7 +114,7 @@ void AudioMixer::RefillConverter(Channel& channel) {
     if (block_header.compressed_bytes > channel.remaining_input.size() ||
         block_header.decoded_bytes == 0 ||
         !QueueBlock(
-            channel.converter, 0, channel.compression, channel.adpcm,
+            channel.converter, channel.compression, channel.adpcm,
             channel.remaining_input.first(block_header.compressed_bytes),
             block_header.decoded_bytes)) {
       EndInput(channel);
@@ -145,37 +141,44 @@ void AudioMixer::ResetConverter(Channel& channel,
       .channels = static_cast<uint8_t>(ChannelCount(header)),
       .bits = static_cast<uint8_t>(BitsPerSample(header))};
   if (channel.converter != nullptr && channel.format == format) {
-    SDL_AudioStreamClear(channel.converter);
+    SDL_ClearAudioStream(channel.converter);
     return;
   }
-  SDL_FreeAudioStream(channel.converter);
-  channel.converter = SDL_NewAudioStream(
-      format.bits == 16 ? AUDIO_S16 : AUDIO_U8, format.channels, format.rate,
-      output_spec_.format, output_spec_.channels, output_spec_.freq);
+  SDL_DestroyAudioStream(channel.converter);
+  const SDL_AudioSpec source{
+      .format = format.bits == 16 ? SDL_AUDIO_S16 : SDL_AUDIO_U8,
+      .channels = format.channels,
+      .freq = format.rate};
+  channel.converter = SDL_CreateAudioStream(&source, &output_spec_);
   channel.format = format;
 }
 
-void AudioMixer::DeviceCallback(void* mixer, uint8_t* device_buffer,
-                                const int device_bytes) {
-  if (device_bytes < 0) {
+void AudioMixer::DeviceCallback(void* mixer, SDL_AudioStream* stream,
+                                const int bytes_wanted, int /*total_bytes*/) {
+  static_cast<AudioMixer*>(mixer)->Feed(*stream, bytes_wanted);
+}
+
+// Whole buffers, although SDL asks for fewer bytes and a varying number of
+// them: a fade takes one step per buffer, so its length depends on their size.
+void AudioMixer::Feed(SDL_AudioStream& stream, const int bytes_wanted) {
+  const auto output = std::as_writable_bytes(std::span(output_buffer_));
+  if (output.empty()) {
     return;
   }
-  // SDL supplies device_bytes writable bytes for the duration of this callback.
-  // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
-  const std::span device_span(device_buffer, base::ToSize(device_bytes));
-  const auto output = std::as_writable_bytes(device_span);
-  std::ranges::fill(output, std::byte{});
-
-  auto& self = *static_cast<AudioMixer*>(mixer);
-  // A movie's sound track goes in first.
-  if (self.extra_callback_ && !self.extra_paused_) {
-    self.extra_callback_(output);
+  const int buffer_bytes = static_cast<int>(output.size());
+  for (int queued = 0; queued < bytes_wanted; queued += buffer_bytes) {
+    std::ranges::fill(output, std::byte{});
+    // A movie's sound track goes in first.
+    if (extra_callback_ && !extra_paused_) {
+      extra_callback_(output);
+    }
+    Mix(output);
+    SDL_PutAudioStreamData(&stream, output.data(), buffer_bytes);
   }
-  self.Mix(output);
 }
 
 void AudioMixer::Mix(const std::span<std::byte> output) {
-  const int device_bytes = static_cast<int>(output.size());
+  const int output_bytes = static_cast<int>(output.size());
   for (auto& channel : channels_) {
     if (!channel.playing) {
       continue;
@@ -183,11 +186,11 @@ void AudioMixer::Mix(const std::span<std::byte> output) {
 
     // An in-memory sample is decoded here as it is needed; a streamed file
     // is fed by PumpStreams() on the main thread.
-    if (SDL_AudioStreamAvailable(channel.converter) < device_bytes &&
+    if (SDL_GetAudioStreamAvailable(channel.converter) < output_bytes &&
         !channel.remaining_input.empty()) {
       RefillConverter(channel);
     }
-    if (SDL_AudioStreamAvailable(channel.converter) == 0 &&
+    if (SDL_GetAudioStreamAvailable(channel.converter) == 0 &&
         channel.remaining_input.empty() && !channel.expecting_data) {
       channel.playing = false;
       continue;
@@ -200,9 +203,9 @@ void AudioMixer::Mix(const std::span<std::byte> output) {
       }
       SetVolume(channel, channel.scaled_volume - channel.fade_step);
     }
-    const int mix_bytes = SDL_AudioStreamGet(
+    const int mix_bytes = SDL_GetAudioStreamData(
         channel.converter, mix_buffer_.data(),
-        std::min(device_bytes,
+        std::min(output_bytes,
                  static_cast<int>(mix_buffer_.size() * sizeof(int16_t))));
 
     // The device buffer is SDL's and need not be aligned for int16_t.
@@ -309,7 +312,7 @@ bool AudioMixer::IsScoreFile(ByteStream& file) {
 void AudioMixer::EndFileStream(Channel& channel) const {
   lock();
   channel.expecting_data = false;
-  SDL_AudioStreamFlush(channel.converter);
+  SDL_FlushAudioStream(channel.converter);
   unlock();
 
   channel.file.reset();
@@ -317,8 +320,8 @@ void AudioMixer::EndFileStream(Channel& channel) const {
 
 void AudioMixer::PumpStreams() {
   // Keep about a second queued rather than the whole file.
-  const int max_queued_bytes = SDL_AUDIO_BITSIZE(output_spec_.format) / 8 *
-                               output_spec_.channels * output_spec_.freq;
+  const int max_queued_bytes =
+      static_cast<int>(SDL_AUDIO_FRAMESIZE(output_spec_)) * output_spec_.freq;
 
   for (auto& channel : channels_) {
     if (!channel.file) {
@@ -328,7 +331,7 @@ void AudioMixer::PumpStreams() {
     // The callback can drain the converter or finish a fade.
     lock();
     const bool playing = channel.playing;
-    const int queued_bytes = SDL_AudioStreamAvailable(channel.converter);
+    const int queued_bytes = SDL_GetAudioStreamAvailable(channel.converter);
     unlock();
 
     if (!playing) {
@@ -352,8 +355,8 @@ void AudioMixer::PumpStreams() {
     const bool truncated = std::ssize(block) != block_header.compressed_bytes;
 
     if (truncated ||
-        !QueueBlock(channel.converter, device_, channel.compression,
-                    channel.adpcm, block, block_header.decoded_bytes)) {
+        !QueueBlock(channel.converter, channel.compression, channel.adpcm,
+                    block, block_header.decoded_bytes)) {
       EndFileStream(channel);
     }
   }
@@ -362,48 +365,37 @@ void AudioMixer::PumpStreams() {
 bool AudioMixer::Open(int rate, bool stereo) {
   Close();
 
-  SDL_AudioSpec desired{};
-  desired.freq = rate;
-  desired.format = AUDIO_S16;
-  desired.channels = stereo ? 2 : 1;
-  desired.samples = kMixFrames;
-  desired.callback = DeviceCallback;
-  desired.userdata = this;
-
-  // The mixing loop only knows 16-bit samples, so the format may not change.
-  const int changes =
-      SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_CHANNELS_CHANGE;
-  device_ = SDL_OpenAudioDevice(nullptr, 0, &desired, &output_spec_, changes);
-
-  if (!device_) {
+  SetOutputSpec(rate, stereo ? 2 : 1);
+  stream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+                                      &output_spec_, DeviceCallback, this);
+  if (stream_ == nullptr) {
     absl::PrintF("AudioMixer::Open: %s\n", SDL_GetError());
+    Close();
     return false;
   }
-  mix_buffer_.resize(output_spec_.size / sizeof(int16_t));
 
-  SDL_PauseAudioDevice(device_, 0);
+  // SDL opens the device paused.
+  Resume();
   return true;
 }
 
 void AudioMixer::OpenWithoutDevice(const int rate) {
   Close();
-  output_spec_.freq = rate;
-  output_spec_.format = AUDIO_S16;
-  output_spec_.channels = 1;
-  output_spec_.samples = kMixFrames;
-  output_spec_.size = output_spec_.samples * sizeof(int16_t);
-  mix_buffer_.resize(output_spec_.size / sizeof(int16_t));
+  SetOutputSpec(rate, 1);
 }
 
 void AudioMixer::Close() {
-  SDL_CloseAudioDevice(device_);
-  device_ = 0;
+  // Closes its device too, and first, so that no callback is running when the
+  // converters go.
+  SDL_DestroyAudioStream(stream_);
+  stream_ = nullptr;
+  output_buffer_.clear();
   mix_buffer_.clear();
 
   // The games close and reopen the device around their modem dialogs; a
   // channel left pointing at a freed converter would be reused then.
   for (auto& channel : channels_) {
-    SDL_FreeAudioStream(channel.converter);
+    SDL_DestroyAudioStream(channel.converter);
     // A game may still hold a handle issued before the device was reopened.
     const int generation = channel.generation;
     channel = {};
@@ -540,20 +532,26 @@ void AudioMixer::FadeOut(int handle, int ticks) {
 
   lock();
   if (channel.playing) {
-    // The fade advances once per device callback; `ticks` are 60ths of a
-    // second. A fade shorter than one callback finishes in a single step.
+    // The fade advances once per buffer; `ticks` are 60ths of a second. A fade
+    // shorter than one buffer finishes in a single step.
     const int fade_ms = 1000 / 60 * ticks;
-    const int callback_ms = std::max(1, kMixFrames * 1000 / output_spec_.freq);
-    const int step_count = std::max(1, fade_ms / callback_ms);
+    const int buffer_ms = std::max(1, kMixFrames * 1000 / output_spec_.freq);
+    const int step_count = std::max(1, fade_ms / buffer_ms);
     // At least 1, or a nearly silent sound would never finish fading.
     channel.fade_step = std::max(1, channel.scaled_volume / step_count);
   }
   unlock();
 }
 
-void AudioMixer::lock() const { SDL_LockAudioDevice(device_); }
+void AudioMixer::lock() const { SDL_LockAudioStream(stream_); }
 
-void AudioMixer::unlock() const { SDL_UnlockAudioDevice(device_); }
+void AudioMixer::unlock() const { SDL_UnlockAudioStream(stream_); }
+
+void AudioMixer::SetOutputSpec(const int rate, const int channels) {
+  output_spec_ = {.format = SDL_AUDIO_S16, .channels = channels, .freq = rate};
+  output_buffer_.resize(base::ToSize(kMixFrames * channels));
+  mix_buffer_.resize(output_buffer_.size());
+}
 
 int AudioMixer::AcquireChannel(const int priority) {
   // Prefer the highest free index. If all are busy, the last candidate
@@ -582,9 +580,9 @@ int AudioMixer::AcquireChannel(const int priority) {
 
 // Pausing changes the state of the audio device, not of the mixer.
 // NOLINTNEXTLINE(readability-make-member-function-const)
-void AudioMixer::Resume() { SDL_PauseAudioDevice(device_, 0); }
+void AudioMixer::Resume() { SDL_ResumeAudioStreamDevice(stream_); }
 
 // NOLINTNEXTLINE(readability-make-member-function-const)
-void AudioMixer::Pause() { SDL_PauseAudioDevice(device_, 1); }
+void AudioMixer::Pause() { SDL_PauseAudioStreamDevice(stream_); }
 
 }  // namespace engine::audio

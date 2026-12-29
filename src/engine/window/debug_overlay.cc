@@ -1,16 +1,16 @@
 // Implements DebugOverlay with Dear ImGui and its SDL_Renderer backend. The
-// platform half of ImGui, which its SDL2 backend would be, is done here: the
-// overlay needs only the mouse, and that backend also mixes window units with
-// the logical units of SDL's events and changes SDL hints the game relies on.
+// platform half of ImGui, which its SDL3 backend would be, is done here: the
+// overlay needs only the mouse, and that backend also changes SDL hints, the
+// cursor and the mouse capture, which are the game's.
 
 #include "engine/window/debug_overlay.h"
 
-#include <SDL_events.h>
-#include <SDL_mouse.h>
-#include <SDL_render.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_video.h>
 #include <imgui.h>
-#include <imgui_impl_sdlrenderer2.h>
+#include <imgui_impl_sdlrenderer3.h>
 
 #include <algorithm>
 #include <chrono>
@@ -75,7 +75,7 @@ void DrawSection(const DebugSection& section) {
 void DebugOverlay::ContextDeleter::operator()(
     ImGuiContext* context) const noexcept {
   ImGui::SetCurrentContext(context);
-  ImGui_ImplSDLRenderer2_Shutdown();
+  ImGui_ImplSDLRenderer3_Shutdown();
   ImGui::DestroyContext(context);
 }
 
@@ -86,7 +86,7 @@ DebugOverlay::DebugOverlay(SDL_Window& window, SDL_Renderer& renderer)
   IMGUI_CHECKVERSION();
   ImGuiContext* context = ImGui::CreateContext();
   ImGui::SetCurrentContext(context);
-  ImGui_ImplSDLRenderer2_Init(renderer_);
+  ImGui_ImplSDLRenderer3_Init(renderer_);
   // From here on the deleter may shut the backend down.
   context_.reset(context);
 
@@ -104,27 +104,27 @@ bool DebugOverlay::HandleEvent(const SDL_Event& event) {
   ImGui::SetCurrentContext(context_.get());
   ImGuiIO& io = ImGui::GetIO();
   switch (event.type) {
-    case SDL_MOUSEMOTION:
+    case SDL_EVENT_MOUSE_MOTION:
       MoveMouse(event.motion.x, event.motion.y);
       return false;
 
-    case SDL_MOUSEBUTTONDOWN: {
+    case SDL_EVENT_MOUSE_BUTTON_DOWN: {
       MoveMouse(event.button.x, event.button.y);
       if (!IsMouseOver()) {
         return false;
       }
-      held_buttons_ |= SDL_BUTTON(uint32_t{event.button.button});
+      held_buttons_ |= SDL_BUTTON_MASK(uint32_t{event.button.button});
       if (const auto button = ButtonFromSdl(event.button.button)) {
         io.AddMouseButtonEvent(*button, true);
       }
       return true;
     }
 
-    case SDL_MOUSEBUTTONUP: {
+    case SDL_EVENT_MOUSE_BUTTON_UP: {
       MoveMouse(event.button.x, event.button.y);
       // A press on the game's picture is released there too, wherever the
       // mouse went meanwhile, and the same for one on the overlay.
-      const uint32_t mask = SDL_BUTTON(uint32_t{event.button.button});
+      const uint32_t mask = SDL_BUTTON_MASK(uint32_t{event.button.button});
       if ((held_buttons_ & mask) == 0) {
         return false;
       }
@@ -135,11 +135,11 @@ bool DebugOverlay::HandleEvent(const SDL_Event& event) {
       return true;
     }
 
-    case SDL_MOUSEWHEEL:
+    case SDL_EVENT_MOUSE_WHEEL:
       if (!IsMouseOver()) {
         return false;
       }
-      io.AddMouseWheelEvent(event.wheel.preciseX, event.wheel.preciseY);
+      io.AddMouseWheelEvent(event.wheel.x, event.wheel.y);
       return true;
 
     default:
@@ -152,7 +152,7 @@ void DebugOverlay::Draw(DebugSource& source) {
 
   ImGui::SetCurrentContext(context_.get());
   UpdateFrameInput();
-  ImGui_ImplSDLRenderer2_NewFrame();
+  ImGui_ImplSDLRenderer3_NewFrame();
   ImGui::NewFrame();
   const float scale = ImGui::GetStyle().FontScaleMain;
   ImGui::SetNextWindowPos(kFirstPosition, ImGuiCond_FirstUseEver);
@@ -175,10 +175,15 @@ void DebugOverlay::Draw(DebugSource& source) {
   // to the picture's edges.
   int logical_width = 0;
   int logical_height = 0;
-  SDL_RenderGetLogicalSize(renderer_, &logical_width, &logical_height);
-  SDL_RenderSetLogicalSize(renderer_, 0, 0);
-  ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer_);
-  SDL_RenderSetLogicalSize(renderer_, logical_width, logical_height);
+  SDL_RendererLogicalPresentation presentation =
+      SDL_LOGICAL_PRESENTATION_DISABLED;
+  SDL_GetRenderLogicalPresentation(renderer_, &logical_width, &logical_height,
+                                   &presentation);
+  SDL_SetRenderLogicalPresentation(renderer_, 0, 0,
+                                   SDL_LOGICAL_PRESENTATION_DISABLED);
+  ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer_);
+  SDL_SetRenderLogicalPresentation(renderer_, logical_width, logical_height,
+                                   presentation);
 }
 
 void DebugOverlay::UpdateFrameInput() {
@@ -189,7 +194,7 @@ void DebugOverlay::UpdateFrameInput() {
   SDL_GetWindowSize(window_, &width, &height);
   int output_width = 0;
   int output_height = 0;
-  SDL_GetRendererOutputSize(renderer_, &output_width, &output_height);
+  SDL_GetRenderOutputSize(renderer_, &output_width, &output_height);
   io.DisplaySize =
       ImVec2(static_cast<float>(width), static_cast<float>(height));
   // On a high-DPI display a window unit spans several output pixels.
@@ -209,11 +214,10 @@ void DebugOverlay::UpdateFrameInput() {
   last_frame_ = now;
 }
 
-void DebugOverlay::MoveMouse(const int x, const int y) {
-  SDL_RenderLogicalToWindow(renderer_, static_cast<float>(x),
-                            static_cast<float>(y), &mouse_x_, &mouse_y_);
-  ImGui::GetIO().AddMousePosEvent(static_cast<float>(mouse_x_),
-                                  static_cast<float>(mouse_y_));
+void DebugOverlay::MoveMouse(const float x, const float y) {
+  mouse_x_ = static_cast<int>(x);
+  mouse_y_ = static_cast<int>(y);
+  ImGui::GetIO().AddMousePosEvent(x, y);
 }
 
 }  // namespace engine::window

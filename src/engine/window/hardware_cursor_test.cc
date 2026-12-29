@@ -3,8 +3,8 @@
 
 #include "engine/window/hardware_cursor.h"
 
-#include <SDL_mouse.h>
-#include <SDL_surface.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_surface.h>
 
 #include <array>
 #include <cstddef>

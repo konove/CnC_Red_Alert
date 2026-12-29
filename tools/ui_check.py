@@ -187,11 +187,13 @@ def run_game(game: Game, binary: Path, data: Path, run_dir: Path, script: Path) 
     if link.is_symlink() or link.exists():
         link.unlink()
     if WINDOWS:
-        # Creating a symlink takes a privilege there. SDL2.dll comes from PATH.
+        # Creating a symlink takes a privilege there. SDL3.dll, if the build
+        # uses one, comes from PATH.
         shutil.copy(binary, link)
     else:
         link.symlink_to(binary)
-    # The SDL2.dll from SDL's own Windows package has no offscreen driver.
+    # SDL2's Windows package had no offscreen driver. SDL3's has one, not tried
+    # here yet.
     driver = "dummy" if WINDOWS else "offscreen"
     env = dict(os.environ, SDL_VIDEODRIVER=driver, SDL_AUDIODRIVER="dummy")
     command = [

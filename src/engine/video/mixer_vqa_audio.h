@@ -3,7 +3,7 @@
 
 // File: MixerVqaAudio, the sound device VQA movies play through in both games.
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_audio.h>
 
 #include <utility>
 

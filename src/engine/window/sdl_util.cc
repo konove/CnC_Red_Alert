@@ -1,10 +1,10 @@
 #include "engine/window/sdl_util.h"
 
-#include <SDL_mouse.h>
-#include <SDL_pixels.h>
-#include <SDL_render.h>
-#include <SDL_surface.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_video.h>
 
 #include <cstdint>
 #include <span>
@@ -14,7 +14,7 @@
 namespace engine::window {
 
 void SdlDeleter::operator()(SDL_Cursor* cursor) const noexcept {
-  SDL_FreeCursor(cursor);
+  SDL_DestroyCursor(cursor);
 }
 
 void SdlDeleter::operator()(SDL_Renderer* renderer) const noexcept {
@@ -22,7 +22,7 @@ void SdlDeleter::operator()(SDL_Renderer* renderer) const noexcept {
 }
 
 void SdlDeleter::operator()(SDL_Surface* surface) const noexcept {
-  SDL_FreeSurface(surface);
+  SDL_DestroySurface(surface);
 }
 
 void SdlDeleter::operator()(SDL_Texture* texture) const noexcept {
@@ -34,8 +34,13 @@ void SdlDeleter::operator()(SDL_Window* window) const noexcept {
 }
 
 SdlPtr<SDL_Surface> MakePalettedSurface(const int width, const int height) {
-  return SdlPtr<SDL_Surface>(
-      SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
+  SdlPtr<SDL_Surface> surface(
+      SDL_CreateSurface(width, height, SDL_PIXELFORMAT_INDEX8));
+  // SDL gives a new 8-bit surface no palette.
+  if (surface && SDL_CreateSurfacePalette(surface.get()) == nullptr) {
+    surface.reset();
+  }
+  return surface;
 }
 
 // SDL keeps exactly ncolors entries behind a palette's colors. The non-const

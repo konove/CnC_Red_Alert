@@ -49,7 +49,8 @@ class DebugOverlay {
   // Shows the overlay the mouse. Returns whether the event was meant for it
   // and must not reach the game: a press or a turn of the wheel over its
   // window, or the release of a button that was pressed there. Motion is the
-  // game's as well, which keeps its own record of where the mouse is.
+  // game's as well, which keeps its own record of where the mouse is. The
+  // position in `event` is in window units, as SDL_PollEvent() returns it.
   bool HandleEvent(const SDL_Event& event);
 
   // Draws the report of `source` on the renderer, which the caller then
@@ -72,9 +73,8 @@ class DebugOverlay {
 
   // Tells ImGui the size of the window and the time since the last frame.
   void UpdateFrameInput();
-  // Tells ImGui that the mouse is at `x`, `y`, in the coordinates of SDL's
-  // events: game pixels, once the renderer has a logical size.
-  void MoveMouse(int x, int y);
+  // Tells ImGui that the mouse is at `x`, `y`, in window units.
+  void MoveMouse(float x, float y);
   // Whether the mouse is over the overlay's window.
   [[nodiscard]] bool IsMouseOver() const {
     return bounds_.Contains(mouse_x_, mouse_y_);

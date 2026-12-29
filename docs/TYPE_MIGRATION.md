@@ -244,7 +244,7 @@ The following should **not** be changed during type migration:
   should prefer `base::ssize` for indices/counts/sizes), `ptrdiff_t`, `uintptr_t`, `intptr_t`,
   `base::ssize`
 
-- **External API signatures**: SDL2 functions, system calls, POSIX APIs. Match whatever the API
+- **External API signatures**: SDL3 functions, system calls, POSIX APIs. Match whatever the API
   expects.
 
 - **Code in `wwflat32/`**: Legacy code, not actively compiled.

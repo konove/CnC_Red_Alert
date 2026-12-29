@@ -4,11 +4,10 @@
 
 #include "engine/window/hardware_cursor.h"
 
-#include <SDL_error.h>
-#include <SDL_events.h>
-#include <SDL_mouse.h>
-#include <SDL_pixels.h>
-#include <SDL_surface.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_surface.h>
 
 #include <algorithm>
 #include <cmath>
@@ -186,7 +185,7 @@ void HardwareCursor::SetShape(const int hot_x, const int hot_y,
 // Only the transitions between a count of 0 and 1 reach SDL.
 void HardwareCursor::Hide() {
   if (!hide_count_++) {
-    SDL_ShowCursor(SDL_DISABLE);
+    SDL_HideCursor();
   }
 }
 
@@ -198,7 +197,7 @@ void HardwareCursor::Show() {
     if (palette_stale_) {
       UpdatePalette();
     }
-    SDL_ShowCursor(SDL_ENABLE);
+    SDL_ShowCursor();
   }
 }
 
@@ -223,7 +222,7 @@ void HardwareCursor::UpdatePalette() {
 
   palette_stale_ = false;
   // Color 0 keeps the alpha of 0 SetShape() gave it.
-  CopyGameColors(*game_palette, *sdl_surface_->format->palette);
+  CopyGameColors(*game_palette, *SDL_GetSurfacePalette(sdl_surface_.get()));
   RebuildCursor();
 }
 
@@ -243,7 +242,7 @@ bool HardwareCursor::MakeCursor(const std::span<const uint8_t> pixels,
                                 const int hot_x, const int hot_y,
                                 const int scale) {
   // Scaled pixels are new ones, so the surface owns them rather than
-  // borrowing through SDL_CreateRGBSurfaceFrom.
+  // borrowing through SDL_CreateSurfaceFrom().
   SdlPtr<SDL_Surface> surface =
       MakePalettedSurface(width * scale, height * scale);
   if (!surface) {
@@ -253,11 +252,11 @@ bool HardwareCursor::MakeCursor(const std::span<const uint8_t> pixels,
 
   const SDL_Palette* game_palette = GamePalette();
   if (game_palette != nullptr) {
-    CopyGameColors(*game_palette, *surface->format->palette);
+    CopyGameColors(*game_palette, *SDL_GetSurfacePalette(surface.get()));
     // An 8-bit surface's palette has 256 entries. SDL_CreateColorCursor()
     // converts the surface to ARGB through it, so an alpha of 0 on entry 0 is
     // what makes color 0 see-through.
-    PaletteColors(*surface->format->palette).front().a = 0;
+    PaletteColors(*SDL_GetSurfacePalette(surface.get())).front().a = 0;
   }
 
   if (!InstallCursor(*surface, hot_x * scale, hot_y * scale)) {

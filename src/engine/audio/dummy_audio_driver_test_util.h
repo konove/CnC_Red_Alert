@@ -4,7 +4,8 @@
 #ifndef CNC_RED_ALERT_ENGINE_AUDIO_DUMMY_AUDIO_DRIVER_TEST_UTIL_H_
 #define CNC_RED_ALERT_ENGINE_AUDIO_DUMMY_AUDIO_DRIVER_TEST_UTIL_H_
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_init.h>
 
 #include "gtest/gtest.h"
 
@@ -20,8 +21,14 @@ namespace engine::audio {
 //   ASSERT_TRUE(mixer.Open(22050, /*stereo=*/false));
 class DummyAudioDriver {
  public:
-  DummyAudioDriver() { EXPECT_EQ(SDL_AudioInit("dummy"), 0); }
-  ~DummyAudioDriver() { SDL_AudioQuit(); }
+  DummyAudioDriver() {
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+    EXPECT_TRUE(SDL_InitSubSystem(SDL_INIT_AUDIO));
+  }
+  ~DummyAudioDriver() {
+    SDL_QuitSubSystem(SDL_INIT_AUDIO);
+    SDL_ResetHint(SDL_HINT_AUDIO_DRIVER);
+  }
 
   DummyAudioDriver(const DummyAudioDriver&) = delete;
   DummyAudioDriver& operator=(const DummyAudioDriver&) = delete;

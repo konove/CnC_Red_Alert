@@ -94,7 +94,6 @@ You can control IWYU behavior with special comments:
 Project-specific IWYU mappings are in `.iwyu_mappings` at the repository root. This file tells IWYU
 about:
 
-- SDL2 header relationships
 - Standard library header mappings
 - Project-specific header patterns
 

@@ -1,6 +1,6 @@
 # C&C Red Alert / Tiberian Dawn port
 
-Two 1990s Westwood games, Red Alert and Tiberian Dawn, built on one shared engine and run on SDL2.
+Two 1990s Westwood games, Red Alert and Tiberian Dawn, built on one shared engine and run on SDL3.
 
 ## Language
 

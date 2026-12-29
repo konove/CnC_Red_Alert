@@ -129,7 +129,7 @@ class CheckerTest(unittest.TestCase):
         self.write("base/types.h")
         self.write(
             "engine/window/display.cc",
-            '#include "engine/gfx/pixel_buffer.h"\n#include <SDL.h>\n',
+            '#include "engine/gfx/pixel_buffer.h"\n#include <SDL3/SDL_init.h>\n',
         )
         self.write(
             "base/strings/format.cc", '#include "base/types.h"\n'
@@ -201,7 +201,7 @@ class CheckerTest(unittest.TestCase):
             "ra/unit.cc",
             '#include "base/types.h"\n#include "engine/gfx/rgb.h"\n'
             '#include "game/ui/gadget.h"\n#include "ra/techno.h"\n'
-            "#include <SDL.h>\n",
+            "#include <SDL3/SDL_init.h>\n",
         )
         self.assertEqual(self.errors("ra/unit.cc"), [])
 
@@ -307,17 +307,17 @@ class CheckerTest(unittest.TestCase):
         self.write(
             "base/fixed_test.cc",
             '#include "ra/keyframe.h"\n#include "engine/window/display.h"\n'
-            "#include <SDL.h>\n",
+            "#include <SDL3/SDL_init.h>\n",
         )
         self.assertEqual(self.errors("base/fixed_test.cc"), [])
 
     def test_sdl_only_where_allowed(self):
-        self.write("engine/platform/timer.cc", "#include <SDL_timer.h>\n")
+        self.write("engine/platform/timer.cc", "#include <SDL3/SDL_timer.h>\n")
         self.write(
             "engine/gfx/shape.cc",
-            '#include <SDL2/SDL_video.h>\n#include "SDL.h"\n',
+            '#include <SDL3/SDL_video.h>\n#include "SDL.h"\n',
         )
-        self.write("engine/audio/audio_mixer.h", "#include <SDL_audio.h>\n")
+        self.write("engine/audio/audio_mixer.h", "#include <SDL3/SDL_audio.h>\n")
         self.assertEqual(len(self.errors("engine/platform/timer.cc")), 1)
         self.assertEqual(len(self.errors("engine/gfx/shape.cc")), 2)
         self.assertEqual(self.errors("engine/audio/audio_mixer.h"), [])

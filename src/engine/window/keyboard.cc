@@ -1,13 +1,14 @@
 #include "engine/window/keyboard.h"
 
-#include <SDL_events.h>
-#include <SDL_keyboard.h>
-#include <SDL_keycode.h>
-#include <SDL_mouse.h>
-#include <SDL_scancode.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_scancode.h>
 
 #include <cstdint>
 #include <span>
+#include <string_view>
 #include <utility>
 
 #include "absl/base/no_destructor.h"
@@ -250,7 +251,7 @@ char KeyBuffer::ToAscii(const int key) {
     case SDL_SCANCODE_KP_9:
     case SDL_SCANCODE_KP_0:
     case SDL_SCANCODE_KP_PERIOD:
-      if ((SDL_GetModState() & KMOD_NUM) == 0) {
+      if ((SDL_GetModState() & SDL_KMOD_NUM) == 0) {
         return '\0';
       }
       return base::At(kKeypadDigits, scancode - SDL_SCANCODE_KP_1);
@@ -258,15 +259,14 @@ char KeyBuffer::ToAscii(const int key) {
       break;
   }
 
-  // SDL_GetKeyFromScancode maps through the keyboard layout but takes no
-  // modifiers, so Shift never changes the result; Character() has the
-  // shifted one from SDL's text input.
-  const int keycode =
-      SDL_GetKeyFromScancode(static_cast<SDL_Scancode>(scancode));
+  // Maps through the keyboard layout. No modifiers, so Shift never changes the
+  // result; Character() has the shifted one from SDL's text input.
+  const SDL_Keycode keycode = SDL_GetKeyFromScancode(
+      static_cast<SDL_Scancode>(scancode), SDL_KMOD_NONE, /*key_event=*/false);
 
   // SDL keycodes for keys that type a character are that character; every
-  // other key's code has SDLK_SCANCODE_MASK set and lands above 'z'.
-  return keycode <= SDLK_z ? static_cast<char>(keycode) : '\0';
+  // other key's code has a mask bit set and lands above 'z'.
+  return keycode <= SDLK_Z ? static_cast<char>(keycode) : '\0';
 }
 
 char KeyBuffer::Character(const InputEvent& event) {
@@ -298,8 +298,8 @@ bool KeyBuffer::IsDown(const int key) {
 
 bool KeyBuffer::HandleEvent(const SDL_Event& event) {
   switch (event.type) {
-    case SDL_MOUSEBUTTONDOWN:
-    case SDL_MOUSEBUTTONUP: {
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP: {
       MouseButton button = MouseButton::kNone;
       if (event.button.button == SDL_BUTTON_LEFT) {
         button = MouseButton::kLeft;
@@ -312,25 +312,25 @@ bool KeyBuffer::HandleEvent(const SDL_Event& event) {
         return false;
       }
 
-      PutClick(button, event.button.state == SDL_RELEASED, event.button.x,
-               event.button.y);
+      PutClick(button, !event.button.down, static_cast<int>(event.button.x),
+               static_cast<int>(event.button.y));
       return true;
     }
 
-    case SDL_KEYDOWN:
-    case SDL_KEYUP:
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
       // The key codes are SDL scancodes, so the scancode goes in unchanged.
-      PutKey(event.key.keysym.scancode, event.key.state == SDL_RELEASED);
+      PutKey(event.key.scancode, !event.key.down);
       break;
 
-    case SDL_TEXTINPUT: {
+    case SDL_EVENT_TEXT_INPUT: {
       // SDL reports what a key typed in an event of its own, straight after
       // the key's press and within the same pump, so the press is still the
       // newest entry in the buffer. Only a lone printable ASCII character is
       // kept: the games' fonts have nothing else, and a UTF-8 lead byte is
       // negative as a char, so it fails the range test.
-      const char typed = base::At(event.text.text, 0);
-      if (typed < ' ' || typed > '~' || base::At(event.text.text, 1) != '\0' ||
+      const std::string_view text = event.text.text;
+      if (text.size() != 1 || text.front() < ' ' || text.front() > '~' ||
           head_ == tail_) {
         break;
       }
@@ -338,7 +338,7 @@ bool KeyBuffer::HandleEvent(const SDL_Event& event) {
           base::At(events_, (tail_ + kBufferSize - 1) % kBufferSize);
       if (newest.key != KN_NONE && !IsRelease(newest.key) &&
           newest.character == '\0') {
-        newest.character = typed;
+        newest.character = text.front();
       }
       break;
     }
@@ -381,24 +381,24 @@ namespace {
 class SdlKeyboardState final : public KeyboardState {
  public:
   [[nodiscard]] bool IsShiftDown() const override {
-    return (SDL_GetModState() & KMOD_SHIFT) != 0;
+    return (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
   }
   [[nodiscard]] bool IsCtrlDown() const override {
-    return (SDL_GetModState() & KMOD_CTRL) != 0;
+    return (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
   }
   [[nodiscard]] bool IsAltDown() const override {
-    return (SDL_GetModState() & KMOD_ALT) != 0;
+    return (SDL_GetModState() & SDL_KMOD_ALT) != 0;
   }
   [[nodiscard]] bool IsKeyDown(const int key) const override {
     int key_count = 0;
-    const auto* key_states = SDL_GetKeyboardState(&key_count);
+    const bool* key_states = SDL_GetKeyboardState(&key_count);
     if (key < 0 || key >= key_count) {
       return false;
     }
-    // SDL_GetKeyboardState returns exactly key_count state bytes.
+    // SDL_GetKeyboardState returns exactly key_count states.
     // NOLINTNEXTLINE(clang-diagnostic-unsafe-buffer-usage-in-container)
     const std::span states(key_states, base::ToSize(key_count));
-    return base::At(states, key) != 0;
+    return base::At(states, key);
   }
 };
 

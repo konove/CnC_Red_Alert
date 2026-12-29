@@ -1,6 +1,7 @@
 #include "engine/audio/audio_mixer.h"
 
-#include <SDL_timer.h>
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_timer.h>
 
 #include <algorithm>
 #include <chrono>
@@ -444,6 +445,24 @@ TEST_F(AudioMixerTest, ScoreVolumeScalesScoresOnly) {
   mixer_.SetScoreVolume(0);
   ASSERT_NE(mixer_.Play(sample), -1);
   EXPECT_EQ(std::ranges::count(MixOnce(), 999), kCallbackSamples);
+}
+
+// The device asks for any number of bytes, but a fade counts on every buffer
+// being kMixFrames long, here 1,024 bytes.
+TEST_F(AudioMixerTest, FeedsWholeBuffersForAnyRequest) {
+  const SDL_AudioSpec& spec = mixer_.output_spec();
+  SDL_AudioStream* const device = SDL_CreateAudioStream(&spec, &spec);
+  ASSERT_NE(device, nullptr);
+
+  mixer_.Feed(*device, 0);
+  EXPECT_EQ(SDL_GetAudioStreamAvailable(device), 0);
+  mixer_.Feed(*device, 100);
+  EXPECT_EQ(SDL_GetAudioStreamAvailable(device), 1024);
+  SDL_ClearAudioStream(device);
+  mixer_.Feed(*device, 1100);
+  EXPECT_EQ(SDL_GetAudioStreamAvailable(device), 2048);
+
+  SDL_DestroyAudioStream(device);
 }
 
 // Let SDL run Mix() on its own thread so ThreadSanitizer sees both sides of

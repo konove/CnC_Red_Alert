@@ -4,7 +4,7 @@
 #ifndef CNC_RED_ALERT_ENGINE_VIDEO_VQA_VQA_TEST_UTIL_H_
 #define CNC_RED_ALERT_ENGINE_VIDEO_VQA_VQA_TEST_UTIL_H_
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_audio.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -95,7 +95,7 @@ class FakeVqaAudioDevice final : public VqaAudioDevice {
  public:
   FakeVqaAudioDevice() {
     audio_spec.freq = 22050;
-    audio_spec.format = AUDIO_S16;
+    audio_spec.format = SDL_AUDIO_S16;
     audio_spec.channels = 2;
   }
   ~FakeVqaAudioDevice() override;

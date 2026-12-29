@@ -21,10 +21,9 @@ target_sources(engine_window PUBLIC
         FILES ${ENGINE_WINDOW_HEADERS}
 )
 
-find_package(SDL2 REQUIRED)
 target_link_libraries(engine_window
         # keyboard.h names its keys by SDL scancode, so SDL is public.
-        PUBLIC engine_gfx absl::core_headers SDL2::SDL2
+        PUBLIC engine_gfx absl::core_headers SDL3::SDL3
         PRIVATE absl::check absl::log absl::str_format absl::strings imgui
 )
 
@@ -39,7 +38,7 @@ add_gtest(
         SOURCES debug_overlay_test.cc display_test.cc error_exit_test.cc
                 hardware_cursor_test.cc palette_fade_test.cc player_script_test.cc
                 scripted_player_test.cc sdl_util_test.cc window_events_test.cc
-        LIBS engine_window SDL2::SDL2
+        LIBS engine_window SDL3::SDL3
 )
 
 # Installs no Display, so KeyBuffer::Peek() pumps no events and the key
@@ -47,5 +46,5 @@ add_gtest(
 add_gtest(
         NAME engine_window_keyboard_test
         SOURCES keyboard_test.cc
-        LIBS engine_window SDL2::SDL2
+        LIBS engine_window SDL3::SDL3
 )

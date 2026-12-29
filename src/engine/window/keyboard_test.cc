@@ -3,16 +3,12 @@
 
 #include "engine/window/keyboard.h"
 
-#include <SDL_events.h>
-#include <SDL_keyboard.h>
-#include <SDL_keycode.h>
-#include <SDL_mouse.h>
-#include <SDL_scancode.h>
-#include <SDL_stdinc.h>
-
-#include <algorithm>
-#include <iterator>
-#include <string_view>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_scancode.h>
+#include <SDL3/SDL_stdinc.h>
 
 #include "gtest/gtest.h"
 
@@ -21,11 +17,11 @@ namespace engine::window {
 namespace {
 
 // Returns a press of the SDL mouse `button` at `x`, `y`.
-SDL_Event MakeClick(const Uint8 button, const Sint32 x, const Sint32 y) {
+SDL_Event MakeClick(const Uint8 button, const float x, const float y) {
   SDL_Event click{};
-  click.button.type = SDL_MOUSEBUTTONDOWN;
+  click.button.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
   click.button.button = button;
-  click.button.state = SDL_PRESSED;
+  click.button.down = true;
   click.button.x = x;
   click.button.y = y;
   return click;
@@ -34,17 +30,18 @@ SDL_Event MakeClick(const Uint8 button, const Sint32 x, const Sint32 y) {
 // Returns a press, or a `release`, of the key with `scancode`.
 SDL_Event MakeKey(const SDL_Scancode scancode, const bool release = false) {
   SDL_Event key{};
-  key.key.type = release ? SDL_KEYUP : SDL_KEYDOWN;
-  key.key.state = release ? SDL_RELEASED : SDL_PRESSED;
-  key.key.keysym.scancode = scancode;
+  key.key.type = release ? SDL_EVENT_KEY_UP : SDL_EVENT_KEY_DOWN;
+  key.key.down = !release;
+  key.key.scancode = scancode;
   return key;
 }
 
-// Returns the text-input event SDL sends for a key that typed `text` (UTF-8).
-SDL_Event MakeText(const std::string_view text) {
+// Returns the text-input event SDL sends for a key that typed `text` (UTF-8),
+// which must outlive the event.
+SDL_Event MakeText(const char* text) {
   SDL_Event typed{};
-  typed.text.type = SDL_TEXTINPUT;
-  std::ranges::copy(text, std::begin(typed.text.text));
+  typed.text.type = SDL_EVENT_TEXT_INPUT;
+  typed.text.text = text;
   return typed;
 }
 
@@ -137,7 +134,7 @@ TEST_F(KeyBufferTest, UnknownScancodeReleaseIsNotBuffered) {
 // SDL's media keys have scancodes above 0xFF, which would spill into the
 // modifier bits: "next track" (258) would read as a shifted right click.
 TEST_F(KeyBufferTest, ScancodeAboveTheKeyCodeByteIsNotBuffered) {
-  EXPECT_FALSE(keys.PutKey(SDL_SCANCODE_AUDIONEXT));
+  EXPECT_FALSE(keys.PutKey(SDL_SCANCODE_MEDIA_NEXT_TRACK));
 
   EXPECT_FALSE(keys.Peek());
 }
@@ -259,7 +256,7 @@ class KeypadAsciiTest : public ::testing::Test {
   void TearDown() override { SDL_SetModState(saved_); }
 
   static void SetNumLock(const bool on) {
-    SDL_SetModState(on ? KMOD_NUM : KMOD_NONE);
+    SDL_SetModState(on ? SDL_KMOD_NUM : SDL_KMOD_NONE);
   }
 
  private:

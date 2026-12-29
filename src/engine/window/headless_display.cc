@@ -1,8 +1,8 @@
 #include "engine/window/headless_display.h"
 
-#include <SDL_pixels.h>
-#include <SDL_stdinc.h>
-#include <SDL_surface.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_surface.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -55,7 +55,7 @@ void HeadlessDisplay::SetPalette(const engine::gfx::Palette& palette) {
   if (palette_surface_ == nullptr) {
     return;
   }
-  SDL_Palette& sdl_palette = *palette_surface_->format->palette;
+  SDL_Palette& sdl_palette = *SDL_GetSurfacePalette(palette_surface_.get());
   const auto colors = PaletteColors(sdl_palette);
   for (int i = 0;
        i < std::min(sdl_palette.ncolors, engine::gfx::Palette::kColorCount);
@@ -71,7 +71,7 @@ const void* HeadlessDisplay::palette() const {
   if (palette_surface_ == nullptr) {
     return nullptr;
   }
-  return palette_surface_->format->palette;
+  return SDL_GetSurfacePalette(palette_surface_.get());
 }
 
 void HeadlessDisplay::EndFrame() {

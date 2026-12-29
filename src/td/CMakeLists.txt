@@ -46,11 +46,7 @@ apply_dotenv_settings(td_engine)
 apply_dotenv_settings(tdsdl)
 # The window icon; cc_icon.rc gives the Windows executable its file icon.
 embed_file(td_engine conquer.ico kConquerIcon)
-# startup/sdlstub.cc includes SDL headers directly, so td_engine links SDL2 itself
-# rather than relying on it arriving transitively through engine_window/
-# engine_video.
-find_package(SDL2 REQUIRED)
-target_link_libraries(td_engine PUBLIC game_core game_sim game_ui engine_net engine_window engine_video SDL2::SDL2 absl::strings absl::algorithm absl::check absl::core_headers absl::log absl::log_initialize absl::no_destructor absl::random_random absl::span)
+target_link_libraries(td_engine PUBLIC game_core game_sim game_ui engine_net engine_window engine_video absl::strings absl::algorithm absl::check absl::core_headers absl::log absl::log_initialize absl::no_destructor absl::random_random absl::span)
 target_link_libraries(tdsdl PRIVATE td_engine)
 
 install(TARGETS tdsdl)
@@ -264,7 +260,7 @@ add_gtest(
     NAME td_assets_test
     SOURCES assets/assets_test.cc assets/assets.cc
     # SDL for the scancodes engine/window/keyboard.h names its keys by.
-    LIBS base engine_file SDL2::SDL2 magic_enum::magic_enum absl::check absl::log absl::strings
+    LIBS base engine_file SDL3::SDL3 magic_enum::magic_enum absl::check absl::log absl::strings
 )
 
 # How the map view relates to the screen, in a real Game.

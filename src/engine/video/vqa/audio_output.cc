@@ -4,7 +4,7 @@
 
 #include "engine/video/vqa/audio_output.h"
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_audio.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -18,17 +18,18 @@
 
 void AudioOutput::StreamDeleter::operator()(
     SDL_AudioStream* const stream) const {
-  SDL_FreeAudioStream(stream);
+  SDL_DestroyAudioStream(stream);
 }
 
 std::unique_ptr<AudioOutput> AudioOutput::Create(VqaAudioDevice& device,
                                                  AudioRing& ring,
                                                  const AudioFormat& format) {
   const SDL_AudioSpec& spec = device.spec();
-  SDL_AudioStream* const converter = SDL_NewAudioStream(
-      format.bits_per_sample == 16 ? AUDIO_S16 : AUDIO_S8,
-      static_cast<uint8_t>(format.channels), format.sample_rate, spec.format,
-      spec.channels, spec.freq);
+  const SDL_AudioSpec source{
+      .format = format.bits_per_sample == 16 ? SDL_AUDIO_S16 : SDL_AUDIO_S8,
+      .channels = format.channels,
+      .freq = format.sample_rate};
+  SDL_AudioStream* const converter = SDL_CreateAudioStream(&source, &spec);
   // SDL rejects a spec it cannot convert to, such as an unknown format.
   // Without a stream the mixer would play nothing and the audio clock never
   // move, so the movie would wait forever; the format's zero sample size would
@@ -47,7 +48,7 @@ AudioOutput::AudioOutput(VqaAudioDevice& device, AudioRing& ring,
     : device_(&device), ring_(&ring), format_(format), converter_(converter) {
   const SDL_AudioSpec& spec = device.spec();
   const int bytes_per_second_out =
-      SDL_AUDIO_BITSIZE(spec.format) / 8 * spec.channels * spec.freq;
+      static_cast<int>(SDL_AUDIO_FRAMESIZE(spec)) * spec.freq;
   converter_byte_ratio_ =
       (int64_t{format.bytes_per_second()} * 32768) / bytes_per_second_out;
 }
@@ -85,14 +86,14 @@ void AudioOutput::Mix(const std::span<std::byte> device_buffer) {
 
   // Convert whole ring blocks until there is a buffer's worth of output. The
   // remainder stays in the converter for the next call.
-  while (SDL_AudioStreamAvailable(converter_.get()) < device_bytes) {
+  while (SDL_GetAudioStreamAvailable(converter_.get()) < device_bytes) {
     const std::span<const unsigned char> block = ring_->play_block_bytes();
-    SDL_AudioStreamPut(converter_.get(), block.data(),
-                       static_cast<int>(block.size()));
+    SDL_PutAudioStreamData(converter_.get(), block.data(),
+                           static_cast<int>(block.size()));
     ring_->Advance();
   }
 
-  SDL_AudioStreamGet(converter_.get(), device_buffer.data(), device_bytes);
+  SDL_GetAudioStreamData(converter_.get(), device_buffer.data(), device_bytes);
 }
 
 int64_t AudioOutput::PlayedTicks() const {
@@ -103,7 +104,7 @@ int64_t AudioOutput::PlayedTicks() const {
     played_bytes = int64_t{ring_->blocks_played()} * ring_->block_bytes();
     // The queue is in the device's format; converter_byte_ratio_ turns it
     // back into movie bytes.
-    const int queued_bytes = SDL_AudioStreamAvailable(converter_.get());
+    const int queued_bytes = SDL_GetAudioStreamAvailable(converter_.get());
     played_bytes -= (queued_bytes * converter_byte_ratio_) / 32768;
   }
 

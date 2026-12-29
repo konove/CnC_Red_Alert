@@ -4,6 +4,8 @@
 
 #include "engine/video/vqa/movie.h"
 
+#include <SDL3/SDL_audio.h>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -378,7 +380,7 @@ TEST_F(MovieTest, FailsToOpenWhenTheSoundCannotBeConverted) {
   fake_.data = EmptyFrames(SmallSoundHeader());
   EnableAudio();
   // Not an SDL sample format, so SDL cannot convert to it.
-  device_.audio_spec.format = 0;
+  device_.audio_spec.format = SDL_AUDIO_UNKNOWN;
 
   EXPECT_EQ(Open(), VqaError::kAudio);
   EXPECT_FALSE(device_.attached());

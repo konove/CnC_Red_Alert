@@ -94,12 +94,14 @@ FetchContent_MakeAvailable(magic_enum)
 # index values, so nothing needs FIRST/COUNT sentinels.
 target_compile_definitions(magic_enum INTERFACE MAGIC_ENUM_RANGE_MIN=0)
 
+include(cmake/SDL3.cmake)
+
 # Dear ImGui: draws the debug overlay (src/engine/window/debug_overlay.h). It
 # ships no CMake project, so the target is made here, with the one backend the
 # overlay needs: the overlay feeds it the mouse itself, because
-# imgui_impl_sdl2 reads the mouse in window units while SDL scales the events
-# to the game's resolution. Made before the strict checks below, which are not
-# for third-party code.
+# imgui_impl_sdl3 also changes SDL hints, the cursor and the mouse capture,
+# which are the games'. Made before the strict checks below, which are not for
+# third-party code.
 FetchContent_Declare(
         imgui
         GIT_REPOSITORY https://github.com/ocornut/imgui.git
@@ -107,19 +109,18 @@ FetchContent_Declare(
         SYSTEM
 )
 FetchContent_MakeAvailable(imgui)
-find_package(SDL2 REQUIRED)
 add_library(imgui STATIC
         ${imgui_SOURCE_DIR}/imgui.cpp
         ${imgui_SOURCE_DIR}/imgui_draw.cpp
         ${imgui_SOURCE_DIR}/imgui_tables.cpp
         ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-        ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer2.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp
 )
 target_include_directories(imgui SYSTEM PUBLIC
         ${imgui_SOURCE_DIR}
         ${imgui_SOURCE_DIR}/backends
 )
-target_link_libraries(imgui PUBLIC SDL2::SDL2)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
 # Corrosion: builds the Rust crate in src/rust with cargo and links it like
 # any other library, with the C++ side of its cxx bridge as a target.

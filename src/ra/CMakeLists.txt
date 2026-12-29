@@ -65,15 +65,10 @@ apply_language_setting(rasdl)
 embed_file(ra_engine redalert.ico kRedAlertIcon)
 # magic_enum is PUBLIC because the public header core/defines.h includes it; the
 # interface-header-set verification compiles that header standalone.
-# startup/sdlstub.cc includes SDL headers directly, so ra_engine links SDL2 itself
-# rather than relying on it arriving transitively through engine_window/
-# engine_video.
-find_package(SDL2 REQUIRED)
 target_link_libraries(ra_engine PUBLIC game_core game_sim game_ui absl::strings magic_enum::magic_enum
         engine_net
         engine_window
         engine_video
-        SDL2::SDL2
         absl::check
         absl::core_headers
         absl::log
@@ -584,7 +579,7 @@ add_gtest(
     NAME ra_saveglobals_test
     SOURCES saveload/saveglobals_test.cc saveload/saveglobals.cc
     # SDL for the scancodes engine/window/keyboard.h names its keys by.
-    LIBS base engine_net engine_stream SDL2::SDL2 absl::check absl::log magic_enum::magic_enum
+    LIBS base engine_net engine_stream SDL3::SDL3 absl::check absl::log magic_enum::magic_enum
 )
 apply_language_setting(ra_saveglobals_test)
 

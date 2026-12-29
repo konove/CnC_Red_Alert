@@ -3,7 +3,7 @@
 #ifndef CNC_RED_ALERT_ENGINE_VIDEO_VQA_AUDIO_OUTPUT_H_
 #define CNC_RED_ALERT_ENGINE_VIDEO_VQA_AUDIO_OUTPUT_H_
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_audio.h>
 
 #include <cstddef>
 #include <cstdint>

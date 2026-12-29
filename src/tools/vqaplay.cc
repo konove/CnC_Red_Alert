@@ -15,15 +15,15 @@
 // Space pauses and resumes; Right or '.' shows the next frame and pauses;
 // Esc or Q quits. The window can be resized.
 
-#include <SDL.h>
-#include <SDL_error.h>
-#include <SDL_events.h>
-#include <SDL_keycode.h>
-#include <SDL_main.h>
-#include <SDL_pixels.h>
-#include <SDL_render.h>
-#include <SDL_timer.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
 
 #include <algorithm>
 #include <array>
@@ -106,16 +106,17 @@ class MovieWindow final : public VqaClient {
   Command PollCommand() {
     Command command = Command::kNone;
     SDL_Event event{};
-    while (SDL_PollEvent(&event) != 0) {
-      if (event.type == SDL_QUIT) {
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_EVENT_QUIT) {
         return Command::kQuit;
       }
-      if (event.type == SDL_WINDOWEVENT) {
+      if (event.type >= SDL_EVENT_WINDOW_FIRST &&
+          event.type <= SDL_EVENT_WINDOW_LAST) {
         Present();
-      } else if (event.type == SDL_KEYDOWN) {
-        switch (event.key.keysym.sym) {
+      } else if (event.type == SDL_EVENT_KEY_DOWN) {
+        switch (event.key.key) {
           case SDLK_ESCAPE:
-          case SDLK_q:
+          case SDLK_Q:
             return Command::kQuit;
           case SDLK_SPACE:
             command = Command::kTogglePause;
@@ -157,15 +158,17 @@ class MovieWindow final : public VqaClient {
     if (window_ != nullptr) {
       return true;
     }
-    window_.reset(SDL_CreateWindow(name_.c_str(), SDL_WINDOWPOS_CENTERED,
-                                   SDL_WINDOWPOS_CENTERED, width * scale_,
+    window_.reset(SDL_CreateWindow(name_.c_str(), width * scale_,
                                    height * scale_, SDL_WINDOW_RESIZABLE));
     if (window_ != nullptr) {
-      renderer_.reset(SDL_CreateRenderer(window_.get(), -1, 0));
+      SDL_SetWindowPosition(window_.get(), SDL_WINDOWPOS_CENTERED,
+                            SDL_WINDOWPOS_CENTERED);
+      renderer_.reset(SDL_CreateRenderer(window_.get(), nullptr));
     }
     if (renderer_ != nullptr) {
       // Scales the frame to the window, keeping its shape.
-      SDL_RenderSetLogicalSize(renderer_.get(), width, height);
+      SDL_SetRenderLogicalPresentation(renderer_.get(), width, height,
+                                       SDL_LOGICAL_PRESENTATION_LETTERBOX);
       texture_.reset(
           SDL_CreateTexture(renderer_.get(), SDL_PIXELFORMAT_ARGB8888,
                             SDL_TEXTUREACCESS_STREAMING, width, height));
@@ -174,6 +177,8 @@ class MovieWindow final : public VqaClient {
       error_ = SDL_GetError();
       return false;
     }
+    // Shows the movie's pixels, which SDL would smooth.
+    SDL_SetTextureScaleMode(texture_.get(), SDL_SCALEMODE_NEAREST);
     pixels_.resize(base::ToSize(width * height));
     return true;
   }
@@ -197,7 +202,7 @@ class MovieWindow final : public VqaClient {
       return;
     }
     SDL_RenderClear(renderer_.get());
-    SDL_RenderCopy(renderer_.get(), texture_.get(), nullptr, nullptr);
+    SDL_RenderTexture(renderer_.get(), texture_.get(), nullptr, nullptr);
     SDL_RenderPresent(renderer_.get());
   }
 
@@ -355,12 +360,12 @@ int main(int argc, char** argv) {
     return 2;
   }
 
-  // SDL_MAIN_HANDLED (CMakeLists.txt) skips SDL_main, which would say this.
-  SDL_SetMainReady();
-  if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
-    absl::FPrintF(stderr, "SDL_Init: %s\n", SDL_GetError());
+  if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+    absl::FPrintF(stderr, "SDL: %s\n", SDL_GetError());
     return 1;
   }
+  // The movie plays silently without it.
+  SDL_InitSubSystem(SDL_INIT_AUDIO);
   const int status = Play(options);
   SDL_Quit();
   return status;

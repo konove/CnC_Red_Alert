@@ -2,12 +2,10 @@
 
 #include "engine/window/window_events.h"
 
-#include <SDL_events.h>
-#include <SDL_mouse.h>
-#include <SDL_scancode.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_scancode.h>
 
-#include <cstdint>
 #include <vector>
 
 #include "engine/window/hardware_cursor.h"
@@ -33,10 +31,9 @@ class RecordingWindowEvents final : public WindowEvents {
   void Quit() override { ++quits; }
 };
 
-SDL_Event MakeWindowEvent(const uint8_t window_event) {
+SDL_Event MakeWindowEvent(const SDL_EventType type) {
   SDL_Event event{};
-  event.type = SDL_WINDOWEVENT;
-  event.window.event = window_event;
+  event.type = type;
   return event;
 }
 
@@ -49,8 +46,9 @@ class WindowEventsTest : public ::testing::Test {
 
 TEST_F(WindowEventsTest, QueuesKeysInTheKeyBuffer) {
   SDL_Event event{};
-  event.type = SDL_KEYDOWN;
-  event.key.keysym.scancode = SDL_SCANCODE_A;
+  event.type = SDL_EVENT_KEY_DOWN;
+  event.key.scancode = SDL_SCANCODE_A;
+  event.key.down = true;
   events_.HandleEvent(event);
 
   EXPECT_TRUE(keyboard_.Peek());
@@ -58,9 +56,9 @@ TEST_F(WindowEventsTest, QueuesKeysInTheKeyBuffer) {
 
 TEST_F(WindowEventsTest, QueuesClicksInTheKeyBuffer) {
   SDL_Event event{};
-  event.button.type = SDL_MOUSEBUTTONDOWN;
+  event.button.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
   event.button.button = SDL_BUTTON_LEFT;
-  event.button.state = SDL_PRESSED;
+  event.button.down = true;
   events_.HandleEvent(event);
 
   EXPECT_TRUE(keyboard_.Peek());
@@ -68,7 +66,7 @@ TEST_F(WindowEventsTest, QueuesClicksInTheKeyBuffer) {
 
 TEST_F(WindowEventsTest, RecordsMouseMotionOnTheCursor) {
   SDL_Event event{};
-  event.type = SDL_MOUSEMOTION;
+  event.type = SDL_EVENT_MOUSE_MOTION;
   event.motion.x = 10;
   event.motion.y = 20;
   events_.HandleEvent(event);
@@ -78,22 +76,22 @@ TEST_F(WindowEventsTest, RecordsMouseMotionOnTheCursor) {
 }
 
 TEST_F(WindowEventsTest, ReportsFocusChanges) {
-  events_.HandleEvent(MakeWindowEvent(SDL_WINDOWEVENT_FOCUS_LOST));
-  events_.HandleEvent(MakeWindowEvent(SDL_WINDOWEVENT_FOCUS_GAINED));
+  events_.HandleEvent(MakeWindowEvent(SDL_EVENT_WINDOW_FOCUS_LOST));
+  events_.HandleEvent(MakeWindowEvent(SDL_EVENT_WINDOW_FOCUS_GAINED));
 
   EXPECT_EQ(events_.focus_changes, (std::vector<bool>{false, true}));
 }
 
 TEST_F(WindowEventsTest, ReportsTheWindowClosing) {
   SDL_Event event{};
-  event.type = SDL_QUIT;
+  event.type = SDL_EVENT_QUIT;
   events_.HandleEvent(event);
 
   EXPECT_EQ(events_.quits, 1);
 }
 
 TEST_F(WindowEventsTest, IgnoresOtherWindowEvents) {
-  events_.HandleEvent(MakeWindowEvent(SDL_WINDOWEVENT_MOVED));
+  events_.HandleEvent(MakeWindowEvent(SDL_EVENT_WINDOW_MOVED));
 
   EXPECT_TRUE(events_.focus_changes.empty());
   EXPECT_EQ(events_.quits, 0);

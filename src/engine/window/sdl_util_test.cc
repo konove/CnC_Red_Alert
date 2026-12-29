@@ -2,8 +2,7 @@
 
 #include "engine/window/sdl_util.h"
 
-#include <SDL_pixels.h>
-#include <SDL_surface.h>
+#include <SDL3/SDL_surface.h>
 
 #include "gtest/gtest.h"
 
@@ -17,8 +16,8 @@ TEST(SdlUtilTest, MakesAnEightBitSurfaceWithAPalette) {
   EXPECT_EQ(surface->w, 3);
   EXPECT_EQ(surface->h, 2);
   EXPECT_EQ(SurfaceRow(*surface, 1).size(), 3U);
-  ASSERT_NE(surface->format->palette, nullptr);
-  EXPECT_EQ(PaletteColors(*surface->format->palette).size(), 256U);
+  ASSERT_NE(SDL_GetSurfacePalette(surface.get()), nullptr);
+  EXPECT_EQ(PaletteColors(*SDL_GetSurfacePalette(surface.get())).size(), 256U);
 }
 
 }  // namespace

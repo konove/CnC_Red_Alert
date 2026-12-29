@@ -4,15 +4,18 @@
 
 #include "engine/window/window_display.h"
 
-#include <SDL.h>
-#include <SDL_blendmode.h>
-#include <SDL_events.h>
-#include <SDL_pixels.h>
-#include <SDL_render.h>
-#include <SDL_stdinc.h>
-#include <SDL_surface.h>
-#include <SDL_timer.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_blendmode.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_rect.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
 
 #include <algorithm>
 #include <chrono>
@@ -24,6 +27,7 @@
 #include <thread>
 #include <utility>
 
+#include "absl/log/log.h"
 #include "base/array.h"
 #include "base/numeric.h"
 #include "engine/gfx/ico_image.h"
@@ -49,7 +53,8 @@ constexpr Uint32 kRedrawDelayMs = 1000 / 30;
 // re-arm the timer - one pending redraw at a time is enough, and the present
 // that answers it cancels the timer. `display` is the WindowDisplay that armed
 // the timer, which cancels it before it goes.
-Uint32 OnRedrawTimer(Uint32 /*interval*/, void* display) {
+Uint32 OnRedrawTimer(void* display, SDL_TimerID /*timer*/,
+                     Uint32 /*interval*/) {
   static_cast<WindowDisplay*>(display)->MarkRedrawDue();
   return 0;
 }
@@ -75,25 +80,34 @@ WindowDisplay::~WindowDisplay() {
 }
 
 bool WindowDisplay::Init(const char* title, int width, int height) {
-  SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
+  if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+    return false;
+  }
+  // On its own: in one call with the video, a failure here would take the
+  // video down as well.
+  if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+    LOG(WARNING) << "No sound: " << SDL_GetError();
+  }
 
   // Created hidden and shown once the renderer exists: SDL's OpenGL renderer
   // destroys and recreates a window whose GL attributes don't match its own,
   // so a window shown here would flash up and be replaced by a second one.
-  constexpr Uint32 kWindowFlags = Uint32{SDL_WINDOW_RESIZABLE} |
-                                  Uint32{SDL_WINDOW_ALLOW_HIGHDPI} |
-                                  Uint32{SDL_WINDOW_HIDDEN};
+  constexpr SDL_WindowFlags kWindowFlags =
+      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
   SdlPtr<SDL_Window> window(SDL_CreateWindow(
-      title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-      width * window_scale(), height * window_scale(), kWindowFlags));
+      title, width * window_scale(), height * window_scale(), kWindowFlags));
   if (!window) {
     return false;
   }
+  SDL_SetWindowPosition(window.get(), SDL_WINDOWPOS_CENTERED,
+                        SDL_WINDOWPOS_CENTERED);
 
-  SdlPtr<SDL_Renderer> renderer(
-      SDL_CreateRenderer(window.get(), -1, SDL_RENDERER_PRESENTVSYNC));
+  SdlPtr<SDL_Renderer> renderer(SDL_CreateRenderer(window.get(), nullptr));
   if (!renderer) {
     return false;
+  }
+  if (WantsVsync()) {
+    SDL_SetRenderVSync(renderer.get(), 1);
   }
 
   owned_window_ = std::move(window);
@@ -103,9 +117,12 @@ bool WindowDisplay::Init(const char* title, int width, int height) {
 
   // Keep the logical size at the game's resolution and let SDL scale to the
   // window.
-  SDL_RenderSetLogicalSize(renderer_, width, height);
-  SDL_RenderSetIntegerScale(renderer_, SDL_TRUE);
+  SDL_SetRenderLogicalPresentation(renderer_, width, height,
+                                   SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
   SDL_ShowWindow(window_);
+  // The key buffer takes the characters typed from SDL's text events, which
+  // SDL sends only once asked.
+  SDL_StartTextInput(window_);
 
   // Sometimes the window is not created until it has content, so we get stuck
   // waiting for a focus it can never get because it does not exist.
@@ -120,9 +137,9 @@ void WindowDisplay::SetIcon(engine::gfx::IcoImage icon) {
     return;
   }
   // The surface borrows the pixels; SDL_SetWindowIcon copies them.
-  const SdlPtr<SDL_Surface> surface(SDL_CreateRGBSurfaceWithFormatFrom(
-      icon.rgba.data(), icon.width, icon.height, 32, icon.width * 4,
-      SDL_PIXELFORMAT_RGBA32));
+  const SdlPtr<SDL_Surface> surface(
+      SDL_CreateSurfaceFrom(icon.width, icon.height, SDL_PIXELFORMAT_RGBA32,
+                            icon.rgba.data(), icon.width * 4));
   if (!surface) {
     return;
   }
@@ -140,6 +157,8 @@ bool WindowDisplay::SetVideoMode(const int width, const int height) {
   }
   // Opaque everywhere unless a backdrop is up, so blending only matters then.
   SDL_SetTextureBlendMode(texture.get(), SDL_BLENDMODE_BLEND);
+  // SDL would smooth the pixels when it scales them up.
+  SDL_SetTextureScaleMode(texture.get(), SDL_SCALEMODE_NEAREST);
   window_texture_ = std::move(texture);
   palette_surface_ = std::move(surface);
   return true;
@@ -157,7 +176,7 @@ void WindowDisplay::FreeVideoMode() {
 }
 
 std::optional<PixelSurface::Pixels> WindowDisplay::Lock() {
-  if (!palette_surface_ || SDL_LockSurface(palette_surface_.get()) != 0) {
+  if (!palette_surface_ || !SDL_LockSurface(palette_surface_.get())) {
     return std::nullopt;
   }
   // The bytes stay valid until the surface is unlocked.
@@ -214,7 +233,7 @@ void WindowDisplay::Present(const bool end_frame) {
     }
 
     SDL_RenderClear(renderer);
-    SDL_RenderCopy(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
+    SDL_RenderTexture(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
     PresentFrame();
     FrameEnded();
     return;
@@ -232,9 +251,9 @@ void WindowDisplay::Present(const bool end_frame) {
   UploadSurface(backdrop_);
   SDL_RenderClear(renderer);
   if (backdrop_) {
-    SDL_RenderCopy(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
+    SDL_RenderTexture(renderer, scaled_frame_texture_.get(), nullptr, nullptr);
   }
-  SDL_RenderCopy(renderer, window_texture_.get(), nullptr, nullptr);
+  SDL_RenderTexture(renderer, window_texture_.get(), nullptr, nullptr);
   PresentFrame();
   FrameEnded();
 }
@@ -243,15 +262,14 @@ void WindowDisplay::UploadSurface(const bool see_through) {
   SDL_Surface* surface = palette_surface_.get();
   SDL_Texture* window_texture = window_texture_.get();
   SDL_Surface* texture_surface = nullptr;
-  if (SDL_LockTextureToSurface(window_texture, nullptr, &texture_surface) !=
-      0) {
+  if (!SDL_LockTextureToSurface(window_texture, nullptr, &texture_surface)) {
     return;
   }
   // A keyed blit skips color 0, leaving the transparent fill under it. The
   // other pixels take their alpha from the palette, which SDL makes opaque.
-  SDL_SetColorKey(surface, see_through ? SDL_TRUE : SDL_FALSE, 0);
+  SDL_SetSurfaceColorKey(surface, see_through, 0);
   if (see_through) {
-    SDL_FillRect(texture_surface, nullptr, 0);
+    SDL_FillSurfaceRect(texture_surface, nullptr, 0);
   }
   SDL_BlitSurface(surface, nullptr, texture_surface, nullptr);
   SDL_UnlockTexture(window_texture);
@@ -261,7 +279,7 @@ void WindowDisplay::SetPalette(const engine::gfx::Palette& palette) {
   if (palette_surface_ == nullptr) {
     return;
   }
-  SDL_Palette* sdl_palette = palette_surface_->format->palette;
+  SDL_Palette* sdl_palette = SDL_GetSurfacePalette(palette_surface_.get());
   const auto colors = PaletteColors(*sdl_palette);
 
   bool changed = false;
@@ -302,7 +320,7 @@ const void* WindowDisplay::palette() const {
   if (palette_surface_ == nullptr) {
     return nullptr;
   }
-  return palette_surface_->format->palette;
+  return SDL_GetSurfacePalette(palette_surface_.get());
 }
 
 void WindowDisplay::PresentScaledFrame(const std::span<const uint8_t> frame,
@@ -342,7 +360,7 @@ void WindowDisplay::ShowScaledFrame(const std::span<const uint8_t> frame,
     scaled_frame_texture_.reset(
         SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32,
                           SDL_TEXTUREACCESS_STREAMING, width, height));
-    SDL_SetTextureScaleMode(scaled_frame_texture_.get(), SDL_ScaleModeBest);
+    SDL_SetTextureScaleMode(scaled_frame_texture_.get(), SDL_SCALEMODE_LINEAR);
     scaled_frame_width_ = width;
     scaled_frame_height_ = height;
   }
@@ -363,12 +381,12 @@ bool WindowDisplay::UploadScaledFrame() {
   const std::span<const uint8_t> frame = scaled_frame_;
 
   // The surface's palette is already in 8-bit guns.
-  const SDL_Palette& sdl_palette = *palette_surface_->format->palette;
+  const SDL_Palette& sdl_palette =
+      *SDL_GetSurfacePalette(palette_surface_.get());
 
   void* pixels = nullptr;
   int pitch = 0;
-  if (SDL_LockTexture(scaled_frame_texture_.get(), nullptr, &pixels, &pitch) !=
-      0) {
+  if (!SDL_LockTexture(scaled_frame_texture_.get(), nullptr, &pixels, &pitch)) {
     return false;
   }
   // SDL_LockTexture exposes pitch bytes for each texture row.
@@ -447,8 +465,8 @@ void WindowDisplay::PresentFrame() {
 void WindowDisplay::WaitForPresentSlot() {
   // Shorter than a 60 Hz refresh, so on a vsync display, where the present
   // itself blocks for the refresh, the floor is never reached and cannot make
-  // a frame miss its vblank. The renderer's vsync flag cannot tell the two
-  // cases apart: the software renderer sets it without waiting.
+  // a frame miss its vblank. The renderer's vsync setting cannot tell the two
+  // cases apart: it only says what was asked for.
   constexpr std::chrono::microseconds kMinInterval(1'000'000 / 70);
   const auto now = std::chrono::steady_clock::now();
   if (now < next_present_) {
@@ -476,9 +494,15 @@ void WindowDisplay::PumpEvents() {
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
-    if (debug_overlay_ == nullptr || !debug_overlay_->HandleEvent(event)) {
-      client().HandleEvent(event);
+    // The overlay goes first because it is drawn in window units, which SDL's
+    // mouse positions are in; the game wants its own pixels.
+    if (debug_overlay_ != nullptr && debug_overlay_->HandleEvent(event)) {
+      continue;
     }
+    if (renderer_ != nullptr) {
+      SDL_ConvertEventToRenderCoordinates(renderer_, &event);
+    }
+    client().HandleEvent(event);
   }
 }
 
@@ -515,20 +539,27 @@ bool WindowDisplay::HasInputFocus() const {
   return (SDL_GetWindowFlags(window_) & SDL_WINDOW_INPUT_FOCUS) != 0;
 }
 
-// SDL_RenderGetScale() is in the renderer's output pixels, which is what the
-// window's size is in too unless the display is high-DPI; the ratio of the two
-// widths converts it. A Display adopted without a window has no window units,
-// so its output pixels stand in for them.
+// SDL gives the picture's place in the renderer's output pixels, which is what
+// the window's size is in too unless the display is high-DPI; the ratio of the
+// two widths converts it. A Display adopted without a window has no window
+// units, so its output pixels stand in for them.
 float WindowDisplay::PictureScale() const {
   SDL_Renderer* renderer = renderer_;
   if (renderer == nullptr) {
     return 1.0F;
   }
-  float scale = 1.0F;
-  SDL_RenderGetScale(renderer, &scale, nullptr);
+  int picture_width = 0;
+  SDL_FRect picture{};
+  if (!SDL_GetRenderLogicalPresentation(renderer, &picture_width, nullptr,
+                                        nullptr) ||
+      picture_width <= 0 ||
+      !SDL_GetRenderLogicalPresentationRect(renderer, &picture)) {
+    return 1.0F;
+  }
+  const float scale = picture.w / static_cast<float>(picture_width);
   int output_width = 0;
   if (window_ == nullptr ||
-      SDL_GetRendererOutputSize(renderer, &output_width, nullptr) != 0 ||
+      !SDL_GetRenderOutputSize(renderer, &output_width, nullptr) ||
       output_width <= 0) {
     return scale;
   }
@@ -539,7 +570,7 @@ float WindowDisplay::PictureScale() const {
 }
 
 void WindowDisplay::ConfineMouse(const bool confine) {
-  SDL_SetWindowGrab(window_, confine ? SDL_TRUE : SDL_FALSE);
+  SDL_SetWindowMouseGrab(window_, confine);
 }
 
 ScriptedWindowDisplay::ScriptedWindowDisplay(DisplayClient& client)

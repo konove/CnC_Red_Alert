@@ -23,7 +23,7 @@
 #ifndef CNC_RED_ALERT_ENGINE_AUDIO_AUDIO_MIXER_H_
 #define CNC_RED_ALERT_ENGINE_AUDIO_AUDIO_MIXER_H_
 
-#include <SDL_audio.h>
+#include <SDL3/SDL_audio.h>
 
 #include <array>
 #include <cstddef>
@@ -42,7 +42,7 @@
 namespace engine::audio {
 
 // What the VQA player installs to have its sound track mixed in first. It
-// fills device_buffer, which arrives silenced, in the device's format.
+// fills device_buffer, which arrives silenced, in the mixer's output format.
 using AudioCallback = std::function<void(std::span<std::byte> device_buffer)>;
 
 // Plays Westwood .AUD sounds on the SDL audio device: up to four at once, each
@@ -76,9 +76,9 @@ class AudioMixer {
   AudioMixer(AudioMixer&&) = delete;
   AudioMixer& operator=(AudioMixer&&) = delete;
 
-  // Opens the default audio device for 16-bit output and starts it. The device
-  // may settle on another rate or channel count; sounds are converted to
-  // whatever it took. Returns false if there is no usable device.
+  // Opens the default audio device for 16-bit output and starts it. SDL
+  // converts that to what the device plays. Returns false if there is no
+  // usable device.
   bool Open(int rate, bool stereo);
 
   // Sets the mixer up for mono 16-bit output at `rate` with no device behind
@@ -89,7 +89,7 @@ class AudioMixer {
   void Close();
 
   // The games skip their sound code altogether while this is false.
-  [[nodiscard]] bool is_open() const { return device_ != 0; }
+  [[nodiscard]] bool is_open() const { return stream_ != nullptr; }
 
   // Silences the device, as when the game loses focus, and starts it again.
   // Sounds do not advance while paused.
@@ -145,8 +145,13 @@ class AudioMixer {
   // Sets the volume, 0..255, that scales every score, including one playing.
   void SetScoreVolume(int volume);
 
+  // Mixes at least `bytes_wanted` bytes and queues them on `stream`, in whole
+  // buffers of kMixFrames; queues nothing for 0. What the device callback does
+  // with the device's stream; public for tests.
+  void Feed(SDL_AudioStream& stream, int bytes_wanted);
+
   // Adds what the channels have to play to `output`, 16-bit samples in the
-  // device's format. The device callback; public for tests.
+  // output format. Public for tests.
   void Mix(std::span<std::byte> output);
 
   // Holds off the audio thread, for touching what an extra callback reads.
@@ -155,7 +160,7 @@ class AudioMixer {
   void unlock() const;
 
   // The VQA player shares the device (see engine/video/mixer_vqa_audio.h): it
-  // converts to its format and installs a callback that fills each device
+  // converts to the output format and installs a callback that fills each
   // buffer before Mix() adds to it.
   [[nodiscard]] const SDL_AudioSpec& output_spec() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -188,14 +193,14 @@ class AudioMixer {
   struct Channel {
     const void* sample_data = nullptr;  // identifies the sample being played
     std::unique_ptr<ByteStream> file;   // the streamed score; main thread only
-    SDL_AudioStream* converter = nullptr;  // to the device format; mixed from
+    SDL_AudioStream* converter = nullptr;  // to the output format; mixed from
     std::span<const std::byte> remaining_input;  // blocks not yet decoded
 
     int generation = 0;  // Main thread only. Zero until the first start.
     int priority = 0;
     int play_volume = 255;  // per-sound volume [0, 255], set at play time
     int scaled_volume = 0;  // play_volume * score volume, or * 255
-    int fade_step = 0;  // taken off scaled_volume per callback; 0 is no fade
+    int fade_step = 0;      // taken off scaled_volume per buffer; 0 is no fade
     // What of the header's uncompressed size is still to be decoded from
     // remaining_input. A streamed score ends with its file instead.
     int samples_left = 0;
@@ -213,8 +218,12 @@ class AudioMixer {
     AudCompression compression = SCOMP_NONE;
   };
 
-  static void DeviceCallback(void* mixer, uint8_t* device_buffer,
-                             int device_bytes);
+  // Called by SDL on its audio thread, with `stream` locked.
+  static void DeviceCallback(void* mixer, SDL_AudioStream* stream,
+                             int bytes_wanted, int total_bytes);
+
+  // Sets the output format and makes the buffers for it.
+  void SetOutputSpec(int rate, int channels);
 
   // Returns the handle for the latest sound started on channel `index`.
   [[nodiscard]] int CurrentHandle(int index) const;
@@ -235,11 +244,11 @@ class AudioMixer {
   void StartChannel(Channel& channel, const AudHeader& header, int priority,
                     int volume, int volume_scale);
 
-  // Gives `channel` a converter from the header's format to the device's,
+  // Gives `channel` a converter from the header's format to the output's,
   // reusing the one it has if the format is the same.
   void ResetConverter(Channel& channel, const AudHeader& header) const;
 
-  // Queues about one callback's worth of an in-memory sample, ending its
+  // Queues about one buffer's worth of an in-memory sample, ending its
   // input once it is complete or turns out corrupt. Audio thread.
   static void RefillConverter(Channel& channel);
 
@@ -254,9 +263,11 @@ class AudioMixer {
   // what is queued. Main thread only.
   void EndFileStream(Channel& channel) const;
 
-  SDL_AudioDeviceID device_ = 0;     // 0 while closed
-  SDL_AudioSpec output_spec_{};      // what the device settled on
-  std::vector<int16_t> mix_buffer_;  // one callback's worth from a channel
+  // Feeds the device, which it holds open; null while closed.
+  SDL_AudioStream* stream_ = nullptr;
+  SDL_AudioSpec output_spec_{};         // what the mixer mixes to
+  std::vector<int16_t> output_buffer_;  // the buffer Feed() is filling
+  std::vector<int16_t> mix_buffer_;     // a buffer's worth from one channel
   AudioCallback extra_callback_;
   bool extra_paused_ = false;
   int score_volume_ = 255;

@@ -3,15 +3,16 @@
 
 #include "engine/window/debug_overlay.h"
 
-#include <SDL.h>
-#include <SDL_events.h>
-#include <SDL_hints.h>
-#include <SDL_mouse.h>
-#include <SDL_pixels.h>
-#include <SDL_render.h>
-#include <SDL_stdinc.h>
-#include <SDL_timer.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
 
 #include <algorithm>
 #include <chrono>
@@ -20,7 +21,6 @@
 #include <vector>
 
 #include "absl/base/attributes.h"
-#include "base/numeric.h"
 #include "base/rect.h"
 #include "engine/gfx/palette.h"
 #include "engine/window/debug_source.h"
@@ -74,31 +74,30 @@ class CountingObserver final : public DisplayObserver {
   int frames = 0;
 };
 
-// Returns the press or release of the left button at `x`, `y` in game pixels.
+// Returns the press or release of the left button at `x`, `y` in window units,
+// as SDL reports it.
 SDL_Event ButtonEvent(const Uint32 type, const int x, const int y) {
   SDL_Event event{};
   event.type = type;
   event.button.button = SDL_BUTTON_LEFT;
-  event.button.state =
-      type == SDL_MOUSEBUTTONDOWN ? Uint8{SDL_PRESSED} : Uint8{SDL_RELEASED};
-  event.button.x = x;
-  event.button.y = y;
+  event.button.down = type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+  event.button.x = static_cast<float>(x);
+  event.button.y = static_cast<float>(y);
   return event;
 }
 
 SDL_Event MotionEvent(const int x, const int y) {
   SDL_Event event{};
-  event.type = SDL_MOUSEMOTION;
-  event.motion.x = x;
-  event.motion.y = y;
+  event.type = SDL_EVENT_MOUSE_MOTION;
+  event.motion.x = static_cast<float>(x);
+  event.motion.y = static_cast<float>(y);
   return event;
 }
 
 SDL_Event WheelEvent(const int turns) {
   SDL_Event event{};
-  event.type = SDL_MOUSEWHEEL;
-  event.wheel.y = turns;
-  event.wheel.preciseY = static_cast<float>(turns);
+  event.type = SDL_EVENT_MOUSE_WHEEL;
+  event.wheel.y = static_cast<float>(turns);
   return event;
 }
 
@@ -106,23 +105,22 @@ SDL_Event WheelEvent(const int turns) {
 class DebugOverlayTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
-    ASSERT_EQ(SDL_InitSubSystem(SDL_INIT_VIDEO), 0);
-    window_.reset(SDL_CreateWindow("", 0, 0, kGameWidth * kScale,
-                                   kGameHeight * kScale, 0));
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    ASSERT_TRUE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+    window_.reset(
+        SDL_CreateWindow("", kGameWidth * kScale, kGameHeight * kScale, 0));
     ASSERT_NE(window_, nullptr);
-    renderer_.reset(
-        SDL_CreateRenderer(window_.get(), -1, SDL_RENDERER_SOFTWARE));
+    renderer_.reset(SDL_CreateRenderer(window_.get(), SDL_SOFTWARE_RENDERER));
     ASSERT_NE(renderer_, nullptr);
-    SDL_RenderSetLogicalSize(renderer_.get(), kGameWidth, kGameHeight);
-    SDL_RenderSetIntegerScale(renderer_.get(), SDL_TRUE);
+    SDL_SetRenderLogicalPresentation(renderer_.get(), kGameWidth, kGameHeight,
+                                     SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
   }
 
   void TearDown() override {
     renderer_.reset();
     window_.reset();
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
-    SDL_ResetHint(SDL_HINT_VIDEODRIVER);
+    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
   }
 
   [[nodiscard]] SDL_Window& window() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -134,14 +132,15 @@ class DebugOverlayTest : public ::testing::Test {
 
   // Whether anything but black was drawn.
   [[nodiscard]] bool HasPicture() const {
-    constexpr int kBytesPerRow = kGameWidth * kScale * 4;
-    std::vector<uint8_t> bytes(
-        base::ToSize(kBytesPerRow * kGameHeight * kScale));
-    EXPECT_EQ(
-        SDL_RenderReadPixels(renderer_.get(), nullptr, SDL_PIXELFORMAT_RGBX8888,
-                             bytes.data(), kBytesPerRow),
-        0);
-    return std::ranges::any_of(bytes,
+    const SdlPtr<SDL_Surface> picture(
+        SDL_RenderReadPixels(renderer_.get(), nullptr));
+    EXPECT_NE(picture, nullptr);
+    // Three bytes a pixel and no alpha, so that black is all zeros.
+    const SdlPtr<SDL_Surface> colors(
+        SDL_ConvertSurface(picture.get(), SDL_PIXELFORMAT_RGB24));
+    EXPECT_NE(colors, nullptr);
+    return colors != nullptr &&
+           std::ranges::any_of(SurfaceBytes(*colors),
                                [](const uint8_t byte) { return byte != 0; });
   }
 
@@ -163,9 +162,12 @@ TEST_F(DebugOverlayTest, DrawsTheReportAndKeepsTheLogicalSize) {
   EXPECT_TRUE(overlay.bounds().IsValid());
   int width = 0;
   int height = 0;
-  SDL_RenderGetLogicalSize(&renderer(), &width, &height);
+  SDL_RendererLogicalPresentation presentation =
+      SDL_LOGICAL_PRESENTATION_DISABLED;
+  SDL_GetRenderLogicalPresentation(&renderer(), &width, &height, &presentation);
   EXPECT_EQ(width, kGameWidth);
   EXPECT_EQ(height, kGameHeight);
+  EXPECT_EQ(presentation, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 }
 
 TEST_F(DebugOverlayTest, TakesAPressOverItsWindowAndItsRelease) {
@@ -173,12 +175,14 @@ TEST_F(DebugOverlayTest, TakesAPressOverItsWindowAndItsRelease) {
   FakeSource source(reports);
   DebugOverlay overlay(window(), renderer());
   overlay.Draw(source);
-  const int x = (overlay.bounds().x() + 5) / kScale;
-  const int y = (overlay.bounds().y() + 5) / kScale;
+  const int x = overlay.bounds().x() + 5;
+  const int y = overlay.bounds().y() + 5;
 
-  EXPECT_TRUE(overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONDOWN, x, y)));
+  EXPECT_TRUE(
+      overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_DOWN, x, y)));
   // Let go outside the window.
-  EXPECT_TRUE(overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONUP, 319, 199)));
+  EXPECT_TRUE(
+      overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_UP, 639, 399)));
 }
 
 TEST_F(DebugOverlayTest, LeavesThePressesBesideItToTheGame) {
@@ -186,13 +190,15 @@ TEST_F(DebugOverlayTest, LeavesThePressesBesideItToTheGame) {
   FakeSource source(reports);
   DebugOverlay overlay(window(), renderer());
   overlay.Draw(source);
-  const int x = (overlay.bounds().x() + 5) / kScale;
-  const int y = (overlay.bounds().y() + 5) / kScale;
+  const int x = overlay.bounds().x() + 5;
+  const int y = overlay.bounds().y() + 5;
 
-  EXPECT_FALSE(overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONDOWN, 319, 199)));
+  EXPECT_FALSE(
+      overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_DOWN, 639, 399)));
   // The game gets the release of a button it saw pressed, even over the
   // overlay.
-  EXPECT_FALSE(overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONUP, x, y)));
+  EXPECT_FALSE(
+      overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_UP, x, y)));
 }
 
 TEST_F(DebugOverlayTest, TakesTheWheelOnlyOverItsWindow) {
@@ -200,10 +206,10 @@ TEST_F(DebugOverlayTest, TakesTheWheelOnlyOverItsWindow) {
   FakeSource source(reports);
   DebugOverlay overlay(window(), renderer());
   overlay.Draw(source);
-  const int x = (overlay.bounds().x() + 5) / kScale;
-  const int y = (overlay.bounds().y() + 5) / kScale;
+  const int x = overlay.bounds().x() + 5;
+  const int y = overlay.bounds().y() + 5;
 
-  EXPECT_FALSE(overlay.HandleEvent(MotionEvent(319, 199)));
+  EXPECT_FALSE(overlay.HandleEvent(MotionEvent(639, 399)));
   EXPECT_FALSE(overlay.HandleEvent(WheelEvent(1)));
   EXPECT_FALSE(overlay.HandleEvent(MotionEvent(x, y)));
   EXPECT_TRUE(overlay.HandleEvent(WheelEvent(1)));
@@ -218,19 +224,18 @@ TEST_F(DebugOverlayTest, MovesWithTheMouseThatDragsItsTitleBar) {
   overlay.Draw(source);
   const base::Rect before = overlay.bounds();
   // The title bar's middle: its left end has the arrow that folds the window.
-  const int x = (before.x() + (before.width() / 2)) / kScale;
-  const int y = (before.y() + 8) / kScale;
+  const int x = before.x() + (before.width() / 2);
+  const int y = before.y() + 8;
 
   overlay.HandleEvent(MotionEvent(x, y));
   overlay.Draw(source);
-  overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONDOWN, x, y));
+  overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_DOWN, x, y));
   overlay.Draw(source);
   overlay.HandleEvent(MotionEvent(x + 20, y + 10));
   overlay.Draw(source);
 
-  EXPECT_EQ(overlay.bounds(),
-            base::Rect(before.x() + (20 * kScale), before.y() + (10 * kScale),
-                       before.width(), before.height()));
+  EXPECT_EQ(overlay.bounds(), base::Rect(before.x() + 20, before.y() + 10,
+                                         before.width(), before.height()));
 }
 
 TEST_F(DebugOverlayTest, TakesNothingWhileHidden) {
@@ -238,12 +243,13 @@ TEST_F(DebugOverlayTest, TakesNothingWhileHidden) {
   FakeSource source(reports);
   DebugOverlay overlay(window(), renderer());
   overlay.Draw(source);
-  const int x = (overlay.bounds().x() + 5) / kScale;
-  const int y = (overlay.bounds().y() + 5) / kScale;
+  const int x = overlay.bounds().x() + 5;
+  const int y = overlay.bounds().y() + 5;
 
   overlay.Hide();
 
-  EXPECT_FALSE(overlay.HandleEvent(ButtonEvent(SDL_MOUSEBUTTONDOWN, x, y)));
+  EXPECT_FALSE(
+      overlay.HandleEvent(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_DOWN, x, y)));
 }
 
 TEST_F(DebugOverlayTest, ADisplayDrawsItsSourceUntilItIsTakenAway) {
@@ -270,10 +276,11 @@ TEST_F(DebugOverlayTest, ADisplayDrawsItsSourceUntilItIsTakenAway) {
   EXPECT_FALSE(HasPicture());
 }
 
-// Presses and releases the left button at `x`, `y` in window pixels, the way
-// the system reports it: SDL turns the position into game pixels.
+// Presses and releases the left button at `x`, `y` in window units, the way
+// the system reports it.
 void PushClick(SDL_Window& window, const int x, const int y) {
-  for (const Uint32 type : {SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP}) {
+  for (const Uint32 type :
+       {SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_EVENT_MOUSE_BUTTON_UP}) {
     SDL_Event event = ButtonEvent(type, x, y);
     event.button.windowID = SDL_GetWindowID(&window);
     SDL_PushEvent(&event);
@@ -297,8 +304,8 @@ TEST_F(DebugOverlayTest, ADisplayKeepsTheClicksOnTheOverlayFromTheGame) {
 
   PushClick(window(), (kGameWidth * kScale) - 5, 20);
   display.PumpEvents();
-  EXPECT_THAT(client.types,
-              ::testing::ElementsAre(SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP));
+  EXPECT_THAT(client.types, ::testing::ElementsAre(SDL_EVENT_MOUSE_BUTTON_DOWN,
+                                                   SDL_EVENT_MOUSE_BUTTON_UP));
 }
 
 // The game may wait for input without drawing, and the overlay still has to

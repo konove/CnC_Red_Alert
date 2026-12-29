@@ -94,12 +94,12 @@ that declares `engine::audio::SilentScore`, and the tests that call `SDL_AudioIn
 
 Steps:
 
-- [ ] Write `SdlUtilTest.MakesAnEightBitSurfaceWithAPalette` in a new `sdl_util_test.cc`: width 3,
+- [x] Write `SdlUtilTest.MakesAnEightBitSurfaceWithAPalette` in a new `sdl_util_test.cc`: width 3,
       height 2, 256 palette colors. Run it and see it fail to compile.
-- [ ] Add the four pieces above and move the callers over: two `SetVideoMode()`s, `MakeCursor()`,
+- [x] Add the four pieces above and move the callers over: two `SetVideoMode()`s, `MakeCursor()`,
       the cursor test's `MakeSurface()`, `MixerVqaAudio`, and the audio, theme and focus tests.
-- [ ] Run the strict build and `ctest`. Both pass.
-- [ ] Commit: `Put the SDL calls that SDL3 changes behind helpers`.
+- [x] Run the strict build and `ctest`. Both pass.
+- [x] Commit: `Put the SDL calls that SDL3 changes behind helpers`.
 
 ### Task 2: Switch to SDL3
 
@@ -111,14 +111,14 @@ test, `README.md`, `AGENTS.md`, `CONTEXT.md`.
 
 #### Build
 
-- [ ] Write `cmake/SDL3.cmake` and include it from the root before ImGui. It declares SDL3 with
+- [x] Write `cmake/SDL3.cmake` and include it from the root before ImGui. It declares SDL3 with
       `GIT_TAG release-3.4.22 SYSTEM FIND_PACKAGE_ARGS 3.4 CONFIG`. For the fallback it sets
       `SDL_STATIC=ON` and `SDL_SHARED=OFF`, so the installed games need no library beside them, and
       `SDL_X11_XTEST`, `SDL_TESTS`, `SDL_TEST_LIBRARY`, `SDL_EXAMPLES` and `SDL_INSTALL` to `OFF`.
-- [ ] Delete every `find_package(SDL2)`, link `SDL3::SDL3`, and build `imgui_impl_sdlrenderer3.cpp`.
+- [x] Delete every `find_package(SDL2)`, link `SDL3::SDL3`, and build `imgui_impl_sdlrenderer3.cpp`.
       Move the games' direct SDL link to the test targets that include it. `vqaplay` drops
       `SDL_MAIN_HANDLED` and `SDL_SetMainReady()`.
-- [ ] CI: `libsdl3-dev` in both Linux jobs, `version: 3-latest` for `setup-sdl`, and `SDL3.dll` in
+- [x] CI: `libsdl3-dev` in both Linux jobs, `version: 3-latest` for `setup-sdl`, and `SDL3.dll` in
       the PATH comment.
 
 #### Audio
@@ -127,21 +127,21 @@ test, `README.md`, `AGENTS.md`, `CONTEXT.md`.
 as `Mix()` is. It queues whole buffers of `kMixFrames` until at least `bytes_wanted` bytes are
 queued, and nothing for 0. The device callback calls it with `additional_amount`.
 
-- [ ] Write `AudioMixerTest.FeedsWholeBuffersForAnyRequest`: on a mono mixer, a request for 0, 100
+- [x] Write `AudioMixerTest.FeedsWholeBuffersForAnyRequest`: on a mono mixer, a request for 0, 100
       and 1,100 bytes queues 0, 1,024 and 2,048 bytes.
-- [ ] Replace `device_` with an `SDL_AudioStream* stream_` from `SDL_OpenAudioDeviceStream()`.
+- [x] Replace `device_` with an `SDL_AudioStream* stream_` from `SDL_OpenAudioDeviceStream()`.
       `lock()` and `unlock()` lock that stream, `Pause()` and `Resume()` act on its device, and
       `Close()` destroys it before the channels' converters.
-- [ ] Port the converters in `audio_mixer.cc` and `vqa/audio_output.cc` to
+- [x] Port the converters in `audio_mixer.cc` and `vqa/audio_output.cc` to
       `SDL_CreateAudioStream()`. `movie_test.cc` uses `SDL_AUDIO_UNKNOWN` as the format SDL cannot
       convert to.
-- [ ] `engine_audio_test`, `engine_vqa` and `engine_video` tests pass.
+- [x] `engine_audio_test`, `engine_vqa` and `engine_video` tests pass.
 
 #### Window
 
-- [ ] Change `DebugOverlay`'s tests to send events in window units, and drop
+- [x] Change `DebugOverlay`'s tests to send events in window units, and drop
       `SDL_RenderLogicalToWindow()` from `MoveMouse()`, which takes `float` window units.
-- [ ] Write the tests of the review focus in `display_test.cc` and `debug_overlay_test.cc`:
+- [x] Write the tests of the review focus in `display_test.cc` and `debug_overlay_test.cc`:
   - `InitTurnsTextInputOn`: after `Init()` on the dummy driver, `SDL_TextInputActive()` is true for
     the program's window.
   - `AClickReachesTheClientInGamePixels`: 320x200 in a 700x450 window is drawn twice as large with
@@ -150,27 +150,27 @@ queued, and nothing for 0. The device callback calls it with `additional_amount`
     true.
   - `AScaledUpPictureStaysSharp`: a 2x2 picture in two colors on an 8x8 target gives only those two
     colors.
-- [ ] Port `window_display.cc`. `Init()` starts video, which must succeed, and audio, which may
+- [x] Port `window_display.cc`. `Init()` starts video, which must succeed, and audio, which may
       fail, with separate `SDL_InitSubSystem()` calls. A new
       `protected virtual bool WantsVsync() const` returns true, and false in
       `ScriptedWindowDisplay`. The movie texture uses `SDL_SCALEMODE_LINEAR`. `redraw_timer_`
       becomes a `uint32_t`.
-- [ ] Port `window_events.cc`: `UpdateScale()` runs on `SDL_EVENT_WINDOW_RESIZED`,
+- [x] Port `window_events.cc`: `UpdateScale()` runs on `SDL_EVENT_WINDOW_RESIZED`,
       `PIXEL_SIZE_CHANGED`, `DISPLAY_CHANGED` and `DISPLAY_SCALE_CHANGED`. Positions are cast to
       `int`, which rounds toward 0 as SDL2 did.
-- [ ] Port `keyboard.cc`: `event.key.scancode`, `.down`, `SDL_KMOD_*`, `event.text.text` read as a
+- [x] Port `keyboard.cc`: `event.key.scancode`, `.down`, `SDL_KMOD_*`, `event.text.text` read as a
       `std::string_view`, and `SDL_GetKeyFromScancode(scancode, SDL_KMOD_NONE, false)`.
-- [ ] Port `hardware_cursor.cc`, `headless_display.cc`, `debug_overlay.cc` and `sdl_util.cc`.
-- [ ] `engine_window` tests pass.
+- [x] Port `hardware_cursor.cc`, `headless_display.cc`, `debug_overlay.cc` and `sdl_util.cc`.
+- [x] `engine_window` tests pass.
 
 #### The rest
 
-- [ ] Port `vqaplay.cc`: letterbox presentation, nearest scaling, and a redraw on any event from
+- [x] Port `vqaplay.cc`: letterbox presentation, nearest scaling, and a redraw on any event from
       `SDL_EVENT_WINDOW_FIRST` to `SDL_EVENT_WINDOW_LAST`.
-- [ ] Search `src/` for SDL calls compared with 0 and for `SDL2`. Neither is left.
-- [ ] `tools/check_layers.py` recognizes `SDL3/`; its test uses SDL3 include paths. Update the three
+- [x] Search `src/` for SDL calls compared with 0 and for `SDL2`. Neither is left.
+- [x] `tools/check_layers.py` recognizes `SDL3/`; its test uses SDL3 include paths. Update the three
       documents and the comments that say SDL2.
-- [ ] Run the whole Verification section, then commit:
+- [x] Run the whole Verification section, then commit:
       `Fix T-764: Move both games from SDL2 to SDL3`.
 
 ## Verification

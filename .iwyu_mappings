@@ -1,8 +1,4 @@
 [
-  # SDL2 mappings
-  { "include": ["<SDL2/SDL.h>", "public", "<SDL.h>", "public"] },
-  { "include": ["@<SDL2/.*>", "public", "<SDL.h>", "public"] },
-
   # Standard library mappings (common C++11 issues)
   { "include": ["<bits/chrono.h>", "private", "<chrono>", "public"] },
   { "include": ["<bits/std_abs.h>", "private", "<cstdlib>", "public"] },

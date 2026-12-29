@@ -8,7 +8,9 @@ versions of both games.
 
 - A C++23 compiler
 - CMake
-- SDL2
+- SDL3, 3.4 or newer. Where it is not installed, CMake fetches it and links it into the games. On
+  Linux that takes the headers of the desktop and sound libraries SDL is to support; SDL's
+  [README-linux.md](https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md) lists them
 - Ninja
 - The Rust toolchain through rustup
   (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`); `rust-toolchain.toml` pins the
@@ -20,8 +22,8 @@ versions of both games.
   [docs/BUILD_CACHES.md](docs/BUILD_CACHES.md)
 
 ```bash
-sudo apt install libsdl2-dev clang-tidy ninja-build   # Debian/Ubuntu
-brew install sdl2 llvm ninja                          # macOS
+sudo apt install libsdl3-dev clang-tidy ninja-build   # Debian/Ubuntu releases that have libsdl3-dev
+brew install sdl3 llvm ninja                          # macOS
 ```
 
 ## Compiling (Everywhere)
@@ -35,19 +37,20 @@ brew install sdl2 llvm ninja                          # macOS
 ### Windows
 
 Needs Visual Studio 2022 or newer, or its Build Tools, with the **Desktop development with C++**
-workload, plus [rustup](https://rustup.rs) and the `SDL2-devel-*-VC.zip` package from the
-[SDL 2 releases](https://github.com/libsdl-org/SDL/releases). In an **x64 Native Tools Command
-Prompt**, with `C:\SDL2` standing for the folder the package was unpacked to:
+workload, plus [rustup](https://rustup.rs) and git. SDL is fetched and linked into the games. In an
+**x64 Native Tools Command Prompt**:
 
 ```bat
-set PATH=C:\SDL2\lib\x64;%PATH%
-cmake -Bbuild -G Ninja -DSTRICT_CHECKS=OFF -DCMAKE_BUILD_TYPE=Release -DSDL2_DIR=C:/SDL2/cmake
+cmake -Bbuild -G Ninja -DSTRICT_CHECKS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 10
 ctest --test-dir build --parallel 10
 ```
 
-`SDL2.dll` must be on `PATH` during the build too, because it runs the test programs to list their
-tests. To start a game outside that prompt, copy the DLL next to the `.exe`.
+To use the `SDL3-devel-*-VC.zip` package of an
+[SDL release](https://github.com/libsdl-org/SDL/releases) instead, add `-DSDL3_DIR=C:/SDL3/cmake`
+with the folder it was unpacked to. `SDL3.dll` must then be on `PATH` during the build too, because
+it runs the test programs to list their tests, and next to the `.exe` to start a game outside that
+prompt.
 
 ## Code Quality Tools
 

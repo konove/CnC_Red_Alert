@@ -1,7 +1,7 @@
 #include "engine/window/error_exit.h"
 
-#include <SDL_messagebox.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_messagebox.h>
+#include <SDL3/SDL_video.h>
 
 #include <string>
 #include <string_view>

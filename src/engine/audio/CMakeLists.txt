@@ -21,9 +21,8 @@ target_sources(engine_audio PUBLIC
         FILES ${ENGINE_AUDIO_HEADERS}
 )
 
-find_package(SDL2 REQUIRED)
 target_link_libraries(engine_audio
-        PUBLIC engine_file engine_codec SDL2::SDL2 absl::core_headers
+        PUBLIC engine_file engine_codec SDL3::SDL3 absl::core_headers
         PRIVATE absl::str_format
 )
 

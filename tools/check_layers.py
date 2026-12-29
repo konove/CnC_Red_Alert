@@ -107,13 +107,13 @@ def includes(text: str) -> list[tuple[int, str, str]]:
 
 
 def is_sdl_header(name: str) -> bool:
-    """Returns whether an include names an SDL header (<SDL.h>, <SDL2/...>).
+    """Returns whether an include names an SDL header (<SDL3/SDL_video.h>).
 
     Only asked of includes that do not resolve under src/, so a project
     header named SDL_*.h is layer-checked instead.
     """
     first = name.split("/", 1)[0]
-    return first == "SDL2" or name.rsplit("/", 1)[-1].startswith("SDL")
+    return first == "SDL3" or name.rsplit("/", 1)[-1].startswith("SDL")
 
 
 def engine_files(src_root: Path) -> list[str]:

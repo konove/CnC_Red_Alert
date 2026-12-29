@@ -1,6 +1,6 @@
 # AGENTS.md
 
-C++23 port of EA's Command & Conquer Red Alert and Tiberian Dawn using SDL2. Legacy 1990s game code
+C++23 port of EA's Command & Conquer Red Alert and Tiberian Dawn using SDL3. Legacy 1990s game code
 being modernized incrementally.
 
 ## Quick Reference
@@ -71,11 +71,11 @@ engine/      the shared libraries, one folder per domain
   file/      disk and game files, MIX archives, search paths, string table, INI [depends: engine_codec, engine_crypto]
   net/       packets and sockets; serial/ is the null-modem driver [depends: engine_platform]
   gfx/       pixel buffers and everything that draws into them; no SDL [depends: engine_file]
-  audio/     the audio mixer (links SDL2) [depends: engine_file, engine_codec]
-  window/    the SDL2 window: presenting, palette, cursor, keyboard, event loop, and the debug
+  audio/     the audio mixer (links SDL3) [depends: engine_file, engine_codec]
+  window/    the SDL3 window: presenting, palette, cursor, keyboard, event loop, and the debug
              overlay (Ctrl+D in developer mode; links Dear ImGui) [depends: engine_gfx]
-  video/     movie-file glue for VQA playback (links SDL2) [depends: engine_file, engine_audio, engine_vqa]
-    vqa/     the standalone VQA codec, a library of its own [depends: engine_stream, engine_codec, SDL2]
+  video/     movie-file glue for VQA playback (links SDL3) [depends: engine_file, engine_audio, engine_vqa]
+    vqa/     the standalone VQA codec, a library of its own [depends: engine_stream, engine_codec, SDL3]
 game/        the code both games share, namespace game::, above the engine and below the games
   core/      containers, object pools, the frame clock, cell/pixel sizes [depends: base, engine_stream]
   sim/       direction types, the shared simulation enums, small simulation helpers [depends: game_core]

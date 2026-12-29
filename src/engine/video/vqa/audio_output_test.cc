@@ -1,5 +1,7 @@
 #include "engine/video/vqa/audio_output.h"
 
+#include <SDL3/SDL_audio.h>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +18,7 @@ constexpr AudioFormat kMono8Bit{
 
 TEST(AudioOutputTest, FailsForAFormatSdlCannotConvertTo) {
   FakeVqaAudioDevice device;
-  device.audio_spec.format = 0;
+  device.audio_spec.format = SDL_AUDIO_UNKNOWN;
   AudioRing ring(2, 2048, 4096);
 
   EXPECT_EQ(AudioOutput::Create(device, ring, kMono8Bit), nullptr);

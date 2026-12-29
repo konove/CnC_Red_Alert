@@ -60,8 +60,9 @@ class WindowDisplay : public Display {
   WindowDisplay(WindowDisplay&&) = delete;
   WindowDisplay& operator=(WindowDisplay&&) = delete;
 
-  // Opens the window and its renderer and registers the event the redraw
-  // timer posts. Returns false if SDL could not create either.
+  // Opens the window and its renderer, starts text input, and starts SDL's
+  // sound, without which the game plays on silently. Returns false if SDL
+  // could not create the window or the renderer.
   bool Init(const char* title, int width, int height) override;
   // Taken by value because SDL wants the pixels writable, though it only
   // copies them.
@@ -141,11 +142,13 @@ class WindowDisplay : public Display {
   virtual void RefreshDebugOverlay();
   // Called before every present. Holds the frame rate to 70 a second: with
   // working vsync the present itself waits for the display refresh and this
-  // never sleeps. Without it (SDL's software renderer, used by the dummy
-  // video driver, reports vsync but does not wait) it sleeps out the rest of
-  // the interval, so the many loops that present while waiting for input do
-  // not spin a core.
+  // never sleeps. Without it (a driver may refuse vsync, and SDL's offscreen
+  // one does not wait) it sleeps out the rest of the interval, so the many
+  // loops that present while waiting for input do not spin a core.
   virtual void WaitForPresentSlot();
+
+  // Whether Init() asks for presents that wait for the display's refresh.
+  [[nodiscard]] virtual bool WantsVsync() const { return true; }
 
   // How many times the game's resolution Init() makes the window.
   [[nodiscard]] virtual int window_scale() const { return 3; }
@@ -215,7 +218,7 @@ class WindowDisplay : public Display {
   bool backdrop_ = false;
   // SDL_TimerID of the pending redraw, 0 when none is armed. It stays set
   // after the timer fires, until the present that answers it.
-  int redraw_timer_ = 0;
+  uint32_t redraw_timer_ = 0;
   // Set by the redraw timer's thread when it fires; cleared with the timer.
   std::atomic<bool> redraw_due_ = false;
   // The earliest time the next present may happen.
@@ -244,6 +247,8 @@ class ScriptedWindowDisplay final : public WindowDisplay {
   // would never end. The frames the script's game ends show the overlay.
   void RefreshDebugOverlay() override {}
   void WaitForPresentSlot() override;
+  // SDL keeps the software renderer to the refresh rate too when asked to.
+  [[nodiscard]] bool WantsVsync() const override { return false; }
   // Nobody looks at the window, and screenshots hold the unscaled picture.
   // SDL's software renderer took most of a run to scale it up.
   [[nodiscard]] int window_scale() const override { return 1; }

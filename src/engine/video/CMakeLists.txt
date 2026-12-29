@@ -21,7 +21,6 @@ target_sources(engine_video PUBLIC
         FILES ${ENGINE_VIDEO_HEADERS}
 )
 
-find_package(SDL2 REQUIRED)
 target_link_libraries(engine_video
-        PUBLIC engine_file engine_audio engine_vqa SDL2::SDL2 absl::core_headers
+        PUBLIC engine_file engine_audio engine_vqa SDL3::SDL3 absl::core_headers
 )

@@ -4,14 +4,17 @@
 
 #include "engine/window/display.h"
 
-#include <SDL.h>
-#include <SDL_error.h>
-#include <SDL_events.h>
-#include <SDL_pixels.h>
-#include <SDL_render.h>
-#include <SDL_stdinc.h>
-#include <SDL_surface.h>
-#include <SDL_timer.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
 
 #include <array>
 #include <chrono>
@@ -33,6 +36,7 @@
 #include "engine/window/display_client.h"
 #include "engine/window/display_observer.h"
 #include "engine/window/headless_display.h"
+#include "engine/window/sdl_util.h"
 #include "engine/window/window_display.h"
 #include "gtest/gtest.h"
 
@@ -47,6 +51,17 @@ engine::gfx::Palette PaletteWith(int index, int red, int green, int blue) {
                                                 engine::gfx::ExpandGun(green),
                                                 engine::gfx::ExpandGun(blue));
   return palette;
+}
+
+// Returns the color `renderer` shows at `x`, `y` as {red, green, blue}.
+std::array<uint8_t, 3> ColorAt(SDL_Renderer& renderer, const int x,
+                               const int y) {
+  const SdlPtr<SDL_Surface> picture(SDL_RenderReadPixels(&renderer, nullptr));
+  EXPECT_NE(picture, nullptr);
+  std::array<uint8_t, 3> color{};
+  EXPECT_TRUE(SDL_ReadSurfacePixel(picture.get(), x, y, &color.at(0),
+                                   &color.at(1), &color.at(2), nullptr));
+  return color;
 }
 
 // Counts the frames a Display ends.
@@ -90,13 +105,12 @@ TEST(DisplayWithoutVideoModeTest, PictureScaleIsOneWithoutARenderer) {
 // that fits: 1400x900 fits twice (2.19 across, 2.25 down), not two and a
 // quarter times.
 TEST(DisplayPictureScaleTest, IsTheWholeFactorThePictureIsDrawnAt) {
-  SDL_Surface* target =
-      SDL_CreateRGBSurfaceWithFormat(0, 1400, 900, 32, SDL_PIXELFORMAT_RGBA32);
+  SDL_Surface* target = SDL_CreateSurface(1400, 900, SDL_PIXELFORMAT_RGBA32);
   ASSERT_NE(target, nullptr);
   SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(target);
   ASSERT_NE(renderer, nullptr);
-  SDL_RenderSetLogicalSize(renderer, 640, 400);
-  SDL_RenderSetIntegerScale(renderer, SDL_TRUE);
+  SDL_SetRenderLogicalPresentation(renderer, 640, 400,
+                                   SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
   {
     const WindowDisplay display(nullptr, renderer);
@@ -104,7 +118,7 @@ TEST(DisplayPictureScaleTest, IsTheWholeFactorThePictureIsDrawnAt) {
   }
 
   SDL_DestroyRenderer(renderer);
-  SDL_FreeSurface(target);
+  SDL_DestroySurface(target);
 }
 
 TEST(DisplayWithoutVideoModeTest, SetVideoModeNeedsARenderer) {
@@ -120,8 +134,7 @@ template <class DisplayType>
 class RendererDisplayTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    target_ =
-        SDL_CreateRGBSurfaceWithFormat(0, 2, 2, 32, SDL_PIXELFORMAT_RGBA32);
+    target_ = SDL_CreateSurface(2, 2, SDL_PIXELFORMAT_RGBA32);
     ASSERT_NE(target_, nullptr);
     renderer_ = SDL_CreateSoftwareRenderer(target_);
     ASSERT_NE(renderer_, nullptr);
@@ -136,18 +149,14 @@ class RendererDisplayTest : public ::testing::Test {
     display_.reset();
     SDL_DestroyRenderer(renderer_);
     renderer_ = nullptr;
-    SDL_FreeSurface(target_);
+    SDL_DestroySurface(target_);
   }
 
   DisplayType& display() ABSL_ATTRIBUTE_LIFETIME_BOUND { return *display_; }
 
   // Returns the top-left pixel on screen as {red, green, blue}.
   [[nodiscard]] std::array<uint8_t, 3> ScreenColor() const {
-    std::array<uint8_t, 16> pixels{};
-    EXPECT_EQ(SDL_RenderReadPixels(renderer_, nullptr, SDL_PIXELFORMAT_RGBA32,
-                                   pixels.data(), 8),
-              0);
-    return {pixels.at(0), pixels.at(1), pixels.at(2)};
+    return ColorAt(*renderer_, 0, 0);
   }
 
  private:
@@ -404,6 +413,35 @@ TEST_F(ScriptedWindowDisplayTest, PresentingDoesNotWait) {
   EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(1));
 }
 
+// The game's pixels are scaled up as squares, not smoothed into each other.
+TEST(DisplayScalingTest, AScaledUpPictureStaysSharp) {
+  constexpr int kTargetSize = 8;
+  const SdlPtr<SDL_Surface> target(
+      SDL_CreateSurface(kTargetSize, kTargetSize, SDL_PIXELFORMAT_RGBA32));
+  ASSERT_NE(target, nullptr);
+  const SdlPtr<SDL_Renderer> renderer(SDL_CreateSoftwareRenderer(target.get()));
+  ASSERT_NE(renderer, nullptr);
+  WindowDisplay display(nullptr, renderer.get());
+  ASSERT_TRUE(display.SetVideoMode(2, 2));
+  PixelBuffer page;
+  page.Init(2, 2, display);
+  display.SetPalette(PaletteWith(1, 63, 0, 0));
+
+  // Red on the diagonal, black beside it.
+  page.view().PutPixel(0, 0, engine::gfx::PaletteIndex{1});
+  page.view().PutPixel(1, 1, engine::gfx::PaletteIndex{1});
+  display.EndFrame();
+
+  for (int y = 0; y < kTargetSize; ++y) {
+    for (int x = 0; x < kTargetSize; ++x) {
+      const bool red = (x < kTargetSize / 2) == (y < kTargetSize / 2);
+      EXPECT_EQ(ColorAt(*renderer, x, y),
+                (std::array<uint8_t, 3>{red ? uint8_t{255} : uint8_t{0}, 0, 0}))
+          << x << "," << y;
+    }
+  }
+}
+
 TEST_F(DisplayTest, CapturesTheSurface) {
   PixelBuffer page;
   page.Init(2, 2, display());
@@ -475,7 +513,7 @@ class RecordingClient final : public DisplayClient {
 
 void PushQuitEvent() {
   SDL_Event event{};
-  event.type = SDL_QUIT;
+  event.type = SDL_EVENT_QUIT;
   SDL_PushEvent(&event);
 }
 
@@ -486,7 +524,7 @@ void PushQuitEvent() {
 class DisplayEventsTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    ASSERT_EQ(SDL_Init(SDL_INIT_EVENTS), 0) << SDL_GetError();
+    ASSERT_TRUE(SDL_Init(SDL_INIT_EVENTS)) << SDL_GetError();
   }
   void TearDown() override { SDL_Quit(); }
 
@@ -498,7 +536,7 @@ TEST_F(DisplayEventsTest, HandsEventsToTheClient) {
   PushQuitEvent();
   display.PumpEvents();
   EXPECT_EQ(client_.events_seen, 1);
-  EXPECT_EQ(client_.last_event_type, static_cast<uint32_t>(SDL_QUIT));
+  EXPECT_EQ(client_.last_event_type, static_cast<uint32_t>(SDL_EVENT_QUIT));
 }
 
 TEST_F(DisplayEventsTest, PumpsTheClientOncePerPass) {
@@ -512,9 +550,101 @@ TEST_F(DisplayEventsTest, DrainsTheQueueWithoutAClient) {
   WindowDisplay display;
   PushQuitEvent();
   display.PumpEvents();
-  EXPECT_EQ(
-      SDL_PeepEvents(nullptr, 0, SDL_PEEKEVENT, SDL_FIRSTEVENT, SDL_LASTEVENT),
-      0);
+  EXPECT_EQ(SDL_PeepEvents(nullptr, 0, SDL_PEEKEVENT, SDL_EVENT_FIRST,
+                           SDL_EVENT_LAST),
+            0);
+}
+
+// Opens windows on SDL's dummy drivers, and shuts SDL down after each test for
+// the reasons DisplayEventsTest gives.
+class DisplayWindowTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+  }
+  void TearDown() override {
+    SDL_Quit();
+    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+    SDL_ResetHint(SDL_HINT_AUDIO_DRIVER);
+  }
+};
+
+// Without text input the save dialogs would take no capitals or symbols.
+TEST_F(DisplayWindowTest, InitTurnsTextInputOn) {
+  WindowDisplay display;
+  ASSERT_TRUE(display.Init("title", 320, 200));
+
+  SDL_Window* const window =
+      SDL_GetRenderWindow(static_cast<SDL_Renderer*>(display.renderer()));
+  ASSERT_NE(window, nullptr);
+  EXPECT_TRUE(SDL_TextInputActive(window));
+}
+
+TEST_F(DisplayWindowTest, InitOpensAWindowWithoutSound) {
+  SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "no such driver");
+  WindowDisplay display;
+
+  EXPECT_TRUE(display.Init("title", 320, 200));
+  EXPECT_EQ(SDL_WasInit(SDL_INIT_AUDIO), 0U);
+}
+
+// Presents that wait for a refresh would make a scripted run take as long as
+// playing.
+TEST_F(DisplayWindowTest, OnlyTheGamesOwnWindowWaitsForTheRefresh) {
+  RecordingClient client;
+  WindowDisplay window(client);
+  ScriptedWindowDisplay scripted(client);
+  ASSERT_TRUE(window.Init("title", 320, 200));
+  ASSERT_TRUE(scripted.Init("title", 320, 200));
+
+  int vsync = 0;
+  SDL_GetRenderVSync(static_cast<SDL_Renderer*>(window.renderer()), &vsync);
+  EXPECT_EQ(vsync, 1);
+  SDL_GetRenderVSync(static_cast<SDL_Renderer*>(scripted.renderer()), &vsync);
+  EXPECT_EQ(vsync, 0);
+}
+
+// Keeps where the last press of a mouse button was.
+class ClickClient final : public DisplayClient {
+ public:
+  void HandleEvent(const SDL_Event& event) override {
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+      x = event.button.x;
+      y = event.button.y;
+    }
+  }
+
+  float x = 0.0F;
+  float y = 0.0F;
+};
+
+// A 320x200 picture in a 700x450 window is drawn twice as large, with borders
+// of 30 units at the sides and 25 above and below.
+TEST_F(DisplayWindowTest, AClickReachesTheClientInGamePixels) {
+  ASSERT_TRUE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+  const SdlPtr<SDL_Window> window(SDL_CreateWindow("title", 700, 450, 0));
+  ASSERT_NE(window, nullptr);
+  const SdlPtr<SDL_Renderer> renderer(
+      SDL_CreateRenderer(window.get(), SDL_SOFTWARE_RENDERER));
+  ASSERT_NE(renderer, nullptr);
+  SDL_SetRenderLogicalPresentation(renderer.get(), 320, 200,
+                                   SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+  ClickClient client;
+  WindowDisplay display(window.get(), renderer.get(), client);
+
+  SDL_Event event{};
+  event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+  event.button.windowID = SDL_GetWindowID(window.get());
+  event.button.button = SDL_BUTTON_LEFT;
+  event.button.down = true;
+  event.button.x = 130.0F;
+  event.button.y = 45.0F;
+  ASSERT_TRUE(SDL_PushEvent(&event));
+  display.PumpEvents();
+
+  EXPECT_EQ(client.x, 50.0F);
+  EXPECT_EQ(client.y, 10.0F);
 }
 
 // Counts what a Display reports, and the client pumps it has seen by the

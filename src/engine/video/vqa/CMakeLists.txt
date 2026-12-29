@@ -21,9 +21,8 @@ target_sources(engine_vqa PUBLIC
         FILES ${ENGINE_VQA_HEADERS}
 )
 
-find_package(SDL2 REQUIRED)
 target_link_libraries(engine_vqa
-        PUBLIC engine_stream engine_codec SDL2::SDL2 absl::core_headers
+        PUBLIC engine_stream engine_codec SDL3::SDL3 absl::core_headers
         PRIVATE absl::check absl::log engine_rs_cxx
 )
 

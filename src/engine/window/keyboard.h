@@ -25,7 +25,7 @@
 #ifndef CNC_RED_ALERT_ENGINE_WINDOW_KEYBOARD_H_
 #define CNC_RED_ALERT_ENGINE_WINDOW_KEYBOARD_H_
 
-#include <SDL_scancode.h>
+#include <SDL3/SDL_scancode.h>
 
 #include <cstdint>
 
