@@ -384,7 +384,9 @@ void Sound_Effect(VocType voc, Coordinate coord, int variation) {
     }
   }
 
+  // A volume between two named ones is as good as they are.
   Sound_Effect(voc,
+               // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
                static_cast<VolType>(
                    base::FixedToCardinal(distance, TheOptions().Volume)),
                variation, static_cast<int16_t>(pan_value));

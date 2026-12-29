@@ -29,6 +29,8 @@ concept SteppableEnum = std::is_enum_v<E> && kIsSteppableEnum<E>;
 // them off every other type.
 template <base::SteppableEnum E>
 constexpr E& operator++(E& e) noexcept {
+  // One past the last enumerator is where a walk ends.
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
   return e = static_cast<E>(std::to_underlying(e) + 1);
 }
 
