@@ -3882,13 +3882,10 @@ static int Net_New_Dialog() {
                       base::At(TheSession().scenario_files(),
                                TheSession().scenario_index()));
                   d.Credits = static_cast<uint32_t>(TheSession().credits());
-                  d.IsBases = static_cast<unsigned int>(TheSession().bases());
-                  d.IsTiberium =
-                      static_cast<unsigned int>(TheSession().tiberium());
-                  d.IsGoodies =
-                      static_cast<unsigned int>(TheSession().crates());
-                  d.IsGhosties =
-                      static_cast<unsigned int>(TheSession().ghosts());
+                  d.IsBases = static_cast<uint8_t>(TheSession().bases());
+                  d.IsTiberium = static_cast<uint8_t>(TheSession().tiberium());
+                  d.IsGoodies = static_cast<uint8_t>(TheSession().crates());
+                  d.IsGhosties = static_cast<uint8_t>(TheSession().ghosts());
                   d.BuildLevel =
                       static_cast<unsigned char>(TheWorld().build_level());
                   d.UnitCount =
@@ -4823,13 +4820,10 @@ static int Net_Fake_New_Dialog() {
                       TheSession()
                           .scenario_index());  // MPlayerFilenum[ScenarioIdx];
                   d.Credits = static_cast<uint32_t>(TheSession().credits());
-                  d.IsBases = static_cast<unsigned int>(TheSession().bases());
-                  d.IsTiberium =
-                      static_cast<unsigned int>(TheSession().tiberium());
-                  d.IsGoodies =
-                      static_cast<unsigned int>(TheSession().crates());
-                  d.IsGhosties =
-                      static_cast<unsigned int>(TheSession().ghosts());
+                  d.IsBases = static_cast<uint8_t>(TheSession().bases());
+                  d.IsTiberium = static_cast<uint8_t>(TheSession().tiberium());
+                  d.IsGoodies = static_cast<uint8_t>(TheSession().crates());
+                  d.IsGhosties = static_cast<uint8_t>(TheSession().ghosts());
                   d.BuildLevel =
                       static_cast<unsigned char>(TheWorld().build_level());
                   d.UnitCount =

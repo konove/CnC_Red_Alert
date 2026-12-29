@@ -4131,11 +4131,10 @@ int Com_Scenario_Dialog() {
           TheSession().scenario_files(), TheSession().scenario_index()));
 
       SendPacket.Credits = static_cast<uint32_t>(TheSession().credits());
-      SendPacket.IsBases = static_cast<unsigned int>(TheSession().bases());
-      SendPacket.IsTiberium =
-          static_cast<unsigned int>(TheSession().tiberium());
-      SendPacket.IsGoodies = static_cast<unsigned int>(TheSession().crates());
-      SendPacket.IsGhosties = static_cast<unsigned int>(TheSession().ghosts());
+      SendPacket.IsBases = static_cast<uint8_t>(TheSession().bases());
+      SendPacket.IsTiberium = static_cast<uint8_t>(TheSession().tiberium());
+      SendPacket.IsGoodies = static_cast<uint8_t>(TheSession().crates());
+      SendPacket.IsGhosties = static_cast<uint8_t>(TheSession().ghosts());
       SendPacket.BuildLevel =
           static_cast<unsigned char>(TheWorld().build_level());
       SendPacket.UnitCount =
