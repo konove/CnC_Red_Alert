@@ -48,6 +48,7 @@
 #include <cctype>
 #include <cstdint>
 
+#include "absl/log/check.h"
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/bit.h"
@@ -305,6 +306,7 @@ int Check_Menu(PixelView& view, MenuConfig& menu,
   int item = 0;
   int idx = 0;
 
+  DCHECK_GT(menu.item_count, 0);
   const int maxitem = menu.item_count - 1;            /* find max items */
   int newitem = item = menu.selected % (maxitem + 1); /* find selected */
   int select = -1;                                    /* no selection made		*/

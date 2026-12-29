@@ -174,6 +174,7 @@
 #include <span>
 #include <utility>
 
+#include "absl/log/check.h"
 #include "base/array.h"
 #include "base/bit.h"
 #include "base/cardinal.h"
@@ -2822,6 +2823,7 @@ void TechnoClass::Run_Mission() {
  * HISTORY: * 05/08/1995 JLB : Created. *
  *=============================================================================================*/
 bool TechnoClass::Captured(HouseClass* newowner) {
+  DCHECK(newowner != nullptr);
   if (newowner != House) {
     /*
     **	Capture attempt springs any "entered" trigger. The entered trigger
@@ -2880,9 +2882,7 @@ bool TechnoClass::Captured(HouseClass* newowner) {
       default:
         break;
     }
-    if (newowner != nullptr) {
-      House->WhoLastHurtMe = newowner->Class->House;
-    }
+    House->WhoLastHurtMe = newowner->Class->House;
 
     /*
     **	Remove from targeting computers.
