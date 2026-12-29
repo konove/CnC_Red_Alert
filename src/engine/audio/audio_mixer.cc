@@ -103,10 +103,9 @@ void AudioMixer::EndInput(Channel& channel) {
   SDL_AudioStreamFlush(channel.converter);
 }
 
-void AudioMixer::RefillConverter(Channel& channel) const {
+void AudioMixer::RefillConverter(Channel& channel) {
   // Assumes the device rate is not lower than the sample's.
-  int samples_needed =
-      std::min(int{output_spec_.samples}, channel.samples_left);
+  int samples_needed = std::min(kMixFrames, channel.samples_left);
   while (samples_needed > 0) {
     if (channel.remaining_input.size() < sizeof(AudBlockHeader)) {
       EndInput(channel);
@@ -286,11 +285,11 @@ int AudioMixer::Stream(std::unique_ptr<ByteStream> file, const int volume) {
   }
 
   auto& channel = channels_.at(base::ToSize(index));
-  SDL_LockAudioDevice(device_);
+  lock();
   StartChannel(channel, header, 0xFF, volume, score_volume_);
   channel.is_score = true;
   channel.expecting_data = true;
-  SDL_UnlockAudioDevice(device_);
+  unlock();
   channel.file = std::move(file);
 
   return CurrentHandle(index);
@@ -308,10 +307,10 @@ bool AudioMixer::IsScoreFile(ByteStream& file) {
 }
 
 void AudioMixer::EndFileStream(Channel& channel) const {
-  SDL_LockAudioDevice(device_);
+  lock();
   channel.expecting_data = false;
   SDL_AudioStreamFlush(channel.converter);
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 
   channel.file.reset();
 }
@@ -327,10 +326,10 @@ void AudioMixer::PumpStreams() {
     }
 
     // The callback can drain the converter or finish a fade.
-    SDL_LockAudioDevice(device_);
+    lock();
     const bool playing = channel.playing;
     const int queued_bytes = SDL_AudioStreamAvailable(channel.converter);
-    SDL_UnlockAudioDevice(device_);
+    unlock();
 
     if (!playing) {
       EndFileStream(channel);
@@ -367,18 +366,13 @@ bool AudioMixer::Open(int rate, bool stereo) {
   desired.freq = rate;
   desired.format = AUDIO_S16;
   desired.channels = stereo ? 2 : 1;
-  // 512 samples is 23 ms at the games' 22,050 Hz. Every sound effect can
-  // start up to one buffer late, and SDL2's audio thread sleeps for two
-  // buffers when the device closes, so 2048 cost 93 ms of latency and 186 ms
-  // on every exit.
-  desired.samples = 512;
+  desired.samples = kMixFrames;
   desired.callback = DeviceCallback;
   desired.userdata = this;
 
   // The mixing loop only knows 16-bit samples, so the format may not change.
-  const int changes = SDL_AUDIO_ALLOW_FREQUENCY_CHANGE |
-                      SDL_AUDIO_ALLOW_CHANNELS_CHANGE |
-                      SDL_AUDIO_ALLOW_SAMPLES_CHANGE;
+  const int changes =
+      SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_CHANNELS_CHANGE;
   device_ = SDL_OpenAudioDevice(nullptr, 0, &desired, &output_spec_, changes);
 
   if (!device_) {
@@ -396,7 +390,7 @@ void AudioMixer::OpenWithoutDevice(const int rate) {
   output_spec_.freq = rate;
   output_spec_.format = AUDIO_S16;
   output_spec_.channels = 1;
-  output_spec_.samples = 512;
+  output_spec_.samples = kMixFrames;
   output_spec_.size = output_spec_.samples * sizeof(int16_t);
   mix_buffer_.resize(output_spec_.size / sizeof(int16_t));
 }
@@ -425,9 +419,9 @@ void AudioMixer::Stop(int handle) {
 }
 
 void AudioMixer::StopChannel(Channel& channel) {
-  SDL_LockAudioDevice(device_);
+  lock();
   channel.playing = false;
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 
   if (channel.file) {
     EndFileStream(channel);
@@ -440,9 +434,9 @@ bool AudioMixer::IsPlaying(int handle) const {
     return false;
   }
   // The audio thread clears the flag when the sound or its fade runs out.
-  SDL_LockAudioDevice(device_);
+  lock();
   const bool playing = channels_.at(base::ToSize(index)).playing;
-  SDL_UnlockAudioDevice(device_);
+  unlock();
   return playing;
 }
 
@@ -452,12 +446,12 @@ bool AudioMixer::IsPlaying(const void* sample) const {
     return false;
   }
   // One lock for the scan: this is polled from the games' wait loops.
-  SDL_LockAudioDevice(device_);
+  lock();
   const bool playing =
       std::ranges::any_of(channels_, [sample](const Channel& channel) {
         return channel.playing && channel.sample_data == sample;
       });
-  SDL_UnlockAudioDevice(device_);
+  unlock();
   return playing;
 }
 
@@ -492,49 +486,49 @@ int AudioMixer::Play(std::span<const std::byte> sample, int priority,
     return -1;
   }
 
-  SDL_LockAudioDevice(device_);
+  lock();
   auto& channel = channels_.at(base::ToSize(index));
   StartChannel(channel, header, priority, volume, 255);
   channel.sample_data = sample.data();
   channel.remaining_input = sample.subspan(sizeof(AudHeader));
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 
   return CurrentHandle(index);
 }
 
 bool AudioMixer::AttachExtraCallback(AudioCallback callback) {
-  SDL_LockAudioDevice(device_);
+  lock();
   const bool attached = !extra_callback_;
   if (attached) {
     extra_callback_ = std::move(callback);
   }
-  SDL_UnlockAudioDevice(device_);
+  unlock();
   return attached;
 }
 
 void AudioMixer::DetachExtraCallback() {
-  SDL_LockAudioDevice(device_);
+  lock();
   extra_callback_ = nullptr;
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 }
 
 void AudioMixer::SetExtraPaused(const bool paused) {
-  SDL_LockAudioDevice(device_);
+  lock();
   extra_paused_ = paused;
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 }
 
 void AudioMixer::SetScoreVolume(int volume) {
   score_volume_ = volume;
 
-  SDL_LockAudioDevice(device_);
+  lock();
   for (auto& channel : channels_) {
     // A score that is fading out keeps its fade.
     if (channel.playing && channel.is_score && channel.fade_step == 0) {
       SetVolume(channel, channel.play_volume * score_volume_);
     }
   }
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 }
 
 void AudioMixer::FadeOut(int handle, int ticks) {
@@ -544,25 +538,28 @@ void AudioMixer::FadeOut(int handle, int ticks) {
   }
   auto& channel = channels_.at(base::ToSize(index));
 
-  SDL_LockAudioDevice(device_);
+  lock();
   if (channel.playing) {
     // The fade advances once per device callback; `ticks` are 60ths of a
     // second. A fade shorter than one callback finishes in a single step.
     const int fade_ms = 1000 / 60 * ticks;
-    const int callback_ms =
-        std::max(1, output_spec_.samples * 1000 / output_spec_.freq);
+    const int callback_ms = std::max(1, kMixFrames * 1000 / output_spec_.freq);
     const int step_count = std::max(1, fade_ms / callback_ms);
     // At least 1, or a nearly silent sound would never finish fading.
     channel.fade_step = std::max(1, channel.scaled_volume / step_count);
   }
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 }
+
+void AudioMixer::lock() const { SDL_LockAudioDevice(device_); }
+
+void AudioMixer::unlock() const { SDL_UnlockAudioDevice(device_); }
 
 int AudioMixer::AcquireChannel(const int priority) {
   // Prefer the highest free index. If all are busy, the last candidate
   // seen in this backward scan is the lowest index with lower priority.
   int index = -1;
-  SDL_LockAudioDevice(device_);
+  lock();
   for (int i = kChannelCount - 1; i >= 0; i--) {
     const auto& channel = channels_.at(base::ToSize(i));
     if (!channel.playing) {
@@ -573,7 +570,7 @@ int AudioMixer::AcquireChannel(const int priority) {
       index = i;
     }
   }
-  SDL_UnlockAudioDevice(device_);
+  unlock();
 
   // Only the main thread starts sounds. StopChannel can close a score file
   // even on a free channel if its fade ended since the last PumpStreams().

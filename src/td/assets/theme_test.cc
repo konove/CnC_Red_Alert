@@ -2,8 +2,6 @@
 
 #include "td/assets/theme.h"
 
-#include <SDL_audio.h>
-
 #include <chrono>
 #include <filesystem>
 #include <span>
@@ -12,6 +10,7 @@
 
 #include "absl/base/attributes.h"
 #include "engine/audio/audio_mixer.h"
+#include "engine/audio/dummy_audio_driver_test_util.h"
 #include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "td/core/defines.h"
@@ -221,13 +220,11 @@ TEST_F(ThemeTest, NothingPlaysWithoutASoundDevice) {
 class ThemePlaybackTest : public ThemeTest {
  protected:
   void SetUp() override {
-    ASSERT_EQ(SDL_AudioInit("dummy"), 0);
     ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
   }
 
   void TearDown() override {
     engine::audio::TheAudio().Close();
-    SDL_AudioQuit();
     ThemeTest::TearDown();
   }
 
@@ -253,6 +250,7 @@ class ThemePlaybackTest : public ThemeTest {
 
  private:
   static constexpr int kRate = 22050;
+  engine::audio::DummyAudioDriver driver_;
   // The mixer borrows the effect bytes until the device closes.
   const std::string score_ = engine::audio::SilentScore(kRate, 2000);
 };

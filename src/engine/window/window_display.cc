@@ -134,8 +134,7 @@ bool WindowDisplay::SetVideoMode(const int width, const int height) {
   SdlPtr<SDL_Texture> texture(
       SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888,
                         SDL_TEXTUREACCESS_STREAMING, width, height));
-  SdlPtr<SDL_Surface> surface(
-      SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
+  SdlPtr<SDL_Surface> surface = MakePalettedSurface(width, height);
   if (!texture || !surface) {
     return false;
   }

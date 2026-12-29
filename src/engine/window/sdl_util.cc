@@ -33,6 +33,11 @@ void SdlDeleter::operator()(SDL_Window* window) const noexcept {
   SDL_DestroyWindow(window);
 }
 
+SdlPtr<SDL_Surface> MakePalettedSurface(const int width, const int height) {
+  return SdlPtr<SDL_Surface>(
+      SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
+}
+
 // SDL keeps exactly ncolors entries behind a palette's colors. The non-const
 // overloads take a non-const object, though they write nothing to it, so that
 // only a caller allowed to change the colors or pixels gets them writable.

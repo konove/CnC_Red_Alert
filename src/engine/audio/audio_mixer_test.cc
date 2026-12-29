@@ -1,6 +1,5 @@
 #include "engine/audio/audio_mixer.h"
 
-#include <SDL_audio.h>
 #include <SDL_timer.h>
 
 #include <algorithm>
@@ -15,6 +14,7 @@
 #include "base/buffer.h"
 #include "base/numeric.h"
 #include "base/types.h"
+#include "engine/audio/dummy_audio_driver_test_util.h"
 #include "engine/codec/aud_decoder.h"
 #include "engine/stream/byte_stream.h"
 #include "engine/stream/memory_stream.h"
@@ -25,7 +25,7 @@ namespace engine::audio {
 namespace {
 
 constexpr int kRate = 22050;
-constexpr int kCallbackSamples = 512;
+constexpr int kCallbackSamples = AudioMixer::kMixFrames;
 
 // How many ScoreStreams the mixer has not closed yet.
 int open_files = 0;
@@ -452,14 +452,13 @@ class AudioMixerCallbackTest : public AudioMixerTest {
  protected:
   void SetUp() override {
     open_files = 0;
-    ASSERT_EQ(SDL_AudioInit("dummy"), 0);
     ASSERT_TRUE(mixer_.Open(kRate, /*stereo=*/false));
   }
 
-  void TearDown() override {
-    mixer_.Close();
-    SDL_AudioQuit();
-  }
+  void TearDown() override { mixer_.Close(); }
+
+ private:
+  DummyAudioDriver driver_;
 };
 
 TEST_F(AudioMixerCallbackTest, PumpClosesTheFileWhenTheCallbackEndsAFade) {

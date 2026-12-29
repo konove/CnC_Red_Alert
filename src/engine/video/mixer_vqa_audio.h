@@ -36,8 +36,8 @@ class MixerVqaAudio final : public VqaAudioDevice {
     return mixer_->AttachExtraCallback(std::move(mixer));
   }
   void Detach() override { mixer_->DetachExtraCallback(); }
-  void lock() override { SDL_LockAudioDevice(mixer_->device_id()); }
-  void unlock() override { SDL_UnlockAudioDevice(mixer_->device_id()); }
+  void lock() override { mixer_->lock(); }
+  void unlock() override { mixer_->unlock(); }
 
  private:
   engine::audio::AudioMixer* mixer_;

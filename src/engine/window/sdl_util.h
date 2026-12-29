@@ -1,6 +1,6 @@
 // File: Small helpers for the SDL objects the window library holds: ownership
-// through std::unique_ptr, and spans over the memory SDL keeps behind a
-// palette or a surface.
+// through std::unique_ptr, the 8-bit surfaces the pictures are made of, and
+// spans over the memory SDL keeps behind a palette or a surface.
 //
 // The header names the SDL types without including SDL, so that a class can
 // hold its SDL objects by type and its header still pulls in no SDL header.
@@ -36,9 +36,13 @@ struct SdlDeleter {
 // An SDL object and the ownership of it.
 //
 // Example:
-//   SdlPtr<SDL_Surface> surface(SDL_CreateRGBSurface(0, w, h, 8, 0, 0, 0, 0));
+//   SdlPtr<SDL_Texture> texture(SDL_CreateTextureFromSurface(renderer, s));
 template <typename T>
 using SdlPtr = std::unique_ptr<T, SdlDeleter>;
+
+// Returns a new 8-bit surface of color 0, with a palette of 256 white colors,
+// or null if SDL cannot make it. Needs no SDL subsystem.
+SdlPtr<SDL_Surface> MakePalettedSurface(int width, int height);
 
 // Returns the palette's colors, all ncolors of them.
 std::span<SDL_Color> PaletteColors(SDL_Palette& palette);

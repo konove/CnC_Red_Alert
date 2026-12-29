@@ -1,12 +1,11 @@
 // Tests what losing and regaining the window's focus does to the music.
 
-#include <SDL_audio.h>
-
 #include <string>
 #include <string_view>
 
 #include "base/fixed.h"
 #include "engine/audio/audio_mixer.h"
+#include "engine/audio/dummy_audio_driver_test_util.h"
 #include "engine/audio/silent_score_test_util.h"
 #include "gtest/gtest.h"
 #include "ra/assets/theme.h"
@@ -23,22 +22,21 @@ constexpr int kRate = 22050;
 class FocusTest : public GameFixture {
  public:
   FocusTest() {
-    SDL_AudioInit("dummy");
     // About ten seconds long, far more than a test plays.
     WriteGameFile("BIGF226M.AUD",
                   engine::audio::SilentScore(kRate, /*block_count=*/2000));
     TheOptions().ScoreVolume = Fixed(1, 2);
   }
 
-  ~FocusTest() override {
-    engine::audio::TheAudio().Close();
-    SDL_AudioQuit();
-  }
+  ~FocusTest() override { engine::audio::TheAudio().Close(); }
 
   FocusTest(const FocusTest&) = delete;
   FocusTest& operator=(const FocusTest&) = delete;
   FocusTest(FocusTest&&) = delete;
   FocusTest& operator=(FocusTest&&) = delete;
+
+ private:
+  engine::audio::DummyAudioDriver driver_;
 };
 
 TEST_F(FocusTest, LosingTheFocusKeepsTheSongWhereItWas) {

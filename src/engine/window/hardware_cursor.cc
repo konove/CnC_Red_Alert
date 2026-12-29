@@ -244,8 +244,8 @@ bool HardwareCursor::MakeCursor(const std::span<const uint8_t> pixels,
                                 const int scale) {
   // Scaled pixels are new ones, so the surface owns them rather than
   // borrowing through SDL_CreateRGBSurfaceFrom.
-  SdlPtr<SDL_Surface> surface(
-      SDL_CreateRGBSurface(0, width * scale, height * scale, 8, 0, 0, 0, 0));
+  SdlPtr<SDL_Surface> surface =
+      MakePalettedSurface(width * scale, height * scale);
   if (!surface) {
     return false;
   }

@@ -3,8 +3,6 @@
 
 #include "ra/assets/theme.h"
 
-#include <SDL_audio.h>
-
 #include <array>
 #include <chrono>
 #include <initializer_list>
@@ -16,6 +14,7 @@
 #include "base/fixed.h"
 #include "base/pooled.h"
 #include "engine/audio/audio_mixer.h"
+#include "engine/audio/dummy_audio_driver_test_util.h"
 #include "engine/audio/silent_score_test_util.h"
 #include "engine/file/ini_file.h"
 #include "gtest/gtest.h"
@@ -283,7 +282,6 @@ class ThemePlaybackTest : public GameFixture {
 
   ~ThemePlaybackTest() override {
     engine::audio::TheAudio().Close();
-    SDL_AudioQuit();
   }
 
   ThemePlaybackTest(const ThemePlaybackTest&) = delete;
@@ -293,7 +291,6 @@ class ThemePlaybackTest : public GameFixture {
 
  protected:
   void SetUp() override {
-    SDL_AudioInit("dummy");
     ASSERT_TRUE(engine::audio::TheAudio().Open(kRate, /*stereo=*/false));
   }
 
@@ -326,6 +323,7 @@ class ThemePlaybackTest : public GameFixture {
   }
 
  private:
+  engine::audio::DummyAudioDriver driver_;
   // The sound TakeEveryChannel() plays. The mixer reads it while it sounds,
   // which the destructor ends before this goes.
   std::string effect_ = engine::audio::SilentScore(kRate, kLongScoreBlocks);

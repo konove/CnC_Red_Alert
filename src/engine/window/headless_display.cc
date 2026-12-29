@@ -35,8 +35,7 @@ void HeadlessDisplay::SetIcon(engine::gfx::IcoImage /*icon*/) {}
 
 bool HeadlessDisplay::SetVideoMode(const int width, const int height) {
   ResetVideoMode();
-  // Creating a surface needs no SDL subsystem.
-  palette_surface_.reset(SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
+  palette_surface_ = MakePalettedSurface(width, height);
   return palette_surface_ != nullptr;
 }
 

@@ -62,6 +62,11 @@ using AudioCallback = std::function<void(std::span<std::byte> device_buffer)>;
 //   }
 class AudioMixer {
  public:
+  // How many sample frames the channels are mixed in at a time: 23 ms at the
+  // games' 22,050 Hz. A sound can start up to one buffer late, and a fade
+  // takes one step per buffer.
+  static constexpr int kMixFrames = 512;
+
   AudioMixer() = default;
   ~AudioMixer() { Close(); }
 
@@ -144,10 +149,14 @@ class AudioMixer {
   // device's format. The device callback; public for tests.
   void Mix(std::span<std::byte> output);
 
+  // Holds off the audio thread, for touching what an extra callback reads.
+  // BasicLockable, and may be nested.
+  void lock() const;
+  void unlock() const;
+
   // The VQA player shares the device (see engine/video/mixer_vqa_audio.h): it
-  // locks it by id, converts to its format, and installs a callback that
-  // fills each device buffer before Mix() adds to it.
-  [[nodiscard]] uint32_t device_id() const { return device_; }
+  // converts to its format and installs a callback that fills each device
+  // buffer before Mix() adds to it.
   [[nodiscard]] const SDL_AudioSpec& output_spec() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
     return output_spec_;
@@ -232,7 +241,7 @@ class AudioMixer {
 
   // Queues about one callback's worth of an in-memory sample, ending its
   // input once it is complete or turns out corrupt. Audio thread.
-  void RefillConverter(Channel& channel) const;
+  static void RefillConverter(Channel& channel);
 
   // Leaves `channel` nothing more to decode, so that it ends when its
   // converter drains.

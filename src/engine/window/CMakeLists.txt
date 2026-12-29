@@ -37,8 +37,8 @@ include(Testing)
 add_gtest(
         NAME engine_window_test
         SOURCES debug_overlay_test.cc display_test.cc error_exit_test.cc
-                hardware_cursor_test.cc palette_fade_test.cc player_script_test.cc scripted_player_test.cc
-                window_events_test.cc
+                hardware_cursor_test.cc palette_fade_test.cc player_script_test.cc
+                scripted_player_test.cc sdl_util_test.cc window_events_test.cc
         LIBS engine_window SDL2::SDL2
 )
 

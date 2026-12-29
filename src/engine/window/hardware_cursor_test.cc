@@ -237,14 +237,8 @@ std::vector<uint8_t> SurfacePixels(const SDL_Surface& surface) {
   return pixels;
 }
 
-// A width x height 8-bit surface; creating one needs no SDL subsystem.
-SdlPtr<SDL_Surface> MakeSurface(const int width, const int height) {
-  return SdlPtr<SDL_Surface>(
-      SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0));
-}
-
 TEST(ScaleUpNearestTest, CopiesAtScaleOne) {
-  const auto surface = MakeSurface(2, 2);
+  const auto surface = MakePalettedSurface(2, 2);
   ASSERT_NE(surface, nullptr);
 
   internal::ScaleUpNearest(std::vector<uint8_t>{1, 2, 3, 4}, 2, *surface);
@@ -253,7 +247,7 @@ TEST(ScaleUpNearestTest, CopiesAtScaleOne) {
 }
 
 TEST(ScaleUpNearestTest, RepeatsEachPixelAtScaleTwo) {
-  const auto surface = MakeSurface(4, 4);
+  const auto surface = MakePalettedSurface(4, 4);
   ASSERT_NE(surface, nullptr);
 
   internal::ScaleUpNearest(std::vector<uint8_t>{1, 2, 3, 4}, 2, *surface);
@@ -265,7 +259,7 @@ TEST(ScaleUpNearestTest, RepeatsEachPixelAtScaleTwo) {
 }
 
 TEST(ScaleUpNearestTest, RepeatsEachPixelAtScaleThree) {
-  const auto surface = MakeSurface(6, 3);
+  const auto surface = MakePalettedSurface(6, 3);
   ASSERT_NE(surface, nullptr);
 
   internal::ScaleUpNearest(std::vector<uint8_t>{5, 6}, 2, *surface);
@@ -278,7 +272,7 @@ TEST(ScaleUpNearestTest, RepeatsEachPixelAtScaleThree) {
 
 // SDL pads an 8-bit surface's rows to a multiple of 4 bytes.
 TEST(ScaleUpNearestTest, LeavesTheRowPaddingAlone) {
-  const auto surface = MakeSurface(3, 2);
+  const auto surface = MakePalettedSurface(3, 2);
   ASSERT_NE(surface, nullptr);
   ASSERT_EQ(surface->pitch, 4);
 
