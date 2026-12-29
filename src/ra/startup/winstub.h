@@ -3,6 +3,8 @@
 #ifndef CNC_RED_ALERT_RA_STARTUP_WINSTUB_H_
 #define CNC_RED_ALERT_RA_STARTUP_WINSTUB_H_
 
+#include <string_view>
+
 #include "engine/window/window_events.h"
 
 namespace game {
@@ -19,6 +21,11 @@ void Check_For_Focus_Loss();
 // between looks at the window's events, so a game left in the background does
 // not keep a processor core busy.
 void WaitForFocus();
+
+// Exits because the game data is missing or damaged, which is a problem with
+// the player's setup and not a bug: a message box says so, without a stack
+// trace. `problem` is a sentence naming what cannot be read.
+[[noreturn]] void ExitForGameData(std::string_view problem);
 
 // The game's side of the window's events: focus changes pause and resume
 // the game, and closing the window shuts it down. It also polls the

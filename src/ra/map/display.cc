@@ -114,7 +114,7 @@
 #include <vector>
 
 #include "absl/log/check.h"
-#include "absl/log/log.h"
+#include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "base/array.h"
 #include "base/bit.h"
@@ -194,6 +194,7 @@
 #include "ra/objects/vessel.h"
 #include "ra/screens/goptions.h"
 #include "ra/startup/game_state.h"
+#include "ra/startup/winstub.h"
 #include "ra/ui/dialog.h"
 
 namespace ra {
@@ -431,10 +432,9 @@ void DisplayClass::Init_Theater(TheaterType theater) {
 
     if (!theater_data->Cache()) {
       // A theater the scenario names but whose art cannot be read leaves the
-      // map with nothing to draw. Damaged data files are a user setup
-      // problem, not a bug.
-      LOG(QFATAL) << "Cannot read " << fullname
-                  << ": the game data files are missing or damaged.";
+      // map with nothing to draw.
+      ExitForGameData(absl::StrCat("Cannot read ", fullname,
+                                   ": it is missing or damaged."));
     }
   }
 

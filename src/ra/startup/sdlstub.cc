@@ -2,8 +2,10 @@
 
 #include <cstdlib>
 #include <span>
+#include <string_view>
 #include <utility>
 
+#include "absl/strings/str_cat.h"
 #include "embedded/kRedAlertIcon.h"
 #include "engine/audio/audio_mixer.h"
 #include "engine/gfx/ico_image.h"
@@ -11,6 +13,7 @@
 #include "engine/net/nullconn.h"
 #include "engine/platform/sleep.h"
 #include "engine/window/display.h"
+#include "engine/window/error_exit.h"
 #include "engine/window/window_events.h"
 #include "game/ui/input.h"
 #include "ra/core/config.h"
@@ -47,6 +50,18 @@ static constexpr const char* kWindowName = [] {
   }
   return "Red Alert";
 }();
+
+void ExitForGameData(const std::string_view problem) {
+  // The message box needs the mouse the game window has confined.
+  engine::window::TheDisplay().SetMouseGrab(false);
+  engine::window::ExitWithError(
+      kWindowName,
+      absl::StrCat(problem,
+                   "\n\nCopy the game's files beside this program, or name "
+                   "their directory with -CD<path>, for example "
+                   "-CD\"<Steam library>/steamapps/common/Command & Conquer "
+                   "Red Alert\""));
+}
 
 void Create_Main_Window(HANDLE /*instance*/, int /*command_show*/, int width,
                         int height) {

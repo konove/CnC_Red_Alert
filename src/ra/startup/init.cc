@@ -77,6 +77,7 @@
 #include "absl/log/log.h"
 #include "absl/strings/ascii.h"
 #include "absl/strings/match.h"
+#include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "absl/strings/str_split.h"
 #include "base/array.h"
@@ -2085,12 +2086,11 @@ static void Init_CDROM_Access() {
  *=============================================================================================*/
 // Caches a registered mixfile, or exits if it cannot be read. Registration
 // only proves the file exists, so a failure here means it is truncated or
-// corrupt. Damaged data files are a user setup problem, not a bug: report and
-// exit quietly rather than abort with a stack trace.
+// corrupt.
 static void Cache_Or_Exit(const char* name) {
   if (!MixArchive::Cache(name)) {
-    LOG(QFATAL) << "Cannot read " << name
-                << ": the game data files are missing or damaged.";
+    ExitForGameData(
+        absl::StrCat("Cannot read ", name, ": it is missing or damaged."));
   }
 }
 
@@ -2118,6 +2118,11 @@ static void Init_Bootstrap_Mixfiles() {
     Cache_Or_Exit("EXPAND.MIX");
   }
 
+  // LOCAL.MIX is inside REDALERT.MIX, or beside it in an unpacked install.
+  // Its name would mean little to a player who has neither.
+  if (!GameFileExists("REDALERT.MIX") && !GameFileExists("LOCAL.MIX")) {
+    ExitForGameData("Cannot find the game data.");
+  }
   MixArchive::Register("REDALERT.MIX", &TheAssets().mix_key());
 
   /*
@@ -2301,12 +2306,7 @@ static void Bootstrap() {
   */
   const auto palette_data = MixArchive::RetrieveData("TEMPERAT.PAL");
   if (std::ssize(palette_data) < engine::gfx::Palette::kFileSize) {
-    // Missing data files are a user setup problem, not a bug: report and exit
-    // quietly rather than abort with a stack trace.
-    LOG(QFATAL) << "Cannot find TEMPERAT.PAL: game data files not found. "
-                   "Specify the data directory with -CD<path>, for example "
-                   "-CD\"<Steam library>/steamapps/common/Command & Conquer "
-                   "Red Alert\"";
+    ExitForGameData("Cannot find TEMPERAT.PAL in the game data.");
   }
   ThePalettes().game_palette() = engine::gfx::Palette::FromVga(
       base::UnsignedBytes(palette_data)
